@@ -20,8 +20,9 @@ use wasm_bindgen::prelude::*;
 use rdm_eurocode::{Factors, build_combinations, member_check};
 use rdm_model::{LoadCase, MaterialProperties, SectionProperties, Structure};
 use rdm_solver::{
-    AxleTrain, ResponseKind, SolveError, SolvedModel, build_elements, span_loads_local,
-    station_forces, superimpose, train_envelope, validate_and_solve, von_mises_grid,
+    AxleTrain, Fem2dReport, Fem2dSpec, ResponseKind, SolveError, SolvedModel, build_elements,
+    solve_fem2d, span_loads_local, station_forces, superimpose, train_envelope, validate_and_solve,
+    von_mises_grid,
 };
 
 /// One case of the solve report (flat arrays, SI units).
@@ -1517,6 +1518,44 @@ fn import_cad_structure(
     serde_json::to_string(&project).map_err(|e| e.to_string())
 }
 
+/// Pure helper behind [`solve_fem2d_json`] (native-testable).
+///
+/// # Errors
+///
+/// Returns a message string on malformed payloads or solve failures.
+fn solve_fem2d_structure(spec_json: &str) -> Result<Fem2dReport, String> {
+    let spec: Fem2dSpec =
+        serde_json::from_str(spec_json).map_err(|e| format!("malformed fem2d spec: {e}"))?;
+    let r = solve_fem2d(&spec).map_err(|e| e.to_string());
+    r
+}
+
+/// Solves a 2D FEM spec (strict SI JSON) with the plane stress / plane
+/// strain (CST/LST) or DKT Kirchhoff plate-bending solvers: returns the
+/// mesh vertices & triangles, nodal DOF values (plane `ux, uy`; plate
+/// `w, θx, θy`), smoothed nodal fields (plane `sigma_vm, sigma_1, sigma_2,
+/// theta_p`; plate `w, m_x, m_y, m_xy, v_x, v_y`) and the peak extrema
+/// telemetry (incl. the Kirsch `Kt` ratio when a pressure traction drives
+/// a plane model).
+///
+/// # Errors
+///
+/// Returns a `SolveFault`-shaped `JsValue` on malformed payloads, invalid
+/// specs, degenerate geometry or unstable (insufficiently restrained)
+/// models.
+#[wasm_bindgen]
+pub fn solve_fem2d_json(spec_json: &str) -> Result<JsValue, JsValue> {
+    let outcome = solve_fem2d_structure(spec_json);
+    match outcome {
+        Ok(report) => serde_wasm_bindgen::to_value(&report).map_err(Into::into),
+        Err(message) => serde_wasm_bindgen::to_value(&SolveFault {
+            kind: "Fem2d".to_owned(),
+            message,
+        })
+        .map_err(Into::into),
+    }
+}
+
 #[cfg(test)]
 mod dxf_import_tests {
     use super::*;
@@ -1909,6 +1948,9 @@ pub fn generate_env_loads_json(
 struct OptimizedGroupDto {
     beam_ids: Vec<u32>,
     group_name: Option<String>,
+    /// True when the row aggregates a named member group (M13.0: the modal
+    /// renders the group label prominently for these rows).
+    is_group: bool,
     chosen: Option<String>,
     passes: usize,
     pareto: Vec<(String, f64, f64)>,
@@ -2015,6 +2057,7 @@ pub fn optimize_sections_json(
         );
         results.push(OptimizedGroupDto {
             beam_ids: members.iter().map(|(_, id, _)| *id).collect(),
+            is_group: group_name.is_some(),
             group_name,
             chosen: opt.chosen,
             passes: opt.passes,
@@ -2975,7 +3018,104 @@ pub fn import_bim(text: &str, format: &str, name: &str) -> Result<JsValue, JsVal
             })
     })();
     match outcome {
-        Ok(json) => serde_wasm_bindgen::to_value(&json).map_err(Into::into),
+        // v2.5.0: return the payload as a STRING (JsValue::from_str) exactly
+        // like [`import_cad`] — the CAD dialog JSON.parse()s it, and
+        // serde_wasm_bindgen::to_value would hand back an object so
+        // JSON.parse("[object Object]") would reject the import.
+        Ok(json) => Ok(JsValue::from_str(&json)),
         Err(err) => fault_js("SolveError", err.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod fem2d_tests {
+    use super::*;
+
+    /// The native 2D endpoint solves a small simply-supported DKT plate and
+    /// reports consistent mesh/field/telemetry payloads.
+    #[test]
+    fn solve_fem2d_plate_reports_mesh_fields_and_extrema() {
+        let spec = rdm_solver::Fem2dSpec {
+            theory: rdm_solver::FemTheory::PlateBending,
+            element: rdm_solver::PlaneElement::Cst,
+            outer: vec![[0.0, 0.0], [2.0, 0.0], [2.0, 2.0], [0.0, 2.0]],
+            holes: vec![],
+            h_max: 0.4,
+            h_refine: None,
+            thickness: 0.02,
+            material: rdm_solver::FemMaterial {
+                e: 30.0e9,
+                nu: 0.3,
+            },
+            edge_restraints: vec![
+                rdm_solver::EdgeRestraint::Pinned,
+                rdm_solver::EdgeRestraint::Pinned,
+                rdm_solver::EdgeRestraint::Pinned,
+                rdm_solver::EdgeRestraint::Pinned,
+            ],
+            edge_pressure: 0.0,
+            area_pressure: 10.0e3,
+            point_loads: vec![],
+        };
+        let spec_json = serde_json::to_string(&spec).expect("serialize spec");
+        let report = solve_fem2d_structure(&spec_json).expect("plate solves");
+        assert_eq!(report.element, "dkt");
+        assert_eq!(report.dofs_per_node, 3);
+        assert_eq!(report.field_names.len(), 6);
+        assert_eq!(report.nodal_fields.len(), report.vertices.len());
+        assert!(report.telemetry.u_max > 0.0, "peak |w| must be positive");
+        assert!(report.telemetry.m_max > 0.0, "peak |m| must be positive");
+        assert_eq!(report.triangles.len(), report.telemetry.n_elements);
+
+        // malformed payload → typed fault message
+        assert!(solve_fem2d_structure("not json").is_err());
+        // unstable model (no restraints) → typed fault message
+        let mut free = spec.clone();
+        free.edge_restraints = vec![rdm_solver::EdgeRestraint::Free; 4];
+        let free_json = serde_json::to_string(&free).expect("serialize");
+        let err = solve_fem2d_structure(&free_json).expect_err("unstable model fails");
+        assert!(err.contains("unstable") || err.contains("factorization"), "got {err}");
+    }
+}
+
+#[cfg(test)]
+mod ifc_roundtrip_tests {
+    use super::*;
+
+    /// M13.0: the exact E2E flow — export_bim("ifc4") then import_bim("ifc").
+    #[test]
+    fn ifc4_export_then_import_bim_roundtrips() {
+        let mut s = rdm_model::Structure::default();
+        for k in 0..4u32 {
+            s.nodes.push(rdm_model::Node::new(
+                k + 1,
+                f64::from(k) * 3.0,
+                0.0,
+                if k >= 2 { 3.0 } else { 0.0 },
+            ));
+        }
+        s.beams.push(rdm_model::Beam::frame(1, 1, 2, "IPE 200", "S235JR"));
+        s.beams.push(rdm_model::Beam::frame(2, 3, 4, "HEA 200", "S235JR"));
+        let project = rdm_model::ProjectFile::new("E2E", s);
+        let project_json = project
+            .to_canonical_json()
+            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+            .expect("canonical json");
+
+        // Export path (same rdm_cad calls the wasm wrappers forward to).
+        let exported = rdm_cad::export_ifc4_structural(&project);
+        assert!(exported.contains("IFCCARTESIANPOINT"));
+        // Import path (same call the CAD dialog makes through import_bim).
+        let structure = rdm_cad::import_ifc4_structural(&exported);
+        let reproject = rdm_model::ProjectFile::new("Roundtrip", structure);
+        let imported = reproject
+            .to_canonical_json()
+            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+            .expect("canonical json");
+        let parsed: rdm_model::ProjectFile =
+            serde_json::from_str(&imported).expect("parse imported project");
+        assert_eq!(parsed.structure.nodes.len(), 4);
+        assert_eq!(parsed.structure.beams.len(), 2);
+        assert_eq!(parsed.structure.beams[0].section_id, "IPE 200");
     }
 }

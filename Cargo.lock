@@ -1237,6 +1237,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "rdm-climate"
+version = "2.5.0"
+dependencies = [
+ "approx 0.6.0-rc2",
+ "rdm-model",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "rdm-eurocode"
 version = "2.6.0"
 dependencies = [
@@ -1293,6 +1304,7 @@ dependencies = [
  "approx 0.6.0-rc2",
  "js-sys",
  "rdm-cad",
+ "rdm-climate",
  "rdm-eurocode",
  "rdm-model",
  "rdm-solver",

@@ -19,11 +19,12 @@ import { OnboardingTour } from "@/components/OnboardingTour";
 import { ProjectGalleryModal } from "@/components/ProjectGalleryModal";
 import { WhatsNewModal, WhatsNewTrigger } from "@/components/WhatsNewModal";
 import { Fem2dStudioModal } from "@/components/Fem2dStudioModal";
+import { ClimaticLoadsModal } from "@/components/ClimaticLoadsModal";
 import { SegmentedControl, Tooltip } from "@rdm-studio/ui/interior";
 import { BrandMark } from "@rdm-studio/ui/primitives";
 import { openProjectOrCadFile } from "@/hooks/useFileOpening";
 import { useProjectStore } from "@/state/projectStore";
-import { parseProject } from "@/lib/urlShare";
+import { parseProject, readSharedPayload, stripSharedPayload } from "@/lib/urlShare";
 import { quickStartProject, rehydrateProject, type QuickStartKind } from "@/state/projectStore";
 import { PersistentStage } from "@/viewport3d/PersistentStage";
 import { KeycapHint } from "@/components/KeycapHints";
@@ -69,6 +70,21 @@ export const Route = createFileRoute("/_studio")({
     const { p, template, ...rest } = search as StudioBaseSearch;
     if (template !== undefined) {
       useProjectStore.getState().loadProject(quickStartProject(template as QuickStartKind));
+      throw redirect({ to: location.pathname, search: { ...rest }, replace: true });
+    }
+    // M14.0 (Zero-Bytes-Cloud): the shared project rides the URL HASH
+    // FRAGMENT (`#p=<lz-string>`, never sent to HTTP servers/CDNs); the
+    // legacy `?p=` query stays readable as a fallback. Either payload is
+    // hydrated then stripped from the address bar.
+    const shared = readSharedPayload(window.location.hash, window.location.search);
+    if (shared !== null) {
+      const parsed = parseProject(shared);
+      if (parsed.ok) {
+        useProjectStore.getState().loadProject(parsed.project as never);
+      } else {
+        console.warn("deep link rejected:", parsed.error);
+      }
+      stripSharedPayload(window.location.hash, window.location.search);
       throw redirect({ to: location.pathname, search: { ...rest }, replace: true });
     }
     if (typeof p === "string" && p.length > 0) {
@@ -219,6 +235,7 @@ function StudioLayout() {
   // level so the header trigger and the ⌘K palette reach them anywhere.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [fem2dOpen, setFem2dOpen] = useState(false);
+  const [climaticOpen, setClimaticOpen] = useState(false);
   const prevPathRef = useRef<string | null>(null);
   const dwellStartRef = useRef<number>(0);
   useEffect(() => {
@@ -241,15 +258,18 @@ function StudioLayout() {
     const openGallery = () => setGalleryOpen(true);
     const openWhatsNew = () => setWhatsNewOpen(true);
     const openFem2d = () => setFem2dOpen(true);
+    const openClimatic = () => setClimaticOpen(true);
     window.addEventListener("rdm-open-validation", openValidation);
     window.addEventListener("rdm-open-gallery", openGallery);
     window.addEventListener("rdm-open-whats-new", openWhatsNew);
     window.addEventListener("rdm-open-fem2d-studio", openFem2d);
+    window.addEventListener("rdm-open-climatic-loads", openClimatic);
     return () => {
       window.removeEventListener("rdm-open-validation", openValidation);
       window.removeEventListener("rdm-open-gallery", openGallery);
       window.removeEventListener("rdm-open-whats-new", openWhatsNew);
       window.removeEventListener("rdm-open-fem2d-studio", openFem2d);
+      window.removeEventListener("rdm-open-climatic-loads", openClimatic);
     };
   }, []);
   // The stage renders only while the active leaf route declares
@@ -377,6 +397,7 @@ function StudioLayout() {
       {validationOpen ? <ValidationModal onClose={() => setValidationOpen(false)} /> : null}
       {whatsNewOpen ? <WhatsNewModal onClose={() => setWhatsNewOpen(false)} /> : null}
       {fem2dOpen ? <Fem2dStudioModal onClose={() => setFem2dOpen(false)} /> : null}
+      {climaticOpen ? <ClimaticLoadsModal onClose={() => setClimaticOpen(false)} /> : null}
       {/* Locked workstation shell — on md+ the main region NEVER page-
           scrolls (each route manages its own panes); on phones the stacked
           routes may scroll under the fixed tab bar. */}

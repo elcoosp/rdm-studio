@@ -7,9 +7,17 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: fr\n"
 
+#: src/components/M14Panels.tsx
+msgid " Mécanisme à λ = {collapseLabel}"
+msgstr " Mécanisme à λ = {collapseLabel}"
+
 #: src/routes/_studio/report.tsx
 msgid ".docx téléchargé"
 msgstr ".docx téléchargé"
+
+#: src/releases/userChangelog.ts
+msgid "(ky, kz) recommandés"
+msgstr "(ky, kz) recommandés"
 
 #. placeholder {0}: template.name
 #. placeholder {1}: structure.beams.length
@@ -181,10 +189,6 @@ msgstr "6 DDL verrouillables"
 msgid "À quoi sert le Pass Projet 48 h ?"
 msgstr "À quoi sert le Pass Projet 48 h ?"
 
-#: src/releases/userChangelog.ts
-msgid "Accédez instantanément à tous les ateliers (FEM 2D, Assemblages, Sections composées, Optimiseur) via ⌘K."
-msgstr "Accédez instantanément à tous les ateliers (FEM 2D, Assemblages, Sections composées, Optimiseur) via ⌘K."
-
 #: src/routes/_marketing/index.tsx
 msgid "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, sections personnalisées PRS / RHS / CHS et optimiseur Pareto EC3 en un clic — annulable instantanément."
 msgstr "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, sections personnalisées PRS / RHS / CHS et optimiseur Pareto EC3 en un clic — annulable instantanément."
@@ -306,6 +310,14 @@ msgstr "Alu EN 1999"
 msgid "Amplitude"
 msgstr "Amplitude"
 
+#: src/components/M14Panels.tsx
+msgid "Analyse en cours…"
+msgstr "Analyse en cours…"
+
+#: src/releases/userChangelog.ts
+msgid "Analyse incrémentale λ avec rotules élasto-plastiques (My/Mpl,y + Mz/Mpl,z + (N/Npl)² ≥ 1) — courbe de capacité δ/Vb et séquence de rotules."
+msgstr "Analyse incrémentale λ avec rotules élasto-plastiques (My/Mpl,y + Mz/Mpl,z + (N/Npl)² ≥ 1) — courbe de capacité δ/Vb et séquence de rotules."
+
 #: src/components/CommandPalette.tsx
 msgid "Analyses & Normes"
 msgstr "Analyses & Normes"
@@ -348,6 +360,10 @@ msgstr "API & validation <0>↗</0>"
 #: src/routes/_studio/supports.tsx
 msgid "Appliquer « {0} » au nœud sélectionné"
 msgstr "Appliquer « {0} » au nœud sélectionné"
+
+#: src/components/M14Panels.tsx
+msgid "Appliquer (ky, kz) aux poteaux (1 clic)"
+msgstr "Appliquer (ky, kz) aux poteaux (1 clic)"
 
 #. placeholder {0}: activeBeamIds.length
 #: src/components/CompositeSectionStudio.tsx
@@ -394,6 +410,10 @@ msgstr "Appuis de bord (Sud · Est · Nord · Ouest)"
 #: src/releases/userChangelog.ts
 msgid "Appuis RDM 7 préconfigurés (encastrement, glissant-z…) éditables en un clic depuis la bibliothèque."
 msgstr "Appuis RDM 7 préconfigurés (encastrement, glissant-z…) éditables en un clic depuis la bibliothèque."
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Arrangement"
+msgstr "Arrangement"
 
 #: src/components/ParametricFrameModal.tsx
 msgid "Articuler les diagonales (barres de treillis)"
@@ -467,6 +487,10 @@ msgstr "Aucune charge définie — choisissez un scénario d'accélération ou a
 msgid "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 
+#: src/components/M14Panels.tsx
+msgid "Aucune rotule plastique avant λmax — capacité élastique."
+msgstr "Aucune rotule plastique avant λmax — capacité élastique."
+
 #: src/components/StudioM12Panels.tsx
 msgid "Aucune sélection (batch)"
 msgstr "Aucune sélection (batch)"
@@ -487,6 +511,11 @@ msgstr "Auteur"
 msgid "Auto-découpe"
 msgstr "Auto-découpe"
 
+#: src/components/M14Panels.tsx
+#: src/releases/userChangelog.ts
+msgid "Auto-flambement EC3 (α_cr)"
+msgstr "Auto-flambement EC3 (α_cr)"
+
 #: src/routes/_studio/geometry.tsx
 msgid "Barre de treillis (articuler N1/N2)"
 msgstr "Barre de treillis (articuler N1/N2)"
@@ -498,6 +527,10 @@ msgstr "Basculer FR / EN"
 #: src/releases/userChangelog.ts
 msgid "Basculez entre combinaisons ELU/ELS : tous les diagrammes se recalculent instantanément."
 msgstr "Basculez entre combinaisons ELU/ELS : tous les diagrammes se recalculent instantanément."
+
+#: src/releases/userChangelog.ts
+msgid "Basculez la combinaison modale et comparez la réponse combinée des modes proches."
+msgstr "Basculez la combinaison modale et comparez la réponse combinée des modes proches."
 
 #: src/components/ValidationModal.tsx
 msgid "Benchmark"
@@ -558,6 +591,10 @@ msgstr "Bloquez d'abord un DDL : le déplacement imposé s'applique aux DDL verr
 #: src/routes/_marketing/index.tsx
 msgid "Bois GL24h"
 msgstr "Bois GL24h"
+
+#: src/releases/userChangelog.ts
+msgid "Branche ascendante exacte + CQC"
+msgstr "Branche ascendante exacte + CQC"
 
 #: src/components/LicenseModal.tsx
 msgid "Branding du bureau d'études"
@@ -634,10 +671,6 @@ msgstr "Capture temps réel de la vue 3D (étape 1–4)"
 msgid "Caractéristiques de la poutre"
 msgstr "Caractéristiques de la poutre"
 
-#: src/releases/userChangelog.ts
-msgid "Cartographie Von Mises & flèches"
-msgstr "Cartographie Von Mises & flèches"
-
 #: src/routes/_studio/loads.tsx
 msgid "Cas"
 msgstr "Cas"
@@ -665,6 +698,10 @@ msgstr "Cas G / Q / W / S / Acc, générateurs EN 1991 (imposée, neige, vent, �
 #: src/routes/_studio/loads.tsx
 msgid "Catégorie"
 msgstr "Catégorie"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Catégorie de terrain"
+msgstr "Catégorie de terrain"
 
 #: src/routes/_studio/loads.tsx
 msgid "Catégorie du nouveau cas"
@@ -739,8 +776,8 @@ msgid "Chaque modèle d'ouverture est un vrai projet de bureau d'études : chois
 msgstr "Chaque modèle d'ouverture est un vrai projet de bureau d'études : choisissez-le ici, il s'ouvre profilé, appuyé et prêt à calculer dans l'atelier."
 
 #: src/releases/userChangelog.ts
-msgid "Chaque nouveauté propose un raccourci direct vers l'outil concerné avec mise en évidence pas à pas."
-msgstr "Chaque nouveauté propose un raccourci direct vers l'outil concerné avec mise en évidence pas à pas."
+msgid "Chaque rotule est horodatée par λ avec ses taux My, Mz et N."
+msgstr "Chaque rotule est horodatée par λ avec ses taux My, Mz et N."
 
 #: src/routes/loads.tsx
 #~ msgid "Charge ponctuelle"
@@ -774,6 +811,10 @@ msgstr "Charges et combinaisons EN 1990"
 msgid "Charges mobiles EN 1991-2"
 msgstr "Charges mobiles EN 1991-2"
 
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Charges réparties générées (kN/m)"
+msgstr "Charges réparties générées (kN/m)"
+
 #: src/routes/_marketing/index.tsx
 msgid "Charte graphique sur mesure"
 msgstr "Charte graphique sur mesure"
@@ -793,10 +834,6 @@ msgstr "Choisir un fichier…"
 #: src/releases/userChangelog.ts
 msgid "Choisissez la topologie, la nuance d'acier et la disposition de boulons — le calcul est recalculé à chaque modification."
 msgstr "Choisissez la topologie, la nuance d'acier et la disposition de boulons — le calcul est recalculé à chaque modification."
-
-#: src/releases/userChangelog.ts
-msgid "Choisissez un cas analytique (plaque trouée de Kirsch, dalle appuyée ou encastrée) et visualisez le maillage triangulaire."
-msgstr "Choisissez un cas analytique (plaque trouée de Kirsch, dalle appuyée ou encastrée) et visualisez le maillage triangulaire."
 
 #: src/routes/_studio/loads.tsx
 msgid "Cible"
@@ -819,6 +856,10 @@ msgstr "Classe de boulon"
 #: src/routes/_studio/report.tsx
 msgid "Classe flexion"
 msgstr "Classe flexion"
+
+#: src/releases/userChangelog.ts
+msgid "Classification sway / non-sway (αcr ≥ 10) et facteurs (ky, kz) des poteaux par distribution de rigidité Wood — application en 1 clic."
+msgstr "Classification sway / non-sway (αcr ≥ 10) et facteurs (ky, kz) des poteaux par distribution de rigidité Wood — application en 1 clic."
 
 #: src/routes/_studio/report.tsx
 msgid "Clause"
@@ -879,6 +920,10 @@ msgstr "Colonnes de boulons"
 #: src/routes/_studio/results.tsx
 msgid "Combinaison affichée"
 msgstr "Combinaison affichée"
+
+#: src/components/AdvancedPanels.tsx
+msgid "Combinaison modale"
+msgstr "Combinaison modale"
 
 #: src/releases/userChangelog.ts
 msgid "Combinaisons & ratios"
@@ -1053,6 +1098,10 @@ msgstr "Coupe EN — dimensions en mm"
 msgid "Coupe transversale"
 msgstr "Coupe transversale"
 
+#: src/releases/userChangelog.ts
+msgid "Courbe de capacité"
+msgstr "Courbe de capacité"
+
 #: src/routes/_marketing/index.tsx
 msgid "CQC / SRSS"
 msgstr "CQC / SRSS"
@@ -1085,6 +1134,11 @@ msgstr "Croix de contraintes principales"
 msgid "Cumul"
 msgstr "Cumul"
 
+#. placeholder {0}: seismic.direction
+#: src/components/AdvancedPanels.tsx
+msgid "Cumul masse modale ({0})"
+msgstr "Cumul masse modale ({0})"
+
 #: src/routes/_marketing/index.tsx
 msgid "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm."
 msgstr "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm."
@@ -1100,10 +1154,6 @@ msgstr "DDL hors plan (Uy, Rx, Rz) libres — activez le mode Plan 2D."
 #: src/routes/_marketing/index.tsx
 msgid "Découverte"
 msgstr "Découverte"
-
-#: src/releases/userChangelog.ts
-msgid "Découverte guidée"
-msgstr "Découverte guidée"
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Déformation plane"
@@ -1267,9 +1317,15 @@ msgstr "Diminue My ~ (L/2)² — le levier le plus fort sur la flexion"
 msgid "Directeur de la publication : le responsable éditorial du projet RDM Studio. Hébergeur du site et de la documentation : l'héberge statique de l'édition, dont les coordonnées sont publiées à la même date. Le logiciel lui-même, une fois installé comme PWA, s'exécute intégralement sur votre poste et n'est plus hébergé par qui que ce soit."
 msgstr "Directeur de la publication : le responsable éditorial du projet RDM Studio. Hébergeur du site et de la documentation : l'héberge statique de l'édition, dont les coordonnées sont publiées à la même date. Le logiciel lui-même, une fois installé comme PWA, s'exécute intégralement sur votre poste et n'est plus hébergé par qui que ce soit."
 
+#: src/components/AdvancedPanels.tsx
+#: src/components/ClimaticLoadsModal.tsx
 #: src/routes/_studio/loads.tsx
 msgid "Direction"
 msgstr "Direction"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Direction du vent"
+msgstr "Direction du vent"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Discrétiser"
@@ -1319,6 +1375,14 @@ msgstr "Documents"
 #: src/routes/_marketing/legal.tsx
 msgid "Données traitées localement : le projet courant (géométrie, profilés, charges, résultats), vos préférences d'affichage (perspective, calques, accrochage — conservées dans l'URL), votre préférence de langue et, si vous les saisissez, les métadonnées de branding de la couverture de rapport. Effacer les données du navigateur efface définitivement l'ensemble — aucune copie existe ailleurs."
 msgstr "Données traitées localement : le projet courant (géométrie, profilés, charges, résultats), vos préférences d'affichage (perspective, calques, accrochage — conservées dans l'URL), votre préférence de langue et, si vous les saisissez, les métadonnées de branding de la couverture de rapport. Effacer les données du navigateur efface définitivement l'ensemble — aucune copie existe ailleurs."
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Drangé amont (0,5μ1 | μ1)"
+msgstr "Drangé amont (0,5μ1 | μ1)"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Drangé aval (μ1 | 0,5μ1)"
+msgstr "Drangé aval (μ1 | 0,5μ1)"
 
 #: src/routes/_studio/report.tsx
 msgid "Drift SLS d_r / h ≤ 1/300 — appariement vertical des nœuds entre niveaux."
@@ -1418,10 +1482,6 @@ msgstr "Éléments"
 msgid "Éléments constitutifs"
 msgstr "Éléments constitutifs"
 
-#: src/releases/userChangelog.ts
-msgid "Éléments finis 2D (plaques DKT & élasticité plane) & Nouveautés"
-msgstr "Éléments finis 2D (plaques DKT & élasticité plane) & Nouveautés"
-
 #: src/components/ConnectionStudioModal.tsx
 msgid "Élévation de l'assemblage"
 msgstr "Élévation de l'assemblage"
@@ -1469,6 +1529,10 @@ msgstr "Enregistrer le projet courant"
 #: src/components/MovingLoadPanel.tsx
 msgid "Entraxe (m)"
 msgstr "Entraxe (m)"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Entraxe portiques (m)"
+msgstr "Entraxe portiques (m)"
 
 #: src/routes/_studio/report.tsx
 msgid "Enveloppe Convois Mobiles"
@@ -1592,10 +1656,6 @@ msgstr "exemples RDM – Flexion §6"
 #: src/routes/results.tsx
 #~ msgid "Exploitation EC3"
 #~ msgstr "Exploitation EC3"
-
-#: src/releases/userChangelog.ts
-msgid "Explorez chaque version avec ses cartes illustrées et lancez une visite interactive directement dans l'interface."
-msgstr "Explorez chaque version avec ses cartes illustrées et lancez une visite interactive directement dans l'interface."
 
 #: src/releases/userChangelog.ts
 msgid "Export .docx"
@@ -1786,9 +1846,20 @@ msgstr "Galerie de projets"
 msgid "Galet (kN)"
 msgstr "Galet (kN)"
 
+#: src/releases/userChangelog.ts
+msgid "Générateur climatique"
+msgstr "Générateur climatique"
+
 #: src/components/ProjectGalleryModal.tsx
 msgid "Générateur paramétrique (Rust)"
 msgstr "Générateur paramétrique (Rust)"
+
+#: src/components/ClimaticLoadsModal.tsx
+#: src/components/CommandPalette.tsx
+#: src/releases/userChangelog.ts
+#: src/routes/_studio/loads.tsx
+msgid "Générateur Vent & Neige (EN 1991)"
+msgstr "Générateur Vent & Neige (EN 1991)"
 
 #: src/routes/_studio/loads.tsx
 msgid "Générateurs EN 1991"
@@ -1931,6 +2002,14 @@ msgstr "Informations légales & confidentialité"
 msgid "Ingénieur"
 msgstr "Ingénieur"
 
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Injecter dans le modèle (1 clic)"
+msgstr "Injecter dans le modèle (1 clic)"
+
+#: src/releases/userChangelog.ts
+msgid "Injection 1 clic"
+msgstr "Injection 1 clic"
+
 #: src/routes/_marketing/index.tsx
 msgid "Inox 304L"
 msgstr "Inox 304L"
@@ -1947,10 +2026,6 @@ msgstr "Inspecter sur Étape 4"
 msgid "Inspecteur de section"
 msgstr "Inspecteur de section"
 
-#: src/releases/userChangelog.ts
-msgid "Inspectez les contraintes de Von Mises, le facteur Kt et la flèche maximale calculés localement en Rust/WASM."
-msgstr "Inspectez les contraintes de Von Mises, le facteur Kt et la flèche maximale calculés localement en Rust/WASM."
-
 #: src/components/CommandPalette.tsx
 msgid "Inverser la sélection"
 msgstr "Inverser la sélection"
@@ -1958,10 +2033,6 @@ msgstr "Inverser la sélection"
 #: src/components/CompositeSectionStudio.tsx
 msgid "IPE + platine semelle"
 msgstr "IPE + platine semelle"
-
-#: src/releases/userChangelog.ts
-msgid "Journal des nouveautés & visites guidées"
-msgstr "Journal des nouveautés & visites guidées"
 
 #: src/releases/userChangelog.ts
 msgid "L'action proposée corrige le modèle (appui manquant, section indéfinie…) immédiatement."
@@ -1978,6 +2049,10 @@ msgstr "L'édition Découverte est complète pour apprendre et calculer. Le Pass
 #: src/components/ConnectionStudioModal.tsx
 msgid "L'élévation de l'assemblage s'affiche au premier calcul."
 msgstr "L'élévation de l'assemblage s'affiche au premier calcul."
+
+#: src/releases/userChangelog.ts
+msgid "La branche 0..TB part de ag·S et rejoint le plateau 2,5·η."
+msgstr "La branche 0..TB part de ag·S et rejoint le plateau 2,5·η."
 
 #: src/components/LicenseModal.tsx
 msgid "La couverture des notes de calcul pré-remplira ces champs."
@@ -2048,6 +2123,10 @@ msgid "Le diagramme interactif montre la contrainte normale sur la hauteur de la
 msgstr "Le diagramme interactif montre la contrainte normale sur la hauteur de la section composée."
 
 #: src/releases/userChangelog.ts
+msgid "Le facteur critique global αcr classe le portique (seuil 10)."
+msgstr "Le facteur critique global αcr classe le portique (seuil 10)."
+
+#: src/releases/userChangelog.ts
 msgid "Le fichier .ifc embarque les points cartésiens, la connectivité et les sections de chaque membre."
 msgstr "Le fichier .ifc embarque les points cartésiens, la connectivité et les sections de chaque membre."
 
@@ -2112,12 +2191,20 @@ msgid "Les accélérations X, Y, Z se composent par cas pour l'analyse modale et
 msgstr "Les accélérations X, Y, Z se composent par cas pour l'analyse modale et sismique."
 
 #: src/releases/userChangelog.ts
+msgid "Les charges W/S générées remplacent les précédentes et recalculent le modèle."
+msgstr "Les charges W/S générées remplacent les précédentes et recalculent le modèle."
+
+#: src/releases/userChangelog.ts
 msgid "Les enveloppes agrègent toutes les combinaisons réglementaires en un seul diagramme."
 msgstr "Les enveloppes agrègent toutes les combinaisons réglementaires en un seul diagramme."
 
 #: src/releases/userChangelog.ts
 msgid "Les enveloppes min/max agrègent toutes les positions du convoi dans les diagrammes N, V, T et M."
 msgstr "Les enveloppes min/max agrègent toutes les positions du convoi dans les diagrammes N, V, T et M."
+
+#: src/releases/userChangelog.ts
+msgid "Les facteurs Wood η1/η2 pilotent ky et kz — appliquez-les en 1 clic."
+msgstr "Les facteurs Wood η1/η2 pilotent ky et kz — appliquez-les en 1 clic."
 
 #: src/releases/userChangelog.ts
 msgid "Les instabilités et données manquantes sont expliquées plutôt que jetées en console."
@@ -2203,17 +2290,9 @@ msgstr "Maillage (wireframe)"
 msgid "Maillage & factorisation en cours…"
 msgstr "Maillage & factorisation en cours…"
 
-#: src/releases/userChangelog.ts
-msgid "Maillage CDT & plaques 2D"
-msgstr "Maillage CDT & plaques 2D"
-
 #: src/components/Fem2dStudioModal.tsx
 msgid "Maillage h_max (mm)"
 msgstr "Maillage h_max (mm)"
-
-#: src/releases/userChangelog.ts
-msgid "Mailleur triangulaire CDT, contrainte/déformation plane (Kirsch) et flexion de plaques minces DKT (< 2 % Navier)."
-msgstr "Mailleur triangulaire CDT, contrainte/déformation plane (Kirsch) et flexion de plaques minces DKT (< 2 % Navier)."
 
 #: src/routes/_studio/results.tsx
 msgid "Maintien latéral mi-travée (kz = 0,5)"
@@ -2273,9 +2352,15 @@ msgstr "Matrice 6 DDL des appuis"
 msgid "Mécanisme détecté"
 msgstr "Mécanisme détecté"
 
+#: src/components/ClimaticLoadsModal.tsx
+#: src/components/M14Panels.tsx
 #: src/components/OptimizerModal.tsx
 msgid "Membre"
 msgstr "Membre"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Membres chargés"
+msgstr "Membres chargés"
 
 #: src/routes/_studio/results.tsx
 msgid "Membres inactifs (flambage / décompression) :"
@@ -2350,6 +2435,10 @@ msgstr "Modèle compacté : {0} poutre(s) découpée(s), {1} nœud(s) fusionné(
 msgid "Modèle du hero"
 msgstr "Modèle du hero"
 
+#: src/components/M14Panels.tsx
+msgid "Modèle indisponible — vérifiez les appuis."
+msgstr "Modèle indisponible — vérifiez les appuis."
+
 #: src/routes/_studio/results.tsx
 msgid "Modèle insuffisamment appuyé — vérifiez les liaisons avant de recalculer."
 msgstr "Modèle insuffisamment appuyé — vérifiez les liaisons avant de recalculer."
@@ -2406,6 +2495,10 @@ msgstr "Multimatière / joints / feu"
 msgid "Naval, levage & dynamique"
 msgstr "Naval, levage & dynamique"
 
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Neige — EN 1991-1-3"
+msgstr "Neige — EN 1991-1-3"
+
 #: src/routes/_studio/report.tsx
 #: src/routes/_studio/results.tsx
 msgid "Niveau"
@@ -2419,6 +2512,7 @@ msgstr "Niveaux (élévations Z)"
 #~ msgid "Niveaux de validation"
 #~ msgstr "Niveaux de validation"
 
+#: src/components/M14Panels.tsx
 #: src/routes/_studio/loads.tsx
 #: src/routes/_studio/supports.tsx
 msgid "Nœud"
@@ -2463,6 +2557,14 @@ msgstr "Nommez un groupe (ex. Poteaux) : l'optimiseur EC3 choisit UN profilé un
 #: src/components/ValidationModal.tsx
 msgid "Non validé"
 msgstr "Non validé"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Non-drangé (μ1 | μ1)"
+msgstr "Non-drangé (μ1 | μ1)"
+
+#: src/components/M14Panels.tsx
+msgid "Non-sway (αcr ≥ 10)"
+msgstr "Non-sway (αcr ≥ 10)"
 
 #: src/routes/_marketing/index.tsx
 msgid "Non. La clé RDM-PRO- est vérifiée localement : une licence perpétuelle reste active sans connexion. L'édition Pro ajoute le branding du bureau d'études sur les notes de calcul, le multi-matériaux étendu et le BIM IFC4 / SAF."
@@ -2699,10 +2801,6 @@ msgstr "Palette ⌘K"
 msgid "Palette de commandes"
 msgstr "Palette de commandes"
 
-#: src/releases/userChangelog.ts
-msgid "Palette de commandes ⌘K"
-msgstr "Palette de commandes ⌘K"
-
 #: src/components/OnboardingTour.tsx
 msgid "Palette de commandes contextuelle, ⌘Entrée pour calculer, ⌘P pour le rapport, Alt pour les raccourcis — tout tourne en moins de 20 ms, hors-ligne."
 msgstr "Palette de commandes contextuelle, ⌘Entrée pour calculer, ⌘P pour le rapport, Alt pour les raccourcis — tout tourne en moins de 20 ms, hors-ligne."
@@ -2898,6 +2996,10 @@ msgstr "Position de la coupe"
 msgid "Position du convoi"
 msgstr "Position du convoi"
 
+#: src/components/M14Panels.tsx
+msgid "Poteau"
+msgstr "Poteau"
+
 #: src/components/StudioM12Panels.tsx
 msgid "Poteaux, Traverses, Diagonales…"
 msgstr "Poteaux, Traverses, Diagonales…"
@@ -2976,6 +3078,10 @@ msgstr "Presets d'appui"
 #: src/components/ModelDataTable.tsx
 msgid "Presse-papiers illisible — attendu « x y z » par ligne"
 msgstr "Presse-papiers illisible — attendu « x y z » par ligne"
+
+#: src/releases/userChangelog.ts
+msgid "Pression de pointe qp(z) par catégorie de terrain et charges de neige μ1/μ2 (zones A1..E) projetées en charges réparties sur portique — injection en 1 clic."
+msgstr "Pression de pointe qp(z) par catégorie de terrain et charges de neige μ1/μ2 (zones A1..E) projetées en charges réparties sur portique — injection en 1 clic."
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Pression répartie q (kPa)"
@@ -3061,6 +3167,14 @@ msgstr "PRS symétrique"
 #: src/routes/_marketing/index.tsx
 msgid "Puis-je importer mes plans DXF ou STEP ?"
 msgstr "Puis-je importer mes plans DXF ou STEP ?"
+
+#: src/releases/userChangelog.ts
+msgid "Pushover plastique"
+msgstr "Pushover plastique"
+
+#: src/components/M14Panels.tsx
+msgid "Pushover plastique (EN 1998-1)"
+msgstr "Pushover plastique (EN 1998-1)"
 
 #: src/routes/_marketing/index.tsx
 msgid "Quelles normes sont couvertes ?"
@@ -3212,6 +3326,10 @@ msgid "Réglages normatifs & 41 benchmarks"
 msgstr "Réglages normatifs & 41 benchmarks"
 
 #: src/releases/userChangelog.ts
+msgid "Réglez Vb, terrain, zone de neige puis prévisualisez qp(z) et s en direct."
+msgstr "Réglez Vb, terrain, zone de neige puis prévisualisez qp(z) et s en direct."
+
+#: src/releases/userChangelog.ts
 msgid "Réimport sans perte"
 msgstr "Réimport sans perte"
 
@@ -3287,6 +3405,11 @@ msgstr "Répétition linéaire"
 #: src/components/MovingLoadPanel.tsx
 msgid "Réponse"
 msgstr "Réponse"
+
+#. placeholder {0}: seismic.method.toUpperCase()
+#: src/components/AdvancedPanels.tsx
+msgid "Réponse combinée ({0})"
+msgstr "Réponse combinée ({0})"
 
 #: src/viewport3d/ForceDiagrams3D.tsx
 msgid "Résoudre le modèle pour afficher les enveloppes."
@@ -3372,6 +3495,10 @@ msgstr "Scène temps réel · WebGL"
 #: src/routes/_marketing/index.tsx
 #~ msgid "Schéma structurel d'un portique chargé"
 #~ msgstr "Schéma structurel d'un portique chargé"
+
+#: src/releases/userChangelog.ts
+msgid "Se(T) = ag·S·[1 + (T/TB)(η·2,5 − 1)] sur 0..TB et combinaison CQC de Der Kiureghian pour les modes proches."
+msgstr "Se(T) = ag·S·[1 + (T/TB)(η·2,5 − 1)] sur 0..TB et combinaison CQC de Der Kiureghian pour les modes proches."
 
 #. placeholder {0}: def.name
 #. placeholder {1}: activeBeamIds.length
@@ -3467,6 +3594,10 @@ msgstr "Sélectionnez une poutre et lancez le calcul"
 msgid "Sélectionnez une poutre pour éditer ses caractéristiques."
 msgstr "Sélectionnez une poutre pour éditer ses caractéristiques."
 
+#: src/releases/userChangelog.ts
+msgid "Séquence de rotules"
+msgstr "Séquence de rotules"
+
 #: src/components/ValidationModal.tsx
 msgid "seuil 3 %"
 msgstr "seuil 3 %"
@@ -3482,6 +3613,10 @@ msgstr "Signaler un blocage / Idée"
 #: src/components/AdvancedPanels.tsx
 msgid "Sismique EN 1998-1"
 msgstr "Sismique EN 1998-1"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "sk explicite (kN/m²)"
+msgstr "sk explicite (kN/m²)"
 
 #: src/components/AdvancedPanels.tsx
 msgid "Sol"
@@ -3523,6 +3658,18 @@ msgstr "Sous-cas"
 msgid "Spectre élastique"
 msgstr "Spectre élastique"
 
+#: src/releases/userChangelog.ts
+msgid "Spectre EN 1998-1 exact, CQC/SRSS & partage #p= zéro octet"
+msgstr "Spectre EN 1998-1 exact, CQC/SRSS & partage #p= zéro octet"
+
+#: src/releases/userChangelog.ts
+msgid "Spectre exact"
+msgstr "Spectre exact"
+
+#: src/releases/userChangelog.ts
+msgid "SRSS | CQC"
+msgstr "SRSS | CQC"
+
 #: src/routes/_studio/geometry.tsx
 msgid "Standard"
 msgstr "Standard"
@@ -3550,10 +3697,6 @@ msgstr "Studio Assemblages"
 #: src/releases/userChangelog.ts
 msgid "Studio Assemblages EC3-1-8"
 msgstr "Studio Assemblages EC3-1-8"
-
-#: src/releases/userChangelog.ts
-msgid "Studio Éléments Finis 2D"
-msgstr "Studio Éléments Finis 2D"
 
 #: src/components/CommandPalette.tsx
 #: src/components/CompositeSectionStudio.tsx
@@ -3703,6 +3846,10 @@ msgstr "Temps WASM"
 #: src/components/WhatsNewModal.tsx
 msgid "Terminer"
 msgstr "Terminer"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Terrain"
+msgstr "Terrain"
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Théorie"
@@ -3856,6 +4003,10 @@ msgstr "Unités SI strictes"
 msgid "Unités SI strictes (m)"
 msgstr "Unités SI strictes (m)"
 
+#: src/releases/userChangelog.ts
+msgid "uPlot trace δ (cm) contre Vb (kN) jusqu'au mécanisme."
+msgstr "uPlot trace δ (cm) contre Vb (kN) jusqu'au mécanisme."
+
 #: src/routes/_studio/report.tsx
 msgid "URL de partage"
 msgstr "URL de partage"
@@ -3887,6 +4038,22 @@ msgstr "Validation locale"
 #: src/components/ValidationModal.tsx
 msgid "Validé"
 msgstr "Validé"
+
+#: src/components/M14Panels.tsx
+msgid "Vb (kN)"
+msgstr "Vb (kN)"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Vb,map (m/s)"
+msgstr "Vb,map (m/s)"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Vent — EN 1991-1-4"
+msgstr "Vent — EN 1991-1-4"
+
+#: src/releases/userChangelog.ts
+msgid "Vent & Neige EN 1991, auto-flambement EC3 §5.2.2 & pushover plastique"
+msgstr "Vent & Neige EN 1991, auto-flambement EC3 §5.2.2 & pushover plastique"
 
 #: src/routes/_marketing/legal.tsx
 msgid "Vente. Les commandes d'abonnements ou de licences perpétuelles sont conclus directement avec l'éditeur au moment de l'ouverture de la boutique ; le droit de rétractation de 14 jours s'applique aux consommateurs pour tout contenu numérique non encore activé, conformément aux articles L221-18 et suivants du Code de la consommation. Les clés activées avant la rétractation donnent lieu à un remboursement au prorata des fonctions déjà utilisées."
@@ -3971,6 +4138,10 @@ msgstr "Vider les charges"
 msgid "Visite guidée illustrée"
 msgstr "Visite guidée illustrée"
 
+#: src/components/M14Panels.tsx
+msgid "Voilement de portique (αcr < 10)"
+msgstr "Voilement de portique (αcr < 10)"
+
 #: src/components/WhatsNewModal.tsx
 msgid "Voir dans l'interface →"
 msgstr "Voir dans l'interface →"
@@ -4031,6 +4202,22 @@ msgstr "Zéro lien mort"
 #: src/routes/_marketing/index.tsx
 #~ msgid "zéro télémétrie"
 #~ msgstr "zéro télémétrie"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Zone"
+msgstr "Zone"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Zone de neige"
+msgstr "Zone de neige"
+
+#: src/releases/userChangelog.ts
+msgid "αcr & badge sway"
+msgstr "αcr & badge sway"
+
+#: src/components/M14Panels.tsx
+msgid "δ (cm)"
+msgstr "δ (cm)"
 
 #: src/components/ScenarioCompareModal.tsx
 msgid "Δ CO₂"

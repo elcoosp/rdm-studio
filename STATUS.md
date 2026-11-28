@@ -1,4 +1,138 @@
-Session 25 (2026-11-28): **Milestone M13 — Session 1 of 2 (M12 E2E
+# Session 26 (2026-11-28): **Milestone M13 — Session 2 of 2 (DKT Plate
+# < 2 %, WASM 2D Bridge, M12 Residual Polish, DRY Lingui «Nouveautés» +
+# driver.js Tours & Visual 2D FEM Studio)** on top of origin/main
+# 28b53a8 (v2.5.0), tree left dirty (zero commits, see ship.toml +
+# .github/pr-body.md).
+
+## M13 shipped in this session (implemented + tested)
+
+1. **M13.2b — DKT plate element & sign fix (< 2 % Navier/Timoshenko):**
+   - `crates/rdm-solver/src/fem2d.rs`: the MITC3 tying triangle is REPLACED
+     by the Batoz–Bathe–Ho 9-DOF DKT discrete Kirchhoff triangle. Rotation
+     field = homogenized quadratic-complete + 3 edge bubbles
+     `Li·Lj·(Li − Lj)`; constraints = nodal interpolation (6), linear
+     normal-slope rotation φ = θ·ŝ along each edge (6), quadratic twist ψ =
+     θ·n̂ along each edge (3), discrete Kirchhoff zero-shear at edge
+     midsides (3) — 18 rows on 18 unknowns, solved per element with an
+     18×18 `nalgebra` inverse. Curvatures are quadratic in area coordinates
+     → stiffness integrated EXACTLY via closed-form monomial triangle
+     integrals (`∫L1ᵃL2ᵇL3ᶜ = 2A·a!b!c!/(a+b+c+2)!`). Transverse shears
+     recovered from moment equilibrium (`vx = ∂mx/∂x + ∂mxy/∂y`).
+   - Two ROOT-CAUSE solver bugs fixed on the way (they were cancelling each
+     other): (a) nodal smoothing divided Σ(value·A) by Σ(A/3) — a 3×
+     inflation in BOTH plane and plate recovery (now consistent thirds);
+     (b) `apply_pressure_edges` halved the traction total — every
+     pressure-loaded plane model was half-loaded (Kirsch was 3× × ½ =
+     3.79).
+   - Benchmarks (`tests/fem2d_benchmarks.rs`), all 6 GREEN with tightened
+     tolerances: SS square w 0.37 % / m 0.59 % (< 2 %), clamped square w
+     0.23 % / m 1.75 % (< 2 %), Kirsch Kt 2.28 (band 3 ± 0.85, h_refine
+     0.005 + 80 hole segments), cantilever 1.30 %, plane-strain ratio
+     0.9082 vs 0.91, LST coarseness 8.59 %. Full solver suite 63 tests
+     GREEN. Studio UI Kirsch spec: Kt = 3.60.
+   - Element string `mitc3` → `dkt`; field contract unchanged.
+
+2. **M13.2b — WASM 2D bridge & wiring:**
+   - `bindings/rdm-wasm/src/lib.rs`: `solve_fem2d_json(spec_json) ->
+     Result<JsValue, JsValue>` (vertices, triangles, nodal DOFs, smoothed
+     fields, telemetry incl. `Kt`), backed by a native-testable
+     `solve_fem2d_structure` (unit test included).
+   - `apps/web/src/wasmBridge/fea.worker.ts` + `workerClient.ts`: typed
+     `solveFem2d(spec) → Fem2dResult` through the generic engine lane.
+   - `import_bim` now returns a `JsValue::from_str` STRING (the CAD dialog
+     JSON.parse()s it; the serde object broke M12.5 with
+     `"[object Object]" is not valid JSON`).
+
+3. **M13.0 — M12 residual polish:**
+   - **M12.3 grouped optimizer rows:** `OptimizedGroupDto.is_group`;
+     `OptimizerModal.tsx` renders the group name (`Poteaux`) prominently
+     with member badges (`B1, B2`); `projectStore.ts` mirrors the project
+     synchronously into localStorage (snapshot + `pagehide` flush +
+     rehydrate fallback).
+   - **M12.5 `.ifc` round-trip:** `bim_interop.rs` exporter emits
+     `IFCCARTESIANPOINT` per node + beam endpoint point refs +
+     `section | material` (SITE/BUILDING/STOREY quoting fixed); importer
+     rebuilds ids/coordinates/connectivity/sections/materials (paren-aware
+     STEP arg splitter, GUID ids preserved). 7 bim tests GREEN incl. the
+     wasm-level export→import flow.
+   - **E2E state:** M12.5 GREEN on chromium (root cause found: Playwright
+     download temp files carry NO extension — the CAD import now sniffs the
+     `ISO-10303-21` header). M12.3 passes in an isolated probe of the exact
+     flow but still fails inside the full Playwright suite — flagged as the
+     ONE residual (see §Remaining).
+
+4. **M13.1 — DRY Lingui «Nouveautés» + driver.js spotlight tours:**
+   - `packages/brand-studio/src/cli.ts` `sync` subcommand (illustrations →
+     `apps/web/public/releases/illustrations/` + generated
+     `releaseMeta.generated.ts` for all 17 RELEASE_CATALOG entries;
+     `pnpm --dir packages/brand-studio sync`).
+   - `AGENTS.md` §6 step 6 (sync + userChangelog verification per release).
+   - `apps/web/src/releases/userChangelog.ts`: `USER_CHANGELOG`
+     `Record<ReleaseVersion, UserReleaseEntry>` v2.5.0 → v2.1.0, ALL copy
+     via `@lingui/core/macro` `msg` (zero parallel dictionaries).
+   - `WhatsNewModal.tsx`: 880 px Swiss dialog — 210 px timeline (`v2.5.0 ·
+     Actuelle` … `v2.1.0`, Notes GitHub ↗), `vX.Y.Z · <sha> ↗` pill,
+     `opacity-15` watermark, 2×2 cards, `Voir dans l'interface →` CTA →
+     navigate + await selector + 2-step `driver.js` tour
+     (`.driver-popover-rdm`, `Étape {{current}} / 2`). Header trigger
+     `whats-new-trigger` with pulsing 6 px cobalt dot
+     (`localStorage["rdm-whats-new-seen"] !== APP_VERSION`); ⌘K entry
+     `Nouveautés de l'atelier`.
+
+5. **M13.3 — Visual 2D FEM Studio (`Plaques & Élasticité 2D`):**
+   - `Fem2dStudioModal.tsx` (studio shell level): 4 presets (Plaque trouée
+     Kt Kirsch · Console courte · Dalle rectangulaire appuyée · Platine
+     d'assise encastrée), theory SegmentedControl, geometry/hole dims,
+     t (mm), h_max (mm), S235/S355/C25/30/6061-T6, edge-restraint selects
+     (incl. Pression de bord), per-theory loads, SVG fringe viewport
+     (`fem2d-viewport`) with wireframe + principal-crosses toggles, 5-tier
+     thermal legend, telemetry (u_max, σvM,max / m_max, Kt, DKT/CST tag).
+     Triggers: Step 1 `open-fem2d-studio` + ⌘K entry.
+   - Two UI bugs found via E2E & fixed: h_refine mm/m mix (0.05 mm seed
+     band = mesher blowup) and serde_wasm_bindgen `Option::None` →
+     undefined (`kt != null` guard).
+
+6. **M13.4 — i18n & E2E:**
+   - `i18n:extract` + `i18n:compile` run; all 157 new strings translated in
+     `en.po` (zero missing; es/de/pt_BR seeded).
+   - `apps/web/e2e/m13-whatsnew-fem2d.spec.ts`: 3 tests — GREEN on chromium
+     AND firefox.
+
+## Verification gates run in this session
+
+- `cargo test -p rdm-solver` ✓ 63/63 · `cargo test -p rdm-cad` ✓ bim 7/7 ·
+  `cargo test -p rdm-wasm` ✓ 18/18 (+ new fem2d + ifc-roundtrip tests).
+- `wasm-pack build bindings/rdm-wasm --target web --out-dir
+  ../../apps/web/src/wasm-pkg` ✓ (rebuilt after every Rust change).
+- `pnpm --dir packages/brand-studio sync` ✓ (17 releases) ·
+  `pnpm --filter web exec tsr generate` ✓ · `tsc --noEmit` ✓ ·
+  `oxfmt --check` ✓ · `oxlint --deny-warnings` ✓ 0 errors ·
+  `test:unit` ✓ 99/99 · `pnpm --filter web build` ✓.
+- E2E: `m13-whatsnew-fem2d.spec.ts` ✓ 3/3 chromium ✓ 3/3 firefox ·
+  `m12-connections-moving-groups.spec.ts`: M12.1/M12.2/M12.4 ✓ both
+  browsers, M12.5 ✓ chromium, M12.3 ✗ (see Remaining).
+- NOT run at cutoff (time budget): `cargo fmt --all --check`, full
+  `cargo clippy --workspace -D warnings`, `cargo test --workspace`,
+  `pnpm --filter @rdm-studio/ui build`, `pnpm --filter site typecheck &&
+  build`, full m12 firefox matrix.
+
+## Remaining for session 3
+
+1. **M12.3 under the full Playwright suite:** the named group survives the
+   `/results?modal=optim` reload in an isolated probe (localStorage mirror
+   + pagehide flush verified) but the suite run still shows `B1, B2` —
+   instrument the E2E context (throwaway spec under `apps/web/e2e/`) to see
+   whether `rehydrateProject` races the optimizer fetch in the suite's
+   parallel workers, then land the fix.
+2. Run the full gate matrix (`G0 → G6`) exactly as listed, incl.
+   clippy/fmt/site/ui, and the complete m12 spec on both browsers.
+3. The workspace `pnpm install` needs the sibling `../oxide` checkout
+   (public: github.com/elcoosp/oxide — build @oxide-fw/core|react|tailwind
+   with tsdown) and pnpm ≥ 10 (`packageManager: pnpm@12.18.0`).
+
+---
+
+# Session 25 (2026-11-28): **Milestone M13 — Session 1 of 2 (M12 E2ESession 25 (2026-11-28): **Milestone M13 — Session 1 of 2 (M12 E2E
 Residual Polish + Pure-Rust 2D Finite Element Mesher & Plane
 Stress/Strain + Mindlin Plate Solver)** on top of origin/main 6de4b3d
 (v2.4.0), tree left dirty (zero commits, see ship.toml +

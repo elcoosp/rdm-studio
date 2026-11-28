@@ -13,6 +13,20 @@ export interface ReleaseMeta {
 
 export const RELEASE_META: readonly ReleaseMeta[] = [
   {
+    version: "2.6.0",
+    date: "2026-11-28",
+    sha: "a9387c9",
+    githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/2.6.0",
+    illustrationPath: null,
+  },
+  {
+    version: "2.7.0",
+    date: "2026-11-28",
+    sha: "a9387c9",
+    githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/2.7.0",
+    illustrationPath: null,
+  },
+  {
     version: "v1.0.0",
     date: "2026-11-25",
     sha: "dcf0eb6",

@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { demoProject, quickStartProject, useProjectStore } from "./projectStore";
+import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
+import { demoProject, quickStartProject, rehydrateProject, useProjectStore } from "./projectStore";
 
 describe("project store (zustand + zundo)", () => {
   beforeEach(() => {
@@ -240,5 +240,74 @@ describe("project store (zustand + zundo)", () => {
     } else {
       throw new Error("nodal load expected");
     }
+  });
+});
+
+// M14.0 (M12.3 full-suite race): rehydrateProject reads BOTH stores and
+// loads the newest `saved_at` stamp instead of trusting IndexedDB
+// unconditionally (the debounced/pagehide write can land late in the
+// parallel Playwright suite). In the node vitest env IndexedDB is absent,
+// so the localStorage mirror decides — exactly the fallback under test.
+describe("rehydrateProject newest-wins selection", () => {
+  const LS_KEY = "rdm-studio-project-snapshot";
+  let backing: Map<string, string>;
+
+  beforeEach(() => {
+    backing = new Map<string, string>();
+    const stub = {
+      getItem: (k: string) => (backing.has(k) ? (backing.get(k) as string) : null),
+      setItem: (k: string, v: string) => {
+        backing.set(k, v);
+      },
+      removeItem: (k: string) => {
+        backing.delete(k);
+      },
+      clear: () => {
+        backing.clear();
+      },
+    };
+    vi.stubGlobal("window", { localStorage: stub });
+    vi.stubGlobal("localStorage", stub);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("loads a stamped localStorage envelope", async () => {
+    const project = quickStartProject("portal-frame");
+    project.name = "Poteaux renommés";
+    const envelope = { version: 1, saved_at: Date.now(), project };
+    backing.set(LS_KEY, JSON.stringify(envelope));
+    const loaded = await rehydrateProject();
+    expect(loaded).toBe(true);
+    expect(useProjectStore.getState().project.name).toBe("Poteaux renommés");
+  });
+
+  it("migrates a legacy raw localStorage snapshot", async () => {
+    const project = quickStartProject("warren-truss");
+    project.name = "Legacy raw";
+    backing.set(LS_KEY, JSON.stringify(project));
+    const loaded = await rehydrateProject();
+    expect(loaded).toBe(true);
+    expect(useProjectStore.getState().project.name).toBe("Legacy raw");
+    // The legacy copy is upgraded to the stamped envelope on backfill.
+    const backfilled = JSON.parse(backing.get(LS_KEY) ?? "{}") as {
+      version?: number;
+      saved_at?: number;
+    };
+    expect(backfilled.version).toBe(1);
+    expect(typeof backfilled.saved_at).toBe("number");
+  });
+
+  it("ignores a corrupt snapshot and reports nothing to load", async () => {
+    backing.set(LS_KEY, "{not json at all");
+    const loaded = await rehydrateProject();
+    expect(loaded).toBe(false);
+  });
+
+  it("reports false with no persisted copy at all", async () => {
+    const loaded = await rehydrateProject();
+    expect(loaded).toBe(false);
   });
 });

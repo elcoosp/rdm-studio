@@ -64,6 +64,10 @@ export type TelemetryEventKind =
   | "tour_started"
   | "tour_completed"
   | "tour_skipped"
+  // M13.1 Nouveautés dialog + M13.3 2D FEM studio
+  | "whats_new_opened"
+  | "whats_new_cta"
+  | "fem2d_solved"
   | "feedback_submitted"
   | "optout_toggled"
   // Site / docs marketing
@@ -120,6 +124,9 @@ const ALLOWLIST: Record<TelemetryEventKind, string[]> = {
   solve_attempted: ["n_nodes", "n_beams", "n_load_cases"],
   solver_fault: ["fault"],
   advanced_panel_used: ["panel"],
+  whats_new_opened: ["version"],
+  whats_new_cta: ["version", "route"],
+  fem2d_solved: ["theory", "n_elements"],
   section_cut_used: ["axis"],
   force_diagram_toggled: ["visible"],
   export_completed: ["format"],

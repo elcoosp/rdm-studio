@@ -1250,6 +1250,54 @@ export function nextNodeId(project: ProjectData): number {
 
 // --- idb-keyval persistence (debounced) --------------------------------
 let persistTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * M14.0 (M12.3 full-suite race): every persisted copy carries a monotonic
+ * `saved_at` stamp. The `/results?modal=optim` full navigation fires
+ * `pagehide` while the debounced IndexedDB write may still be in flight —
+ * and in the parallel Playwright suite a PREVIOUS page's late IDB commit
+ * can even land after the current page's. `rehydrateProject` therefore
+ * reads BOTH stores and loads whichever stamp is newer instead of
+ * trusting IDB unconditionally.
+ */
+interface PersistedEnvelope {
+  version: 1;
+  saved_at: number;
+  project: ProjectData;
+}
+
+let lastSavedAt = 0;
+
+function nowStamp(): number {
+  lastSavedAt = Math.max(Date.now(), lastSavedAt + 1);
+  return lastSavedAt;
+}
+
+function envelope(project: ProjectData): PersistedEnvelope {
+  return { version: 1, saved_at: nowStamp(), project };
+}
+
+/** Legacy raw project (pre-M14.0) → stamp 0; envelope → verbatim. */
+function normalizePersisted(raw: unknown): PersistedEnvelope | null {
+  if (raw === null || typeof raw !== "object") {
+    return null;
+  }
+  const candidate = raw as Partial<PersistedEnvelope> & { structure?: unknown };
+  if (
+    candidate.version === 1 &&
+    typeof candidate.saved_at === "number" &&
+    candidate.project !== null &&
+    typeof candidate.project === "object" &&
+    candidate.project.structure !== undefined
+  ) {
+    return raw as PersistedEnvelope;
+  }
+  if (candidate.structure !== undefined) {
+    return { version: 1, saved_at: 0, project: raw as ProjectData };
+  }
+  return null;
+}
+
 useProjectStore.subscribe((state) => {
   // M12.3: the localStorage mirror is written SYNCHRONOUSLY on every change
   // so a navigation inside the 300 ms debounce window (member-group E2E)
@@ -1259,7 +1307,7 @@ useProjectStore.subscribe((state) => {
     clearTimeout(persistTimer);
   }
   persistTimer = setTimeout(() => {
-    void idbSet(IDB_KEY, state.project);
+    idbSet(IDB_KEY, envelope(state.project)).catch(() => undefined);
   }, 300);
 });
 
@@ -1272,7 +1320,7 @@ const LS_SNAPSHOT_KEY = "rdm-studio-project-snapshot";
 function snapshotToLocalStorage(): void {
   try {
     const project = useProjectStore.getState().project;
-    window.localStorage.setItem(LS_SNAPSHOT_KEY, JSON.stringify(project));
+    window.localStorage.setItem(LS_SNAPSHOT_KEY, JSON.stringify(envelope(project)));
   } catch {
     // Quota errors are non-fatal: idb-keyval remains the primary store.
   }
@@ -1285,7 +1333,7 @@ function flushPersist(): void {
     persistTimer = undefined;
   }
   snapshotToLocalStorage();
-  void idbSet(IDB_KEY, useProjectStore.getState().project);
+  idbSet(IDB_KEY, envelope(useProjectStore.getState().project)).catch(() => undefined);
 }
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", flushPersist);
@@ -1307,25 +1355,66 @@ export function redoModel(): void {
   useProjectStore.temporal.getState().redo();
 }
 
-/** Rehydrates the last persisted project, if any. */
-export async function rehydrateProject(): Promise<boolean> {
-  const stored = (await idbGet(IDB_KEY)) as ProjectData | undefined;
-  if (stored !== undefined) {
-    useProjectStore.getState().loadProject(stored);
-    return true;
+/** Reads a legacy-or-envelope IDB entry, `null` on any failure. */
+async function readIdbEnvelope(): Promise<PersistedEnvelope | null> {
+  try {
+    const raw = (await idbGet(IDB_KEY)) as unknown;
+    if (raw === undefined) {
+      return null;
+    }
+    return normalizePersisted(raw);
+  } catch {
+    return null;
   }
-  // M12.3: the synchronous localStorage snapshot wins when the debounced
-  // (or pagehide-time) IndexedDB write did not complete before unload.
+}
+
+/** Reads the localStorage snapshot, `null` when absent or corrupt. */
+function readLsEnvelope(): PersistedEnvelope | null {
   try {
     const snapshot = window.localStorage.getItem(LS_SNAPSHOT_KEY);
-    if (snapshot !== null) {
-      const parsed = JSON.parse(snapshot) as ProjectData;
-      useProjectStore.getState().loadProject(parsed);
-      void idbSet(IDB_KEY, parsed);
-      return true;
+    if (snapshot === null) {
+      return null;
     }
+    return normalizePersisted(JSON.parse(snapshot) as unknown);
   } catch {
-    // Corrupt snapshot: fall through to the default template.
+    return null;
   }
-  return false;
+}
+
+/**
+ * Rehydrates the last persisted project, if any.
+ *
+ * M14.0 (M12.3 full-suite race): the IDB entry can be STALE — the previous
+ * page's debounced or `pagehide` write may not have committed before the
+ * navigation, and in the parallel suite an older page's late commit can
+ * even land after the current one. Both stores are read CONCURRENTLY and
+ * the copy with the newest `saved_at` stamp wins (legacy un-stamped
+ * entries lose against any stamped one).
+ */
+export async function rehydrateProject(): Promise<boolean> {
+  const fromIdb = await readIdbEnvelope();
+  const fromLs = readLsEnvelope();
+  const newest = (() => {
+    if (fromIdb === null) return fromLs;
+    if (fromLs === null) return fromIdb;
+    return fromLs.saved_at >= fromIdb.saved_at ? fromLs : fromIdb;
+  })();
+  if (newest === null) {
+    return false;
+  }
+  useProjectStore.getState().loadProject(newest.project);
+  // Backfill the losing store so both converge on the loaded copy.
+  // IndexedDB may be unavailable (node env, private mode): the
+  // synchronous LS mirror remains the source of truth.
+  try {
+    idbSet(IDB_KEY, newest).catch(() => undefined);
+  } catch {
+    // IndexedDB unavailable: LS stays the store.
+  }
+  try {
+    window.localStorage.setItem(LS_SNAPSHOT_KEY, JSON.stringify(newest));
+  } catch {
+    // Quota errors are non-fatal.
+  }
+  return true;
 }

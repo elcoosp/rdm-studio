@@ -12,6 +12,8 @@ import init, {
   custom_section_preview,
   ec3_connection_check,
   export_bim,
+  auto_buckling_lengths_json,
+  generate_climatic_loads_json,
   generate_env_loads_json,
   generate_parametric_structure,
   import_bim,
@@ -29,6 +31,8 @@ import init, {
   project_fingerprint,
   run_validation_suite,
   section_stress_grid,
+  pushover_analysis_json,
+  seismic_modal_combine_json,
   seismic_spectrum_json,
   solve,
   solve_fem2d_json,
@@ -149,6 +153,7 @@ export interface EngineCallRequest {
     | "optimize_sections_json"
     | "buckling_analysis_json"
     | "seismic_spectrum_json"
+    | "seismic_modal_combine_json"
     | "export_bim"
     | "multi_material_check_json"
     | "moving_loads_envelope_json"
@@ -160,7 +165,10 @@ export interface EngineCallRequest {
     | "pattern_loads_envelope_json"
     | "storey_drift_json"
     | "import_bim"
-    | "solve_fem2d_json";
+    | "solve_fem2d_json"
+    | "generate_climatic_loads_json"
+    | "auto_buckling_lengths_json"
+    | "pushover_analysis_json";
   args: unknown[];
 }
 
@@ -405,6 +413,31 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
             JSON.stringify(args[3]),
           );
           break;
+        case "seismic_modal_combine_json":
+          result = seismic_modal_combine_json(
+            serializeProjectForWasm(args[0]),
+            args[1] as number,
+            args[2] as string,
+            args[3] as string,
+            args[4] as string,
+            args[5] as string,
+          );
+          break;
+        case "generate_climatic_loads_json":
+          result = generate_climatic_loads_json(
+            serializeProjectForWasm(args[0]),
+            JSON.stringify(args[1] ?? {}),
+          );
+          break;
+        case "auto_buckling_lengths_json":
+          result = auto_buckling_lengths_json(serializeProjectForWasm(args[0]));
+          break;
+        case "pushover_analysis_json":
+          result = pushover_analysis_json(
+            serializeProjectForWasm(args[0]),
+            JSON.stringify(args[1] ?? {}),
+          );
+          break;
         case "export_bim":
           result = export_bim(serializeProjectForWasm(args[0]), args[1] as string);
           break;
@@ -455,7 +488,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           break;
         case "import_bim":
           // eslint-disable-next-line no-console -- temporary probe
-          console.log("[probe-worker] import_bim begin", typeof args[0], (args[0] as string)?.length);
+          console.log(
+            "[probe-worker] import_bim begin",
+            typeof args[0],
+            (args[0] as string)?.length,
+          );
           result = import_bim(
             args[0] as string,
             args[1] as string,

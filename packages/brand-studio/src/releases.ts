@@ -162,9 +162,9 @@ export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
   },
   {
     version: "v2.6.0",
-    title: "2D Surface FEM (Plane & DKT Plates), Nouveautés & Swiss Metrology",
-    subtitle: "CDT triangular mesher · CST plane stress & DKT plate bending · Interactive tours",
-    tags: ["2D Surface FEM", "DKT Plates & CST", "Nouveautés Tours"],
+    title: "2D Surface FEM, EN 1991 Wind/Snow, Auto-Buckling & Pushover",
+    subtitle: "DKT Plates & CST · EN 1991-1-3/1-4 Climatic · Sway α_cr & Plastic Pushover",
+    tags: ["2D FEM (DKT/CST)", "EN 1991 Wind/Snow", "Sway & Pushover"],
     stitchIllustrationPrompt:
       "Isometric 3D architectural engineering illustration on a pure solid #FFFFFF background, zero text, zero labels, zero numbers, zero logos: a structural plate with a circular central cutout subdivided into a precision Delaunay triangular finite element mesh showing smooth thermal stress contours from #1D4ED8 cobalt to #06B6D4 cyan, #10B981 emerald, #F59E0B amber, and #DC2626 crimson, studio daylight.",
   },

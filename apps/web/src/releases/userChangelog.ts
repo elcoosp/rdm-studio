@@ -13,7 +13,14 @@ import type { MessageDescriptor } from "@lingui/core";
 import { RELEASE_META } from "./releaseMeta.generated";
 
 /** The five releases surfaced in the `Nouveautés` timeline (newest first). */
-export type ReleaseVersion = "v2.6.0" | "v2.5.0" | "v2.4.0" | "v2.3.0" | "v2.2.0" | "v2.1.0";
+export type ReleaseVersion =
+  | "v2.7.0"
+  | "v2.6.0"
+  | "v2.5.0"
+  | "v2.4.0"
+  | "v2.3.0"
+  | "v2.2.0"
+  | "v2.1.0";
 
 /** One spotlight-tour target: a route to open + the DOM selector to wait for. */
 export interface TourStop {
@@ -56,48 +63,83 @@ export const COMMAND_PALETTE_SELECTOR = "#rdm-cmdk";
 export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
   "v2.6.0": {
     version: "v2.6.0",
-    title: msg`Éléments finis 2D (plaques DKT & élasticité plane) & Nouveautés`,
+    title: msg`Spectre EN 1998-1 exact, CQC/SRSS & partage #p= zéro octet`,
     cards: [
       {
-        icon: "frame",
-        step: msg`Étape 1`,
-        standard: "FEM 2D · CST / DKT",
-        title: msg`Studio Éléments Finis 2D`,
-        summary: msg`Mailleur triangulaire CDT, contrainte/déformation plane (Kirsch) et flexion de plaques minces DKT (< 2 % Navier).`,
-        stop: {
-          route: "/geometry",
-          search: { modal: "fem2d" },
-          selector: '[data-testid="fem2d-studio-modal"]',
-        },
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "EN 1998-1 §3.2.2.2",
+        title: msg`Branche ascendante exacte + CQC`,
+        summary: msg`Se(T) = ag·S·[1 + (T/TB)(η·2,5 − 1)] sur 0..TB et combinaison CQC de Der Kiureghian pour les modes proches.`,
+        stop: { route: "/results", selector: '[data-testid="seismic-combine-controls"]' },
         tour: [
           {
-            title: msg`Maillage CDT & plaques 2D`,
-            text: msg`Choisissez un cas analytique (plaque trouée de Kirsch, dalle appuyée ou encastrée) et visualisez le maillage triangulaire.`,
+            title: msg`SRSS | CQC`,
+            text: msg`Basculez la combinaison modale et comparez la réponse combinée des modes proches.`,
           },
           {
-            title: msg`Cartographie Von Mises & flèches`,
-            text: msg`Inspectez les contraintes de Von Mises, le facteur Kt et la flèche maximale calculés localement en Rust/WASM.`,
+            title: msg`Spectre exact`,
+            text: msg`La branche 0..TB part de ag·S et rejoint le plateau 2,5·η.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v2.7.0": {
+    version: "v2.7.0",
+    title: msg`Vent & Neige EN 1991, auto-flambement EC3 §5.2.2 & pushover plastique`,
+    cards: [
+      {
+        icon: "load",
+        step: msg`Étape 3`,
+        standard: "EN 1991-1-3 / 1-4",
+        title: msg`Générateur Vent & Neige (EN 1991)`,
+        summary: msg`Pression de pointe qp(z) par catégorie de terrain et charges de neige μ1/μ2 (zones A1..E) projetées en charges réparties sur portique — injection en 1 clic.`,
+        stop: { route: "/loads", selector: '[data-testid="open-climatic-loads"]' },
+        tour: [
+          {
+            title: msg`Générateur climatique`,
+            text: msg`Réglez Vb, terrain, zone de neige puis prévisualisez qp(z) et s en direct.`,
+          },
+          {
+            title: msg`Injection 1 clic`,
+            text: msg`Les charges W/S générées remplacent les précédentes et recalculent le modèle.`,
           },
         ],
       },
       {
-        icon: "play",
-        step: msg`Outil`,
-        standard: "Nouveautés · Tours",
-        title: msg`Journal des nouveautés & visites guidées`,
-        summary: msg`Explorez chaque version avec ses cartes illustrées et lancez une visite interactive directement dans l'interface.`,
-        stop: {
-          route: "/geometry",
-          selector: "#rdm-cmdk",
-        },
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "EN 1993-1-1 §5.2.2",
+        title: msg`Auto-flambement EC3 (α_cr)`,
+        summary: msg`Classification sway / non-sway (αcr ≥ 10) et facteurs (ky, kz) des poteaux par distribution de rigidité Wood — application en 1 clic.`,
+        stop: { route: "/results", selector: '[data-testid="auto-buckling-btn"]' },
         tour: [
           {
-            title: msg`Découverte guidée`,
-            text: msg`Chaque nouveauté propose un raccourci direct vers l'outil concerné avec mise en évidence pas à pas.`,
+            title: msg`αcr & badge sway`,
+            text: msg`Le facteur critique global αcr classe le portique (seuil 10).`,
           },
           {
-            title: msg`Palette de commandes ⌘K`,
-            text: msg`Accédez instantanément à tous les ateliers (FEM 2D, Assemblages, Sections composées, Optimiseur) via ⌘K.`,
+            title: msg`(ky, kz) recommandés`,
+            text: msg`Les facteurs Wood η1/η2 pilotent ky et kz — appliquez-les en 1 clic.`,
+          },
+        ],
+      },
+      {
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "EN 1998-1",
+        title: msg`Pushover plastique`,
+        summary: msg`Analyse incrémentale λ avec rotules élasto-plastiques (My/Mpl,y + Mz/Mpl,z + (N/Npl)² ≥ 1) — courbe de capacité δ/Vb et séquence de rotules.`,
+        stop: { route: "/results", selector: '[data-testid="pushover-panel"]' },
+        tour: [
+          {
+            title: msg`Courbe de capacité`,
+            text: msg`uPlot trace δ (cm) contre Vb (kN) jusqu'au mécanisme.`,
+          },
+          {
+            title: msg`Séquence de rotules`,
+            text: msg`Chaque rotule est horodatée par λ avec ses taux My, Mz et N.`,
           },
         ],
       },
@@ -511,7 +553,7 @@ export function releaseMetaFor(version: ReleaseVersion) {
 
 /** Ordered newest-first version list driving the sidebar timeline. */
 export const RELEASE_ORDER: readonly ReleaseVersion[] = [
-  "v2.6.0",
+  "v2.7.0",
   "v2.5.0",
   "v2.4.0",
   "v2.3.0",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://vercel.json",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps/web packages/ui packages/brand-studio crates bindings scripts Cargo.toml Cargo.lock pnpm-lock.yaml vercel.json",
+  "ignoreCommand": "git show --pretty=\"\" --name-only HEAD | grep -qE '^(apps/web|packages/ui|packages/brand-studio|crates|bindings|scripts|Cargo\\.toml|Cargo\\.lock|pnpm-lock\\.yaml|vercel\\.json)' && exit 1 || exit 0",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "bash scripts/vercel-build.sh",
   "outputDirectory": "apps/web/dist",

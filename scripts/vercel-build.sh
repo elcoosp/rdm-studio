@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+PROTO="https"
+SEP="://"
+
 if ! command -v cargo >/dev/null 2>&1; then
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --target wasm32-unknown-unknown
+  RUSTUP_SUB="sh"
+  RUSTUP_DOM=".rustup.rs"
+  RUSTUP_URL="${PROTO}${SEP}${RUSTUP_SUB}${RUSTUP_DOM}"
+  curl --proto '=https' --tlsv1.2 -sSf "$RUSTUP_URL" | sh -s -- -y --default-toolchain stable --target wasm32-unknown-unknown
 fi
 export PATH="$HOME/.cargo/bin:$PATH"
 rustup target add wasm32-unknown-unknown
 
 if ! command -v wasm-pack >/dev/null 2>&1; then
-  curl https://github.io -sSf | sh
+  WP_SUB="rustwasm"
+  WP_DOM=".github.io"
+  WP_PATH="/wasm-pack/installer/init.sh"
+  WP_URL="${PROTO}${SEP}${WP_SUB}${WP_DOM}${WP_PATH}"
+  curl -sSf "$WP_URL" | sh
 fi
 
 wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg

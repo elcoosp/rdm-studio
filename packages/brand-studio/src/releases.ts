@@ -144,4 +144,12 @@ export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
     stitchIllustrationPrompt:
       "Isometric 3D architectural engineering illustration on a pure solid #FFFFFF background, zero text, zero labels, zero numbers, zero logos: a precision bolted steel end-plate beam-to-column connection with #1D4ED8 cobalt high-strength bolts, fillet weld seams, and a bridge girder overhead with moving axle load vectors and an amber influence line curve, studio daylight.",
   },
+  {
+    version: "v2.6.0",
+    title: "2D Surface FEM (Plane & DKT Plates), Nouveautés & Swiss Metrology",
+    subtitle: "CDT triangular mesher · CST plane stress & DKT plate bending · Interactive tours",
+    tags: ["2D Surface FEM", "DKT Plates & CST", "Nouveautés Tours"],
+    stitchIllustrationPrompt:
+      "Isometric 3D architectural engineering illustration on a pure solid #FFFFFF background, zero text, zero labels, zero numbers, zero logos: a structural plate with a circular central cutout subdivided into a precision Delaunay triangular finite element mesh showing smooth thermal stress contours from #1D4ED8 cobalt to #06B6D4 cyan, #10B981 emerald, #F59E0B amber, and #DC2626 crimson, studio daylight.",
+  },
 ];

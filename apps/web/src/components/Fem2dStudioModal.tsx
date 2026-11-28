@@ -262,8 +262,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
     const isPlate = theory === "plate_bending";
     const areaPressure = isPlate && preset.id !== "baseplate" ? loadKn * 1e3 : 0;
     const tipLoad = preset.id === "cantilever" && !isPlate ? loadKn * 1e3 : 0;
-    const edgePressure =
-      !isPlate && edges.some((e) => e === "pressure") ? -loadKn * 1e3 : 0;
+    const edgePressure = !isPlate && edges.some((e) => e === "pressure") ? -loadKn * 1e3 : 0;
     return {
       theory,
       element: "cst",
@@ -273,9 +272,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
       // Refinement band around the hole: half the coarse step, clamped to a
       // sane floor (h_max/10) so a tiny hole cannot explode the seed count.
       h_refine:
-        holes.length > 0
-          ? Math.max(Math.min(hMaxMm / 1e3, hole) / 2, (hMaxMm / 1e3) / 10)
-          : null,
+        holes.length > 0 ? Math.max(Math.min(hMaxMm / 1e3, hole) / 2, hMaxMm / 1e3 / 10) : null,
       thickness: tMm / 1e3,
       material: { e: mat.e, nu: mat.nu },
       edge_restraints: edges,
@@ -574,7 +571,11 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
               </label>
               <label className="flex items-center justify-between text-[12px] text-ink-secondary">
                 <Trans>Croix de contraintes principales</Trans>
-                <Switch checked={crosses} onCheckedChange={setCrosses} data-testid="fem2d-crosses" />
+                <Switch
+                  checked={crosses}
+                  onCheckedChange={setCrosses}
+                  data-testid="fem2d-crosses"
+                />
               </label>
             </div>
           </aside>
@@ -591,7 +592,8 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
               >
                 <SelectTrigger className="h-7 w-[220px] text-[12px]" data-testid="fem2d-field">
                   <span className="min-w-0 truncate">
-                    {fields.find((f) => f.value === activeField?.value)?.label ?? activeField?.value}
+                    {fields.find((f) => f.value === activeField?.value)?.label ??
+                      activeField?.value}
                   </span>
                 </SelectTrigger>
                 <SelectContent>

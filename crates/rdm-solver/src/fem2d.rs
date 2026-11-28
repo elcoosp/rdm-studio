@@ -740,12 +740,7 @@ fn dkt_rotation_map(coords: &[[f64; 2]]) -> Result<[[f64; 9]; 18], Fem2dError> {
     // 3. ψ = θ·n̂ quadratic along each edge (third difference = 0)
     for &(i, j, _, s) in &edges {
         let n = [-s[1], s[0]];
-        for &(u, coef) in &[
-            (1.0, 1.0),
-            (2.0 / 3.0, -3.0),
-            (1.0 / 3.0, 3.0),
-            (0.0, -1.0),
-        ] {
+        for &(u, coef) in &[(1.0, 1.0), (2.0 / 3.0, -3.0), (1.0 / 3.0, 3.0), (0.0, -1.0)] {
             let mut l = [0.0_f64; 3];
             l[i] = 1.0 - u;
             l[j] = u;
@@ -843,12 +838,11 @@ fn dkt_stiffness(coords: &[[f64; 2]], ck: &[[f64; 9]; 18], d_b: &[[f64; 3]; 3]) 
     let mut mass = [[0.0_f64; 6]; 6];
     for (m, em) in DKT_QUAD.iter().enumerate() {
         for (n, en) in DKT_QUAD.iter().enumerate() {
-            let ex = (
-                em[0] + en[0],
-                em[1] + en[1],
-                em[2] + en[2],
-            );
-            mass[m][n] = 2.0 * area * DKT_FACT[ex.0 as usize] * DKT_FACT[ex.1 as usize]
+            let ex = (em[0] + en[0], em[1] + en[1], em[2] + en[2]);
+            mass[m][n] = 2.0
+                * area
+                * DKT_FACT[ex.0 as usize]
+                * DKT_FACT[ex.1 as usize]
                 * DKT_FACT[ex.2 as usize]
                 / DKT_FACT[(ex.0 + ex.1 + ex.2 + 2) as usize];
         }
@@ -905,10 +899,13 @@ fn dkt_centroid_shear(
     d_b: &[[f64; 3]; 3],
     coords: &[[f64; 2]],
 ) -> (f64, f64) {
-    let l = dkt_area_coords(coords, [
-        (coords[0][0] + coords[1][0] + coords[2][0]) / 3.0,
-        (coords[0][1] + coords[1][1] + coords[2][1]) / 3.0,
-    ]);
+    let l = dkt_area_coords(
+        coords,
+        [
+            (coords[0][0] + coords[1][0] + coords[2][0]) / 3.0,
+            (coords[0][1] + coords[1][1] + coords[2][1]) / 3.0,
+        ],
+    );
     let det = dkt_jacobian(coords);
     let dl = [
         [
@@ -931,8 +928,8 @@ fn dkt_centroid_shear(
             }
             let mut exps = *e;
             exps[k] -= 1;
-            let base = l[0].powi(exps[0] as i32) * l[1].powi(exps[1] as i32)
-                * l[2].powi(exps[2] as i32);
+            let base =
+                l[0].powi(exps[0] as i32) * l[1].powi(exps[1] as i32) * l[2].powi(exps[2] as i32);
             dqx[m] += f64::from(e[k]) * base * dl[0][k];
             dqy[m] += f64::from(e[k]) * base * dl[1][k];
         }

@@ -168,10 +168,7 @@ pub fn import_ifc4_structural(text: &str) -> Structure {
         };
         if line.contains("IFCCARTESIANPOINT") {
             if let Some(tuple) = args.first() {
-                let inner = tuple
-                    .trim()
-                    .trim_start_matches('(')
-                    .trim_end_matches(')');
+                let inner = tuple.trim().trim_start_matches('(').trim_end_matches(')');
                 let mut coords = inner.split(',');
                 let mut read = || {
                     coords
@@ -258,15 +255,13 @@ pub fn import_ifc4_structural(text: &str) -> Structure {
         if !materials.iter().any(|m| m == &material) {
             materials.push(material.clone());
         }
-        structure
-            .beams
-            .push(rdm_model::Beam::frame(
-                beam_id,
-                endpoints[0],
-                endpoints[1],
-                &section,
-                &material,
-            ));
+        structure.beams.push(rdm_model::Beam::frame(
+            beam_id,
+            endpoints[0],
+            endpoints[1],
+            &section,
+            &material,
+        ));
     }
     // Material table entries so the imported model stays solvable.
     for material in materials {
@@ -573,8 +568,13 @@ mod tests {
             s.nodes.push(Node::new(k + 1, f64::from(k) * 2.0, 0.0, 0.0));
         }
         for k in 0..5u32 {
-            s.beams
-                .push(rdm_model::Beam::frame(k + 1, k + 1, k + 2, "IPE 300", "S355JR"));
+            s.beams.push(rdm_model::Beam::frame(
+                k + 1,
+                k + 1,
+                k + 2,
+                "IPE 300",
+                "S355JR",
+            ));
         }
         let project = ProjectFile::new("Multi", s);
         let text = export_ifc4_structural(&project);

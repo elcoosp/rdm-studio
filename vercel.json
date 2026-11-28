@@ -1,5 +1,9 @@
 {
-  "$schema": "https://openapi.vercel.json/vercel.json",
+  "$schema": "https://vercel.json",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps/web packages/ui packages/brand-studio crates bindings Cargo.toml Cargo.lock pnpm-lock.yaml vercel.json",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "bash -c 'if ! command -v cargo >/dev/null 2>&1; then curl --proto \"=https\" --tlsv1.2 -sSf https://rustup.rs | sh -s -- -y --default-toolchain stable --target wasm32-unknown-unknown; export PATH=\"$HOME/.cargo/bin:$PATH\"; fi && rustup target add wasm32-unknown-unknown && if ! command -v wasm-pack >/dev/null 2>&1; then curl https://github.io -sSf | sh; fi && wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg && pnpm --filter @rdm-studio/ui build && pnpm --filter web exec tsr generate && pnpm --filter web i18n:compile && pnpm --filter web build'",
+  "outputDirectory": "apps/web/dist",
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {

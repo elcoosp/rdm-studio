@@ -148,3 +148,20 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
        --notes-file docs/releases/notes/vX.Y.Z.md \
        --latest
      ```
+
+6. **Sync the `Nouveautés` Release Metadata (M13.1 single source of truth):**
+   - Run `pnpm --dir packages/brand-studio sync` so the illustration watermarks
+     (`docs/releases/illustrations/vX.Y.Z.png` → `apps/web/public/releases/illustrations/`)
+     and the generated release metadata (`apps/web/src/releases/releaseMeta.generated.ts`:
+     version, date, short git sha, `githubReleaseUrl`, `illustrationPath`) are
+     refreshed from `RELEASE_CATALOG` for every release — never hand-edit the
+     generated file.
+   - Author the user-facing `Nouveautés` entry in
+     `apps/web/src/releases/userChangelog.ts` for the new `vX.Y.Z` using
+     `@lingui/core/macro` `msg\`...\`` descriptors (zero parallel
+     `{ fr, en }` dictionaries — every string flows through `i18n:extract` &
+     `i18n:compile` across `fr, en, es, de, pt_BR`).
+   - Verify in the studio: the header `Nouveautés` trigger shows the pulsing
+     cobalt dot (`localStorage["rdm-whats-new-seen"] !== APP_VERSION`), the
+     modal lists the new version first (`vX.Y.Z · Actuelle`), and every
+     `Voir dans l'interface →` CTA opens its `driver.js` spotlight tour.

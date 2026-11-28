@@ -11,8 +11,14 @@ import {
   YAxis,
 } from "recharts";
 import { useProjectStore } from "../state/projectStore";
-import { feaClient, type BucklingReportDto, type ModalReport } from "../wasmBridge/workerClient";
+import {
+  feaClient,
+  type BucklingReportDto,
+  type ModalReport,
+  type SeismicCombineReport,
+} from "../wasmBridge/workerClient";
 import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
+import { SegmentedControl } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
   SelectItem,
@@ -72,6 +78,11 @@ export function AdvancedPanels(): ReactElement {
   const [agG, setAgG] = useState(0.35);
   const [ground, setGround] = useState<(typeof GROUNDS)[number]>("B");
   const [spectrumType, setSpectrumType] = useState<"Type1" | "Type2">("Type1");
+  // M14.0: SRSS | CQC modal combination (Der Kiureghian ρij) over the
+  // active model, with an explicit excitation direction.
+  const [combineMethod, setCombineMethod] = useState<"srss" | "cqc">("srss");
+  const [seismicDirection, setSeismicDirection] = useState<"X" | "Y" | "Z">("X");
+  const [seismic, setSeismic] = useState<SeismicCombineReport | null>(null);
   const [seValues, setSeValues] = useState<number[] | null>(null);
   const [materialKind, setMaterialKind] = useState("ec2_beam");
   const [materialTrace, setMaterialTrace] = useState<
@@ -110,6 +121,22 @@ export function AdvancedPanels(): ReactElement {
       .catch(() => setSeValues(null));
     return undefined;
   }, [agG, ground, spectrumType]);
+
+  // M14.0: the combined SRSS / CQC response follows the modal report and
+  // every spectrum parameter; a failure degrades to `null` silently.
+  useEffect(() => {
+    void feaClient
+      .seismicModalCombine(project, {
+        agG,
+        ground,
+        spectrum: spectrumType,
+        method: combineMethod,
+        direction: seismicDirection,
+      })
+      .then((report) => setSeismic(report))
+      .catch(() => setSeismic(null));
+    return undefined;
+  }, [project, agG, ground, spectrumType, combineMethod, seismicDirection]);
 
   useEffect(() => {
     const params: Record<string, unknown> =
@@ -276,13 +303,95 @@ export function AdvancedPanels(): ReactElement {
             >
               {spectrumType}
             </button>
-            <span>
-              CQC / SRSS:{" "}
+            <span className="font-data">
               {seValues !== null && seValues.length > 0
-                ? `Se(0.3s) = ${(seValues[3] ?? 0).toFixed(2)} g`
+                ? `Se(0.3s) = ${(seValues[3] ?? 0).toFixed(2).replace(".", ",")} g`
                 : "…"}
             </span>
           </div>
+          {/* M14.0: SRSS | CQC combination + excitation direction over the
+              active model (Der Kiureghian ρij for the CQC rule). */}
+          <div
+            className="mb-2 flex flex-wrap items-center gap-2"
+            data-testid="seismic-combine-controls"
+          >
+            <SegmentedControl
+              size="sm"
+              label={t`Combinaison modale`}
+              value={combineMethod}
+              onValueChange={(next) => setCombineMethod(next === "cqc" ? "cqc" : "srss")}
+              options={[
+                { value: "srss", label: "SRSS", testId: "combine-srss" },
+                { value: "cqc", label: "CQC", testId: "combine-cqc" },
+              ]}
+            />
+            <SegmentedControl
+              size="sm"
+              label={t`Direction`}
+              value={seismicDirection}
+              onValueChange={(next) =>
+                setSeismicDirection(next === "Y" ? "Y" : next === "Z" ? "Z" : "X")
+              }
+              options={[
+                { value: "X", label: "X", testId: "seismic-dir-x" },
+                { value: "Y", label: "Y", testId: "seismic-dir-y" },
+                { value: "Z", label: "Z", testId: "seismic-dir-z" },
+              ]}
+            />
+          </div>
+          {seismic !== null ? (
+            <div
+              className="rounded-[8px] border border-hairline p-2"
+              data-testid="seismic-combined-report"
+            >
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold">
+                  <Trans>Réponse combinée ({seismic.method.toUpperCase()})</Trans>
+                </p>
+                <span
+                  className={`font-data rounded-[2px] border px-1.5 py-0.5 text-[11px] ${
+                    seismic.combined_g > 0
+                      ? "border-hairline bg-panel-subtle text-ink-primary"
+                      : "border-hairline text-ink-muted"
+                  }`}
+                  data-testid="seismic-combined-value"
+                >
+                  {(seismic.combined_g * 9.81).toFixed(3).replace(".", ",")} m/s² ·{" "}
+                  {seismic.combined_g.toFixed(3).replace(".", ",")} g
+                </span>
+              </div>
+              <table className="w-full font-mono text-[11px]">
+                <thead className="text-left text-ink-muted">
+                  <tr>
+                    <th className="py-0.5 pr-2">{t`Mode`}</th>
+                    <th className="py-0.5 pr-2">T (s)</th>
+                    <th className="py-0.5 pr-2">Se (g)</th>
+                    <th className="py-0.5 pr-2">m·%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {seismic.modes.map((m) => (
+                    <tr key={m.mode_index} className="border-t border-hairline">
+                      <td className="py-0.5 pr-2">{m.mode_index}</td>
+                      <td className="py-0.5 pr-2">{m.period_s.toFixed(3)}</td>
+                      <td className="py-0.5 pr-2">{m.spectral_g.toFixed(3)}</td>
+                      <td className="py-0.5 pr-2">
+                        {(m.mass_ratio * 100).toFixed(1).replace(".", ",")}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className="border-t border-hairline font-semibold">
+                    <td className="py-0.5 pr-2" colSpan={3}>
+                      {t`Cumul masse modale (${seismic.direction})`}
+                    </td>
+                    <td className="py-0.5 pr-2" data-testid="seismic-cumulative-mass">
+                      {(seismic.cumulative_mass_ratio * 100).toFixed(1).replace(".", ",")}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          ) : null}
           {seValues !== null && seValues.length > 0
             ? (() => {
                 const spectrum = seValues.map((se, i) => ({

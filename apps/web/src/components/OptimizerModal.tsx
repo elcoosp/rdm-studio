@@ -37,6 +37,8 @@ const COST_EUR_PER_KG = 1.85;
 interface OptimizedGroupDto {
   beam_ids: number[];
   group_name: string | null;
+  /** M13.0: true when the row aggregates a named member group. */
+  is_group?: boolean;
   chosen: string | null;
   passes: number;
   pareto: [string, number, number][];
@@ -326,7 +328,20 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
             <tbody>
               {rows?.map((row) => (
                 <tr key={row.label} className="border-b border-hairline">
-                  <td className="py-1 pr-2 font-mono">{row.label}</td>
+                  <td className="py-1 pr-2">
+                    {/* M13.0: grouped rows carry the user-defined group
+                     * name prominently, with the covered member badges. */}
+                    {row.is_group === true && row.group_name !== null ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="font-semibold text-accent">{row.group_name}</span>
+                        <span className="font-mono text-xs text-ink-secondary">
+                          {row.beam_ids.map((id) => `B${id}`).join(", ")}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="font-mono">{row.label}</span>
+                    )}
+                  </td>
                   <td className="py-1 pr-2 font-semibold">{row.chosen ?? "—"}</td>
                   <td className="py-1 pr-2">{row.passes}</td>
                   <td className="py-1 text-ink-secondary ">

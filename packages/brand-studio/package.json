@@ -9,6 +9,7 @@
   },
   "scripts": {
     "render": "node src/cli.ts render",
+    "sync": "node src/cli.ts sync",
     "prompts": "node src/cli.ts prompts",
     "typecheck": "tsc --noEmit"
   },

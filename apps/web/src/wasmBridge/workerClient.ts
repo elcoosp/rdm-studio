@@ -189,6 +189,116 @@ export interface BucklingReportDto {
   modes: BucklingModeDto[];
 }
 
+/** M14.0: one per-mode seismic contribution (SRSS | CQC combine). */
+export interface SeismicModeContribution {
+  mode_index: number;
+  frequency_hz: number;
+  period_s: number;
+  mass_ratio: number;
+  spectral_g: number;
+}
+
+/** M14.0: SRSS / CQC combined seismic modal report. */
+export interface SeismicCombineReport {
+  method: "srss" | "cqc";
+  ground: string;
+  spectrum: string;
+  ag_g: number;
+  direction: string;
+  modes: SeismicModeContribution[];
+  combined_g: number;
+  cumulative_mass_ratio: number;
+}
+
+/** M14.1: one generated climatic line load (preview label). */
+export interface ClimateLineLoadPreview {
+  beam_id: number;
+  case: string;
+  label: string;
+  w: number;
+  direction: [number, number, number];
+}
+
+/** M14.1: full EN 1991 climatic generator report (SI). */
+export interface ClimateReport {
+  wind: {
+    vb: number;
+    kr: number;
+    cr: number;
+    iv: number;
+    qb: number;
+    qp: number;
+    z_ref: number;
+    terrain: string;
+  };
+  snow: {
+    sk: number;
+    ce: number;
+    ct: number;
+    mu1: number;
+    mu2: number;
+    alpha_deg: number;
+    s: number;
+    zone: string;
+  };
+  walls: { a: number; b: number; c: number; d: number; e: number };
+  roof_zones: { zone: string; negative: number; positive: number }[];
+  n_columns: number;
+  n_roof_members: number;
+  loads_preview: ClimateLineLoadPreview[];
+  /** Canonical rdm_model::Load array (strict SI) ready to inject. */
+  loads: unknown[];
+}
+
+/** M14.2: recommended buckling length factors of one column. */
+export interface ColumnBucklingLengths {
+  beam_id: number;
+  n_ed: number;
+  eta1: number;
+  eta2: number;
+  k_y: number;
+  k_z: number;
+  n_cr_y: number;
+  n_cr_z: number;
+  length: number;
+}
+
+/** M14.2: EN 1993-1-1 §5.2.2 auto-buckling report. */
+export interface AutoBucklingReport {
+  alpha_cr: number;
+  sway: boolean;
+  columns: ColumnBucklingLengths[];
+}
+
+/** M14.3: one pushover capacity-curve point. */
+export interface PushoverPoint {
+  lambda: number;
+  displacement_m: number;
+  base_shear_n: number;
+}
+
+/** M14.3: one plastic hinge event. */
+export interface PushoverHingeEvent {
+  lambda: number;
+  beam_id: number;
+  node_id: number;
+  end: string;
+  demand_my: number;
+  demand_mz: number;
+  demand_n: number;
+  demand: number;
+}
+
+/** M14.3: plastic-hinge pushover report. */
+export interface PushoverReport {
+  points: PushoverPoint[];
+  hinges: PushoverHingeEvent[];
+  collapse_lambda: number | null;
+  monitored_node: number;
+  horizontal_axis: string;
+  n_pattern_loads: number;
+}
+
 export type EngineFn =
   | "build_combinations_v2_json"
   | "member_calc_trace"
@@ -198,6 +308,10 @@ export type EngineFn =
   | "optimize_sections_json"
   | "buckling_analysis_json"
   | "seismic_spectrum_json"
+  | "seismic_modal_combine_json"
+  | "generate_climatic_loads_json"
+  | "auto_buckling_lengths_json"
+  | "pushover_analysis_json"
   | "export_bim"
   | "multi_material_check_json"
   | "moving_loads_envelope_json"
@@ -736,6 +850,59 @@ class FeaClient {
   /** M12.1: complete EN 1993-1-8 connection check (bolt group + welds). */
   ec3ConnectionCheck(input: Record<string, unknown>): Promise<ConnectionCheckResult> {
     return this.engineCall("ec3_connection_check", input) as Promise<ConnectionCheckResult>;
+  }
+
+  /**
+   * M14.0: SRSS / CQC modal combination of the seismic response over the
+   * active project (Der Kiureghian ρij correlation for `cqc`).
+   */
+  seismicModalCombine(
+    project: unknown,
+    params: { agG: number; ground: string; spectrum: string; method: string; direction: string },
+  ): Promise<SeismicCombineReport> {
+    return this.engineCall(
+      "seismic_modal_combine_json",
+      project,
+      params.agG,
+      params.ground,
+      params.spectrum,
+      params.method,
+      params.direction,
+    ) as Promise<SeismicCombineReport>;
+  }
+
+  /**
+   * M14.1: EN 1991-1-4 wind & EN 1991-1-3 snow generator (SI report with
+   * canonical `Load` array). The payload rides the lane as a JSON string.
+   */
+  generateClimaticLoads(
+    project: unknown,
+    params: Partial<{
+      wind: { vbMap: number; terrain: string; direction: string };
+      snow: { zone: string; sk: number; ce: number; ct: number; arrangement: string };
+      frame_spacing_m: number;
+    }> = {},
+  ): Promise<ClimateReport> {
+    return this.engineCall("generate_climatic_loads_json", project, params).then((r) =>
+      typeof r === "string" ? (JSON.parse(r) as ClimateReport) : (r as ClimateReport),
+    );
+  }
+
+  /** M14.2: αcr + sway classification + per-column (ky, kz). */
+  autoBucklingLengths(project: unknown): Promise<AutoBucklingReport> {
+    return this.engineCall("auto_buckling_lengths_json", project).then((r) =>
+      typeof r === "string" ? (JSON.parse(r) as AutoBucklingReport) : (r as AutoBucklingReport),
+    );
+  }
+
+  /** M14.3: plastic-hinge pushover capacity curve + hinge sequence. */
+  pushoverAnalysis(
+    project: unknown,
+    params: Partial<{ lambda_max: number; monitored_node_id: number; max_hinges: number }> = {},
+  ): Promise<PushoverReport> {
+    return this.engineCall("pushover_analysis_json", project, params).then((r) =>
+      typeof r === "string" ? (JSON.parse(r) as PushoverReport) : (r as PushoverReport),
+    );
   }
 
   /** M13.2b/M13.3: 2D plane stress/strain or DKT plate solve (strict SI). */

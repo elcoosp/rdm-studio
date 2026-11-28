@@ -208,7 +208,42 @@ export type EngineFn =
   | "moving_load_train_json"
   | "pattern_loads_envelope_json"
   | "storey_drift_json"
-  | "import_bim";
+  | "import_bim"
+  | "solve_fem2d_json";
+
+// ---------------------------------------------------------------------------
+// M13.3 — 2D plane stress/strain & DKT plate-bending studio (strict SI)
+// ---------------------------------------------------------------------------
+
+/** Telemetry & peak extrema of a 2D FEM solve (SI units). */
+export interface Fem2dTelemetry {
+  u_max: number;
+  sigma_vm_max: number;
+  sigma_1_max: number;
+  m_max: number;
+  kt: number | null;
+  n_nodes: number;
+  n_elements: number;
+  min_angle_deg: number;
+  area: number;
+}
+
+/** Typed result of `solve_fem2d_json` (mirrors Fem2dReport in rdm-solver). */
+export interface Fem2dResult {
+  theory: string;
+  element: string;
+  /** Mesh vertex coordinates (m). */
+  vertices: [number, number][];
+  /** Counter-clockwise triangle vertex indices. */
+  triangles: [number, number, number][];
+  dofs_per_node: number;
+  /** Nodal DOFs: plane `ux, uy`; plate `w, θx, θy`. */
+  dof_values: number[];
+  field_names: string[];
+  /** Smoothed nodal fields per node (order = field_names). */
+  nodal_fields: number[][];
+  telemetry: Fem2dTelemetry;
+}
 
 // ---------------------------------------------------------------------------
 // M12 — connections, influence lines, drift, pattern loads, BIM import
@@ -701,6 +736,11 @@ class FeaClient {
   /** M12.1: complete EN 1993-1-8 connection check (bolt group + welds). */
   ec3ConnectionCheck(input: Record<string, unknown>): Promise<ConnectionCheckResult> {
     return this.engineCall("ec3_connection_check", input) as Promise<ConnectionCheckResult>;
+  }
+
+  /** M13.2b/M13.3: 2D plane stress/strain or DKT plate solve (strict SI). */
+  solveFem2d(spec: Record<string, unknown>): Promise<Fem2dResult> {
+    return this.engineCall("solve_fem2d_json", spec) as Promise<Fem2dResult>;
   }
 
   /** M12.2: influence line η(x) of one response along a member. */

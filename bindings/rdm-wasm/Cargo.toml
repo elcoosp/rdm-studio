@@ -10,6 +10,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 rdm-cad = { path = "../../crates/rdm-cad" }
+rdm-climate = { path = "../../crates/rdm-climate" }
 rdm-model = { path = "../../crates/rdm-model" }
 rdm-eurocode = { path = "../../crates/rdm-eurocode" }
 rdm-solver = { path = "../../crates/rdm-solver" }

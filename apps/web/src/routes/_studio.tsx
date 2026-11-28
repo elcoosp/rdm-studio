@@ -17,6 +17,8 @@ import { SettingsPopover } from "@/components/SettingsPopover";
 import { ValidationModal } from "@/components/ValidationModal";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { ProjectGalleryModal } from "@/components/ProjectGalleryModal";
+import { WhatsNewModal, WhatsNewTrigger } from "@/components/WhatsNewModal";
+import { Fem2dStudioModal } from "@/components/Fem2dStudioModal";
 import { SegmentedControl, Tooltip } from "@rdm-studio/ui/interior";
 import { BrandMark } from "@rdm-studio/ui/primitives";
 import { openProjectOrCadFile } from "@/hooks/useFileOpening";
@@ -213,6 +215,10 @@ function StudioLayout() {
   const beamCount = project.structure.beams.length;
   const isMobile = useMediaQuery("(max-width: 767px)");
   const [validationOpen, setValidationOpen] = useState(false);
+  // M13.1/M13.3: the Nouveautés + 2D FEM studio modals live at the shell
+  // level so the header trigger and the ⌘K palette reach them anywhere.
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [fem2dOpen, setFem2dOpen] = useState(false);
   const prevPathRef = useRef<string | null>(null);
   const dwellStartRef = useRef<number>(0);
   useEffect(() => {
@@ -233,11 +239,17 @@ function StudioLayout() {
   useEffect(() => {
     const openValidation = () => setValidationOpen(true);
     const openGallery = () => setGalleryOpen(true);
+    const openWhatsNew = () => setWhatsNewOpen(true);
+    const openFem2d = () => setFem2dOpen(true);
     window.addEventListener("rdm-open-validation", openValidation);
     window.addEventListener("rdm-open-gallery", openGallery);
+    window.addEventListener("rdm-open-whats-new", openWhatsNew);
+    window.addEventListener("rdm-open-fem2d-studio", openFem2d);
     return () => {
       window.removeEventListener("rdm-open-validation", openValidation);
       window.removeEventListener("rdm-open-gallery", openGallery);
+      window.removeEventListener("rdm-open-whats-new", openWhatsNew);
+      window.removeEventListener("rdm-open-fem2d-studio", openFem2d);
     };
   }, []);
   // The stage renders only while the active leaf route declares
@@ -335,6 +347,9 @@ function StudioLayout() {
             <KeycapHint label="⌘K" />
           </button>
           <OfflinePill />
+          {/* M13.1: Nouveautés trigger with the pulsing cobalt dot while
+              `localStorage["rdm-whats-new-seen"] !== APP_VERSION`. */}
+          <WhatsNewTrigger onOpen={() => setWhatsNewOpen(true)} />
           <span className="h-5 w-px bg-hairline max-md:hidden" aria-hidden />
           <SettingsPopover />
           <button
@@ -360,6 +375,8 @@ function StudioLayout() {
         </div>
       </header>
       {validationOpen ? <ValidationModal onClose={() => setValidationOpen(false)} /> : null}
+      {whatsNewOpen ? <WhatsNewModal onClose={() => setWhatsNewOpen(false)} /> : null}
+      {fem2dOpen ? <Fem2dStudioModal onClose={() => setFem2dOpen(false)} /> : null}
       {/* Locked workstation shell — on md+ the main region NEVER page-
           scrolls (each route manages its own panes); on phones the stacked
           routes may scroll under the fixed tab bar. */}

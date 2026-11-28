@@ -542,6 +542,17 @@ function LoadsPage() {
           >
             Travées alternées (EN 1990)
           </Button>
+          {/* M14.1: the EN 1991 climatic generator rides the shell-level
+              modal (rdm-open-climatic-loads). */}
+          <button
+            type="button"
+            className="rounded border border-hairline px-2 py-1 text-[11px] text-accent hover:bg-accent-tint"
+            data-testid="open-climatic-loads"
+            onClick={() => window.dispatchEvent(new Event("rdm-open-climatic-loads"))}
+          >
+            <Trans>Générateur Vent & Neige (EN 1991)</Trans>
+          </button>
+
           {pattern !== null && pattern.n_spans > 0 ? (
             <span className="font-data text-[11px] text-ink-secondary">
               {`${pattern.n_spans} travées · ${pattern.patterns.length} sous-cas`}

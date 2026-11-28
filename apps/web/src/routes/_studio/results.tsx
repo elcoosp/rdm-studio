@@ -30,6 +30,7 @@ import { useProjectStore } from "@/state/projectStore";
 import { ForceDiagrams3DPanel } from "@/viewport3d/ForceDiagrams3D";
 import { OptimizerModal } from "@/components/OptimizerModal";
 import { AdvancedPanels } from "@/components/AdvancedPanels";
+import { AutoBucklingCard, PushoverPanel } from "@/components/M14Panels";
 import { ScenarioCompareModal } from "@/components/ScenarioCompareModal";
 import { ConnectionStudioModal } from "@/components/ConnectionStudioModal";
 import { MovingLoadPanel } from "@/components/MovingLoadPanel";
@@ -1017,6 +1018,11 @@ function ResultsPage() {
               ) : (
                 <>
                   <AdvancedPanels />
+                  {/* M14.2/M14.3: auto-buckling EC3 + pushover plastique. */}
+                  <div className="mt-2.5 flex flex-col gap-2.5">
+                    <AutoBucklingCard />
+                    <PushoverPanel />
+                  </div>
                   {/* M12.2: moving loads & influence lines stay reachable
                       in the advanced tab of the diagnostic rail. */}
                   <div className="mt-2.5">

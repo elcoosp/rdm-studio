@@ -1,0 +1,17 @@
+.git
+.github
+.vercel
+.env*
+target
+**/target
+node_modules
+**/node_modules
+apps/web/dist
+apps/web/dev-dist
+apps/web/playwright-report
+apps/web/test-results
+apps/site
+apps/docs
+docs
+mockups
+*.zip

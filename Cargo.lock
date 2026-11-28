@@ -1238,7 +1238,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-climate"
-version = "2.5.0"
+version = "2.6.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "rdm-model",

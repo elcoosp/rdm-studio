@@ -13,6 +13,7 @@ import {
   FileText,
   FileType2,
   FolderOpen,
+  Grid2x2,
   Home,
   Layers,
   KeyRound,
@@ -23,6 +24,7 @@ import {
   Search,
   Settings2,
   SlidersHorizontal,
+  Sparkles,
   Spline,
   Wrench,
 } from "lucide-react";
@@ -346,6 +348,18 @@ export function CommandPalette({
               className="py-1"
               heading={<GroupHeading>{t`Préférences & Aide`}</GroupHeading>}
             >
+              {/* M13.1: the Nouveautés dialog + spotlight tours. */}
+              <PaletteRow
+                icon={Sparkles}
+                label={t`Nouveautés de l'atelier`}
+                onSelect={() => fire("rdm-open-whats-new")}
+              />
+              {/* M13.3: the 2D plane stress/strain & plate bending studio. */}
+              <PaletteRow
+                icon={Grid2x2}
+                label={t`Plaques & Élasticité 2D`}
+                onSelect={() => fire("rdm-open-fem2d-studio")}
+              />
               <PaletteRow icon={Languages} label={t`Basculer FR / EN`} onSelect={toggleLocale} />
               <PaletteRow
                 icon={CircleHelp}
@@ -572,6 +586,18 @@ export function CommandPalette({
               className="py-1"
               heading={<GroupHeading>{t`Préférences & Aide`}</GroupHeading>}
             >
+              {/* M13.1: the Nouveautés dialog + spotlight tours. */}
+              <PaletteRow
+                icon={Sparkles}
+                label={t`Nouveautés de l'atelier`}
+                onSelect={() => fire("rdm-open-whats-new")}
+              />
+              {/* M13.3: the 2D plane stress/strain & plate bending studio. */}
+              <PaletteRow
+                icon={Grid2x2}
+                label={t`Plaques & Élasticité 2D`}
+                onSelect={() => fire("rdm-open-fem2d-studio")}
+              />
               <PaletteRow icon={Languages} label={t`Basculer FR / EN`} onSelect={toggleLocale} />
               <PaletteRow
                 icon={CircleHelp}

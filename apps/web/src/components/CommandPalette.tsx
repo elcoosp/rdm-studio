@@ -27,6 +27,7 @@ import {
   Sparkles,
   Spline,
   Wrench,
+  CloudSnow,
 } from "lucide-react";
 import { BoxSelect, FlipHorizontal2, Merge, Move, Play, Repeat, RotateCw } from "lucide-react";
 import { ReleaseHinge } from "@rdm-studio/ui/icons";
@@ -359,6 +360,12 @@ export function CommandPalette({
                 icon={Grid2x2}
                 label={t`Plaques & Élasticité 2D`}
                 onSelect={() => fire("rdm-open-fem2d-studio")}
+              />
+              {/* M14.1: the EN 1991 wind & snow climatic generator. */}
+              <PaletteRow
+                icon={CloudSnow}
+                label={t`Générateur Vent & Neige (EN 1991)`}
+                onSelect={() => fire("rdm-open-climatic-loads")}
               />
               <PaletteRow icon={Languages} label={t`Basculer FR / EN`} onSelect={toggleLocale} />
               <PaletteRow

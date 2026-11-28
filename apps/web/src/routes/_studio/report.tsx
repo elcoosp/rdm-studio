@@ -19,7 +19,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Download, GripVertical, FileText, Share2, Printer } from "lucide-react";
-import { encodeProject } from "@/lib/urlShare";
+import { buildShareUrl } from "@/lib/urlShare";
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
 import QRCode from "qrcode";
 import { toast } from "sonner";
@@ -139,8 +139,9 @@ function ReportPage() {
   // `Word (.docx)` button shares the SAME cover/chapter payload.
   const docxExportRef = useRef<() => void>(() => undefined);
   const shareUrl = useMemo(() => {
-    const encoded = encodeProject(compactSharePayload(project));
-    return `${window.location.origin}/report?p=${encoded}`;
+    // M14.0 (Zero-Bytes-Cloud): the compressed project rides the URL hash
+    // fragment — never transmitted to HTTP servers/CDNs.
+    return buildShareUrl(compactSharePayload(project), "/report");
   }, [project]);
 
   // v2.1.2 (audit 519229b): QR generation is an async SIDE EFFECT —

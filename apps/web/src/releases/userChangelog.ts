@@ -13,7 +13,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { RELEASE_META } from "./releaseMeta.generated";
 
 /** The five releases surfaced in the `Nouveautés` timeline (newest first). */
-export type ReleaseVersion = "v2.5.0" | "v2.4.0" | "v2.3.0" | "v2.2.0" | "v2.1.0";
+export type ReleaseVersion = "v2.6.0" | "v2.5.0" | "v2.4.0" | "v2.3.0" | "v2.2.0" | "v2.1.0";
 
 /** One spotlight-tour target: a route to open + the DOM selector to wait for. */
 export interface TourStop {
@@ -54,6 +54,55 @@ export interface UserReleaseEntry {
 export const COMMAND_PALETTE_SELECTOR = "#rdm-cmdk";
 
 export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
+  "v2.6.0": {
+    version: "v2.6.0",
+    title: msg`Éléments finis 2D (plaques DKT & élasticité plane) & Nouveautés`,
+    cards: [
+      {
+        icon: "frame",
+        step: msg`Étape 1`,
+        standard: "FEM 2D · CST / DKT",
+        title: msg`Studio Éléments Finis 2D`,
+        summary: msg`Mailleur triangulaire CDT, contrainte/déformation plane (Kirsch) et flexion de plaques minces DKT (< 2 % Navier).`,
+        stop: {
+          route: "/geometry",
+          search: { modal: "fem2d" },
+          selector: '[data-testid="fem2d-studio-modal"]',
+        },
+        tour: [
+          {
+            title: msg`Maillage CDT & plaques 2D`,
+            text: msg`Choisissez un cas analytique (plaque trouée de Kirsch, dalle appuyée ou encastrée) et visualisez le maillage triangulaire.`,
+          },
+          {
+            title: msg`Cartographie Von Mises & flèches`,
+            text: msg`Inspectez les contraintes de Von Mises, le facteur Kt et la flèche maximale calculés localement en Rust/WASM.`,
+          },
+        ],
+      },
+      {
+        icon: "play",
+        step: msg`Outil`,
+        standard: "Nouveautés · Tours",
+        title: msg`Journal des nouveautés & visites guidées`,
+        summary: msg`Explorez chaque version avec ses cartes illustrées et lancez une visite interactive directement dans l'interface.`,
+        stop: {
+          route: "/geometry",
+          selector: "#rdm-cmdk",
+        },
+        tour: [
+          {
+            title: msg`Découverte guidée`,
+            text: msg`Chaque nouveauté propose un raccourci direct vers l'outil concerné avec mise en évidence pas à pas.`,
+          },
+          {
+            title: msg`Palette de commandes ⌘K`,
+            text: msg`Accédez instantanément à tous les ateliers (FEM 2D, Assemblages, Sections composées, Optimiseur) via ⌘K.`,
+          },
+        ],
+      },
+    ],
+  },
   "v2.5.0": {
     version: "v2.5.0",
     title: msg`Assemblages EC3-1-8, convois EN 1991-2 & BIM bidirectionnel`,
@@ -462,6 +511,7 @@ export function releaseMetaFor(version: ReleaseVersion) {
 
 /** Ordered newest-first version list driving the sidebar timeline. */
 export const RELEASE_ORDER: readonly ReleaseVersion[] = [
+  "v2.6.0",
   "v2.5.0",
   "v2.4.0",
   "v2.3.0",

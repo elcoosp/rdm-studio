@@ -131,4 +131,11 @@ export const RELEASE_META: readonly ReleaseMeta[] = [
     githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/v2.5.0",
     illustrationPath: "/releases/illustrations/v2.5.0.png",
   },
+  {
+    version: "v2.6.0",
+    date: "2026-11-28",
+    sha: "42247ae",
+    githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/v2.6.0",
+    illustrationPath: "/releases/illustrations/v2.6.0.png",
+  },
 ];

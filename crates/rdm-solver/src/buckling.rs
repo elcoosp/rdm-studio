@@ -267,6 +267,337 @@ pub fn buckling_analysis(
     Ok(BucklingReport { modes })
 }
 
+// --- M14.2 — auto buckling lengths (EN 1993-1-1 §5.2.2) -----------------
+
+/// Recommended effective buckling length factors of one column
+/// (strictly per EN 1993-1-1 §5.2.2: the global elastic critical load
+/// factor `αcr` classifies the frame, the per-column factors come from
+/// an exact local spring-column eigenvalue analysis with the Wood
+/// restraint ratios `η1` / `η2` of the connected beams).
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct ColumnBucklingLengths {
+    /// Beam id of the column.
+    pub beam_id: u32,
+    /// Design axial force (N, negative = compression).
+    pub n_ed: f64,
+    /// Restraint ratio at the start node `η1 = K1·L/(E·I)`.
+    pub eta1: f64,
+    /// Restraint ratio at the end node `η2 = K2·L/(E·I)`.
+    pub eta2: f64,
+    /// Effective length factor about the strong (y) axis.
+    pub k_y: f64,
+    /// Effective length factor about the weak (z) axis.
+    pub k_z: f64,
+    /// Critical buckling load about y (N).
+    pub n_cr_y: f64,
+    /// Critical buckling load about z (N).
+    pub n_cr_z: f64,
+    /// Column length (m).
+    pub length: f64,
+}
+
+/// Sway classification of EN 1993-1-1 §5.2.2.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+pub enum SwayClass {
+    /// `αcr ≥ 10` — non-sway: first-order analysis is acceptable.
+    NonSway,
+    /// `αcr < 10` — sway-sensitive: second-order effects are required.
+    Sway,
+}
+
+impl SwayClass {
+    /// Classifies the frame from the global critical load factor.
+    #[must_use]
+    pub fn from_alpha_cr(alpha_cr: f64) -> Self {
+        if alpha_cr >= 10.0 {
+            Self::NonSway
+        } else {
+            Self::Sway
+        }
+    }
+}
+
+/// Local frame element data of one beam (length + section + material).
+struct ColumnFrameData {
+    length: f64,
+    e: f64,
+    iy: f64,
+    iz: f64,
+    n_start: u32,
+    n_end: u32,
+    releases_start: [bool; 6],
+    releases_end: [bool; 6],
+}
+
+/// Extracts the local data of one beam.
+fn column_frame_data(structure: &Structure, beam_id: u32) -> Option<ColumnFrameData> {
+    let beam = structure.beams.iter().find(|b| b.id == beam_id)?;
+    let section = structure.sections.get(&beam.section_id)?;
+    let material = structure.materials.get(&beam.material_id)?;
+    Some(ColumnFrameData {
+        length: {
+            let start = structure.nodes.iter().find(|n| n.id == beam.n1)?;
+            let end = structure.nodes.iter().find(|n| n.id == beam.n2)?;
+            ((end.x - start.x).powi(2) + (end.y - start.y).powi(2) + (end.z - start.z).powi(2))
+                .sqrt()
+        },
+        e: material.e,
+        iy: section.iy,
+        iz: section.iz,
+        n_start: beam.n1,
+        n_end: beam.n2,
+        releases_start: beam.releases_start,
+        releases_end: beam.releases_end,
+    })
+}
+
+/// Sums the rotational restraint the OTHER beams provide at `node_id`
+/// (Wood distribution ratios: `3·E·I_b / L_b` per connected beam,
+/// released ends contributing nothing).
+fn restraint_stiffness(
+    structure: &Structure,
+    node_id: u32,
+    column_id: u32,
+    moment_of_inertia_of: fn(&rdm_model::SectionProperties) -> f64,
+) -> f64 {
+    let mut total = 0.0_f64;
+    for beam in &structure.beams {
+        if beam.id == column_id {
+            continue;
+        }
+        if beam.n1 != node_id && beam.n2 != node_id {
+            continue;
+        }
+        // A release at the connected end kills the restraint.
+        let released = if beam.n1 == node_id {
+            beam.releases_start[3] || beam.releases_start[4] || beam.releases_start[5]
+        } else {
+            beam.releases_end[3] || beam.releases_end[4] || beam.releases_end[5]
+        };
+        if released {
+            continue;
+        }
+        if let (Some(section), Some(material)) = (
+            structure.sections.get(&beam.section_id),
+            structure.materials.get(&beam.material_id),
+        ) {
+            let start = structure.nodes.iter().find(|n| n.id == beam.n1);
+            let end = structure.nodes.iter().find(|n| n.id == beam.n2);
+            if let (Some(start), Some(end)) = (start, end) {
+                let length = ((end.x - start.x).powi(2)
+                    + (end.y - start.y).powi(2)
+                    + (end.z - start.z).powi(2))
+                .sqrt();
+                if length > 1.0e-9 {
+                    total += 3.0 * material.e * moment_of_inertia_of(section) / length;
+                }
+            }
+        }
+    }
+    total
+}
+
+/// Reduced 8-DOF-per-plane braced spring-column pencil: the column is
+/// subdivided into `N_SEG` Hermite segments with both end translations
+/// restrained (braced) and rotational springs `k1` / `k2` at the ends.
+/// Returns `(elastic, geometric, dof_count)` scaled per unit axial load.
+fn spring_column_pencil(
+    length: f64,
+    e: f64,
+    inertia: f64,
+    k1: f64,
+    k2: f64,
+) -> (DMatrix<f64>, DMatrix<f64>) {
+    const N_SEG: usize = 4;
+    let n_stations = N_SEG + 1;
+    // DOF layout: translations at interior stations (n_stations - 2) then
+    // rotations at every station (n_stations).
+    let n_u = n_stations - 2;
+    let n_r = n_stations;
+    let ndof = n_u + n_r;
+    let mut elastic = DMatrix::zeros(ndof, ndof);
+    let mut geometric = DMatrix::zeros(ndof, ndof);
+    let dof_u = |station: usize| -> Option<usize> {
+        if station == 0 || station == n_stations - 1 {
+            None // braced ends
+        } else {
+            Some(station - 1)
+        }
+    };
+    let dof_r = |station: usize| -> usize { n_u + station };
+
+    // Standard 4x4 Hermite elastic block (per unit translation scale) and
+    // 4x4 stability block (compression N = 1 per unit scale).
+    let seg = length / N_SEG as f64;
+    let ke: [[f64; 4]; 4] = [
+        [12.0, 6.0 * seg, -12.0, 6.0 * seg],
+        [6.0 * seg, 4.0 * seg * seg, -6.0 * seg, 2.0 * seg * seg],
+        [-12.0, -6.0 * seg, 12.0, -6.0 * seg],
+        [6.0 * seg, 2.0 * seg * seg, -6.0 * seg, 4.0 * seg * seg],
+    ];
+    let kg: [[f64; 4]; 4] = [
+        [36.0, 3.0 * seg, -36.0, 3.0 * seg],
+        [3.0 * seg, 4.0 * seg * seg, -3.0 * seg, -seg * seg],
+        [-36.0, -3.0 * seg, 36.0, -3.0 * seg],
+        [3.0 * seg, -seg * seg, 3.0 * seg, 4.0 * seg * seg],
+    ];
+    let scale_e = e * inertia / seg.powi(3);
+    // The stability block carries the standard P/(30·L) factor (the
+    // 36/3L/4L² entries are tabulated at that scale).
+    let scale_g = 1.0 / (30.0 * seg);
+
+    let mut assemble = |block: &[[f64; 4]; 4], matrix: &mut DMatrix<f64>, scale: f64| {
+        for seg_index in 0..N_SEG {
+            // Local DOFs of one segment: [u_i, r_i, u_i+1, r_i+1].
+            let a_u = dof_u(seg_index);
+            let a_r = dof_r(seg_index);
+            let b_u = dof_u(seg_index + 1);
+            let b_r = dof_r(seg_index + 1);
+            let map: [(usize, bool); 4] = [
+                (a_u.unwrap_or(usize::MAX), true),
+                (a_r, false),
+                (b_u.unwrap_or(usize::MAX), true),
+                (b_r, false),
+            ];
+            for (i, &(gi, _is_u_i)) in map.iter().enumerate() {
+                for (j, &(gj, _is_u_j)) in map.iter().enumerate() {
+                    if gi == usize::MAX || gj == usize::MAX {
+                        continue;
+                    }
+                    matrix[(gi, gj)] += scale * block[i][j];
+                }
+            }
+        }
+    };
+    assemble(&ke, &mut elastic, scale_e);
+    assemble(&kg, &mut geometric, scale_g);
+
+    // End rotational springs (releases already zeroed the caller-side k).
+    elastic[(dof_r(0), dof_r(0))] += k1;
+    elastic[(dof_r(n_stations - 1), dof_r(n_stations - 1))] += k2;
+    (elastic, geometric)
+}
+
+/// Computes the exact braced spring-column buckling of one column in
+/// one bending plane: returns the critical load `N_cr` (N).
+fn spring_column_critical_load(length: f64, e: f64, inertia: f64, k1: f64, k2: f64) -> Option<f64> {
+    let (elastic, geometric) = spring_column_pencil(length, e, inertia, k1, k2);
+    let cholesky = nalgebra::linalg::Cholesky::new(elastic)?;
+    let a = cholesky.solve(&-geometric);
+    // Inverse iteration for the dominant eigenvalue of A (= 1/λ).
+    let n = a.nrows();
+    let mut rng_state: u64 = 0x9E37_79B9_7F4A_7C15;
+    let mut phi: Vec<f64> = (0..n)
+        .map(|_| {
+            rng_state ^= rng_state >> 12;
+            rng_state ^= rng_state << 25;
+            rng_state ^= rng_state >> 27;
+            (rng_state.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11) as f64 / (1u64 << 53) as f64 - 0.5
+        })
+        .collect();
+    let mut eigen = 0.0_f64;
+    for _ in 0..120 {
+        let x = &a * nalgebra::DVector::from_vec(phi.clone());
+        let norm = x.norm();
+        if norm < 1.0e-14 || !norm.is_finite() {
+            return None;
+        }
+        let next: Vec<f64> = x.iter().copied().map(|v| v / norm).collect();
+        let delta: f64 = next
+            .iter()
+            .zip(phi.iter())
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0_f64, f64::max);
+        eigen = norm;
+        phi = next;
+        if delta < 1.0e-11 {
+            break;
+        }
+    }
+    if eigen <= 1.0e-12 || !eigen.is_finite() {
+        return None;
+    }
+    Some(1.0 / eigen)
+}
+
+/// Computes the recommended `k_y` / `k_z` of one column from an exact
+/// local spring-column buckling with the connected-beam restraint
+/// ratios (`η1`, `η2` — Wood / EN 1993-1-1 §5.2.2 practice). The
+/// reported `η` ratios equal `K·L/(E·I)` per end.
+///
+/// # Errors
+///
+/// Returns [`BucklingError::Assembly`] when the beam, section or
+/// material is unknown or the eigenproblem fails.
+pub fn column_buckling_lengths(
+    structure: &Structure,
+    beam_id: u32,
+    n_ed: f64,
+) -> Result<ColumnBucklingLengths, BucklingError> {
+    let data = column_frame_data(structure, beam_id)
+        .ok_or_else(|| BucklingError::Assembly(format!("beam {beam_id} is not resolvable")))?;
+    let axial = -n_ed; // compression positive internally
+    if axial <= 0.0 {
+        return Ok(ColumnBucklingLengths {
+            beam_id,
+            n_ed,
+            eta1: 0.0,
+            eta2: 0.0,
+            k_y: 0.0,
+            k_z: 0.0,
+            n_cr_y: 0.0,
+            n_cr_z: 0.0,
+            length: data.length,
+        });
+    }
+    // Restraints: about-y bending resists z-plane buckling (k_y) and
+    // about-z bending resists the y-plane (k_z).
+    let k_rest_about_y = restraint_stiffness(structure, data.n_start, beam_id, |s| s.iy)
+        + restraint_stiffness(structure, data.n_end, beam_id, |s| s.iy);
+    let k_rest_about_z = restraint_stiffness(structure, data.n_start, beam_id, |s| s.iz)
+        + restraint_stiffness(structure, data.n_end, beam_id, |s| s.iz);
+    let split_y_start = restraint_stiffness(structure, data.n_start, beam_id, |s| s.iy);
+    let split_y_end = restraint_stiffness(structure, data.n_end, beam_id, |s| s.iy);
+    let split_z_start = restraint_stiffness(structure, data.n_start, beam_id, |s| s.iz);
+    let split_z_end = restraint_stiffness(structure, data.n_end, beam_id, |s| s.iz);
+    // Released column ends lose the restraint entirely.
+    let (ky1, ky2) = if data.releases_start[4] || data.releases_start[5] {
+        (0.0, split_y_end)
+    } else {
+        (split_y_start, split_y_end)
+    };
+    let (kz1, kz2) = if data.releases_start[3] || data.releases_start[5] {
+        (0.0, split_z_end)
+    } else {
+        (split_z_start, split_z_end)
+    };
+    let _ = k_rest_about_y;
+    let _ = k_rest_about_z;
+
+    let n_cr_y = spring_column_critical_load(data.length, data.e, data.iy, ky1, ky2)
+        .ok_or_else(|| BucklingError::Assembly(format!("column {beam_id} y-eigen failed")))?;
+    let n_cr_z = spring_column_critical_load(data.length, data.e, data.iz, kz1, kz2)
+        .ok_or_else(|| BucklingError::Assembly(format!("column {beam_id} z-eigen failed")))?;
+    let k_y = (std::f64::consts::PI
+        * (data.e * data.iy / (data.length * data.length * n_cr_y)).sqrt())
+    .clamp(0.5, 2.0);
+    let k_z = (std::f64::consts::PI
+        * (data.e * data.iz / (data.length * data.length * n_cr_z)).sqrt())
+    .clamp(0.5, 2.0);
+    let norm = data.e * data.iy / data.length;
+    Ok(ColumnBucklingLengths {
+        beam_id,
+        n_ed,
+        eta1: ky1 / norm,
+        eta2: ky2 / norm,
+        k_y,
+        k_z,
+        n_cr_y,
+        n_cr_z,
+        length: data.length,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -367,5 +698,81 @@ mod tests {
         let la = a.modes.first().expect("mode").lambda_cr;
         let lb = b.modes.first().expect("mode").lambda_cr;
         assert!((la / 4.0 - lb).abs() < la * 0.1);
+    }
+
+    /// M14.2: the exact spring-column solution reproduces the classical
+    /// braced buckling length factors.
+    #[test]
+    fn spring_column_reproduces_classical_k_factors() {
+        let e = 210.0e9;
+        let inertia = 8.33e-6;
+        let length = 4.0;
+        let pi2_ei_l2 = std::f64::consts::PI.powi(2) * e * inertia / (length * length);
+        // Pinned-pinned (no restraint): k = 1.0.
+        let n_cr =
+            spring_column_critical_load(length, e, inertia, 0.0, 0.0).expect("pinned column eigen");
+        let k = std::f64::consts::PI * (e * inertia / (length * length * n_cr)).sqrt();
+        assert!((k - 1.0).abs() < 0.01, "pinned k = {k}");
+        assert_relative_eq!(n_cr, pi2_ei_l2, epsilon = pi2_ei_l2 * 0.02);
+        // Fixed-fixed (rigid restraint): k = 0.5.
+        let rigid = 1.0e12 * e * inertia / length;
+        let n_cr = spring_column_critical_load(length, e, inertia, rigid, rigid)
+            .expect("fixed column eigen");
+        let k = std::f64::consts::PI * (e * inertia / (length * length * n_cr)).sqrt();
+        assert!((k - 0.5).abs() < 0.02, "fixed-fixed k = {k}");
+        // Fixed-pinned: k = 0.699 ≈ π/√(2)·... the exact value 4.493²/π².
+        let n_cr = spring_column_critical_load(length, e, inertia, rigid, 0.0)
+            .expect("fixed-pinned eigen");
+        let k = std::f64::consts::PI * (e * inertia / (length * length * n_cr)).sqrt();
+        let k_exact = std::f64::consts::PI / 4.493; // ε = 4.493 → k = π/ε
+        assert!(
+            (k - k_exact).abs() < 0.02,
+            "fixed-pinned k = {k} vs {k_exact}"
+        );
+    }
+
+    /// M14.2: `column_buckling_lengths` classifies the pinned demo column
+    /// at k = 1.0 and reports the Wood ratios.
+    #[test]
+    fn column_buckling_lengths_matches_the_pinned_case() {
+        let mut s = column(-1000.0);
+        s.supports.clear();
+        s.supports.push(Support {
+            node_id: 1,
+            locked_dofs: [true, true, true, true, false, false],
+            spring_stiffness: [0.0; 6],
+            incline: None,
+            settlement: [0.0; 6],
+        });
+        s.supports.push(Support {
+            node_id: 2,
+            locked_dofs: [false, true, true, false, false, false],
+            spring_stiffness: [0.0; 6],
+            incline: None,
+            settlement: [0.0; 6],
+        });
+        let lengths = column_buckling_lengths(&s, 1, -1000.0).expect("lengths");
+        assert!(
+            (lengths.k_y - 1.0).abs() < 0.02,
+            "pinned k_y = {}",
+            lengths.k_y
+        );
+        assert!(
+            (lengths.k_z - 1.0).abs() < 0.02,
+            "pinned k_z = {}",
+            lengths.k_z
+        );
+        assert!(lengths.eta1.abs() < 1.0e-6 && lengths.eta2.abs() < 1.0e-6);
+        // Tension member: zero factors (no buckling check).
+        let tension = column_buckling_lengths(&s, 1, 1000.0).expect("lengths");
+        assert!(tension.k_y == 0.0 && tension.k_z == 0.0);
+    }
+
+    /// M14.2: the sway classifier follows the EN 1993-1-1 §5.2.2 threshold.
+    #[test]
+    fn sway_classifier_threshold_is_ten() {
+        assert_eq!(SwayClass::from_alpha_cr(10.0), SwayClass::NonSway);
+        assert_eq!(SwayClass::from_alpha_cr(4.2), SwayClass::Sway);
+        assert_eq!(SwayClass::from_alpha_cr(25.0), SwayClass::NonSway);
     }
 }

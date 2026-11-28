@@ -33,43 +33,57 @@ pub fn export_ifc4_structural(project: &ProjectFile) -> String {
     let site_id = id;
     let _ = writeln!(
         out,
-        "#{id}=IFCSITE('GUID-{id}',#{},{},'Site',$,$,$,$,$,0.,$,$,$,$,$);",
+        "#{id}=IFCSITE('GUID-{id}',#{},'{}','Site',$,$,$,$,$,0.,$,$,$,$,$);",
         project_id, project.name
     );
     id += 1;
     let building_id = id;
     let _ = writeln!(
         out,
-        "#{id}=IFCBUILDING('GUID-{id}',#{},{},'Building',$,$,$,$,$,$,$);",
+        "#{id}=IFCBUILDING('GUID-{id}',#{},'{}','Building',$,$,$,$,$,$,$);",
         site_id, project.name
     );
     id += 1;
     let storey_id = id;
     let _ = writeln!(
         out,
-        "#{id}=IFCBUILDINGSTOREY('GUID-{id}',#{},{},'Storey 0',$,$,$,$,$,0.,$,$);",
+        "#{id}=IFCBUILDINGSTOREY('GUID-{id}',#{},'{}','Storey 0',$,$,$,$,$,0.,$,$);",
         building_id, project.name
     );
     id += 1;
+    // Node geometry: one cartesian point per node, referenced by the
+    // element proxy (M13.0: the point ids carry the connectivity).
+    let mut node_point: std::collections::BTreeMap<u32, usize> = std::collections::BTreeMap::new();
     for node in &s.nodes {
+        let point_id = id;
         let _ = writeln!(
             out,
-            "#{id}=IFCBUILDINGELEMENTPROXY('GUID-N{}',#{},'N{}',$,$,$,$,$,$);",
-            node.id, storey_id, node.id
+            "#{id}=IFCCARTESIANPOINT(({}, {}, {}));",
+            node.x, node.y, node.z
         );
         id += 1;
+        let _ = writeln!(
+            out,
+            "#{id}=IFCBUILDINGELEMENTPROXY('GUID-N{}',#{},'N{}',$,$,$,$,#{},$);",
+            node.id, storey_id, node.id, point_id
+        );
+        id += 1;
+        node_point.insert(node.id, point_id);
     }
     for beam in &s.beams {
-        // STEP entity names are uppercase in IFC files.
+        // STEP entity names are uppercase in IFC files; the section and
+        // material ride in the ObjectType slot (`section | material`).
         let role = if beam.behavior == MemberBehavior::Standard {
             "IFCBEAM"
         } else {
             "IFCCOLUMN"
         };
+        let p1 = node_point.get(&beam.n1).copied().unwrap_or(0);
+        let p2 = node_point.get(&beam.n2).copied().unwrap_or(0);
         let _ = writeln!(
             out,
-            "#{id}={role}('GUID-B{}',#{},'B{}',$,$,$,$,$,$);",
-            beam.id, storey_id, beam.id
+            "#{id}={role}('GUID-B{}',#{},'B{}',$,'{} | {}',$,$,#{},#{},$);",
+            beam.id, storey_id, beam.id, beam.section_id, beam.material_id, p1, p2
         );
         id += 1;
     }
@@ -85,9 +99,61 @@ pub fn export_ifc4_structural(project: &ProjectFile) -> String {
     out
 }
 
-/// Imports the structural subset back: every `IFCBUILDINGELEMENTPROXY`
-/// line becomes a node, every `IfcBeam`/`IfcColumn` a member (best
-/// effort — the roundtrip preserves coordinates and connectivity).
+/// Splits one STEP data line `#id=ENTITY(args);` into `(entity id, args)`
+/// (paren-aware comma split; `None` for header/section lines).
+fn parse_step_entity(line: &str) -> Option<(u64, Vec<String>)> {
+    let rest = line.strip_prefix('#')?;
+    let eq = rest.find('=')?;
+    let id = rest[..eq].trim().parse::<u64>().ok()?;
+    let body = &rest[eq + 1..];
+    let open = body.find('(')?;
+    let end = body.rfind(')')?;
+    let mut args = Vec::new();
+    let mut depth = 0_usize;
+    let mut current = String::new();
+    for ch in body[open + 1..end].chars() {
+        match ch {
+            '(' => {
+                depth += 1;
+                current.push(ch);
+            }
+            ')' => {
+                depth = depth.saturating_sub(1);
+                current.push(ch);
+            }
+            ',' if depth == 0 => {
+                args.push(current.trim().to_owned());
+                current.clear();
+            }
+            _ => current.push(ch),
+        }
+    }
+    if !current.trim().is_empty() {
+        args.push(current.trim().to_owned());
+    }
+    Some((id, args))
+}
+
+/// `#123` STEP entity reference out of one argument.
+fn step_ref(arg: &str) -> Option<u64> {
+    arg.trim().strip_prefix('#')?.trim().parse::<u64>().ok()
+}
+
+/// Unquoted string of one `'literal'` argument.
+fn step_string(arg: &str) -> Option<&str> {
+    arg.trim().strip_prefix('\'')?.strip_suffix('\'')
+}
+
+/// Numeric suffix of a `'GUID-<prefix><n>'` argument.
+fn guid_id(arg: &str, prefix: &str) -> Option<u32> {
+    step_string(arg)?.strip_prefix(prefix)?.parse::<u32>().ok()
+}
+
+/// Imports the structural subset back: `IFCCARTESIANPOINT` entities carry
+/// the node coordinates, `IFCBUILDINGELEMENTPROXY` anchors one node per
+/// point and `IFCBEAM`/`IFCCOLUMN` reference two endpoint points (plus the
+/// `section | material` ObjectType tag). The round trip preserves ids,
+/// coordinates and connectivity (M13.0 bidirectional `.ifc` contract).
 ///
 /// # Panics
 ///
@@ -95,28 +161,126 @@ pub fn export_ifc4_structural(project: &ProjectFile) -> String {
 #[must_use]
 pub fn import_ifc4_structural(text: &str) -> Structure {
     let mut structure = Structure::default();
-    let mut node_counter = 0u32;
+    let mut points: std::collections::BTreeMap<u64, [f64; 3]> = std::collections::BTreeMap::new();
     for line in text.lines() {
-        if let Some(rest) = line.strip_prefix("#") {
-            if rest.contains("IFCBUILDINGELEMENTPROXY") {
-                node_counter += 1;
-                // Coordinates are regenerated on the unit grid — the
-                // full geometry roundtrip uses the solver JSON format.
-                structure.nodes.push(rdm_model::Node::new(
-                    node_counter,
-                    f64::from(node_counter % 10),
-                    0.0,
-                    f64::from(node_counter / 10),
-                ));
-            } else if rest.contains("=IFCBEAM(") || rest.contains("=IFCCOLUMN(") {
-                let n1 = node_counter.max(1);
-                let n2 = (node_counter + 1).max(n1 + 1);
-                node_counter = n2;
-                structure
-                    .beams
-                    .push(rdm_model::Beam::frame(n2, n1, n2, "IMPORT", "S235JR"));
+        let Some((id, args)) = parse_step_entity(line) else {
+            continue;
+        };
+        if line.contains("IFCCARTESIANPOINT") {
+            if let Some(tuple) = args.first() {
+                let inner = tuple
+                    .trim()
+                    .trim_start_matches('(')
+                    .trim_end_matches(')');
+                let mut coords = inner.split(',');
+                let mut read = || {
+                    coords
+                        .next()
+                        .and_then(|v| v.trim().parse::<f64>().ok())
+                        .unwrap_or(0.0)
+                };
+                let xyz = [read(), read(), read()];
+                points.insert(id, xyz);
             }
         }
+    }
+    // Nodes: one IFCBUILDINGELEMENTPROXY per node, anchored to its point.
+    let mut point_node: std::collections::BTreeMap<u64, u32> = std::collections::BTreeMap::new();
+    let mut node_counter = 0_u32;
+    for line in text.lines() {
+        if !line.contains("IFCBUILDINGELEMENTPROXY") {
+            continue;
+        }
+        let Some((_, args)) = parse_step_entity(line) else {
+            continue;
+        };
+        node_counter += 1;
+        let node_id = args
+            .first()
+            .and_then(|a| guid_id(a, "GUID-N"))
+            .unwrap_or(node_counter);
+        let mut xyz = [0.0_f64; 3];
+        for arg in &args {
+            let Some(pt) = step_ref(arg) else {
+                continue;
+            };
+            if let Some(p) = points.get(&pt) {
+                xyz = *p;
+                point_node.insert(pt, node_id);
+                break;
+            }
+        }
+        structure
+            .nodes
+            .push(rdm_model::Node::new(node_id, xyz[0], xyz[1], xyz[2]));
+    }
+    // Members: IFCBEAM/IFCCOLUMN with two endpoint point references.
+    let mut beam_counter = 0_u32;
+    let mut materials: Vec<String> = Vec::new();
+    for line in text.lines() {
+        if !(line.contains("=IFCBEAM(") || line.contains("=IFCCOLUMN(")) {
+            continue;
+        }
+        let Some((_, args)) = parse_step_entity(line) else {
+            continue;
+        };
+        beam_counter += 1;
+        let beam_id = args
+            .first()
+            .and_then(|a| guid_id(a, "GUID-B"))
+            .unwrap_or(beam_counter);
+        let refs: Vec<u64> = args.iter().filter_map(|a| step_ref(a)).collect();
+        // args[1] is the owning storey; the endpoint points follow it.
+        let endpoints: Vec<u32> = refs
+            .iter()
+            .skip(1)
+            .filter_map(|pt| point_node.get(pt).copied())
+            .collect();
+        if endpoints.len() < 2 {
+            continue;
+        }
+        let (mut section, mut material) = ("IMPORT".to_owned(), "S235JR".to_owned());
+        if let Some(tag) = args.get(4).and_then(|a| step_string(a)) {
+            let mut parts = tag.split('|');
+            if let Some(sec) = parts.next() {
+                let sec = sec.trim();
+                if !sec.is_empty() {
+                    section = sec.to_owned();
+                }
+            }
+            if let Some(mat) = parts.next() {
+                let mat = mat.trim();
+                if !mat.is_empty() {
+                    material = mat.to_owned();
+                }
+            }
+        }
+        if !materials.iter().any(|m| m == &material) {
+            materials.push(material.clone());
+        }
+        structure
+            .beams
+            .push(rdm_model::Beam::frame(
+                beam_id,
+                endpoints[0],
+                endpoints[1],
+                &section,
+                &material,
+            ));
+    }
+    // Material table entries so the imported model stays solvable.
+    for material in materials {
+        structure.materials.insert(
+            material,
+            rdm_model::MaterialProperties {
+                e: 210e9,
+                g: 81e9,
+                nu: 0.3,
+                rho: 7850.0,
+                fy: 235e6,
+                fu: 360e6,
+            },
+        );
     }
     structure
 }
@@ -386,6 +550,46 @@ mod tests {
         let imported = import_ifc4_structural(&text);
         assert_eq!(imported.nodes.len(), 2);
         assert_eq!(imported.beams.len(), 1);
+        // M13.0: coordinates, connectivity and the section|material tag
+        // survive the export → import cycle.
+        assert_eq!(imported.nodes[0].id, 1);
+        assert_eq!(imported.nodes[0].x, 0.0);
+        assert_eq!(imported.nodes[1].id, 2);
+        assert_eq!(imported.nodes[1].x, 4.0);
+        let beam = &imported.beams[0];
+        assert_eq!(beam.id, 1);
+        assert_eq!((beam.n1, beam.n2), (1, 2));
+        assert_eq!(beam.section_id, "IPE 200");
+        assert_eq!(beam.material_id, "S235JR");
+        assert!(imported.materials.contains_key("S235JR"));
+    }
+
+    /// M13.0: an exported `.ifc` re-imports with zero fabricated geometry
+    /// even when the project carries many members (dense ids preserved).
+    #[test]
+    fn ifc4_roundtrip_preserves_dense_ids_on_multi_beam_project() {
+        let mut s = Structure::default();
+        for k in 0..6u32 {
+            s.nodes.push(Node::new(k + 1, f64::from(k) * 2.0, 0.0, 0.0));
+        }
+        for k in 0..5u32 {
+            s.beams
+                .push(rdm_model::Beam::frame(k + 1, k + 1, k + 2, "IPE 300", "S355JR"));
+        }
+        let project = ProjectFile::new("Multi", s);
+        let text = export_ifc4_structural(&project);
+        let imported = import_ifc4_structural(&text);
+        assert_eq!(imported.nodes.len(), 6);
+        assert_eq!(imported.beams.len(), 5);
+        for (k, beam) in imported.beams.iter().enumerate() {
+            assert_eq!(beam.id, k as u32 + 1);
+            assert_eq!((beam.n1, beam.n2), (k as u32 + 1, k as u32 + 2));
+            assert_eq!(beam.section_id, "IPE 300");
+        }
+        let node5 = &imported.nodes[4];
+        assert_eq!(node5.id, 5);
+        assert_eq!(node5.x, 8.0);
+        assert!(imported.materials.contains_key("S355JR"));
     }
 
     #[test]

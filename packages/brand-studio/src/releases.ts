@@ -8,6 +8,22 @@ export interface ReleaseSpec {
 
 export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
   {
+    version: "2.6.0",
+    title: "Spectres EN 1998-1 & polish E2E",
+    subtitle: "Branche ascendante exacte, CQC/SRSS et partage #p=",
+    tags: ["EN 1998-1", "CQC", "URL fragment"],
+    stitchIllustrationPrompt:
+      "Version screen label v2.6.0. Pure isometric illustration on a solid #FFFFFF background with zero rendered text, numbers or logos: a seismograph drawing a response spectrum curve beside a floating link chain, cobalt and crimson accent objects, Swiss metrology drafting style, soft daylight shadows.",
+  },
+  {
+    version: "2.7.0",
+    title: "Vent & Neige EN 1991, flambement EC3 & pushover plastique",
+    subtitle: "Climatic generator, sway classifier αcr, plastic hinges",
+    tags: ["EN 1991-1-3", "EN 1991-1-4", "EN 1993-1-1", "EN 1998-1"],
+    stitchIllustrationPrompt:
+      "Version screen label v2.7.0. Pure isometric illustration on a solid #FFFFFF background with zero rendered text, numbers or logos: a small portal frame building under wind arrows and a snow layer beside a buckling ruler and a plastic hinge pivot, cobalt accents, Swiss metrology drafting style, soft daylight shadows.",
+  },
+  {
     version: "v1.0.0",
     title: "3D Timoshenko Solver & Eurocode 3",
     subtitle: "5-step local-first workshop · EN 1993-1-1 · Sparse Cholesky WASM",

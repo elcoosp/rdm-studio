@@ -15,6 +15,7 @@ pub mod loads;
 pub mod modal;
 pub mod moving_loads;
 pub mod p_delta;
+pub mod pushover;
 pub mod results;
 pub mod section_cut;
 pub mod seismic;
@@ -22,7 +23,10 @@ pub mod static_sparse;
 pub mod stiffness;
 pub mod validation;
 
-pub use buckling::{BucklingMode, BucklingReport, buckling_analysis, geometric_stiffness_local};
+pub use buckling::{
+    BucklingMode, BucklingReport, ColumnBucklingLengths, SwayClass, buckling_analysis,
+    column_buckling_lengths, geometric_stiffness_local,
+};
 pub use drift::{LevelDrift, StoreyDriftReport, interstorey_drift};
 pub use envelopes::{BeamEnvelope, compute_envelopes};
 pub use fem2d::{
@@ -40,13 +44,16 @@ pub use moving_loads::{
     tandem_envelope, train_envelope,
 };
 pub use p_delta::{PDeltaReport, p_delta_solve};
+pub use pushover::{
+    PushoverHingeEvent, PushoverParams, PushoverPoint, PushoverReport, pushover_analysis,
+};
 pub use results::{SpanLoads, beam_deflection_at, midspan_deflection_metric, span_loads_local};
 pub use section_cut::{
     BeamState, StressGrid, StressPoint, beam_forces_at, superimposed_beam_state, von_mises_grid,
 };
 pub use seismic::{
     GroundType, ModalResponse, SpectrumType, combine_cqc, combine_srss, cumulative_mass_ratio,
-    elastic_spectrum, spectrum_parameters,
+    damping_correction, elastic_spectrum, elastic_spectrum_with_damping, spectrum_parameters,
 };
 pub use static_sparse::{BucklingError, permanent_axial_forces};
 pub use static_sparse::{CaseSolution, SolveError, SolvedModel, solve_model, superimpose};

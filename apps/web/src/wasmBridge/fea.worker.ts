@@ -31,6 +31,7 @@ import init, {
   section_stress_grid,
   seismic_spectrum_json,
   solve,
+  solve_fem2d_json,
   storey_drift_json,
   validate_model_issues,
 } from "../wasm-pkg/rdm_wasm.js";
@@ -158,7 +159,8 @@ export interface EngineCallRequest {
     | "moving_load_train_json"
     | "pattern_loads_envelope_json"
     | "storey_drift_json"
-    | "import_bim";
+    | "import_bim"
+    | "solve_fem2d_json";
   args: unknown[];
 }
 
@@ -452,11 +454,18 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           result = storey_drift_json(serializeProjectForWasm(args[0]), (args[1] as number) ?? 300);
           break;
         case "import_bim":
+          // eslint-disable-next-line no-console -- temporary probe
+          console.log("[probe-worker] import_bim begin", typeof args[0], (args[0] as string)?.length);
           result = import_bim(
             args[0] as string,
             args[1] as string,
             (args[2] as string) || "Import",
           );
+          // eslint-disable-next-line no-console -- temporary probe
+          console.log("[probe-worker] import_bim done", typeof result);
+          break;
+        case "solve_fem2d_json":
+          result = solve_fem2d_json(JSON.stringify(args[0]));
           break;
         default:
           result = { kind: "Fault", message: "unrouted engine call" };

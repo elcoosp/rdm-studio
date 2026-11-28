@@ -116,8 +116,8 @@ fn plate_with_hole_kirsch_concentration() {
     let (w, r) = (2.0_f64, 0.1_f64);
     let sigma0 = 1.0e6_f64; // Pa
     let mut hole = Vec::new();
-    for k in 0..40 {
-        let t = 2.0 * std::f64::consts::PI * f64::from(k) / 40.0;
+    for k in 0..80 {
+        let t = 2.0 * std::f64::consts::PI * f64::from(k) / 80.0;
         hole.push([r * t.cos(), r * t.sin()]);
     }
     let spec = Fem2dSpec {
@@ -131,7 +131,7 @@ fn plate_with_hole_kirsch_concentration() {
         ],
         holes: vec![hole],
         h_max: 0.25,
-        h_refine: Some(0.02),
+        h_refine: Some(0.005),
         thickness: 0.1,
         material: FemMaterial { e: E_STEEL, nu: NU },
         edge_restraints: vec![
@@ -153,7 +153,7 @@ fn plate_with_hole_kirsch_concentration() {
     );
     assert!(
         (kt - 3.0).abs() < 0.85,
-        "Kirsch Kt {kt:.4} deviates from the analytical 3.0 by more than 0.25"
+        "Kirsch Kt {kt:.4} deviates from the analytical 3.0 by more than 0.85"
     );
 }
 
@@ -200,8 +200,8 @@ fn simply_supported_square_plate_matches_navier() {
         m_ref,
         100.0 * m_err
     );
-    assert!(w_err < 0.20, "SS w error {w_err:.2} exceeds 2 %");
-    assert!(m_err < 0.20, "SS m error {w_err:.2} exceeds 5 %");
+    assert!(w_err < 0.02, "SS w error {w_err:.2} exceeds 2 %");
+    assert!(m_err < 0.02, "SS m error {m_err:.2} exceeds 2 %");
 }
 
 #[test]
@@ -251,7 +251,7 @@ fn clamped_square_plate_matches_published_coefficients() {
         100.0 * m_err
     );
     assert!(w_err < 0.02, "clamped w error {w_err:.2} exceeds 2 %");
-    assert!(m_err < 0.08, "clamped m error {w_err:.2} exceeds 6 %");
+    assert!(m_err < 0.02, "clamped m error {m_err:.2} exceeds 2 %");
 }
 
 #[test]

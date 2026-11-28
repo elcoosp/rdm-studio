@@ -1,0 +1,155 @@
+//! EN 1991-1-3 snow actions (M14.1): ground snow load zones (French
+//! base values), exposure / thermal coefficients and the roof shape
+//! coefficients `μ1(α)` / `μ2(α)` of Table 5.2 with the undrifted and
+//! drifted load arrangements of Figures 5.2 / 5.3.
+
+/// Snow load shape coefficient `μ1(α)` of Table 5.2:
+/// `0.8` up to 30°, `0.8·(60−α)/30` up to 60°, `0` beyond.
+#[must_use]
+pub fn mu1(alpha_deg: f64) -> f64 {
+    if alpha_deg <= 30.0 {
+        0.8
+    } else if alpha_deg < 60.0 {
+        0.8 * (60.0 - alpha_deg) / 30.0
+    } else {
+        0.0
+    }
+}
+
+/// Snow load shape coefficient `μ2(α)` of Table 5.2 (used by the
+/// drifted valley arrangements and reported for the roof summary):
+/// `0.8 + 0.8·α/30` up to 30°, `1.6` up to 60°, `0` beyond.
+#[must_use]
+pub fn mu2(alpha_deg: f64) -> f64 {
+    if alpha_deg <= 30.0 {
+        0.8 + 0.8 * alpha_deg / 30.0
+    } else if alpha_deg < 60.0 {
+        1.6
+    } else {
+        0.0
+    }
+}
+
+/// Ground snow load zones (France, NF EN 1991-1-3/NA base values at
+/// moderate altitude, in N/m²): `A1`/`A2` 450, `B1`/`B2` 550, `C1`/`C2`
+/// 650, `D` 900, `E` 1400. Higher altitudes must override `sk` directly
+/// (the altitude ramps of the National Annex are not applied here).
+#[must_use]
+pub fn zone_ground_snow_load(zone: &str) -> Option<f64> {
+    match zone {
+        "A1" | "A2" => Some(450.0),
+        "B1" | "B2" => Some(550.0),
+        "C1" | "C2" => Some(650.0),
+        "D" => Some(900.0),
+        "E" => Some(1400.0),
+        _ => None,
+    }
+}
+
+/// Roof snow load `s = μi·Ce·Ct·sk` (§5.2(3)(5), Pa).
+#[must_use]
+pub fn roof_snow_load(mu: f64, ce: f64, ct: f64, sk: f64) -> f64 {
+    mu * ce * ct * sk
+}
+
+/// One snow load arrangement over a two-slope (duopitch) roof: the
+/// shape coefficient applied on each slope.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
+pub struct SnowArrangement {
+    /// Stable machine id (`undrifted`, `drifted_left`, `drifted_right`).
+    pub id: &'static str,
+    /// Shape coefficient on the windward (first) slope.
+    pub mu_windward: f64,
+    /// Shape coefficient on the leeward (second) slope.
+    pub mu_leeward: f64,
+}
+
+/// The three EN 1991-1-3 Figure 5.3 arrangements of a duopitch roof at
+/// pitch angle `alpha_deg`: the undrifted case (i) `μ1|μ1` and the two
+/// drifted cases (ii)/(iii) `0.5·μ1|μ1` and `μ1|0.5·μ1`.
+#[must_use]
+pub fn duopitch_arrangements(alpha_deg: f64) -> Vec<SnowArrangement> {
+    let m = mu1(alpha_deg);
+    vec![
+        SnowArrangement {
+            id: "undrifted",
+            mu_windward: m,
+            mu_leeward: m,
+        },
+        SnowArrangement {
+            id: "drifted_left",
+            mu_windward: 0.5 * m,
+            mu_leeward: m,
+        },
+        SnowArrangement {
+            id: "drifted_right",
+            mu_windward: m,
+            mu_leeward: 0.5 * m,
+        },
+    ]
+}
+
+/// Monopitch arrangement: the undrifted `μ1(α)` over the single slope.
+#[must_use]
+pub fn monopitch_arrangement(alpha_deg: f64) -> SnowArrangement {
+    SnowArrangement {
+        id: "undrifted",
+        mu_windward: mu1(alpha_deg),
+        mu_leeward: mu1(alpha_deg),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use approx::assert_abs_diff_eq;
+
+    #[test]
+    fn mu1_matches_table_5_2() {
+        assert_abs_diff_eq!(mu1(0.0), 0.8, epsilon = 1e-12);
+        assert_abs_diff_eq!(mu1(30.0), 0.8, epsilon = 1e-12);
+        assert_abs_diff_eq!(mu1(45.0), 0.8 * 0.5, epsilon = 1e-12);
+        assert_abs_diff_eq!(mu1(60.0), 0.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(mu1(75.0), 0.0, epsilon = 1e-12);
+    }
+
+    #[test]
+    fn mu2_matches_table_5_2() {
+        assert_abs_diff_eq!(mu2(0.0), 0.8, epsilon = 1e-12);
+        assert_abs_diff_eq!(mu2(15.0), 0.8 + 0.4, epsilon = 1e-12);
+        assert_abs_diff_eq!(mu2(30.0), 1.6, epsilon = 1e-12);
+        assert_abs_diff_eq!(mu2(45.0), 1.6, epsilon = 1e-12);
+        assert_abs_diff_eq!(mu2(60.0), 0.0, epsilon = 1e-12);
+    }
+
+    #[test]
+    fn french_zone_base_values_are_complete() {
+        assert_abs_diff_eq!(zone_ground_snow_load("A1").unwrap_or_default(), 450.0);
+        assert_abs_diff_eq!(zone_ground_snow_load("C2").unwrap_or_default(), 650.0);
+        assert_abs_diff_eq!(zone_ground_snow_load("D").unwrap_or_default(), 900.0);
+        assert_abs_diff_eq!(zone_ground_snow_load("E").unwrap_or_default(), 1400.0);
+        assert_eq!(zone_ground_snow_load("Z9"), None);
+    }
+
+    #[test]
+    fn duopitch_arrangements_cover_the_figure_5_3_cases() {
+        let arrangements = duopitch_arrangements(15.0);
+        assert_eq!(arrangements.len(), 3);
+        // Undrifted: μ1 on both slopes.
+        assert_abs_diff_eq!(arrangements[0].mu_windward, 0.8, epsilon = 1e-12);
+        assert_abs_diff_eq!(arrangements[0].mu_leeward, 0.8, epsilon = 1e-12);
+        // Drifted: 0.5·μ1 on one slope.
+        assert_abs_diff_eq!(arrangements[1].mu_windward, 0.4, epsilon = 1e-12);
+        assert_abs_diff_eq!(arrangements[1].mu_leeward, 0.8, epsilon = 1e-12);
+        assert_abs_diff_eq!(arrangements[2].mu_windward, 0.8, epsilon = 1e-12);
+        assert_abs_diff_eq!(arrangements[2].mu_leeward, 0.4, epsilon = 1e-12);
+    }
+
+    #[test]
+    fn roof_snow_load_scales_linearly() {
+        // s = μ·Ce·Ct·sk: 0.8·1·1·650 = 520 Pa.
+        assert_abs_diff_eq!(roof_snow_load(0.8, 1.0, 1.0, 650.0), 520.0, epsilon = 1e-9);
+        // Exposure 0.8 (normal, §5.2(7) table) and thermal 1.0.
+        assert_abs_diff_eq!(roof_snow_load(0.8, 0.8, 1.0, 650.0), 416.0, epsilon = 1e-9);
+    }
+}

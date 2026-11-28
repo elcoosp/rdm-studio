@@ -1251,6 +1251,10 @@ export function nextNodeId(project: ProjectData): number {
 // --- idb-keyval persistence (debounced) --------------------------------
 let persistTimer: ReturnType<typeof setTimeout> | undefined;
 useProjectStore.subscribe((state) => {
+  // M12.3: the localStorage mirror is written SYNCHRONOUSLY on every change
+  // so a navigation inside the 300 ms debounce window (member-group E2E)
+  // always finds the latest model; IndexedDB follows on the debounce.
+  snapshotToLocalStorage();
   if (persistTimer !== undefined) {
     clearTimeout(persistTimer);
   }
@@ -1258,6 +1262,39 @@ useProjectStore.subscribe((state) => {
     void idbSet(IDB_KEY, state.project);
   }, 300);
 });
+
+/** M12.3: synchronous localStorage mirror of the persisted project — the
+ * `/results?modal=optim` flow navigates inside the 300 ms debounce window
+ * (member-group E2E) and the IndexedDB write issued during `pagehide` may
+ * not complete before the page unloads; localStorage is synchronous. */
+const LS_SNAPSHOT_KEY = "rdm-studio-project-snapshot";
+
+function snapshotToLocalStorage(): void {
+  try {
+    const project = useProjectStore.getState().project;
+    window.localStorage.setItem(LS_SNAPSHOT_KEY, JSON.stringify(project));
+  } catch {
+    // Quota errors are non-fatal: idb-keyval remains the primary store.
+  }
+}
+
+/** M12.3: flush the pending persist immediately (IDB + sync LS mirror). */
+function flushPersist(): void {
+  if (persistTimer !== undefined) {
+    clearTimeout(persistTimer);
+    persistTimer = undefined;
+  }
+  snapshotToLocalStorage();
+  void idbSet(IDB_KEY, useProjectStore.getState().project);
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flushPersist);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      flushPersist();
+    }
+  });
+}
 
 /** Undo/Redo over the model history (zundo temporal). */
 export function undoModel(): void {
@@ -1273,9 +1310,22 @@ export function redoModel(): void {
 /** Rehydrates the last persisted project, if any. */
 export async function rehydrateProject(): Promise<boolean> {
   const stored = (await idbGet(IDB_KEY)) as ProjectData | undefined;
-  if (stored === undefined) {
-    return false;
+  if (stored !== undefined) {
+    useProjectStore.getState().loadProject(stored);
+    return true;
   }
-  useProjectStore.getState().loadProject(stored);
-  return true;
+  // M12.3: the synchronous localStorage snapshot wins when the debounced
+  // (or pagehide-time) IndexedDB write did not complete before unload.
+  try {
+    const snapshot = window.localStorage.getItem(LS_SNAPSHOT_KEY);
+    if (snapshot !== null) {
+      const parsed = JSON.parse(snapshot) as ProjectData;
+      useProjectStore.getState().loadProject(parsed);
+      void idbSet(IDB_KEY, parsed);
+      return true;
+    }
+  } catch {
+    // Corrupt snapshot: fall through to the default template.
+  }
+  return false;
 }

@@ -255,8 +255,16 @@ function GeometryPage() {
     try {
       // M12.5: bidirectional BIM round-trip — `.ifc` (IFC4 structural) and
       // `.saf.json` (SAF) come back through `import_bim` as fresh projects.
-      const isIfc = /\.ifc$/i.test(file.name);
+      const isIfcName = /\.ifc$/i.test(file.name);
       const isSaf = /\.saf\.json$|\.json$/i.test(file.name);
+      // M12.5/M13.0: re-imported downloads (and Playwright download.path()
+      // temp files) can arrive WITHOUT their extension — sniff the STEP
+      // header so an exported IFC4 file always dispatches to import_bim.
+      let isIfc = isIfcName;
+      if (!isIfc && !isSaf && !/\.(dxf|step|stp|igs|iges)$/i.test(file.name)) {
+        const head = await file.slice(0, 12).text();
+        isIfc = head.startsWith("ISO-10303-21");
+      }
       let json: string;
       let name = file.name.replace(/\.(dxf|step|stp|igs|iges|ifc|json)$/i, "");
       if (isIfc || isSaf) {
@@ -404,6 +412,15 @@ function GeometryPage() {
             <Trans>Galerie de projets</Trans>
           </button>
         </div>
+        {/* M13.3: Visual 2D FEM studio (plaques & élasticité plane). */}
+        <button
+          type="button"
+          className="mt-1.5 w-full whitespace-nowrap rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+          data-testid="open-fem2d-studio"
+          onClick={() => window.dispatchEvent(new Event("rdm-open-fem2d-studio"))}
+        >
+          <Trans>Plaques & Élasticité 2D</Trans>
+        </button>
         {/* M9.3: Bibliothèque d'ossatures paramétrées (Ossatures §3.10). */}
         <button
           type="button"

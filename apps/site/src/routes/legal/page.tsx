@@ -54,6 +54,12 @@ export default function LegalPage(): React.ReactElement {
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.history.replaceState(null, "", `#${section.id}`);
+                    document.getElementById(section.id)?.scrollIntoView({ behavior: "smooth" });
+                  }}
                   className="block rounded px-2 py-1 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
                 >
                   {section.label}
@@ -61,7 +67,7 @@ export default function LegalPage(): React.ReactElement {
               </li>
             ))}
           </ul>
-          <a href={home} className="mt-4 block rounded px-2 py-1 text-[13px] text-accent hover:bg-accent-tint">
+          <a href={home} onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.assign(home); }} className="mt-4 block rounded px-2 py-1 text-[13px] text-accent hover:bg-accent-tint">
             <Trans id="site.legal.nav.backHome" message="← Retour à l'accueil" />
           </a>
           <a

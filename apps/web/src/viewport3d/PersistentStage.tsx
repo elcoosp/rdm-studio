@@ -608,6 +608,9 @@ export function PersistentStage(): ReactElement {
               nodes={nodes}
               beams={beams}
               geometry={sharedGeometry}
+              sectionDims={sectionDims}
+              displacements={displacements ?? undefined}
+              deformScale={deformScale ?? undefined}
               inactiveBeamIds={inactiveBeamIds}
               wireframe={options.wireframe === true}
               selectedBeamId={options.selectedBeamId ?? null}

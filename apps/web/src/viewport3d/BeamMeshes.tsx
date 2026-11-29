@@ -608,6 +608,9 @@ export function BeamMeshes({
               emissive="#2563EB"
               emissiveIntensity={0.35}
               flatShading
+              polygonOffset
+              polygonOffsetFactor={-1}
+              polygonOffsetUnits={-1}
               side={THREE.DoubleSide}
             />
           </mesh>

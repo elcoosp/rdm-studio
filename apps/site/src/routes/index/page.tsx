@@ -425,10 +425,10 @@ export default function LandingPage(): React.ReactElement {
                     ) : null}
                     {cap.illustration !== undefined ? (
                       <img
-                        src={cap.illustration}
+                        src={`${cap.illustration}?v=${sitePkg.version}`}
                         alt=""
                         loading="lazy"
-                        className="mt-3 h-44 w-full border border-hairline rounded-[4px] bg-canvas object-contain p-2"
+                        className="mt-4 h-44 w-full bg-panel object-contain"
                       />
                     ) : null}
                     {cap.diagram === "local-first" ? (

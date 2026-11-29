@@ -117,25 +117,27 @@ fn plastic_capacities(structure: &Structure, beam_id: u32) -> Option<PlasticCapa
     })
 }
 
+/// `(displacements, reactions, end forces)` triple of one pattern state.
+type PatternState = (Vec<f64>, Vec<f64>, Vec<f64>);
+
 /// Superposes every solved case with weight 1 (the pushover pattern).
-fn pattern_response(solved: &SolvedModel) -> Result<(Vec<f64>, Vec<f64>, Vec<f64>), SolveError> {
+fn pattern_response(solved: &SolvedModel) -> Result<PatternState, SolveError> {
     let weights: Vec<(LoadCase, f64)> = solved.cases.iter().map(|(case, _)| (*case, 1.0)).collect();
     superimpose(solved, &weights)
 }
 
 /// Solves the pushover pattern of the structure (all loads, weight 1).
-fn solve_pattern(structure: &Structure) -> Result<(Vec<f64>, Vec<f64>, Vec<f64>), SolveError> {
+fn solve_pattern(structure: &Structure) -> Result<PatternState, SolveError> {
     let solved = crate::static_sparse::solve_model(structure)?;
     pattern_response(&solved)
 }
 
 /// Combined hinge demand of one member end (§ criterion, λ = 1).
-#[allow(clippy::too_many_arguments)]
-fn end_demand(my: f64, mz: f64, n: f64, mpl_y: f64, mpl_z: f64, n_pl: f64) -> (f64, f64, f64, f64) {
+fn end_demand(my: f64, mz: f64, n: f64, mpl_y: f64, mpl_z: f64, n_pl: f64) -> f64 {
     let d_my = my.abs() / mpl_y;
     let d_mz = mz.abs() / mpl_z;
     let d_n = (n / n_pl).powi(2);
-    (d_my, d_mz, d_n, d_my + d_mz + d_n)
+    d_my + d_mz + d_n
 }
 
 /// Picks the monitored node (the explicit id or the topmost node) and
@@ -151,7 +153,7 @@ fn monitored_node_and_axis(
     let node = node.or_else(|| structure.nodes.first());
     let (id, dof_base) = match node {
         Some(n) => {
-            let offset = structure.dof_offset(n.id).map(|b| b as usize).unwrap_or(0);
+            let offset = structure.dof_offset(n.id).unwrap_or(0);
             (n.id, offset)
         }
         None => (0, 0),
@@ -162,7 +164,7 @@ fn monitored_node_and_axis(
         .copied()
         .unwrap_or(0.0)
         .abs();
-    let axis = if uy > ux { 1usize } else { 0usize };
+    let axis = usize::from(uy > ux);
     (id, axis)
 }
 
@@ -184,10 +186,7 @@ pub fn pushover_analysis(
     let (mut displacements, mut reactions, mut end_forces) = solve_pattern(&working)?;
     let (monitored, axis) =
         monitored_node_and_axis(structure, &displacements, params.monitored_node_id);
-    let dof_base = structure
-        .dof_offset(monitored)
-        .map(|b| b as usize)
-        .unwrap_or(0);
+    let dof_base = structure.dof_offset(monitored).unwrap_or(0);
     let n_pattern_loads = structure.loads.len();
 
     let mut points: Vec<PushoverPoint> = Vec::new();
@@ -213,8 +212,7 @@ pub fn pushover_analysis(
                 let my = end_forces.get(base + offset + 4).copied().unwrap_or(0.0);
                 let mz = end_forces.get(base + offset + 5).copied().unwrap_or(0.0);
                 let n = end_forces.get(base + offset).copied().unwrap_or(0.0);
-                let (d_my, d_mz, d_n, demand) =
-                    end_demand(my, mz, n, cap.mpl_y, cap.mpl_z, cap.n_pl);
+                let demand = end_demand(my, mz, n, cap.mpl_y, cap.mpl_z, cap.n_pl);
                 if demand > worst.map_or(0.0, |(d, _, _)| d) {
                     worst = Some((demand, beam.id, offset));
                 }
@@ -261,8 +259,7 @@ pub fn pushover_analysis(
             .beams
             .iter()
             .position(|b| b.id == beam_id)
-            .map(|p| p * 12 + offset)
-            .unwrap_or(0);
+            .map_or(0, |p| p * 12 + offset);
         let my_unit = end_forces.get(base + 4).copied().unwrap_or(0.0);
         let mz_unit = end_forces.get(base + 5).copied().unwrap_or(0.0);
         let cap = plastic_capacities(structure, beam_id);
@@ -275,9 +272,9 @@ pub fn pushover_analysis(
                 0.0
             }
         };
-        let (plastic_my, plastic_mz) = cap
-            .map(|c| (sign(my_unit) * c.mpl_y, sign(mz_unit) * c.mpl_z))
-            .unwrap_or((0.0, 0.0));
+        let (plastic_my, plastic_mz) = cap.map_or((0.0, 0.0), |c| {
+            (sign(my_unit) * c.mpl_y, sign(mz_unit) * c.mpl_z)
+        });
         let demand_my =
             my_unit.abs() / plastic_capacities(structure, beam_id).map_or(1.0, |c| c.mpl_y);
         let demand_mz =
@@ -325,7 +322,7 @@ pub fn pushover_analysis(
                 plastic_nodal_moments.push((node_id, plastic_my, plastic_mz));
             }
         }
-        let mut loads: Vec<Load> = structure.loads.iter().copied().collect();
+        let mut loads: Vec<Load> = structure.loads.clone();
         // Append the ACCUMULATED plastic nodal moments (one entry per
         // hinged node, grown by every hinge formed there).
         for (id, my, mz) in &plastic_nodal_moments {
@@ -586,8 +583,7 @@ mod tests {
             .points
             .iter()
             .find(|p| (p.lambda - lambda).abs() < 1.0e-9)
-            .map(|p| p.displacement_m)
-            .unwrap_or(0.0)
+            .map_or(0.0, |p| p.displacement_m)
     }
 
     #[test]

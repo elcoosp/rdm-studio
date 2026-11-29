@@ -39,49 +39,57 @@ fn field_at(report: &rdm_solver::Fem2dReport, slot: usize, x: f64, y: f64) -> f6
 
 /// Navier series reference for the simply-supported square plate
 /// (Kirchhoff, ν-independent deflection; moments with the Poisson term).
-fn navier_ss_square(a: f64, q: f64, d: f64, nu: f64, terms: usize) -> (f64, f64) {
+fn navier_ss_square(
+    side: f64,
+    pressure: f64,
+    rigidity: f64,
+    poisson: f64,
+    terms: usize,
+) -> (f64, f64) {
     let pi = std::f64::consts::PI;
-    let mut w = 0.0;
+    let mut w_sum = 0.0;
     let mut m_center = 0.0;
-    for m in 0..terms {
-        let mm = 2 * m + 1;
-        for n in 0..terms {
-            let nn = 2 * n + 1;
-            let alpha = (mm as f64) * pi / a;
-            let beta = (nn as f64) * pi / a;
-            let k = alpha * alpha + beta * beta;
+    for row in 0..terms {
+        let mode_m = 2 * row + 1;
+        for col in 0..terms {
+            let mode_n = 2 * col + 1;
+            let alpha = (mode_m as f64) * pi / side;
+            let beta = (mode_n as f64) * pi / side;
+            let curv = alpha * alpha + beta * beta;
             // W_mn = 16q / (π²·m·n·D·k²); sin(mπ/2)·sin(nπ/2) = ±1.
-            let s = (mm as f64 * pi / 2.0).sin() * (nn as f64 * pi / 2.0).sin();
-            let w_mn = 16.0 * q / (pi * pi * (mm as f64) * (nn as f64) * d * k * k);
-            w += s * w_mn;
+            let sign = (mode_m as f64 * pi / 2.0).sin() * (mode_n as f64 * pi / 2.0).sin();
+            let w_mn = 16.0 * pressure
+                / (pi * pi * (mode_m as f64) * (mode_n as f64) * rigidity * curv * curv);
+            w_sum += sign * w_mn;
             // m_x = D·W·(α² + ν·β²)·s (sagging positive at the centre).
-            m_center += s * d * w_mn * (alpha * alpha + nu * beta * beta);
+            m_center += sign * rigidity * w_mn * (alpha * alpha + poisson * beta * beta);
         }
     }
-    (w, m_center.abs())
+    (w_sum, m_center.abs())
 }
 
 #[test]
 fn cantilever_deep_beam_tip_shear_matches_timoshenko() {
     // L/h = 5 deep beam, unit-thickness strip, tip shear V.
-    let (l, h, t) = (5.0_f64, 1.0_f64, 0.2_f64);
-    let v = 1.0e3_f64; // N
-    let e = E_STEEL;
-    let inertia = t * h.powi(3) / 12.0;
-    let area = t * h;
-    let g = e / (2.0 * (1.0 + NU));
+    let (length, height, thick) = (5.0_f64, 1.0_f64, 0.2_f64);
+    let shear = 1.0e3_f64; // N
+    let young = E_STEEL;
+    let inertia = thick * height.powi(3) / 12.0;
+    let area = thick * height;
+    let shear_g = young / (2.0 * (1.0 + NU));
     let kappa = 10.0 * (1.0 + NU) / (12.0 + 11.0 * NU); // Cowper
-    let delta = v * l.powi(3) / (3.0 * e * inertia) + v * l / (kappa * g * area);
+    let delta = shear * length.powi(3) / (3.0 * young * inertia)
+        + shear * length / (kappa * shear_g * area);
 
     let spec = Fem2dSpec {
         theory: FemTheory::PlaneStress,
         element: PlaneElement::Cst,
-        outer: vec![[0.0, 0.0], [l, 0.0], [l, h], [0.0, h]],
+        outer: vec![[0.0, 0.0], [length, 0.0], [length, height], [0.0, height]],
         holes: vec![],
         h_max: 0.06,
         h_refine: None,
-        thickness: t,
-        material: FemMaterial { e, nu: NU },
+        thickness: thick,
+        material: FemMaterial { e: young, nu: NU },
         edge_restraints: vec![
             EdgeRestraint::Free,  // bottom (0,0)->(L,0)
             EdgeRestraint::Free,  // right (L,0)->(L,h)
@@ -91,15 +99,15 @@ fn cantilever_deep_beam_tip_shear_matches_timoshenko() {
         edge_pressure: 0.0,
         area_pressure: 0.0,
         point_loads: vec![FemPointLoad {
-            x: l,
-            y: h / 2.0,
+            x: length,
+            y: height / 2.0,
             fx: 0.0,
-            fy: -v,
+            fy: -shear,
             fz: 0.0,
         }],
     };
     let report = solve_fem2d(&spec).expect("cantilever solves");
-    let tip = deflection_at(&report, l, h / 2.0);
+    let tip = deflection_at(&report, length, height / 2.0);
     let error = ((tip - delta) / delta).abs();
     println!(
         "cantilever deep beam: FE tip = {:.6e} m, Timoshenko = {:.6e} m, error = {:.2} %",
@@ -295,23 +303,24 @@ fn plane_strain_matches_plane_stress_up_to_conversion() {
 fn lst_beats_cst_on_the_same_mesh() {
     // The quadratic LST element converges to the Timoshenko deflection
     // with a much coarser mesh than the linear CST.
-    let (l, h, t) = (5.0_f64, 1.0_f64, 0.2_f64);
-    let v = 1.0e3_f64;
-    let e = E_STEEL;
-    let inertia = t * h.powi(3) / 12.0;
-    let area = t * h;
-    let g = e / (2.0 * (1.0 + NU));
+    let (length, height, thick) = (5.0_f64, 1.0_f64, 0.2_f64);
+    let shear = 1.0e3_f64;
+    let young = E_STEEL;
+    let inertia = thick * height.powi(3) / 12.0;
+    let area = thick * height;
+    let shear_g = young / (2.0 * (1.0 + NU));
     let kappa = 10.0 * (1.0 + NU) / (12.0 + 11.0 * NU);
-    let delta = v * l.powi(3) / (3.0 * e * inertia) + v * l / (kappa * g * area);
+    let delta = shear * length.powi(3) / (3.0 * young * inertia)
+        + shear * length / (kappa * shear_g * area);
     let spec = |element: PlaneElement, h_max: f64| Fem2dSpec {
         theory: FemTheory::PlaneStress,
         element,
-        outer: vec![[0.0, 0.0], [l, 0.0], [l, h], [0.0, h]],
+        outer: vec![[0.0, 0.0], [length, 0.0], [length, height], [0.0, height]],
         holes: vec![],
         h_max,
         h_refine: None,
-        thickness: t,
-        material: FemMaterial { e, nu: NU },
+        thickness: thick,
+        material: FemMaterial { e: young, nu: NU },
         edge_restraints: vec![
             EdgeRestraint::Free,
             EdgeRestraint::Free,
@@ -321,15 +330,15 @@ fn lst_beats_cst_on_the_same_mesh() {
         edge_pressure: 0.0,
         area_pressure: 0.0,
         point_loads: vec![FemPointLoad {
-            x: l,
-            y: h / 2.0,
+            x: length,
+            y: height / 2.0,
             fx: 0.0,
-            fy: -v,
+            fy: -shear,
             fz: 0.0,
         }],
     };
     let lst = solve_fem2d(&spec(PlaneElement::Lst, 0.35)).expect("lst");
-    let tip = deflection_at(&lst, l, h / 2.0);
+    let tip = deflection_at(&lst, length, height / 2.0);
     let error = ((tip - delta) / delta).abs();
     println!("LST coarse-mesh tip error = {:.2} %", 100.0 * error);
     assert!(error < 0.10, "LST error {error:.2} exceeds 10 %");

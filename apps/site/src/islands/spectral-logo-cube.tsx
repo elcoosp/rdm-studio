@@ -500,8 +500,11 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
       "aria-hidden": true,
       width: 96,
       height: 96,
+      loading: "eager",
+      decoding: "sync",
+      fetchPriority: "high",
       style: { opacity: ready ? 0 : 1 },
-      className: "pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ease-out",
+      className: "pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ease-out",
     }),
   );
 }

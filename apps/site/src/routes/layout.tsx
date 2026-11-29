@@ -338,6 +338,7 @@ export default function RootLayout({ children, route, url }: Props) {
   activateSiteLocale(locale);
   return (
     <I18nProvider i18n={i18n}>
+      <link rel="preload" as="image" href="/logo-rdm-studio.png" fetchPriority="high" />
       <div className="flex min-h-[100dvh] flex-col bg-canvas">
         <MarketingHeader locale={locale} currentPath={currentPath} />
         <main className="flex-1">{children}</main>

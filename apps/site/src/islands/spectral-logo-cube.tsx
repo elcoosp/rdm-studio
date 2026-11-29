@@ -209,6 +209,8 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.cursor = "grab";
     renderer.domElement.style.touchAction = "none";
+    renderer.domElement.style.opacity = "0";
+    renderer.domElement.style.transition = "opacity 500ms ease-out";
     host.appendChild(renderer.domElement);
 
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
@@ -456,6 +458,10 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
         firstFrame = false;
         el.style.opacity = "1";
         setReady(true);
+    requestAnimationFrame(() => {
+      renderer.domElement.style.opacity = "1";
+      document.getElementById("hero-ssr-logo")?.style.setProperty("opacity", "0");
+    });
       }
       rafId = requestAnimationFrame(loop);
     };
@@ -503,7 +509,7 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
       loading: "eager",
       decoding: "sync",
       fetchPriority: "high",
-      style: { opacity: ready ? 0 : 1 },
+      style: { opacity: 0 },
       className: "pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ease-out",
     }),
   );

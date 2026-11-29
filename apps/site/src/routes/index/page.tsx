@@ -244,6 +244,7 @@ export default function LandingPage(): React.ReactElement {
             <div className="mb-4 flex items-center gap-3.5">
               <div className="relative shrink-0" style={{ width: 96, height: 96 }}>
                 <img
+                  id="hero-ssr-logo"
                   src="/logo-rdm-studio.png"
                   alt=""
                   aria-hidden="true"
@@ -252,7 +253,7 @@ export default function LandingPage(): React.ReactElement {
                   loading="eager"
                   decoding="sync"
                   fetchPriority="high"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ease-out"
                 />
                 <div className="relative z-10 h-full w-full">
                   <Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="load" />

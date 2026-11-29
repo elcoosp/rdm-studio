@@ -44,6 +44,8 @@ pub struct MembraneQ4Kernel {
     d: [[f64; 3]; 3],
     thickness: f64,
     rho: f64,
+    /// Young's modulus (Pa, kept for the diagonal drilling stiffness).
+    e: f64,
     /// Drilling penalty `κ_drill · E · t` (N/m).
     alpha_drill: f64,
 }
@@ -71,6 +73,7 @@ impl MembraneQ4Kernel {
             d: material.plane_stress_matrix(),
             thickness,
             rho: material.rho,
+            e: material.e,
             alpha_drill: DRILL_STABILISATION * material.e * thickness,
         })
     }
@@ -186,7 +189,7 @@ fn membrane_b_at(kernel: &MembraneQ4Kernel, xi: f64, eta: f64) -> MembraneB {
         let dx_ab = kernel.coords[node_b][0] - kernel.coords[node_a][0];
         let dy_ab = kernel.coords[node_b][1] - kernel.coords[node_a][1];
         let len = (dx_ab * dx_ab + dy_ab * dy_ab).sqrt();
-        if !(len > f64::EPSILON) {
+        if !len.is_finite() || len <= f64::EPSILON {
             continue;
         }
         // n̂ = ẑ×ŝ (left normal), correction scale −L/8 per the convention.

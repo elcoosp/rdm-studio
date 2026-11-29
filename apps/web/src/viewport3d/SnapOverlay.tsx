@@ -134,7 +134,7 @@ export function SnapOverlay({
 
       const key = best === null ? "" : snapKey(best);
       if (key !== "" && hapticRef.current !== key) {
-        navigator.vibrate?.(8);
+        if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(8);
         hapticRef.current = key;
       } else if (key === "") {
         hapticRef.current = "";

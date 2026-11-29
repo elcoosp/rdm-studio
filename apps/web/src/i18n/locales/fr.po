@@ -406,7 +406,7 @@ msgstr "Appliquer le déplacement imposé à N{nodeId}"
 msgid "Appliquer les ressorts à N{nodeId}"
 msgstr "Appliquer les ressorts à N{nodeId}"
 
-#. placeholder {0}: CASES.find((c) => c.id === caseId)?.label
+#. placeholder {0}: _(CASES.find((c) => c.id === caseId)?.label ?? msg`G`)
 #: src/routes/_studio/loads.tsx
 msgid "Appliqués aux charges nodales et ponctuelles de travée du cas <0>{0}</0>."
 msgstr "Appliqués aux charges nodales et ponctuelles de travée du cas <0>{0}</0>."

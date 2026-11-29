@@ -581,7 +581,7 @@ function LoadsPage() {
             className="font-data mt-2 w-full text-[11px] [font-variant-numeric:tabular-nums]"
             data-testid="pattern-loads-table"
           >
-            <thead>
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
               <tr className="text-left text-[10px] text-ink-muted">
                 <th className="py-0.5 font-medium">
                   <Trans>Sous-cas</Trans>
@@ -986,7 +986,7 @@ function LoadsPage() {
       <div className="shrink-0 overflow-hidden rounded border border-hairline bg-panel">
         <div className="max-h-40 overflow-auto">
           <table className="w-full text-[13px]">
-            <thead className="text-left text-[11px] text-ink-muted">
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
               <tr>
                 <th className="py-1 pl-2">
                   <Trans>Cas</Trans>
@@ -1360,7 +1360,7 @@ function LoadCaseManager(): React.ReactElement {
         </p>
         <div className="mt-2 max-h-44 overflow-auto">
           <table className="w-full text-[12px]">
-            <thead className="text-left text-[10px] text-ink-muted">
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[10px] text-ink-muted">
               <tr>
                 <th className="py-1">
                   <Trans>Code</Trans>

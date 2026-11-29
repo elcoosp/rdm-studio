@@ -218,7 +218,7 @@ export function AdvancedPanels(): ReactElement {
                 <Trans>Masses modales effectives (EN 1998-1 §4.3.3.3)</Trans>
               </p>
               <table className="w-full font-mono text-[11px]">
-                <thead className="text-left text-ink-muted">
+                <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
                   <tr>
                     <th className="py-0.5 pr-2">{t`Mode`}</th>
                     <th className="py-0.5 pr-2">{t`f (Hz)`}</th>
@@ -361,7 +361,7 @@ export function AdvancedPanels(): ReactElement {
                 </span>
               </div>
               <table className="w-full font-mono text-[11px]">
-                <thead className="text-left text-ink-muted">
+                <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
                   <tr>
                     <th className="py-0.5 pr-2">{t`Mode`}</th>
                     <th className="py-0.5 pr-2">T (s)</th>

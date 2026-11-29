@@ -525,7 +525,7 @@ function SupportsPage() {
         </p>
         <div className="max-h-56 overflow-auto">
           <table className="w-full text-[13px]">
-            <thead className="text-left text-[11px] text-ink-muted">
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
               <tr>
                 <th className="py-1">
                   <Trans>Nœud</Trans>

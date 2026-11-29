@@ -694,7 +694,7 @@ function ConnectionReportChapter(): React.ReactElement | null {
         </Trans>
       </p>
       <table className="font-data mt-2 w-full text-[11px] [font-variant-numeric:tabular-nums]">
-        <thead>
+        <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
           <tr className="text-left text-[10px] text-ink-muted">
             <th className="py-1 font-medium">
               <Trans>Clause</Trans>
@@ -749,7 +749,7 @@ function MovingReportChapter(): React.ReactElement | null {
         </Trans>
       </p>
       <table className="font-data mt-2 w-full text-[11px] [font-variant-numeric:tabular-nums]">
-        <thead>
+        <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
           <tr className="text-left text-[10px] text-ink-muted">
             <th className="py-1 font-medium">M max (kN·m)</th>
             <th className="py-1 font-medium">M min (kN·m)</th>
@@ -789,7 +789,7 @@ function DriftReportChapter(): React.ReactElement | null {
         <Trans>Drift SLS d_r / h ≤ 1/300 — appariement vertical des nœuds entre niveaux.</Trans>
       </p>
       <table className="font-data mt-2 w-full text-[11px] [font-variant-numeric:tabular-nums]">
-        <thead>
+        <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
           <tr className="text-left text-[10px] text-ink-muted">
             <th className="py-1 font-medium">
               <Trans>Niveau</Trans>
@@ -1145,7 +1145,7 @@ function ReportTables() {
               />
             </div>
             <table className="mt-1 w-full text-[12px]">
-              <thead className="text-left text-[11px] text-ink-muted">
+              <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
                 <tr>
                   {table.headers.map((h, j) => (
                     <th key={h} className={`py-0.5 ${j === 0 ? "" : "text-right"}`}>

@@ -160,7 +160,7 @@ function ResultsTable({
       </div>
       <div className="overflow-x-auto rounded-[6px] border border-hairline">
         <table className="w-full text-left text-[11px] font-data">
-          <thead className="bg-panel-subtle/50">
+          <thead className="sticky top-0 z-10 border-b border-hairline bg-panel-subtle/50">
             <tr className="border-b border-hairline">
               <th className="py-2 px-2 text-ink-secondary w-14">ID</th>
               <th className="py-2 px-2 text-ink-secondary min-w-[200px]">{t`Benchmark`}</th>

@@ -13,7 +13,7 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
 }
 
 export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
-  return <thead className={cn("text-left text-[11px] text-ink-muted", className)} {...props} />;
+  return <thead className={cn("sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted", className)} {...props} />;
 }
 
 export function TableBody({ className, ...props }: ComponentProps<"tbody">) {

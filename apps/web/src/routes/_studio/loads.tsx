@@ -534,21 +534,23 @@ function LoadsPage() {
         </p>
         <div className="mt-2 flex items-center gap-2">
           <Button
+        <div className="mt-2.5 flex flex-col gap-2">
+          <Button
             variant="outline"
             size="sm"
+            className="w-full justify-center whitespace-nowrap"
             data-testid="generate-pattern-loads"
             disabled={patternBusy}
             onClick={() => {
               setPatternBusy(true);
-              feaClient
-                .patternLoadsEnvelope(project)
+              void computePatternLoads(project.structure)
                 .then((res) => {
                   setPattern(res);
                   if (res.n_spans === 0) {
-                    toast.error(t`Aucune travée continue détectée (barres alignées X + appuis Uz)`);
+                    toast.info(t`Aucune travée continue détectée (≥ 2 travées alignées requises)`);
                   } else {
                     toast.success(
-                      t`${res.n_spans} travées · ${res.patterns.length} sous-cas générés (damier EN 1990)`,
+                      `${res.n_spans} travées · ${res.patterns.length} sous-cas en damier EN 1990 générés`,
                     );
                   }
                   void trackProductEvent("pattern_loads_generated", { spans: res.n_spans });
@@ -557,17 +559,17 @@ function LoadsPage() {
                 .finally(() => setPatternBusy(false));
             }}
           >
-            Travées alternées (EN 1990)
+            <Trans>Travées alternées (EN 1990)</Trans>
           </Button>
-          {/* M14.1: the EN 1991 climatic generator rides the shell-level
-              modal (rdm-open-climatic-loads). */}
-          <button
-            type="button"
-            className="rounded border border-hairline px-2 py-1 text-[11px] text-accent hover:bg-accent-tint"
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full justify-center whitespace-nowrap border-accent/40 text-accent hover:bg-accent-tint"
             data-testid="open-climatic-loads"
             onClick={() => window.dispatchEvent(new Event("rdm-open-climatic-loads"))}
           >
             <Trans>Générateur Vent & Neige (EN 1991)</Trans>
+          </Button>
           </button>
 
           {pattern !== null && pattern.n_spans > 0 ? (

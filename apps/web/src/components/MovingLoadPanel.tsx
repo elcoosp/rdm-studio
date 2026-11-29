@@ -52,7 +52,9 @@ function etaDisplay(eta: number, response: string): number {
 
 /** Display unit of the response ordinate. */
 function etaUnit(response: string): string {
-  return response === "uz" ? "mm / kN" : "kN / kN";
+  if (response === "uz") return "mm / kN";
+  if (response === "My") return "kN·m / kN";
+  return "kN / kN";
 }
 
 export function MovingLoadPanel() {
@@ -188,9 +190,13 @@ export function MovingLoadPanel() {
       legend: { show: false },
       axes: [
         {
-          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${v.toFixed(1)} m`),
+          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${fr(v, 1)} m`),
         },
-        { values: (_u: uPlot, ticks: number[]) => ticks.map((v) => v.toFixed(2)) },
+        {
+          size: 88,
+          values: (_u: uPlot, ticks: number[]) =>
+            ticks.map((v) => `${fr(v, 2)} ${etaUnit(influence.response)}`),
+        },
       ],
       series: [
         {},

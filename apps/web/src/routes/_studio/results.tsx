@@ -1435,7 +1435,10 @@ function DockedInspector({
       legend: { show: false },
       axes: [
         { values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${v.toFixed(2)}L`) },
-        { values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${v.toFixed(0)}`) },
+        {
+          size: 68,
+          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${v.toFixed(0)} ${unit}`),
+        },
       ],
       series: [
         {},

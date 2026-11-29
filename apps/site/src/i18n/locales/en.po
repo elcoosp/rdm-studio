@@ -400,7 +400,7 @@ msgstr "Offshore module skid"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.showcase.intro"
-msgstr "Pick a sector, then a template: it opens sectioned, supported, and ready to solve in the studio via its canonical slug (e.g. `?template=naval-cradle`)."
+msgstr "Choose a sector, then a template: it opens with sections, supports, and loads ready to compute in the studio via its canonical slug (e.g. {slug})."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx

@@ -274,7 +274,7 @@ export default function LandingPage(): React.ReactElement {
                 <Trans id="site.landing.hero.cta" message="Ouvrir l'atelier 3D →" />
               </a>
               <a
-                href={`${home}#modeles`}
+                href={`#${sectionHash("models")}`}
                 className="rounded-[4px] border border-hairline px-4 py-2 text-[14px] font-semibold text-ink-secondary hover:border-accent hover:text-accent"
               >
                 <Trans id="site.landing.hero.explore" message="Explorer les 15 modèles" />
@@ -355,7 +355,14 @@ export default function LandingPage(): React.ReactElement {
           <p className="mt-2 max-w-2xl text-[14px] leading-6 text-ink-secondary">
             <Trans
               id="site.landing.showcase.intro"
-              message="Choisissez un secteur, puis un modèle : il s’ouvre profilé, appuyé et prêt à calculer dans l’atelier via le slug canonique (ex. `?template=naval-cradle`)."
+              message="Choisissez un secteur, puis un modèle : il s’ouvre profilé, appuyé et prêt à calculer dans l’atelier via le slug canonique (ex. {slug})."
+              values={{
+                slug: (
+                  <code className="font-data rounded-[2px] border border-hairline bg-panel px-1.5 py-0.5 text-[12px] text-accent">
+                    ?template=naval-cradle
+                  </code>
+                ),
+              }}
             />
           </p>
           <div className="mt-6">

@@ -400,7 +400,7 @@ msgstr "Offshore-Modulrahmen (Skid)"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.showcase.intro"
-msgstr "Wählen Sie eine Branche und ein Referenzmodell: Es öffnet sich profiliert, gelagert und rechenbereit im Studio über seinen kanonischen Slug (z. B. ?template=naval-cradle)."
+msgstr "Wählen Sie eine Branche und dann eine Vorlage: Sie öffnet sich mit Profilen, Auflagern und Lasten berechnungsfertig im Studio über den kanonischen Slug (z. B. {slug})."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx

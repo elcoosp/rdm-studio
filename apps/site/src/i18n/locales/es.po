@@ -400,7 +400,7 @@ msgstr "Bastidor offshore (Skid)"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.showcase.intro"
-msgstr "Elija un sector y una plantilla: se abre perfilada, apoyada y lista para calcular en el estudio mediante su identificador canónico (p. ej., ?template=naval-cradle)."
+msgstr "Elija un sector y luego una plantilla: se abre con perfiles, apoyos y cargas listos para calcular en el estudio mediante su slug canónico (p. ej., {slug})."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx

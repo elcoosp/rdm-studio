@@ -10,7 +10,5 @@ export const meta = defineMeta(() =>
     canonicalPath: "/es/legal",
     ogType: "website",
     locale: "es",
-    pairedFrPath: "/legal",
-    pairedEnPath: "/en/legal",
   }),
 );

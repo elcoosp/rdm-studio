@@ -54,8 +54,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "The complete check of an HEA 200 column in compression and bending: χy, Nb,Rd, equation 6.61, P-Δ — with a worked example.",
     locale: "en",
-    pairedFrPath: "/calcul-portique-eurocode-3",
-    pairedEnPath: "/en/portal-frame-eurocode-3",
     jsonLd: [faqLd, appLd],
   });
 });

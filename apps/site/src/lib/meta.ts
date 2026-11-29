@@ -23,10 +23,6 @@ export type PageMetaInput = {
   ogTitle?: string;
   ogDescription?: string;
   locale: SiteLocale;
-  /** FR path of the pair (for hreflang). */
-  pairedFrPath: string;
-  /** EN path of the pair (for hreflang). */
-  pairedEnPath: string;
   /** JSON-LD entries (objects, stringified on emit). */
   jsonLd?: Array<Record<string, unknown>>;
 };
@@ -44,7 +40,7 @@ export function buildHeadTags(input: PageMetaInput): Record<string, unknown> {
   ];
   const link: Array<Record<string, string>> = [
     { rel: "canonical", href: canonical },
-    ...hreflangLinks(input.pairedFrPath, input.pairedEnPath, SITE_URL),
+    ...hreflangLinks(input.canonicalPath, SITE_URL),
   ];
   return {
     title: input.title,

@@ -10,7 +10,5 @@ export const meta = defineMeta(() =>
     canonicalPath: "/es/cuna-izaje-naval",
     ogType: "article",
     locale: "es",
-    pairedFrPath: "/calcul-berceau-levage-naval",
-    pairedEnPath: "/en/naval-lifting-cradle",
   }),
 );

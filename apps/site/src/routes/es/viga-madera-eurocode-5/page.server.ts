@@ -10,7 +10,5 @@ export const meta = defineMeta(() =>
     canonicalPath: "/es/viga-madera-eurocode-5",
     ogType: "article",
     locale: "es",
-    pairedFrPath: "/calcul-poutre-bois-eurocode-5",
-    pairedEnPath: "/en/timber-beam-eurocode-5",
   }),
 );

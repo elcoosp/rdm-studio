@@ -10,7 +10,5 @@ export const meta = defineMeta(() =>
     canonicalPath: "/de/ipe-traeger-berechnung",
     ogType: "article",
     locale: "de",
-    pairedFrPath: "/calcul-poutre-ipe",
-    pairedEnPath: "/en/ipe-beam-calculator",
   }),
 );

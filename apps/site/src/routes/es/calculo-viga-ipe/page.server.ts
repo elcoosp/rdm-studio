@@ -10,7 +10,5 @@ export const meta = defineMeta(() =>
     canonicalPath: "/es/calculo-viga-ipe",
     ogType: "article",
     locale: "es",
-    pairedFrPath: "/calcul-poutre-ipe",
-    pairedEnPath: "/en/ipe-beam-calculator",
   }),
 );

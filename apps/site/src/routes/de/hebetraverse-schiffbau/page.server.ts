@@ -10,7 +10,5 @@ export const meta = defineMeta(() =>
     canonicalPath: "/de/hebetraverse-schiffbau",
     ogType: "article",
     locale: "de",
-    pairedFrPath: "/calcul-berceau-levage-naval",
-    pairedEnPath: "/en/naval-lifting-cradle",
   }),
 );

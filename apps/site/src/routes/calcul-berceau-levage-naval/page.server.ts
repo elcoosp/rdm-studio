@@ -56,8 +56,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "De (ax, ay, az) × g aux combinaisons ELU, vérification des transverses de berceau en S355 ou alu 6082-T6 — exemple chiffré 12 t.",
     locale: "fr",
-    pairedFrPath: "/calcul-berceau-levage-naval",
-    pairedEnPath: "/en/naval-lifting-cradle",
     jsonLd: [faqLd, appLd],
   });
 });

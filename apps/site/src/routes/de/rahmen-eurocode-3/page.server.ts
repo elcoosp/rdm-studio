@@ -10,7 +10,5 @@ export const meta = defineMeta(() =>
     canonicalPath: "/de/rahmen-eurocode-3",
     ogType: "article",
     locale: "de",
-    pairedFrPath: "/calcul-portique-eurocode-3",
-    pairedEnPath: "/en/portal-frame-eurocode-3",
   }),
 );

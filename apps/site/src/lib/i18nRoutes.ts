@@ -73,18 +73,19 @@ export function ogLocale(locale: SiteLocale): string {
 }
 
 export function hreflangLinks(
-  frPath: string,
-  enPath: string,
+  canonicalPath: string,
   siteUrl: string,
-): Array<Record<string, string>> {
-  const pair = LOCALE_ROUTE_PAIRS.find((r) => r.fr === frPath || r.en === enPath);
-  const dePath = pair?.de ?? `/de${frPath === "/" ? "" : frPath}`;
-  const esPath = pair?.es ?? `/es${frPath === "/" ? "" : frPath}`;
+): { rel: string; hreflang: string; href: string }[] {
   return [
-    { rel: "alternate", hreflang: "fr", href: `${siteUrl}${frPath}` },
-    { rel: "alternate", hreflang: "en", href: `${siteUrl}${enPath}` },
-    { rel: "alternate", hreflang: "de", href: `${siteUrl}${dePath}` },
-    { rel: "alternate", hreflang: "es", href: `${siteUrl}${esPath}` },
-    { rel: "alternate", hreflang: "x-default", href: `${siteUrl}${frPath}` },
+    ...SITE_LOCALES.map((loc) => ({
+      rel: "alternate",
+      hreflang: loc,
+      href: `${siteUrl}${pairedRoute(canonicalPath, loc)}`,
+    })),
+    {
+      rel: "alternate",
+      hreflang: "x-default",
+      href: `${siteUrl}${pairedRoute(canonicalPath, "fr")}`,
+    },
   ];
 }

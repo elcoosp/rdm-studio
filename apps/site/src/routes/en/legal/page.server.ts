@@ -15,7 +15,5 @@ export const meta = defineMeta(() =>
     ogDescription:
       "LCEN, Terms of Use & Sale, 100% local GDPR and the engineer's responsibility clause — the legal framework of the local-first analysis workshop.",
     locale: "en",
-    pairedFrPath: "/legal",
-    pairedEnPath: "/en/legal",
   }),
 );

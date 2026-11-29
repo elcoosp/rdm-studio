@@ -17,7 +17,5 @@ export const meta = defineMeta(() =>
     ogDescription:
       "LCEN, CGU/CGV, RGPD 100 % local et clause de responsabilité de l'ingénieur — le cadre juridique de l'atelier de calcul local-first.",
     locale: "fr",
-    pairedFrPath: "/legal",
-    pairedEnPath: "/en/legal",
   }),
 );

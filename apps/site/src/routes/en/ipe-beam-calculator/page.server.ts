@@ -58,8 +58,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "Bending Mc,Rd, shear Vpl,Rd, SLS deflection: the complete check of a 6 m IPE 300 S235 step by step per EN 1993-1-1.",
     locale: "en",
-    pairedFrPath: "/calcul-poutre-ipe",
-    pairedEnPath: "/en/ipe-beam-calculator",
     jsonLd: [faqLd, appLd],
   });
 });

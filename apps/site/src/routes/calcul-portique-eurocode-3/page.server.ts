@@ -56,8 +56,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "La vérification complète d'un poteau HEA 200 en flexion-compression : χy, Nb,Rd, équation 6.61, P-Δ — avec exemple chiffré.",
     locale: "fr",
-    pairedFrPath: "/calcul-portique-eurocode-3",
-    pairedEnPath: "/en/portal-frame-eurocode-3",
     jsonLd: [faqLd, appLd],
   });
 });

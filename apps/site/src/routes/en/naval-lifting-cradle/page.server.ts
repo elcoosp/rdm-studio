@@ -54,8 +54,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "From (ax, ay, az) × g to ULS combinations, checking cradle cross members in S355 or 6082-T6 aluminium — worked 12 t example.",
     locale: "en",
-    pairedFrPath: "/calcul-berceau-levage-naval",
-    pairedEnPath: "/en/naval-lifting-cradle",
     jsonLd: [faqLd, appLd],
   });
 });

@@ -53,8 +53,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "Timoshenko Rust/WASM solver, 3D CAD, EN 1990 → 1999 checks and 49 analytical benchmarks — your projects never leave your machine.",
     locale: "en",
-    pairedFrPath: "/",
-    pairedEnPath: "/en",
     jsonLd: [softwareLd, faqLd],
   });
 });

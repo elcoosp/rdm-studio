@@ -56,8 +56,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "La vérification complète d'une poutre GL24h 160×320 : fm,d, fv,d, winst ≤ L/300 et fluage kdef — avec exemple chiffré.",
     locale: "fr",
-    pairedFrPath: "/calcul-poutre-bois-eurocode-5",
-    pairedEnPath: "/en/timber-beam-eurocode-5",
     jsonLd: [faqLd, appLd],
   });
 });

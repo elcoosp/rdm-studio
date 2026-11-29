@@ -68,8 +68,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "Solveur Timoshenko Rust/WASM, CAO 3D, vérifications EN 1990 → 1999 et 49 benchmarks analytiques — vos projets ne quittent jamais votre poste.",
     locale: "fr",
-    pairedFrPath: "/",
-    pairedEnPath: "/en",
     jsonLd: [softwareLd, faqLd],
   });
 });

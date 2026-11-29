@@ -10,7 +10,5 @@ export const meta = defineMeta(() =>
     canonicalPath: "/de/holzbalken-eurocode-5",
     ogType: "article",
     locale: "de",
-    pairedFrPath: "/calcul-poutre-bois-eurocode-5",
-    pairedEnPath: "/en/timber-beam-eurocode-5",
   }),
 );

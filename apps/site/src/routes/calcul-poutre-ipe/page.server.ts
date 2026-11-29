@@ -72,8 +72,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "Flexion Mc,Rd, cisaillement Vpl,Rd, flèche ELS : la vérification complète d'un IPE 300 S235 de 6 m pas à pas selon EN 1993-1-1.",
     locale: "fr",
-    pairedFrPath: "/calcul-poutre-ipe",
-    pairedEnPath: "/en/ipe-beam-calculator",
     jsonLd: [faqLd, appLd],
   });
 });

@@ -54,8 +54,6 @@ export const meta = defineMeta(() => {
     ogDescription:
       "The complete check of a GL24h 160×320 beam: fm,d, fv,d, winst ≤ L/300 and creep kdef — with a worked example.",
     locale: "en",
-    pairedFrPath: "/calcul-poutre-bois-eurocode-5",
-    pairedEnPath: "/en/timber-beam-eurocode-5",
     jsonLd: [faqLd, appLd],
   });
 });

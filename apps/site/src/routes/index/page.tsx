@@ -1,4 +1,3 @@
-import sitePkg from "../../../package.json" with { type: "json" };
 import { Island } from "@oxide-fw/react";
 import { Lock } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";
@@ -248,7 +247,7 @@ export default function LandingPage(): React.ReactElement {
                   <Trans id="site.landing.hero.badge" message="100 % OPEN SOURCE · GRATUIT & HORS-LIGNE" />
                 </span>
                 <span className="font-data inline-flex items-center rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
-                  <Trans id="site.landing.hero.release" message="v{version} · FEM 2D · Vent/Neige · Pushover" values={{ version: sitePkg.version }} />
+                  <Trans id="site.landing.hero.release" message="v{version} · FEM 2D · Vent/Neige · Pushover" values={{ version: SITE_VERSION }} />
                 </span>
               </div>
             </div>
@@ -432,7 +431,7 @@ export default function LandingPage(): React.ReactElement {
                     ) : null}
                     {cap.illustration !== undefined ? (
                       <img
-                        src={`${cap.illustration}?v=${sitePkg.version}`}
+                        src={`${cap.illustration}?v=${SITE_VERSION}`}
                         alt=""
                         loading="lazy"
                         className="mt-4 h-44 w-full bg-panel object-contain"

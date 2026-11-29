@@ -5,8 +5,8 @@
   "type": "module",
   "description": "RDM Studio marketing site — the v2.1.2 landing page ported to the Oxide static adapter (rdm-studio-site.vercel.app).",
   "scripts": {
-    "dev": "oxide dev",
-    "build": "oxide build",
+    "dev": "PUBLIC_SITE_VERSION=$npm_package_version oxide dev",
+    "build": "pnpm run sync:assets && PUBLIC_SITE_VERSION=$npm_package_version oxide build",
     "start": "oxide start",
     "routes": "oxide routes",
     "typecheck": "tsc --noEmit -p tsconfig.json",

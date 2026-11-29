@@ -83,7 +83,6 @@ export function SliderDetents({
         min={min}
         max={max}
         step={step}
-        aria-label={label}
         onValueChange={(next) => {
           if (typeof next === "number") emit(next);
         }}
@@ -131,7 +130,7 @@ export function SliderDetents({
             <SliderPrimitive.Thumb
               aria-label={label}
               aria-labelledby={id}
-              getAriaLabel={() => label}
+              getAriaLabel={() => label ?? ""}
               className="flex size-4 cursor-grab items-center justify-center rounded-full border-2 border-accent bg-panel shadow-[0_1px_3px_rgba(15,23,42,0.22),0_0_0_1px_rgba(29,78,216,0.12)] transition-[transform,box-shadow] hover:ring-4 hover:ring-accent/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 active:scale-110 active:cursor-grabbing"
               onKeyDown={(event) => {
                 const detent = nearestDetent(value);

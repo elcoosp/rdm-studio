@@ -370,7 +370,7 @@ function StudioLayout() {
             crisp white active card + Cobalt text + 2px underline. */}
         <nav
           id="rdm-steps"
-          className="mx-auto hidden h-full min-w-0 items-stretch gap-5 md:flex"
+          className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-2.5 overflow-hidden xl:gap-5 md:flex"
           aria-label="workflow"
         >
           {steps.map((step) => {
@@ -409,7 +409,7 @@ function StudioLayout() {
             hairlines — Undo | Redo, ⌘K, offline/license telemetry (2xl+),
             Réglages, 49/49 validation, ?, FR | EN. Secondary pills hide
             below 2xl so the named stepper never overflows. */}
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
+        <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 bg-panel pl-1.5 md:ml-0">
           <button
             type="button"
             id="rdm-cmdk"

@@ -2,14 +2,17 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 60_000,
+  timeout: 25_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 4,
   use: {
     baseURL: "http://localhost:5173",
   },
   webServer: {
     // PWA offline tests run against the production build: the service
     // worker only exists in the built artifact.
-    command: "pnpm exec vite build && pnpm exec vite preview --port 5173 --strictPort",
+    command: "pnpm exec vite preview --port 5173 --strictPort",
     url: "http://localhost:5173",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

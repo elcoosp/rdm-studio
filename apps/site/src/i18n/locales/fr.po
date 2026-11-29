@@ -100,7 +100,7 @@ msgstr "1. Modèle et charges"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.h2"
-msgstr "Open Source — 0 €, pour toujours"
+msgstr "100 % des calculs gratuits — Option Branding BET à 29 €/mois"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -185,7 +185,7 @@ msgstr "À quoi servent kmod et γM dans l'Eurocode 5 ?"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.cad.body"
-msgstr "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, sections personnalisées PRS / RHS / CHS et optimiseur Pareto EC3 en un clic — annulable instantanément."
+msgstr "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, studio Sections Droites Composées (Huygens-Steiner, ANP, diagramme σ(z)) et optimiseur Pareto EC3 par groupes — annulable instantanément."
 
 #. js-lingui-explicit-id
 #: src/components/seo.tsx
@@ -230,7 +230,7 @@ msgstr "Atelier de calcul de structures 3D local-first — solveur Rust/WASM, Eu
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.intro"
-msgstr "L’édition Open Source est complète, gratuite à vie et illimitée : aucun compte, aucun bridage, zéro cloud. Le projet est financé par le sponsoring des bureaux d’études et par les prestations B2B / intranet fermé sur demande."
+msgstr "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte et sans cloud. Seule la personnalisation marque blanche de vos résultats et livrables (cartouche, logo, notes PDF et .docx) est proposée à 29 €/mois."
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -370,7 +370,7 @@ msgstr "Champ d’accélération (ax, ay, az) = (0,8 g ; 0,6 g ; −1,5 g)"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.body"
-msgstr "Champs d'accélération 3D roulis / tangage / levage, analyse modale f₁..f₆, combinaisons CQC / SRSS (EN 1998-1) et charges mobiles EN 1991-2 LM1 — l'atelier couvre les structures qui bougent."
+msgstr "Champs d'accélération 3D roulis / tangage / levage, analyse modale f₁..f₆, combinaisons CQC / SRSS (EN 1998-1), dérive inter-étages ELS et convois d'essieux EN 1991-2 LM1 avec lignes d'influence uz."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -400,7 +400,7 @@ msgstr "Châssis offshore"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.showcase.intro"
-msgstr "Choisissez un secteur, puis un modèle : il s’ouvre profilé, appuyé et prêt à calculer dans l’atelier via le slug canonique (ex. `?template=naval-cradle`)."
+msgstr "Choisissez un secteur, puis un modèle : il s’ouvre profilé, appuyé et prêt à calculer dans l’atelier via le slug canonique (ex. {slug})."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -510,7 +510,7 @@ msgstr "Dans l'atelier, ces mêmes valeurs naissent du champ volumique : (0 ; 0,
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.updated"
-msgstr "Dernière mise à jour : novembre 2026 — v2.2.0."
+msgstr "Dernière mise à jour : novembre 2026 — v2.6.0."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -525,7 +525,7 @@ msgstr "Directeur de la publication : le responsable éditorial du projet RDM St
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.cgu.p3"
-msgstr "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 41 benchmarks de validation."
+msgstr "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 49 benchmarks de validation."
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -571,7 +571,7 @@ msgstr "éléments finis 2D"
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.standards.a"
-msgstr "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 41 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour."
+msgstr "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 49 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -711,7 +711,7 @@ msgstr "Gratuit"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.subtitle"
-msgstr "Gratuit à vie · Illimité"
+msgstr "Gratuit à vie · 100 % des calculs sans bridage"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -846,7 +846,7 @@ msgstr "Légal"
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.cgu.p1"
-msgstr "Licence d'utilisation. RDM Studio est un logiciel libre, fourni gratuitement — pour un usage professionnel ou pédagogique — sous les termes de sa licence open source. Une seule édition, complète, gratuite à vie, sans compte, sans bridage et sans clé d'activation : il n'existe ni édition Pro payante, ni abonnement, ni licence perpétuelle à acheter."
+msgstr "Licence d'utilisation. RDM Studio est un logiciel libre, fourni gratuitement — pour un usage professionnel ou pédagogique — sous les termes de sa licence open source. L'édition Open Source est complète, gratuite à vie, sans compte et sans aucun bridage des calculs. Seule l'option Branding Bureau d'Études (29 €/mois, sans engagement) personnalise le logo et le cartouche de vos résultats, notes PDF A4 et rapports .docx."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1046,7 +1046,7 @@ msgstr "Oui. L'application est une PWA : le solveur Rust compilé en WASM, les c
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.free.a"
-msgstr "Oui. L'édition Open Source est complète et gratuite à vie : solveur, Eurocodes, modèles et exports — aucun compte, aucun bridage, aucune donnée envoyée sur un serveur. Le projet est financé par le sponsoring des bureaux d'études (GitHub Sponsors) et par les prestations B2B / intranet fermé sur demande (déploiement sans internet, gabarits sur mesure, support ingénieur dédié)."
+msgstr "Oui. L'édition Open Source est complète et gratuite à vie : solveur, Eurocodes, modèles et exports — aucun compte, aucun bridage, aucune donnée envoyée sur un serveur. Aucun calcul n'est bridé : tout le solveur et les Eurocodes sont gratuits à vie. Seule l'option Branding Bureau d'Études (29 €/mois) personnalise vos résultats, notes PDF A4 et rapports .docx."
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -1588,7 +1588,7 @@ msgstr "Un bureau d’études complet, du modèle à la note de calcul."
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.multimaterial.body"
-msgstr "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2)."
+msgstr "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), studio assemblages boulonnés EC3-1-8 (Mj,Rd, Sj,ini) et feu R30–R120."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1628,7 +1628,7 @@ msgstr "Vent EN 1991-1-4"
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.cgu.p2"
-msgstr "Vente. Le logiciel étant gratuit et libre, aucune commande ni aucun paiement n'est requis pour l'utiliser. Les seules prestations facturées sont les services optionnels proposés sur demande — déploiement sur réseau interne fermé, gabarits et vérifications métiers sur mesure, support ingénieur dédié — qui font l'objet d'un devis ; leurs conditions (prix, délai, rétractation) figurent dans le devis accepté par le client."
+msgstr "Vente. Le moteur de calcul étant 100 % gratuit, aucun paiement n'est requis pour calculer. L'option Branding Bureau d'Études (29 €/mois) est souscrite en ligne sans engagement et résiliable à tout moment ; le droit de rétractation de 14 jours s'applique conformément à la loi."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -1641,7 +1641,7 @@ msgstr "Vérification"
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.liability.p2"
-msgstr "Vérification croisée. Les 41 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx

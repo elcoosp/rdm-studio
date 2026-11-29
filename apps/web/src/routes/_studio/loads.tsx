@@ -533,6 +533,8 @@ function LoadsPage() {
           </Trans>
         </p>
         <div className="mt-2.5 flex flex-col gap-2">
+          <Button
+            variant="outline"
             size="sm"
             className="w-full justify-center whitespace-nowrap"
             data-testid="generate-pattern-loads"
@@ -556,7 +558,7 @@ function LoadsPage() {
                 .finally(() => setPatternBusy(false));
             }}
           >
-            Travées alternées (EN 1990)
+            <Trans>Travées alternées (EN 1990)</Trans>
           </Button>
           <Button
             variant="outline"

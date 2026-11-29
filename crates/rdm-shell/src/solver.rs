@@ -48,6 +48,7 @@ impl From<KernelError> for ShellSolveError {
 
 /// One assembled shell element (typed reference into the model).
 #[derive(Debug, Clone)]
+#[allow(clippy::large_enum_variant)] // the element payloads are the point of the enum
 pub enum ShellElementRef {
     /// 4-node quadrilateral shell.
     Quad24(ShellQuad24, [usize; 4]),
@@ -177,6 +178,25 @@ impl ShellModel {
         self.pressures[element_index] = pressure;
     }
 
+    /// Adds one component to a nodal force (M15.26 surface-load assembly).
+    pub fn add_nodal_force(&mut self, node: usize, dof: usize, value: f64) {
+        self.forces[node][dof] += value;
+    }
+
+    /// Total assembled nodal force vector `Σf` (N / N·m) — the M15.26
+    /// `ΣF = p·A` evidence.
+    #[must_use]
+    pub fn report_load_total(&self) -> [f64; 3] {
+        let (_, force) = self.assemble();
+        let mut total = [0.0_f64; 3];
+        for (node, _) in self.nodes.iter().enumerate() {
+            for d in 0..3 {
+                total[d] += force[6 * node + d];
+            }
+        }
+        total
+    }
+
     /// Sets a global-frame surface load (N/m² per component) of one
     /// element (e.g. gravity-driven roof loads on curved shells).
     pub fn set_surface_load(&mut self, element_index: usize, load_per_area: [f64; 3]) {
@@ -259,6 +279,15 @@ impl ShellModel {
                     let pressure = self.pressures[element_index];
                     if pressure.abs() > f64::EPSILON {
                         let f_global = tri.pressure_load_global(pressure);
+                        for (i, &ni) in ids.iter().enumerate() {
+                            for a in 0..6 {
+                                force[6 * ni + a] += f_global[6 * i + a];
+                            }
+                        }
+                    }
+                    let surface = self.surface_loads[element_index];
+                    if surface[0].abs() + surface[1].abs() + surface[2].abs() > f64::EPSILON {
+                        let f_global = tri.surface_load_global(surface);
                         for (i, &ni) in ids.iter().enumerate() {
                             for a in 0..6 {
                                 force[6 * ni + a] += f_global[6 * i + a];

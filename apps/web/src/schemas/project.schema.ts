@@ -37,6 +37,37 @@ const SupportSchema = v.object({
 
 const LoadCase = v.picklist(["Permanent", "Variable", "Wind", "Snow", "Acceleration"]);
 
+/** M15.17 — planar surface (slab / wall / diaphragm), strict SI. */
+export const SurfaceSchema = v.object({
+  id: v.pipe(v.number(), v.integer()),
+  polygon: v.array(v.tuple([v.number(), v.number(), v.number()])),
+  holes: v.optional(v.array(v.array(v.tuple([v.number(), v.number(), v.number()]))), []),
+  thickness: v.number(),
+  material_id: v.string(),
+  local_axis: v.optional(v.nullable(v.tuple([v.number(), v.number(), v.number()]))),
+  mesh_size: v.optional(v.nullable(v.number())),
+  diaphragm: v.optional(v.boolean(), false),
+});
+
+/** M15.26 — surface load entry. */
+export const SurfaceLoadSchema = v.object({
+  id: v.pipe(v.number(), v.integer()),
+  surface_id: v.pipe(v.number(), v.integer()),
+  load_case: v.optional(v.string(), "G"),
+  kind: v.variant("tag", [
+    v.object({ tag: v.literal("UniformPressure"), p: v.number() }),
+    v.object({ tag: v.literal("UniformGlobalZ"), q: v.number() }),
+    v.object({ tag: v.literal("SelfWeight") }),
+    v.object({
+      tag: v.literal("Hydrostatic"),
+      rho: v.number(),
+      z_ref: v.number(),
+    }),
+    v.object({ tag: v.literal("UniformTemperature"), delta_t: v.number() }),
+    v.object({ tag: v.literal("ThermalGradient"), delta_t_grad: v.number() }),
+  ]),
+});
+
 const Forces = v.object({
   fx: v.number(),
   fy: v.number(),
@@ -167,6 +198,27 @@ export const StructureSchema = v.object({
   load_cases: v.optional(v.array(LoadCaseDefSchema)),
   groups: v.optional(v.array(GroupSchema)),
   levels: v.optional(v.array(LevelSchema)),
+  /** M15 Part 2: legacy `.rdm` files load unchanged (all optional). */
+  surfaces: v.optional(v.array(SurfaceSchema), []),
+  surface_loads: v.optional(v.array(SurfaceLoadSchema), []),
+  line_supports: v.optional(
+    v.array(
+      v.object({
+        id: v.pipe(v.number(), v.integer()),
+        surface_id: v.pipe(v.number(), v.integer()),
+        edge: v.tuple([v.pipe(v.number(), v.integer()), v.pipe(v.number(), v.integer())]),
+        stiffness_per_m: v.tuple([
+          v.number(),
+          v.number(),
+          v.number(),
+          v.number(),
+          v.number(),
+          v.number(),
+        ]),
+      }),
+    ),
+    [],
+  ),
 });
 
 export const ProjectFileSchema = v.object({

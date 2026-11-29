@@ -174,12 +174,16 @@ msgid "2×UPN dos-à-dos"
 msgstr "2×UPN dos-à-dos"
 
 #: src/routes/_marketing/index.tsx
-msgid "41 / 41"
-msgstr "41 / 41"
+#~ msgid "41 / 41"
+#~ msgstr "41 / 41"
 
 #: src/routes/_marketing/index.tsx
 #~ msgid "48 h de plein droit, sans abonnement"
 #~ msgstr "48 h de plein droit, sans abonnement"
+
+#: src/routes/_marketing/index.tsx
+msgid "49 / 49"
+msgstr "49 / 49"
 
 #: src/components/LicenseModal.tsx
 #~ msgid "49 €/mois · Licence perpétuelle"
@@ -380,8 +384,12 @@ msgid "Annexe nationale"
 msgstr "Annexe nationale"
 
 #: src/components/OnboardingTour.tsx
-msgid "Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 41 / 41 benchmarks analytiques vérifie le solveur."
-msgstr "Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 41 / 41 benchmarks analytiques vérifie le solveur."
+#~ msgid "Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 41 / 41 benchmarks analytiques vérifie le solveur."
+#~ msgstr "Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 41 / 41 benchmarks analytiques vérifie le solveur."
+
+#: src/components/OnboardingTour.tsx
+msgid "Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 49 / 49 benchmarks analytiques vérifie le solveur."
+msgstr "Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 49 / 49 benchmarks analytiques vérifie le solveur."
 
 #: src/components/CadImportDialog.tsx
 #: src/components/CadToolbar.tsx
@@ -1311,6 +1319,11 @@ msgstr "Cumul masse modale ({0})"
 msgid "Curseur de coupe magnétique"
 msgstr "Curseur de coupe magnétique"
 
+# M15 Part 2 — surfaces (slabs / walls), meshing and contours
+#: src/modeling/surfaceTool.ts
+#~ msgid "Dalle / voile"
+#~ msgstr "Dalle / voile"
+
 #: src/routes/_marketing/index.tsx
 msgid "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm."
 msgstr "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm."
@@ -1419,6 +1432,10 @@ msgstr "Dernière mise à jour : novembre 2026 — v2.1.0."
 msgid "Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en échec."
 msgstr "Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en échec."
 
+#: src/viewport3d/contourLegend.ts
+#~ msgid "Déséquilibré (enveloppe ULS)"
+#~ msgstr "Déséquilibré (enveloppe ULS)"
+
 #: src/components/CadToolbar.tsx
 msgid "Dessin & Transformations"
 msgstr "Dessin & Transformations"
@@ -1520,8 +1537,12 @@ msgid "Discrétiser (N tronçons)"
 msgstr "Discrétiser (N tronçons)"
 
 #: src/routes/_marketing/legal.tsx
-msgid "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 41 benchmarks de validation."
-msgstr "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 41 benchmarks de validation."
+#~ msgid "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 41 benchmarks de validation."
+#~ msgstr "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 41 benchmarks de validation."
+
+#: src/routes/_marketing/legal.tsx
+msgid "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 49 benchmarks de validation."
+msgstr "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 49 benchmarks de validation."
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "Distance au bord (e₂)"
@@ -1684,8 +1705,12 @@ msgid "Élévation Z (m)"
 msgstr "Élévation Z (m)"
 
 #: src/routes/_marketing/index.tsx
-msgid "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 41 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour."
-msgstr "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 41 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour."
+#~ msgid "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 41 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour."
+#~ msgstr "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 41 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour."
+
+#: src/routes/_marketing/index.tsx
+msgid "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 49 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour."
+msgstr "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 49 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour."
 
 #: src/routes/_marketing/index.tsx
 msgid "EN 1990 / 1991 / 1992 / 1993 / 1995 / 1998 / 1999"
@@ -1772,6 +1797,10 @@ msgstr "Envoyer"
 #: src/components/FeedbackModal.tsx
 msgid "Envoyer des commentaires"
 msgstr "Envoyer des commentaires"
+
+#: src/modeling/surfaceTool.ts
+#~ msgid "Épaisseur (m)"
+#~ msgstr "Épaisseur (m)"
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "Épaisseur platine"
@@ -2008,6 +2037,10 @@ msgstr "Flambement latéral-torsionnel courbe d"
 #: src/components/ScenarioCompareModal.tsx
 msgid "Flèche max"
 msgstr "Flèche max"
+
+#: src/viewport3d/contourLegend.ts
+#~ msgid "Flèche uz (m)"
+#~ msgstr "Flèche uz (m)"
 
 #: src/routes/_marketing/index.tsx
 msgid "Flèche δ"
@@ -2622,6 +2655,10 @@ msgstr "Longueur de soudure"
 msgid "Longueurs de flambement"
 msgstr "Longueurs de flambement"
 
+#: src/modeling/surfaceMesh.ts
+#~ msgid "Maillage : {quads} quads, {tris} triangles — élancement max {aspect}, angle min {angle}°"
+#~ msgstr "Maillage : {quads} quads, {tris} triangles — élancement max {aspect}, angle min {angle}°"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Maillage (wireframe)"
 msgstr "Maillage (wireframe)"
@@ -2838,6 +2875,10 @@ msgstr "Moment My (kN·m)"
 #: src/routes/_studio/loads.tsx
 msgid "Moments concentrés (Mx, My, Mz en kN·m)"
 msgstr "Moments concentrés (Mx, My, Mz en kN·m)"
+
+#: src/viewport3d/contourLegend.ts
+#~ msgid "Moments Wood–Armer"
+#~ msgstr "Moments Wood–Armer"
 
 #: src/releases/userChangelog.ts
 msgid "Moteur WASM en cache & déversement EC3 courbe d"
@@ -3754,8 +3795,12 @@ msgid "Réglages normatifs"
 msgstr "Réglages normatifs"
 
 #: src/components/OnboardingTour.tsx
-msgid "Réglages normatifs & 41 benchmarks"
-msgstr "Réglages normatifs & 41 benchmarks"
+#~ msgid "Réglages normatifs & 41 benchmarks"
+#~ msgstr "Réglages normatifs & 41 benchmarks"
+
+#: src/components/OnboardingTour.tsx
+msgid "Réglages normatifs & 49 benchmarks"
+msgstr "Réglages normatifs & 49 benchmarks"
 
 #: src/releases/userChangelog.ts
 #~ msgid "Réglez Vb, terrain, zone de neige puis prévisualisez qp(z) et s en direct."
@@ -4294,6 +4339,38 @@ msgstr "Sur cette page"
 #~ msgid "Sur devis"
 #~ msgstr "Sur devis"
 
+#: src/modeling/surfaceMesh.ts
+#~ msgid "surface {id} : aire {area} m² inférieure au minimum 1e-8 m²"
+#~ msgstr "surface {id} : aire {area} m² inférieure au minimum 1e-8 m²"
+
+#: src/modeling/surfaceMesh.ts
+#~ msgid "surface {id} : épaisseur {thickness} m doit être positive et finie"
+#~ msgstr "surface {id} : épaisseur {thickness} m doit être positive et finie"
+
+#: src/modeling/surfaceMesh.ts
+#~ msgid "surface {id} : le trou {hole} n'est pas strictement intérieur au contour"
+#~ msgstr "surface {id} : le trou {hole} n'est pas strictement intérieur au contour"
+
+#: src/modeling/surfaceMesh.ts
+#~ msgid "surface {id} : le trou {hole} recouvre le trou {other}"
+#~ msgstr "surface {id} : le trou {hole} recouvre le trou {other}"
+
+#: src/modeling/surfaceMesh.ts
+#~ msgid "surface {id} : les arêtes du polygone s'intersectent (nœud papillon)"
+#~ msgstr "surface {id} : les arêtes du polygone s'intersectent (nœud papillon)"
+
+#: src/modeling/surfaceMesh.ts
+#~ msgid "surface {id} : polygone à seulement {vertices} sommets"
+#~ msgstr "surface {id} : polygone à seulement {vertices} sommets"
+
+#: src/modeling/surfaceMesh.ts
+#~ msgid "surface {id} : polygone dégénéré (aire nulle)"
+#~ msgstr "surface {id} : polygone dégénéré (aire nulle)"
+
+#: src/modeling/surfaceMesh.ts
+#~ msgid "surface {id} : polygone non plan (écart {deviation} m > tolérance {tolerance} m)"
+#~ msgstr "surface {id} : polygone non plan (écart {deviation} m > tolérance {tolerance} m)"
+
 #: src/routes/_studio/report.tsx
 msgid "T (s)"
 msgstr "T (s)"
@@ -4301,6 +4378,10 @@ msgstr "T (s)"
 #: src/releases/userChangelog.ts
 msgid "Tables métrologiques"
 msgstr "Tables métrologiques"
+
+#: src/modeling/surfaceTool.ts
+#~ msgid "Taille de maillage (m)"
+#~ msgstr "Taille de maillage (m)"
 
 #: src/routes/_marketing.tsx
 msgid "Tarifs"
@@ -4433,6 +4514,10 @@ msgstr "Traçabilité normative"
 msgid "Trace de vérification (KaTeX)"
 msgstr "Trace de vérification (KaTeX)"
 
+#: src/modeling/surfaceTool.ts
+#~ msgid "Tracer le contour de la dalle"
+#~ msgstr "Tracer le contour de la dalle"
+
 #: src/releases/userChangelog.ts
 msgid "Trains d'essieux roulants (pont-roulant, LM1), enveloppes min/max et lignes d'influence uz sur poutres continues."
 msgstr "Trains d'essieux roulants (pont-roulant, LM1), enveloppes min/max et lignes d'influence uz sur poutres continues."
@@ -4532,8 +4617,12 @@ msgid "Valeur unitaire"
 msgstr "Valeur unitaire"
 
 #: src/components/CommandPalette.tsx
-msgid "Validation — 41 benchmarks analytiques"
-msgstr "Validation — 41 benchmarks analytiques"
+#~ msgid "Validation — 41 benchmarks analytiques"
+#~ msgstr "Validation — 41 benchmarks analytiques"
+
+#: src/components/CommandPalette.tsx
+msgid "Validation — 49 benchmarks analytiques"
+msgstr "Validation — 49 benchmarks analytiques"
 
 #: src/releases/userChangelog.ts
 msgid "Validation locale"
@@ -4585,8 +4674,12 @@ msgid "Vérification complète des assemblages boulonnés : plaque bout de poutr
 msgstr "Vérification complète des assemblages boulonnés : plaque bout de poutre, bridle en T, soudures à gorge et rigidité initiale."
 
 #: src/routes/_marketing/legal.tsx
-msgid "Vérification croisée. Les 41 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
-msgstr "Vérification croisée. Les 41 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+#~ msgid "Vérification croisée. Les 41 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+#~ msgstr "Vérification croisée. Les 41 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+
+#: src/routes/_marketing/legal.tsx
+msgid "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
 
 #: src/routes/_studio/results.tsx
 msgid "Vérification EC3"
@@ -4678,6 +4771,14 @@ msgstr "Voir les tarifs"
 #~ msgid "Volume de postes & gabarits partagés"
 #~ msgstr "Volume de postes & gabarits partagés"
 
+#: src/viewport3d/contourLegend.ts
+#~ msgid "Von Mises (face inf.)"
+#~ msgstr "Von Mises (face inf.)"
+
+#: src/viewport3d/contourLegend.ts
+#~ msgid "Von Mises (face sup.)"
+#~ msgstr "Von Mises (face sup.)"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Von Mises crête σvM,max"
 msgstr "Von Mises crête σvM,max"
@@ -4763,79 +4864,6 @@ msgstr "Δ δ"
 msgid "Δ η"
 msgstr "Δ η"
 
-# M15 Part 2 — surfaces (slabs / walls), meshing and contours
-#: src/modeling/surfaceTool.ts
-msgid "Dalle / voile"
-msgstr "Dalle / voile"
-
-#: src/modeling/surfaceTool.ts
-msgid "Épaisseur (m)"
-msgstr "Épaisseur (m)"
-
-#: src/modeling/surfaceTool.ts
-msgid "Taille de maillage (m)"
-msgstr "Taille de maillage (m)"
-
-#: src/modeling/surfaceTool.ts
-msgid "Tracer le contour de la dalle"
-msgstr "Tracer le contour de la dalle"
-
 #: src/modeling/surfaceMesh.ts
-msgid "surface {id} : polygone à seulement {vertices} sommets"
-msgstr "surface {id} : polygone à seulement {vertices} sommets"
-
-#: src/modeling/surfaceMesh.ts
-msgid "surface {id} : polygone dégénéré (aire nulle)"
-msgstr "surface {id} : polygone dégénéré (aire nulle)"
-
-#: src/modeling/surfaceMesh.ts
-msgid "surface {id} : polygone non plan (écart {deviation} m > tolérance {tolerance} m)"
-msgstr "surface {id} : polygone non plan (écart {deviation} m > tolérance {tolerance} m)"
-
-#: src/modeling/surfaceMesh.ts
-msgid "surface {id} : aire {area} m² inférieure au minimum 1e-8 m²"
-msgstr "surface {id} : aire {area} m² inférieure au minimum 1e-8 m²"
-
-#: src/modeling/surfaceMesh.ts
-msgid "surface {id} : épaisseur {thickness} m doit être positive et finie"
-msgstr "surface {id} : épaisseur {thickness} m doit être positive et finie"
-
-#: src/modeling/surfaceMesh.ts
-msgid "surface {id} : les arêtes du polygone s'intersectent (nœud papillon)"
-msgstr "surface {id} : les arêtes du polygone s'intersectent (nœud papillon)"
-
-#: src/modeling/surfaceMesh.ts
-msgid "surface {id} : le trou {hole} n'est pas strictement intérieur au contour"
-msgstr "surface {id} : le trou {hole} n'est pas strictement intérieur au contour"
-
-#: src/modeling/surfaceMesh.ts
-msgid "surface {id} : le trou {hole} recouvre le trou {other}"
-msgstr "surface {id} : le trou {hole} recouvre le trou {other}"
-
-#: src/modeling/surfaceMesh.ts
-msgid "Maillage : {quads} quads, {tris} triangles — élancement max {aspect}, angle min {angle}°"
-msgstr "Maillage : {quads} quads, {tris} triangles — élancement max {aspect}, angle min {angle}°"
-
-#: src/modeling/surfaceMesh.ts
-msgid "ΣF = p·A vérifié à 1e-12"
-msgstr "ΣF = p·A vérifié à 1e-12"
-
-#: src/viewport3d/contourLegend.ts
-msgid "Von Mises (face sup.)"
-msgstr "Von Mises (face sup.)"
-
-#: src/viewport3d/contourLegend.ts
-msgid "Von Mises (face inf.)"
-msgstr "Von Mises (face inf.)"
-
-#: src/viewport3d/contourLegend.ts
-msgid "Moments Wood–Armer"
-msgstr "Moments Wood–Armer"
-
-#: src/viewport3d/contourLegend.ts
-msgid "Flèche uz (m)"
-msgstr "Flèche uz (m)"
-
-#: src/viewport3d/contourLegend.ts
-msgid "Déséquilibré (enveloppe ULS)"
-msgstr "Déséquilibré (enveloppe ULS)"
+#~ msgid "ΣF = p·A vérifié à 1e-12"
+#~ msgstr "ΣF = p·A vérifié à 1e-12"

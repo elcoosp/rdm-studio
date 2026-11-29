@@ -68,7 +68,7 @@
 }
 
 .driver-popover-rdm .driver-popover-arrow-side-bottom.driver-popover-arrow {
-  border-color: #e2e8f0;
+  border-bottom-color: #ffffff;
 }
 
 /* Smooth stage highlight (350 ms, instrument curve). */

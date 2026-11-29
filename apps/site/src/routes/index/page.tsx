@@ -334,7 +334,7 @@ export default function LandingPage(): React.ReactElement {
             {PROOF_METRICS.map(([metric, label], idx) => (
               <div
                 key={metric}
-                className={`flex flex-col gap-0.5 py-4 ${idx === 0 ? "pr-4" : "px-4 sm:border-l sm:border-hairline"}`}
+                className={idx === 0 ? "flex flex-col gap-0.5 py-4 pr-4" : "flex flex-col gap-0.5 py-4 px-4 sm:border-l sm:border-hairline"}
               >
                 <span className="font-data text-[15px] font-medium text-ink-primary">{metric}</span>
                 <span className="text-[12px] text-ink-secondary">{label}</span>

@@ -1113,8 +1113,7 @@ function LoadsPage() {
                 
                   
                     
-                      {t`Résultante filtrée :`}
-                      {"ΣFx = " + sumFx.toFixed(1) + " kN · ΣFy = " + sumFy.toFixed(1) + " kN · ΣFz = " + sumFz.toFixed(1) + " kN"}
+                      <div className="flex flex-wrap items-center justify-between gap-2"><span>{t`Résultante filtrée :`}</span><span>{"ΣFx = " + sumFx.toFixed(1) + " kN · ΣFy = " + sumFy.toFixed(1) + " kN · ΣFz = " + sumFz.toFixed(1) + " kN"}</span></div>
                     
                   
                 

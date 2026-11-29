@@ -7,6 +7,19 @@ import { activateLocale, initialLocale } from "@/i18n/i18n";
 import { router } from "./router";
 import "./app.css";
 
+// Filter upstream @react-three/fiber internal THREE.Clock deprecation warning (Three.js r183+).
+const origWarn = console.warn.bind(console);
+console.warn = (...args: unknown[]) => {
+  const [first] = args;
+  if (
+    typeof first === "string" &&
+    first.startsWith("THREE.Clock: This module has been deprecated.")
+  ) {
+    return;
+  }
+  origWarn(...args);
+};
+
 const root = document.getElementById("root");
 if (root === null) {
   throw new Error("missing #root mount point");

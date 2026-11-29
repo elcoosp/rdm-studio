@@ -74,8 +74,8 @@ msgstr "{0} nodes · {1} members added"
 #. placeholder {0}: res.n_spans
 #. placeholder {1}: res.patterns.length
 #: src/routes/_studio/loads.tsx
-#~ msgid "{0} travées · {1} sous-cas générés (damier EN 1990)"
-#~ msgstr "{0} spans · {1} sub-cases generated (EN 1990 checkerboard)"
+msgid "{0} travées · {1} sous-cas générés (damier EN 1990)"
+msgstr "{0} spans · {1} sub-cases generated (EN 1990 checkerboard)"
 
 #~ msgid "{passed}/{0} benchmarks passent (tolérance 3 %)."
 #~ msgstr "{passed}/{0} benchmarks pass (3% tolerance)."
@@ -509,12 +509,12 @@ msgid "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis
 msgstr "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la trace KaTeX."
 
 #: src/routes/_studio/loads.tsx
-msgid "Aucune travée continue détectée (≥ 2 travées alignées requises)"
-msgstr ""
+#~ msgid "Aucune travée continue détectée (≥ 2 travées alignées requises)"
+#~ msgstr ""
 
 #: src/routes/_studio/loads.tsx
-#~ msgid "Aucune travée continue détectée (barres alignées X + appuis Uz)"
-#~ msgstr "No continuous span detected (X-aligned beams + Uz supports)"
+msgid "Aucune travée continue détectée (barres alignées X + appuis Uz)"
+msgstr "No continuous span detected (X-aligned beams + Uz supports)"
 
 #: src/routes/_studio/report.tsx
 msgid "Auteur"

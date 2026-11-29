@@ -138,7 +138,6 @@ function directionLabel(load: LoadData): string {
  */
 function LoadsPage() {
   const { _ } = useLingui();
-  const { _ } = useLingui();
   const loads = useProjectStore((s) => s.project.structure.loads);
   const nodes = useProjectStore((s) => s.project.structure.nodes);
   const beams = useProjectStore((s) => s.project.structure.beams);
@@ -1060,7 +1059,6 @@ function EnvLoadGenerators({
   beamId: number;
   onBeamChange: (id: number) => void;
 }): React.ReactElement {
-  const { _ } = useLingui();
   const { _ } = useLingui();
   const project = useProjectStore((st) => st.project);
   const loadProject = useProjectStore((st) => st.loadProject);

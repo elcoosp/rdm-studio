@@ -46,6 +46,11 @@ export function buildHeadTags(input: PageMetaInput): Record<string, unknown> {
   ];
   const link: Array<Record<string, string>> = [
     { rel: "canonical", href: canonical },
+    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-400-normal.woff2", crossorigin: "anonymous" },
+    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-600-normal.woff2", crossorigin: "anonymous" },
+    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-700-normal.woff2", crossorigin: "anonymous" },
+    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/jetbrains-mono-latin-400-normal.woff2", crossorigin: "anonymous" },
+    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/jetbrains-mono-latin-600-normal.woff2", crossorigin: "anonymous" },
     ...hreflangLinks(input.canonicalPath, SITE_URL),
   ];
   return {

@@ -182,8 +182,10 @@ function createExtrudedGroovedSlab(
 export default function SpectralLogoCubeIsland(): React.ReactElement {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
+  const [interactive, setInteractive] = useState(false);
 
   useEffect(() => {
+    if (!interactive) return;
     const host = hostRef.current;
     if (!host) return;
 
@@ -474,7 +476,7 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
       renderer.dispose();
       if (el.parentNode === host) host.removeChild(el);
     };
-  }, []);
+  }, [interactive]);
 
   return createElement(
     "div",

@@ -14,7 +14,8 @@
     "qa": "docs-toolkit-qa-screenshots",
     "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
     "predev": "pnpm run sync:assets",
-    "prebuild": "pnpm run sync:assets"
+    "prebuild": "pnpm run sync:assets",
+    "postbuild": "node -e \"const fs=require('fs');if(fs.existsSync('dist/robots.txt'))fs.writeFileSync('dist/robots.txt',fs.readFileSync('dist/robots.txt','utf8').replace(/^LLMs-Txt:/m,'# LLMs-Txt:'))\""
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.1",

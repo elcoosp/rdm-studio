@@ -62,4 +62,34 @@ export default defineConfig({
   adapter: "static",
 
   modules: [],
+
+  // S-09: Static OG image generation at build time with Takumi + BLAKE3 cache.
+  // Custom JSX component with full Lingui localization for all 24 routes (6 × 4 locales).
+  og: {
+    enabled: true,
+    staticPrerender: true,
+    brandName: "RDM Studio",
+    accentColor: "#1D4ED8",
+    background: "#F8FAFC",
+    foreground: "#0F172A",
+    fontPaths: [
+      "public/fonts/inter-latin-700-normal.ttf",
+      "public/fonts/jetbrains-mono-latin-600-normal.ttf"
+    ],
+    // Custom JSX component for beautiful localized OG cards
+    jsxComponent: "src/og-card.tsx",
+    useJsx: true,
+    // Additional fonts for JSX component (all weights for Takumi text shaping)
+    jsxFontPaths: [
+      "public/fonts/inter-latin-400-normal.ttf",
+      "public/fonts/inter-latin-600-normal.ttf",
+      "public/fonts/inter-latin-700-normal.ttf",
+      "public/fonts/jetbrains-mono-latin-400-normal.ttf",
+      "public/fonts/jetbrains-mono-latin-600-normal.ttf",
+      "public/fonts/jetbrains-mono-latin-700-normal.ttf"
+    ],
+    width: 1200,
+    height: 630,
+    format: "png",
+  },
 });

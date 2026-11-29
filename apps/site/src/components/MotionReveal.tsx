@@ -31,7 +31,7 @@ export function MotionReveal({
   const reduced = useReducedMotion();
   const still = { opacity: 1, y: 0 };
   const reveal = {
-    initial: { opacity: 0.96, y: 12 },
+    initial: { opacity: 1, y: 0 },
     whileInView: { opacity: 1, y: 0 },
   } as const;
 

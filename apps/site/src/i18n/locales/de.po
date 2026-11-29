@@ -1867,3 +1867,18 @@ msgstr "σm,d ≤ fm,d : 9,89 ≤ 14,77 MPa → η = 0,67 ≤ 1,00 → erfüllt 
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.f3"
 msgstr "χy = 0,878 (Knicklinie b) → Nb,Rd = χy·A·fy/γM1 = 1 109,8 kN → ηN = 180 / 1 110 = 0,16"
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.cta"
+msgstr "Kostenlos testen →"
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.localFirst"
+msgstr "100 % local-first"
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.poweredBy"
+msgstr "Entwickelt von RDM Studio"

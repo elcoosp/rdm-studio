@@ -41,7 +41,13 @@ interface Props {
 
 export const meta = {
   meta: [{ name: "theme-color", content: "#F8FAFC" }],
-  link: [{ rel: "icon", type: "image/png", href: "/logo-rdm-studio.png" }],
+  link: [
+    { rel: "icon", type: "image/png", href: "/logo-rdm-studio.png" },
+    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-400-normal.woff2", crossOrigin: "anonymous" },
+    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-600-normal.woff2", crossOrigin: "anonymous" },
+    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/jetbrains-mono-latin-400-normal.woff2", crossOrigin: "anonymous" },
+    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/jetbrains-mono-latin-600-normal.woff2", crossOrigin: "anonymous" },
+  ],
 };
 
 /** Prefix a site path with the EN locale segment (FR is the root). */

@@ -75,9 +75,6 @@ function Hero3DContent(): React.ReactElement {
   // it exactly) shows the static SVG skeleton; the WebGL stage swaps in
   // after hydration.
   const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
   const options: SegmentedOption[] = HERO_MODELS.map((m) => ({ value: m.value, label: m.label }));
   const massKg =
     model === "portal-frame"
@@ -114,7 +111,11 @@ function Hero3DContent(): React.ReactElement {
           </span>
         </div>
         {/* The lazy 3D stage — instant SVG skeleton until the chunk lands. */}
-        <div className="h-[280px] sm:h-[320px]">
+        <div
+          className="h-[280px] sm:h-[320px]"
+          onPointerEnter={() => setMounted(true)}
+          onPointerDown={() => setMounted(true)}
+        >
           {mounted ? (
             <Suspense fallback={<HeroFallbackSvg model={model} loadKN={loadKN} />}>
               <HeroViewport3D model={model} loadKN={loadKN} />
@@ -147,7 +148,7 @@ function Hero3DContent(): React.ReactElement {
           </div>
           <dl className="font-data grid grid-cols-3 gap-2 text-[11px]">
             <div>
-              <dt className="text-ink-muted">
+              <dt className="text-ink-secondary">
                 <Trans id="site.hero.readout.mass" message="Masse" />
               </dt>
               <dd className="text-[15px] font-medium text-ink-primary">
@@ -156,7 +157,7 @@ function Hero3DContent(): React.ReactElement {
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">
+              <dt className="text-ink-secondary">
                 <Trans id="site.hero.readout.eta" message="Taux EC3 η" />
               </dt>
               <dd
@@ -170,7 +171,7 @@ function Hero3DContent(): React.ReactElement {
               </dd>
             </div>
             <div>
-              <dt className="text-ink-muted">
+              <dt className="text-ink-secondary">
                 <Trans id="site.hero.readout.deflection" message="Flèche δ" />
               </dt>
               <dd className="text-[15px] font-medium text-ink-primary">

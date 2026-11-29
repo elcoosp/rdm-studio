@@ -10,7 +10,10 @@
     "the Stitch technical illustration declared as `fallback`."
   ],
   "appUrlEnv": "PUBLIC_APP_URL",
-  "defaultViewport": [1440, 900],
+  "defaultViewport": [
+    1440,
+    900
+  ],
   "items": [
     {
       "id": "getting-started-workspace",
@@ -20,7 +23,10 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -30,9 +36,12 @@
       "alt": "Animated capture of the Calcul button running the solver and the Results step appearing",
       "caption": "One click on Calculer: the Cholesky solve, deformed shape and EC3 rates render in under 20 ms.",
       "fallback": "/illustrations/tour-viewport-snap.png",
-"capture": {
+      "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -44,7 +53,10 @@
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Load generators → Champs d'accélération (g), set (0, 0.4, 1.3) × g"
       }
     },
@@ -56,7 +68,10 @@
       "fallback": "/illustrations/tour-cad-import.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "hover a beam midpoint, open the DXF import dialog"
       }
     },
@@ -68,7 +83,10 @@
       "fallback": "/illustrations/bento-cad-optimizer.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "select the governing beam, open the Optimizer dialog"
       }
     },
@@ -80,7 +98,10 @@
       "fallback": "/illustrations/tour-supports-rdm7.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Supports step, open the RDM 7 library popover on node N1"
       }
     },
@@ -92,7 +113,10 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Loads step, expand Générateurs EN 1991"
       }
     },
@@ -104,7 +128,10 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Results step, scrub the cutting plane to 0.50 L"
       }
     },
@@ -116,7 +143,10 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, Results step, cutting plane 0.50 L, section cut panel"
       }
     },
@@ -128,7 +158,10 @@
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open the EC3 verification panel, expand clause 6.61"
       }
     },
@@ -140,7 +173,10 @@
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/geometry?template=continuous-beam",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open the LTB verification of the governing beam"
       }
     },
@@ -152,7 +188,10 @@
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry?template=warren-truss",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Modal panel"
       }
     },
@@ -164,7 +203,10 @@
       "fallback": "/illustrations/bento-solver-pdelta.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Flambement panel"
       }
     },
@@ -176,7 +218,10 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open the Multi-material verification panel"
       }
     },
@@ -188,7 +233,10 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Report step, generate the Takumi PDF preview"
       }
     },
@@ -200,7 +248,10 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open the Exports panel"
       }
     },
@@ -212,7 +263,10 @@
       "fallback": "/illustrations/tour-settings-benchmarks.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open the 41/41 validation modal, select the RDM filter"
       }
     },
@@ -224,7 +278,10 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "press Cmd-K / Ctrl-K"
       }
     },
@@ -236,7 +293,10 @@
       "fallback": "/illustrations/bento-solver-pdelta.png",
       "capture": {
         "route": "/geometry?template=warren-truss",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve with the performance panel open"
       }
     },
@@ -248,7 +308,10 @@
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry?template=naval-cradle",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -260,7 +323,10 @@
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry?template=naval-cradle",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Loads step, expand Champs d'accélération (g)"
       }
     },
@@ -272,7 +338,10 @@
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry?template=naval-cradle",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Modal panel"
       }
     },
@@ -284,7 +353,10 @@
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/geometry?template=naval-cradle",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Flambement panel"
       }
     },
@@ -296,7 +368,10 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -308,7 +383,10 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "draw 4-storey grid with magnetic snap"
       }
     },
@@ -320,7 +398,10 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Loads step, expand Générateurs EN 1991, select Vent"
       }
     },
@@ -332,7 +413,10 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Loads step, expand Générateurs EN 1991, select Sismique"
       }
     },
@@ -344,7 +428,10 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Calcul step, Flèches ELS panel"
       }
     },
@@ -356,7 +443,10 @@
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open EC3 verification panel"
       }
     },
@@ -368,7 +458,10 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -380,7 +473,10 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Geometry step, inspect section properties"
       }
     },
@@ -392,7 +488,10 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Loads step"
       }
     },
@@ -404,7 +503,10 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Calcul step"
       }
     },
@@ -416,7 +518,10 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Report step, generate Takumi PDF preview"
       }
     },
@@ -428,7 +533,10 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -440,7 +548,10 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Geometry step, inspect sections"
       }
     },
@@ -452,7 +563,10 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Loads step"
       }
     },
@@ -464,7 +578,10 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Calcul step"
       }
     },
@@ -476,7 +593,10 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Report step, generate Takumi PDF preview"
       }
     },
@@ -488,7 +608,10 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -500,7 +623,10 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Geometry step, inspect section properties"
       }
     },
@@ -512,7 +638,10 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Loads step"
       }
     },
@@ -524,7 +653,10 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Calcul step"
       }
     },
@@ -536,7 +668,10 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Report step, generate Takumi PDF preview"
       }
     },
@@ -548,7 +683,10 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -560,7 +698,10 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Geometry step, inspect sections"
       }
     },
@@ -572,7 +713,10 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "open Loads step"
       }
     },
@@ -584,7 +728,10 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Calcul step"
       }
     },
@@ -596,8 +743,26 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [1440, 900],
+        "viewport": [
+          1440,
+          900
+        ],
         "actions": "solve, open Report step, generate Takumi PDF preview"
+      }
+    },
+    {
+      "id": "reference-benchmarks-49",
+      "type": "screenshot",
+      "alt": "Validation modal with the 49/49 benchmark certification table and domain filter",
+      "caption": "The 49-benchmark certification view, filtered on the RDM, Eurocode 3 & RDM6/RDM7 domains.",
+      "fallback": "/illustrations/tour-settings-benchmarks.png",
+      "capture": {
+        "route": "/geometry",
+        "viewport": [
+          1440,
+          900
+        ],
+        "actions": "open the 49/49 validation modal, select the RDM filter"
       }
     }
   ]

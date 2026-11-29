@@ -710,6 +710,15 @@ export default function LandingPage(): React.ReactElement {
         </MotionReveal>
       </section>
 
+      {/* Eurocode Starter Kit & Email Lead Magnet funnel (Umami-instrumented). */}
+      <section className="border-t border-hairline bg-canvas">
+        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+          <MotionReveal>
+            <Island component="LeadMagnet" chunk="LeadMagnet" strategy="visible" props={{ locale }} />
+          </MotionReveal>
+        </div>
+      </section>
+
       {/* Engineering FAQ island — smooth ExpandablePanels with topic filters. */}
       <section className="border-t border-hairline bg-panel">
         <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">

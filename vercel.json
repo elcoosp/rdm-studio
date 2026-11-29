@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git diff --name-only \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD~1}..HEAD\" | grep -qE '^(apps/web|packages/|crates|bindings|scripts|Cargo|pnpm-lock|vercel\\.json)' && exit 1 || exit 0",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "bash scripts/vercel-build.sh",
   "outputDirectory": "apps/web/dist",

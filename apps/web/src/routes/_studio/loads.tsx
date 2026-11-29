@@ -532,8 +532,6 @@ function LoadsPage() {
             gouvernante par barre pour les structures multi-travées.
           </Trans>
         </p>
-        <div className="mt-2 flex items-center gap-2">
-          <Button
         <div className="mt-2.5 flex flex-col gap-2">
           <Button
             variant="outline"
@@ -570,7 +568,6 @@ function LoadsPage() {
           >
             <Trans>Générateur Vent & Neige (EN 1991)</Trans>
           </Button>
-          </button>
 
           {pattern !== null && pattern.n_spans > 0 ? (
             <span className="font-data text-[11px] text-ink-secondary">

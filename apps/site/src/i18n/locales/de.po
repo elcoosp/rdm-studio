@@ -423,6 +423,11 @@ msgid "site.legal.liability.title"
 msgstr "Technische Haftungsklausel für Tragwerksplaner"
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.climatePushover.metricLabel"
+msgstr "Klima & Pushover"
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s1.body"
 msgstr "12-t-Frachtstück auf zwei Querträgern (1 Gestell = 2 Linienlager), Hebevorgang mit dynamischem Beiwert az = 1,3 g und Rollbeschleunigung ay = 0,4 g. Jeder Querträger trägt die Hälfte der verstärkten Last:"
@@ -559,6 +564,11 @@ msgid "site.landing.opensource.edition.title"
 msgstr "Open-Source-Edition"
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.fem2d.metricLabel"
+msgstr "2D-Finite-Elemente"
+
+#. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.standards.a"
 msgstr "EN 1990 (Kombinationen), EN 1991 (Einwirkungen), EN 1993-1-1 (Stahlbau 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 für Beton, Holz, Aluminium und Verbundbau. 49 integrierte analytische Benchmarks prüfen den Löser bei jedem Update."
@@ -592,6 +602,11 @@ msgstr "Vektor-Exporte"
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.f1"
 msgstr "Fd = (m/2) · az = 6 000 × 1,3 × 9,81 = 76,5 kN"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.fem2d.title"
+msgstr "2D-Flächen-FEM: CST-Scheibe & DKT-Plattenbiegung"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -839,6 +854,16 @@ msgid "site.landing.bento.localFirst.title"
 msgstr "Local-first, DSGVO-konform ab Werk"
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.fem2d.tag.cdt"
+msgstr "CDT-Vernetzer"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.fem2d.body"
+msgstr "Constrained-Delaunay-Vernetzer (CDT), ebener Spannungs-/Verzerrungszustand CST und 9-FHG-DKT-Plattenbiegung (< 2 % Abweichung zur Navier-Lösung) — lokal in Rust/WASM gelöst."
+
+#. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
 msgid "site.hero.readout.mass"
 msgstr "Masse"
@@ -877,6 +902,11 @@ msgstr "MEd = q·L² / 8 = 15 × 6,00² / 8 = 67,50 kN·m"
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.f3"
 msgstr "MEd = q·L²/8 = 6,0 × 6,00²/8 = 27,0 kN·m → σm,d = MEd/Wel = 9,89 MPa"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.fem2d.tag.cst"
+msgstr "CST-Scheibe"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -957,6 +987,11 @@ msgstr "Ncr,y = π²·E·Iy / Lcr² = π² × 210 000 × 3 690 cm⁴ / 4,00² = 
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.f5"
 msgstr "NEd / Nb,Rd + kyy · MEd / Mc,Rd = 0,16 + 1,0 × 45 / 101,1 = 0,61 ≤ 1,00 → erfüllt"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.climatePushover.tag.snow"
+msgstr "Schnee EN 1991-1-3"
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -1092,6 +1127,11 @@ msgstr "Vektor-A4-PDF über Takumi (eingebettete Schriften), strukturiertes .doc
 #: src/routes/index/page.tsx
 msgid "site.landing.branding.cta"
 msgstr "Meine Berichte branden →"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.fem2d.tag.dkt"
+msgstr "DKT-Platte < 2 %"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -1240,6 +1280,11 @@ msgstr "Profil"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
+msgid "site.landing.bento.climatePushover.body"
+msgstr "Automatische 3D-Lastprojektion für Wind EN 1991-1-4 (qp(z), cpe,10) und Schnee EN 1991-1-3 (μ1/μ2), Verschieblichkeits-Klassifizierung §5.2.2 (αcr, ky/kz) und nichtlineare Fließgelenk-Pushover-Analyse nach EN 1998-1."
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
 msgid "site.landing.bento.localFirst.body"
 msgstr "Projekte in IndexedDB gespeichert, komprimiertes URL-Sharing, Offline-Service-Worker: Null Konstruktionsdaten verlassen Ihren Rechner."
 
@@ -1257,6 +1302,11 @@ msgstr "PRS / RHS / CHS"
 #: src/lib/content.ts
 msgid "site.faq.import.q"
 msgstr "Kann ich meine DXF- oder STEP-Zeichnungen importieren?"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.climatePushover.tag.pushover"
+msgstr "Pushover & §5.2.2"
 
 #. js-lingui-explicit-id
 #: src/components/HeroViewport3D.tsx
@@ -1541,6 +1591,11 @@ msgid "site.landing.bento.multimaterial.body"
 msgstr "Ein Modell über alle Werkstoffe hinweg: EN 10365 / 10210 / 10056 Profile, S235–S460, Edelstahl 304L, Aluminium 6061/6082-T6 (EN 1999), Brettschichtholz GL24h (EN 1995), Stahlbeton (EN 1992), Schraubanschlüsse (EC3-1-8) und Brand R30–R120 (EC3-1-2)."
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.hero.release"
+msgstr "v{version} · 2D-FEM · Wind/Schnee · Pushover"
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s4.body2"
 msgstr "VEd = 45 kN < 0,5·Vpl,Rd: Keine Biegung-Querkraft-Interaktion (§6.2.8) erforderlich."
@@ -1559,6 +1614,16 @@ msgstr "VEd = q·L / 2 = 15 × 6,00 / 2 = 45,0 kN"
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.f5"
 msgstr "VEd = q·L/2 = 18,0 kN → τd = 1,5·VEd/(b·h) = 0,53 MPa ≤ fv,d = 2,15 MPa (§6.13)"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.climatePushover.title"
+msgstr "3D-Wind & -Schnee, Auto-Knicken §5.2.2 & Pushover"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.bento.climatePushover.tag.wind"
+msgstr "Wind EN 1991-1-4"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx

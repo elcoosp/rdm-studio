@@ -1,3 +1,4 @@
+import sitePkg from "../../../package.json";
 import { Island } from "@oxide-fw/react";
 import { Lock } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";
@@ -57,7 +58,7 @@ type BentoCard = {
   body: string;
   formula?: string;
   /** Asymmetric 12-column span (lg) — static classes for Tailwind JIT. */
-  spanClass: "md:col-span-4" | "md:col-span-5" | "md:col-span-7" | "md:col-span-8";
+  spanClass: "md:col-span-4" | "md:col-span-5" | "md:col-span-6" | "md:col-span-7" | "md:col-span-8";
   illustration?: string;
   tags?: readonly string[];
   /** Crisp architectural diagram slug for zero-empty-void cards. */
@@ -101,7 +102,7 @@ function buildBento(): BentoCard[] {
       body: i18n._({
         id: "site.landing.bento.multimaterial.body",
         message:
-          "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2).",
+          "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), studio assemblages boulonnés EC3-1-8 (Mj,Rd, Sj,ini) et feu R30–R120.",
       }),
       illustration: "/illustrations/bento-multimaterial.png",
       tags: [
@@ -122,7 +123,7 @@ function buildBento(): BentoCard[] {
       body: i18n._({
         id: "site.landing.bento.naval.body",
         message:
-          "Champs d'accélération 3D roulis / tangage / levage, analyse modale f₁..f₆, combinaisons CQC / SRSS (EN 1998-1) et charges mobiles EN 1991-2 LM1 — l'atelier couvre les structures qui bougent.",
+          "Champs d'accélération 3D roulis / tangage / levage, analyse modale f₁..f₆, combinaisons CQC / SRSS (EN 1998-1), dérive inter-étages ELS et convois d'essieux EN 1991-2 LM1 avec lignes d'influence uz.",
       }),
       illustration: "/illustrations/bento-naval-dynamic.png",
       tags: [
@@ -140,7 +141,7 @@ function buildBento(): BentoCard[] {
       body: i18n._({
         id: "site.landing.bento.cad.body",
         message:
-          "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, sections personnalisées PRS / RHS / CHS et optimiseur Pareto EC3 en un clic — annulable instantanément.",
+          "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, studio Sections Droites Composées (Huygens-Steiner, ANP, diagramme σ(z)) et optimiseur Pareto EC3 par groupes — annulable instantanément.",
       }),
       illustration: "/illustrations/bento-cad-optimizer.png",
       tags: [
@@ -149,6 +150,40 @@ function buildBento(): BentoCard[] {
         i18n._({ id: "site.landing.bento.cad.tag.pareto", message: "Pareto EC3" }),
       ],
       spanClass: "md:col-span-4",
+    },
+    {
+      icon: VolumetricMesh,
+      metric: "CST + 9-DOF DKT",
+      metricLabel: i18n._({ id: "site.landing.bento.fem2d.metricLabel", message: "éléments finis 2D" }),
+      title: i18n._({ id: "site.landing.bento.fem2d.title", message: "FEM surfacique 2D : membrane CST & plaques minces DKT" }),
+      body: i18n._({
+        id: "site.landing.bento.fem2d.body",
+        message:
+          "Mailleur Delaunay contraint (CDT), contrainte/déformation plane CST et flexion de plaque mince DKT à 9 DDL (< 2 % d'erreur analytique de Navier) — résolus localement en Rust/WASM.",
+      }),
+      tags: [
+        i18n._({ id: "site.landing.bento.fem2d.tag.cdt", message: "Mailleur CDT" }),
+        i18n._({ id: "site.landing.bento.fem2d.tag.cst", message: "Membrane CST" }),
+        i18n._({ id: "site.landing.bento.fem2d.tag.dkt", message: "Plaque DKT < 2 %" }),
+      ],
+      spanClass: "md:col-span-6",
+    },
+    {
+      icon: DynamicAcceleration,
+      metric: "EN 1991-1-3/1-4 · §5.2.2",
+      metricLabel: i18n._({ id: "site.landing.bento.climatePushover.metricLabel", message: "climat & pushover" }),
+      title: i18n._({ id: "site.landing.bento.climatePushover.title", message: "Vent & neige 3D, flambement auto §5.2.2 & pushover" }),
+      body: i18n._({
+        id: "site.landing.bento.climatePushover.body",
+        message:
+          "Projection 3D automatique du vent EN 1991-1-4 (qp(z), cpe,10) et de la neige EN 1991-1-3 (μ1/μ2), classification sway §5.2.2 (αcr, ky/kz) et analyse pushover non-linéaire à rotules plastiques EN 1998-1.",
+      }),
+      tags: [
+        i18n._({ id: "site.landing.bento.climatePushover.tag.wind", message: "Vent EN 1991-1-4" }),
+        i18n._({ id: "site.landing.bento.climatePushover.tag.snow", message: "Neige EN 1991-1-3" }),
+        i18n._({ id: "site.landing.bento.climatePushover.tag.pushover", message: "Pushover & §5.2.2" }),
+      ],
+      spanClass: "md:col-span-6",
     },
     {
       icon: SteelJointIcon,
@@ -206,9 +241,14 @@ export default function LandingPage(): React.ReactElement {
           <div>
             <div className="mb-4 flex items-center gap-3.5">
               <div className="shrink-0" style={{ width: 96, height: 96 }}><Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="load"><img src="/logo-rdm-studio.png" alt="RDM Studio" width={96} height={96} className="h-24 w-24 object-contain" /></Island></div>
-              <span className="inline-flex items-center rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold text-accent">
-                <Trans id="site.landing.hero.badge" message="100 % OPEN SOURCE · GRATUIT & HORS-LIGNE" />
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold text-accent">
+                  <Trans id="site.landing.hero.badge" message="100 % OPEN SOURCE · GRATUIT & HORS-LIGNE" />
+                </span>
+                <span className="font-data inline-flex items-center rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
+                  <Trans id="site.landing.hero.release" message="v{version} · FEM 2D · Vent/Neige · Pushover" values={{ version: sitePkg.version }} />
+                </span>
+              </div>
             </div>
             <h1 className="text-balance text-[clamp(1.9rem,4.5vw,3rem)] font-semibold leading-[1.15] tracking-tight text-ink-primary">
               <Trans

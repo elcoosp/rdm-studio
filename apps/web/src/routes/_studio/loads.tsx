@@ -1,3 +1,4 @@
+import { ListingTableHead, ListingTfoot, ListingTh } from "@/components/ui/table";
 import { useSelectedIds } from "@/hooks/useStudioQuery";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
@@ -590,12 +591,12 @@ function LoadsPage() {
               <tr className="text-left text-[10px] text-ink-muted">
                 <th className="py-0.5 font-medium">
                   <Trans>Sous-cas</Trans>
-                </th>
+                </ListingTh>
                 {pattern.patterns[0]?.map((_, i) => (
-                  <th key={i} className="py-0.5 font-medium">{`T${i + 1}`}</th>
+                  <th key={i} className="py-0.5 font-medium">{`T${i + 1}`}</ListingTh>
                 ))}
               </tr>
-            </thead>
+            </ListingTableHead>
             <tbody>
               {pattern.patterns.map((row, i) => (
                 <tr key={i} className="border-t border-hairline">
@@ -1136,24 +1137,24 @@ function LoadsPage() {
                 className="max-h-40 overflow-auto focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
               >
                 <table className="w-full border-separate border-spacing-0 text-[13px]">
-                  <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
+                  <ListingTableHead>
                     <tr>
-                      <th className="border-b border-hairline bg-panel py-1.5 pl-2">
+                      <ListingTh className="pl-2">
                         <Trans>Cas</Trans>
-                      </th>
-                      <th className="border-b border-hairline bg-panel py-1.5">
+                      </ListingTh>
+                      <ListingTh>
                         <Trans>Type</Trans>
-                      </th>
-                      <th className="border-b border-hairline bg-panel py-1.5">
+                      </ListingTh>
+                      <ListingTh>
                         <Trans>Cible</Trans>
-                      </th>
-                      <th className="border-b border-hairline bg-panel py-1.5">
+                      </ListingTh>
+                      <ListingTh>
                         <Trans>Direction</Trans>
-                      </th>
-                      <th className="border-b border-hairline bg-panel py-1.5">Intensité</th>
-                      <th className="border-b border-hairline bg-panel py-1.5" />
+                      </ListingTh>
+                      <ListingTh>Intensité</ListingTh>
+                      <ListingTh />
                     </tr>
-                  </thead>
+                  </ListingTableHead>
                   <tbody className="font-data">
                     {indexed.map(({ l, index }) => (
                       <tr
@@ -1208,9 +1209,9 @@ function LoadsPage() {
                     ))}
                   </tbody>
                   {indexed.length > 0 ? (
-                    <tfoot className="sticky bottom-0 z-10 border-t border-hairline bg-panel font-data text-[11px] text-ink-secondary">
+                    <ListingTfoot>
                       <tr>
-                        <td colSpan={6} className="px-2 py-1">
+                        <td colSpan={6} className="border-t border-hairline bg-panel px-2 py-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span>{t`Résultante filtrée :`}</span>
                             <span>
@@ -1225,7 +1226,7 @@ function LoadsPage() {
                           </div>
                         </td>
                       </tr>
-                    </tfoot>
+                    </ListingTfoot>
                   ) : null}
                 </table>
                 {loads.length === 0 ? (
@@ -1552,16 +1553,16 @@ function LoadCaseManager(): React.ReactElement {
           <table className="w-full text-[12px]">
             <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[10px] text-ink-muted">
               <tr>
-                <th className="border-b border-hairline bg-panel py-1.5">
+                <ListingTh>
                   <Trans>Code</Trans>
-                </th>
-                <th className="border-b border-hairline bg-panel py-1.5">{t`Catégorie`}</th>
-                <th className="py-1 font-data">ψ0</th>
-                <th className="py-1 font-data">ψ1</th>
-                <th className="py-1 font-data">ψ2</th>
+                </ListingTh>
+                <ListingTh>{t`Catégorie`}</ListingTh>
+                <th className="py-1 font-data">ψ0</ListingTh>
+                <th className="py-1 font-data">ψ1</ListingTh>
+                <th className="py-1 font-data">ψ2</ListingTh>
                 <th className="py-1" />
               </tr>
-            </thead>
+            </ListingTableHead>
             <tbody className="font-data">
               {rows.map((row) => (
                 <tr key={row.id} className="border-t border-hairline">

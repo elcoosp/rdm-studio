@@ -1,3 +1,4 @@
+import { ListingTableHead, ListingTfoot, ListingTh } from "@/components/ui/table";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Trans } from "@lingui/react/macro";
@@ -601,18 +602,18 @@ function SupportsPage() {
                 className="max-h-56 overflow-auto focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
               >
                 <table className="w-full border-separate border-spacing-0 text-[13px]">
-                  <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
+                  <ListingTableHead>
                     <tr>
-                      <th className="border-b border-hairline bg-panel py-1.5">
+                      <ListingTh>
                         <Trans>Nœud</Trans>
-                      </th>
+                      </ListingTh>
                       {DOF_LABELS.map((d) => (
                         <th key={d} className="border-b border-hairline bg-panel py-1.5 font-data">
                           {d}
-                        </th>
+                        </ListingTh>
                       ))}
                     </tr>
-                  </thead>
+                  </ListingTableHead>
                   <tbody className="font-data">
                     {filteredNodes.map((n) => {
                       const locked = lockedFor(n.id);
@@ -640,16 +641,16 @@ function SupportsPage() {
                       );
                     })}
                   </tbody>
-                  <tfoot className="sticky bottom-0 z-10 border-t border-hairline bg-panel font-data text-[11px] text-ink-secondary">
+                  <ListingTfoot>
                     <tr>
-                      <td colSpan={7} className="py-1">
+                      <td colSpan={7} className="border-t border-hairline bg-panel py-1">
                         {activeCount +
                           " appui(s) actif(s) / " +
                           nodes.length +
                           " nœuds · ↑↓ naviguer"}
                       </td>
                     </tr>
-                  </tfoot>
+                  </ListingTfoot>
                 </table>
               </div>
             </>

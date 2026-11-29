@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-table";
 
 import { cn } from "@/lib/cn";
+import { ListingTableHead, ListingTfoot, ListingTh } from "@/components/ui/table";
 
 export function DataTable<T>({
   columns,
@@ -119,7 +120,7 @@ export function DataTable<T>({
       )}
     >
       <table className="w-full border-separate border-spacing-0 text-[13px]">
-        <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
+        <ListingTableHead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
@@ -139,7 +140,7 @@ export function DataTable<T>({
                         onClick={header.column.getToggleSortingHandler()}
                         className={cn(
                           "inline-flex items-center gap-1 rounded px-0.5 py-0.5 text-left transition-colors hover:text-ink-primary",
-                          isNumeric && "font-data",
+                          
                           sorted !== false && "font-medium text-accent",
                         )}
                       >
@@ -149,18 +150,16 @@ export function DataTable<T>({
                         </span>
                       </button>
                     ) : isNumeric ? (
-                      <span className="font-data">
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                      </span>
+                      {flexRender(header.column.columnDef.header, header.getContext())}
                     ) : (
                       flexRender(header.column.columnDef.header, header.getContext())
                     )}
-                  </th>
+                  </ListingTh>
                 );
               })}
             </tr>
           ))}
-        </thead>
+        </ListingTableHead>
         <tbody className="font-data">
           {rows.map((row) => (
             <tr
@@ -196,7 +195,7 @@ export function DataTable<T>({
           ))}
         </tbody>
         {footer !== undefined ? (
-          <tfoot className="sticky bottom-0 z-10 border-t border-hairline bg-panel font-data text-[11px] text-ink-secondary">
+          <ListingTfoot>
             <tr>
               <td
                 colSpan={Math.max(1, table.getVisibleLeafColumns().length)}
@@ -205,7 +204,7 @@ export function DataTable<T>({
                 {footer}
               </td>
             </tr>
-          </tfoot>
+          </ListingTfoot>
         ) : null}
       </table>
     </div>

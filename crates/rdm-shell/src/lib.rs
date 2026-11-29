@@ -51,7 +51,8 @@ pub use plane::{CstPlaneKernel, KernelError, LstPlaneKernel, triangle_area};
 pub use shell24::ShellQuad24;
 pub use solver::{ShellElementRef, ShellModel, ShellSolution, ShellSolveError};
 pub use surface_model::{
-    MeshedSurface, SlabSpan, assemble_surface_loads, distribute_to_beams, mesh_surface, peak_uz,
-    shell_model_from_mesh, surface_area,
+    MeshedSurface, SlabSpan, assemble_edge_line_loads, assemble_surface_loads, distribute_to_beams,
+    mesh_nodes_on_edge, mesh_surface, peak_uz, preview_surface_dof_count, shell_model_from_mesh,
+    surface_area,
 };
 pub use tri18::ShellTri18;

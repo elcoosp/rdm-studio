@@ -116,6 +116,40 @@ fn skew(o: [f64; 3]) -> [[f64; 3]; 3] {
     [[0.0, -o[2], o[1]], [o[2], 0.0, -o[0]], [-o[1], o[0], 0.0]]
 }
 
+/// Local axes of a frame member (rows = local unit axes in global
+/// coordinates): `x` from `n1` to `n2`; `z` from the global `Z` reference,
+/// falling back to global `Y` for (near-)vertical members; `y = z × x`
+/// (right-handed). Identity for members along global `X`.
+fn beam_axes(n1: [f64; 3], n2: [f64; 3]) -> [[f64; 3]; 3] {
+    let d = [n2[0] - n1[0], n2[1] - n1[1], n2[2] - n1[2]];
+    let len = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+        .sqrt()
+        .max(1.0e-12);
+    let x = [d[0] / len, d[1] / len, d[2] / len];
+    let vertical = x[0].hypot(x[1]) < 1.0e-3 && x[2].abs() > 0.999;
+    let reference = if vertical {
+        [0.0, 1.0, 0.0]
+    } else {
+        [0.0, 0.0, 1.0]
+    };
+    let dot = reference[0] * x[0] + reference[1] * x[1] + reference[2] * x[2];
+    let mut z = [
+        reference[0] - dot * x[0],
+        reference[1] - dot * x[1],
+        reference[2] - dot * x[2],
+    ];
+    let zl = (z[0] * z[0] + z[1] * z[1] + z[2] * z[2])
+        .sqrt()
+        .max(1.0e-12);
+    z = [z[0] / zl, z[1] / zl, z[2] / zl];
+    let y = [
+        z[1] * x[2] - z[2] * x[1],
+        z[2] * x[0] - z[0] * x[2],
+        z[0] * x[1] - z[1] * x[0],
+    ];
+    [x, y, z]
+}
+
 /// 6×6 rigid-offset transform: maps shell-node stored DOFs to the beam-end
 /// DOFs located at `shell + offset`. Translations: `u_b = u_s + o × θ_s`
 /// (the stored rotation θ_s = −physical φ, and `u_b = u_s + φ × o`
@@ -194,6 +228,17 @@ impl MixedModel {
         self.line_supports.push((node, stiffness));
     }
 
+    /// Adds an elastic line support along a node polyline (M15.23): every
+    /// node of the chain receives the full per-DOF diagonal `stiffness`
+    /// (`[kx, ky, kz, krx, kry, krz]`, N/m and N·m/rad). Per-metre values
+    /// from `rdm_model::LineSupport` are lumped by their tributary length
+    /// before this call.
+    pub fn add_edge_line_support(&mut self, nodes: &[usize], stiffness: [f64; 6]) {
+        for &node in nodes {
+            self.line_supports.push((node, stiffness));
+        }
+    }
+
     /// Assembles the global upper-triangle triplets (M15.31): the shell
     /// triplets, the transformed eccentric beams, the line supports and the
     /// diaphragm penalties. Beam-only models are bit-identical to a pure
@@ -207,10 +252,52 @@ impl MixedModel {
             triplets.push(Triplet::new(i, j, v));
         };
         for beam in &self.beams {
-            let k_beam = beam.beam.local_stiffness(
+            let k_local = beam.beam.local_stiffness(
                 self.nodes[beam.beam.nodes[0]],
                 self.nodes[beam.beam.nodes[1]],
             );
+            // Local → global rotation of the 12×12 (rows of `axes` are the
+            // local unit axes in global coordinates). Identity for members
+            // along global X, so beam-only horizontal models stay
+            // bit-identical to a pure frame model.
+            let axes = beam_axes(
+                self.nodes[beam.beam.nodes[0]],
+                self.nodes[beam.beam.nodes[1]],
+            );
+            // Full 6-DOF transform: the rigid rotation acts on translations
+            // AND rotations alike (R6 = diag(R, R)); dropping the rotational
+            // block left interior beam nodes without rx/ry/rz stiffness
+            // (the beam-only probe showed zero diagonals there).
+            let mut rot6 = [[0.0_f64; 6]; 6];
+            for (a, row) in axes.iter().enumerate() {
+                for (b, &value) in row.iter().enumerate() {
+                    rot6[a][b] = value;
+                    rot6[3 + a][3 + b] = value;
+                }
+            }
+            let mut k_beam = [[0.0_f64; 12]; 12];
+            for bi in 0..2 {
+                for bj in 0..2 {
+                    for a in 0..6 {
+                        for b in 0..6 {
+                            let mut acc = 0.0_f64;
+                            for p in 0..6 {
+                                if rot6[a][p] == 0.0 {
+                                    continue;
+                                }
+                                for q in 0..6 {
+                                    if rot6[b][q] == 0.0 {
+                                        continue;
+                                    }
+                                    acc +=
+                                        rot6[a][p] * k_local[6 * bi + p][6 * bj + q] * rot6[b][q];
+                                }
+                            }
+                            k_beam[6 * bi + a][6 * bj + b] = acc;
+                        }
+                    }
+                }
+            }
             // Per-end 6×6 transforms from the shell DOFs to the beam-end
             // DOFs (identity for zero offsets → bit-identical beam models).
             let t0 = offset_transform_6(beam.offsets[0]);
@@ -257,46 +344,40 @@ impl MixedModel {
                 }
             }
         }
-        // Diaphragms: in-plane rigid penalty coupling to the first member.
+        // Diaphragms (M15.24): in-plane rigid penalty coupling to the first
+        // member node. Every constraint `g = 0` enters as the penalty
+        // `½·w·g²`, so the block signs follow the constraint coefficients
+        // (the slave–master cross entries are NEGATIVE):
+        //   u_sx − u_mx + θz_m·Δy = 0,
+        //   u_sy − u_my − θz_m·Δx = 0,
+        //   θz_s − θz_m = 0.
         for d in &self.diaphragms {
             if d.nodes.len() < 2 {
                 continue;
             }
             let master = d.nodes[0];
-            let scale = d.penalty_scale;
+            let w = d.penalty_scale;
             for &slave in d.nodes.iter().skip(1) {
                 let dx = self.nodes[slave][0] - self.nodes[master][0];
                 let dy = self.nodes[slave][1] - self.nodes[master][1];
-                // Rigid in-plane relations: u_sx = u_mx − φz·Δy,
-                // u_sy = u_my + φz·Δx, θz_s = θz_m.
-                let w = scale * (dx.abs() + dy.abs() + 1.0);
-                let pairs: [(usize, usize, f64); 3] = [
-                    (0, 0, w), // u_sx vs u_mx
-                    (1, 1, w), // u_sy vs u_my
-                    (5, 5, w), // θz_s vs θz_m
-                ];
-                for (ds, dm, k) in pairs {
-                    push(6 * slave + ds, 6 * master + dm, k, &mut triplets);
-                }
-                // Cross terms: u_sx = u_mx − φz Δy  →  K[sx,mz] += w·Δy;
-                // u_sy = u_my + φz Δx  →  K[sy,mz] −= w·Δx.
-                push(6 * slave, 6 * master + 5, w * dy, &mut triplets);
-                push(6 * slave + 1, 6 * master + 5, -w * dx, &mut triplets);
-                // Penalty self terms for the slave DOFs.
                 push(6 * slave, 6 * slave, w, &mut triplets);
                 push(6 * slave + 1, 6 * slave + 1, w, &mut triplets);
+                push(6 * slave + 5, 6 * slave + 5, w, &mut triplets);
+                push(6 * master, 6 * master, w, &mut triplets);
+                push(6 * master + 1, 6 * master + 1, w, &mut triplets);
+                push(6 * slave, 6 * master, -w, &mut triplets);
+                push(6 * slave + 1, 6 * master + 1, -w, &mut triplets);
+                push(6 * slave + 5, 6 * master + 5, -w, &mut triplets);
                 push(
-                    6 * slave + 5,
-                    6 * slave + 5,
+                    6 * master + 5,
+                    6 * master + 5,
                     w * (dx * dx + dy * dy + 1.0),
                     &mut triplets,
                 );
-                push(
-                    6 * master + 5,
-                    6 * master + 5,
-                    w * (dx * dx + dy * dy),
-                    &mut triplets,
-                );
+                push(6 * slave, 6 * master + 5, w * dy, &mut triplets);
+                push(6 * master, 6 * master + 5, -w * dy, &mut triplets);
+                push(6 * slave + 1, 6 * master + 5, -w * dx, &mut triplets);
+                push(6 * master + 1, 6 * master + 5, w * dx, &mut triplets);
             }
         }
         triplets

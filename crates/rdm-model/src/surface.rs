@@ -118,6 +118,13 @@ pub enum SurfaceLoadKind {
         /// Gradient (K/m).
         delta_t_grad: f64,
     },
+    /// Line load along one edge of the surface (requires `load.edge`):
+    /// `q` (N/m) per GLOBAL component `[qx, qy, qz]`, consistently
+    /// integrated to the mesh nodes of the edge polyline (M15.29).
+    EdgeLineLoad {
+        /// Line-load intensity per unit edge length (N/m).
+        q: [f64; 3],
+    },
 }
 
 /// Per-DOF translational/rotational stiffness along a surface edge (M15.23).

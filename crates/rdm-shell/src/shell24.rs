@@ -231,6 +231,24 @@ impl ShellQuad24 {
         rotate_shell_dofs_to_global(&f_local, &rotation)
     }
 
+    /// Global consistent nodal moment loads of a constant bending-moment
+    /// field `m0_local = (mx, my, mxy)` (N·m/m, element LOCAL frame):
+    /// `f = ∫ B_bᵀ·m0 dA` (M15.28 thermal-gradient assembly). The field is
+    /// local because a through-thickness gradient acts on the element
+    /// thickness direction.
+    #[must_use]
+    pub fn thermal_moment_load_global(&self, m0_local: [f64; 3]) -> [f64; 24] {
+        let f_bending = self.bending.thermal_moment_load(m0_local);
+        let mut f_local = [0.0_f64; 24];
+        for (bi, slot_i) in BENDING_SLOTS.iter().enumerate() {
+            for node_i in 0..4 {
+                f_local[6 * node_i + slot_i] += f_bending[3 * node_i + bi];
+            }
+        }
+        let rotation = self.frame.rotation();
+        rotate_shell_dofs_to_global(&f_local, &rotation)
+    }
+
     /// Global element stress state from the global DOF vector.
     #[must_use]
     pub fn recover_stress_global(&self, u_global: &[f64; 24]) -> ShellStress {

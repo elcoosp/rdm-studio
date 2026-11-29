@@ -62,7 +62,7 @@ fn surface_model(
 /// at both curved ends). Vertical displacement at the free-edge midpoint
 /// = 0.3024 on three refinements.
 #[test]
-#[ignore = "M15.12 open: 12x12 gives uz=-0.172 vs -0.3024 (-43%) - flat-facet membrane locking (h-independent spurious strain); needs EAS-7/MITC membrane; see docs/STATUS.md"]
+#[ignore = "M15.12 open: 12x12 uz=-0.170 vs -0.3024; MITC4+ tying (Ko-Bathe 2016) is in and cures distortion locking but not FLAT-facet locking (no intra-element curvature to tie); the facet-level cure is an EAS-4 membrane which double-softens the Allman drilling element (Cook 34.4 vs 26.4) — needs the EAS+drilling rework; see docs/STATUS.md"]
 fn scordelis_lo_roof() {
     let material = ElasticMaterial {
         e: 4.32e8,
@@ -109,7 +109,7 @@ fn scordelis_lo_roof() {
 /// E = 3e6, ν = 0.3, two opposite point loads P = 1 at mid-length; radial
 /// displacement under the loads = 1.8248e-5.
 #[test]
-#[ignore = "M15.13 open: 64x32 radial 2.75e-5 vs 1.82e-5 (+50% soft) - same membrane family; needs EAS-7/MITC membrane; see docs/STATUS.md"]
+#[ignore = "M15.13 open: 64x32 radial 2.74e-5 vs 1.82e-5 (+50% soft) - flat-facet membrane locking, same root cause as M15.12; see docs/STATUS.md"]
 fn pinched_cylinder() {
     let material = ElasticMaterial {
         e: 3.0e6,
@@ -153,7 +153,7 @@ fn pinched_cylinder() {
 /// t = 0.04, E = 6.825e7, ν = 0.3, unit radial loads at the equator;
 /// radial displacement = 0.0924.
 #[test]
-#[ignore = "M15.13 open: drilling-drain instability on the coarse curved mesh; needs EAS-7/MITC membrane; see docs/STATUS.md"]
+#[ignore = "M15.13 open: drilling-drain instability on the coarse curved mesh; needs the EAS+drilling rework; see docs/STATUS.md"]
 fn pinched_hemisphere() {
     let material = ElasticMaterial {
         e: 6.825e7,
@@ -214,7 +214,7 @@ fn pinched_hemisphere() {
 /// deflections in the load direction: 0.005424 (in-plane) and 0.001754
 /// (out-of-plane).
 #[test]
-#[ignore = "M15.14 open: in-plane 1.58e-3 vs 1.75e-3 reference family; needs EAS-7/MITC membrane; see docs/STATUS.md"]
+#[ignore = "M15.14 open: 2x2 1.57e-3 vs 5.42e-3 reference; flat-facet membrane family; needs the EAS+drilling rework; see docs/STATUS.md"]
 fn twisted_cantilever() {
     let material = ElasticMaterial {
         e: 29.6e6,
@@ -332,7 +332,7 @@ fn morley_model(n: usize, triangles: bool) -> (ShellModel, usize) {
 
 /// M15.14 Morley skew plate with quads: coefficient 0.408e-3 within 2 %.
 #[test]
-#[ignore = "M15.14 open: quads 48x48 give 4.00e-4 vs 4.08e-4 (-2.1%, just outside the 2% tolerance); 64x64 push is the next step; see docs/STATUS.md"]
+#[ignore = "M15.14 open: quads 0.3996e-3 vs 0.408e-3 (-2.05%, tolerance 2%) - borderline, same flat-facet family; see docs/STATUS.md"]
 fn morley_skew_plate_quads() {
     let q = 1.0e-3;
     let d = 1.0e5_f64 * (1.0e-3_f64).powi(3) / (12.0 * (1.0 - 0.3 * 0.3));

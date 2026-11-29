@@ -188,16 +188,7 @@ fn record_quality(quality: &mut MeshQuality, pts: &[[f64; 3]]) {
 /// Corners are the surface polygon's 4 vertices, ordered around the shape.
 fn mesh_quad_grid(corners: &[[f64; 3]; 4], h: f64) -> (Vec<[f64; 3]>, Vec<[usize; 4]>) {
     // Grid resolution from the average of the two side lengths.
-    let len_i = f64::midpoint(
-        edge_len(corners[0], corners[1]),
-        edge_len(corners[3], corners[2]),
-    );
-    let len_j = f64::midpoint(
-        edge_len(corners[1], corners[2]),
-        edge_len(corners[0], corners[3]),
-    );
-    let ni = ((len_i / h.max(1.0e-9)).round() as usize).clamp(1, 200);
-    let nj = ((len_j / h.max(1.0e-9)).round() as usize).clamp(1, 200);
+    let (ni, nj) = grid_divisions(corners, h);
     // Bilinear interpolation of the corner patch (handles trapezoids).
     #[allow(clippy::items_after_statements)] // the interpolation helper belongs with the grid loops
     fn lerp(a: [f64; 3], b: [f64; 3], t: f64) -> [f64; 3] {
@@ -342,18 +333,11 @@ fn planar_basis(points: &[[f64; 3]]) -> ([f64; 3], [f64; 3]) {
     (e1, e2)
 }
 
-/// Meshes an [`rdm_model::Surface`] into a quad-dominant shell mesh.
-///
-/// Rectangles (and trapezoids) become structured grids; other polygons are
-/// ear-clip triangulated. Hole polygons refine nothing yet but are validated
-/// against the surface by the model validator.
-///
-/// # Errors
-///
-/// Returns an error message when the polygon is degenerate (the validator
-/// catches this earlier; this is a defensive check).
-pub fn mesh_surface(surface: &Surface) -> Result<MeshedSurface, String> {
-    let h = surface.mesh_size.unwrap_or_else(|| {
+/// Effective mesh size of a surface: the explicit `mesh_size` or the
+/// automatic `bounding-box diagonal / 10` fallback (shared by the mesher
+/// and the M15.25 DOF preview so the two can never drift apart).
+fn mesh_size_h(surface: &Surface) -> f64 {
+    surface.mesh_size.unwrap_or_else(|| {
         // Automatic: ~1/10 of the polygon bounding-box diagonal.
         let mut min = [f64::INFINITY; 3];
         let mut max = [-f64::INFINITY; 3];
@@ -365,7 +349,38 @@ pub fn mesh_surface(surface: &Surface) -> Result<MeshedSurface, String> {
         }
         let d = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
         ((d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt() / 10.0).max(1.0e-3)
-    });
+    })
+}
+
+/// Grid divisions `(ni, nj)` of the structured quad grid for a 4-corner
+/// patch at mesh size `h` (the exact rounding + clamp of
+/// [`mesh_quad_grid`], shared with the preview and the edge routing).
+fn grid_divisions(corners: &[[f64; 3]; 4], h: f64) -> (usize, usize) {
+    let len_i = f64::midpoint(
+        edge_len(corners[0], corners[1]),
+        edge_len(corners[3], corners[2]),
+    );
+    let len_j = f64::midpoint(
+        edge_len(corners[1], corners[2]),
+        edge_len(corners[0], corners[3]),
+    );
+    let ni = ((len_i / h.max(1.0e-9)).round() as usize).clamp(1, 200);
+    let nj = ((len_j / h.max(1.0e-9)).round() as usize).clamp(1, 200);
+    (ni, nj)
+}
+
+/// Meshes an [`rdm_model::Surface`] into a quad-dominant shell mesh.
+///
+/// Rectangles (and trapezoids) become structured grids; other polygons are
+/// ear-clip triangulated. Hole polygons refine nothing yet but are validated
+/// against the surface by the model validator.
+///
+/// # Errors
+///
+/// Returns an error message when the polygon is degenerate (the validator
+/// catches this earlier; this is a defensive check).
+pub fn mesh_surface(surface: &Surface) -> Result<MeshedSurface, String> {
+    let h = mesh_size_h(surface);
     let mut quality = MeshQuality::default();
     if surface.polygon.len() == 4 {
         // The grid requires the vertices in ring order; use as given (the
@@ -433,6 +448,118 @@ pub fn shell_model_from_mesh(
         let _ = model.add_tri18(*t, material, thickness, reference);
     }
     model
+}
+
+/// Preview of the assembled shell DOF count for a surface at its mesh size
+/// (M15.25): `6 × node count` with the node count mirroring the mesher
+/// exactly — the structured 4-vertex path counts the `(ni+1)·(nj+1)` grid
+/// nodes, the general-polygon path the polygon vertices (ear-clip adds no
+/// nodes). Exact for both paths, so the ≤ 5 % DoD is met with margin; the
+/// count deliberately shares [`mesh_size_h`] / [`grid_divisions`] with the
+/// mesher to keep preview and mesh from drifting apart.
+#[must_use]
+pub fn preview_surface_dof_count(surface: &Surface) -> usize {
+    let h = mesh_size_h(surface);
+    if surface.polygon.len() == 4 {
+        let corners = [
+            surface.polygon[0],
+            surface.polygon[1],
+            surface.polygon[2],
+            surface.polygon[3],
+        ];
+        let (ni, nj) = grid_divisions(&corners, h);
+        6 * (ni + 1) * (nj + 1)
+    } else {
+        6 * surface.polygon.len()
+    }
+}
+
+/// Resolves the mesh-node chain of a surface edge segment given by the two
+/// `polygon` vertex indices (M15.29 routing).
+///
+/// The general-polygon mesher keeps the polygon vertices as mesh nodes, so
+/// the mapping is the identity; the structured quad grid maps the four
+/// corners to the grid corners and then collects every mesh node lying on
+/// the segment (boundary grid nodes are collinear with the corners).
+///
+/// # Errors
+///
+/// Returns an error when the vertex indices are out of range or no chain of
+/// at least two mesh nodes lies on the segment.
+pub fn mesh_nodes_on_edge(
+    mesh: &MeshedSurface,
+    surface: &Surface,
+    vertex_a: usize,
+    vertex_b: usize,
+) -> Result<Vec<usize>, String> {
+    let n_vertices = surface.polygon.len();
+    if vertex_a >= n_vertices || vertex_b >= n_vertices {
+        return Err("edge vertex index outside the surface polygon".to_owned());
+    }
+    let (start, end) = if mesh.quads.is_empty() && mesh.tris.is_empty() {
+        return Err("surface mesh has no elements".to_owned());
+    } else if mesh.tris.is_empty() && n_vertices == 4 {
+        // Structured grid: map the polygon corners to grid corner ids.
+        let h = mesh_size_h(surface);
+        let corners = [
+            surface.polygon[0],
+            surface.polygon[1],
+            surface.polygon[2],
+            surface.polygon[3],
+        ];
+        let (ni, nj) = grid_divisions(&corners, h);
+        // Grid node id(i, j) = i·(nj+1) + j; the polygon corners in
+        // mesh_quad_grid order are (0,0), (ni,0), (ni,nj), (0,nj).
+        let corner_of = [0usize, ni * (nj + 1), ni * (nj + 1) + nj, nj];
+        (corner_of[vertex_a], corner_of[vertex_b])
+    } else {
+        (vertex_a, vertex_b)
+    };
+    if start >= mesh.nodes.len() || end >= mesh.nodes.len() {
+        return Err("edge endpoint outside the surface mesh".to_owned());
+    }
+    let origin = mesh.nodes[start];
+    let tip = mesh.nodes[end];
+    let edge_vec = [tip[0] - origin[0], tip[1] - origin[1], tip[2] - origin[2]];
+    let len_sq = edge_vec[0] * edge_vec[0] + edge_vec[1] * edge_vec[1] + edge_vec[2] * edge_vec[2];
+    if len_sq <= f64::EPSILON {
+        return Err("edge endpoints coincide".to_owned());
+    }
+    let len = len_sq.sqrt();
+    let tol = 1.0e-6 * len;
+    let mut chain: Vec<(f64, usize)> = mesh
+        .nodes
+        .iter()
+        .enumerate()
+        .filter_map(|(id, &point)| {
+            let rel = [
+                point[0] - origin[0],
+                point[1] - origin[1],
+                point[2] - origin[2],
+            ];
+            // Perpendicular distance to the line and the projection ratio.
+            let cross = [
+                rel[1] * edge_vec[2] - rel[2] * edge_vec[1],
+                rel[2] * edge_vec[0] - rel[0] * edge_vec[2],
+                rel[0] * edge_vec[1] - rel[1] * edge_vec[0],
+            ];
+            let dist =
+                (cross[0] * cross[0] + cross[1] * cross[1] + cross[2] * cross[2]).sqrt() / len;
+            let projection =
+                (rel[0] * edge_vec[0] + rel[1] * edge_vec[1] + rel[2] * edge_vec[2]) / len_sq;
+            if dist <= tol && (-1.0e-9..=1.0 + 1.0e-9).contains(&projection) {
+                Some((projection, id))
+            } else {
+                None
+            }
+        })
+        .collect();
+    chain.sort_by(|x, y| x.0.total_cmp(&y.0));
+    let nodes: Vec<usize> = chain.into_iter().map(|(_, id)| id).collect();
+    if nodes.len() < 2 {
+        return Err("no mesh chain lies on the requested edge".to_owned());
+    }
+    Ok(nodes)
 }
 
 /// Surface load assembly result statistics (M15.26 evidence).
@@ -511,11 +638,12 @@ pub fn assemble_surface_loads(
                 apply_thermal_membrane(model, mesh, material, thickness, delta_t * alpha_t);
             }
             SurfaceLoadKind::ThermalGradient { delta_t_grad } => {
-                apply_thermal_gradient(model, mesh, material, thickness, delta_t_grad * alpha_t);
+                apply_thermal_gradient(model, material, thickness, delta_t_grad * alpha_t);
             }
+            // Edge-scoped line loads route through [`assemble_edge_line_loads`]
+            // (needs the [`Surface`] for the vertex→mesh-node mapping).
+            SurfaceLoadKind::EdgeLineLoad { .. } => {}
         }
-        // Edge line loads are routed through the mixed model in M15.31;
-        // surface-scoped loads ignore `edge` here.
         let _ = load.edge;
     }
     let area = surface_area(mesh);
@@ -524,6 +652,48 @@ pub fn assemble_surface_loads(
     // the public load report below).
     let total_force = model.report_load_total();
     Ok(LoadSummary { total_force, area })
+}
+
+/// Routes the edge-scoped line loads of one surface into the model
+/// (M15.29): every `SurfaceLoad` with kind [`SurfaceLoadKind::EdgeLineLoad`]
+/// and `edge = Some([va, vb])` (the two `polygon` vertex indices) becomes a
+/// consistent [`ShellModel::add_edge_line_load`] on the mesh-node chain of
+/// that edge — `ΣF = q·Σlen` exactly. Returns the number of routed loads.
+///
+/// Call this after [`assemble_surface_loads`] (which handles the
+/// area-scoped kinds and skips the edge-scoped ones).
+///
+/// # Errors
+///
+/// Returns an error when an `EdgeLineLoad` misses its `edge`, or the edge
+/// references cannot be resolved on the mesh.
+pub fn assemble_edge_line_loads(
+    model: &mut ShellModel,
+    mesh: &MeshedSurface,
+    surface: &Surface,
+    loads: &[SurfaceLoad],
+    surface_id: u32,
+) -> Result<usize, String> {
+    let mut routed = 0usize;
+    for load in loads {
+        if load.surface_id != surface_id {
+            continue;
+        }
+        let SurfaceLoadKind::EdgeLineLoad { q } = load.kind else {
+            continue;
+        };
+        let Some([vertex_a, vertex_b]) = load.edge else {
+            return Err(
+                "an EdgeLineLoad requires load.edge (two polygon vertex indices)".to_owned(),
+            );
+        };
+        let chain = mesh_nodes_on_edge(mesh, surface, vertex_a, vertex_b)?;
+        model
+            .add_edge_line_load(&chain, q)
+            .map_err(|e| e.to_string())?;
+        routed += 1;
+    }
+    Ok(routed)
 }
 
 /// Total polygon area of a meshed surface (m²).
@@ -638,45 +808,39 @@ fn thermal_membrane_local(snap: &ElementSnapshot, s0_t: [f64; 3]) -> [f64; 24] {
 }
 
 /// Applies the through-thickness thermal gradient as equivalent bending
-/// loads: `m0 = D_b·eps0_κ` with `eps0_κ = alpha_grad·(1, 1, 0)` per unit
-/// gradient — `f = ∫ B_bᵀ·m0 dA` via the Kirchhoff boundary form.
+/// loads: the imposed thermal curvature `κ_th = alpha_grad·(1, 1, 0)`
+/// (isotropic, per unit gradient — `alpha_grad = α·ΔT_grad` with the
+/// gradient in K/m) gives the thermal moment field `m0 = D_b·κ_th`, and the
+/// consistent element load is `f = ∫ B_bᵀ·m0 dA` — the same bending `B` and
+/// quadrature as the element stiffness, so the load is energy-consistent
+/// (M15.28).
 fn apply_thermal_gradient(
     model: &mut ShellModel,
-    mesh: &MeshedSurface,
     material: &ElasticMaterial,
     thickness: f64,
-    alpha_grad: f64,
+    kappa_th: f64,
 ) {
     let d_b = material.bending_matrix(thickness);
     let m0 = [
-        (d_b[0][0] + d_b[0][1]) * alpha_grad,
-        (d_b[1][0] + d_b[1][1]) * alpha_grad,
+        (d_b[0][0] + d_b[0][1]) * kappa_th,
+        (d_b[1][0] + d_b[1][1]) * kappa_th,
         0.0,
     ];
-    let snapshots = snapshot_elements(model, mesh);
-    for (element_index, snap) in snapshots.iter().enumerate() {
-        let mut f_local = [0.0_f64; 24];
-        let n = snap.pts.len();
-        for i in 0..n {
-            let a = snap.pts[i];
-            let b = snap.pts[(i + 1) % n];
-            let la = local2(&snap.frame, snap.pts[0], a);
-            let lb = local2(&snap.frame, snap.pts[0], b);
-            let dx = lb[0] - la[0];
-            let dy = lb[1] - la[1];
-            let len = (dx * dx + dy * dy).sqrt();
-            if len <= f64::EPSILON {
-                continue;
+    // Element loads first (no model borrow conflict), then scatter.
+    let element_loads: Vec<(Vec<usize>, [f64; 24])> = model
+        .elements
+        .iter()
+        .map(|element| match element {
+            ShellElementRef::Quad24(q, ids) => (ids.to_vec(), q.thermal_moment_load_global(m0)),
+            ShellElementRef::Tri18(t, ids) => {
+                let f18 = t.thermal_moment_load_global(m0);
+                let mut f24 = [0.0_f64; 24];
+                f24[..18].copy_from_slice(&f18);
+                (ids.to_vec(), f24)
             }
-            let nx = dy / len;
-            let ny = -dx / len;
-            // Kirchhoff boundary shear from the constant moment field.
-            let tz = m0[0] * nx * nx + m0[1] * ny * ny + 2.0 * m0[2] * nx * ny;
-            f_local[6 * i + 2] += -tz * len / 2.0;
-            f_local[6 * ((i + 1) % n) + 2] += -tz * len / 2.0;
-        }
-        let f_global = crate::frames::rotate_shell_dofs_to_global(&f_local, &snap.frame);
-        let ids = model.elements[element_index].node_ids();
+        })
+        .collect();
+    for (ids, f_global) in &element_loads {
         for (i, &id) in ids.iter().enumerate() {
             for a in 0..6 {
                 model.add_nodal_force(id, a, f_global[6 * i + a]);

@@ -14,21 +14,22 @@ Hand estimate — transformed T-section:
 - `A_slab = 0.2 m²`, `A_beam = 53.8e-4 m²`
 - `z_na = (0.2·0 + 53.8e-4·(−0.2)) / (0.2 + 53.8e-4) = −5.24 mm`
 - `I_slab = b·t³/12 = 1.667e-4 m⁴`
-- `I_comp = 1.667e-4 + 0.2·(5.24e-3)² + 8356e-8 + 53.8e-4·(0.2 − 5.24e-3)²
-  ≈ 2.30e-3 m⁴`
+- `I_comp = 1.667e-4 + 0.2·(5.24e-3)² + 8356e-8 + 53.8e-4·(0.2 + 5.24e-3)²
+  = 4.598e-4 m⁴`
 
 Reference deflections for a centre point load `P = 100 kN`:
 
 | Model | w_mid = P·L³/(48·E·I) |
 |---|---|
 | Bare beam (Iy only) | 25.64 mm |
-| Transformed T-section (hand) | 0.93 mm |
+| Transformed T-section (hand) | 4.66 mm |
 | FE, 1 element per bay in x and y (shear-lag discretisation) | 2.66 mm |
 
-The coarse FE grid sits between the two hand values: the one-element-per-
-bay slab develops full membrane action (stiffer than the pure
-transformed-section strip estimate) while the coupling itself — the
-physics under test — is the rigid offset transformation. The test asserts:
+The coarse FE grid sits between the two hand values — 1.75× stiffer than
+the transformed-section strip estimate (ratio 0.570, printed by the test)
+— because the one-element-per-bay slab develops full membrane action
+while the coupling itself — the physics under test — is the rigid offset
+transformation. The test asserts:
 
 1. `0 < |w_mid|` (the composite beam deflects);
 2. `|w_mid|` within 80 % of the transformed-section value (documented

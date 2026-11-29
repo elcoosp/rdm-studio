@@ -1,12 +1,32 @@
-//! Q4 membrane with drilling rotation (M15.07): Allman interpolation +
-//! Hughes–Brezzi stabilisation.
+//! Q4 membrane with drilling rotation (M15.07, upgraded in M15.12):
+//! MITC4+ assumed-strain membrane tying + Allman drilling + Hughes–Brezzi
+//! stabilisation.
 //!
 //! 12 DOF: per node `(ux, uy, θz)`. The displacement field is the bilinear
 //! Q4 corner interpolation PLUS the Allman edge-rotation enhancement (the
-//! four quadratic edge bubbles driven by the nodal drilling rotations), and
-//! the spurious drilling mode of the pure Allman element is removed by the
-//! Hughes–Brezzi penalty on the mismatch between the field rotation
+//! four quadratic edge bubbles driven by the nodal drilling rotations),
+//! and the spurious drilling mode of the pure Allman element is removed by
+//! the Hughes–Brezzi penalty on the mismatch between the field rotation
 //! `ω = (∂uy/∂x − ∂ux/∂y)/2` and the interpolated drilling rotation.
+//!
+//! ## MITC4+ membrane tying (Ko & Bathe 2016)
+//!
+//! Faceted shells develop an h-independent spurious membrane strain
+//! (membrane locking) that ruins the curved-shell benchmarks —
+//! Scordelis–Lo, pinched cylinder/hemisphere, MacNeal–Harder twisted
+//! beam. The cure implemented here is the mixed interpolation of
+//! tensorial components for the membrane strains (MITC), in the
+//! distortion-insensitive MITC4+ form: the element domain is divided into
+//! four triangular subdomains (centre point + two corner nodes each), the
+//! constant strain of each subdomain is tied at the four edge midpoints,
+//! and the assumed strain field
+//! `ε̃ = ¼(A+B+C+D) + ½(C−D)·ξ + ½(A−B)·η`
+//! deliberately drops the bilinear `ξη` term that causes membrane locking
+//! on distorted facets. The tying acts on the SAME displacement field —
+//! no internal modes are added (an EAS-4/7 enhancement stacked on the
+//! Allman bubbles double-counts the Q6-class in-plane softening and was
+//! measured at 34.4 on Cook's membrane), so the element stays rank
+//! stable and the patch tests remain exact.
 //!
 //! Sign convention (whole shell library): rotational DOFs follow the
 //! extracted M13 plate convention — the NEGATIVE of the physical
@@ -48,6 +68,10 @@ pub struct MembraneQ4Kernel {
     e: f64,
     /// Drilling penalty `κ_drill · E · t` (N/m).
     alpha_drill: f64,
+    /// Constant strain operators of the four triangular MITC subdomains
+    /// (upper A, lower B, right C, left D): 3 strain rows × 12 DOF each.
+    /// The tying weights only recombine these four blocks.
+    b_tri: [[[f64; 12]; 3]; 4],
 }
 
 impl MembraneQ4Kernel {
@@ -68,6 +92,73 @@ impl MembraneQ4Kernel {
                 message: "membrane quad has zero area".to_owned(),
             });
         }
+        // Element centre (MITC4+ node 5): the bilinear Q4 value at (0,0).
+        let centre = [
+            (coords[0][0] + coords[1][0] + coords[2][0] + coords[3][0]) / 4.0,
+            (coords[0][1] + coords[1][1] + coords[2][1] + coords[3][1]) / 4.0,
+        ];
+        // Triangular subdomains: A upper (2,3), B lower (0,1), C right
+        // (1,2), D left (3,0) — each as (centre, first, second).
+        let triangles = [
+            [centre, coords[2], coords[3]],
+            [centre, coords[0], coords[1]],
+            [centre, coords[1], coords[2]],
+            [centre, coords[3], coords[0]],
+        ];
+        let first_second = [(2usize, 3usize), (0, 1), (1, 2), (3, 0)];
+        let mut b_tri = [[[0.0_f64; 12]; 3]; 4];
+        for (tri, nodes) in triangles.iter().enumerate() {
+            let Some(b) = linear_triangle_strain(nodes) else {
+                return Err(KernelError::Degenerate {
+                    message: "membrane quad has a degenerate MITC subdomain".to_owned(),
+                });
+            };
+            // Displacement of the centre point: the bilinear value
+            // ¼·Σu_i plus the Allman bubble displacements evaluated at the
+            // element centre (N_mk(0,0) = ¼). Assembled as a 2×12 operator
+            // acting on the element DOF vector.
+            let mut u5 = [[0.0_f64; 12]; 2];
+            for i in 0..4 {
+                u5[0][3 * i] += 0.25;
+                u5[1][3 * i + 1] += 0.25;
+            }
+            for &(node_a, node_b) in &Q4_EDGES {
+                let dx_ab = coords[node_b][0] - coords[node_a][0];
+                let dy_ab = coords[node_b][1] - coords[node_a][1];
+                let len = (dx_ab * dx_ab + dy_ab * dy_ab).sqrt();
+                if !len.is_finite() || len <= f64::EPSILON {
+                    continue;
+                }
+                let scale = -len / 8.0;
+                let cx = scale * (-dy_ab / len);
+                let cy = scale * (dx_ab / len);
+                // Bubble displacement at the centre: ¼·(cx, cy)·(θz_a − θz_b).
+                u5[0][3 * node_a + 2] += 0.25 * cx;
+                u5[0][3 * node_b + 2] -= 0.25 * cx;
+                u5[1][3 * node_a + 2] += 0.25 * cy;
+                u5[1][3 * node_b + 2] -= 0.25 * cy;
+            }
+            // Compose the subdomain operator: εᵐ = B_lin·[u5, u_f, u_s].
+            let (first, second) = first_second[tri];
+            for row in 0..3 {
+                for j in 0..12 {
+                    let mut acc = b[row][0] * u5[0][j] + b[row][1] * u5[1][j];
+                    if j == 3 * first {
+                        acc += b[row][2];
+                    }
+                    if j == 3 * first + 1 {
+                        acc += b[row][3];
+                    }
+                    if j == 3 * second {
+                        acc += b[row][4];
+                    }
+                    if j == 3 * second + 1 {
+                        acc += b[row][5];
+                    }
+                    b_tri[tri][row][j] = acc;
+                }
+            }
+        }
         Ok(Self {
             coords,
             d: material.plane_stress_matrix(),
@@ -75,6 +166,7 @@ impl MembraneQ4Kernel {
             rho: material.rho,
             e: material.e,
             alpha_drill: DRILL_STABILISATION * material.e * thickness,
+            b_tri,
         })
     }
 }
@@ -130,11 +222,46 @@ pub fn quad_deta(xi: f64, _eta: f64) -> [f64; 4] {
     ]
 }
 
-/// Edge table of the Q4: `(a, b, tangent sign in ξ/η)` per edge.
+/// Edge table of the Q4: `(a, b)` per edge, CCW.
 const Q4_EDGES: [(usize, usize); 4] = [(0, 1), (1, 2), (2, 3), (3, 0)];
 
-/// One Gauss-point slice of the Allman drilling membrane: the flattened
-/// membrane `B` (3×12) and the stabilisation row (1×12).
+/// Linear (constant-strain) triangle strain operator over the DOF vector
+/// `[u_first(2), u_second(2), u_third(2)]`; `None` for zero-area triangles.
+#[must_use]
+fn linear_triangle_strain(nodes: &[[f64; 2]; 3]) -> Option<[[f64; 12]; 3]> {
+    let (p0, p1, p2) = (nodes[0], nodes[1], nodes[2]);
+    let twice_area = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]);
+    if !(twice_area.abs() > f64::EPSILON && twice_area.is_finite()) {
+        return None;
+    }
+    let inv = 1.0 / twice_area;
+    let y12 = p1[1] - p2[1];
+    let y20 = p2[1] - p0[1];
+    let y01 = p0[1] - p1[1];
+    let x21 = p2[0] - p1[0];
+    let x02 = p0[0] - p2[0];
+    let x10 = p1[0] - p0[0];
+    let mut b = [[0.0_f64; 12]; 3];
+    // εxx = ∂ux/∂x.
+    b[0][0] = inv * y12;
+    b[0][2] = inv * y20;
+    b[0][4] = inv * y01;
+    // εyy = ∂uy/∂y.
+    b[1][1] = inv * x21;
+    b[1][3] = inv * x02;
+    b[1][5] = inv * x10;
+    // γxy = ∂ux/∂y + ∂uy/∂x.
+    b[2][0] = inv * x21;
+    b[2][1] = inv * y12;
+    b[2][2] = inv * x02;
+    b[2][3] = inv * y20;
+    b[2][4] = inv * x10;
+    b[2][5] = inv * y01;
+    Some(b)
+}
+
+/// One Gauss-point slice of the MITC membrane: the flattened membrane `B`
+/// (3×12) and the stabilisation row (1×12).
 struct MembraneB {
     b: [f64; 36],
     b_stab: [f64; 12],
@@ -142,20 +269,26 @@ struct MembraneB {
 }
 
 /// Evaluates the membrane + stabilisation operators at `(xi, eta)`.
+///
+/// The membrane rows combine the four MITC subdomain operators with the
+/// tying weights `¼ ± ½·ξ` (right/left) and `¼ ± ½·η` (upper/lower), plus
+/// the Allman bubble strain columns; the stabilisation row measures the
+/// full-field rotation (bilinear + bubbles) against the drilling DOFs.
 #[must_use]
 fn membrane_b_at(kernel: &MembraneQ4Kernel, xi: f64, eta: f64) -> MembraneB {
     let n = quad_shape(xi, eta);
     let dn_dxi = quad_dxi(xi, eta);
     let dn_deta = quad_deta(xi, eta);
+    let coords = &kernel.coords;
     let mut j00 = 0.0_f64;
     let mut j01 = 0.0_f64;
     let mut j10 = 0.0_f64;
     let mut j11 = 0.0_f64;
     for i in 0..4 {
-        j00 += dn_dxi[i] * kernel.coords[i][0];
-        j01 += dn_deta[i] * kernel.coords[i][0];
-        j10 += dn_dxi[i] * kernel.coords[i][1];
-        j11 += dn_deta[i] * kernel.coords[i][1];
+        j00 += dn_dxi[i] * coords[i][0];
+        j01 += dn_deta[i] * coords[i][0];
+        j10 += dn_dxi[i] * coords[i][1];
+        j11 += dn_deta[i] * coords[i][1];
     }
     let det = j00 * j11 - j01 * j10;
     let inv = if det.abs() > f64::EPSILON {
@@ -165,14 +298,27 @@ fn membrane_b_at(kernel: &MembraneQ4Kernel, xi: f64, eta: f64) -> MembraneB {
     };
     let mut b = [0.0_f64; 36];
     let mut b_stab = [0.0_f64; 12];
+    // MITC tying weights: ε̃ = ¼(A+B+C+D) + ½(C−D)·ξ + ½(A−B)·η with
+    // A upper, B lower, C right, D left (Ko & Bathe 2016, Eq. 19).
+    let weights = [
+        0.25 + 0.5 * eta, // A upper
+        0.25 - 0.5 * eta, // B lower
+        0.25 + 0.5 * xi,  // C right
+        0.25 - 0.5 * xi,  // D left
+    ];
+    for (tri, &weight) in weights.iter().enumerate() {
+        if weight == 0.0 {
+            continue;
+        }
+        for row in 0..3 {
+            for j in 0..12 {
+                b[row * 12 + j] += weight * kernel.b_tri[tri][row][j];
+            }
+        }
+    }
     for i in 0..4 {
         let dnx = inv * (j11 * dn_dxi[i] - j10 * dn_deta[i]);
         let dny = inv * (-j01 * dn_dxi[i] + j00 * dn_deta[i]);
-        // Bilinear membrane rows (DOF layout per node: ux, uy, θz).
-        b[3 * i] = dnx; // εxx row: ∂ux/∂x
-        b[12 + 3 * i + 1] = dny; // εyy row: ∂uy/∂y
-        b[24 + 3 * i] = dny; // γxy row: ∂ux/∂y
-        b[24 + 3 * i + 1] = dnx; // γxy row: ∂uy/∂x
         // Stabilisation row: r = ω(u) + θz = (uy,x − ux,y)/2 + Σ Ni·θz_i.
         b_stab[3 * i] = -dny / 2.0;
         b_stab[3 * i + 1] = dnx / 2.0;
@@ -186,8 +332,8 @@ fn membrane_b_at(kernel: &MembraneQ4Kernel, xi: f64, eta: f64) -> MembraneB {
     // strain of `bubble·(cx, cy)·θz_node` lands in the θz column
     // (3·node+2) of every strain row.
     for (edge, &(node_a, node_b)) in Q4_EDGES.iter().enumerate() {
-        let dx_ab = kernel.coords[node_b][0] - kernel.coords[node_a][0];
-        let dy_ab = kernel.coords[node_b][1] - kernel.coords[node_a][1];
+        let dx_ab = coords[node_b][0] - coords[node_a][0];
+        let dy_ab = coords[node_b][1] - coords[node_a][1];
         let len = (dx_ab * dx_ab + dy_ab * dy_ab).sqrt();
         if !len.is_finite() || len <= f64::EPSILON {
             continue;
@@ -196,7 +342,6 @@ fn membrane_b_at(kernel: &MembraneQ4Kernel, xi: f64, eta: f64) -> MembraneB {
         let scale = -len / 8.0;
         let cx = scale * (-dy_ab / len);
         let cy = scale * (dx_ab / len);
-        // Derivatives of the serendipity functions:
         let (d_bxi, d_beta) = serendipity_grad(edge, xi, eta);
         let dbx = inv * (j11 * d_bxi - j10 * d_beta);
         let dby = inv * (-j01 * d_bxi + j00 * d_beta);
@@ -295,6 +440,9 @@ impl ElementKernel<12> for MembraneQ4Kernel {
     }
 
     fn recover_stress(&self, u_e: &[f64; 12]) -> MembraneStress {
+        // Evaluated at the element centre: the tying weights are all ¼,
+        // so the recovered strain is the mean of the four subdomain
+        // strains plus the bubble contributions.
         let mb = membrane_b_at(self, 0.0, 0.0);
         let mut eps = [0.0_f64; 3];
         for row in 0..3 {

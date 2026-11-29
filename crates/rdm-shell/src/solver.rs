@@ -87,6 +87,10 @@ pub struct ShellModel {
     pressures: Vec<f64>,
     /// Element surface loads (N/m², global components) indexed by element.
     surface_loads: Vec<[f64; 3]>,
+    /// Line loads along node polylines (M15.29): `(node chain, q per unit
+    /// length, global components)` — consistently integrated in
+    /// [`ShellModel::assemble`].
+    edge_line_loads: Vec<(Vec<usize>, [f64; 3])>,
 }
 
 impl ShellModel {
@@ -101,6 +105,7 @@ impl ShellModel {
             forces: vec![[0.0_f64; 6]; n],
             pressures: Vec::new(),
             surface_loads: Vec::new(),
+            edge_line_loads: Vec::new(),
         }
     }
 
@@ -203,10 +208,43 @@ impl ShellModel {
         self.surface_loads[element_index] = load_per_area;
     }
 
+    /// Adds a line load `q` (N/m, GLOBAL components) along the node
+    /// polyline `nodes` (M15.29). Every straight segment between consecutive
+    /// nodes receives the consistent split `q·len/2` at each end node, so
+    /// `ΣF = q · Σlen` exactly for constant `q` on straight segments.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ShellSolveError::Element`] when fewer than two nodes are
+    /// given (nothing to load along).
+    pub fn add_edge_line_load(
+        &mut self,
+        nodes: &[usize],
+        load_per_length: [f64; 3],
+    ) -> Result<(), ShellSolveError> {
+        if nodes.len() < 2 {
+            return Err(ShellSolveError::Element {
+                message: "an edge line load needs at least two nodes".to_owned(),
+            });
+        }
+        self.edge_line_loads.push((nodes.to_vec(), load_per_length));
+        Ok(())
+    }
+
     /// Total DOF count.
     #[must_use]
     pub fn dof_count(&self) -> usize {
         6 * self.nodes.len()
+    }
+
+    /// Assembled global load vector (N, N·m in the stored convention) from
+    /// the element pressures, surface loads, nodal forces and edge line
+    /// loads — the exposed half of [`ShellModel::assemble`] used by the
+    /// mixed beam–shell model and the load-based tests.
+    #[must_use]
+    pub fn load_vector(&self) -> Vec<f64> {
+        let (_, force) = self.assemble();
+        force
     }
 
     /// Assembles the global stiffness triplets (upper triangle) and the
@@ -300,6 +338,21 @@ impl ShellModel {
         for (node, f_node) in self.forces.iter().enumerate() {
             for d in 0..6 {
                 force[6 * node + d] += f_node[d];
+            }
+        }
+        // Edge line loads (M15.29): the consistent split q·len/2 per segment
+        // end (exact for constant q on straight segments).
+        for (chain, q) in &self.edge_line_loads {
+            for pair in chain.windows(2) {
+                let a = self.nodes[pair[0]];
+                let b = self.nodes[pair[1]];
+                let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+                let len = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+                for &end in pair {
+                    for (k, &qk) in q.iter().enumerate() {
+                        force[6 * end + k] += qk * len / 2.0;
+                    }
+                }
             }
         }
         (triplets, force)

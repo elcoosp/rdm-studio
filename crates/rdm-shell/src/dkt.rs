@@ -443,6 +443,33 @@ impl DktKernel {
             ck,
         })
     }
+
+    /// Exact consistent nodal moment loads of a constant bending-moment
+    /// field `m0 = (mx, my, mxy)` (N·m/m, element LOCAL frame):
+    /// `f = ∫ B_bᵀ·m0 dA` with the closed-form barycentric monomial
+    /// integrals — the exact counterpart of the exact stiffness
+    /// integration. Drives the M15.28 thermal-gradient assembly.
+    #[must_use]
+    pub(crate) fn thermal_moment_load(&self, m0: [f64; 3]) -> [f64; 9] {
+        let doubled = self.area * 2.0;
+        let mut integral = [0.0_f64; 6];
+        for (m, e) in integral.iter_mut().zip(DKT_QUAD.iter()) {
+            *m = doubled
+                * DKT_FACT[e[0] as usize]
+                * DKT_FACT[e[1] as usize]
+                * DKT_FACT[e[2] as usize]
+                / DKT_FACT[(e[0] + e[1] + e[2] + 2) as usize];
+        }
+        let mut f = [0.0_f64; 9];
+        for i in 0..3 {
+            for m in 0..6 {
+                for j in 0..9 {
+                    f[j] += m0[i] * self.ck[6 * i + m][j] * integral[m];
+                }
+            }
+        }
+        f
+    }
 }
 
 impl ElementKernel<9> for DktKernel {

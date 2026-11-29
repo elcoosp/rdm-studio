@@ -1,0 +1,10 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 0ec0233699086d05a6a76b47f3bb6f4761c7af12e113bce999e00166207a975e # shrinks to (points, cons_raw) = ([[0.0, 10.0], [0.0, 15.0], [1.0, 5.0], [1.0, 6.0], [2.0, 2.0], [3.0, 7.0], [4.0, 10.0], [5.0, 5.0], [6.0, 3.0], [6.0, 7.0], [6.0, 16.0], [7.0, 3.0], [7.0, 12.0], [7.0, 14.0], [9.0, 6.0], [10.0, 10.0], [10.0, 14.0], [13.0, 0.0], [14.0, 6.0], [14.0, 7.0], [14.0, 13.0], [14.0, 14.0], [15.0, 0.0], [15.0, 1.0], [15.0, 15.0], [15.0, 16.0], [16.0, 0.0], [17.0, 3.0], [17.0, 9.0], [17.0, 14.0], [17.0, 16.0]], [(24, 6), (30, 1)])
+cc 5289c575c118c0e1b946a08eaf52e6d2d2f4693f71bb73e65eca7970a16baa49 # shrinks to (points, cons_raw) = ([[0.0, 8.0], [5.0, 6.0], [17.0, 1.0]], [])
+cc 614707ad9846603267af5ebe3849c8684fcca6ae24bcb28d3fab012bc004e79c # shrinks to (points, cons_raw) = ([[0.0, 0.0], [0.0, 2.0], [0.0, 11.0], [1.0, 3.0], [1.0, 11.0], [3.0, 15.0], [7.0, 6.0], [8.0, 16.0], [9.0, 4.0], [9.0, 14.0], [12.0, 1.0], [14.0, 15.0], [16.0, 15.0]], [])
+cc 471f6efe08e31a363944f1997b7f093b55d5b69597890c85c619bded44c88805 # shrinks to (points, cons_raw) = ([[0.0, 1.0], [0.0, 11.0], [0.0, 12.0], [1.0, 16.0], [2.0, 7.0], [3.0, 17.0], [4.0, 16.0], [6.0, 0.0], [6.0, 6.0], [11.0, 1.0], [11.0, 10.0], [12.0, 4.0], [12.0, 5.0], [14.0, 9.0], [14.0, 13.0], [15.0, 2.0], [15.0, 15.0]], [])

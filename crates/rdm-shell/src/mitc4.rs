@@ -56,6 +56,25 @@ impl Mitc4Kernel {
             rho: material.rho,
         })
     }
+
+    /// Consistent nodal moment loads of a constant bending-moment field
+    /// `m0 = (mx, my, mxy)` (N·m/m, element LOCAL frame): `f = ∫ B_bᵀ·m0 dA`
+    /// with the same bending `B` and 2×2 Gauss rule as the stiffness
+    /// (energy-consistent; exact for constant `m0` on parallelogram quads,
+    /// where `B_b` is linear). Drives the M15.28 thermal-gradient assembly.
+    #[must_use]
+    pub(crate) fn thermal_moment_load(&self, m0: [f64; 3]) -> [f64; 12] {
+        let mut f = [0.0_f64; 12];
+        for &(xi, eta) in &GAUSS_2D {
+            let (b, det) = bending_b_at(&self.coords, xi, eta);
+            for i in 0..12 {
+                for r in 0..3 {
+                    f[i] += b[r * 12 + i] * m0[r] * det;
+                }
+            }
+        }
+        f
+    }
 }
 
 /// Cartesian derivatives of the bilinear shape functions at `(xi, eta)`.

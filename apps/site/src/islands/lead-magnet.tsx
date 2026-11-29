@@ -182,15 +182,17 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
               >
                 <Trans id="site.leadMagnet.cta" message="Télécharger le kit gratuit →" />
               </button>
-              <p className="flex items-center justify-center gap-1.5 whitespace-nowrap text-[11px] text-ink-muted">
-                <Lock size={11} className="shrink-0 text-ink-secondary" aria-hidden />
-                <span>
-                  <Trans
-                    id="site.leadMagnet.privacy"
-                    message="Zéro spam · Désinscription en 1 clic"
-                  />
-                </span>
-              </p>
+              <div className="flex items-start gap-2 pt-0.5 text-[11px] leading-[1.35] text-ink-muted">
+                <Lock size={12} className="mt-0.5 shrink-0 text-ink-secondary" aria-hidden />
+                <div className="space-y-0.5">
+                  <p>
+                    <Trans id="site.leadMagnet.privacyLine1" message="Zéro spam · Désinscription en 1 clic" />
+                  </p>
+                  <p>
+                    <Trans id="site.leadMagnet.privacyLine2" message="Aucune donnée modèle envoyée." />
+                  </p>
+                </div>
+              </div>
             </form>
           ) : (
             <div

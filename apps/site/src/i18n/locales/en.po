@@ -243,6 +243,11 @@ msgid "site.legal.rgpd.p1"
 msgstr "No data sent to any server. Your models, sections, loads, results, and calculation reports are processed and stored exclusively in your browser (IndexedDB, localStorage). RDM Studio uses zero third-party trackers and transfers zero engineering data: you are the sole data controller."
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.privacyLine2"
+msgstr "No structural model data is ever sent."
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.cantileverCanopy.desc"
 msgstr "8 m architectural cantilever canopy, tapered CHS 219.1×8 section. Wind suction to EN 1991-1-4, snow drift and SLS vibration f₁ > 3 Hz."
@@ -1935,7 +1940,7 @@ msgstr "zero cloud"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
-msgid "site.leadMagnet.privacy"
+msgid "site.leadMagnet.privacyLine1"
 msgstr "Zero spam · One-click unsubscribe"
 
 #. js-lingui-explicit-id

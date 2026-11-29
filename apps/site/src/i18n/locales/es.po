@@ -243,6 +243,11 @@ msgid "site.legal.rgpd.p1"
 msgstr "Ningún dato enviado a servidores. Sus modelos, secciones, cargas, resultados y memorias de cálculo se procesan y almacenan exclusivamente en su navegador (IndexedDB, localStorage). RDM Studio no utiliza rastreadores de terceros: usted es el único responsable del tratamiento."
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.privacyLine2"
+msgstr "No se envía ningún dato de sus modelos."
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.cantileverCanopy.desc"
 msgstr "Marquesina arquitectónica en voladizo de 8 m, sección tubular CHS 219,1×8. Succión de viento EN 1991-1-4, acumulación de nieve y vibración ELS f₁ > 3 Hz."
@@ -1935,7 +1940,7 @@ msgstr "cero nube"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
-msgid "site.leadMagnet.privacy"
+msgid "site.leadMagnet.privacyLine1"
 msgstr "Cero spam · Baja en 1 clic"
 
 #. js-lingui-explicit-id

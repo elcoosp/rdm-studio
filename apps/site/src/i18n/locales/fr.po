@@ -243,6 +243,11 @@ msgid "site.legal.rgpd.p1"
 msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.privacyLine2"
+msgstr "Aucune donnée modèle envoyée."
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.cantileverCanopy.desc"
 msgstr "Auvent porte-à-faux architectural de 8 m, section CHS 219,1×8. Soulèvement au vent EN 1991-1-4, accumulation de neige et vibration ELS f₁ > 3 Hz."
@@ -1935,8 +1940,8 @@ msgstr "zéro cloud"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
-msgid "site.leadMagnet.privacy"
-msgstr "Zéro spam · Désinscription en 1 clic · Aucune donnée modèle envoyée."
+msgid "site.leadMagnet.privacyLine1"
+msgstr "Zéro spam · Désinscription en 1 clic"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx

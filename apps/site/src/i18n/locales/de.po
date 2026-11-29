@@ -243,6 +243,11 @@ msgid "site.legal.rgpd.p1"
 msgstr "Keine Datenübertragung an Server. Ihre Modelle, Querschnitte, Lasten, Ergebnisse und Statikberichte werden ausschließlich lokal in Ihrem Browser (IndexedDB, localStorage) verarbeitet und gespeichert. RDM Studio setzt keinerlei Drittanbieter-Tracker ein: Sie bleiben alleiniger Verantwortlicher gemäß DSGVO."
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.privacyLine2"
+msgstr "Es werden keinerlei Modelldaten gesendet."
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.cantileverCanopy.desc"
 msgstr "8 m auskragendes Vordach, verjüngtes Rundhohlprofil CHS 219,1×8. Windsog nach EN 1991-1-4, Schneeverwehung und GZG-Eigenfrequenz f₁ > 3 Hz."
@@ -1935,7 +1940,7 @@ msgstr "null Cloud"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
-msgid "site.leadMagnet.privacy"
+msgid "site.leadMagnet.privacyLine1"
 msgstr "Kein Spam · Abmeldung mit 1 Klick"
 
 #. js-lingui-explicit-id

@@ -28,9 +28,11 @@ pub mod frames;
 pub mod kernel;
 pub mod membrane;
 pub mod mitc4;
+pub mod mixed;
 pub mod plane;
 pub mod shell24;
 pub mod solver;
+pub mod surface_model;
 pub mod tri18;
 
 pub use dkt::{DktKernel, dkt_jacobian};
@@ -41,7 +43,15 @@ pub use frames::{
 pub use kernel::{ElasticMaterial, ElementKernel, MembraneStress, PlateStress, ShellStress};
 pub use membrane::{DRILL_STABILISATION, MembraneQ4Kernel};
 pub use mitc4::Mitc4Kernel;
+pub use mixed::{
+    Beam12, Diaphragm, EccentricBeam, Envelope, MixedModel, plate_von_mises,
+    recover_surface_fields, wood_armer,
+};
 pub use plane::{CstPlaneKernel, KernelError, LstPlaneKernel, triangle_area};
 pub use shell24::ShellQuad24;
 pub use solver::{ShellElementRef, ShellModel, ShellSolution, ShellSolveError};
+pub use surface_model::{
+    MeshedSurface, SlabSpan, assemble_surface_loads, distribute_to_beams, mesh_surface, peak_uz,
+    shell_model_from_mesh, surface_area,
+};
 pub use tri18::ShellTri18;

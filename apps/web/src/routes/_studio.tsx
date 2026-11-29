@@ -22,14 +22,11 @@ import { Fem2dStudioModal } from "@/components/Fem2dStudioModal";
 import { ClimaticLoadsModal } from "@/components/ClimaticLoadsModal";
 // M16.15–M16.45: dynamics lens, footing studio, foundation table, signed
 // review and encrypted share — shell-level modals (⌘K + header triggers).
-import {
-  DynamicsLensModal,
-  DynamicsTrigger,
-} from "@/components/DynamicsLensModal";
-import { FootingStudioModal, FootingStudioTrigger } from "@/components/FootingStudioModal";
-import { FoundationTablePanel, FoundationTableTrigger } from "@/components/FoundationTablePanel";
-import { ReviewPanel, ReviewTrigger } from "@/components/ReviewPanel";
-import { ShareSnapshotModal, ShareTrigger } from "@/components/ShareSnapshotModal";
+import { DynamicsLensModal } from "@/components/DynamicsLensModal";
+import { FootingStudioModal } from "@/components/FootingStudioModal";
+import { FoundationTablePanel } from "@/components/FoundationTablePanel";
+import { ReviewPanel } from "@/components/ReviewPanel";
+import { ShareSnapshotModal } from "@/components/ShareSnapshotModal";
 import { SegmentedControl, Tooltip } from "@rdm-studio/ui/interior";
 import { BrandMark } from "@rdm-studio/ui/primitives";
 import { openProjectOrCadFile } from "@/hooks/useFileOpening";
@@ -420,15 +417,6 @@ function StudioLayout() {
             <KeycapHint label="⌘K" />
           </button>
           <OfflinePill />
-          {/* M16.15–M16.45: analysis / review / share triggers (hidden on
-              phones — the ⌘K palette opens the same modals there). */}
-          <span className="hidden items-center gap-1 md:flex" data-testid="m16-triggers">
-            <DynamicsTrigger onOpen={() => setDynamicsOpen(true)} />
-            <FootingStudioTrigger onOpen={() => setFootingOpen(true)} />
-            <FoundationTableTrigger onOpen={() => setFoundationOpen(true)} />
-            <ReviewTrigger onOpen={() => setReviewOpen(true)} />
-            <ShareTrigger onOpen={() => setShareOpen(true)} />
-          </span>
           {/* M13.1: Nouveautés trigger with the pulsing cobalt dot while
               `localStorage["rdm-whats-new-seen"] !== APP_VERSION`. */}
           <WhatsNewTrigger onOpen={() => setWhatsNewOpen(true)} />

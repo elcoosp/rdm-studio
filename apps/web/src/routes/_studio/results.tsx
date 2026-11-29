@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Maximize2, Minimize2 } from "lucide-react";
+import { Activity, Layers, Maximize2, Minimize2, Table2 } from "lucide-react";
 import { FlexuralBuckling } from "@rdm-studio/ui/icons";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
@@ -907,6 +907,41 @@ function ResultsPage() {
                   className="inline-flex size-7 shrink-0 items-center justify-center rounded-[5px] border border-hairline bg-canvas/60 text-ink-secondary transition-colors hover:border-accent hover:text-accent"
                 >
                   {railExpanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                </button>
+              </Tooltip>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 border-b border-hairline bg-canvas/55 px-2.5 py-2">
+              <Tooltip label={t`Lentille temporelle — Newmark-β & EN 1998-1 (Alt+D)`} side="bottom">
+                <button
+                  type="button"
+                  data-testid="dynamics-lens-open"
+                  onClick={() => window.dispatchEvent(new Event("rdm-open-dynamics"))}
+                  className="flex h-7 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                >
+                  <Activity size={12} strokeWidth={1.6} aria-hidden />
+                  <span className="truncate"><Trans>Temporel</Trans></span>
+                </button>
+              </Tooltip>
+              <Tooltip label={t`Studio semelles — EN 1997-1 / EC2 (Alt+F)`} side="bottom">
+                <button
+                  type="button"
+                  data-testid="footing-studio-open"
+                  onClick={() => window.dispatchEvent(new Event("rdm-open-footing-studio"))}
+                  className="flex h-7 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                >
+                  <Layers size={12} strokeWidth={1.6} aria-hidden />
+                  <span className="truncate"><Trans>Semelles</Trans></span>
+                </button>
+              </Tooltip>
+              <Tooltip label={t`Tableau fondations — Descente de charges (Alt+B)`} side="bottom">
+                <button
+                  type="button"
+                  data-testid="foundation-table-open"
+                  onClick={() => window.dispatchEvent(new Event("rdm-open-foundation-table"))}
+                  className="flex h-7 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                >
+                  <Table2 size={12} strokeWidth={1.6} aria-hidden />
+                  <span className="truncate"><Trans>Fondations</Trans></span>
                 </button>
               </Tooltip>
             </div>

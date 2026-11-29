@@ -18,7 +18,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Download, GripVertical, FileText, Share2, Printer } from "lucide-react";
+import { Download, GripVertical, FileText, Lock, PenTool, Share2, Printer } from "lucide-react";
 import { buildShareUrl } from "@/lib/urlShare";
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
 import QRCode from "qrcode";
@@ -527,6 +527,28 @@ function ReportPage() {
                 copiedLabel={t`Copie !`}
                 onCopy={() => void trackProductEvent("share_url_copied")}
               />
+              <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                <button
+                  type="button"
+                  data-testid="share-encrypt-open"
+                  title={t`Partage chiffré AES-256-GCM #k= / .rdmshare (Alt+L)`}
+                  onClick={() => window.dispatchEvent(new Event("rdm-open-share"))}
+                  className="flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                >
+                  <Lock size={12} strokeWidth={1.6} aria-hidden />
+                  <span className="truncate"><Trans>Lien chiffré</Trans></span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="review-open"
+                  title={t`Journal de revue signé Ed25519 (Alt+M)`}
+                  onClick={() => window.dispatchEvent(new Event("rdm-open-review"))}
+                  className="flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                >
+                  <PenTool size={12} strokeWidth={1.6} aria-hidden />
+                  <span className="truncate"><Trans>Revue signée</Trans></span>
+                </button>
+              </div>
               {qrDataUrl !== null ? (
                 <img
                   src={qrDataUrl}

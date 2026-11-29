@@ -11,6 +11,7 @@
 //! `serde-wasm-bindgen` (structured pass-through, §2.2).
 
 pub mod buffers;
+pub mod surface_api;
 
 use std::collections::BTreeMap;
 
@@ -1508,6 +1509,9 @@ fn import_cad_structure(
         groups: Vec::new(),
         levels: Vec::new(),
         custom_sections: Vec::new(),
+        surfaces: Vec::new(),
+        surface_loads: Vec::new(),
+        line_supports: Vec::new(),
         self_weight_enabled: true,
     };
     let project = rdm_model::ProjectFile {

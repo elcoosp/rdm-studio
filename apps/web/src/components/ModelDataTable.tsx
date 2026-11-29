@@ -101,14 +101,52 @@ export function ModelDataTable({
   const copyActiveTsv = (): void => {
     const q = query.trim().toLowerCase();
     if (tab === "nodes") {
-      const filtered = q === "" ? nodesAll : nodesAll.filter((n) => ("n" + n.id).includes(q) || String(n.id).includes(q) || n.x.toFixed(3).includes(q) || n.y.toFixed(3).includes(q) || n.z.toFixed(3).includes(q));
-      const lines = [["ID", "X (m)", "Y (m)", "Z (m)"].join("\t"), ...filtered.map((n) => [n.id, n.x.toFixed(4), n.y.toFixed(4), n.z.toFixed(4)].join("\t"))];
+      const filtered =
+        q === ""
+          ? nodesAll
+          : nodesAll.filter(
+              (n) =>
+                ("n" + n.id).includes(q) ||
+                String(n.id).includes(q) ||
+                n.x.toFixed(3).includes(q) ||
+                n.y.toFixed(3).includes(q) ||
+                n.z.toFixed(3).includes(q),
+            );
+      const lines = [
+        ["ID", "X (m)", "Y (m)", "Z (m)"].join("\t"),
+        ...filtered.map((n) => [n.id, n.x.toFixed(4), n.y.toFixed(4), n.z.toFixed(4)].join("\t")),
+      ];
       void navigator.clipboard?.writeText(lines.join("\n"));
       toast.success(filtered.length + " nœud(s) copiés (TSV Excel)");
     } else {
       const nodeMap = new Map(nodesAll.map((n) => [n.id, n]));
-      const filtered = q === "" ? beamsAll : beamsAll.filter((b) => ("b" + b.id).includes(q) || String(b.id).includes(q) || b.section_id.toLowerCase().includes(q) || b.material_id.toLowerCase().includes(q));
-      const lines = [["ID", "Début", "Fin", "Profilé", "Matériau", "L (m)", "Roulis (°)"].join("\t"), ...filtered.map((b) => { const a = nodeMap.get(b.start_node_id); const c = nodeMap.get(b.end_node_id); const len = a && c ? Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z).toFixed(4) : "0.0000"; return [b.id, b.start_node_id, b.end_node_id, b.section_id, b.material_id, len, ((b.roll_angle_rad * 180) / Math.PI).toFixed(1)].join("\t"); })];
+      const filtered =
+        q === ""
+          ? beamsAll
+          : beamsAll.filter(
+              (b) =>
+                ("b" + b.id).includes(q) ||
+                String(b.id).includes(q) ||
+                b.section_id.toLowerCase().includes(q) ||
+                b.material_id.toLowerCase().includes(q),
+            );
+      const lines = [
+        ["ID", "Début", "Fin", "Profilé", "Matériau", "L (m)", "Roulis (°)"].join("\t"),
+        ...filtered.map((b) => {
+          const a = nodeMap.get(b.start_node_id);
+          const c = nodeMap.get(b.end_node_id);
+          const len = a && c ? Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z).toFixed(4) : "0.0000";
+          return [
+            b.id,
+            b.start_node_id,
+            b.end_node_id,
+            b.section_id,
+            b.material_id,
+            len,
+            ((b.roll_angle_rad * 180) / Math.PI).toFixed(1),
+          ].join("\t");
+        }),
+      ];
       void navigator.clipboard?.writeText(lines.join("\n"));
       toast.success(filtered.length + " poutre(s) copiées (TSV Excel)");
     }
@@ -183,18 +221,42 @@ export function ModelDataTable({
             Poutres ({beamCount})
           </button>
           <div className="ml-2 flex items-center gap-1 rounded border border-hairline bg-panel px-1.5 py-0.5">
-  <Search size={11} className="text-ink-muted" aria-hidden />
-  <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tab === "nodes" ? t`Filtrer nœuds…` : t`Filtrer profilé, ID…`} aria-label={t`Filtrer le tableau`} className="w-28 bg-transparent text-[11px] text-ink-primary placeholder:text-ink-muted focus:outline-none sm:w-36" />
-  {query !== "" ? (<button type="button" aria-label={t`Effacer le filtre`} onClick={() => setQuery("")} className="text-ink-muted hover:text-ink-primary"><X size={11} /></button>) : null}
-</div>
-<button type="button" onClick={copyActiveTsv} title={t`Copier le tableau au format TSV (Excel)`} className="ml-1 inline-flex h-6 items-center gap-1 rounded border border-hairline bg-panel px-1.5 text-[11px] text-ink-secondary transition-colors hover:border-accent hover:text-accent">
-  <ClipboardCopy size={11} aria-hidden />
-  <span className="hidden sm:inline">{t`TSV`}</span>
-</button>
-<span className="ml-auto hidden items-center gap-1 pr-1 text-[10px] text-ink-muted lg:flex" data-testid="paste-coords-hint">
-  <ClipboardPaste size={12} strokeWidth={1.5} aria-hidden />
-  {t`Coller x y z`}
-</span>
+            <Search size={11} className="text-ink-muted" aria-hidden />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={tab === "nodes" ? t`Filtrer nœuds…` : t`Filtrer profilé, ID…`}
+              aria-label={t`Filtrer le tableau`}
+              className="w-28 bg-transparent text-[11px] text-ink-primary placeholder:text-ink-muted focus:outline-none sm:w-36"
+            />
+            {query !== "" ? (
+              <button
+                type="button"
+                aria-label={t`Effacer le filtre`}
+                onClick={() => setQuery("")}
+                className="text-ink-muted hover:text-ink-primary"
+              >
+                <X size={11} />
+              </button>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={copyActiveTsv}
+            title={t`Copier le tableau au format TSV (Excel)`}
+            className="ml-1 inline-flex h-6 items-center gap-1 rounded border border-hairline bg-panel px-1.5 text-[11px] text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+          >
+            <ClipboardCopy size={11} aria-hidden />
+            <span className="hidden sm:inline">{t`TSV`}</span>
+          </button>
+          <span
+            className="ml-auto hidden items-center gap-1 pr-1 text-[10px] text-ink-muted lg:flex"
+            data-testid="paste-coords-hint"
+          >
+            <ClipboardPaste size={12} strokeWidth={1.5} aria-hidden />
+            {t`Coller x y z`}
+          </span>
           <button
             type="button"
             aria-label={open ? "Replier le tableau de données" : "Déplier le tableau de données"}
@@ -235,7 +297,13 @@ function useStudioSearchShim(): { tab?: string; dock?: number } {
 
 // --- Nœuds sheet ------------------------------------------------------------
 
-function NodesSheet({ onHoverNode, query = "" }: { onHoverNode?: (id: number | null) => void; query?: string }) {
+function NodesSheet({
+  onHoverNode,
+  query = "",
+}: {
+  onHoverNode?: (id: number | null) => void;
+  query?: string;
+}) {
   const allNodes = useProjectStore((s) => s.project.structure.nodes);
   const supports = useProjectStore((s) => s.project.structure.supports);
   const { nodeId, selectNode } = useSelectedIds();
@@ -252,14 +320,30 @@ function NodesSheet({ onHoverNode, query = "" }: { onHoverNode?: (id: number | n
     if (q === "") return allNodes;
     return allNodes.filter((n) => {
       const locked = supportByNode.get(n.id);
-      const sup = locked !== undefined && locked.some(Boolean) ? supportLabel(locked).toLowerCase() : "";
-      return ("n" + n.id).includes(q) || String(n.id).includes(q) || n.x.toFixed(3).includes(q) || n.y.toFixed(3).includes(q) || n.z.toFixed(3).includes(q) || sup.includes(q);
+      const sup =
+        locked !== undefined && locked.some(Boolean) ? supportLabel(locked).toLowerCase() : "";
+      return (
+        ("n" + n.id).includes(q) ||
+        String(n.id).includes(q) ||
+        n.x.toFixed(3).includes(q) ||
+        n.y.toFixed(3).includes(q) ||
+        n.z.toFixed(3).includes(q) ||
+        sup.includes(q)
+      );
     });
   }, [allNodes, query, supportByNode]);
   const nodeBounds = useMemo(() => {
     if (nodes.length === 0) return null;
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    for (const n of nodes) { if (n.x < minX) minX = n.x; if (n.x > maxX) maxX = n.x; if (n.z < minZ) minZ = n.z; if (n.z > maxZ) maxZ = n.z; }
+    let minX = Infinity,
+      maxX = -Infinity,
+      minZ = Infinity,
+      maxZ = -Infinity;
+    for (const n of nodes) {
+      if (n.x < minX) minX = n.x;
+      if (n.x > maxX) maxX = n.x;
+      if (n.z < minZ) minZ = n.z;
+      if (n.z > maxZ) maxZ = n.z;
+    }
     return { minX, maxX, minZ, maxZ };
   }, [nodes]);
   // 3D → table: the URL selection scrolls its row into view.
@@ -350,11 +434,32 @@ function NodesSheet({ onHoverNode, query = "" }: { onHoverNode?: (id: number | n
         columns={columns}
         data={nodes}
         onRowClick={(n) => selectNode(n.id)}
-        onRowHover={onHoverNode === undefined ? undefined : (n) => onHoverNode(n === null ? null : n.id)}
+        onRowHover={
+          onHoverNode === undefined ? undefined : (n) => onHoverNode(n === null ? null : n.id)
+        }
         onRowDelete={(n) => removeNode(n.id)}
         isRowActive={(n) => nodeId === n.id}
         rowClassName={(n) => (nodeId === n.id ? "bg-accent-tint" : undefined)}
-        footer={nodeBounds !== null ? (<div className="flex items-center justify-between gap-3"><span>{nodes.length + " / " + allNodes.length + " nœuds · ↑↓ naviguer · Suppr effacer"}</span><span>{"X ∈ [" + nodeBounds.minX.toFixed(2) + " ; " + nodeBounds.maxX.toFixed(2) + "] m · Z ∈ [" + nodeBounds.minZ.toFixed(2) + " ; " + nodeBounds.maxZ.toFixed(2) + "] m"}</span></div>) : undefined}
+        footer={
+          nodeBounds !== null ? (
+            <div className="flex items-center justify-between gap-3">
+              <span>
+                {nodes.length + " / " + allNodes.length + " nœuds · ↑↓ naviguer · Suppr effacer"}
+              </span>
+              <span>
+                {"X ∈ [" +
+                  nodeBounds.minX.toFixed(2) +
+                  " ; " +
+                  nodeBounds.maxX.toFixed(2) +
+                  "] m · Z ∈ [" +
+                  nodeBounds.minZ.toFixed(2) +
+                  " ; " +
+                  nodeBounds.maxZ.toFixed(2) +
+                  "] m"}
+              </span>
+            </div>
+          ) : undefined
+        }
       />
     </div>
   );
@@ -362,7 +467,15 @@ function NodesSheet({ onHoverNode, query = "" }: { onHoverNode?: (id: number | n
 
 // --- Poutres sheet ----------------------------------------------------------
 
-function BeamsSheet({ onHoverBeam, sections, query = "" }: { onHoverBeam?: (id: number | null) => void; sections: string[]; query?: string }) {
+function BeamsSheet({
+  onHoverBeam,
+  sections,
+  query = "",
+}: {
+  onHoverBeam?: (id: number | null) => void;
+  sections: string[];
+  query?: string;
+}) {
   const allBeams = useProjectStore((s) => s.project.structure.beams);
   const nodes = useProjectStore((s) => s.project.structure.nodes);
   const { beamId, selectBeam } = useSelectedIds();
@@ -374,11 +487,23 @@ function BeamsSheet({ onHoverBeam, sections, query = "" }: { onHoverBeam?: (id: 
   const beams = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (q === "") return allBeams;
-    return allBeams.filter((b) => ("b" + b.id).includes(q) || String(b.id).includes(q) || b.section_id.toLowerCase().includes(q) || b.material_id.toLowerCase().includes(q) || ("n" + b.start_node_id).includes(q) || ("n" + b.end_node_id).includes(q));
+    return allBeams.filter(
+      (b) =>
+        ("b" + b.id).includes(q) ||
+        String(b.id).includes(q) ||
+        b.section_id.toLowerCase().includes(q) ||
+        b.material_id.toLowerCase().includes(q) ||
+        ("n" + b.start_node_id).includes(q) ||
+        ("n" + b.end_node_id).includes(q),
+    );
   }, [allBeams, query]);
   const totalLengthM = useMemo(() => {
     let sum = 0;
-    for (const b of beams) { const a = nodeById.get(b.start_node_id); const c = nodeById.get(b.end_node_id); if (a && c) sum += Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z); }
+    for (const b of beams) {
+      const a = nodeById.get(b.start_node_id);
+      const c = nodeById.get(b.end_node_id);
+      if (a && c) sum += Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z);
+    }
     return sum;
   }, [beams, nodeById]);
 
@@ -534,12 +659,31 @@ function BeamsSheet({ onHoverBeam, sections, query = "" }: { onHoverBeam?: (id: 
       <DataTable
         columns={columns}
         data={beams}
-        onRowClick={(b, event) => { if (event.shiftKey) { useProjectStore.getState().toggleBeamSelection(b.id); return; } selectBeam(b.id); }}
-        onRowHover={onHoverBeam === undefined ? undefined : (b) => onHoverBeam(b === null ? null : b.id)}
+        onRowClick={(b, event) => {
+          if (event.shiftKey) {
+            useProjectStore.getState().toggleBeamSelection(b.id);
+            return;
+          }
+          selectBeam(b.id);
+        }}
+        onRowHover={
+          onHoverBeam === undefined ? undefined : (b) => onHoverBeam(b === null ? null : b.id)
+        }
         onRowDelete={(b) => removeBeam(b.id)}
         isRowActive={(b) => beamId === b.id}
-        rowClassName={(b) => beamId === b.id || batch.includes(b.id) ? "bg-accent-tint" : undefined}
-        footer={beams.length > 0 ? (<div className="flex items-center justify-between gap-3"><span>{beams.length + " / " + allBeams.length + " poutres · ↑↓ naviguer · Suppr effacer"}</span><span>{"L_tot = " + totalLengthM.toFixed(2) + " m"}</span></div>) : undefined}
+        rowClassName={(b) =>
+          beamId === b.id || batch.includes(b.id) ? "bg-accent-tint" : undefined
+        }
+        footer={
+          beams.length > 0 ? (
+            <div className="flex items-center justify-between gap-3">
+              <span>
+                {beams.length + " / " + allBeams.length + " poutres · ↑↓ naviguer · Suppr effacer"}
+              </span>
+              <span>{"L_tot = " + totalLengthM.toFixed(2) + " m"}</span>
+            </div>
+          ) : undefined
+        }
       />
     </div>
   );

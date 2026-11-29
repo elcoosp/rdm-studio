@@ -213,25 +213,25 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
           </p>
           <a
             href={sectionAnchor(locale, currentPath, "features")} onClick={(e) => handleSectionClick(e, locale, currentPath, "features")}
-            className="block py-0.5 text-ink-secondary hover:text-ink-primary"
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.features" message="Fonctionnalités" />
           </a>
           <a
             href={sectionAnchor(locale, currentPath, "models")} onClick={(e) => handleSectionClick(e, locale, currentPath, "models")}
-            className="block py-0.5 text-ink-secondary hover:text-ink-primary"
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.models" message="Modèles" />
           </a>
           <a
             href={sectionAnchor(locale, currentPath, "openSource")} onClick={(e) => handleSectionClick(e, locale, currentPath, "openSource")}
-            className="block py-0.5 text-ink-secondary hover:text-ink-primary"
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.openSource" message="Open Source" />
           </a>
           <a
             href={studioHref("/geometry")}
-            className="block py-0.5 text-ink-secondary hover:text-ink-primary"
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
             onClick={() => void trackSiteEvent("seo_page_cta_clicked", { template: "home" })}
           >
             <Trans id="site.header.cta.openStudio" message="Ouvrir l'atelier 3D" />
@@ -244,16 +244,16 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
           <p className="font-data mb-1.5 text-[11px] text-ink-muted">
             <Trans id="site.footer.col.guides" message="Guides de calcul" />
           </p>
-          <a href={guides.portal} onClick={(e) => handleRouteClick(e, guides.portal)} className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+          <a href={guides.portal} onClick={(e) => handleRouteClick(e, guides.portal)} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
             <Trans id="site.footer.guides.portal" message="Portique acier EC3" />
           </a>
-          <a href={guides.beam} onClick={(e) => handleRouteClick(e, guides.beam)} className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+          <a href={guides.beam} onClick={(e) => handleRouteClick(e, guides.beam)} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
             <Trans id="site.footer.guides.beam" message="Poutre IPE fléchie" />
           </a>
-          <a href={guides.cradle} onClick={(e) => handleRouteClick(e, guides.cradle)} className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+          <a href={guides.cradle} onClick={(e) => handleRouteClick(e, guides.cradle)} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
             <Trans id="site.footer.guides.cradle" message="Berceau levage naval" />
           </a>
-          <a href={guides.timber} onClick={(e) => handleRouteClick(e, guides.timber)} className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+          <a href={guides.timber} onClick={(e) => handleRouteClick(e, guides.timber)} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
             <Trans id="site.footer.guides.timber" message="Poutre bois EC5" />
           </a>
         </nav>
@@ -268,7 +268,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             href={docsHref("/")}
             target="_blank"
             rel="noreferrer"
-            className="block py-0.5 text-ink-secondary hover:text-ink-primary"
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.footer.docs.guides" message="Guides & tutoriels" />{" "}
             <span aria-hidden>↗</span>
@@ -277,7 +277,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             href={docsHref("/reference/validation-benchmarks/")}
             target="_blank"
             rel="noreferrer"
-            className="block py-0.5 text-ink-secondary hover:text-ink-primary"
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.footer.docs.api" message="API & validation" /> <span aria-hidden>↗</span>
           </a>
@@ -289,18 +289,18 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
           <p className="font-data mb-1.5 text-[11px] text-ink-muted">
             <Trans id="site.footer.col.legal" message="Légal" />
           </p>
-          <a href={legal} className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+          <a href={legal} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
             <Trans id="site.footer.legal.notices" message="Mentions légales (LCEN)" />
           </a>
           <a
             href={`${legal}#rgpd`}
-            className="block py-0.5 text-ink-secondary hover:text-ink-primary"
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.footer.legal.privacy" message="Confidentialité RGPD" />
           </a>
           <a
             href={`${legal}#responsabilite`}
-            className="block py-0.5 text-ink-secondary hover:text-ink-primary"
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans
               id="site.footer.legal.liability"

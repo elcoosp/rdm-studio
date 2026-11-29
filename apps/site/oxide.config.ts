@@ -17,9 +17,8 @@ import { defineConfig } from "@oxide-fw/core";
 // static config extractor reads this string literal directly, so the beta
 // `.vercel.app` default stays inline; page/link URLs resolve through
 // `src/lib/env.ts` (PUBLIC_SITE_URL / PUBLIC_APP_URL / PUBLIC_DOCS_URL).
-const siteUrl = process.env.PUBLIC_SITE_URL ?? "https://rdm-studio-site.vercel.app";
 export default defineConfig({
-  siteUrl,
+  siteUrl: "https://rdm-studio-site.vercel.app",
   // §6.6 / D5: Tailwind v4 native plugin — compiles src/styles/app.css
   // (the DESIGN.md Swiss Metrology daylight tokens) with Tailwind's own
   // Rust scanner over src/.

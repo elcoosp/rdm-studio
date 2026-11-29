@@ -10,7 +10,7 @@
 
 pub mod cdt;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Meshing errors with pedagogical messages.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -142,17 +142,17 @@ pub fn signed_area(contour: &[Pt2]) -> f64 {
 }
 
 /// Even-odd point-in-polygon test for one contour.
-fn point_in_contour(p: Pt2, contour: &[Pt2]) -> bool {
-    let n = contour.len();
+fn point_in_contour(point: Pt2, contour: &[Pt2]) -> bool {
+    let count = contour.len();
     let mut inside = false;
-    for i in 0..n {
-        let a = contour[i];
-        let b = contour[(i + 1) % n];
-        let (ay, by) = (a[1], b[1]);
-        if (ay > p[1]) != (by > p[1]) {
-            let t = (p[1] - ay) / (by - ay);
-            let x = a[0] + t * (b[0] - a[0]);
-            if p[0] < x {
+    for index in 0..count {
+        let seg_start = contour[index];
+        let seg_end = contour[(index + 1) % count];
+        let (start_y, end_y) = (seg_start[1], seg_end[1]);
+        if (start_y > point[1]) != (end_y > point[1]) {
+            let cross_t = (point[1] - start_y) / (end_y - start_y);
+            let cross_x = seg_start[0] + cross_t * (seg_end[0] - seg_start[0]);
+            if point[0] < cross_x {
                 inside = !inside;
             }
         }
@@ -445,18 +445,18 @@ pub fn triangulate(region: &MeshRegion, params: &MeshParams) -> Result<TriMesh, 
         vertices.push(*p);
     }
     let remapped = |t: &[usize; 3]| -> [usize; 3] { [remap[t[0]], remap[t[1]], remap[t[2]]] };
-    let tris_out: Vec<[usize; 3]> = tris.iter().map(|t| remapped(t)).collect();
+    let tris_out: Vec<[usize; 3]> = tris.iter().map(remapped).collect();
     let mut boundary_edges: Vec<BoundaryEdge> = Vec::new();
-    let mut seen: BTreeMap<(usize, usize), ()> = BTreeMap::new();
+    let mut seen: BTreeSet<(usize, usize)> = BTreeSet::new();
     for t in &tris {
         for k in 0..3 {
             let (a, b) = (t[k], t[(k + 1) % 3]);
             let key = cdt::edge_key(a, b);
-            if seen.contains_key(&key) {
+            if seen.contains(&key) {
                 continue;
             }
             if let Some(source) = edge_source.get(&key) {
-                seen.insert(key, ());
+                seen.insert(key);
                 boundary_edges.push(BoundaryEdge {
                     a: remap[key.0],
                     b: remap[key.1],
@@ -527,14 +527,11 @@ fn dedupe_points(points: &mut Vec<Pt2>) -> Dedupe {
         let found = kept
             .iter()
             .position(|q| (p[0] - q[0]).powi(2) + (p[1] - q[1]).powi(2) <= tol2);
-        match found {
-            Some(j) => {
-                map_of.insert(i, j);
-            }
-            None => {
-                kept.push(p);
-                map_of.insert(i, kept.len() - 1);
-            }
+        if let Some(j) = found {
+            map_of.insert(i, j);
+        } else {
+            kept.push(p);
+            map_of.insert(i, kept.len() - 1);
         }
     }
     *points = kept;
@@ -601,9 +598,6 @@ mod tests {
         .expect("holed plate meshes");
         let hole_area = std::f64::consts::PI * 0.2_f64.powi(2);
         let expected = 1.0 - hole_area;
-        // The hole is a 24-gon: the carved area matches the polygon area.
-        let mut poly_area = signed_area(&region.holes[0]).abs();
-        poly_area = poly_area.max(0.0);
         assert!(
             (mesh.quality.area - expected).abs() < 0.02,
             "area {} vs expected {expected}",

@@ -1415,6 +1415,8 @@ dependencies = [
  "faer",
  "nalgebra",
  "proptest",
+ "rdm-model",
+ "serde",
  "thiserror 2.0.21",
 ]
 
@@ -1447,6 +1449,7 @@ dependencies = [
  "rdm-climate",
  "rdm-eurocode",
  "rdm-model",
+ "rdm-shell",
  "rdm-solver",
  "serde",
  "serde-wasm-bindgen",

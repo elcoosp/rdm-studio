@@ -166,6 +166,7 @@ function buildBento(): BentoCard[] {
         i18n._({ id: "site.landing.bento.fem2d.tag.cst", message: "Membrane CST" }),
         i18n._({ id: "site.landing.bento.fem2d.tag.dkt", message: "Plaque DKT < 2 %" }),
       ],
+      illustration: "/illustrations/bento-fem2d-dkt.png",
       spanClass: "md:col-span-6",
     },
     {
@@ -183,6 +184,7 @@ function buildBento(): BentoCard[] {
         i18n._({ id: "site.landing.bento.climatePushover.tag.snow", message: "Neige EN 1991-1-3" }),
         i18n._({ id: "site.landing.bento.climatePushover.tag.pushover", message: "Pushover & §5.2.2" }),
       ],
+      illustration: "/illustrations/bento-climate-pushover.png",
       spanClass: "md:col-span-6",
     },
     {
@@ -208,8 +210,8 @@ function buildBento(): BentoCard[] {
         message:
           "Projets chiffrés dans IndexedDB, partage par URL compressée, service worker hors-ligne : aucune donnée d'ingénierie ne quitte votre poste.",
       }),
+      illustration: "/illustrations/bento-local-first.png",
       spanClass: "md:col-span-4",
-      diagram: "local-first",
     },
   ];
 }
@@ -218,7 +220,7 @@ export default function LandingPage(): React.ReactElement {
   const bento = buildBento();
   const faq = buildFaq();
   const locale = currentSiteLocale();
-  const home = locale === "en" ? "/en" : "/";
+  const home = locale === "fr" ? "/" : `/${locale}`;
   const PROOF_METRICS: [string, string][] = [
     ["49 / 49", i18n._({ id: "site.landing.proof.benchmarks", message: "benchmarks analytiques" })],
     ["< 20 ms", i18n._({ id: "site.landing.proof.solver", message: "solveur Cholesky WASM" })],

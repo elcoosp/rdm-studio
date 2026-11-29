@@ -15,16 +15,16 @@ export const RELEASE_META: readonly ReleaseMeta[] = [
   {
     version: "2.6.0",
     date: "2026-11-29",
-    sha: "9e6903d",
+    sha: "810f71b",
     githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/2.6.0",
     illustrationPath: null,
   },
   {
-    version: "2.7.0",
+    version: "v2.7.0",
     date: "2026-11-29",
-    sha: "9e6903d",
-    githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/2.7.0",
-    illustrationPath: null,
+    sha: "810f71b",
+    githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/v2.7.0",
+    illustrationPath: "/releases/illustrations/v2.7.0.png",
   },
   {
     version: "v1.0.0",

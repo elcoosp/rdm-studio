@@ -133,8 +133,7 @@ msgstr "100 % des calculs gratuits — Branding BET à 29 €/mois"
 
 #: src/routes/_marketing/index.tsx
 #~ msgid "100 % des calculs, normes et exports sont déjà gratuits et illimités. L'option Branding Bureau d'Études (29 €/mois, sans engagement) ajoute votre logo et cartouche personnalisé (cabinet, ingénieur, vérificateur) sur les résultats, notes PDF A4 et rapports .docx, et retire le filigrane RDM Studio."
-#~ msgstr "100 % des calculs, normes et exports sont déjà gratuits et illimités. L'option Branding Bureau d'Études (29 €/mois, sans engagement) ajoute votre logo et cartouche personnalisé (cabinet, ingénieur, vérificateur) sur les résultats, notes PDF A4 et rapports .docx, et retire le filigrane RDM Studio.\"
-#~ "
+#~ msgstr "100 % des calculs, normes et exports sont déjà gratuits et illimités. L'option Branding Bureau d'Études (29 €/mois, sans engagement) ajoute votre logo et cartouche personnalisé (cabinet, ingénieur, vérificateur) sur les résultats, notes PDF A4 et rapports .docx, et retire le filigrane RDM Studio.\\"
 
 #: src/components/LicenseModal.tsx
 msgid "100 % du solveur poutres 3D Timoshenko (EC3, P-Δ, flambement)"
@@ -212,6 +211,10 @@ msgstr "Acc"
 #: src/components/DynamicsLensModal.tsx
 msgid "Accélérogramme"
 msgstr "Accelerogram"
+
+#: src/releases/userChangelog.ts
+msgid "Accélérogrammes & spectres EN 1998-1"
+msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, sections personnalisées PRS / RHS / CHS et optimiseur Pareto EC3 en un clic — annulable instantanément."
@@ -381,6 +384,10 @@ msgstr "Analyses & Standards"
 #: src/routes/_studio/results.tsx
 msgid "Analyses avancées"
 msgstr "Advanced analyses"
+
+#: src/releases/userChangelog.ts
+msgid "Analysez les moments fléchissants et contraintes de Von Mises en local."
+msgstr ""
 
 #. placeholder {0}: anchor.ref
 #: src/components/ReviewPanel.tsx
@@ -620,8 +627,7 @@ msgstr "Aucune solution active — vérifiez vos appuis à l'étape Liaisons pui
 
 #: src/routes/_studio/loads.tsx
 #~ msgid "Aucune travée continue détectée (≥ 2 travées alignées requises)"
-#~ msgstr "Aucune travée continue détectée (≥ 2 travées alignées requises)\"
-#~ "
+#~ msgstr "Aucune travée continue détectée (≥ 2 travées alignées requises)\\"
 
 #: src/routes/_studio/loads.tsx
 msgid "Aucune travée continue détectée (barres alignées X + appuis Uz)"
@@ -852,6 +858,10 @@ msgid "Caractéristiques de la poutre"
 msgstr "Member properties"
 
 #: src/releases/userChangelog.ts
+msgid "Cartographie des contraintes"
+msgstr ""
+
+#: src/releases/userChangelog.ts
 msgid "Cartographie Von Mises & flèches"
 msgstr "Cartographie Von Mises & flèches"
 
@@ -1023,6 +1033,10 @@ msgstr "Charges thermiques ΔT et barres actives uniquement en traction."
 #: src/components/CompositeSectionStudio.tsx
 msgid "Chemin de roulement HEA+UPN"
 msgstr "Crane rail HEA+UPN"
+
+#: src/releases/userChangelog.ts
+msgid "Chiffrement AES-256 côté client"
+msgstr ""
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Chiffrer & créer le lien"
@@ -1261,6 +1275,10 @@ msgid "Consultez le 1er mode propre et les déformées modales."
 msgstr "Consultez le 1er mode propre et les déformées modales."
 
 #: src/releases/userChangelog.ts
+msgid "Conteneur .rdmshare & piste d'audit"
+msgstr ""
+
+#: src/releases/userChangelog.ts
 msgid "Contrainte normale σ(z)"
 msgstr "Normal stress σ(z)"
 
@@ -1279,6 +1297,10 @@ msgstr "Plane stress · Plane strain · DKT bending — constrained Delaunay mes
 #: src/releases/userChangelog.ts
 msgid "Contrats Valibot"
 msgstr "Valibot contracts"
+
+#: src/releases/userChangelog.ts
+msgid "Contrôlez la capacité portante au sol et le cisaillement de poinçonnement."
+msgstr ""
 
 #: src/components/MovingLoadPanel.tsx
 msgid "Convoi"
@@ -1338,6 +1360,10 @@ msgstr "Copy for Excel"
 #: src/routes/_studio/report.tsx
 msgid "Copier TSV"
 msgstr "Copy TSV"
+
+#: src/releases/userChangelog.ts
+msgid "Coques 2D & efforts de Wood-Armer"
+msgstr ""
 
 #: src/viewport3d/LayerToolbar.tsx
 #~ msgid "Cotes"
@@ -1628,6 +1654,10 @@ msgstr "Dilatation thermique ΔT & tirants tendus"
 msgid "Dimensionnement en cours…"
 msgstr "Designing…"
 
+#: src/releases/userChangelog.ts
+msgid "Dimensionnement géotechnique et béton armé avec plans SVG et chapitre rapport."
+msgstr ""
+
 #. placeholder {0}: rows.length
 #: src/components/FoundationTablePanel.tsx
 msgid "Dimensionner toutes les semelles ({0})"
@@ -1724,6 +1754,10 @@ msgstr "DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) convertis e
 #: src/routes/_marketing/index.tsx
 msgid "DXF / STEP / IGES"
 msgstr "DXF / STEP / IGES"
+
+#: src/releases/userChangelog.ts
+msgid "Dynamique temporelle Newmark-β, Semelles EC2/EC7, Coques 2D & Partage E2E"
+msgstr ""
 
 #~ msgid "EC3 complet + CalcTrace"
 #~ msgstr "Full EC3 + CalcTrace"
@@ -2076,6 +2110,10 @@ msgstr "Export TSV"
 msgid "Exportez la structure en IFC4, puis réimportez-la : nœuds, coordonnées, connectivité, profilés et matériaux voyagent."
 msgstr "Export the structure as IFC4 then re-import it: nodes, coordinates, connectivity, profiles and materials all travel."
 
+#: src/releases/userChangelog.ts
+msgid "Exportez une archive autonome ou signez les commentaires par clé Ed25519."
+msgstr ""
+
 #~ msgid "Exports (étape 5)"
 #~ msgstr "Exports (step 5)"
 
@@ -2360,6 +2398,10 @@ msgid "Générer une ossature paramétrée…"
 msgstr "Generate a parametric frame…"
 
 #: src/releases/userChangelog.ts
+msgid "Générez un signal synthétique conforme au spectre cible ou importez un enregistrement."
+msgstr ""
+
+#: src/releases/userChangelog.ts
 msgid "Générez une note PDF prête pour bureau de contrôle."
 msgstr "Générez une note PDF prête pour bureau de contrôle."
 
@@ -2567,6 +2609,14 @@ msgstr "Invalid snapshot — "
 msgid "Intégration en cours…"
 msgstr "Integrating…"
 
+#: src/releases/userChangelog.ts
+msgid "Intégration temporelle & enveloppes"
+msgstr ""
+
+#: src/releases/userChangelog.ts
+msgid "Intégration temporelle Newmark-β sparse, accélérogrammes synthétiques EN 1998-1 et enveloppes modales CQC/SRSS."
+msgstr ""
+
 #: src/components/CommandPalette.tsx
 msgid "Inverser la sélection"
 msgstr "Invert selection"
@@ -2609,6 +2659,10 @@ msgstr "The joint elevation appears after the first check."
 #: src/releases/userChangelog.ts
 #~ msgid "La branche 0..TB part de ag·S et rejoint le plateau 2,5·η."
 #~ msgstr "La branche 0..TB part de ag·S et rejoint le plateau 2,5·η."
+
+#: src/releases/userChangelog.ts
+msgid "La clé reste dans le fragment d'URL #k= sans transmission serveur."
+msgstr ""
 
 #: src/components/LicenseModal.tsx
 msgid "La couverture des notes de calcul pré-remplira ces champs."
@@ -2656,6 +2710,10 @@ msgstr "Run a check to display the trace."
 #: src/releases/userChangelog.ts
 msgid "Lancez la suite depuis l'entête (badge ✓) : elle tourne dans le worker WASM, sans serveur."
 msgstr "Run the suite from the header (✓ badge): it executes in the WASM worker, no server."
+
+#: src/releases/userChangelog.ts
+msgid "Lancez le solveur Newmark-β local et inspectez les pics nodaux."
+msgstr ""
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Lancez un solve : le cas Accélération sert de motif spatial, mis à l'échelle par le pic de la réponse transitoire."
@@ -2763,6 +2821,10 @@ msgstr "Cannot read the file"
 #: src/routes/_marketing.tsx
 msgid "Légal"
 msgstr "Legal"
+
+#: src/releases/userChangelog.ts
+msgid "Lentille dynamique & synthèse sismique"
+msgstr ""
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Lentille temporelle"
@@ -2872,6 +2934,10 @@ msgstr "Link without a #k=…&e=… payload"
 msgid "Lien trop long pour les navigateurs / messageries — préférez le fichier .rdmshare"
 msgstr "Link too long for browsers / chat apps — prefer the .rdmshare file"
 
+#: src/releases/userChangelog.ts
+msgid "Liens chiffrés de bout en bout, conteneur .rdmshare et commentaires signés Ed25519."
+msgstr ""
+
 #: src/routes/_studio/results.tsx
 msgid "Limite de drift"
 msgstr "Drift limit"
@@ -2927,6 +2993,10 @@ msgstr "Bottom mesh — run the design"
 #: src/releases/userChangelog.ts
 msgid "Mailleur triangulaire CDT, contrainte/déformation plane (Kirsch) et flexion de plaques minces DKT (< 2 % Navier)."
 msgstr "Mailleur triangulaire CDT, contrainte/déformation plane (Kirsch) et flexion de plaques minces DKT (< 2 % Navier)."
+
+#: src/releases/userChangelog.ts
+msgid "Mailleur triangulaire CDT, éléments coques MITC4/DKT et couplage avec ossatures 3D."
+msgstr ""
 
 #: src/routes/_studio/results.tsx
 msgid "Maintien latéral mi-travée (kz = 0,5)"
@@ -3533,6 +3603,10 @@ msgstr "Mass / utilization Pareto"
 msgid "Partage & impression"
 msgstr "Share & Print"
 
+#: src/releases/userChangelog.ts
+msgid "Partage chiffré #k= & Revue signée"
+msgstr ""
+
 #~ msgid "Partage par URL"
 #~ msgstr "URL sharing"
 
@@ -3659,6 +3733,10 @@ msgstr "Plan de coupe x ∈ [0, L] avec crans magnétiques et retour haptique."
 msgid "Plan de la semelle"
 msgstr "Footing plan"
 
+#: src/releases/userChangelog.ts
+msgid "Plans de ferraillage & export rapport"
+msgstr ""
+
 #: src/components/CommandPalette.tsx
 #: src/components/Fem2dStudioModal.tsx
 #: src/routes/_studio/geometry.tsx
@@ -3714,6 +3792,10 @@ msgstr "Pont roulant"
 #: src/components/MovingLoadPanel.tsx
 #~ msgid "Pont roulant (2 galets)"
 #~ msgstr "Overhead crane (2 wheels)"
+
+#: src/releases/userChangelog.ts
+msgid "Portance EC7 & poinçonnement EC2"
+msgstr ""
 
 #: src/components/ProjectGalleryModal.tsx
 msgid "Portée L (m)"
@@ -3939,8 +4021,7 @@ msgstr "Q"
 
 #: src/routes/_marketing/index.tsx
 #~ msgid "Qu'inclut l'option Branding Bureau d'Études à 29 €/mois ?"
-#~ msgstr "Qu'inclut l'option Branding Bureau d'Études à 29 €/mois ?\"
-#~ "
+#~ msgstr "Qu'inclut l'option Branding Bureau d'Études à 29 €/mois ?\\"
 
 #: src/routes/_marketing/index.tsx
 msgid "Quelles normes sont couvertes ?"
@@ -4189,6 +4270,10 @@ msgstr "Réponse combinée ({0})"
 msgid "Résistances EN 1993-1-1"
 msgstr "Résistances EN 1993-1-1"
 
+#: src/releases/userChangelog.ts
+msgid "Résolvez plaques et voiles en double précision f64 dans le worker WASM."
+msgstr ""
+
 #: src/viewport3d/ForceDiagrams3D.tsx
 msgid "Résoudre le modèle pour afficher les enveloppes."
 msgstr "Solve the model to display the envelopes."
@@ -4390,6 +4475,11 @@ msgstr "Select a member and run the calculation"
 msgid "Sélectionnez une poutre pour éditer ses caractéristiques."
 msgstr "Select a member to edit its properties."
 
+#. placeholder {0}: ok.length
+#: src/components/FoundationTablePanel.tsx
+msgid "Semelles — {0} appuis"
+msgstr ""
+
 #: src/export/footingReportChapter.tsx
 msgid "Semelles / Fondations"
 msgstr "Semelles / Fondations"
@@ -4469,6 +4559,10 @@ msgstr "Solveur 3D Timoshenko Rust/WASM & Eurocode 3"
 #: src/routes/_marketing/index.tsx
 msgid "solveur Cholesky WASM"
 msgstr "WASM Cholesky solver"
+
+#: src/releases/userChangelog.ts
+msgid "Solveur Coques & Modèles mixtes poutres-coques"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Solveur éléments finis 3D Timoshenko en WebAssembly rapide avec vérification EN 1993-1-1."
@@ -4583,6 +4677,10 @@ msgstr "Footing Studio — EN 1997-1 / EC2"
 #: src/components/CommandPalette.tsx
 msgid "Studio semelles (EN 1997-1 / EC2)"
 msgstr "Footing studio (EN 1997-1 / EC2)"
+
+#: src/releases/userChangelog.ts
+msgid "Studio Semelles & Fondation par lots"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Studio, site et documentation partagent le même noyau WASM et le même design system."
@@ -5145,6 +5243,10 @@ msgstr "Illustrated guided tour"
 #: src/releases/userChangelog.ts
 msgid "Visites guidées interactives"
 msgstr "Visites guidées interactives"
+
+#: src/releases/userChangelog.ts
+msgid "Visualisez le ferraillage et intégrez le tableau au rapport."
+msgstr ""
 
 #: src/components/M14Panels.tsx
 msgid "Voilement de portique (αcr < 10)"

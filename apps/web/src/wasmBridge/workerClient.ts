@@ -359,6 +359,32 @@ export interface Fem2dResult {
   telemetry: Fem2dTelemetry;
 }
 
+/** M15 Part 2 — surface (slab / wall) solve result (strict SI). */
+export interface SurfaceResult {
+  /** Mesh node coordinates [3n] (m). */
+  nodes: number[];
+  /** Quad connectivity [4q] (CCW). */
+  quads: number[];
+  /** Triangle connectivity [3t] (CCW). */
+  tris: number[];
+  /** Nodal displacements [6n]: ux uy uz rx ry rz (m / rad). */
+  displacements: number[];
+  /** Per-element [nxx, nyy, nxy, mxx, myy, mxy] (N/m, N·m/m). */
+  element_forces: number[];
+  /** Per-element [σ_top, σ_bottom] (Pa). */
+  element_von_mises: number[];
+  /** Per-element [mxt, myt, mxb, myb] Wood–Armer (N·m/m). */
+  wood_armer: number[];
+  /** [worst aspect ratio, worst minimum angle (deg)]. */
+  quality: [number, number];
+  /** Total assembled load ΣF (N) — telemetry for ΣF = p·A. */
+  load_total: [number, number, number];
+  /** Meshed area (m²). */
+  area: number;
+  /** Peak |uz| (m). */
+  peak_uz: number;
+}
+
 // ---------------------------------------------------------------------------
 // M12 — connections, influence lines, drift, pattern loads, BIM import
 // ---------------------------------------------------------------------------
@@ -910,6 +936,11 @@ class FeaClient {
   /** M13.2b/M13.3: 2D plane stress/strain or DKT plate solve (strict SI). */
   solveFem2d(spec: Record<string, unknown>): Promise<Fem2dResult> {
     return this.engineCall("solve_fem2d_json", spec) as Promise<Fem2dResult>;
+  }
+
+  /** M15 Part 2: solves a surface (slab / wall) spec in the worker. */
+  solveSurface(spec: Record<string, unknown>): Promise<SurfaceResult> {
+    return this.engineCall("solve_surface_json", spec) as Promise<SurfaceResult>;
   }
 
   /** M12.2: influence line η(x) of one response along a member. */

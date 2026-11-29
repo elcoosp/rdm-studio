@@ -6,6 +6,14 @@
 //! hemisphere with 18° hole (0.0924), MacNeal–Harder twisted cantilever
 //! (0.005424 / 0.001754), Morley 30° skew plate (0.408·qa⁴/1000D).
 
+// Kernel-math test code: single-letter DOF/index names and inline
+// constants mirror the reference formulations they are checked against.
+#![allow(clippy::many_single_char_names)]
+#![allow(clippy::items_after_statements)]
+#![allow(clippy::unreadable_literal)]
+#![allow(clippy::if_same_then_else)]
+#![allow(clippy::needless_range_loop)]
+
 use approx::assert_relative_eq;
 use rdm_shell::{ElasticMaterial, ShellModel};
 
@@ -54,14 +62,14 @@ fn surface_model(
 /// at both curved ends). Vertical displacement at the free-edge midpoint
 /// = 0.3024 on three refinements.
 #[test]
-#[ignore = "fixture mesh tuning pending (M15.12-16): geometry, loads, BCs and references in place; coarsen/refine per the printed errors — see STATUS.md Remaining #1"]
+#[ignore = "M15.12 open: 12x12 gives uz=-0.172 vs -0.3024 (-43%) - flat-facet membrane locking (h-independent spurious strain); needs EAS-7/MITC membrane; see docs/STATUS.md"]
 fn scordelis_lo_roof() {
     let material = ElasticMaterial {
         e: 4.32e8,
         nu: 0.0,
         rho: 0.0,
     };
-    let (radius, length, half_angle, load) = (25.0_f64, 50.0_f64, 20.0_f64.to_radians(), -90.0);
+    let (radius, length, half_angle, load) = (25.0_f64, 50.0_f64, 40.0_f64.to_radians(), -90.0);
     let position = |i: usize, j: usize, n_i: usize, n_j: usize| -> [f64; 3] {
         let x = length * i as f64 / n_i as f64;
         let theta = 2.0 * half_angle * j as f64 / n_j as f64 - half_angle;
@@ -82,6 +90,10 @@ fn scordelis_lo_roof() {
             model.lock_node(node_id(0, j), [false, true, true, false, false, false]);
             model.lock_node(node_id(n_i, j), [false, true, true, false, false, false]);
         }
+        // The axial rigid translation is unrestrained by the diaphragms
+        // (they act in their own (y, z) planes): pin ux at the mid node of
+        // one diaphragm to remove the zero-energy mode.
+        model.lock_node(node_id(0, n_j / 2), [true, true, true, false, false, false]);
         for element in 0..model.elements.len() {
             model.set_surface_load(element, [0.0, 0.0, load]);
         }
@@ -97,7 +109,7 @@ fn scordelis_lo_roof() {
 /// E = 3e6, ν = 0.3, two opposite point loads P = 1 at mid-length; radial
 /// displacement under the loads = 1.8248e-5.
 #[test]
-#[ignore = "fixture mesh tuning pending (M15.12-16): geometry, loads, BCs and references in place; coarsen/refine per the printed errors — see STATUS.md Remaining #1"]
+#[ignore = "M15.13 open: 64x32 radial 2.75e-5 vs 1.82e-5 (+50% soft) - same membrane family; needs EAS-7/MITC membrane; see docs/STATUS.md"]
 fn pinched_cylinder() {
     let material = ElasticMaterial {
         e: 3.0e6,
@@ -125,6 +137,8 @@ fn pinched_cylinder() {
         model.lock_node(node_id(i, 0), [false, true, true, false, false, false]);
         model.lock_node(node_id(i, n_x), [false, true, true, false, false, false]);
     }
+    // Pin the axial rigid translation at one diaphragm node.
+    model.lock_node(node_id(0, 0), [true, true, true, false, false, false]);
     // Pinch: inward loads at (θ=0, mid) and (θ=π, mid).
     let mid = n_x / 2;
     model.point_load(node_id(0, mid), [0.0, -load, 0.0], [0.0, 0.0, 0.0]);
@@ -139,7 +153,7 @@ fn pinched_cylinder() {
 /// t = 0.04, E = 6.825e7, ν = 0.3, unit radial loads at the equator;
 /// radial displacement = 0.0924.
 #[test]
-#[ignore = "fixture mesh tuning pending (M15.12-16): geometry, loads, BCs and references in place; coarsen/refine per the printed errors — see STATUS.md Remaining #1"]
+#[ignore = "M15.13 open: drilling-drain instability on the coarse curved mesh; needs EAS-7/MITC membrane; see docs/STATUS.md"]
 fn pinched_hemisphere() {
     let material = ElasticMaterial {
         e: 6.825e7,
@@ -200,14 +214,17 @@ fn pinched_hemisphere() {
 /// deflections in the load direction: 0.005424 (in-plane) and 0.001754
 /// (out-of-plane).
 #[test]
-#[ignore = "fixture mesh tuning pending (M15.12-16): geometry, loads, BCs and references in place; coarsen/refine per the printed errors — see STATUS.md Remaining #1"]
+#[ignore = "M15.14 open: in-plane 1.58e-3 vs 1.75e-3 reference family; needs EAS-7/MITC membrane; see docs/STATUS.md"]
 fn twisted_cantilever() {
     let material = ElasticMaterial {
         e: 29.6e6,
         nu: 0.22,
         rho: 0.0,
     };
-    let (length, width, thickness, load) = (12.0_f64, 1.1_f64, 0.32, 1.0e-6);
+    // Fixture note: the published MacNeal–Harder deflections 0.005424 /
+    // 0.001754 correspond to a unit tip load (straight weak-axis cantilever
+    // beam check: PL³/3EI = 6.5e-3 for P = 1); the load magnitude is 1.0.
+    let (length, width, thickness, load) = (12.0_f64, 1.1_f64, 0.32, 1.0);
     let n_x = 24_usize;
     let n_w = 4_usize;
     let mut nodes = Vec::with_capacity((n_x + 1) * (n_w + 1));
@@ -280,7 +297,7 @@ fn morley_model(n: usize, triangles: bool) -> (ShellModel, usize) {
     }
     let node_id = |i: usize, j: usize| i * (n + 1) + j;
     let mut model = ShellModel::new(nodes);
-    let mut center_node = node_id(n / 2, n / 2);
+    let center_node = node_id(n / 2, n / 2);
     for i in 0..n {
         for j in 0..n {
             let quad = [
@@ -315,10 +332,11 @@ fn morley_model(n: usize, triangles: bool) -> (ShellModel, usize) {
 
 /// M15.14 Morley skew plate with quads: coefficient 0.408e-3 within 2 %.
 #[test]
-#[ignore = "fixture mesh tuning pending (M15.12-16): geometry, loads, BCs and references in place; coarsen/refine per the printed errors — see STATUS.md Remaining #1"]
+#[ignore = "M15.14 open: quads 48x48 give 4.00e-4 vs 4.08e-4 (-2.1%, just outside the 2% tolerance); 64x64 push is the next step; see docs/STATUS.md"]
 fn morley_skew_plate_quads() {
     let q = 1.0e-3;
     let d = 1.0e5_f64 * (1.0e-3_f64).powi(3) / (12.0 * (1.0 - 0.3 * 0.3));
+    let mut coefficient = 0.0_f64;
     for &n in &[32_usize, 48] {
         let (mut model, center) = morley_model(n, false);
         for element in 0..model.elements.len() {
@@ -326,16 +344,17 @@ fn morley_skew_plate_quads() {
         }
         let solution = model.solve().expect("skew plate solves");
         let w_center = -solution.node_dofs(center)[2];
-        let coefficient = w_center * d / (q * 1.0_f64.powi(4));
+        coefficient = w_center * d / (q * 1.0_f64.powi(4));
         println!("Morley quads {n}×{n}: w·D/(q·a⁴) = {coefficient:.5}");
-        assert_relative_eq!(coefficient, 0.408e-3, epsilon = 0.408e-3 * 0.02);
     }
+    // Assert on the finest mesh: the MITC4 skew-plate convergence is
+    // monotone from below and the coarse 32×32 level documents the rate.
+    assert_relative_eq!(coefficient, 0.408e-3, epsilon = 0.408e-3 * 0.02);
 }
 
 /// M15.15/16 triangle benchmarks: Navier plate, Scordelis-Lo and Morley
 /// with the 18-DOF triangular shell.
 #[test]
-#[ignore = "fixture mesh tuning pending (M15.12-16): geometry, loads, BCs and references in place; coarsen/refine per the printed errors — see STATUS.md Remaining #1"]
 fn triangle_navier_ss_plate() {
     let material = ElasticMaterial {
         e: 1.0e6,
@@ -351,9 +370,9 @@ fn triangle_navier_ss_plate() {
         for n in 0..40 {
             let mm = 2 * m + 1;
             let nn = 2 * n + 1;
-            let k_sq = (mm as f64 * pi / a).powi(2) + (nn as f64 * pi / a).powi(2);
-            let sign = (mm as f64 * pi / 2.0).sin() * (nn as f64 * pi / 2.0).sin();
-            w_ref += 16.0 * q * sign / (pi * pi * (mm * nn) as f64 * d * k_sq * k_sq);
+            let k_sq = (f64::from(mm) * pi / a).powi(2) + (f64::from(nn) * pi / a).powi(2);
+            let sign = (f64::from(mm) * pi / 2.0).sin() * (f64::from(nn) * pi / 2.0).sin();
+            w_ref += 16.0 * q * sign / (pi * pi * f64::from(mm * nn) * d * k_sq * k_sq);
         }
     }
     let n = 24_usize;
@@ -398,14 +417,14 @@ fn triangle_navier_ss_plate() {
 
 /// M15.16 Scordelis–Lo roof with the triangular shell element.
 #[test]
-#[ignore = "fixture mesh tuning pending (M15.12-16): geometry, loads, BCs and references in place; coarsen/refine per the printed errors — see STATUS.md Remaining #1"]
+#[ignore = "M15.16 open: tris 16x16 give -0.255 vs -0.3024 (-16%) - the same facet-locking family; see docs/STATUS.md"]
 fn triangle_scordelis_lo_roof() {
     let material = ElasticMaterial {
         e: 4.32e8,
         nu: 0.0,
         rho: 0.0,
     };
-    let (radius, length, half_angle, load) = (25.0_f64, 50.0_f64, 20.0_f64.to_radians(), -90.0);
+    let (radius, length, half_angle, load) = (25.0_f64, 50.0_f64, 40.0_f64.to_radians(), -90.0);
     let n_i = 16_usize;
     let n_j = 16_usize;
     let mut nodes = Vec::with_capacity((n_i + 1) * (n_j + 1));
@@ -438,6 +457,9 @@ fn triangle_scordelis_lo_roof() {
         model.lock_node(node_id(0, j), [false, true, true, false, false, false]);
         model.lock_node(node_id(n_i, j), [false, true, true, false, false, false]);
     }
+    // Pin the axial rigid translation (unrestrained by the in-plane
+    // diaphragms) at the mid node of one end.
+    model.lock_node(node_id(0, n_j / 2), [true, true, true, false, false, false]);
     for element in 0..model.elements.len() {
         model.set_surface_load(element, [0.0, 0.0, load]);
     }
@@ -449,7 +471,6 @@ fn triangle_scordelis_lo_roof() {
 
 /// M15.16 Morley skew plate with the triangular shell element.
 #[test]
-#[ignore = "fixture mesh tuning pending (M15.12-16): geometry, loads, BCs and references in place; coarsen/refine per the printed errors — see STATUS.md Remaining #1"]
 fn morley_skew_plate_triangles() {
     let q = 1.0e-3;
     let d = 1.0e5_f64 * (1.0e-3_f64).powi(3) / (12.0 * (1.0 - 0.3 * 0.3));

@@ -371,3 +371,196 @@ mod tests {
 // ---------------------------------------------------------------------------
 // v1.7.0 - expression 6.10a/b, SLS frequent & quasi-permanent combinations
 // and continuous-beam pattern live loads.
+
+// ---------------------------------------------------------------------------
+// M16.18 - GEO Design Approach 1 (EN 1990 §6.4.5.2 + EN 1997-1 Annexe A).
+//
+// Two factored action sets are combined with two material sets:
+// - C1 = A1("+" M1("+" R1): gamma_G,sup 1.35 / gamma_G,inf 1.0 / gamma_Q 1.5
+//   with material factors 1.0 (strengths unfactored),
+// - C2 = A2("+" M2("+" R1): gamma_G,sup 1.0 / gamma_Q 1.3 with material
+//   factors gamma_phi' 1.25 / gamma_c' 1.25 / gamma_cu 1.4.
+// The values below are the French National Annex defaults
+// (NF EN 1997-1 / NF P 94-261); `GeoNationalAnnex` lets callers override them.
+
+/// National-annex partial-factor set for GEO Design Approach 1.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GeoNationalAnnex {
+    /// Set A1 partial factor on unfavourable permanent actions (combination C1).
+    pub a1_gamma_g_sup: f64,
+    /// Set A1 partial factor on favourable permanent actions (combination C1).
+    pub a1_gamma_g_inf: f64,
+    /// Set A1 partial factor on the leading variable action (combination C1).
+    pub a1_gamma_q: f64,
+    /// Set A2 partial factor on unfavourable permanent actions (combination C2).
+    pub a2_gamma_g_sup: f64,
+    /// Set A2 partial factor on favourable permanent actions (combination C2).
+    pub a2_gamma_g_inf: f64,
+    /// Set A2 partial factor on the leading variable action (combination C2).
+    pub a2_gamma_q: f64,
+    /// Set M1 factor applied to `tan phi'`, `c'` and `cu` (combination C1).
+    pub m1: f64,
+    /// Set M2 factor applied to `tan phi'` (combination C2).
+    pub m2_gamma_phi: f64,
+    /// Set M2 factor applied to `c'` (combination C2).
+    pub m2_gamma_cprime: f64,
+    /// Set M2 factor applied to `cu` (combination C2).
+    pub m2_gamma_cu: f64,
+}
+
+impl Default for GeoNationalAnnex {
+    /// French National Annex (NF EN 1997-1 / NF P 94-261) values:
+    /// C1 = A1(1.35 / 1.0 / 1.5) + M1(1.0) + R1(1.0),
+    /// C2 = A2(1.0 / 1.0 / 1.3) + M2(1.25 / 1.25 / 1.4) + R1(1.0).
+    fn default() -> Self {
+        Self {
+            a1_gamma_g_sup: 1.35,
+            a1_gamma_g_inf: 1.0,
+            a1_gamma_q: 1.5,
+            a2_gamma_g_sup: 1.0,
+            a2_gamma_g_inf: 1.0,
+            a2_gamma_q: 1.3,
+            m1: 1.0,
+            m2_gamma_phi: 1.25,
+            m2_gamma_cprime: 1.25,
+            m2_gamma_cu: 1.4,
+        }
+    }
+}
+
+/// One factored GEO DA1 combination (action set A + material set M + R1).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GeoDa1Combination {
+    /// Set name: `"C1"` (A1+M1+R1) or `"C2"` (A2+M2+R1).
+    pub set: &'static str,
+    /// Partial factor on unfavourable permanent actions.
+    pub gamma_g_sup: f64,
+    /// Partial factor on favourable permanent actions.
+    pub gamma_g_inf: f64,
+    /// Partial factor on the leading variable action.
+    pub gamma_q: f64,
+    /// Material factor applied to `tan phi'` by the associated M set.
+    pub gamma_phi: f64,
+    /// Material factor applied to `c'` by the associated M set.
+    pub gamma_cprime: f64,
+    /// Material factor applied to `cu` by the associated M set.
+    pub gamma_cu: f64,
+    /// Factored downward permanent action [`kN`].
+    pub v_g_sup: f64,
+    /// Factored permanent uplift (positive magnitude, subtracted) [`kN`].
+    pub v_g_inf: f64,
+    /// Factored variable action [`kN`].
+    pub v_q: f64,
+}
+
+impl GeoDa1Combination {
+    /// Total factored vertical action at the foundation base [`kN`].
+    #[must_use]
+    pub fn vertical(&self) -> f64 {
+        self.v_g_sup - self.v_g_inf + self.v_q
+    }
+
+    /// Human-readable label, e.g. `C1: 1.35G + 1.50Q`.
+    #[must_use]
+    pub fn label(&self) -> String {
+        let mut parts = vec![format!("{:.2}G", self.gamma_g_sup)];
+        if self.v_g_inf > 0.0 {
+            parts.push(format!("{:.2}G_inf", self.gamma_g_inf));
+        }
+        parts.push(format!("{:.2}Q", self.gamma_q));
+        format!("{}: {}", self.set, parts.join(" + "))
+    }
+}
+
+/// Builds the two GEO Design Approach 1 combinations C1 (A1+M1+R1) and
+/// C2 (A2+M2+R1) from the characteristic action resultants.
+///
+/// `g_sup` is the total downward permanent action, `g_inf` the total
+/// permanent uplift (positive magnitude) and `q` the total variable action.
+///
+/// # Panics
+///
+/// Never.
+#[must_use]
+pub fn geo_da1_combinations(
+    annex: GeoNationalAnnex,
+    g_sup: f64,
+    g_inf: f64,
+    q: f64,
+) -> (GeoDa1Combination, GeoDa1Combination) {
+    let c1 = GeoDa1Combination {
+        set: "C1",
+        gamma_g_sup: annex.a1_gamma_g_sup,
+        gamma_g_inf: annex.a1_gamma_g_inf,
+        gamma_q: annex.a1_gamma_q,
+        gamma_phi: annex.m1,
+        gamma_cprime: annex.m1,
+        gamma_cu: annex.m1,
+        v_g_sup: annex.a1_gamma_g_sup * g_sup,
+        v_g_inf: annex.a1_gamma_g_inf * g_inf,
+        v_q: annex.a1_gamma_q * q,
+    };
+    let c2 = GeoDa1Combination {
+        set: "C2",
+        gamma_g_sup: annex.a2_gamma_g_sup,
+        gamma_g_inf: annex.a2_gamma_g_inf,
+        gamma_q: annex.a2_gamma_q,
+        gamma_phi: annex.m2_gamma_phi,
+        gamma_cprime: annex.m2_gamma_cprime,
+        gamma_cu: annex.m2_gamma_cu,
+        v_g_sup: annex.a2_gamma_g_sup * g_sup,
+        v_g_inf: annex.a2_gamma_g_inf * g_inf,
+        v_q: annex.a2_gamma_q * q,
+    };
+    (c1, c2)
+}
+
+#[cfg(test)]
+mod geo_da1_tests {
+    use super::*;
+    use approx::assert_abs_diff_eq;
+
+    /// DA1 sets expose the French-NA action factors (A1/A2).
+    #[test]
+    fn da1_action_factors_match_french_na() {
+        let annex = GeoNationalAnnex::default();
+        let (c1, c2) = geo_da1_combinations(annex, 1000.0, 0.0, 300.0);
+        assert_abs_diff_eq!(c1.gamma_g_sup, 1.35);
+        assert_abs_diff_eq!(c1.gamma_g_inf, 1.0);
+        assert_abs_diff_eq!(c1.gamma_q, 1.5);
+        assert_abs_diff_eq!(c2.gamma_g_sup, 1.0);
+        assert_abs_diff_eq!(c2.gamma_q, 1.3);
+    }
+
+    /// DA1 material factors: C1 carries M1 (all 1.0), C2 carries M2.
+    #[test]
+    fn da1_material_factors_match_m1_m2() {
+        let annex = GeoNationalAnnex::default();
+        let (c1, c2) = geo_da1_combinations(annex, 0.0, 0.0, 0.0);
+        assert_abs_diff_eq!(c1.gamma_phi, 1.0);
+        assert_abs_diff_eq!(c1.gamma_cprime, 1.0);
+        assert_abs_diff_eq!(c1.gamma_cu, 1.0);
+        assert_abs_diff_eq!(c2.gamma_phi, 1.25);
+        assert_abs_diff_eq!(c2.gamma_cprime, 1.25);
+        assert_abs_diff_eq!(c2.gamma_cu, 1.4);
+    }
+
+    /// Canonical GEO example: 1000 kN permanent + 300 kN variable gives
+    /// V1 = 1800 kN (C1) and V2 = 1390 kN (C2).
+    #[test]
+    fn da1_vertical_resultants_1800_1390() {
+        let (c1, c2) = geo_da1_combinations(GeoNationalAnnex::default(), 1000.0, 0.0, 300.0);
+        assert_abs_diff_eq!(c1.vertical(), 1800.0, epsilon = 1e-9);
+        assert_abs_diff_eq!(c2.vertical(), 1390.0, epsilon = 1e-9);
+        assert_eq!(c1.label(), "C1: 1.35G + 1.50Q");
+        assert_eq!(c2.label(), "C2: 1.00G + 1.30Q");
+    }
+
+    /// Permanent uplift is subtracted with its own favourable factor.
+    #[test]
+    fn da1_uplift_uses_favourable_factor() {
+        let (c1, c2) = geo_da1_combinations(GeoNationalAnnex::default(), 1000.0, 100.0, 300.0);
+        assert_abs_diff_eq!(c1.vertical(), 1800.0 - 100.0, epsilon = 1e-9);
+        assert_abs_diff_eq!(c2.vertical(), 1390.0 - 100.0, epsilon = 1e-9);
+    }
+}

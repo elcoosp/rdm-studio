@@ -11,6 +11,8 @@
 //! `serde-wasm-bindgen` (structured pass-through, §2.2).
 
 pub mod buffers;
+pub mod dynamics;
+pub mod footings;
 pub mod surface_api;
 
 use std::collections::BTreeMap;
@@ -1339,7 +1341,7 @@ pub fn import_cad(bytes: &[u8], filename: &str, project_name: &str) -> Result<Js
 ///
 /// Returns a message string on malformed payloads or canonicalization
 /// failures.
-fn project_fingerprint_structure(project_json: &str) -> Result<String, String> {
+pub(crate) fn project_fingerprint_structure(project_json: &str) -> Result<String, String> {
     let project: rdm_model::ProjectFile =
         serde_json::from_str(project_json).map_err(|e| format!("malformed .rdm payload: {e}"))?;
     project.fingerprint().map_err(|e| e.to_string())

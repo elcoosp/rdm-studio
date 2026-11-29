@@ -131,6 +131,10 @@ msgstr "0 bytes in the cloud"
 msgid "100 % des calculs gratuits — Branding BET à 29 €/mois"
 msgstr ""
 
+#: src/routes/_marketing/index.tsx
+#~ msgid "100 % des calculs, normes et exports sont déjà gratuits et illimités. L'option Branding Bureau d'Études (29 €/mois, sans engagement) ajoute votre logo et cartouche personnalisé (cabinet, ingénieur, vérificateur) sur les résultats, notes PDF A4 et rapports .docx, et retire le filigrane RDM Studio."
+#~ msgstr ""
+
 #: src/components/LicenseModal.tsx
 msgid "100 % du solveur poutres 3D Timoshenko (EC3, P-Δ, flambement)"
 msgstr "100 % of the 3D beam Timoshenko solver (EC3, P-Δ, buckling)"
@@ -185,8 +189,8 @@ msgid "6 DDL verrouillables"
 msgstr "6 lockable DOFs"
 
 #: src/routes/_marketing/index.tsx
-msgid "À quoi sert le Pass Projet 48 h ?"
-msgstr "What is the 48 h Project Pass for?"
+#~ msgid "À quoi sert le Pass Projet 48 h ?"
+#~ msgstr "What is the 48 h Project Pass for?"
 
 #: src/routes/_studio/loads.tsx
 msgid "Acc"
@@ -676,8 +680,8 @@ msgid "Buton"
 msgstr "Strut"
 
 #: src/routes/_marketing/index.tsx
-msgid "C'est une journée de plein droit pour un besoin ponctuel : toutes les fonctions Pro (branding, multi-matériaux, BIM, exports) actives 48 h sur votre poste, sans abonnement ni compte. Idéal pour livrer une note de calcul signée ce week-end."
-msgstr "It is a full-access day for a one-off need: every Pro feature (branding, multi-material, BIM, exports) active for 48 h on your device, no subscription, no account. Ideal for delivering a signed calculation note this weekend."
+#~ msgid "C'est une journée de plein droit pour un besoin ponctuel : toutes les fonctions Pro (branding, multi-matériaux, BIM, exports) actives 48 h sur votre poste, sans abonnement ni compte. Idéal pour livrer une note de calcul signée ce week-end."
+#~ msgstr "It is a full-access day for a one-off need: every Pro feature (branding, multi-material, BIM, exports) active for 48 h on your device, no subscription, no account. Ideal for delivering a signed calculation note this weekend."
 
 #: src/components/LicenseModal.tsx
 msgid "Cabinet"
@@ -1583,8 +1587,8 @@ msgstr "Edition & branding"
 #~ msgstr "Discovery edition"
 
 #: src/routes/_studio/report.tsx
-msgid "Édition Découverte — Évaluation non contractuelle"
-msgstr "Discovery Edition — Non-contractual evaluation"
+#~ msgid "Édition Découverte — Évaluation non contractuelle"
+#~ msgstr "Discovery Edition — Non-contractual evaluation"
 
 #: src/components/LicenseModal.tsx
 #: src/routes/_marketing/index.tsx
@@ -2515,8 +2519,12 @@ msgstr "License"
 #~ msgstr "Licence & branding"
 
 #: src/routes/_marketing/legal.tsx
-msgid "Licence d'utilisation. L'édition Découverte est fournie gratuitement, pour un usage professionnel ou pédagogique, sous les termes de la licence open source du projet. L'édition Pro est concédée (non cédée) par clé RDM-PRO- : la clé d'essai débloque les fonctions Pro sur un poste, la licence perpétuelle les débloque durablement, l'abonnement mensuel tant qu'il est actif."
-msgstr "Licence of use. The Discovery edition is provided free of charge, for professional or educational use, under the project's open-source licence. The Pro edition is licensed (not sold) through an RDM-PRO- key: the trial key unlocks the Pro features on one machine, the perpetual licence unlocks them durably, and the monthly subscription for as long as it remains active."
+#~ msgid "Licence d'utilisation. L'édition Découverte est fournie gratuitement, pour un usage professionnel ou pédagogique, sous les termes de la licence open source du projet. L'édition Pro est concédée (non cédée) par clé RDM-PRO- : la clé d'essai débloque les fonctions Pro sur un poste, la licence perpétuelle les débloque durablement, l'abonnement mensuel tant qu'il est actif."
+#~ msgstr "Licence of use. The Discovery edition is provided free of charge, for professional or educational use, under the project's open-source licence. The Pro edition is licensed (not sold) through an RDM-PRO- key: the trial key unlocks the Pro features on one machine, the perpetual licence unlocks them durably, and the monthly subscription for as long as it remains active."
+
+#: src/routes/_marketing/legal.tsx
+msgid "Licence d'utilisation. L'édition Open Source est fournie gratuitement, sans aucun bridage des calculs, pour un usage professionnel ou pédagogique. L'option Branding Bureau d'Études (29 €/mois, sans engagement) personnalise vos résultats, notes PDF A4 et rapports .docx à l'image de votre cabinet."
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Licence Offline Pro"
@@ -3510,6 +3518,10 @@ msgid "Q"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
+#~ msgid "Qu'inclut l'option Branding Bureau d'Études à 29 €/mois ?"
+#~ msgstr ""
+
+#: src/routes/_marketing/index.tsx
 msgid "Quelles normes sont couvertes ?"
 msgstr "Which standards are covered?"
 
@@ -3568,6 +3580,10 @@ msgstr "Vector A4 report"
 #: src/components/ValidationModal.tsx
 msgid "RDM & Stabilité"
 msgstr "RDM & Stability"
+
+#: src/routes/_studio/report.tsx
+msgid "RDM Studio — Édition Open Source"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 #~ msgid "RDM Studio — Rapport de calcul"
@@ -4445,8 +4461,12 @@ msgstr "Wind — EN 1991-1-4"
 #~ msgstr "Vent & Neige EN 1991, auto-flambement EC3 §5.2.2 & pushover plastique"
 
 #: src/routes/_marketing/legal.tsx
-msgid "Vente. Les commandes d'abonnements ou de licences perpétuelles sont conclus directement avec l'éditeur au moment de l'ouverture de la boutique ; le droit de rétractation de 14 jours s'applique aux consommateurs pour tout contenu numérique non encore activé, conformément aux articles L221-18 et suivants du Code de la consommation. Les clés activées avant la rétractation donnent lieu à un remboursement au prorata des fonctions déjà utilisées."
-msgstr "Sales. Subscription or perpetual-licence orders are concluded directly with the publisher when the store opens; the 14-day right of withdrawal applies to consumers for any digital content not yet activated, in accordance with Articles L221-18 et seq. of the French Consumer Code. Keys activated before withdrawal give rise to a pro-rata refund for the features already used."
+msgid "Vente. Les commandes d'abonnement mensuel Branding Bureau d'Études sont conclues directement avec l'éditeur au moment de l'ouverture de la boutique ; le droit de rétractation de 14 jours s'applique aux consommateurs pour tout contenu numérique non encore activé, conformément aux articles L221-18 et suivants du Code de la consommation. Les clés activées avant la rétractation donnent lieu à un remboursement au prorata des fonctions déjà utilisées."
+msgstr ""
+
+#: src/routes/_marketing/legal.tsx
+#~ msgid "Vente. Les commandes d'abonnements ou de licences perpétuelles sont conclus directement avec l'éditeur au moment de l'ouverture de la boutique ; le droit de rétractation de 14 jours s'applique aux consommateurs pour tout contenu numérique non encore activé, conformément aux articles L221-18 et suivants du Code de la consommation. Les clés activées avant la rétractation donnent lieu à un remboursement au prorata des fonctions déjà utilisées."
+#~ msgstr "Sales. Subscription or perpetual-licence orders are concluded directly with the publisher when the store opens; the 14-day right of withdrawal applies to consumers for any digital content not yet activated, in accordance with Articles L221-18 et seq. of the French Consumer Code. Keys activated before withdrawal give rise to a pro-rata refund for the features already used."
 
 #: src/components/LicenseModal.tsx
 #: src/routes/_studio/report.tsx

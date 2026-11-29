@@ -861,7 +861,10 @@ function LoadsPage() {
           <p className="mt-1 text-[11px] text-ink-muted">
             <Trans>
               Appliqués aux charges nodales et ponctuelles de travée du cas{" "}
-              <span className="font-data">{CASES.find((c) => c.id === caseId)?.label}</span>.
+              <span className="font-data">
+                {_(CASES.find((c) => c.id === caseId)?.label ?? msg`G`)}
+              </span>
+              .
             </Trans>
           </p>
           <div className="mt-2 grid grid-cols-3 gap-1.5">

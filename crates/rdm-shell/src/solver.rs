@@ -1,0 +1,371 @@
+//! Shell model assembly & sparse solve (strict SI, faer `LLᵀ`).
+//!
+//! Assembles [`crate::shell24::ShellQuad24`] and [`crate::tri18::ShellTri18`]
+//! elements over a shared node table with the 6-DOF-per-node layout, locks
+//! DOFs, applies nodal loads / element pressures and solves the reduced
+//! system with the same sparse Cholesky pipeline as the M13 2D solver.
+
+use faer::Side;
+use faer::linalg::solvers::Solve;
+use faer::sparse::linalg::solvers::{Llt, SymbolicLlt};
+use faer::sparse::{SparseColMat, Triplet};
+
+use crate::kernel::ElasticMaterial;
+use crate::plane::KernelError;
+use crate::shell24::ShellQuad24;
+use crate::tri18::ShellTri18;
+
+/// Shell solving errors.
+#[derive(Debug, Clone, PartialEq, thiserror::Error)]
+pub enum ShellSolveError {
+    /// The model has no free DOF or is insufficiently restrained.
+    #[error("unstable shell model: {message}")]
+    Unstable {
+        /// Explanation.
+        message: String,
+    },
+    /// Sparse factorization failure.
+    #[error("shell sparse error: {message}")]
+    Sparse {
+        /// Underlying faer message.
+        message: String,
+    },
+    /// Element construction failure (degenerate geometry / frame).
+    #[error("shell element error: {message}")]
+    Element {
+        /// Explanation.
+        message: String,
+    },
+}
+
+impl From<KernelError> for ShellSolveError {
+    fn from(value: KernelError) -> Self {
+        Self::Element {
+            message: value.to_string(),
+        }
+    }
+}
+
+/// One assembled shell element (typed reference into the model).
+#[derive(Debug, Clone)]
+pub enum ShellElementRef {
+    /// 4-node quadrilateral shell.
+    Quad24(ShellQuad24, [usize; 4]),
+    /// 3-node triangular shell.
+    Tri18(ShellTri18, [usize; 3]),
+}
+
+impl ShellElementRef {
+    /// The element's global node ids.
+    #[must_use]
+    pub fn node_ids(&self) -> Vec<usize> {
+        match self {
+            Self::Quad24(_, nodes) => nodes.to_vec(),
+            Self::Tri18(_, nodes) => nodes.to_vec(),
+        }
+    }
+}
+
+/// A shell finite-element model (6 DOF per node: `ux, uy, uz, θx, θy, θz`).
+///
+/// Rotational DOFs follow the shell library convention (negative of the
+/// physical right-hand rotation); loads given through [`ShellModel::point_load`]
+/// are physical global forces/moments and are transformed accordingly.
+#[derive(Debug, Clone, Default)]
+pub struct ShellModel {
+    /// Global node coordinates (m).
+    pub nodes: Vec<[f64; 3]>,
+    /// Assembled elements.
+    pub elements: Vec<ShellElementRef>,
+    /// Locked global DOFs (per node: `[bool; 6]`).
+    locked: Vec<[bool; 6]>,
+    /// Nodal forces (fx, fy, fz) and moments (mx, my, mz) in the global
+    /// frame, indexed by node.
+    forces: Vec<[f64; 6]>,
+    /// Element pressures (Pa, along the element normal) indexed by element.
+    pressures: Vec<f64>,
+    /// Element surface loads (N/m², global components) indexed by element.
+    surface_loads: Vec<[f64; 3]>,
+}
+
+impl ShellModel {
+    /// Creates a model over the given node coordinates.
+    #[must_use]
+    pub fn new(nodes: Vec<[f64; 3]>) -> Self {
+        let n = nodes.len();
+        Self {
+            nodes,
+            elements: Vec::new(),
+            locked: vec![[false; 6]; n],
+            forces: vec![[0.0_f64; 6]; n],
+            pressures: Vec::new(),
+            surface_loads: Vec::new(),
+        }
+    }
+
+    /// Adds a quadrilateral shell element; returns its element index.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ShellSolveError::Element`] on degenerate geometry.
+    pub fn add_quad24(
+        &mut self,
+        node_ids: [usize; 4],
+        material: ElasticMaterial,
+        thickness: f64,
+        reference: [f64; 3],
+    ) -> Result<usize, ShellSolveError> {
+        let mut coords = [[0.0_f64; 3]; 4];
+        for (slot, &id) in coords.iter_mut().zip(node_ids.iter()) {
+            *slot = self.nodes[id];
+        }
+        let element = ShellQuad24::new(coords, material, thickness, reference)?;
+        self.pressures.push(0.0);
+        self.surface_loads.push([0.0; 3]);
+        self.elements
+            .push(ShellElementRef::Quad24(element, node_ids));
+        Ok(self.elements.len() - 1)
+    }
+
+    /// Adds a triangular shell element; returns its element index.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ShellSolveError::Element`] on degenerate geometry.
+    pub fn add_tri18(
+        &mut self,
+        node_ids: [usize; 3],
+        material: ElasticMaterial,
+        thickness: f64,
+        reference: [f64; 3],
+    ) -> Result<usize, ShellSolveError> {
+        let mut coords = [[0.0_f64; 3]; 3];
+        for (slot, &id) in coords.iter_mut().zip(node_ids.iter()) {
+            *slot = self.nodes[id];
+        }
+        let element = ShellTri18::new(coords, material, thickness, reference)?;
+        self.pressures.push(0.0);
+        self.surface_loads.push([0.0; 3]);
+        self.elements
+            .push(ShellElementRef::Tri18(element, node_ids));
+        Ok(self.elements.len() - 1)
+    }
+
+    /// Locks DOFs of one node (`ux, uy, uz, θx, θy, θz` — physical
+    /// meanings; rotations follow the stored convention).
+    pub fn lock_node(&mut self, node: usize, locked: [bool; 6]) {
+        for d in 0..6 {
+            self.locked[node][d] |= locked[d];
+        }
+    }
+
+    /// Applies a nodal load: forces (N) and moments (N·m) in the GLOBAL
+    /// frame with physical signs.
+    pub fn point_load(&mut self, node: usize, forces: [f64; 3], moments: [f64; 3]) {
+        for (d, value) in forces.iter().enumerate() {
+            self.forces[node][d] += *value;
+        }
+        // Moments negate under the stored-rotation convention.
+        for (d, value) in moments.iter().enumerate() {
+            self.forces[node][3 + d] -= *value;
+        }
+    }
+
+    /// Sets the pressure (Pa) of one element (positive pushes along the
+    /// element normal).
+    pub fn set_pressure(&mut self, element_index: usize, pressure: f64) {
+        self.pressures[element_index] = pressure;
+    }
+
+    /// Sets a global-frame surface load (N/m² per component) of one
+    /// element (e.g. gravity-driven roof loads on curved shells).
+    pub fn set_surface_load(&mut self, element_index: usize, load_per_area: [f64; 3]) {
+        self.surface_loads[element_index] = load_per_area;
+    }
+
+    /// Total DOF count.
+    #[must_use]
+    pub fn dof_count(&self) -> usize {
+        6 * self.nodes.len()
+    }
+
+    /// Assembles the global stiffness triplets (upper triangle) and the
+    /// load vector.
+    fn assemble(&self) -> (Vec<Triplet<usize, usize, f64>>, Vec<f64>) {
+        let ndof = self.dof_count();
+        let mut triplets: Vec<Triplet<usize, usize, f64>> = Vec::new();
+        let mut force = vec![0.0_f64; ndof];
+        for (element_index, element) in self.elements.iter().enumerate() {
+            match element {
+                ShellElementRef::Quad24(quad, ids) => {
+                    let k_global = quad.stiffness_global();
+                    for (i, &ni) in ids.iter().enumerate() {
+                        for (j, &nj) in ids.iter().enumerate() {
+                            for a in 0..6 {
+                                for b in 0..6 {
+                                    let gi = 6 * ni + a;
+                                    let gj = 6 * nj + b;
+                                    if gi > gj {
+                                        continue;
+                                    }
+                                    triplets.push(Triplet::new(
+                                        gi,
+                                        gj,
+                                        k_global[6 * i + a][6 * j + b],
+                                    ));
+                                }
+                            }
+                        }
+                    }
+                    let pressure = self.pressures[element_index];
+                    if pressure.abs() > f64::EPSILON {
+                        let f_global = quad.pressure_load_global(pressure);
+                        for (i, &ni) in ids.iter().enumerate() {
+                            for a in 0..6 {
+                                force[6 * ni + a] += f_global[6 * i + a];
+                            }
+                        }
+                    }
+                    let surface = self.surface_loads[element_index];
+                    if surface[0].abs() + surface[1].abs() + surface[2].abs() > f64::EPSILON {
+                        let f_global = quad.surface_load_global(surface);
+                        for (i, &ni) in ids.iter().enumerate() {
+                            for a in 0..6 {
+                                force[6 * ni + a] += f_global[6 * i + a];
+                            }
+                        }
+                    }
+                }
+                ShellElementRef::Tri18(tri, ids) => {
+                    let k_global = tri.stiffness_global();
+                    for (i, &ni) in ids.iter().enumerate() {
+                        for (j, &nj) in ids.iter().enumerate() {
+                            for a in 0..6 {
+                                for b in 0..6 {
+                                    let gi = 6 * ni + a;
+                                    let gj = 6 * nj + b;
+                                    if gi > gj {
+                                        continue;
+                                    }
+                                    triplets.push(Triplet::new(
+                                        gi,
+                                        gj,
+                                        k_global[6 * i + a][6 * j + b],
+                                    ));
+                                }
+                            }
+                        }
+                    }
+                    let pressure = self.pressures[element_index];
+                    if pressure.abs() > f64::EPSILON {
+                        let f_global = tri.pressure_load_global(pressure);
+                        for (i, &ni) in ids.iter().enumerate() {
+                            for a in 0..6 {
+                                force[6 * ni + a] += f_global[6 * i + a];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for (node, f_node) in self.forces.iter().enumerate() {
+            for d in 0..6 {
+                force[6 * node + d] += f_node[d];
+            }
+        }
+        (triplets, force)
+    }
+
+    /// Assembles the global stiffness triplets (upper triangle, stored
+    /// rotation convention). Exposed for load-based patch tests and for
+    /// the M15.31 mixed beam–shell assembly.
+    #[must_use]
+    pub fn stiffness_triplets(&self) -> Vec<Triplet<usize, usize, f64>> {
+        let (triplets, _) = self.assemble();
+        triplets
+    }
+
+    /// Reduces over the free DOFs, factorizes (`LLᵀ`) and solves.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ShellSolveError`] when the restraint pattern is unstable
+    /// or the factorization fails.
+    pub fn solve(&self) -> Result<ShellSolution, ShellSolveError> {
+        let ndof = self.dof_count();
+        let (triplets, force) = self.assemble();
+        let locked_flat: Vec<bool> = self.locked.iter().flat_map(|l| l.iter().copied()).collect();
+        let free: Vec<usize> = (0..ndof).filter(|&d| !locked_flat[d]).collect();
+        if free.is_empty() {
+            return Err(ShellSolveError::Unstable {
+                message: "every shell DOF is restrained".to_owned(),
+            });
+        }
+        let mut free_index = vec![usize::MAX; ndof];
+        for (slot, &dof) in free.iter().enumerate() {
+            free_index[dof] = slot;
+        }
+        let mut reduced: Vec<Triplet<usize, usize, f64>> = Vec::new();
+        for t in &triplets {
+            let (i, j, v) = (t.row, t.col, t.val);
+            if locked_flat[i] || locked_flat[j] {
+                continue;
+            }
+            let (fi, fj) = (free_index[i], free_index[j]);
+            if fi == usize::MAX || fj == usize::MAX || fi > fj {
+                continue;
+            }
+            reduced.push(Triplet::new(fi, fj, v));
+        }
+        let n_free = free.len();
+        let matrix = SparseColMat::<usize, f64>::try_new_from_triplets(n_free, n_free, &reduced)
+            .map_err(|e| ShellSolveError::Sparse {
+                message: e.to_string(),
+            })?;
+        let symbolic = SymbolicLlt::try_new(matrix.symbolic(), Side::Upper).map_err(|e| {
+            ShellSolveError::Unstable {
+                message: format!("symbolic factorization failed: {e}"),
+            }
+        })?;
+        let llt =
+            Llt::try_new_with_symbolic(symbolic, matrix.as_ref(), Side::Upper).map_err(|e| {
+                ShellSolveError::Unstable {
+                    message: format!("the restrained shell model is unstable ({e})"),
+                }
+            })?;
+        let mut rhs = faer::Mat::<f64>::zeros(n_free, 1);
+        for (slot, &dof) in free.iter().enumerate() {
+            rhs[(slot, 0)] = force[dof];
+        }
+        llt.solve_in_place(&mut rhs);
+        let mut dof_values = vec![0.0_f64; ndof];
+        for (slot, &dof) in free.iter().enumerate() {
+            dof_values[dof] = rhs[(slot, 0)];
+        }
+        Ok(ShellSolution { dof_values })
+    }
+}
+
+/// Solved shell model: global DOF values per node (`ux, uy, uz, θx, θy, θz`).
+#[derive(Debug, Clone)]
+pub struct ShellSolution {
+    /// Flat DOF values, 6 entries per node.
+    pub dof_values: Vec<f64>,
+}
+
+impl ShellSolution {
+    /// 6-DOF displacement vector of one node (global frame, shell rotation
+    /// convention).
+    #[must_use]
+    pub fn node_dofs(&self, node: usize) -> [f64; 6] {
+        let base = 6 * node;
+        [
+            self.dof_values[base],
+            self.dof_values[base + 1],
+            self.dof_values[base + 2],
+            self.dof_values[base + 3],
+            self.dof_values[base + 4],
+            self.dof_values[base + 5],
+        ]
+    }
+}

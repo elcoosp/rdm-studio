@@ -533,22 +533,21 @@ function LoadsPage() {
           </Trans>
         </p>
         <div className="mt-2.5 flex flex-col gap-2">
-          <Button
-            variant="outline"
             size="sm"
             className="w-full justify-center whitespace-nowrap"
             data-testid="generate-pattern-loads"
             disabled={patternBusy}
             onClick={() => {
               setPatternBusy(true);
-              void computePatternLoads(project.structure)
+              feaClient
+                .patternLoadsEnvelope(project)
                 .then((res) => {
                   setPattern(res);
                   if (res.n_spans === 0) {
-                    toast.info(t`Aucune travée continue détectée (≥ 2 travées alignées requises)`);
+                    toast.error(t`Aucune travée continue détectée (barres alignées X + appuis Uz)`);
                   } else {
                     toast.success(
-                      `${res.n_spans} travées · ${res.patterns.length} sous-cas en damier EN 1990 générés`,
+                      t`${res.n_spans} travées · ${res.patterns.length} sous-cas générés (damier EN 1990)`,
                     );
                   }
                   void trackProductEvent("pattern_loads_generated", { spans: res.n_spans });
@@ -557,7 +556,7 @@ function LoadsPage() {
                 .finally(() => setPatternBusy(false));
             }}
           >
-            <Trans>Travées alternées (EN 1990)</Trans>
+            Travées alternées (EN 1990)
           </Button>
           <Button
             variant="outline"

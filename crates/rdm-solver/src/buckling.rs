@@ -446,7 +446,7 @@ fn spring_column_pencil(
     // 36/3L/4L² entries are tabulated at that scale).
     let scale_g = 1.0 / (30.0 * seg);
 
-    let mut assemble = |block: &[[f64; 4]; 4], matrix: &mut DMatrix<f64>, scale: f64| {
+    let assemble = |block: &[[f64; 4]; 4], matrix: &mut DMatrix<f64>, scale: f64| {
         for seg_index in 0..N_SEG {
             // Local DOFs of one segment: [u_i, r_i, u_i+1, r_i+1].
             let a_u = dof_u(seg_index);
@@ -560,16 +560,27 @@ pub fn column_buckling_lengths(
     let split_y_end = restraint_stiffness(structure, data.n_end, beam_id, |s| s.iy);
     let split_z_start = restraint_stiffness(structure, data.n_start, beam_id, |s| s.iz);
     let split_z_end = restraint_stiffness(structure, data.n_end, beam_id, |s| s.iz);
-    // Released column ends lose the restraint entirely.
-    let (ky1, ky2) = if data.releases_start[4] || data.releases_start[5] {
-        (0.0, split_y_end)
+    // Released column ends lose the restraint entirely (each end judged
+    // from its own release table: start release → k1, end release → k2).
+    let ky1 = if data.releases_start[4] || data.releases_start[5] {
+        0.0
     } else {
-        (split_y_start, split_y_end)
+        split_y_start
     };
-    let (kz1, kz2) = if data.releases_start[3] || data.releases_start[5] {
-        (0.0, split_z_end)
+    let ky2 = if data.releases_end[4] || data.releases_end[5] {
+        0.0
     } else {
-        (split_z_start, split_z_end)
+        split_y_end
+    };
+    let kz1 = if data.releases_start[3] || data.releases_start[5] {
+        0.0
+    } else {
+        split_z_start
+    };
+    let kz2 = if data.releases_end[3] || data.releases_end[5] {
+        0.0
+    } else {
+        split_z_end
     };
     let _ = k_rest_about_y;
     let _ = k_rest_about_z;

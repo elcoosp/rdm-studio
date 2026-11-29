@@ -1,6 +1,137 @@
 import { useEffect, useState } from "react";
 import type { WorkerRequest } from "./fea.worker";
 
+// ---------------------------------------------------------------------------
+// M16.13–M16.16 — chunked time-history dynamics (DYN_* priority lane).
+// The worker contract (request / poll / cancel message names, poll status
+// shape and result DTO) is documented in `bindings/rdm-wasm/README.md`.
+// ---------------------------------------------------------------------------
+
+/** One min/max envelope pair, one entry per probe / support column. */
+export interface DynEnvelope {
+  min: number[];
+  max: number[];
+}
+
+/** M16.13 `DynamicsResult` (results_version 1): envelopes + probe
+ * histories only — NO full-field history (O((probes + supports) × steps)). */
+export interface DynamicsResultDto {
+  results_version: number;
+  dt: number;
+  n_steps: number;
+  probe_dofs: number[];
+  support_dofs: number[];
+  displacement_envelope: DynEnvelope;
+  velocity_envelope: DynEnvelope;
+  acceleration_envelope: DynEnvelope;
+  absolute_acceleration_envelope: DynEnvelope;
+  reaction_envelope: DynEnvelope;
+  /** Row-major `(n_steps + 1) × n_probes` histories (SI). */
+  probe_displacement: number[];
+  probe_velocity: number[];
+  probe_acceleration: number[];
+  probe_absolute_acceleration: number[];
+  /** Row-major `(n_steps + 1) × n_supports` (empty without supports). */
+  reactions: number[];
+}
+
+/** Live poll progress of the chunked Newmark run. */
+export interface DynProgress {
+  step: number;
+  total_steps: number;
+}
+
+/** M16.19–M16.20 facade: `rdm_foundation::FootingDesign` (SI + kN readouts). */
+export interface FootingDesignDto {
+  name: string;
+  kind: string;
+  dims_m: [number, number, number];
+  concrete: string;
+  cnom_mm: number;
+  combinations: {
+    kind: string;
+    label: string;
+    v_kn: number;
+    hx_kn: number;
+    hy_kn: number;
+    mx_knm: number;
+    my_knm: number;
+    e_b_m: number;
+    e_l_m: number;
+    b_prime_m: number;
+    l_prime_m: number;
+    area_m2: number;
+    q_ed_kpa: number;
+  }[];
+  bearing: { kind: string; material_set: string; q_rd_kpa: number; ratio: number }[];
+  flexure: {
+    direction: string;
+    method: string;
+    m_ed_knm_m: number;
+    d_mm: number;
+    x_mm: number;
+    z_mm: number;
+    as_req_mm2_m: number;
+    as_min_mm2_m: number;
+    width_mm: number;
+    bars: {
+      name: string;
+      diameter_mm: number;
+      count: number;
+      spacing_mm: number | null;
+      as_prov_mm2: number;
+    };
+    m_rd_knm_m: number;
+    explanation: string;
+  }[];
+  punching: {
+    v_ed_kn: number;
+    v_ed_red_kn: number;
+    beta: number;
+    u1_mm: number;
+    u0_mm: number;
+    w1_mm3: number;
+    v_ed_mpa: number;
+  } | null;
+  one_way_shear: { direction: string; a_crit_m: number; v_ed_kn_m: number; v_rdc_kn_m: number; ratio: number }[];
+  anchorage: { direction: string; phi_mm: number; fbd_mpa: number; lb_rqd_mm: number; available_mm: number; ratio: number }[];
+  sls: { q_char_kpa: number; q_qp_kpa: number; area_char_m2: number; settlement_mm: number | null; settlement_influence: number | null };
+  volume_m3: number;
+  steel_mass_kg: number;
+  steel_mass_note: string;
+  utilisations: { check: string; value: number; limit: number; ratio: number; clause: string; trace: string }[];
+}
+
+/** M16.15: EN 1998-1 §3.2.3.1.2 acceptance report of a synthesized record. */
+export interface AcceptanceReportDto {
+  stationary_duration_s: number;
+  pga_ratio: number;
+  spectrum_points: number[];
+  spectrum_ratios: number[];
+  min_spectrum_ratio: number;
+  pass: boolean;
+}
+
+/** M16.15: synthesized record + its acceptance report (dyn_synthesize_record). */
+export interface SynthRecordDto {
+  record: { name: string; dt: number; accelerations: number[]; unit: string; source: string };
+  acceptance: AcceptanceReportDto;
+}
+
+/** M16.15: one processed acceleration record (rdm-dyn serde shape). */
+export interface ProcessedRecordDto {
+  name: string;
+  dt: number;
+  accelerations: number[];
+  velocity: number[];
+  displacement: number[];
+  pga: number;
+  arias_intensity: number;
+  periods: number[];
+  sa: number[];
+  sd: number[];
+}
+
 /** Typed result of a solve (mirrors SolveReport in rdm-wasm). */
 export interface CombinationReport {
   kind: string;
@@ -324,7 +455,12 @@ export type EngineFn =
   | "solve_surface_json"
   | "storey_drift_json"
   | "import_bim"
-  | "solve_fem2d_json";
+  | "solve_fem2d_json"
+  // M16.15 / M16.33: dynamics record utilities + footing design facade.
+  | "design_footing"
+  | "dyn_import_record"
+  | "dyn_process_record"
+  | "dyn_synthesize_record";
 
 // ---------------------------------------------------------------------------
 // M13.3 — 2D plane stress/strain & DKT plate-bending studio (strict SI)
@@ -555,7 +691,19 @@ interface LanePending {
   reject: (fault: SolveFault) => void;
 }
 
+/** M16.13: pending `DYN_TIME_HISTORY` job (progress callback + settle). */
+interface DynPending {
+  onProgress: (progress: DynProgress) => void;
+  resolve: (result: DynamicsResultDto) => void;
+  reject: (fault: SolveFault) => void;
+}
+
 const lanePending = new Map<number, LanePending>();
+/** M16.13: in-flight time-history jobs keyed by token (latest wins). */
+const dynPending = new Map<number, DynPending>();
+let dynTokenCounter = 0;
+/** M16.13: token of the latest `solveDynamicsTimeHistory` call. */
+let activeDynToken = 0;
 /** v2.0.1: engine replies are routed by unique monotonically increasing
  * `callId` (echoed by the worker) — concurrent calls to the same WASM
  * function never overwrite each other's Promise callbacks. */
@@ -662,7 +810,11 @@ class FeaClient {
         | { type: "CASE_RESULT"; token: number; response: unknown }
         | { type: "CASE_FAULT"; token: number; fault: SolveFault }
         | { type: "VALIDATION_RESULT"; results: BenchResultDto[] }
-        | { type: "ENGINE_RESULT"; callId: number; fn: string; result: unknown };
+        | { type: "ENGINE_RESULT"; callId: number; fn: string; result: unknown }
+        | { type: "DYN_PROGRESS"; token: number; step: number; total_steps: number }
+        | { type: "DYN_RESULT"; token: number; report: DynamicsResultDto }
+        | { type: "DYN_FAULT"; token: number; fault: SolveFault }
+        | { type: "DYN_CANCELLED"; token: number };
       // v1.8.0: lane messages bypass the ordered queue (priority lanes).
       if (
         data.type === "LIVE_RESULT" ||
@@ -670,7 +822,11 @@ class FeaClient {
         data.type === "CASE_RESULT" ||
         data.type === "CASE_FAULT" ||
         data.type === "VALIDATION_RESULT" ||
-        data.type === "ENGINE_RESULT"
+        data.type === "ENGINE_RESULT" ||
+        data.type === "DYN_PROGRESS" ||
+        data.type === "DYN_RESULT" ||
+        data.type === "DYN_FAULT" ||
+        data.type === "DYN_CANCELLED"
       ) {
         if (data.type === "LIVE_RESULT") {
           lanePending.get(data.token)?.resolve(undefined);
@@ -690,6 +846,23 @@ class FeaClient {
           if (pending !== null) {
             pending.resolve(data.results);
           }
+        } else if (data.type === "DYN_PROGRESS") {
+          const pending = dynPending.get(data.token);
+          if (pending !== undefined) {
+            pending.onProgress({ step: data.step, total_steps: data.total_steps });
+          }
+        } else if (data.type === "DYN_RESULT") {
+          const pending = dynPending.get(data.token);
+          dynPending.delete(data.token);
+          pending?.resolve(data.report);
+        } else if (data.type === "DYN_FAULT") {
+          const pending = dynPending.get(data.token);
+          dynPending.delete(data.token);
+          pending?.reject(data.fault);
+        } else if (data.type === "DYN_CANCELLED") {
+          const pending = dynPending.get(data.token);
+          dynPending.delete(data.token);
+          pending?.reject({ kind: "cancelled", message: "time history cancelled" });
         } else {
           const pending = enginePending.get(data.callId);
           if (pending !== undefined) {
@@ -836,6 +1009,115 @@ class FeaClient {
   /** v2.0.2: legacy v1 `.rdm` migration through the worker. */
   migrateProjectJson(projectJson: string): Promise<string> {
     return this.engineCall("migrate_project_json", projectJson) as Promise<string>;
+  }
+
+  /**
+   * M16.13–M16.15: chunked Newmark time-history run on the DYN_* lane
+   * (README contract): the worker builds `new DynamicsJob(requestJson)`,
+   * polls window-by-window (each poll posts `DYN_PROGRESS`), yields to the
+   * event loop so `cancelDynamics` can dispatch, and settles with
+   * `DYN_RESULT` / `DYN_FAULT` / `DYN_CANCELLED`. Starting a new run
+   * supersedes any in-flight one (latest-wins, like the live solve lane).
+   */
+  solveDynamicsTimeHistory(
+    requestJson: string,
+    onProgress: (progress: DynProgress) => void,
+  ): Promise<DynamicsResultDto> {
+    // Latest-wins: a newer request supersedes the previous run.
+    for (const [pendingToken, pending] of dynPending) {
+      pending.reject({ kind: "superseded", message: "a newer time-history run started" });
+      dynPending.delete(pendingToken);
+      this.worker.postMessage({ type: "CANCEL_DYN", token: pendingToken } satisfies WorkerRequest);
+    }
+    const token = ++dynTokenCounter;
+    activeDynToken = token;
+    return new Promise<DynamicsResultDto>((resolve, reject) => {
+      dynPending.set(token, {
+        onProgress,
+        resolve,
+        reject,
+      });
+      this.worker.postMessage({
+        type: "DYN_TIME_HISTORY",
+        token,
+        requestJson,
+      } satisfies WorkerRequest);
+    });
+  }
+
+  /** M16.13: cancels the in-flight time-history run (idempotent). */
+  cancelDynamics(): void {
+    if (activeDynToken > 0 && dynPending.has(activeDynToken)) {
+      this.worker.postMessage({ type: "CANCEL_DYN", token: activeDynToken } satisfies WorkerRequest);
+    }
+  }
+
+  /**
+   * M16.33: EC2/EC7 pad/strip footing design from a reactions table.
+   * Thin wrapper over the `design_footing` facade (glue note: the facade
+   * takes two JSON strings — rows `{name, kind?, n_kn, vx_kn, vy_kn,
+   * my_knm, mz_knm}` and `FootingOptions` minus the load table).
+   */
+  designFooting(
+    reactionsRows: {
+      name: string;
+      kind?: string;
+      n_kn: number;
+      vx_kn: number;
+      vy_kn: number;
+      my_knm: number;
+      mz_knm: number;
+    }[],
+    options: Record<string, unknown>,
+  ): Promise<FootingDesignDto> {
+    return this.engineCall(
+      "design_footing",
+      JSON.stringify(reactionsRows),
+      JSON.stringify(options),
+    ).then((r) => {
+      if (
+        r !== null &&
+        typeof r === "object" &&
+        (r as { kind?: unknown }).kind === "Fault"
+      ) {
+        throw new Error((r as { message?: string }).message ?? "footing design fault");
+      }
+      return r as FootingDesignDto;
+    });
+  }
+
+  /** M16.15: imports an acceleration record (`""` = auto-detect format). */
+  importDynRecord(text: string, format = ""): Promise<Record<string, unknown>> {
+    return this.engineCall("dyn_import_record", text, format).then((r) => {
+      if (r !== null && typeof r === "object" && (r as { kind?: unknown }).kind === "Fault") {
+        throw new Error((r as { message?: string }).message ?? "record import fault");
+      }
+      return r as Record<string, unknown>;
+    });
+  }
+
+  /** M16.15: processes a record (baseline, PGA scale, spectra; `""` = defaults). */
+  processDynRecord(
+    text: string,
+    format = "",
+    optionsJson = "",
+  ): Promise<ProcessedRecordDto> {
+    return this.engineCall("dyn_process_record", text, format, optionsJson).then((r) => {
+      if (r !== null && typeof r === "object" && (r as { kind?: unknown }).kind === "Fault") {
+        throw new Error((r as { message?: string }).message ?? "record processing fault");
+      }
+      return r as ProcessedRecordDto;
+    });
+  }
+
+  /** M16.15: EN 1998-1 spectrum-matched synthetic record + acceptance report. */
+  synthesizeDynRecord(spec: Record<string, unknown>): Promise<SynthRecordDto> {
+    return this.engineCall("dyn_synthesize_record", spec).then((r) => {
+      if (r !== null && typeof r === "object" && (r as { kind?: unknown }).kind === "Fault") {
+        throw new Error((r as { message?: string }).message ?? "synthesis fault");
+      }
+      return r as SynthRecordDto;
+    });
   }
 
   /**

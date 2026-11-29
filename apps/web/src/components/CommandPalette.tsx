@@ -28,6 +28,11 @@ import {
   Spline,
   Wrench,
   CloudSnow,
+  Activity,
+  Landmark,
+  Table2,
+  MessageSquareText,
+  Lock,
 } from "lucide-react";
 import { BoxSelect, FlipHorizontal2, Merge, Move, Play, Repeat, RotateCw } from "lucide-react";
 import { ReleaseHinge } from "@rdm-studio/ui/icons";
@@ -366,6 +371,41 @@ export function CommandPalette({
                 icon={CloudSnow}
                 label={t`Générateur Vent & Neige (EN 1991)`}
                 onSelect={() => fire("rdm-open-climatic-loads")}
+              />
+              {/* M16.15: the time-history dynamics lens (chunked Newmark). */}
+              <PaletteRow
+                icon={Activity}
+                label={t`Lentille temporelle — sollicitation dynamique`}
+                shortcut="⌥D"
+                onSelect={() => fire("rdm-open-dynamics")}
+              />
+              {/* M16.33: the EC2/EC7 footing studio. */}
+              <PaletteRow
+                icon={Landmark}
+                label={t`Studio semelles (EN 1997-1 / EC2)`}
+                shortcut="⌥F"
+                onSelect={() => fire("rdm-open-footing-studio")}
+              />
+              {/* M16.34: the per-support foundation batch table. */}
+              <PaletteRow
+                icon={Table2}
+                label={t`Tableau des fondations — descente de charges`}
+                shortcut="⌥B"
+                onSelect={() => fire("rdm-open-foundation-table")}
+              />
+              {/* M16.43: the signed review thread. */}
+              <PaletteRow
+                icon={MessageSquareText}
+                label={t`Revue signée du modèle`}
+                shortcut="⌥M"
+                onSelect={() => fire("rdm-open-review")}
+              />
+              {/* M16.37–40: the encrypted share snapshot. */}
+              <PaletteRow
+                icon={Lock}
+                label={t`Partager l'instantané chiffré`}
+                shortcut="⌥L"
+                onSelect={() => fire("rdm-open-share")}
               />
               <PaletteRow icon={Languages} label={t`Basculer FR / EN`} onSelect={toggleLocale} />
               <PaletteRow

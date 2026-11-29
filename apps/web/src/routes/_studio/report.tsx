@@ -32,6 +32,8 @@ import {
 } from "@/wasmBridge/workerClient";
 import { buildReportHtml } from "@/export/pdfTakumiReport";
 import { downloadDocx, type DocxBlock, type DocxTable, type CoverMeta } from "@/export/docxExport";
+// M16.35: footing chapter (session registry + docx blocks) — module NEW file.
+import { FootingReportChapter, footingDocxBlocks } from "@/export/footingReportChapter";
 import type { CompositeSectionResult, StoreyDriftResult } from "@/wasmBridge/workerClient";
 import {
   getConnectionCheck,
@@ -390,6 +392,9 @@ function ReportPage() {
               SVG diagram, full geometric property table and the EN 1993-1-1
               Table 5.2 classification, whenever composite sections exist. */}
           <CompositeReportChapter />
+          {/* M16.35: Semelles/Fondations chapter whenever a footing session
+              (studio design or foundation-table batch) was recorded. */}
+          <FootingReportChapter />
           {/* M12.5: advanced analyses chapters render whenever present. */}
           <ConnectionReportChapter />
           <MovingReportChapter />
@@ -1409,6 +1414,8 @@ function ReportBuilder({
         }
       }
     }
+    // M16.35: the footing chapter rides the .docx payload whenever present.
+    out.push(...footingDocxBlocks());
     out.push({
       kind: "paragraph",
       text: `Empreinte SHA-256 du modèle : ${fingerprint ?? "…"} — document généré par RDM Studio v2.0.0.`,

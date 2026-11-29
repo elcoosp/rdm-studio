@@ -86,7 +86,12 @@ export type TelemetryEventKind =
   | "pattern_loads_generated"
   | "support_inclined"
   | "connection_check_run"
-  | "moving_train_run";
+  | "moving_train_run"
+  // M16: dynamics lens / footing studio / share links / review
+  | "dynamics_solve_started"
+  | "footing_designed"
+  | "share_link_created"
+  | "review_comment_added";
 
 export interface TelemetryEvent {
   kind: TelemetryEventKind;
@@ -160,6 +165,10 @@ const ALLOWLIST: Record<TelemetryEventKind, string[]> = {
   combinations_generated: [],
   support_settlement_set: [],
   opensource_clicked: [],
+  dynamics_solve_started: ["n_modes", "n_steps"],
+  footing_designed: ["supports", "kind"],
+  share_link_created: ["chars"],
+  review_comment_added: ["anchor"],
 };
 
 // Search-term fields — truncated to 24 safe chars `[a-zA-Z0-9._ -]`.

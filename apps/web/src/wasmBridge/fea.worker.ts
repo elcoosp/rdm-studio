@@ -1,4 +1,5 @@
 import init, {
+  DynamicsJob,
   ModelSession,
   beam_span_forces,
   buckling_analysis_json,
@@ -10,6 +11,10 @@ import init, {
   compute_composite_section,
   compute_envelopes_json,
   custom_section_preview,
+  design_footing,
+  dyn_import_record,
+  dyn_process_record,
+  dyn_synthesize_record,
   ec3_connection_check,
   export_bim,
   auto_buckling_lengths_json,
@@ -170,7 +175,12 @@ export interface EngineCallRequest {
     | "solve_fem2d_json"
     | "generate_climatic_loads_json"
     | "auto_buckling_lengths_json"
-    | "pushover_analysis_json";
+    | "pushover_analysis_json"
+    // M16.15/M16.33: dynamics record utilities + EC2/EC7 footing design.
+    | "design_footing"
+    | "dyn_import_record"
+    | "dyn_process_record"
+    | "dyn_synthesize_record";
   args: unknown[];
 }
 
@@ -186,6 +196,22 @@ export interface GenerateParametricRequest {
     material_id: string;
   };
   name: string;
+}
+
+/** M16.13/M16.15: chunked time-history job request (see rdm-wasm README).
+ * The worker builds `new DynamicsJob(requestJson)`, polls window-by-window
+ * (posting `DYN_PROGRESS` after EVERY poll) and yields to the worker event
+ * loop between polls so a queued `CANCEL_DYN` can be dispatched. */
+export interface DynTimeHistoryRequest {
+  type: "DYN_TIME_HISTORY";
+  token: number;
+  requestJson: string;
+}
+
+/** M16.13: idempotent cancel of the in-flight `DYN_TIME_HISTORY` job. */
+export interface CancelDynRequest {
+  type: "CANCEL_DYN";
+  token: number;
 }
 
 export type WorkerRequest =
@@ -205,7 +231,9 @@ export type WorkerRequest =
   | CatalogPropertiesRequest
   | SpanForcesRequest
   | ModelIssuesRequest
-  | GenerateParametricRequest;
+  | GenerateParametricRequest
+  | DynTimeHistoryRequest
+  | CancelDynRequest;
 
 /**
  * takumi-pdf state (ARCHITECTURE.md section 6: PDF generation runs in the
@@ -249,6 +277,9 @@ async function ensureReady(): Promise<void> {
 /** v1.8.0: stateful session (cached factorization) + latest-wins token. */
 let session: ModelSession | null = null;
 let liveToken = 0;
+/** M16.13: in-flight chunked time-history jobs keyed by request token
+ * (the CANCEL_DYN handler cancels the job of the matching token). */
+const dynJobs = new Map<number, DynamicsJob>();
 
 function flattenCompositeDef(raw: unknown): unknown {
   if (typeof raw !== "object" || raw === null) return raw;
@@ -509,6 +540,22 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "solve_surface_json":
           result = solve_surface_json(JSON.stringify(args[0]));
           break;
+        case "design_footing":
+          // M16.33: reactions rows + FootingOptions (both JSON strings).
+          result = design_footing(args[0] as string, args[1] as string);
+          break;
+        case "dyn_import_record":
+          // M16.15: format "" = auto-detect (csv / peer_at2 / esm).
+          result = dyn_import_record(args[0] as string, args[1] as string);
+          break;
+        case "dyn_process_record":
+          // M16.15: options_json "" = defaults (baseline, scale, spectrum).
+          result = dyn_process_record(args[0] as string, args[1] as string, args[2] as string);
+          break;
+        case "dyn_synthesize_record":
+          // M16.15: spectrum-matched synthetic record + acceptance report.
+          result = dyn_synthesize_record(JSON.stringify(args[0] ?? {}));
+          break;
         default:
           result = { kind: "Fault", message: "unrouted engine call" };
       }
@@ -625,6 +672,74 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       return;
     }
     self.postMessage({ type: "PARAMETRIC_RESULT", json });
+    return;
+  }
+  if (request.type === "CANCEL_DYN") {
+    // M16.13: idempotent — the next poll of the job returns `cancelled`.
+    dynJobs.get(request.token)?.cancel();
+    return;
+  }
+  if (request.type === "DYN_TIME_HISTORY") {
+    let job: DynamicsJob;
+    try {
+      // Validation happens here; faults throw BEFORE anything integrates.
+      job = new DynamicsJob(request.requestJson);
+    } catch (error) {
+      self.postMessage({
+        type: "DYN_FAULT",
+        token: request.token,
+        fault: { kind: "time_history", message: String(error) },
+      });
+      return;
+    }
+    dynJobs.set(request.token, job);
+    void (async () => {
+      try {
+        for (;;) {
+          const status = job.poll() as {
+            kind: "progress" | "done" | "fault" | "cancelled";
+            step: number;
+            total_steps: number;
+            result?: unknown;
+            message?: string;
+          };
+          // After EVERY poll: live progress for the UI progress bar.
+          self.postMessage({
+            type: "DYN_PROGRESS",
+            token: request.token,
+            step: status.step,
+            total_steps: status.total_steps,
+          });
+          if (status.kind === "done") {
+            self.postMessage({ type: "DYN_RESULT", token: request.token, report: status.result });
+            return;
+          }
+          if (status.kind === "fault") {
+            self.postMessage({
+              type: "DYN_FAULT",
+              token: request.token,
+              fault: { kind: "time_history", message: status.message ?? "time history fault" },
+            });
+            return;
+          }
+          if (status.kind === "cancelled") {
+            self.postMessage({ type: "DYN_CANCELLED", token: request.token });
+            return;
+          }
+          // Yield the worker event loop so a queued CANCEL_DYN dispatches.
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      } catch (error) {
+        self.postMessage({
+          type: "DYN_FAULT",
+          token: request.token,
+          fault: { kind: "time_history", message: String(error) },
+        });
+      } finally {
+        dynJobs.delete(request.token);
+        job.free();
+      }
+    })();
     return;
   }
   if (request.type === "RENDER_PDF") {

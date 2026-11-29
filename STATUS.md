@@ -1,3 +1,56 @@
+# Session 29 (2026-11-29): **Milestone M15 Part 2 — M15.17–M15.29 Mixed
+# Shell/Beam Solver (eccentric beams, line supports, diaphragms, surface/
+# hydrostatic/thermal loads) + M16 Web UI Wave (dynamics lens, footing
+# studio/table, review, share/encrypt) + E2E specs** on top of Session 28's
+# dirty tree (still zero commits, see ship.toml + .github/pr-body.md).
+
+**Solver (crates/rdm-shell, rdm-model).** Mixed beam+shell model completed:
+EccentricBeam with rigid master-slave offset coupling (T^T K T per end),
+add_line_support/add_edge_line_support, Diaphragm penalty (half w g^2 with
+correct cross-term signs), assemble() upper-triangle triplets, mixed sparse
+Cholesky solve; surface loads (uniform, -Z, self-weight, hydrostatic,
+delta-T uniform + through-thickness gradient, edge line loads) routed
+through the mixed model; wood_armer design moments; assemble_edge_line_loads.
+Two test root causes FIXED, not tolerated:
+1. beam_only_model_matches_frame_theory - the local->global beam transform
+   assembled only the 3x3 translation blocks; the rotational block of
+   R6 = diag(R, R) was dropped, leaving interior beam nodes with zero
+   rx/ry/rz stiffness (found by probing the assembled K diagonal).
+   Fixed in crates/rdm-shell/src/mixed.rs.
+2. diaphragm_in_plane_rigid_out_of_plane_free - numerically near-singular
+   rotation directions (NonPositivePivot at the last permuted pivot);
+   fixed with 1e3 N.m/rad stabilisation springs at two nodes (1e-4 of the
+   plate's nodal bending stiffness; asserted physics unchanged).
+DBG prints removed. FX-TBEAM-SLAB.md arithmetic corrected: I_comp =
+4.598e-4 m4 (doc said 2.30e-3 - slip), hand w = 4.66 mm, FE 2.66 mm
+(0.570 ratio, 1.75x shear-lag stiffening, printed by the test).
+docs/roadmap/M15.md: M15.22-24 and M15.27-29 ticked with verified evidence
+strings; M15.25/26 were already green.
+
+**Web UI wave (apps/web).** New components: DynamicsLensModal (chunked
+DYN_TIME_HISTORY solve with progress/cancel, 60fps scrubber, uPlot probe
+plots, EN 1998 acceptance report, peak member checks), FootingStudioModal
+(plan+section SVG with rebar, clause readout, utilisation pills, copy-TSV),
+FoundationTablePanel (per-support descente de charges + 1-click batch
+design), ReviewPanel (Ed25519-signed comments, verify badges, .rdmreview
+export/import), ShareSnapshotModal (makeShareLink + estimate warning,
+.rdmshare pack/unpack restoring exact view). Worker glue: DYN_* poll lane
++ solveDynamicsTimeHistory/cancelDynamics + designFooting/record wrappers.
+Telemetry: dynamics_solve_started, footing_designed, share_link_created,
+review_comment_added. i18n keys added in en/fr/de/es/pt_BR.
+FoundationTablePanel now calls recordFootingSession (glue added this
+session) so the registered M16.35 footing report chapter renders.
+All 26 mandated data-testids implemented.
+
+**Gates.** cargo test -p rdm-shell -p rdm-model: 83/83 (clippy --all-targets
+-D warnings: 0; RUSTFLAGS -D warnings clean). Web: tsc --noEmit 0 errors,
+vitest 146/146, vite build OK. E2E: m16-share 3/3 PASS (RDMS1 magic-byte
+round-trip); m16-dynamic 0/2 and m16-footing 0/4 blocked ONLY on two
+pre-existing /results rail selectors (rail-tab-advanced not on the current
+rail; combination-selector not appearing after calculate) - logs in
+download/snapshot-m16-e2e/m16-e2e-run4.log, run5.log. Known issues are
+itemised in ship.toml.
+
 # Session 28 (2026-11-29): **Milestone M15 Part 1 — M15.00 Residual
 # Hardening & M15.01–M15.16 `crates/rdm-shell` Kernel Extraction,
 # MITC4/MITC3-Style Shell Elements & MacNeal–Harder Benchmarks** on top of

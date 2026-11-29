@@ -8,44 +8,19 @@ msgstr ""
 "Language: es\n"
 
 #. js-lingui-explicit-id
-#: src/islands/hero-3d.tsx
-#~ msgid "site.hero.model.label"
-#~ msgstr "Modelo"
-
-#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.count"
 msgstr "{count, plural, one {# modelo} other {# modelos}}"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.b1"
-msgstr "• 100 % del motor 3D Timoshenko y Eurocódigos EN 1990–1999"
+msgid "site.landing.opensource.edition.period"
+msgstr "/ gratis de por vida"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.b2"
-msgstr "• 15 modelos sectoriales y todas las exportaciones"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.branding.b1"
-msgstr "• Logotipo y cajetín del estudio en resultados, PDF A4 y .docx"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.branding.b3"
-msgstr "• Estrictamente los mismos cálculos (sin limitación)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.branding.b2"
-msgstr "• Eliminación de la marca de agua RDM Studio en sus entregables"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.b3"
-msgstr "• Sin cuenta, sin límites de cálculo, cero nube"
+msgid "site.landing.branding.period"
+msgstr "/ mes · sin permanencia"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -104,6 +79,11 @@ msgstr "100 % de los cálculos gratis — Branding Estudio a 29 €/mes"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.subtitle"
+msgstr "100 % del motor de ingeniería sin límite de nudos ni barras."
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
 msgid "site.landing.hero.badge.offline"
 msgstr "100 % sin conexión y cero nube"
 
@@ -116,6 +96,11 @@ msgstr "100 % local-first"
 #: src/routes/index/page.tsx
 msgid "site.landing.hero.badge"
 msgstr "100 % OPEN SOURCE · GRATIS Y SIN CONEXIÓN"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.b2"
+msgstr "15 plantillas de ingeniería, secciones compuestas y optimizador Pareto EC3"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -140,7 +125,7 @@ msgstr "2. Solicitaciones y resistencias (ELU)"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.branding.price"
-msgstr "29 €/mes"
+msgstr "29 €"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -181,6 +166,11 @@ msgstr "5. Flecha ELS"
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.kmod.q"
 msgstr "¿Para qué sirven kmod y γM en el Eurocódigo 5?"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.b5"
+msgstr "Suscripción mensual cancelable en un clic · activación inmediata"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -263,6 +253,11 @@ msgid "site.landing.proof.benchmarks"
 msgstr "benchmarks analíticos"
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.guides.cradle"
+msgstr "Cuna de izaje naval"
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.navalCradle.desc"
 msgstr "Cuna de botadura de 120 t sobre bogies ferroviarios de 3 ejes. Comprobación de barras EN 1993-1-1, cargas ferroviarias EN 1991-2 y campo de aceleración (ax, ay, az) × g."
@@ -271,6 +266,11 @@ msgstr "Cuna de botadura de 120 t sobre bogies ferroviarios de 3 ejes. Comprobac
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.navalCradle.title"
 msgstr "Cuna de transporte naval DNV"
+
+#. js-lingui-explicit-id
+#: src/routes/layout.tsx
+msgid "site.footer.guides.cradle"
+msgstr "Cuna de izaje naval"
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -341,6 +341,11 @@ msgstr "Cálculo de viga IPE"
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.h1"
 msgstr "Cálculo de viga IPE según Eurocódigo 3 — flexión, cortante y flecha"
+
+#. js-lingui-explicit-id
+#: src/lib/content.ts
+msgid "site.faq.import.topic"
+msgstr "CAD y BIM"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -539,6 +544,11 @@ msgid "site.footer.col.docs"
 msgstr "Documentación"
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.faq.docsLink"
+msgstr "Documentación técnica ↗"
+
+#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.rgpd.p2"
 msgstr "Datos tratados localmente: proyecto activo (geometría, perfiles, cargas, resultados), preferencias de vista en la URL, idioma y metadatos opcionales de branding. Borrar los datos del navegador elimina todo de forma permanente."
@@ -571,7 +581,7 @@ msgstr "elementos finitos 2D"
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.standards.a"
-msgstr "EN 1990 (combinaciones), EN 1991 (acciones), EN 1993-1-1 (acero 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 para hormigón, madera, aluminio y mixto. Los 49 benchmarks analíticos verifican el motor en cada actualización."
+msgstr "EN 1990 (combinaciones ELU/ELS), EN 1991 (cargas permanentes, sobrecargas, trenes de ejes LM1 con líneas de influencia uz, viento EN 1991-1-4 y nieve EN 1991-1-3), EN 1993-1-1 (acero clases 1–4, interacción 6.61/6.62 + C1, clasificador automático de traslacionalidad §5.2.2 αcr), EN 1993-1-8 (estudio de uniones atornilladas Mj,Rd, Vj,Rd, Sj,ini), EN 1993-1-2 (fuego R30–R120), además de EN 1992 (hormigón), EN 1995 (madera), EN 1998-1 (sismo) y EN 1999 (aluminio)."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -584,9 +594,24 @@ msgid "site.landing.bento.naval.tag.lm1"
 msgstr "EN 1991-2 LM1"
 
 #. js-lingui-explicit-id
+#: src/lib/content.ts
+msgid "site.faq.standards.topic"
+msgstr "Eurocódigos"
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.eurocodes"
 msgstr "Eurocódigos"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.b5"
+msgstr "Eurocódigos EN 1990–1999 completos, viento/nieve 3D y uniones EC3-1-8"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.b3"
+msgstr "Ejecución 100 % local en tu navegador — sin cuenta, sin nube"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -602,6 +627,11 @@ msgstr "exportaciones vectoriales"
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.f1"
 msgstr "Fd = (m/2) · az = 6 000 × 1,3 × 9,81 = 76,5 kN"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.b4"
+msgstr "MEF superficial 2D: mallador CDT, membrana CST y placas delgadas DKT"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -622,6 +652,11 @@ msgstr "Fuego R30–R120"
 #: src/components/seo.tsx
 msgid "site.seo.breadcrumb.aria"
 msgstr "ruta de navegación"
+
+#. js-lingui-explicit-id
+#: src/islands/faq-accordion.tsx
+msgid "site.faq.filter.aria"
+msgstr "Filtrar preguntas por tema"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
@@ -699,6 +734,11 @@ msgid "site.calc.naval.f2"
 msgstr "Fy = (m/2) · ay = 6 000 × 0,4 × 9,81 = 23,5 kN (balanceo / cortante transversal)"
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.faq.discussionsLink"
+msgstr "GitHub Discussions ↗"
+
+#. js-lingui-explicit-id
 #: src/islands/spectral-logo-cube.tsx
 msgid "site.hero.cube.title"
 msgstr "Arrastrar para girar · Doble clic para restablecer"
@@ -709,14 +749,19 @@ msgid "site.faq.free.topic"
 msgstr "Gratis"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.subtitle"
-msgstr "Gratis de por vida · 100 % de los cálculos sin límites"
-
-#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.docs.guides"
 msgstr "Guías y tutoriales"
+
+#. js-lingui-explicit-id
+#: src/routes/layout.tsx
+msgid "site.footer.col.guides"
+msgstr "Guías de cálculo"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.guides.label"
+msgstr "Guías de cálculo paso a paso (ejemplos resueltos)"
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -724,9 +769,9 @@ msgid "site.faq.offline.topic"
 msgstr "Sin conexión"
 
 #. js-lingui-explicit-id
-#: src/lib/content.ts
-msgid "site.faq.import.topic"
-msgstr "Importación"
+#: src/routes/index/page.tsx
+msgid "site.landing.faq.subtitle"
+msgstr "Hipótesis mecánicas, trazabilidad Eurocódigos, formatos CAD/BIM y ejecución local."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -844,6 +889,11 @@ msgid "site.footer.col.legal"
 msgstr "Legal"
 
 #. js-lingui-explicit-id
+#: src/lib/content.ts
+msgid "site.faq.trace.q"
+msgstr "¿Son trazables todas las fórmulas y coeficientes intermedios?"
+
+#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.cgu.p1"
 msgstr "Licencia de uso. La edición Open Source se suministra de forma gratuita para uso profesional o educativo, sin límites en los cálculos. Solo la opción Branding Estudio de Ingeniería (29 €/mes, sin permanencia) personaliza el logotipo y cajetín en resultados, memorias PDF A4 y archivos .docx."
@@ -855,6 +905,11 @@ msgstr "Local-first, RGPD por diseño"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
+msgid "site.landing.branding.b1"
+msgstr "Logotipo, encabezado y cajetín completo de tu estudio en cada entregable"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
 msgid "site.landing.bento.fem2d.tag.cdt"
 msgstr "Mallador CDT"
 
@@ -862,6 +917,11 @@ msgstr "Mallador CDT"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.fem2d.body"
 msgstr "Mallador Delaunay con restricciones (CDT), tensión/deformación plana CST y flexión de placa delgada DKT de 9 GDL (< 2 % de error analítico de Navier) — resuelto localmente en Rust/WASM."
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.badge"
+msgstr "MARCA BLANCA ESTUDIO"
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -940,8 +1000,18 @@ msgstr "Comprobación de un pilar de pórtico HEA 200 en flexocompresión: pande
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.badge"
+msgstr "MIT · SIN CONEXIÓN"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.tag.modal"
 msgstr "Modal f₁..f₆"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.eyebrow"
+msgstr "MODELO ABIERTO Y TRANSPARENTE"
 
 #. js-lingui-explicit-id
 #: src/lib/i18nRoutes.ts
@@ -994,14 +1064,14 @@ msgid "site.landing.bento.climatePushover.tag.snow"
 msgstr "Nieve EN 1991-1-3"
 
 #. js-lingui-explicit-id
-#: src/lib/content.ts
-msgid "site.faq.standards.topic"
-msgstr "Normas"
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.report.title"
 msgstr "Memoria de cálculo vectorial y BIM"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.b4"
+msgstr "Memorias de cálculo vectoriales PDF A4 e informes .docx listos para firmar"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -1026,12 +1096,17 @@ msgstr "Estructura metálica de oficinas de 3 plantas con arriostramientos conc�
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.storage.q"
-msgstr "¿Dónde se almacenan mis proyectos?"
+msgstr "¿Dónde se almacenan mis proyectos y memorias de cálculo?"
+
+#. js-lingui-explicit-id
+#: src/lib/content.ts
+msgid "site.faq.trace.a"
+msgstr "Sí — a diferencia de las cajas negras, cada comprobación muestra el artículo exacto del Eurocódigo, los valores numéricos intermedios (esbeltez adimensional λ̄, factores de reducción χ y χLT, coeficientes de interacción kyy/kyz, factor crítico αcr, rigidez rotacional Sj,ini) y los 49 benchmarks de validación se ejecutan directamente en el estudio."
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.import.a"
-msgstr "Sí — arrastre un archivo .dxf, .step o .igs al estudio: la geometría alámbrica se convierte en nudos y barras listos para perfilar y cargar. La exportación .rdm es canónica y reversible."
+msgstr "Sí — arrastra y suelta un archivo .dxf, .step o .igs: la geometría alámbrica se convierte en nudos y barras listos para asignar perfiles. También puedes diseñar secciones compuestas a medida (Huygens-Steiner, eje neutro plástico ANP, diagrama σ(z)) y exportar a IFC4, SAF, OpenSees, glTF, visor 3D HTML autónomo, memoria PDF A4 vectorial o informe .docx."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -1046,7 +1121,7 @@ msgstr "Sí. RDM Studio es una PWA sin conexión: el motor Rust/WASM, los catál
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.free.a"
-msgstr "Sí. La edición Open Source es completa y gratuita para siempre: motor, Eurocódigos, modelos y exportaciones — sin límites de cálculo ni nube. Solo la opción Branding Estudio (29 €/mes) personaliza resultados, memorias PDF A4 y archivos .docx."
+msgstr "Sí. La edición Open Source es completa y gratuita de por vida: solvers 3D y MEF 2D, Eurocódigos, 15 plantillas de ingeniería y exportaciones — sin cuenta, sin límite de nudos ni barras, sin envío de datos a ningún servidor. Solo la opción Marca Blanca Estudio (29 €/mes) personaliza resultados, memorias PDF A4 e informes .docx con la identidad de tu gabinete."
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -1169,6 +1244,16 @@ msgid "site.showcase.model.portalFrame.title"
 msgstr "Pórtico metálico 18 m"
 
 #. js-lingui-explicit-id
+#: src/routes/layout.tsx
+msgid "site.footer.guides.portal"
+msgstr "Pórtico acero EC3"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.guides.portal"
+msgstr "Pórtico de acero HEA / IPE"
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.portalFrame.desc"
 msgstr "Pórtico de un vano con pilares HEA 200 y dintel IPE 300, bases empotrada-articulada. Pandeo χy, interacción 6.61 y efectos de segundo orden P-Δ según EN 1993-1-1."
@@ -1209,9 +1294,24 @@ msgid "site.hero.model.continuousBeam"
 msgstr "Viga continua 3 vanos"
 
 #. js-lingui-explicit-id
+#: src/routes/layout.tsx
+msgid "site.footer.guides.timber"
+msgstr "Viga de madera EC5"
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.continuousBeam.title"
 msgstr "Viga continua de 3 vanos (18 m)"
+
+#. js-lingui-explicit-id
+#: src/routes/layout.tsx
+msgid "site.footer.guides.beam"
+msgstr "Viga IPE a flexión"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.guides.beam"
+msgstr "Viga IPE a flexión y flecha"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1227,6 +1327,11 @@ msgstr "Viga biapoyada de madera laminada GL24h (fm,k = 24 MPa, fvk = 3,5 MPa, E
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s1.body"
 msgstr "Viga biapoyada IPE 300 en S235JR (fy = 235 MPa, E = 210 GPa, EN 10365: Wpl,y = 628,4 cm³, Iy = 8 356 cm⁴), luz L = 6,00 m, arriostramiento lateral continuo. Cargas repartidas: ELU q = 15 kN/m, ELS característico q = 10 kN/m."
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.guides.timber"
+msgstr "Viga de madera laminada GL24h"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1301,7 +1406,7 @@ msgstr "PRS / RHS / CHS"
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.import.q"
-msgstr "¿Puedo importar mis planos DXF o STEP?"
+msgstr "¿Puedo importar planos CAD y exportar a mis herramientas BIM?"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1344,6 +1449,11 @@ msgid "site.faq.standards.q"
 msgstr "¿Qué normas están cubiertas?"
 
 #. js-lingui-explicit-id
+#: src/lib/content.ts
+msgid "site.faq.solver.q"
+msgstr "¿Qué motores de cálculo integra RDM Studio (vigas 3D y MEF 2D)?"
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.faq.h2"
 msgstr "Preguntas frecuentes de ingeniería"
@@ -1369,7 +1479,7 @@ msgstr "RDM Studio es una herramienta de cálculo estructural: las hipótesis, s
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.free.q"
-msgstr "¿Es RDM Studio realmente gratuito y sin límites?"
+msgstr "¿Es RDM Studio realmente gratuito y sin límite de barras?"
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -1455,11 +1565,6 @@ msgid "site.calc.naval.faq.material.q"
 msgstr "¿Acero S355 o aluminio 6082-T6 para una cuna de izaje?"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.branding.subtitle"
-msgstr "Sin permanencia · Marca blanca en resultados y entregables"
-
-#. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
 msgid "site.hero.realtime"
 msgstr "Escena en tiempo real · WebGL"
@@ -1485,6 +1590,11 @@ msgid "site.legal.editeur.p3"
 msgstr "Notificación de contenidos ilícitos: se publicará un correo de contacto en esta página con respuesta en plazo razonable."
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.subtitle"
+msgstr "Entrega memorias de cálculo y resultados con la identidad visual de tu estudio."
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.offshoreSkid.desc"
 msgstr "Skid de módulo offshore de 12×6 m multimaterial (acero + tramex). Inoxidable 304L EN 1993-1-4, viento EN 1991-1-4, sismo EN 1998-1 y análisis modal."
@@ -1496,6 +1606,16 @@ msgstr "Skid de módulo offshore de 12×6 m multimaterial (acero + tramex). Inox
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.table.demand"
 msgstr "Solicitación"
+
+#. js-lingui-explicit-id
+#: src/lib/content.ts
+msgid "site.faq.solver.topic"
+msgstr "Solver y MEF"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.b1"
+msgstr "Solver 3D Timoshenko, P-Δ, modal, pandeo y pushover no lineal"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1518,9 +1638,24 @@ msgid "site.landing.hero.badge.solver.tip"
 msgstr "Motor de barras 3D Timoshenko compilado en WASM, factorización Cholesky dispersa < 20 ms por paso, ejecutado localmente."
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.faq.eyebrow"
+msgstr "ESPECIFICACIONES Y ARQUITECTURA"
+
+#. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.storage.topic"
 msgstr "Almacenamiento"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.b3"
+msgstr "Estrictamente el 100 % de los mismos cálculos, solvers y normas (sin límites)"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.b2"
+msgstr "Eliminación total de la marca RDM Studio en resultados y exportaciones"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -1554,6 +1689,16 @@ msgstr "Todos los Eurocódigos estructurales: acciones, acero, hormigón, madera
 #: src/routes/index/page.tsx
 msgid "site.landing.showcase.h2"
 msgstr "Todos los modelos sectoriales — ábralos en un clic."
+
+#. js-lingui-explicit-id
+#: src/islands/faq-accordion.tsx
+msgid "site.faq.filter.all"
+msgstr "Todas ({count})"
+
+#. js-lingui-explicit-id
+#: src/lib/content.ts
+msgid "site.faq.trace.topic"
+msgstr "Trazabilidad"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1591,9 +1736,9 @@ msgid "site.landing.bento.multimaterial.body"
 msgstr "Un mismo modelo integra todos los materiales: perfiles EN 10365 / 10210 / 10056, S235–S460, inoxidable 304L, aluminio 6061/6082-T6 (EN 1999), madera laminada GL24h (EN 1995), hormigón armado (EN 1992), uniones atornilladas (EC3-1-8) y fuego R30–R120 (EC3-1-2)."
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.hero.release"
-msgstr "v{version} · MEF 2D · Viento/Nieve · Pushover"
+#: src/lib/content.ts
+msgid "site.faq.solver.a"
+msgstr "Un solver 3D Timoshenko de 6 GDL por nudo (estático lineal, segundo orden P-Δ, pandeo de Euler, análisis modal f₁..f₆, espectro de respuesta CQC/SRSS y pushover no lineal con rótulas plásticas) complementado con un motor de elementos finitos superficiales 2D: mallador Delaunay con restricciones (CDT), membrana CST y flexión de placa delgada DKT de 9 GDL (< 2 % de error analítico de Navier). Todo compilado en Rust/WASM y verificado con 49 benchmarks analíticos."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx

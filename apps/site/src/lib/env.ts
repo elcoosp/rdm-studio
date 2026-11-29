@@ -78,7 +78,4 @@ export function docsHref(path = "/", lang: SiteLocale = currentSiteLocale()): st
   return lang === "fr" ? `${DOCS_URL}/fr${path}` : `${DOCS_URL}${path}`;
 }
 
-export const SITE_VERSION: string =
-  readPublicEnv("PUBLIC_SITE_VERSION") ||
-  (typeof process !== "undefined" ? process.env?.npm_package_version : undefined) ||
-  "2.6.0";
+export const SITE_VERSION = readEnv("PUBLIC_SITE_VERSION", readEnv("npm_package_version", "2.6.0"));

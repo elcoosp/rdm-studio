@@ -158,12 +158,43 @@ function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentP
   );
 }
 
+const CALC_GUIDE_ROUTES: Record<
+  SiteLocale,
+  { portal: string; beam: string; cradle: string; timber: string }
+> = {
+  fr: {
+    portal: "/calcul-portique-eurocode-3",
+    beam: "/calcul-poutre-ipe",
+    cradle: "/calcul-berceau-levage-naval",
+    timber: "/calcul-poutre-bois-eurocode-5",
+  },
+  en: {
+    portal: "/en/portal-frame-eurocode-3",
+    beam: "/en/ipe-beam-calculator",
+    cradle: "/en/naval-lifting-cradle",
+    timber: "/en/timber-beam-eurocode-5",
+  },
+  de: {
+    portal: "/de/rahmen-eurocode-3",
+    beam: "/de/ipe-traeger-berechnung",
+    cradle: "/de/hebetraverse-schiffbau",
+    timber: "/de/holzbalken-eurocode-5",
+  },
+  es: {
+    portal: "/es/portico-eurocode-3",
+    beam: "/es/calculo-viga-ipe",
+    cradle: "/es/cuna-izaje-naval",
+    timber: "/es/viga-madera-eurocode-5",
+  },
+};
+
 function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentPath?: string }) {
   const home = locPath(locale, "/");
   const legal = locPath(locale, "/legal");
+  const guides = CALC_GUIDE_ROUTES[locale];
   return (
     <footer className="border-t border-hairline bg-panel">
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-[1fr_auto_auto_auto]">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto_auto]">
         <div className="flex flex-col items-start gap-2">
           <BrandMark size="md" />
           <p className="mt-1 max-w-xs text-[12px] leading-4 text-ink-secondary">
@@ -204,6 +235,26 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             onClick={() => void trackSiteEvent("seo_page_cta_clicked", { template: "home" })}
           >
             <Trans id="site.header.cta.openStudio" message="Ouvrir l'atelier 3D" />
+          </a>
+        </nav>
+        <nav
+          className="text-[12px]"
+          aria-label={i18n._({ id: "site.footer.col.guides", message: "Guides de calcul" })}
+        >
+          <p className="font-data mb-1.5 text-[11px] text-ink-muted">
+            <Trans id="site.footer.col.guides" message="Guides de calcul" />
+          </p>
+          <a href={guides.portal} onClick={(e) => handleRouteClick(e, guides.portal)} className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+            <Trans id="site.footer.guides.portal" message="Portique acier EC3" />
+          </a>
+          <a href={guides.beam} onClick={(e) => handleRouteClick(e, guides.beam)} className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+            <Trans id="site.footer.guides.beam" message="Poutre IPE fléchie" />
+          </a>
+          <a href={guides.cradle} onClick={(e) => handleRouteClick(e, guides.cradle)} className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+            <Trans id="site.footer.guides.cradle" message="Berceau levage naval" />
+          </a>
+          <a href={guides.timber} onClick={(e) => handleRouteClick(e, guides.timber)} className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+            <Trans id="site.footer.guides.timber" message="Poutre bois EC5" />
           </a>
         </nav>
         <nav

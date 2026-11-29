@@ -235,11 +235,12 @@ function ShowcaseTabsContent(): React.ReactElement {
                     </dd>
                   </div>
                 </dl>
+                <div className="mt-auto pt-4">
                 <Button
                   asChild
                   variant="primary"
                   size="sm"
-                  className="mt-auto"
+                  className="w-full"
                 >
                   <a
                     href={studioHref(`/geometry?template=${model.slug}`)}
@@ -253,6 +254,7 @@ function ShowcaseTabsContent(): React.ReactElement {
                     <Trans id="site.showcase.open" message="Ouvrir dans l'atelier →" />
                   </a>
                 </Button>
+                </div>
               </article>
             );
           })}

@@ -1,42 +1,93 @@
+import { useMemo, useState } from "react";
 import { I18nProvider } from "@lingui/react";
 import { i18n } from "../i18n/i18n";
 import { ExpandablePanel, StatusBadge } from "@rdm-studio/ui/interior";
 
-/**
- * FaqAccordion island (v2.2.0): the engineering FAQ on smooth
- * ExpandablePanels, ported verbatim from the v2.1.2 landing. The prerender
- * emits all answers server-side (crawlable HTML — the same array feeds the
- * FAQPage JSON-LD); hydration re-attaches the smooth disclosure.
- *
- * i18n: the island renders in its own React root (outside the layout's
- * `<I18nProvider>`), so it wraps itself in the provider over the shared
- * singleton. The `faq` props are already localized — `buildFaq()` resolves
- * them in the page's active locale at SSR time.
- */
-
 export type FaqItem = { q: string; a: string; topic?: string };
 
 export default function FaqAccordionIsland({ faq }: { faq: FaqItem[] }): React.ReactElement {
+  const [selectedTopic, setSelectedTopic] = useState<string>("__all__");
+
+  const topics = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const item of faq) {
+      if (item.topic && !seen.has(item.topic)) {
+        seen.add(item.topic);
+        list.push(item.topic);
+      }
+    }
+    return list;
+  }, [faq]);
+
+  const visible = useMemo(() => {
+    if (selectedTopic === "__all__") return faq;
+    return faq.filter((item) => item.topic === selectedTopic);
+  }, [faq, selectedTopic]);
+
+  const allLabel = i18n._({ id: "site.faq.filter.all", message: "Toutes ({count})", values: { count: faq.length } });
+
   return (
     <I18nProvider i18n={i18n}>
-      <div className="divide-y divide-hairline border-t border-hairline">
-        {faq.map((item) => (
-          <ExpandablePanel
-            key={item.q}
-            title={
-              <span className="flex items-center gap-2 text-[14px] font-medium text-ink-primary">
-                {item.q}
-                {item.topic && (
-                  <StatusBadge tone="accent" mono className="shrink-0">
-                    {item.topic}
-                  </StatusBadge>
-                )}
-              </span>
+      {topics.length > 1 && (
+        <div className="mb-4 flex flex-wrap items-center gap-1.5" role="tablist" aria-label={i18n._({ id: "site.faq.filter.aria", message: "Filtrer les questions par thème" })}>
+          <button
+            type="button"
+            onClick={() => setSelectedTopic("__all__")}
+            className={
+              selectedTopic === "__all__"
+                ? "font-data rounded-[4px] border border-accent bg-accent px-2.5 py-1 text-[11px] font-semibold text-white transition-colors"
+                : "font-data rounded-[4px] border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
             }
           >
-            <p className="text-[13px] leading-6 text-ink-secondary">{item.a}</p>
-          </ExpandablePanel>
-        ))}
+            {allLabel}
+          </button>
+          {topics.map((topic) => {
+            const active = selectedTopic === topic;
+            return (
+              <button
+                key={topic}
+                type="button"
+                onClick={() => setSelectedTopic(topic)}
+                className={
+                  active
+                    ? "font-data rounded-[4px] border border-accent bg-accent px-2.5 py-1 text-[11px] font-semibold text-white transition-colors"
+                    : "font-data rounded-[4px] border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                }
+              >
+                {topic}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="divide-y divide-hairline overflow-hidden rounded-[8px] border border-hairline bg-canvas">
+        {visible.map((item, idx) => {
+          const num = String(idx + 1).padStart(2, "0");
+          return (
+            <div key={item.q} className="px-4 py-1">
+              <ExpandablePanel
+                defaultOpen={idx === 0}
+                title={
+                  <span className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-ink-primary">
+                    <span className="font-data rounded-[2px] border border-hairline bg-panel px-1.5 py-0.5 text-[11px] font-medium text-accent">
+                      {num}
+                    </span>
+                    <span>{item.q}</span>
+                    {item.topic && (
+                      <StatusBadge tone="accent" mono className="shrink-0">
+                        {item.topic}
+                      </StatusBadge>
+                    )}
+                  </span>
+                }
+              >
+                <p className="pl-8 text-[13px] leading-6 text-ink-secondary">{item.a}</p>
+              </ExpandablePanel>
+            </div>
+          );
+        })}
       </div>
     </I18nProvider>
   );

@@ -1,9 +1,10 @@
 import { Island } from "@oxide-fw/react";
-import { Lock } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";
 import { i18n as siteI18n } from "../../i18n/i18n";
 import { sectionHash } from "../../lib/i18nRoutes";
 import { i18n } from "@lingui/core";
+import { CONTACT_URL, docsHref, SITE_VERSION } from "../../lib/env";
 import { studioHref } from "../../lib/env";
 import { buildFaq } from "../../lib/content";
 import { currentSiteLocale } from "../../i18n/i18n";
@@ -241,15 +242,12 @@ export default function LandingPage(): React.ReactElement {
         >
           <div>
             <div className="mb-4 flex items-center gap-3.5">
-              <div className="shrink-0" style={{ width: 96, height: 96 }}><Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="load"><img src="/logo-rdm-studio.png" alt="RDM Studio" width={96} height={96} className="h-24 w-24 object-contain" /></Island></div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold text-accent">
-                  <Trans id="site.landing.hero.badge" message="100 % OPEN SOURCE · GRATUIT & HORS-LIGNE" />
-                </span>
-                <span className="font-data inline-flex items-center rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
-                  <Trans id="site.landing.hero.release" message="v{version} · FEM 2D · Vent/Neige · Pushover" values={{ version: SITE_VERSION }} />
-                </span>
-              </div>
+              <div className="shrink-0" style={{ width: 96, height: 96 }}><Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="load" /></div>
+              <span className="font-data inline-flex items-center gap-1.5 rounded-[2px] border border-hairline bg-canvas px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
+                <span>v{SITE_VERSION}</span>
+                <span className="text-ink-muted" aria-hidden>·</span>
+                <Trans id="site.landing.hero.badge" message="100 % OPEN SOURCE · GRATUIT & HORS-LIGNE" />
+              </span>
             </div>
             <h1 className="text-balance text-[clamp(1.9rem,4.5vw,3rem)] font-semibold leading-[1.15] tracking-tight text-ink-primary">
               <Trans
@@ -366,6 +364,56 @@ export default function LandingPage(): React.ReactElement {
           </p>
           <div className="mt-6">
             <Island component="ShowcaseTabs" chunk="ShowcaseTabs" strategy="visible" />
+          </div>
+          <div className="mt-6 rounded-[8px] border border-hairline bg-panel p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-data text-[11px] font-semibold uppercase tracking-wider text-accent">
+                <Trans id="site.landing.guides.label" message="Guides de calcul pas-à-pas (exemples chiffrés)" />
+              </span>
+              <span className="font-data text-[11px] text-ink-muted">EN 1993 · EN 1995</span>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {(
+                [
+                  [
+                    locale === "en" ? "/en/portal-frame-eurocode-3" : locale === "de" ? "/de/rahmen-eurocode-3" : locale === "es" ? "/es/portico-eurocode-3" : "/calcul-portique-eurocode-3",
+                    "EN 1993-1-1 §6.61",
+                    i18n._({ id: "site.landing.guides.portal", message: "Portique acier HEA / IPE" }),
+                  ],
+                  [
+                    locale === "en" ? "/en/ipe-beam-calculator" : locale === "de" ? "/de/ipe-traeger-berechnung" : locale === "es" ? "/es/calculo-viga-ipe" : "/calcul-poutre-ipe",
+                    "EN 1993-1-1 §6.2.5",
+                    i18n._({ id: "site.landing.guides.beam", message: "Poutre IPE fléchie & flèche" }),
+                  ],
+                  [
+                    locale === "en" ? "/en/naval-lifting-cradle" : locale === "de" ? "/de/hebetraverse-schiffbau" : locale === "es" ? "/es/cuna-izaje-naval" : "/calcul-berceau-levage-naval",
+                    "EN 1990 · DNV",
+                    i18n._({ id: "site.landing.guides.cradle", message: "Berceau de levage naval" }),
+                  ],
+                  [
+                    locale === "en" ? "/en/timber-beam-eurocode-5" : locale === "de" ? "/de/holzbalken-eurocode-5" : locale === "es" ? "/es/viga-madera-eurocode-5" : "/calcul-poutre-bois-eurocode-5",
+                    "EN 1995-1-1 GL24h",
+                    i18n._({ id: "site.landing.guides.timber", message: "Poutre lamellé-collé GL24h" }),
+                  ],
+                ] as const
+              ).map(([href, code, label]) => (
+                <a
+                  key={href}
+                  href={href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.location.assign(href);
+                  }}
+                  className="group flex flex-col justify-between rounded-[4px] border border-hairline bg-canvas px-3 py-2.5 transition-colors hover:border-accent hover:bg-accent-tint/40"
+                >
+                  <span className="font-data text-[10px] font-medium text-accent">{code}</span>
+                  <span className="mt-1 text-[12.5px] font-semibold text-ink-primary group-hover:text-accent">
+                    {label} →
+                  </span>
+                </a>
+              ))}
+            </div>
           </div>
         </MotionReveal>
       </section>
@@ -498,15 +546,193 @@ export default function LandingPage(): React.ReactElement {
 
       {/* Open-Source Ecosystem — 100 % gratuit + sponsoring & B2B intranet. */}
       <section id={sectionHash("openSource")} className="scroll-mt-20 mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <span id="tarifs" /><MotionReveal><h2 className="text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary"><Trans id="site.landing.opensource.h2" message="100 % des calculs gratuits — Option Branding BET à 29 €/mois" /></h2><p className="mt-2 max-w-2xl text-[14px] leading-6 text-ink-secondary"><Trans id="site.landing.opensource.intro" message="Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte et sans cloud. Seule la personnalisation marque blanche de vos résultats et livrables (cartouche, logo, notes PDF et .docx) est proposée à 29 €/mois." /></p><div className="mt-8 grid gap-4 sm:grid-cols-2"><article className="flex flex-col justify-between h-full rounded-[8px] border border-hairline bg-panel p-5" data-testid="opensource-edition"><div><h3 className="text-[15px] font-semibold text-ink-primary"><Trans id="site.landing.opensource.edition.title" message="Édition Open Source" /></h3><p className="font-data mt-1 text-[22px] font-medium text-ink-primary"><Trans id="site.landing.opensource.edition.price" message="0 €" /></p><p className="mt-0.5 text-[12px] text-ink-muted"><Trans id="site.landing.opensource.edition.subtitle" message="Gratuit à vie · 100 % des calculs sans bridage" /></p><ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary"><li><Trans id="site.landing.opensource.edition.b1" message="• 100 % du solveur 3D Timoshenko & Eurocodes EN 1990–1999" /></li><li><Trans id="site.landing.opensource.edition.b2" message="• 15 modèles métiers & tous les exports bruts" /></li><li><Trans id="site.landing.opensource.edition.b3" message="• Zéro compte, zéro bridage, zéro cloud" /></li></ul></div><a href={studioHref("/geometry")} data-testid="opensource-cta" className="mt-5 flex items-center justify-center rounded-[4px] bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:bg-accent-strong" onClick={() => void trackOpensourceCtaClicked()}><Trans id="site.landing.opensource.edition.cta" message="Ouvrir l'atelier 3D →" /></a></article><article className="flex flex-col justify-between h-full rounded-[8px] border border-accent bg-panel p-5" data-testid="pricing-branding"><div><h3 className="text-[15px] font-semibold text-ink-primary"><Trans id="site.landing.branding.title" message="Branding Bureau d'Études" /></h3><p className="font-data mt-1 text-[22px] font-medium text-ink-primary"><Trans id="site.landing.branding.price" message="29 €/mois" /></p><p className="mt-0.5 text-[12px] text-ink-muted"><Trans id="site.landing.branding.subtitle" message="Sans engagement · Marque blanche sur résultats & livrables" /></p><ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary"><li><Trans id="site.landing.branding.b1" message="• Logo & cartouche du cabinet sur résultats, PDF A4 et .docx" /></li><li><Trans id="site.landing.branding.b2" message="• Suppression du filigrane RDM Studio sur vos livrables" /></li><li><Trans id="site.landing.branding.b3" message="• Strictement les mêmes calculs (aucun bridage)" /></li></ul></div><a href={studioHref("/geometry")} data-testid="pricing-branding-cta" className="mt-5 flex items-center justify-center rounded-[4px] border border-accent px-3 py-2 text-[13px] font-semibold text-accent hover:bg-accent-tint"><Trans id="site.landing.branding.cta" message="Personnaliser mes livrables →" /></a></article></div></MotionReveal></section>
-
-      {/* Engineering FAQ island — smooth ExpandablePanels. */}
-      <section className="border-t border-hairline bg-panel">
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-          <MotionReveal>
-            <h2 className="text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
-              <Trans id="site.landing.faq.h2" message="Questions d'ingénieurs" />
+        <span id="tarifs" />
+        <MotionReveal>
+          <div className="max-w-2xl">
+            <span className="font-data inline-flex items-center rounded-[2px] border border-hairline bg-panel px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+              <Trans id="site.landing.opensource.eyebrow" message="MODÈLE OUVERT & TRANSPARENT" />
+            </span>
+            <h2 className="mt-3 text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
+              <Trans id="site.landing.opensource.h2" message="100 % des calculs gratuits — Option Branding BET à 29 €/mois" />
             </h2>
+            <p className="mt-2 text-[14px] leading-6 text-ink-secondary">
+              <Trans
+                id="site.landing.opensource.intro"
+                message="Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte et sans cloud. Seule la personnalisation marque blanche de vos résultats et livrables (cartouche, logo, notes PDF et .docx) est proposée à 29 €/mois."
+              />
+            </p>
+          </div>
+
+          <div className="mt-8 grid items-stretch gap-5 sm:grid-cols-2">
+            {/* Card 1: Open Source Edition */}
+            <article
+              className="flex h-full flex-col justify-between rounded-[8px] border border-hairline bg-panel p-5"
+              data-testid="opensource-edition"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[16px] font-semibold text-ink-primary">
+                    <Trans id="site.landing.opensource.edition.title" message="Édition Open Source" />
+                  </h3>
+                  <span className="font-data rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
+                    <Trans id="site.landing.opensource.edition.badge" message="MIT · HORS-LIGNE" />
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-baseline gap-1.5">
+                  <span className="font-data text-[24px] font-semibold tracking-tight text-ink-primary">
+                    <Trans id="site.landing.opensource.edition.price" message="0 €" />
+                  </span>
+                  <span className="text-[12px] text-ink-muted">
+                    <Trans id="site.landing.opensource.edition.period" message="/ gratuit à vie" />
+                  </span>
+                </div>
+                <p className="mt-1 text-[12.5px] text-ink-secondary">
+                  <Trans id="site.landing.opensource.edition.subtitle" message="100 % du moteur d'ingénierie sans limite de nœuds ni de barres." />
+                </p>
+
+                <ul className="mt-4 space-y-2 border-t border-hairline pt-4 text-[13px] leading-5 text-ink-secondary">
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.opensource.edition.b1" message="Solveur 3D Timoshenko, P-Δ, modal, flambement & pushover non-linéaire" />
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.opensource.edition.b4" message="FEM surfacique 2D : mailleur CDT, membrane CST & plaques minces DKT" />
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.opensource.edition.b5" message="Eurocodes EN 1990–1999 complets, vent/neige 3D & assemblages EC3-1-8" />
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.opensource.edition.b2" message="15 modèles métiers, sections composées & optimiseur Pareto EC3" />
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.opensource.edition.b3" message="Exécution 100 % locale dans votre navigateur — zéro compte, zéro cloud" />
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <a
+                href={studioHref("/geometry")}
+                data-testid="opensource-cta"
+                className="mt-5 flex items-center justify-center rounded-[4px] py-2 bg-accent px-4 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
+                onClick={() => void trackOpensourceCtaClicked()}
+              >
+                <Trans id="site.landing.opensource.edition.cta" message="Ouvrir l'atelier 3D →" />
+              </a>
+            </article>
+
+            {/* Card 2: Engineering Firm White-Label Branding */}
+            <article
+              className="flex h-full flex-col justify-between rounded-[8px] border border-accent bg-panel p-5"
+              data-testid="pricing-branding"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[16px] font-semibold text-ink-primary">
+                    <Trans id="site.landing.branding.title" message="Branding Bureau d'Études" />
+                  </h3>
+                  <span className="font-data rounded-[2px] bg-accent-tint px-2 py-0.5 text-[10px] font-semibold text-accent">
+                    <Trans id="site.landing.branding.badge" message="MARQUE BLANCHE BET" />
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-baseline gap-1.5">
+                  <span className="font-data text-[24px] font-semibold tracking-tight text-ink-primary">
+                    <Trans id="site.landing.branding.price" message="29 €" />
+                  </span>
+                  <span className="text-[12px] text-ink-muted">
+                    <Trans id="site.landing.branding.period" message="/ mois · sans engagement" />
+                  </span>
+                </div>
+                <p className="mt-1 text-[12.5px] text-ink-secondary">
+                  <Trans id="site.landing.branding.subtitle" message="Signez vos notes de calcul et livrables clients à l'identité de votre cabinet." />
+                </p>
+
+                <ul className="mt-4 space-y-2 border-t border-hairline pt-4 text-[13px] leading-5 text-ink-secondary">
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.branding.b3" message="Strictement 100 % des mêmes calculs, solveurs et normes (aucun bridage)" />
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.branding.b1" message="Logo, en-tête et cartouche complet du bureau d'études sur vos livrables" />
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.branding.b4" message="Notes de calcul vectorielles PDF A4 et rapports .docx prêts à viser" />
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.branding.b2" message="Suppression intégrale du filigrane RDM Studio sur résultats et exports" />
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check size={15} className="mt-0.5 shrink-0 text-accent" />
+                    <span>
+                      <Trans id="site.landing.branding.b5" message="Abonnement mensuel résiliable en un clic · activation immédiate" />
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <a
+                href={studioHref("/geometry")}
+                data-testid="pricing-branding-cta"
+                className="mt-5 flex items-center justify-center rounded-[4px] py-2 border border-accent bg-accent-tint/50 px-4 text-[13px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
+              >
+                <Trans id="site.landing.branding.cta" message="Personnaliser mes livrables →" />
+              </a>
+            </article>
+          </div>
+        </MotionReveal>
+      </section>
+
+      {/* Engineering FAQ island — smooth ExpandablePanels with topic filters. */}
+      <section className="border-t border-hairline bg-panel">
+        <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+          <MotionReveal>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span className="font-data inline-flex items-center rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  <Trans id="site.landing.faq.eyebrow" message="SPÉCIFICATIONS & ARCHITECTURE" />
+                </span>
+                <h2 className="mt-2 text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
+                  <Trans id="site.landing.faq.h2" message="Questions d'ingénieurs" />
+                </h2>
+                <p className="mt-1 text-[13.5px] text-ink-secondary">
+                  <Trans id="site.landing.faq.subtitle" message="Hypothèses mécaniques, traçabilité Eurocodes, formats CAO/BIM et exécution locale." />
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a href={docsHref("/")} target="_blank" rel="noreferrer" className="font-data rounded-[4px] border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
+                  <Trans id="site.landing.faq.docsLink" message="Documentation technique ↗" />
+                </a>
+                <a href={CONTACT_URL} target="_blank" rel="noreferrer" className="font-data rounded-[4px] border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
+                  <Trans id="site.landing.faq.discussionsLink" message="GitHub Discussions ↗" />
+                </a>
+              </div>
+            </div>
             <div className="mt-6">
               <Island component="FaqAccordion" chunk="FaqAccordion" strategy="visible" props={{ faq }} />
             </div>

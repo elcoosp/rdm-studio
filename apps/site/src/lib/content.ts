@@ -1,15 +1,49 @@
 /**
- * Shared landing copy (v2.2.0) — the v2.1.2 FAQ literals, kept in one
- * module so the FAQPage JSON-LD (`index/page.server.ts`) and the
- * FaqAccordion island render the exact same strings. Localized at render
- * time via `i18n._` (explicit IDs): the active locale is set by
- * `RootLayout` (or by the loader, for the JSON-LD) before this runs.
+ * Shared landing copy (v2.6.0) — the FAQ literals, kept in one module so
+ * the FAQPage JSON-LD (`index/page.server.ts`) and the FaqAccordion island
+ * render the exact same strings. Localized at render time via `i18n._`.
  */
 import { i18n } from "@lingui/core";
 import type { FaqItem } from "../islands/faq-accordion";
 
 export function buildFaq(): FaqItem[] {
   return [
+    {
+      q: i18n._({ id: "site.faq.solver.q", message: "Quels moteurs de calcul intègre RDM Studio (poutres 3D & FEM 2D) ?" }),
+      topic: i18n._({ id: "site.faq.solver.topic", message: "Solveur & FEM" }),
+      a: i18n._({
+        id: "site.faq.solver.a",
+        message:
+          "Un solveur 3D Timoshenko à 6 DDL par nœud (statique linéaire, second ordre P-Δ, flambement d’Euler, analyse modale f₁..f₆, spectral CQC/SRSS et pushover non-linéaire à rotules plastiques) complété par un moteur éléments finis surfaciques 2D : mailleur Delaunay contraint (CDT), membrane CST et flexion de plaque mince DKT à 9 DDL (< 2 % d’erreur analytique de Navier). L’ensemble est compilé en Rust/WASM et vérifié contre 49 benchmarks analytiques.",
+      }),
+    },
+    {
+      q: i18n._({ id: "site.faq.standards.q", message: "Quelles normes Eurocodes et vérifications détaillées sont couvertes ?" }),
+      topic: i18n._({ id: "site.faq.standards.topic", message: "Eurocodes" }),
+      a: i18n._({
+        id: "site.faq.standards.a",
+        message:
+          "EN 1990 (combinaisons ELU/ELS), EN 1991 (charges permanentes, exploitation, convois d’essieux LM1 avec lignes d’influence uz, vent EN 1991-1-4 et neige EN 1991-1-3), EN 1993-1-1 (acier classes 1 à 4, interaction 6.61/6.62 + C1, classification automatique sway §5.2.2 αcr), EN 1993-1-8 (studio d’assemblages boulonnés Mj,Rd, Vj,Rd, Sj,ini), EN 1993-1-2 (feu R30–R120), ainsi qu’EN 1992 (béton), EN 1995 (bois), EN 1998-1 (séisme) et EN 1999 (aluminium).",
+      }),
+    },
+    {
+      q: i18n._({ id: "site.faq.trace.q", message: "Les formules et coefficients intermédiaires sont-ils traçables ?" }),
+      topic: i18n._({ id: "site.faq.trace.topic", message: "Traçabilité" }),
+      a: i18n._({
+        id: "site.faq.trace.a",
+        message:
+          "Oui — contrairement aux boîtes noires, chaque vérification affiche l’article Eurocode exact, les valeurs numériques intermédiaires (élancement réduit λ̄, facteurs de réduction χ et χLT, facteurs d’interaction kyy/kyz, rapport critique αcr, rigidité rotationnelle Sj,ini) et les 49 benchmarks de validation sont exécutables directement dans l’atelier.",
+      }),
+    },
+    {
+      q: i18n._({ id: "site.faq.import.q", message: "Puis-je importer mes plans CAO et exporter vers mes outils BIM ?" }),
+      topic: i18n._({ id: "site.faq.import.topic", message: "CAO & BIM" }),
+      a: i18n._({
+        id: "site.faq.import.a",
+        message:
+          "Oui — glissez-déposez un fichier .dxf, .step ou .igs : la géométrie filaire devient nœuds et barres prêts à profiler. Vous pouvez aussi créer des sections composées sur mesure (Huygens-Steiner, axe neutre plastique ANP, diagramme σ(z)) et exporter vos modèles en IFC4, SAF, OpenSees, glTF, maquette 3D HTML autonome, note de calcul PDF A4 vectorielle ou rapport .docx.",
+      }),
+    },
     {
       q: i18n._({ id: "site.faq.offline.q", message: "RDM Studio fonctionne-t-il vraiment hors-ligne ?" }),
       topic: i18n._({ id: "site.faq.offline.topic", message: "Hors-ligne" }),
@@ -20,39 +54,21 @@ export function buildFaq(): FaqItem[] {
       }),
     },
     {
-      q: i18n._({ id: "site.faq.storage.q", message: "Où sont stockés mes projets ?" }),
+      q: i18n._({ id: "site.faq.storage.q", message: "Où sont stockés mes projets et mes notes de calcul ?" }),
       topic: i18n._({ id: "site.faq.storage.topic", message: "Stockage" }),
       a: i18n._({
         id: "site.faq.storage.a",
         message:
-          "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm.",
+          "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm canonique.",
       }),
     },
     {
-      q: i18n._({ id: "site.faq.standards.q", message: "Quelles normes sont couvertes ?" }),
-      topic: i18n._({ id: "site.faq.standards.topic", message: "Normes" }),
-      a: i18n._({
-        id: "site.faq.standards.a",
-        message:
-          "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 49 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour.",
-      }),
-    },
-    {
-      q: i18n._({ id: "site.faq.free.q", message: "RDM Studio est-il vraiment gratuit, sans limite ?" }),
+      q: i18n._({ id: "site.faq.free.q", message: "RDM Studio est-il vraiment gratuit, sans limite de barres ?" }),
       topic: i18n._({ id: "site.faq.free.topic", message: "Gratuit" }),
       a: i18n._({
         id: "site.faq.free.a",
         message:
-          "Oui. L'édition Open Source est complète et gratuite à vie : solveur, Eurocodes, modèles et exports — aucun compte, aucun bridage, aucune donnée envoyée sur un serveur. Aucun calcul n'est bridé : tout le solveur et les Eurocodes sont gratuits à vie. Seule l'option Branding Bureau d'Études (29 €/mois) personnalise vos résultats, notes PDF A4 et rapports .docx.",
-      }),
-    },
-    {
-      q: i18n._({ id: "site.faq.import.q", message: "Puis-je importer mes plans DXF ou STEP ?" }),
-      topic: i18n._({ id: "site.faq.import.topic", message: "Import" }),
-      a: i18n._({
-        id: "site.faq.import.a",
-        message:
-          "Oui — glissez-déposez un .dxf, .step ou .igs dans l’atelier : la géométrie filaire devient nœuds et poutres, prête à être profilée et chargée. L’export .rdm est canonique et réimportable à l’identique.",
+          "Oui. L'édition Open Source est complète et gratuite à vie : solveur 3D & FEM 2D, Eurocodes, 15 modèles métiers et exports — aucun compte, aucun bridage sur le nombre de nœuds ou de barres, aucune donnée envoyée sur un serveur. Seule l'option Branding Bureau d'Études (29 €/mois) personnalise vos résultats, notes PDF A4 et rapports .docx à l'identité de votre cabinet.",
       }),
     },
   ];

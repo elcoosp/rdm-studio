@@ -5,20 +5,19 @@
  * Lingui-native `userChangelog.ts`; the pulsing cobalt dot follows the
  * `localStorage["rdm-whats-new-seen"] !== APP_VERSION` contract.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import { useNavigate } from "@tanstack/react-router";
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
-import { ArrowUpRight, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Search, Sparkles, X } from "lucide-react";
 import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import { IconFrame, IconLoad, IconPlay, IconReport, IconResults, IconSupport } from "./icons";
 import { trackProductEvent } from "@/lib/productTelemetry";
 import {
   APP_VERSION,
-  COMMAND_PALETTE_SELECTOR,
   RELEASE_ORDER,
   USER_CHANGELOG,
   releaseMetaFor,
@@ -48,7 +47,7 @@ export function markReleaseSeen(): void {
 }
 
 /** Waits until `selector` mounts in the DOM (studio routes render async). */
-function waitForSelector(selector: string, timeoutMs = 15_000): Promise<Element | null> {
+function waitForSelector(selector: string, timeoutMs = 1_800): Promise<Element | null> {
   return new Promise((resolve) => {
     const started = Date.now();
     const tick = () => {
@@ -113,7 +112,24 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const { i18n } = useLingui();
   void i18n.locale;
-  const [active, setActive] = useState<ReleaseVersion>("v2.5.0");
+  const [active, setActive] = useState<ReleaseVersion>(
+    (RELEASE_ORDER[0] ?? "v2.6.0") as ReleaseVersion,
+  );
+  const [query, setQuery] = useState("");
+  const hits = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return null;
+    const out: Array<{ v: ReleaseVersion; c: UserFeatureCard }> = [];
+    for (const v of RELEASE_ORDER)
+      for (const c of USER_CHANGELOG[v].cards)
+        if (
+          [v, c.standard, i18n.t(c.step), i18n.t(c.title), i18n.t(c.summary)].some((x) =>
+            x.toLowerCase().includes(q),
+          )
+        )
+          out.push({ v, c });
+    return out;
+  }, [query, i18n]);
   const entry = USER_CHANGELOG[active];
   const meta = releaseMetaFor(active);
   const currentVersion = `v${APP_VERSION}`;
@@ -134,10 +150,32 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
           ...card.stop.search,
         }),
       });
-      const target = await waitForSelector(card.stop.selector);
-      if (target === null) {
-        return;
+      if (card.stop.event !== undefined) {
+        await new Promise((r) => window.requestAnimationFrame(r));
+        window.dispatchEvent(new Event(card.stop.event));
       }
+      if (card.stop.clickSelector !== undefined) {
+        const triggerEl = await waitForSelector(card.stop.clickSelector, 2500);
+        if (triggerEl instanceof HTMLElement) triggerEl.click();
+      }
+      const step1El = await waitForSelector(card.stop.selector, 3000);
+      if (step1El === null) return;
+      const step2El = await waitForSelector(card.stop.selector2, 1200);
+      const [t1, t2] = card.tour;
+      const steps = [
+        {
+          element: step1El,
+          popover: { title: i18n.t(t1.title), description: i18n.t(t1.text) },
+        },
+        ...(step2El !== null
+          ? [
+              {
+                element: step2El,
+                popover: { title: i18n.t(t2.title), description: i18n.t(t2.text) },
+              },
+            ]
+          : []),
+      ];
       const driverInstance = driver({
         popoverClass: "driver-popover-rdm",
         showProgress: true,
@@ -146,25 +184,8 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
         nextBtnText: t`Suivant →`,
         prevBtnText: t`Précédent`,
         doneBtnText: t`Terminer`,
-        // Untagged template: driver.js interpolates {{current}}/{{total}}
-        // itself (a Lingui t`` would swallow the placeholder).
-        progressText: `Étape {{current}} / 2`,
-        steps: [
-          {
-            element: card.stop.selector,
-            popover: {
-              title: i18n.t(card.tour[0].title),
-              description: i18n.t(card.tour[0].text),
-            },
-          },
-          {
-            element: COMMAND_PALETTE_SELECTOR,
-            popover: {
-              title: i18n.t(card.tour[1].title),
-              description: i18n.t(card.tour[1].text),
-            },
-          },
-        ],
+        progressText: `Étape {{current}} / {{total}}`,
+        steps,
       });
       driverInstance.drive();
     };
@@ -195,6 +216,17 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                 <Trans>Nouveautés</Trans>
               </span>
             </div>
+            <div className="px-3 pb-2">
+              <div className="flex items-center gap-1.5 rounded-[6px] border border-hairline bg-panel px-2 py-1 focus-within:border-accent">
+                <Search size={12} className="shrink-0 text-ink-muted" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t`Rechercher…`}
+                  className="min-w-0 flex-1 bg-transparent text-[11px] text-ink-primary placeholder:text-ink-muted focus:outline-none"
+                />
+              </div>
+            </div>
             <div className="relative min-h-0 flex-1 overflow-y-auto px-2 py-1">
               {RELEASE_ORDER.map((version, index) => {
                 const isActive = version === active;
@@ -214,7 +246,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                   >
                     {index < RELEASE_ORDER.length - 1 ? (
                       <span
-                        className="absolute left-[19px] top-8 h-[calc(100%-16px)] w-px bg-hairline"
+                        className="absolute left-[15px] top-6 h-[calc(100%-8px)] w-px bg-border-subtle"
                         aria-hidden
                       />
                     ) : null}
@@ -255,7 +287,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                 alt=""
                 aria-hidden
                 data-testid="whats-new-illustration"
-                className="pointer-events-none absolute right-4 top-3 h-36 w-44 object-contain opacity-15"
+                className="pointer-events-none absolute bottom-2 right-3 z-0 h-36 w-44 object-contain opacity-30"
               />
             ) : null}
             <div className="flex items-start justify-between gap-2 px-5 pb-1 pt-4">
@@ -287,7 +319,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 px-5 pb-5 pt-2">
-              {entry.cards.map((card) => (
+              {(hits !== null ? hits.map((h) => h.c) : entry.cards).map((card) => (
                 <FeatureCard key={card.standard} card={card} onOpen={openInInterface} />
               ))}
             </div>

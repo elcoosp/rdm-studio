@@ -1936,7 +1936,7 @@ msgstr "zero cloud"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.privacy"
-msgstr "Zero spam · One-click unsubscribe · Your structural models stay local."
+msgstr "Zero spam · One-click unsubscribe"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx

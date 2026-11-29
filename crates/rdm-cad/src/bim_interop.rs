@@ -242,13 +242,13 @@ pub fn import_ifc4_structural(text: &str) -> Structure {
             if let Some(sec) = parts.next() {
                 let sec = sec.trim();
                 if !sec.is_empty() {
-                    section = sec.to_owned();
+                    sec.clone_into(&mut section);
                 }
             }
             if let Some(mat) = parts.next() {
                 let mat = mat.trim();
                 if !mat.is_empty() {
-                    material = mat.to_owned();
+                    mat.clone_into(&mut material);
                 }
             }
         }

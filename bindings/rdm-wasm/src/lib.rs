@@ -1526,8 +1526,7 @@ fn import_cad_structure(
 fn solve_fem2d_structure(spec_json: &str) -> Result<Fem2dReport, String> {
     let spec: Fem2dSpec =
         serde_json::from_str(spec_json).map_err(|e| format!("malformed fem2d spec: {e}"))?;
-    let r = solve_fem2d(&spec).map_err(|e| e.to_string());
-    r
+    solve_fem2d(&spec).map_err(|e| e.to_string())
 }
 
 /// Solves a 2D FEM spec (strict SI JSON) with the plane stress / plane
@@ -2238,7 +2237,7 @@ fn auto_buckling_structure(project_json: &str) -> Result<AutoBucklingReportDto, 
     resolve_properties(&mut structure);
     // Global elastic critical load factor (first buckling mode).
     let buckling = rdm_solver::buckling_analysis(&structure, 1).map_err(|e| e.to_string())?;
-    let alpha_cr = buckling.modes.first().map(|m| m.lambda_cr).unwrap_or(0.0);
+    let alpha_cr = buckling.modes.first().map_or(0.0, |m| m.lambda_cr);
     let sway = rdm_solver::SwayClass::from_alpha_cr(alpha_cr);
     // Design axial forces of the Permanent case drive the per-column k.
     let axials = rdm_solver::permanent_axial_forces(&structure).map_err(|e| e.to_string())?;
@@ -3669,8 +3668,6 @@ mod climate_tests {
 
 #[cfg(test)]
 mod ifc_roundtrip_tests {
-    use super::*;
-
     /// M13.0: the exact E2E flow — export_bim("ifc4") then import_bim("ifc").
     #[test]
     fn ifc4_export_then_import_bim_roundtrips() {
@@ -3688,10 +3685,6 @@ mod ifc_roundtrip_tests {
         s.beams
             .push(rdm_model::Beam::frame(2, 3, 4, "HEA 200", "S235JR"));
         let project = rdm_model::ProjectFile::new("E2E", s);
-        let project_json = project
-            .to_canonical_json()
-            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-            .expect("canonical json");
 
         // Export path (same rdm_cad calls the wasm wrappers forward to).
         let exported = rdm_cad::export_ifc4_structural(&project);

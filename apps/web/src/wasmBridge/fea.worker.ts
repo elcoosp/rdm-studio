@@ -36,6 +36,7 @@ import init, {
   seismic_spectrum_json,
   solve,
   solve_fem2d_json,
+  solve_surface_json,
   storey_drift_json,
   validate_model_issues,
 } from "../wasm-pkg/rdm_wasm.js";
@@ -503,6 +504,9 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           break;
         case "solve_fem2d_json":
           result = solve_fem2d_json(JSON.stringify(args[0]));
+          break;
+        case "solve_surface_json":
+          result = solve_surface_json(JSON.stringify(args[0]));
           break;
         default:
           result = { kind: "Fault", message: "unrouted engine call" };

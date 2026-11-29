@@ -27,7 +27,7 @@ export function buildFaqEn(): FaqItem[] {
     {
       q: "Is RDM Studio really free, with no limits?",
       topic: "Free",
-      a: "Yes. The Open Source edition is complete and free for life: solver, Eurocodes, models and exports — no account, no throttling, no data sent to any server. The project is funded by engineering-firm sponsoring (GitHub Sponsors) and by B2B / closed-intranet services on request (offline deployment, custom templates, dedicated engineering support).",
+      a: "Yes. The Open Source edition is complete and free for life: solver, Eurocodes, models and exports — no account, no throttling, no data sent to any server. Zero calculation limits: the entire solver and all Eurocodes are free forever. Only the optional Firm Branding add-on (€29/month) customizes your results, A4 PDF reports, and .docx deliverables.",
     },
     {
       q: "Can I import my DXF or STEP drawings?",
@@ -37,7 +37,7 @@ export function buildFaqEn(): FaqItem[] {
     {
       q: "What is the 48 h Project Pass for?",
       topic: "Legacy product",
-      a: "That product no longer exists: the Open Source edition already covers every need, 100% free. For a closed-intranet deployment or custom trade checks (EN 13155, DNV-ST-N001), contact us through the project's contact page.",
+      a: "That product no longer exists: 100% of calculations are already free and unlimited. The optional Firm Branding add-on (€29/month) adds your firm's logo and title block to results and reports.",
     },
   ];
 }

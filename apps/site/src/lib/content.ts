@@ -43,7 +43,7 @@ export function buildFaq(): FaqItem[] {
       a: i18n._({
         id: "site.faq.free.a",
         message:
-          "Oui. L'édition Open Source est complète et gratuite à vie : solveur, Eurocodes, modèles et exports — aucun compte, aucun bridage, aucune donnée envoyée sur un serveur. Le projet est financé par le sponsoring des bureaux d'études (GitHub Sponsors) et par les prestations B2B / intranet fermé sur demande (déploiement sans internet, gabarits sur mesure, support ingénieur dédié).",
+          "Oui. L'édition Open Source est complète et gratuite à vie : solveur, Eurocodes, modèles et exports — aucun compte, aucun bridage, aucune donnée envoyée sur un serveur. Aucun calcul n'est bridé : tout le solveur et les Eurocodes sont gratuits à vie. Seule l'option Branding Bureau d'Études (29 €/mois) personnalise vos résultats, notes PDF A4 et rapports .docx.",
       }),
     },
     {
@@ -61,7 +61,7 @@ export function buildFaq(): FaqItem[] {
       a: i18n._({
         id: "site.faq.legacy.a",
         message:
-          "Ce produit n’existe plus : l’édition Open Source couvre déjà tous les besoins, 100 % gratuitement. Pour un déploiement intranet fermé ou des vérifications métiers sur mesure (EN 13155, DNV-ST-N001), contactez-nous via la page de contact du projet.",
+          "Ce produit n’existe plus : 100 % des calculs sont gratuits et illimités. L'option Branding Bureau d'Études (29 €/mois) ajoute le logo et le cartouche de votre cabinet sur les résultats et notes de calcul.",
       }),
     },
   ];

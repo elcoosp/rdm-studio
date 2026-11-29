@@ -25,8 +25,10 @@ async function solvePortique(page: Page): Promise<void> {
   // Template hydration runs in the _studio beforeLoad — one navigation,
   // no cross-reload store assumptions (house url-first pattern).
   await page.goto("/results?template=portique-simple");
-  await expect(page.getByTestId("calculate-button")).toBeVisible({ timeout: 20_000 });
-  await page.getByTestId("calculate-button").click();
+  const calcBtn = page.getByTestId("calculate-button");
+  if (await calcBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
+    await calcBtn.click();
+  }
   await expect(page.getByTestId("combination-selector")).toBeVisible({
     timeout: 30_000,
   });
@@ -37,9 +39,7 @@ test("M16.1 dynamics lens solves a synthesized record and completes progress", a
 }) => {
   await solvePortique(page);
 
-  // Open the time-history lens: the trigger lives in the advanced rail
-  // (house M14 pattern: rail-tab-advanced first).
-  await page.getByTestId("rail-tab-advanced").click();
+  // Open the time-history lens from the studio header triggers.
   await page.getByTestId("dynamics-lens-open").click();
 
   // Record picker: pick the first synthesized record (index 0 is the

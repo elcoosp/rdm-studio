@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { I18nProvider, Trans } from "@lingui/react";
 import { Check, Download, FileCode2, Lock, Sparkles } from "lucide-react";
+import { SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue } from "@rdm-studio/ui/primitives";
 import { activateSiteLocale, i18n } from "../i18n/i18n";
 import { LEAD_MAGNET_ENDPOINT, studioTemplateHref } from "../lib/env";
 import { trackLeadMagnetBundleDownloaded, trackLeadMagnetSubmitted } from "../lib/productTelemetry";
@@ -141,29 +142,33 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
                 <label htmlFor="lead-magnet-role" className="sr-only">
                   <Trans id="site.leadMagnet.roleLabel" message="Discipline d’ingénierie" />
                 </label>
-                <select
-                  id="lead-magnet-role"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  data-testid="lead-magnet-role"
-                  className="h-9 w-full rounded-[4px] border border-hairline bg-panel px-2.5 text-[12.5px] text-ink-secondary focus:border-accent focus:outline-none"
-                >
-                  <option value="steel_ec3">
-                    {i18n._({ id: "site.leadMagnet.role.steel", message: "Charpente métallique (EC3)" })}
-                  </option>
-                  <option value="timber_ec5">
-                    {i18n._({ id: "site.leadMagnet.role.timber", message: "Structure bois (EC5)" })}
-                  </option>
-                  <option value="seismic_ec8">
-                    {i18n._({
-                      id: "site.leadMagnet.role.seismic",
-                      message: "Sismique & Fondations (EC7/EC8)",
-                    })}
-                  </option>
-                  <option value="shells_fem">
-                    {i18n._({ id: "site.leadMagnet.role.shells", message: "Coques & Plaques FEM 2D" })}
-                  </option>
-                </select>
+                <SelectRoot value={role} onValueChange={(v) => { if (v) setRole(v); }}>
+                  <SelectTrigger id="lead-magnet-role" data-testid="lead-magnet-role" className="h-9 w-full text-[12.5px]">
+                    <SelectValue>
+                      {role === "steel_ec3"
+                        ? i18n._({ id: "site.leadMagnet.role.steel", message: "Charpente métallique (EC3)" })
+                        : role === "timber_ec5"
+                          ? i18n._({ id: "site.leadMagnet.role.timber", message: "Structure bois (EC5)" })
+                          : role === "seismic_ec8"
+                            ? i18n._({ id: "site.leadMagnet.role.seismic", message: "Sismique & Fondations (EC7/EC8)" })
+                            : i18n._({ id: "site.leadMagnet.role.shells", message: "Coques & Plaques FEM 2D" })}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="steel_ec3">
+                      {i18n._({ id: "site.leadMagnet.role.steel", message: "Charpente métallique (EC3)" })}
+                    </SelectItem>
+                    <SelectItem value="timber_ec5">
+                      {i18n._({ id: "site.leadMagnet.role.timber", message: "Structure bois (EC5)" })}
+                    </SelectItem>
+                    <SelectItem value="seismic_ec8">
+                      {i18n._({ id: "site.leadMagnet.role.seismic", message: "Sismique & Fondations (EC7/EC8)" })}
+                    </SelectItem>
+                    <SelectItem value="shells_fem">
+                      {i18n._({ id: "site.leadMagnet.role.shells", message: "Coques & Plaques FEM 2D" })}
+                    </SelectItem>
+                  </SelectContent>
+                </SelectRoot>
               </div>
               {error ? (
                 <p className="text-[11.5px] font-medium text-red-600" role="alert">

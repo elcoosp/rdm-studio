@@ -242,7 +242,7 @@ export default function LandingPage(): React.ReactElement {
         >
           <div>
             <div className="mb-4 flex items-center gap-3.5">
-              <div className="shrink-0" style={{ width: 96, height: 96 }}><Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="idle" /></div>
+              <div className="shrink-0" style={{ width: 96, height: 96 }}><Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="load" /></div>
               <span className="font-data inline-flex items-center gap-1.5 rounded-[2px] border border-hairline bg-canvas px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
                 <span>v{SITE_VERSION}</span>
                 <span className="text-ink-secondary" aria-hidden>·</span>

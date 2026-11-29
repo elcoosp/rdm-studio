@@ -18,7 +18,7 @@ const TOUR_DONE_KEY = "rdm-tour-done";
  * Lingui `t` macros through the SUBSCRIBING `useLingui()` hook so the
  * FR ↔ EN header switch re-renders the tour seamlessly, and a dedicated
  * stage covers the Normative Settings (EN 1990 6.10 / 6.10a-b, P-Δ,
- * Annexe FR) & the 41-Benchmark Validation Suite. Auto-launches once
+ * Annexe FR) & the 49-Benchmark Validation Suite. Auto-launches once
  * (persisted), skipping `?p=` deep links and webdriver sessions;
  * re-launchable via the header `?` button (`rdm-start-tour` event).
  */
@@ -80,8 +80,8 @@ function buildStages(): Stage[] {
       to: "/results",
       element: '[aria-label="Réglages"]',
       illustration: "/illustrations/tour-settings-benchmarks.png",
-      title: t`Réglages normatifs & 41 benchmarks`,
-      description: t`Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 41 / 41 benchmarks analytiques vérifie le solveur.`,
+      title: t`Réglages normatifs & 49 benchmarks`,
+      description: t`Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 49 / 49 benchmarks analytiques vérifie le solveur.`,
     },
     {
       to: "/report",

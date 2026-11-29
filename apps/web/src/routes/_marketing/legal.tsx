@@ -132,7 +132,7 @@ function LegalPage() {
                   Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est
                   requise pour calculer : les mises à jour, la documentation et le support sont les
                   seuls services en ligne. L'éditeur s'engage à publier chaque version avec son
-                  journal de modifications et ses 41 benchmarks de validation.
+                  journal de modifications et ses 49 benchmarks de validation.
                 </Trans>
               </p>
             </div>
@@ -200,7 +200,7 @@ function LegalPage() {
               </p>
               <p>
                 <Trans>
-                  Vérification croisée. Les 41 benchmarks analytiques embarqués vérifient le solveur
+                  Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur
                   à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle
                   calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du
                   périmètre normatif, de données d'entrée erronées ou de l'omission des

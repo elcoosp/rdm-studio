@@ -812,7 +812,7 @@ class FeaClient {
     });
   }
 
-  /** v1.8.0: the 41 closed-form benchmarks for the Validation modal.
+  /** v1.8.0: the 49 closed-form benchmarks for the Validation modal.
    * v2.1.1: concurrent callers share the in-flight Promise (StrictMode
    * safe) — the second `useEffect` call awaits the SAME run instead of
    * rejecting with "validation in flight". */

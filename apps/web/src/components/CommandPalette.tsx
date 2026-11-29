@@ -280,7 +280,7 @@ export function CommandPalette({
               />
               <PaletteRow
                 icon={BadgeCheck}
-                label={t`Validation — 41 benchmarks analytiques`}
+                label={t`Validation — 49 benchmarks analytiques`}
                 onSelect={() => fire("rdm-open-validation")}
               />
               <PaletteRow

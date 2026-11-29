@@ -305,7 +305,7 @@ function buildFaq() {
     },
     {
       q: t`Quelles normes sont couvertes ?`,
-      a: t`EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 41 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour.`,
+      a: t`EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 49 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour.`,
     },
     {
       q: t`La licence Pro expire-t-elle hors-ligne ?`,
@@ -547,7 +547,7 @@ function LandingPage() {
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px overflow-hidden sm:grid-cols-4 lg:grid-cols-4">
           {(
             [
-              [t`41 / 41`, t`benchmarks analytiques`],
+              [t`49 / 49`, t`benchmarks analytiques`],
               [t`< 20 ms`, t`solveur Cholesky WASM`],
               [t`EN 1990 → 1999`, t`multi-matériaux`],
               [t`0 octet cloud`, t`100 % local-first`],

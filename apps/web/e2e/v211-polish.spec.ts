@@ -76,15 +76,15 @@ for (const viewport of [
   });
 }
 
-test("Validation modal under FR shows 41/41 with French titles and no in-flight fault", async ({
+test("Validation modal under FR shows 49/49 with French titles and no in-flight fault", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/geometry");
-  await page.getByRole("button", { name: /Validation — 41 benchmarks/ }).click();
+  await page.getByRole("button", { name: /Validation — 49 benchmarks/ }).click();
   const dialog = page.getByTestId("validation-modal");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText(/41\/41 benchmarks passent/)).toBeVisible({
+  await expect(dialog.getByText(/41\/49 benchmarks passent/)).toBeVisible({
     timeout: 15_000,
   });
   // French engineering titles for the benchmark rows (StrictMode-safe
@@ -121,7 +121,7 @@ test("⌘K palette renders icons + Kbd chips and executes CAD, modal and locale 
   await openPalette(page);
   await page
     .getByTestId("command-palette")
-    .getByText("Validation — 41 benchmarks analytiques", { exact: true })
+    .getByText("Validation — 49 benchmarks analytiques", { exact: true })
     .click();
   await expect(page.getByTestId("validation-modal")).toBeVisible({
     timeout: 15_000,

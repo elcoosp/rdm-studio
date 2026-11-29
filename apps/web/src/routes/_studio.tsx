@@ -354,7 +354,7 @@ function StudioLayout() {
         </nav>
         {/* Right zone: uniform h-7 action groups separated by vertical
             hairlines — Undo | Redo, ⌘K, offline/license telemetry (2xl+),
-            Réglages, 41/41 validation, ?, FR | EN. Secondary pills hide
+            Réglages, 49/49 validation, ?, FR | EN. Secondary pills hide
             below 2xl so the named stepper never overflows. */}
         <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
           <button
@@ -375,12 +375,12 @@ function StudioLayout() {
           <button
             type="button"
             onClick={() => setValidationOpen(true)}
-            aria-label="Validation — 41 benchmarks analytiques"
-            title="Validation — 41 benchmarks analytiques"
+            aria-label="Validation — 49 benchmarks analytiques"
+            title="Validation — 49 benchmarks analytiques"
             className="flex h-7 shrink-0 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
           >
             <BadgeCheck size={14} strokeWidth={1.5} className="text-pass-text" aria-hidden />
-            <span className="hidden 2xl:inline font-data">41 / 41</span>
+            <span className="hidden 2xl:inline font-data">49 / 49</span>
           </button>
           <Tooltip label={<Trans>Visite guidée illustrée</Trans>} side="bottom">
             <button

@@ -133,7 +133,7 @@ export interface CancelSolveRequest {
   type: "CANCEL_SOLVE";
 }
 
-/** v1.8.0: validation suite request (41 closed-form benchmarks). */
+/** v1.8.0: validation suite request (49 closed-form benchmarks). */
 export interface ValidationRequest {
   type: "VALIDATION_SUITE";
 }

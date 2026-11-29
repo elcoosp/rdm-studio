@@ -214,7 +214,7 @@ msgstr "Accelerogram"
 
 #: src/releases/userChangelog.ts
 msgid "Accélérogrammes & spectres EN 1998-1"
-msgstr ""
+msgstr "EN 1998-1 Accelerograms & Spectra"
 
 #: src/routes/_marketing/index.tsx
 msgid "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, sections personnalisées PRS / RHS / CHS et optimiseur Pareto EC3 en un clic — annulable instantanément."
@@ -387,7 +387,7 @@ msgstr "Advanced analyses"
 
 #: src/releases/userChangelog.ts
 msgid "Analysez les moments fléchissants et contraintes de Von Mises en local."
-msgstr ""
+msgstr "Inspect bending moments and Von Mises stress contours locally."
 
 #. placeholder {0}: anchor.ref
 #: src/components/ReviewPanel.tsx
@@ -859,7 +859,7 @@ msgstr "Member properties"
 
 #: src/releases/userChangelog.ts
 msgid "Cartographie des contraintes"
-msgstr ""
+msgstr "Stress & Moment Contours"
 
 #: src/releases/userChangelog.ts
 msgid "Cartographie Von Mises & flèches"
@@ -1036,7 +1036,7 @@ msgstr "Crane rail HEA+UPN"
 
 #: src/releases/userChangelog.ts
 msgid "Chiffrement AES-256 côté client"
-msgstr ""
+msgstr "Client-Side AES-256 Encryption"
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Chiffrer & créer le lien"
@@ -1276,7 +1276,7 @@ msgstr "Consultez le 1er mode propre et les déformées modales."
 
 #: src/releases/userChangelog.ts
 msgid "Conteneur .rdmshare & piste d'audit"
-msgstr ""
+msgstr ".rdmshare Container & Audit Trail"
 
 #: src/releases/userChangelog.ts
 msgid "Contrainte normale σ(z)"
@@ -1300,7 +1300,7 @@ msgstr "Valibot contracts"
 
 #: src/releases/userChangelog.ts
 msgid "Contrôlez la capacité portante au sol et le cisaillement de poinçonnement."
-msgstr ""
+msgstr "Verify soil bearing resistance and perimeter punching shear."
 
 #: src/components/MovingLoadPanel.tsx
 msgid "Convoi"
@@ -1363,7 +1363,7 @@ msgstr "Copy TSV"
 
 #: src/releases/userChangelog.ts
 msgid "Coques 2D & efforts de Wood-Armer"
-msgstr ""
+msgstr "2D Shells & Wood-Armer Moments"
 
 #: src/viewport3d/LayerToolbar.tsx
 #~ msgid "Cotes"
@@ -1656,7 +1656,7 @@ msgstr "Designing…"
 
 #: src/releases/userChangelog.ts
 msgid "Dimensionnement géotechnique et béton armé avec plans SVG et chapitre rapport."
-msgstr ""
+msgstr "Geotechnical and reinforced-concrete sizing with SVG rebar drawings and report chapter."
 
 #. placeholder {0}: rows.length
 #: src/components/FoundationTablePanel.tsx
@@ -1757,7 +1757,7 @@ msgstr "DXF / STEP / IGES"
 
 #: src/releases/userChangelog.ts
 msgid "Dynamique temporelle Newmark-β, Semelles EC2/EC7, Coques 2D & Partage E2E"
-msgstr ""
+msgstr "Newmark-β Time-History Dynamics, EC2/EC7 Footings, 2D Shells & E2E Share"
 
 #~ msgid "EC3 complet + CalcTrace"
 #~ msgstr "Full EC3 + CalcTrace"
@@ -2112,7 +2112,7 @@ msgstr "Export the structure as IFC4 then re-import it: nodes, coordinates, conn
 
 #: src/releases/userChangelog.ts
 msgid "Exportez une archive autonome ou signez les commentaires par clé Ed25519."
-msgstr ""
+msgstr "Export a self-contained archive or sign review comments with an Ed25519 key."
 
 #~ msgid "Exports (étape 5)"
 #~ msgstr "Exports (step 5)"
@@ -2399,7 +2399,7 @@ msgstr "Generate a parametric frame…"
 
 #: src/releases/userChangelog.ts
 msgid "Générez un signal synthétique conforme au spectre cible ou importez un enregistrement."
-msgstr ""
+msgstr "Generate a target-spectrum-compatible synthetic record or import an accelerogram."
 
 #: src/releases/userChangelog.ts
 msgid "Générez une note PDF prête pour bureau de contrôle."
@@ -2611,11 +2611,11 @@ msgstr "Integrating…"
 
 #: src/releases/userChangelog.ts
 msgid "Intégration temporelle & enveloppes"
-msgstr ""
+msgstr "Time-History Integration & Envelopes"
 
 #: src/releases/userChangelog.ts
 msgid "Intégration temporelle Newmark-β sparse, accélérogrammes synthétiques EN 1998-1 et enveloppes modales CQC/SRSS."
-msgstr ""
+msgstr "Sparse Newmark-β time-history integration, EN 1998-1 synthetic accelerograms and CQC/SRSS modal envelopes."
 
 #: src/components/CommandPalette.tsx
 msgid "Inverser la sélection"
@@ -2662,7 +2662,7 @@ msgstr "The joint elevation appears after the first check."
 
 #: src/releases/userChangelog.ts
 msgid "La clé reste dans le fragment d'URL #k= sans transmission serveur."
-msgstr ""
+msgstr "The decryption key stays in the #k= URL fragment with zero server egress."
 
 #: src/components/LicenseModal.tsx
 msgid "La couverture des notes de calcul pré-remplira ces champs."
@@ -2713,7 +2713,7 @@ msgstr "Run the suite from the header (✓ badge): it executes in the WASM worke
 
 #: src/releases/userChangelog.ts
 msgid "Lancez le solveur Newmark-β local et inspectez les pics nodaux."
-msgstr ""
+msgstr "Run the local Newmark-β solver and inspect nodal peak responses."
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Lancez un solve : le cas Accélération sert de motif spatial, mis à l'échelle par le pic de la réponse transitoire."
@@ -2824,7 +2824,7 @@ msgstr "Legal"
 
 #: src/releases/userChangelog.ts
 msgid "Lentille dynamique & synthèse sismique"
-msgstr ""
+msgstr "Dynamics Lens & Seismic Synthesis"
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Lentille temporelle"
@@ -2936,7 +2936,7 @@ msgstr "Link too long for browsers / chat apps — prefer the .rdmshare file"
 
 #: src/releases/userChangelog.ts
 msgid "Liens chiffrés de bout en bout, conteneur .rdmshare et commentaires signés Ed25519."
-msgstr ""
+msgstr "End-to-end encrypted links, .rdmshare containers and Ed25519 signed comments."
 
 #: src/routes/_studio/results.tsx
 msgid "Limite de drift"
@@ -2996,7 +2996,7 @@ msgstr "Mailleur triangulaire CDT, contrainte/déformation plane (Kirsch) et fle
 
 #: src/releases/userChangelog.ts
 msgid "Mailleur triangulaire CDT, éléments coques MITC4/DKT et couplage avec ossatures 3D."
-msgstr ""
+msgstr "Constrained Delaunay mesher, MITC4/DKT shell elements and 3D frame coupling."
 
 #: src/routes/_studio/results.tsx
 msgid "Maintien latéral mi-travée (kz = 0,5)"
@@ -3605,7 +3605,7 @@ msgstr "Share & Print"
 
 #: src/releases/userChangelog.ts
 msgid "Partage chiffré #k= & Revue signée"
-msgstr ""
+msgstr "Encrypted #k= Share & Signed Review"
 
 #~ msgid "Partage par URL"
 #~ msgstr "URL sharing"
@@ -3735,7 +3735,7 @@ msgstr "Footing plan"
 
 #: src/releases/userChangelog.ts
 msgid "Plans de ferraillage & export rapport"
-msgstr ""
+msgstr "Rebar Drawings & Report Export"
 
 #: src/components/CommandPalette.tsx
 #: src/components/Fem2dStudioModal.tsx
@@ -3795,7 +3795,7 @@ msgstr "Pont roulant"
 
 #: src/releases/userChangelog.ts
 msgid "Portance EC7 & poinçonnement EC2"
-msgstr ""
+msgstr "EC7 Bearing & EC2 Punching"
 
 #: src/components/ProjectGalleryModal.tsx
 msgid "Portée L (m)"
@@ -4272,7 +4272,7 @@ msgstr "Résistances EN 1993-1-1"
 
 #: src/releases/userChangelog.ts
 msgid "Résolvez plaques et voiles en double précision f64 dans le worker WASM."
-msgstr ""
+msgstr "Solve plates and walls in f64 double precision inside the WASM worker."
 
 #: src/viewport3d/ForceDiagrams3D.tsx
 msgid "Résoudre le modèle pour afficher les enveloppes."
@@ -4562,7 +4562,7 @@ msgstr "WASM Cholesky solver"
 
 #: src/releases/userChangelog.ts
 msgid "Solveur Coques & Modèles mixtes poutres-coques"
-msgstr ""
+msgstr "Shell Solver & Mixed Beam-Shell Models"
 
 #: src/releases/userChangelog.ts
 msgid "Solveur éléments finis 3D Timoshenko en WebAssembly rapide avec vérification EN 1993-1-1."
@@ -4680,7 +4680,7 @@ msgstr "Footing studio (EN 1997-1 / EC2)"
 
 #: src/releases/userChangelog.ts
 msgid "Studio Semelles & Fondation par lots"
-msgstr ""
+msgstr "Footing Studio & Batch Foundations"
 
 #: src/releases/userChangelog.ts
 msgid "Studio, site et documentation partagent le même noyau WASM et le même design system."
@@ -5246,7 +5246,7 @@ msgstr "Visites guidées interactives"
 
 #: src/releases/userChangelog.ts
 msgid "Visualisez le ferraillage et intégrez le tableau au rapport."
-msgstr ""
+msgstr "Inspect reinforcement drawings and embed the schedule in the calculation report."
 
 #: src/components/M14Panels.tsx
 msgid "Voilement de portique (αcr < 10)"

@@ -138,4 +138,4 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
 6. **Sync & Author the `Nouveautés` Changelog Entry (M13.1 Single Source of Truth):**
    - Run `pnpm --dir packages/brand-studio sync` so the illustration watermark and generated release metadata are refreshed automatically.
    - Add `"vX.Y.Z"` at the top of the `ReleaseVersion` union type and as the first entry in `USER_CHANGELOG` inside `apps/web/src/releases/userChangelog.ts`.
-   - Run `pnpm --filter web i18n:extract && pnpm --filter web i18n:compile` so all new `Nouveautés` descriptors compile cleanly.
+   - Run `pnpm --filter web i18n:extract`, **translate every newly extracted `userChangelog.ts` `msgstr ""` entry in `apps/web/src/i18n/locales/{en,de,es,pt_BR}.po`**, and run `pnpm --filter web i18n:compile` so all 5 locales ship complete `Nouveautés` translations.

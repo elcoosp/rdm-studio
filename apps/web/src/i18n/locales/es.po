@@ -1782,7 +1782,7 @@ msgstr "DXF / STEP / IGES"
 
 #: src/releases/userChangelog.ts
 msgid "Dynamique temporelle Newmark-β, Semelles EC2/EC7, Coques 2D & Partage E2E"
-msgstr ""
+msgstr "Dinámica temporal Newmark-β, Zapatas EC2/EC7, Láminas 2D y Compartición E2E"
 
 #: src/routes/_marketing/index.tsx
 #~ msgid "EC3 complet + CalcTrace"

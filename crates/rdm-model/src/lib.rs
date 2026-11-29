@@ -21,6 +21,7 @@ pub mod composite;
 pub mod geometry;
 pub mod loads;
 pub mod project;
+pub mod surface;
 pub mod validator;
 
 pub use boundary::Support;
@@ -30,6 +31,10 @@ pub use loads::{Direction, GlobalForces, Load, LoadCase, LoadKind};
 pub use project::{
     CaseCategory, CombinationMethod, Level, LoadCaseDef, MemberGroup, ModelSettings, NationalAnnex,
     PROJECT_FORMAT_VERSION, ProjectFile, canonical_load_cases,
+};
+pub use surface::{
+    LineSupport, Surface, SurfaceIssue, SurfaceLoad, SurfaceLoadKind, validate_surface,
+    validate_surface_all,
 };
 pub use validator::{ModelIssue, ModelIssueCode, validate_model};
 
@@ -95,6 +100,17 @@ pub struct Structure {
     /// validation and solving.
     #[serde(default)]
     pub custom_sections: Vec<composite::CompositeSectionDef>,
+    /// M15.17: slabs / shear walls / diaphragms (planar polygons).
+    #[serde(default)]
+    pub surfaces: Vec<Surface>,
+    /// M15.26: surface loads (pressure, self-weight, hydrostatic, thermal,
+    /// edge line loads) grouped by elementary case.
+    #[serde(default)]
+    pub surface_loads: Vec<SurfaceLoad>,
+    /// M15.23: elastic line supports along surface edges (per-metre DOF
+    /// stiffness).
+    #[serde(default)]
+    pub line_supports: Vec<LineSupport>,
 }
 
 impl Default for Structure {
@@ -112,6 +128,9 @@ impl Default for Structure {
             groups: Vec::new(),
             levels: Vec::new(),
             custom_sections: Vec::new(),
+            surfaces: Vec::new(),
+            surface_loads: Vec::new(),
+            line_supports: Vec::new(),
         }
     }
 }

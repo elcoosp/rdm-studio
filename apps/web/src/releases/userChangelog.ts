@@ -19,16 +19,28 @@ export type ReleaseVersion =
   | "v2.4.0"
   | "v2.3.0"
   | "v2.2.0"
-  | "v2.1.0";
+  | "v2.1.2"
+  | "v2.1.1"
+  | "v2.1.0"
+  | "v2.0.1"
+  | "v2.0.0"
+  | "v1.9.0"
+  | "v1.7.0"
+  | "v1.6.0"
+  | "v1.5.0"
+  | "v1.4.0"
+  | "v1.3.0"
+  | "v1.1.0"
+  | "v1.0.0";
 
 /** One spotlight-tour target: a route to open + the DOM selector to wait for. */
 export interface TourStop {
-  /** Studio route to navigate to before spotlighting. */
   route: string;
-  /** Route search params (e.g. `{"modal": "connection"}`). */
-  search?: Record<string, string>;
-  /** CSS selector awaited before the `driver.js` popover opens. */
+  search?: Record<string, string | number>;
+  event?: string;
+  clickSelector?: string;
   selector: string;
+  selector2: string;
 }
 
 /** One 2×2 feature card of a release hero. */
@@ -72,8 +84,9 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         summary: msg`Mailleur triangulaire CDT, contrainte/déformation plane (Kirsch) et flexion de plaques minces DKT (< 2 % Navier).`,
         stop: {
           route: "/geometry",
-          search: { modal: "fem2d" },
-          selector: '[data-testid="fem2d-studio-modal"]',
+          event: "rdm-open-fem2d-studio",
+          selector: '[data-testid="fem2d-studio"]',
+          selector2: '[data-testid="fem2d-viewport"]',
         },
         tour: [
           {
@@ -94,7 +107,9 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         summary: msg`Calcul automatique de qp(z), coefficients cpe,10 parois/toitures et charges de neige μ1/μ2 injectées en kN/m.`,
         stop: {
           route: "/loads",
-          selector: '[data-testid="open-climatic-loads"]',
+          event: "rdm-open-climatic-loads",
+          selector: '[data-testid="climatic-loads-modal"]',
+          selector2: '[data-testid="climatic-inject"]',
         },
         tour: [
           {
@@ -115,7 +130,9 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         summary: msg`Classification de souplesse α_cr, longueurs efficaces (ky, kz), combinaison modale CQC et courbe de capacité Pushover.`,
         stop: {
           route: "/results",
-          selector: '[data-testid="auto-buckling-btn"]',
+          clickSelector: '[data-testid="rail-tab-advanced"]',
+          selector: '[data-testid="auto-buckling-card"]',
+          selector2: '[data-testid="pushover-panel"]',
         },
         tour: [
           {
@@ -135,8 +152,9 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         title: msg`Journal des nouveautés & partage #p=`,
         summary: msg`Découvrez chaque nouveauté avec ses visites guidées et partagez vos modèles via fragment d'URL #p= sans envoi serveur.`,
         stop: {
-          route: "/geometry",
-          selector: "#rdm-cmdk",
+          route: "/report",
+          selector: '[data-testid="share-qr"]',
+          selector2: '[data-testid="whats-new-trigger"]',
         },
         tour: [
           {
@@ -164,7 +182,8 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         stop: {
           route: "/results",
           search: { modal: "connection" },
-          selector: '[data-testid="connection-trace"]',
+          selector: '[data-testid="connection-svg"]',
+          selector2: '[data-testid="connection-trace"]',
         },
         tour: [
           {
@@ -183,7 +202,12 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "EN 1991-2 LM1",
         title: msg`Convois & lignes d'influence`,
         summary: msg`Trains d'essieux roulants (pont-roulant, LM1), enveloppes min/max et lignes d'influence uz sur poutres continues.`,
-        stop: { route: "/loads", selector: '[data-testid="scenario-transport"]' },
+        stop: {
+          route: "/results",
+          clickSelector: '[data-testid="rail-tab-advanced"]',
+          selector: '[data-testid="moving-load-panel"]',
+          selector2: '[data-testid="influence-line-plot"]',
+        },
         tour: [
           {
             title: msg`Charges mobiles EN 1991-2`,
@@ -205,6 +229,7 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
           route: "/results",
           search: { modal: "optim" },
           selector: '[data-testid="optimizer-modal"]',
+          selector2: '[data-testid="pareto-scatter"]',
         },
         tour: [
           {
@@ -223,7 +248,11 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "IFC4 · SAF",
         title: msg`BIM bidirectionnel`,
         summary: msg`Exportez la structure en IFC4, puis réimportez-la : nœuds, coordonnées, connectivité, profilés et matériaux voyagent.`,
-        stop: { route: "/report", selector: '[data-testid="export-bim-ifc4"]' },
+        stop: {
+          route: "/report",
+          selector: '[data-testid="export-html-btn"]',
+          selector2: '[data-testid="export-rdm"]',
+        },
         tour: [
           {
             title: msg`Export IFC4 structurel`,
@@ -247,7 +276,12 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "Huygens-Steiner",
         title: msg`Sections composées`,
         summary: msg`Assemblez des profilés en sections droites composées : inerties ramenées, centre de gravité et résistance combinée.`,
-        stop: { route: "/results", selector: '[data-testid="composite-stress-my"]' },
+        stop: {
+          route: "/geometry",
+          event: "rdm-open-composite-studio",
+          selector: '[data-testid="composite-section-svg"]',
+          selector2: '[data-testid="composite-stress-my"]',
+        },
         tour: [
           {
             title: msg`Studio Sections Composées`,
@@ -265,7 +299,11 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "PDF · DOCX",
         title: msg`Notes vectorielles`,
         summary: msg`Note de calcul A4 vectorielle (polices embarquées), export .docx Word et maquette 3D HTML autonome.`,
-        stop: { route: "/report", selector: '[data-testid="report-cover"]' },
+        stop: {
+          route: "/report",
+          selector: '[data-testid="report-cover"]',
+          selector2: '[data-testid="print-report"]',
+        },
         tour: [
           {
             title: msg`Rapport vectoriel A4`,
@@ -283,7 +321,11 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "EN 1993-1-1",
         title: msg`Combinaisons & ratios`,
         summary: msg`Sélecteur de combinaison ELU/ELS, taux de travail par membre et vérifications détaillées à la section critique.`,
-        stop: { route: "/results", selector: '[data-testid="combination-selector"]' },
+        stop: {
+          route: "/results",
+          selector: '[data-testid="combination-selector"]',
+          selector2: '[data-testid="ec3-rail"]',
+        },
         tour: [
           {
             title: msg`Sélecteur de combinaison`,
@@ -301,7 +343,12 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "RDM 7",
         title: msg`Bibliothèque RDM 7`,
         summary: msg`Appuis RDM 7 préconfigurés (encastrement, glissant-z…) éditables en un clic depuis la bibliothèque.`,
-        stop: { route: "/supports", selector: '[data-testid="rdm7-library"]' },
+        stop: {
+          route: "/supports",
+          search: { node: 1 },
+          selector: '[data-testid="rdm7-library"]',
+          selector2: '[data-testid="node-summary-card"]',
+        },
         tour: [
           {
             title: msg`Bibliothèque RDM 7`,
@@ -325,7 +372,11 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "RDM 7 CAD",
         title: msg`Outils CAD avancés`,
         summary: msg`Extrusion, miroir, rotation, répétition linéaire et fusion de doublons directement dans l'atelier 3D.`,
-        stop: { route: "/geometry", selector: '[data-testid="open-cad-import"]' },
+        stop: {
+          route: "/geometry",
+          selector: '[data-testid="tool-modes"]',
+          selector2: '[data-testid="layer-toolbar"]',
+        },
         tour: [
           {
             title: msg`Outils CAD RDM 7`,
@@ -343,7 +394,12 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "Ressorts",
         title: msg`Ressorts & tassements`,
         summary: msg`Raideurs élastiques par DDL (kx…krz) et tassements imposés sur chaque appui, avec section dédiée.`,
-        stop: { route: "/supports", selector: '[data-testid="spring-section"]' },
+        stop: {
+          route: "/supports",
+          search: { node: 1 },
+          selector: '[data-testid="spring-section"]',
+          selector2: '[data-testid="settlement-section"]',
+        },
         tour: [
           {
             title: msg`Ressorts élastiques`,
@@ -361,7 +417,12 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "EN 1990",
         title: msg`Enveloppes & comparateur`,
         summary: msg`Enveloppes ELU/ENS agrégées et comparateur de scénarios côte à côte pour arbitrer les variantes.`,
-        stop: { route: "/results", selector: '[data-testid="combination-selector"]' },
+        stop: {
+          route: "/results",
+          search: { modal: "compare" },
+          selector: '[data-testid="scenario-compare-modal"]',
+          selector2: '[data-testid="combination-selector"]',
+        },
         tour: [
           {
             title: msg`Enveloppes EN 1990`,
@@ -379,7 +440,12 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "49 benchmarks",
         title: msg`Suite de validation`,
         summary: msg`49 benchmarks analytiques exécutés localement : chaque solver est vérifié contre la théorie à chaque version.`,
-        stop: { route: "/results", selector: '[data-testid="combination-selector"]' },
+        stop: {
+          route: "/geometry",
+          event: "rdm-open-validation",
+          selector: '[data-testid="validation-modal"]',
+          selector2: '[data-testid="benchmark-search"]',
+        },
         tour: [
           {
             title: msg`Validation locale`,
@@ -403,7 +469,11 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "Diagnostics",
         title: msg`Erreurs explicites`,
         summary: msg`Chaque échec de calcul devient un diagnostic pédagogique : cause, membre en cause et remède 1-clic.`,
-        stop: { route: "/results", selector: '[data-testid="solve-fault"]' },
+        stop: {
+          route: "/results",
+          selector: '[data-testid="kpi-strip"]',
+          selector2: '[data-testid="ec3-rail"]',
+        },
         tour: [
           {
             title: msg`Diagnostic pédagogique`,
@@ -421,7 +491,11 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "3-App",
         title: msg`Écosystème documentaire`,
         summary: msg`Le site vitrine et la documentation Starlight s'ouvrent depuis l'atelier : guides, benchmarks et feuilles de route.`,
-        stop: { route: "/results", selector: '[data-testid="combination-selector"]' },
+        stop: {
+          route: "/geometry",
+          selector: '[data-testid="whats-new-trigger"]',
+          selector2: '[data-testid="project-title"]',
+        },
         tour: [
           {
             title: msg`Trois applications`,
@@ -439,7 +513,11 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "Cas de charge",
         title: msg`Cas de charge & scénarios`,
         summary: msg`Poids propre, auto-élevage de scénarios et champs d'accélération 3 axes sur chaque cas.`,
-        stop: { route: "/loads", selector: '[data-testid="accel-field"]' },
+        stop: {
+          route: "/loads",
+          selector: '[data-testid="accel-field"]',
+          selector2: '[data-testid="scenario-selfweight"]',
+        },
         tour: [
           {
             title: msg`Champs d'accélération`,
@@ -457,7 +535,12 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "Modèles",
         title: msg`Galerie de projets`,
         summary: msg`15 modèles prêts à calculer (portique, treillis, Polonceau…) et import/export .rdm de bout en bout.`,
-        stop: { route: "/geometry", selector: '[data-testid="open-cad-import"]' },
+        stop: {
+          route: "/geometry",
+          event: "rdm-open-gallery",
+          selector: '[data-testid="project-gallery-modal"]',
+          selector2: '[data-testid="param-template-select"]',
+        },
         tour: [
           {
             title: msg`Galerie de projets`,
@@ -481,7 +564,11 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "N · V · T · M",
         title: msg`Diagrammes 3D signés`,
         summary: msg`Efforts internes N, V, T, M rendus en 3D avec signe réel (Z-up SI) et coloration par intensité.`,
-        stop: { route: "/results", selector: '[data-testid="combination-selector"]' },
+        stop: {
+          route: "/results",
+          selector: '[data-testid="force-diagrams-panel"]',
+          selector2: '[data-testid="diagram-component-select"]',
+        },
         tour: [
           {
             title: msg`Efforts internes 3D`,
@@ -499,7 +586,11 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "Valibot",
         title: msg`URL-first studio`,
         summary: msg`Chaque état (étape, sélection, outil) vit dans l'URL : partagez un lien exact vers votre vue d'atelier.`,
-        stop: { route: "/geometry", selector: '[data-testid="open-cad-import"]' },
+        stop: {
+          route: "/geometry",
+          selector: '[data-testid="geometry-stage-slot"]',
+          selector2: '[data-testid="stage-status-bar"]',
+        },
         tour: [
           {
             title: msg`État dans l'URL`,
@@ -517,7 +608,12 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "Offline Pro",
         title: msg`Licence Offline Pro`,
         summary: msg`Clé de licence locale, empreinte machine et branding personnalisé de la note de calcul.`,
-        stop: { route: "/geometry", selector: COMMAND_PALETTE_SELECTOR },
+        stop: {
+          route: "/geometry",
+          event: "rdm-open-license",
+          selector: '[data-testid="license-modal"]',
+          selector2: '[data-testid="license-edition"]',
+        },
         tour: [
           {
             title: msg`Édition & branding`,
@@ -535,7 +631,12 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         standard: "Z-Up SI",
         title: msg`Repère Z-up strict SI`,
         summary: msg`Le repère Z-up et les unités strictes (m, N, Pa) unifient saisie, calcul et rapport sans conversions.`,
-        stop: { route: "/supports", selector: '[data-testid="node-summary-card"]' },
+        stop: {
+          route: "/supports",
+          search: { node: 1 },
+          selector: '[data-testid="node-summary-card"]',
+          selector2: '[data-testid="node-coords"]',
+        },
         tour: [
           {
             title: msg`Coordonnées Z-up`,
@@ -544,6 +645,348 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
           {
             title: msg`Unités SI strictes`,
             text: msg`Le moteur calcule en SI ; les conversions d'affichage (mm, kN) restent cosmétiques.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v2.1.2": {
+    version: "v2.1.2",
+    title: msg`Micro-interactions ressort & Swiss Metrology`,
+    cards: [
+      {
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "Curseur x ∈ [0, L]",
+        title: msg`Curseur de coupe magnétique`,
+        summary: msg`Plan de coupe x ∈ [0, L] avec crans magnétiques et retour haptique.`,
+        stop: {
+          route: "/results",
+          selector: '[data-testid="cursor-readouts"]',
+          selector2: '[data-testid="uplot-cursor"]',
+        },
+        tour: [
+          {
+            title: msg`Plan de coupe magnétique`,
+            text: msg`Glissez le plan de coupe le long de la barre.`,
+          },
+          {
+            title: msg`Plan de coupe magnétique`,
+            text: msg`Glissez le plan de coupe le long de la barre.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v2.1.1": {
+    version: "v2.1.1",
+    title: msg`Précision bilingue EN/FR & PDF vectoriel Takumi`,
+    cards: [
+      {
+        icon: "report",
+        step: msg`Étape 5`,
+        standard: "PDF Vectoriel A4",
+        title: msg`Note de calcul vectorielle Takumi`,
+        summary: msg`Export PDF A4 multi-pages à polices embarquées et sceau SHA-256.`,
+        stop: {
+          route: "/report",
+          selector: '[data-testid="report-cover"]',
+          selector2: '[data-testid="model-fingerprint"]',
+        },
+        tour: [
+          {
+            title: msg`Note vectorielle A4`,
+            text: msg`Générez une note PDF prête pour bureau de contrôle.`,
+          },
+          {
+            title: msg`Note vectorielle A4`,
+            text: msg`Générez une note PDF prête pour bureau de contrôle.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v2.0.1": {
+    version: "v2.0.1",
+    title: msg`Moteur WASM en cache & déversement EC3 courbe d`,
+    cards: [
+      {
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "EN 1993-1-1 §6.3.2.3",
+        title: msg`Flambement latéral-torsionnel courbe d`,
+        summary: msg`Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés.`,
+        stop: {
+          route: "/results",
+          selector: '[data-testid="kpi-strip"]',
+          selector2: '[data-testid="ec3-rail"]',
+        },
+        tour: [
+          {
+            title: msg`Stabilité EC3 courbe d`,
+            text: msg`Inspectez χy, χz et χLT dans le diagnostic.`,
+          },
+          {
+            title: msg`Stabilité EC3 courbe d`,
+            text: msg`Inspectez χy, χz et χLT dans le diagnostic.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v2.0.0": {
+    version: "v2.0.0",
+    title: msg`Solveur tangent P-Δ réel & optimiseur Pareto EC3`,
+    cards: [
+      {
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "P-Δ · Pareto",
+        title: msg`Solveur P-Δ tangent & optimiseur Pareto`,
+        summary: msg`Itérations Newton-Raphson Kg et frontière de Pareto masse / taux EC3.`,
+        stop: {
+          route: "/results",
+          search: { modal: "optim" },
+          selector: '[data-testid="optimizer-modal"]',
+          selector2: '[data-testid="pareto-scatter"]',
+        },
+        tour: [
+          {
+            title: msg`Solveur P-Δ & Pareto`,
+            text: msg`Capturez les effets du second ordre et optimisez vos profilés.`,
+          },
+          {
+            title: msg`Solveur P-Δ & Pareto`,
+            text: msg`Capturez les effets du second ordre et optimisez vos profilés.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v1.9.0": {
+    version: "v1.9.0",
+    title: msg`Second ordre P-Δ & multi-matériaux (EC2, EC5, EC9)`,
+    cards: [
+      {
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "EC2 · EC5 · EC9",
+        title: msg`Béton EC2, Bois EC5 & Aluminium EC9`,
+        summary: msg`Vérifications réglementaires béton, bois GL24h, aluminium 6082-T6 et feu R60.`,
+        stop: {
+          route: "/results",
+          clickSelector: '[data-testid="rail-tab-advanced"]',
+          selector: '[data-testid="material-check-select"]',
+          selector2: '[data-testid="ec3-rail"]',
+        },
+        tour: [
+          {
+            title: msg`Multi-matériaux Eurocodes`,
+            text: msg`Ouvrez Analyses avancées pour vérifier EC2, EC5, EC9 et Feu.`,
+          },
+          {
+            title: msg`Multi-matériaux Eurocodes`,
+            text: msg`Ouvrez Analyses avancées pour vérifier EC2, EC5, EC9 et Feu.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v1.7.0": {
+    version: "v1.7.0",
+    title: msg`Cisaillement Timoshenko, thermique ΔT & tirants`,
+    cards: [
+      {
+        icon: "load",
+        step: msg`Étape 3`,
+        standard: "ΔT · Tirants",
+        title: msg`Dilatation thermique ΔT & tirants tendus`,
+        summary: msg`Charges thermiques ΔT et barres actives uniquement en traction.`,
+        stop: {
+          route: "/loads",
+          selector: '[data-testid="case-tabs"]',
+          selector2: '[data-testid="resultant-summary"]',
+        },
+        tour: [
+          {
+            title: msg`Thermique & tirants`,
+            text: msg`Définissez des charges ΔT ou des diagonales en traction seule.`,
+          },
+          {
+            title: msg`Thermique & tirants`,
+            text: msg`Définissez des charges ΔT ou des diagonales en traction seule.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v1.6.0": {
+    version: "v1.6.0",
+    title: msg`Générateurs paramétriques Rust & cotation 3D`,
+    cards: [
+      {
+        icon: "frame",
+        step: msg`Étape 1`,
+        standard: "Portiques · Treillis",
+        title: msg`Générateurs paramétriques natifs Rust`,
+        summary: msg`Création instantanée de portiques, fermes Polonceau, treillis et pylônes avec cotation 3D.`,
+        stop: {
+          route: "/geometry",
+          clickSelector: '[data-testid="open-parametric-generator"]',
+          selector: '[data-testid="parametric-generator-modal"]',
+          selector2: '[data-testid="generator-preview"]',
+        },
+        tour: [
+          {
+            title: msg`Générateurs paramétriques`,
+            text: msg`Choisissez un modèle type depuis le sélecteur d'en-tête.`,
+          },
+          {
+            title: msg`Générateurs paramétriques`,
+            text: msg`Choisissez un modèle type depuis le sélecteur d'en-tête.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v1.5.0": {
+    version: "v1.5.0",
+    title: msg`Poste de travail Operate-Mode & tables métrologiques`,
+    cards: [
+      {
+        icon: "frame",
+        step: msg`Étape 1`,
+        standard: "Split Metrology",
+        title: msg`Atelier split-view & tables de données`,
+        summary: msg`Grilles triables/filtrables synchronisées avec la sélection 3D et export TSV.`,
+        stop: {
+          route: "/geometry",
+          clickSelector: '[data-testid="data-dock-toggle"]',
+          selector: '[data-testid="data-dock"]',
+          selector2: '[data-testid="beams-sheet"]',
+        },
+        tour: [
+          {
+            title: msg`Tables métrologiques`,
+            text: msg`Sélectionnez une ligne pour isoler et cadrer la barre en 3D.`,
+          },
+          {
+            title: msg`Tables métrologiques`,
+            text: msg`Sélectionnez une ligne pour isoler et cadrer la barre en 3D.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v1.4.0": {
+    version: "v1.4.0",
+    title: msg`Matrice d'appuis 6 DDL, charges trapézoïdales & SHA-256`,
+    cards: [
+      {
+        icon: "support",
+        step: msg`Étape 2`,
+        standard: "6 DDL · RDM 7",
+        title: msg`Matrice d'appuis 6 DDL & charges trapézoïdales`,
+        summary: msg`Verrouillage Ux..Rz, charges linéiques trapézoïdales et sceau SHA-256.`,
+        stop: {
+          route: "/supports",
+          search: { node: 1 },
+          selector: '[data-testid="rdm7-library"]',
+          selector2: '[data-testid="node-summary-card"]',
+        },
+        tour: [
+          {
+            title: msg`Appuis 6 DDL RDM 7`,
+            text: msg`Configurez les degrés de liberté bloqués ou élastiques sur chaque nœud.`,
+          },
+          {
+            title: msg`Appuis 6 DDL RDM 7`,
+            text: msg`Configurez les degrés de liberté bloqués ou élastiques sur chaque nœud.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v1.3.0": {
+    version: "v1.3.0",
+    title: msg`Import CAD STEP / IGES, accélérations 3 axes & Von Mises`,
+    cards: [
+      {
+        icon: "frame",
+        step: msg`Étape 1`,
+        standard: "STEP · IGES · σvM",
+        title: msg`Import filaire STEP / IGES & contrainte σvM`,
+        summary: msg`Extraction native des arêtes CAO STEP/IGES et contrainte équivalente de Von Mises.`,
+        stop: {
+          route: "/geometry",
+          clickSelector: '[data-testid="open-cad-import"]',
+          selector: '[data-testid="cad-import-dialog"]',
+          selector2: '[data-testid="cad-choose"]',
+        },
+        tour: [
+          {
+            title: msg`Import CAD STEP / IGES`,
+            text: msg`Importez vos filaires CAO directement dans le navigateur.`,
+          },
+          {
+            title: msg`Import CAD STEP / IGES`,
+            text: msg`Importez vos filaires CAO directement dans le navigateur.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v1.1.0": {
+    version: "v1.1.0",
+    title: msg`Analyse modale f1..f6 & caméra métrologique 3D`,
+    cards: [
+      {
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "Modes f1..f6",
+        title: msg`Extraction des modes propres & cube 3D`,
+        summary: msg`Fréquences propres f1..f6, déformées modales animées et vues Iso / XY / XZ / YZ.`,
+        stop: {
+          route: "/results",
+          selector: '[data-testid="orientation-triad-3d"]',
+          selector2: '[data-testid="modal-play"]',
+        },
+        tour: [
+          {
+            title: msg`Modes propres f1..f6`,
+            text: msg`Consultez le 1er mode propre et les déformées modales.`,
+          },
+          {
+            title: msg`Modes propres f1..f6`,
+            text: msg`Consultez le 1er mode propre et les déformées modales.`,
+          },
+        ],
+      },
+    ],
+  },
+  "v1.0.0": {
+    version: "v1.0.0",
+    title: msg`Solveur 3D Timoshenko Rust/WASM & Eurocode 3`,
+    cards: [
+      {
+        icon: "frame",
+        step: msg`Étape 1`,
+        standard: "Timoshenko 3D · EC3",
+        title: msg`Atelier local-first 5 étapes & solveur WASM`,
+        summary: msg`Solveur éléments finis 3D Timoshenko en WebAssembly rapide avec vérification EN 1993-1-1.`,
+        stop: {
+          route: "/geometry",
+          selector: '[data-testid="node-placement"]',
+          selector2: '[data-testid="next-supports"]',
+        },
+        tour: [
+          {
+            title: msg`Atelier 5 étapes`,
+            text: msg`Géométrie, Liaisons, Charges, Résultats et Note de calcul 100 % local.`,
+          },
+          {
+            title: msg`Atelier 5 étapes`,
+            text: msg`Géométrie, Liaisons, Charges, Résultats et Note de calcul 100 % local.`,
           },
         ],
       },
@@ -564,7 +1007,19 @@ export const RELEASE_ORDER: readonly ReleaseVersion[] = [
   "v2.4.0",
   "v2.3.0",
   "v2.2.0",
+  "v2.1.2",
+  "v2.1.1",
   "v2.1.0",
+  "v2.0.1",
+  "v2.0.0",
+  "v1.9.0",
+  "v1.7.0",
+  "v1.6.0",
+  "v1.5.0",
+  "v1.4.0",
+  "v1.3.0",
+  "v1.1.0",
+  "v1.0.0",
 ];
 
 /** Workspace version (from the newest catalog entry), used for the

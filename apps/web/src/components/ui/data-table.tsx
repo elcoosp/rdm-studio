@@ -91,10 +91,7 @@ export function DataTable<T>({
           : Math.max(0, Math.min(rows.length - 1, activeIdx + delta));
       const nextRow = rows[nextIdx];
       if (nextRow !== undefined) {
-        onRowClick?.(
-          nextRow.original,
-          event as unknown as React.MouseEvent<HTMLTableRowElement>,
-        );
+        onRowClick?.(nextRow.original, event as unknown as React.MouseEvent<HTMLTableRowElement>);
         const tr = hostRef.current?.querySelectorAll("tbody tr")[nextIdx];
         tr?.scrollIntoView({ block: "nearest" });
       }

@@ -14,15 +14,15 @@ export interface ReleaseMeta {
 export const RELEASE_META: readonly ReleaseMeta[] = [
   {
     version: "2.6.0",
-    date: "2026-11-28",
-    sha: "0b8b015",
+    date: "2026-11-29",
+    sha: "9e6903d",
     githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/2.6.0",
     illustrationPath: null,
   },
   {
     version: "2.7.0",
-    date: "2026-11-28",
-    sha: "0b8b015",
+    date: "2026-11-29",
+    sha: "9e6903d",
     githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/2.7.0",
     illustrationPath: null,
   },

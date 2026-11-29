@@ -11,7 +11,7 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { useProjectStore, type LoadData } from "@/state/projectStore";
+import { useProjectStore } from "@/state/projectStore";
 import { feaClient, type AutoBucklingReport, type PushoverReport } from "@/wasmBridge/workerClient";
 import { toast } from "sonner";
 
@@ -152,35 +152,42 @@ export function PushoverPanel(): ReactElement {
     if (host === null || report === null || report.points.length < 2) {
       return;
     }
-    const width = host.clientWidth || 300;
+    const width = Math.max(220, host.clientWidth);
     const opts: uPlot.Options = {
       width,
-      height: 170,
-      axes: [{ label: "δ (cm)" }, { label: "Vb / λ", scale: "shear" }],
-      legend: { show: true },
-      series: [
-        {},
+      height: 168,
+      scales: { x: { time: false } },
+      legend: { show: false },
+      axes: [
         {
-          label: t`δ (cm)`,
-          stroke: "#1D4ED8",
-          width: 1.5,
-          points: { show: true, size: 4 },
-          scale: "disp",
+          label: "δ (cm)",
+          font: "11px Inter, sans-serif",
+          labelFont: "11px Inter, sans-serif",
+          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => v.toFixed(1)),
         },
         {
+          label: "Vb (kN)",
+          size: 56,
+          font: "11px Inter, sans-serif",
+          labelFont: "11px Inter, sans-serif",
+          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => v.toFixed(0)),
+        },
+      ],
+      series: [
+        { label: "δ (cm)" },
+        {
           label: t`Vb (kN)`,
-          stroke: "#DC2626",
-          width: 1.5,
+          stroke: "#1D4ED8",
+          fill: "rgba(29,78,216,0.12)",
+          width: 1.75,
           points: { show: true, size: 4 },
-          scale: "shear",
         },
       ],
     };
-    const points = [...report.points].sort((a, b) => a.lambda - b.lambda);
-    const data: [Float64Array, Float64Array, Float64Array] = [
-      Float64Array.from(points.map((p) => p.displacement_m * 100)),
-      Float64Array.from(points.map((p) => p.displacement_m * 100)),
-      Float64Array.from(points.map((p) => p.base_shear_n / 1000)),
+    const points = [...report.points].sort((a, b) => a.displacement_m - b.displacement_m);
+    const data: [Float64Array, Float64Array] = [
+      Float64Array.from(points.map((pt) => pt.displacement_m * 100)),
+      Float64Array.from(points.map((pt) => pt.base_shear_n / 1000)),
     ];
     const plot = new uPlot(opts, data, host);
     plotRef.current = plot;
@@ -216,44 +223,46 @@ export function PushoverPanel(): ReactElement {
         </p>
       ) : (
         <>
-          <div ref={hostRef} data-testid="pushover-plot" className="mb-2 w-full" />
-          <table className="w-full font-mono text-[11px]">
-            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-              <tr>
-                <th className="py-0.5 pr-2">#</th>
-                <th className="py-0.5 pr-2">λ</th>
-                <th className="py-0.5 pr-2">
-                  <Trans>Membre</Trans>
-                </th>
-                <th className="py-0.5 pr-2">
-                  <Trans>Nœud</Trans>
-                </th>
-                <th className="py-0.5 pr-2">My/Mpl</th>
-                <th className="py-0.5 pr-2">Mz/Mpl</th>
-                <th className="py-0.5 pr-2">(N/Npl)²</th>
-              </tr>
-            </thead>
-            <tbody data-testid="pushover-hinges">
-              {report.hinges.map((h, i) => (
-                <tr key={`${h.beam_id}:${h.end}:${i}`} className="border-t border-hairline">
-                  <td className="py-0.5 pr-2">{i + 1}</td>
-                  <td className="py-0.5 pr-2">{fmt(h.lambda)}</td>
-                  <td className="py-0.5 pr-2">P{h.beam_id}</td>
-                  <td className="py-0.5 pr-2">N{h.node_id}</td>
-                  <td className="py-0.5 pr-2">{fmt(h.demand_my)}</td>
-                  <td className="py-0.5 pr-2">{fmt(h.demand_mz)}</td>
-                  <td className="py-0.5 pr-2">{fmt(h.demand_n)}</td>
+          <div ref={hostRef} data-testid="pushover-plot" className="mb-2 w-full overflow-hidden" />
+          <div className="overflow-x-auto">
+            <table className="w-full font-mono text-[11px]">
+              <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
+                <tr>
+                  <th className="py-0.5 pr-2">#</th>
+                  <th className="py-0.5 pr-2">λ</th>
+                  <th className="py-0.5 pr-2">
+                    <Trans>Membre</Trans>
+                  </th>
+                  <th className="py-0.5 pr-2">
+                    <Trans>Nœud</Trans>
+                  </th>
+                  <th className="py-0.5 pr-2">My/Mpl</th>
+                  <th className="py-0.5 pr-2">Mz/Mpl</th>
+                  <th className="py-0.5 pr-2">(N/Npl)²</th>
                 </tr>
-              ))}
-              {report.hinges.length === 0 ? (
-                <tr className="border-t border-hairline">
-                  <td colSpan={7} className="py-1 text-ink-muted">
-                    <Trans>Aucune rotule plastique avant λmax — capacité élastique.</Trans>
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
+              </thead>
+              <tbody data-testid="pushover-hinges">
+                {report.hinges.map((h, i) => (
+                  <tr key={`${h.beam_id}:${h.end}:${i}`} className="border-t border-hairline">
+                    <td className="py-0.5 pr-2">{i + 1}</td>
+                    <td className="py-0.5 pr-2">{fmt(h.lambda)}</td>
+                    <td className="py-0.5 pr-2">P{h.beam_id}</td>
+                    <td className="py-0.5 pr-2">N{h.node_id}</td>
+                    <td className="py-0.5 pr-2">{fmt(h.demand_my)}</td>
+                    <td className="py-0.5 pr-2">{fmt(h.demand_mz)}</td>
+                    <td className="py-0.5 pr-2">{fmt(h.demand_n)}</td>
+                  </tr>
+                ))}
+                {report.hinges.length === 0 ? (
+                  <tr className="border-t border-hairline">
+                    <td colSpan={7} className="py-1 text-ink-muted">
+                      <Trans>Aucune rotule plastique avant λmax — capacité élastique.</Trans>
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </div>

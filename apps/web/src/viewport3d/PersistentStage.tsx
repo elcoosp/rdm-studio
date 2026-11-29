@@ -1,4 +1,17 @@
 import { Kbd } from "@/components/ui/kbd";
+import {
+  BeamSegment,
+  NodePin,
+  ProfileAngle,
+  ProfileChs,
+  ProfileHea,
+  ProfileIpe,
+  ProfileRhs,
+  ProfileUpn,
+  SupportFixed,
+  SupportPinned,
+  SupportRoller,
+} from "@rdm-studio/ui/icons";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useLocation, useMatches, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useLingui } from "@lingui/react/macro";
@@ -391,7 +404,12 @@ export function PersistentStage(): ReactElement {
   const removeNode = useProjectStore((s) => s.removeNode);
   // v2.1.0: selection writes go to the URL (`?beam=` / `?node=`); layer
   // flags and the cutting plane are URL params too (zero store mirrors).
-  const { selectBeam, selectNode, beamId: selectedBeamId } = useSelectedIds();
+  const {
+    selectBeam,
+    selectNode,
+    beamId: selectedBeamId,
+    nodeId: selectedNodeId,
+  } = useSelectedIds();
   const { layers, cutting, snapStep } = useViewportParams();
   const deleteBeamMode = useViewportStore((s) => s.deleteBeamMode);
   const contentGetter = useStageStore((s) => s.contentGetter);
@@ -544,6 +562,11 @@ export function PersistentStage(): ReactElement {
   }, [sharedGeometry]);
 
   const selectedBeam = beams.find((b) => b.id === selectedBeamId) ?? null;
+  const selectedNode = nodes.find((n) => n.id === selectedNodeId) ?? null;
+  const selectedNodeSupport =
+    selectedNode !== null
+      ? (supports.find((sup) => sup.node_id === selectedNode.id) ?? null)
+      : null;
   const ctxBeamId = ctxPick?.beamId ?? null;
   const ctxBeam = beams.find((b) => b.id === ctxBeamId) ?? null;
   const ctxNodeId = ctxPick?.nodeId ?? null;
@@ -674,10 +697,54 @@ export function PersistentStage(): ReactElement {
           <span className="text-ink-muted">
             {t`Repère Z-up`} · {t`Grille`} {Math.round(snapStep * 1000)} mm
           </span>
-          <span className="min-w-0 truncate font-medium text-ink-primary">
-            {selectedBeam !== null
-              ? `${t`Sélection`} : P${selectedBeam.id} (${selectedBeam.section_id})`
-              : t`Sélection : aucune`}
+          <span
+            className={`inline-flex min-w-0 items-center gap-1.5 truncate font-medium ${
+              selectedBeam !== null || selectedNode !== null ? "text-ink-primary" : "text-ink-muted"
+            }`}
+          >
+            {selectedBeam !== null ? (
+              <>
+                {(() => {
+                  const sec = selectedBeam.section_id.toUpperCase();
+                  if (sec.startsWith("IPE"))
+                    return <ProfileIpe size={14} className="shrink-0 text-accent" />;
+                  if (sec.startsWith("HE"))
+                    return <ProfileHea size={14} className="shrink-0 text-accent" />;
+                  if (sec.startsWith("UP") || sec.startsWith("UPE"))
+                    return <ProfileUpn size={14} className="shrink-0 text-accent" />;
+                  if (sec.startsWith("CHS") || sec.startsWith("RO"))
+                    return <ProfileChs size={14} className="shrink-0 text-accent" />;
+                  if (sec.startsWith("RHS") || sec.startsWith("SHS"))
+                    return <ProfileRhs size={14} className="shrink-0 text-accent" />;
+                  if (sec.startsWith("L"))
+                    return <ProfileAngle size={14} className="shrink-0 text-accent" />;
+                  return <BeamSegment size={14} className="shrink-0 text-accent" />;
+                })()}
+                <span className="truncate">
+                  {t`Sélection`} : P{selectedBeam.id} ({selectedBeam.section_id})
+                </span>
+              </>
+            ) : selectedNode !== null ? (
+              <>
+                <NodePin size={14} className="shrink-0 text-accent" />
+                {selectedNodeSupport !== null && selectedNodeSupport.locked_dofs.some(Boolean) ? (
+                  selectedNodeSupport.locked_dofs.slice(3, 6).some(Boolean) ? (
+                    <SupportFixed size={14} className="shrink-0 text-accent" />
+                  ) : selectedNodeSupport.locked_dofs.slice(0, 3).filter(Boolean).length >= 2 ? (
+                    <SupportPinned size={14} className="shrink-0 text-accent" />
+                  ) : (
+                    <SupportRoller size={14} className="shrink-0 text-accent" />
+                  )
+                ) : null}
+                <span className="truncate">
+                  {t`Sélection`} : N{selectedNode.id} ({selectedNode.x.toFixed(2).replace(".", ",")}{" "}
+                  ; {selectedNode.y.toFixed(2).replace(".", ",")} ;{" "}
+                  {selectedNode.z.toFixed(2).replace(".", ",")} m)
+                </span>
+              </>
+            ) : (
+              t`Sélection : aucune`
+            )}
           </span>
           <span className="inline-flex items-center gap-1 text-ink-muted">
             <Kbd className="px-1 py-0 text-[9.5px]">F</Kbd>

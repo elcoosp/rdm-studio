@@ -1,3 +1,5 @@
+import { Maximize2, Minimize2 } from "lucide-react";
+import { FlexuralBuckling } from "@rdm-studio/ui/icons";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -13,7 +15,13 @@ import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { computeModelMassKg, nextHeavierProfile } from "@/lib/resultsMath";
 import { NumberFlowValue } from "@rdm-studio/ui/interior";
-import { LoadCombination, ModalVibration, SectionCut, DeflectionLimit } from "@rdm-studio/ui/icons";
+import {
+  LoadCombination,
+  MassWeightIcon,
+  ModalVibration,
+  SectionCut,
+  DeflectionLimit,
+} from "@rdm-studio/ui/icons";
 import type { SectionDims, SpanForceSample, StressGrid } from "@/wasmBridge/workerClient";
 import { formatMm } from "@/lib/units";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -251,10 +259,11 @@ function ResultsPage() {
   const [eigenIndex, _setEigenIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [harmonic, setHarmonic] = useState(1);
-  const [breakdownOpen, setBreakdownOpen] = useState(true);
   // v2.1.1: the 340px rail splits into 2 tabs (EC3 verification |
   // advanced analyses) so λcr / sismique / multimatière never clip.
   const [railTab, setRailTab] = useState<"ec3" | "advanced">("ec3");
+  const [railExpanded, setRailExpanded] = useState(false);
+  const [railLayoutTick, setRailLayoutTick] = useState(0);
   // The docked inspector drives `?cutBeam=` + `?cut=` (0..1) directly —
   // the persistent stage renders the plane from the URL, no store hop.
   const cutBeamId = cutting?.beamId ?? project.structure.beams[0]?.id ?? 0;
@@ -697,7 +706,12 @@ function ResultsPage() {
       {report !== null ? (
         <div className="grid shrink-0 grid-cols-2 gap-2 lg:grid-cols-4" data-testid="kpi-strip">
           <KpiCard
-            label="Masse totale"
+            label={
+              <span className="flex items-center gap-1">
+                <MassWeightIcon size={18} />
+                Masse totale
+              </span>
+            }
             value={massKg ?? 0}
             suffix="kg"
             decimals={0}
@@ -730,10 +744,6 @@ function ResultsPage() {
             suffix="%"
             decimals={1}
             pass={maxUls <= 1}
-            onCorrective={maxUls > 1 ? upgradeOverloaded : undefined}
-            expandable={uls !== undefined}
-            expanded={breakdownOpen}
-            onToggleExpand={uls !== undefined ? () => setBreakdownOpen((v) => !v) : undefined}
             testId="kpi-utilization"
           />
           <KpiCard
@@ -854,169 +864,263 @@ function ResultsPage() {
             multimatière) fit with zero clipping inside 100dvh. */}
         {report !== null && inspected !== null ? (
           <aside
-            className="hidden w-[340px] shrink-0 flex-col overflow-hidden rounded-panel border border-hairline bg-panel md:flex"
+            onTransitionEnd={(e) => {
+              if (e.propertyName === "width") setRailLayoutTick((n) => n + 1);
+            }}
+            className={`hidden shrink-0 flex-col overflow-hidden rounded-panel border border-hairline bg-panel transition-[width] duration-200 ease-out md:flex ${
+              railExpanded ? "w-[min(620px,54vw)]" : "w-[340px]"
+            }`}
             data-testid="ec3-rail"
           >
             <div
-              className="flex shrink-0 items-center border-b border-hairline p-1.5"
+              className="flex shrink-0 items-center gap-1.5 border-b border-hairline p-1.5"
               role="tablist"
               aria-label="Diagnostic"
             >
-              {/* v2.1.2: right-rail tabs as a SegmentedControl (spring pill). */}
               <SegmentedControl
-                className="w-full"
+                className="min-w-0 flex-1"
                 label={t`Diagnostic`}
                 value={railTab}
-                onValueChange={(next) => setRailTab(next as "ec3" | "advanced")}
+                onValueChange={(next) => {
+                  const tab = next as "ec3" | "advanced";
+                  setRailTab(tab);
+                  setRailExpanded(tab === "advanced");
+                }}
                 options={[
                   { value: "ec3", label: t`Vérification EC3`, testId: "rail-tab-ec3" },
                   { value: "advanced", label: t`Analyses avancées`, testId: "rail-tab-advanced" },
                 ]}
               />
+              <Tooltip
+                label={
+                  railExpanded
+                    ? "Réduire le panneau (340 px)"
+                    : "Agrandir le panneau atelier (620 px)"
+                }
+                side="bottom"
+              >
+                <button
+                  type="button"
+                  onClick={() => setRailExpanded((v) => !v)}
+                  aria-label={railExpanded ? "Réduire le panneau" : "Agrandir le panneau"}
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-[5px] border border-hairline bg-canvas/60 text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                >
+                  {railExpanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                </button>
+              </Tooltip>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
+            <div className="min-h-0 flex-1 space-y-2.5 overflow-x-hidden overflow-y-auto p-2.5">
               {railTab === "ec3" ? (
                 <>
-                  <h3 className="text-[13px] font-semibold text-ink-secondary">
-                    <Trans>
-                      Diagnostic EN 1993-1-1 — P{inspected.beam_id} ({inspected.governing_check})
-                    </Trans>
-                  </h3>
-                  <div className="font-data flex flex-wrap items-center gap-1 text-[11px]">
-                    <span className="rounded-[2px] border border-hairline bg-panel-subtle px-1.5 py-0.5 text-ink-secondary">
-                      Classe {inspected.class_index ?? "—"}
-                    </span>
-                    <span className="rounded-[2px] border border-hairline bg-panel-subtle px-1.5 py-0.5 text-ink-secondary">
-                      χy = {(inspected.chi_y ?? 1).toFixed(2).replace(".", ",")}
-                    </span>
-                    <span className="rounded-[2px] border border-hairline bg-panel-subtle px-1.5 py-0.5 text-ink-secondary">
-                      χz = {(inspected.chi_z ?? 1).toFixed(2).replace(".", ",")}
-                    </span>
-                    <span className="rounded-[2px] border border-hairline bg-panel-subtle px-1.5 py-0.5 text-ink-secondary">
-                      χLT ={" "}
-                      {inspected.chi_lt == null
-                        ? "1,00"
-                        : inspected.chi_lt.toFixed(2).replace(".", ",")}
-                    </span>
-                  </div>
-                  <dl className="font-data grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-ink-secondary">
-                    <dt>Npl,Rd</dt>
-                    <dd className="text-right">
-                      {(inspected.n_pl_rd / 1000).toFixed(1).replace(".", ",")} kN
-                    </dd>
-                    <dt>Vpl,Rd</dt>
-                    <dd className="text-right">
-                      {(inspected.v_pl_rd / 1000).toFixed(1).replace(".", ",")} kN
-                    </dd>
-                    <dt>Mcr</dt>
-                    <dd className="text-right">
-                      {inspected.m_cr == null
-                        ? "—"
-                        : `${(inspected.m_cr / 1000).toFixed(1).replace(".", ",")} kN·m`}
-                    </dd>
-                    <dt>λLT</dt>
-                    <dd className="text-right">
-                      {inspected.lambda_lt == null
-                        ? "—"
-                        : inspected.lambda_lt.toFixed(2).replace(".", ",")}
-                    </dd>
-                    <dt>Mb,Rd</dt>
-                    <dd className="text-right">
-                      {(inspected.m_rd / 1000).toFixed(1).replace(".", ",")} kN·m
-                    </dd>
-                    <dt>L</dt>
-                    <dd className="text-right">
-                      {inspected.length.toFixed(2).replace(".", ",")} m
-                    </dd>
-                  </dl>
-                  <dl className="grid gap-x-4 gap-y-1">
-                    {(inspected.checks ?? []).map(([name, ratio]) => (
-                      <div key={name} className="flex items-center gap-2">
-                        <dt className="font-data w-24 shrink-0 text-[11px] text-ink-secondary">
-                          {name}
-                        </dt>
-                        <UtilizationProgress value={ratio} className="flex-1" />
-                        <dd className="font-data w-16 shrink-0 text-right text-[11px] text-ink-primary">
-                          {(ratio * 100).toFixed(1).replace(".", ",")} %
-                        </dd>
+                  <div className="rounded-[6px] border border-hairline bg-canvas/60 p-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <span className="font-data rounded-[4px] bg-accent-tint px-1.5 py-0.5 text-[11px] font-semibold text-accent">
+                          P{inspected.beam_id}
+                        </span>
+                        <span className="truncate text-[12px] font-semibold text-ink-primary">
+                          {inspected.governing_check}
+                        </span>
                       </div>
-                    ))}
-                  </dl>
-                  {/* v1.6.0: BOTH mitigation buttons. */}
+                      <StatusBadge tone={inspected.utilization <= 1 ? "pass" : "fail"} mono>
+                        {(inspected.utilization * 100).toFixed(1).replace(".", ",")} %
+                      </StatusBadge>
+                    </div>
+                    <div className="font-data mt-2 grid grid-cols-4 gap-1 text-center">
+                      <div className="rounded-[4px] border border-hairline bg-panel px-1 py-1">
+                        <div className="text-[9.5px] text-ink-muted">Classe</div>
+                        <div className="text-[11px] font-semibold text-ink-primary">
+                          {inspected.class_index ?? "—"}
+                        </div>
+                      </div>
+                      <div className="rounded-[4px] border border-hairline bg-panel px-1 py-1">
+                        <div className="text-[9.5px] text-ink-muted">χy</div>
+                        <div className="text-[11px] font-semibold text-ink-primary">
+                          {(inspected.chi_y ?? 1).toFixed(2).replace(".", ",")}
+                        </div>
+                      </div>
+                      <div className="rounded-[4px] border border-hairline bg-panel px-1 py-1">
+                        <div className="text-[9.5px] text-ink-muted">χz</div>
+                        <div className="text-[11px] font-semibold text-ink-primary">
+                          {(inspected.chi_z ?? 1).toFixed(2).replace(".", ",")}
+                        </div>
+                      </div>
+                      <div className="rounded-[4px] border border-hairline bg-panel px-1 py-1">
+                        <div className="text-[9.5px] text-ink-muted">χLT</div>
+                        <div className="text-[11px] font-semibold text-ink-primary">
+                          {inspected.chi_lt == null
+                            ? "1,00"
+                            : inspected.chi_lt.toFixed(2).replace(".", ",")}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-[6px] border border-hairline bg-canvas/45 p-2">
+                    <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
+                      <Trans>Résistances EN 1993-1-1</Trans>
+                    </div>
+                    <div className="font-data grid grid-cols-3 gap-1.5">
+                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                        <div className="text-[9.5px] text-ink-muted">Npl,Rd</div>
+                        <div className="text-[11px] font-medium text-ink-primary">
+                          {(inspected.n_pl_rd / 1000).toFixed(1).replace(".", ",")} kN
+                        </div>
+                      </div>
+                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                        <div className="text-[9.5px] text-ink-muted">Vpl,Rd</div>
+                        <div className="text-[11px] font-medium text-ink-primary">
+                          {(inspected.v_pl_rd / 1000).toFixed(1).replace(".", ",")} kN
+                        </div>
+                      </div>
+                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                        <div className="text-[9.5px] text-ink-muted">Mb,Rd</div>
+                        <div className="text-[11px] font-medium text-ink-primary">
+                          {(inspected.m_rd / 1000).toFixed(1).replace(".", ",")} kN·m
+                        </div>
+                      </div>
+                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                        <div className="text-[9.5px] text-ink-muted">Mcr</div>
+                        <div className="text-[11px] font-medium text-ink-primary">
+                          {inspected.m_cr == null
+                            ? "—"
+                            : (inspected.m_cr / 1000).toFixed(1).replace(".", ",") + " kN·m"}
+                        </div>
+                      </div>
+                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                        <div className="text-[9.5px] text-ink-muted">λLT</div>
+                        <div className="text-[11px] font-medium text-ink-primary">
+                          {inspected.lambda_lt == null
+                            ? "—"
+                            : inspected.lambda_lt.toFixed(2).replace(".", ",")}
+                        </div>
+                      </div>
+                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                        <div className="text-[9.5px] text-ink-muted">L</div>
+                        <div className="text-[11px] font-medium text-ink-primary">
+                          {inspected.length.toFixed(2).replace(".", ",")} m
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-[6px] border border-hairline bg-panel p-2">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
+                        <Trans>Critères de vérification</Trans>
+                      </span>
+                      <span className="font-data text-[10px] text-ink-muted">η = Ed / Rd</span>
+                    </div>
+                    <dl className="space-y-1.5">
+                      {(inspected.checks ?? []).map(([name, ratio]) => {
+                        const isOver = ratio > 1;
+                        return (
+                          <div
+                            key={name}
+                            className={
+                              "flex items-center gap-2 rounded-[4px] px-1.5 py-1 " +
+                              (isOver ? "bg-fail-bg/45 ring-1 ring-fail-border" : "bg-canvas/40")
+                            }
+                          >
+                            <dt
+                              className={
+                                "font-data w-24 shrink-0 truncate text-[11px] " +
+                                (isOver ? "font-semibold text-fail-text" : "text-ink-secondary")
+                              }
+                            >
+                              {name}
+                            </dt>
+                            <UtilizationProgress value={ratio} className="flex-1" />
+                            <dd
+                              className={
+                                "font-data w-14 shrink-0 text-right text-[11px] [font-variant-numeric:tabular-nums] " +
+                                (isOver ? "font-semibold text-fail-text" : "text-ink-primary")
+                              }
+                            >
+                              {(ratio * 100).toFixed(1).replace(".", ",")} %
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  </div>
                   {inspected.utilization > 1 ? (
-                    <div className="mt-auto flex flex-col gap-1.5">
-                      <button
-                        type="button"
-                        className="rounded border border-hairline px-2 py-1 text-[12px] text-accent hover:bg-accent-tint"
-                        data-testid="mitigate-lateral"
-                        onClick={() => {
-                          const target = inspected.beam_id;
-                          updateBeam(target, { k_buckling_z: 0.5 });
-                          toast.info("Maintien latéral mi-travée (kz = 0,5)", {
-                            description: "Recalcul automatique en cours…",
-                          });
-                        }}
-                      >
-                        <Trans>Maintien latéral mi-travée (kz = 0,5)</Trans>
-                      </button>
-                      <button
-                        type="button"
-                        className="rounded bg-accent px-2 py-1 text-[12px] text-white"
-                        data-testid="rail-upgrade"
-                        onClick={upgradeOverloaded}
-                      >
-                        <Trans>Renforcer le profil (1 clic)</Trans>
-                      </button>
+                    <div className="rounded-[6px] border border-fail-border bg-fail-bg/30 p-2.5">
+                      <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-fail-text">
+                        <AlertTriangle size={13} aria-hidden />
+                        <Trans>Actions correctives recommandées</Trans>
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <button
+                          type="button"
+                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[5px] bg-accent px-2.5 text-[12px] font-semibold text-white shadow-xs transition-colors hover:bg-accent-strong"
+                          data-testid="rail-upgrade"
+                          onClick={upgradeOverloaded}
+                        >
+                          <Wrench size={13} aria-hidden />
+                          <Trans>Renforcer le profil (1 clic)</Trans>
+                        </button>
+                        <button
+                          type="button"
+                          className="inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-[5px] border border-hairline bg-panel px-2.5 text-[11.5px] font-medium text-accent transition-colors hover:border-accent hover:bg-accent-tint"
+                          data-testid="mitigate-lateral"
+                          onClick={() => {
+                            const target = inspected.beam_id;
+                            updateBeam(target, { k_buckling_z: 0.5 });
+                            toast.info("Maintien latéral mi-travée (kz = 0,5)", {
+                              description: "Recalcul automatique en cours…",
+                            });
+                          }}
+                        >
+                          <FlexuralBuckling size={14} />
+                          <Trans>Maintien latéral mi-travée (kz = 0,5)</Trans>
+                        </button>
+                      </div>
                     </div>
                   ) : (
-                    <p className="font-data mt-auto text-[11px] text-pass-text">
-                      <Trans>Toutes les vérifications EC3 sont vérifiées (η ≤ 1,00).</Trans>
-                    </p>
+                    <div className="rounded-[6px] border border-pass-border bg-pass-bg/35 px-2.5 py-2 text-[11px] font-medium text-pass-text">
+                      <Trans>Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00).</Trans>
+                    </div>
                   )}
-                  {/* v2.0.1: optimizer / scenario entries live in the EC3 tab. */}
-                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
+                  <div className="border-t border-hairline pt-2.5">
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <Tooltip label="Optimiser automatiquement les profilés surchargés" side="top">
+                        <button
+                          type="button"
+                          onClick={() => setOptimizerOpen(true)}
+                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[5px] bg-accent px-2 text-[11.5px] font-semibold text-white transition-colors hover:bg-accent/90"
+                        >
+                          <SlidersHorizontal size={13} strokeWidth={1.6} aria-hidden />
+                          <span className="truncate">Optimiseur EC3</span>
+                        </button>
+                      </Tooltip>
+                      <Tooltip label="Comparer des scénarios de calcul côte à côte" side="top">
+                        <button
+                          type="button"
+                          onClick={() => setScenarioOpen(true)}
+                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[5px] border border-hairline bg-panel px-2 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
+                        >
+                          <ArrowLeftRight size={13} strokeWidth={1.6} aria-hidden />
+                          <span className="truncate">Scénarios</span>
+                        </button>
+                      </Tooltip>
+                    </div>
                     <Tooltip
-                      label={t`Optimiser automatiquement les profilés surchargés`}
-                      side="top"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setOptimizerOpen(true)}
-                        className="flex items-center gap-1.5 rounded-[4px] bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90"
-                      >
-                        <SlidersHorizontal size={14} strokeWidth={1.5} aria-hidden />
-                        Optimiseur EC3
-                      </button>
-                    </Tooltip>
-                    <Tooltip label={t`Comparer des scénarios de calcul côte à côte`} side="top">
-                      <button
-                        type="button"
-                        onClick={() => setScenarioOpen(true)}
-                        className="flex items-center gap-1.5 rounded-[4px] border border-hairline px-3 py-1.5 text-xs font-semibold "
-                      >
-                        <ArrowLeftRight size={14} strokeWidth={1.5} aria-hidden />
-                        Scénarios
-                      </button>
-                    </Tooltip>
-                    {/* M12.1: EN 1993-1-8 connection studio entry. */}
-                    <Tooltip
-                      label={t`Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)`}
+                      label="Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
                       side="top"
                     >
                       <button
                         type="button"
                         onClick={() => setConnectionOpen(true)}
-                        className="flex items-center gap-1.5 rounded-[4px] border border-hairline px-3 py-1.5 text-xs font-semibold"
+                        className="mt-1.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[5px] border border-hairline bg-panel px-2.5 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
                         data-testid="open-connection-studio"
                       >
-                        <Wrench size={14} strokeWidth={1.5} aria-hidden />
-                        Studio Assemblages EC3-1-8
+                        <Wrench size={13} strokeWidth={1.6} aria-hidden />
+                        <span>Studio Assemblages EC3-1-8</span>
                       </button>
                     </Tooltip>
                   </div>
                 </>
               ) : (
-                <>
+                <div key={(railExpanded ? "adv-wide-" : "adv-compact-") + railLayoutTick}>
                   <AdvancedPanels />
                   {/* M14.2/M14.3: auto-buckling EC3 + pushover plastique. */}
                   <div className="mt-2.5 flex flex-col gap-2.5">
@@ -1028,7 +1132,7 @@ function ResultsPage() {
                   <div className="mt-2.5">
                     <MovingLoadPanel />
                   </div>
-                </>
+                </div>
               )}
             </div>
           </aside>
@@ -1165,7 +1269,7 @@ function KpiCard({
 }) {
   return (
     <div
-      className="border-b border-hairline py-3.5 first:pt-0 last:border-b-0 last:pb-0"
+      className={`flex flex-col justify-between rounded-[6px] border px-3 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${pass === false ? "border-fail-border bg-fail-bg/20" : "border-hairline bg-panel"}`}
       data-testid={testId}
     >
       <p className="text-[11px] text-ink-muted">{label}</p>

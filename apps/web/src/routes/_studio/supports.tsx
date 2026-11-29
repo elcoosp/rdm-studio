@@ -608,9 +608,7 @@ function SupportsPage() {
                         <Trans>Nœud</Trans>
                       </ListingTh>
                       {DOF_LABELS.map((d) => (
-                        <th key={d} className="border-b border-hairline bg-panel py-1.5 font-data">
-                          {d}
-                        </ListingTh>
+                        <ListingTh key={d}>{d}</ListingTh>
                       ))}
                     </tr>
                   </ListingTableHead>

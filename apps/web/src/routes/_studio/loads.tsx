@@ -587,13 +587,13 @@ function LoadsPage() {
             className="font-data mt-2 w-full text-[11px] [font-variant-numeric:tabular-nums]"
             data-testid="pattern-loads-table"
           >
-            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
-              <tr className="text-left text-[10px] text-ink-muted">
-                <th className="py-0.5 font-medium">
+            <ListingTableHead>
+              <tr>
+                <ListingTh className="py-0.5">
                   <Trans>Sous-cas</Trans>
                 </ListingTh>
                 {pattern.patterns[0]?.map((_, i) => (
-                  <th key={i} className="py-0.5 font-medium">{`T${i + 1}`}</ListingTh>
+                  <ListingTh key={i} className="py-0.5">{`T${i + 1}`}</ListingTh>
                 ))}
               </tr>
             </ListingTableHead>
@@ -1551,16 +1551,16 @@ function LoadCaseManager(): React.ReactElement {
         </p>
         <div className="mt-2 max-h-44 overflow-auto">
           <table className="w-full text-[12px]">
-            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[10px] text-ink-muted">
+            <ListingTableHead>
               <tr>
                 <ListingTh>
                   <Trans>Code</Trans>
                 </ListingTh>
                 <ListingTh>{t`Catégorie`}</ListingTh>
-                <th className="py-1 font-data">ψ0</ListingTh>
-                <th className="py-1 font-data">ψ1</ListingTh>
-                <th className="py-1 font-data">ψ2</ListingTh>
-                <th className="py-1" />
+                <ListingTh>ψ0</ListingTh>
+                <ListingTh>ψ1</ListingTh>
+                <ListingTh>ψ2</ListingTh>
+                <ListingTh />
               </tr>
             </ListingTableHead>
             <tbody className="font-data">

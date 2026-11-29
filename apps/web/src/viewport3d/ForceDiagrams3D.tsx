@@ -5,14 +5,9 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { feaClient, type SpanForceSample } from "../wasmBridge/workerClient";
 import { useProjectStore, type BeamData, type NodeData } from "../state/projectStore";
-import {
-  SelectContent,
-  SelectItem,
-  SelectRoot,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
+import { SelectContent, SelectItem, SelectRoot, SelectTrigger } from "@/components/ui/select";
+import { SliderDetents } from "@rdm-studio/ui/interior";
+import { BeamSegment, NodalPointLoad, TorqueMoment } from "@rdm-studio/ui/icons";
 
 /**
  * ForceDiagrams3D (v2.1.0): TRUE 3D signed internal-force diagrams drawn
@@ -272,6 +267,34 @@ export function ForceDiagram3DLayer(): ReactElement | null {
  * dock). v2.1.2 (audit fix): the panel is COMPACT — p-2, one-line
  * controls, h-20 SVG — so it fits inside the dock's 220px without any
  * internal scrollbar. */
+const PALETTE_LABELS: Record<keyof typeof PALETTES, string> = {
+  viridis: "Viridis",
+  cividis: "Cividis",
+};
+
+function ComponentIcon({ component }: { component: DiagramComponent }): ReactElement {
+  if (component === "vz") return <NodalPointLoad size={14} className="shrink-0 text-accent" />;
+  if (component === "n") return <BeamSegment size={14} className="shrink-0 text-accent" />;
+  return <TorqueMoment size={14} className="shrink-0 text-accent" />;
+}
+
+function PaletteSwatch({ name }: { name: keyof typeof PALETTES }): ReactElement {
+  const stops = PALETTES[name];
+  return (
+    <span
+      aria-hidden
+      className="inline-block h-2.5 w-7 shrink-0 rounded-[2px] border border-hairline"
+      style={{ background: "linear-gradient(to right, " + stops.join(", ") + ")" }}
+    />
+  );
+}
+
+function formatForceEngineering(rawSi: number): string {
+  const kVal = rawSi / 1000;
+  if (Math.abs(kVal) < 0.005) return "0,00";
+  return kVal.toFixed(2).replace(".", ",");
+}
+
 export function ForceDiagrams3DPanel(): ReactElement {
   const component = useDiagramStore((st) => st.component);
   const amplitude = useDiagramStore((st) => st.amplitude);
@@ -281,14 +304,15 @@ export function ForceDiagrams3DPanel(): ReactElement {
   const setPalette = useDiagramStore((st) => st.setPalette);
   const beams = useProjectStore((st) => st.project.structure.beams);
   const { samples, maxAbs } = useForceSamples();
+  const unit = COMPONENT_UNITS[component];
 
   return (
     <section
       aria-label={t`Diagrammes d'efforts 3D`}
-      className="flex h-full min-h-0 flex-col rounded-panel border border-hairline bg-panel p-2"
+      className="flex h-full min-h-0 flex-col rounded-panel border border-hairline bg-canvas/45 p-2"
       data-testid="force-diagrams-panel"
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5">
         <h3 className="text-[12px] font-semibold text-ink-primary">
           <Trans>Diagrammes N/V/T/M sur les membres 3D</Trans>
         </h3>
@@ -298,47 +322,65 @@ export function ForceDiagrams3DPanel(): ReactElement {
         >
           <SelectTrigger
             aria-label={t`Composante`}
-            className="h-7 w-auto gap-1 text-[11px]"
+            className="h-7 w-auto gap-1.5 bg-panel px-2 text-[11px]"
             data-testid="diagram-component-select"
           >
-            <span className="font-data">{`${COMPONENT_LABELS[component]} (${COMPONENT_UNITS[component]})`}</span>
+            <ComponentIcon component={component} />
+            <span className="font-data font-medium">
+              {COMPONENT_LABELS[component] + " (" + unit + ")"}
+            </span>
           </SelectTrigger>
           <SelectContent>
             {(Object.keys(COMPONENT_LABELS) as DiagramComponent[]).map((key) => (
               <SelectItem key={key} value={key}>
-                {`${COMPONENT_LABELS[key]} (${COMPONENT_UNITS[key]})`}
+                <span className="flex items-center gap-1.5">
+                  <ComponentIcon component={key} />
+                  <span className="font-data">
+                    {COMPONENT_LABELS[key] + " (" + COMPONENT_UNITS[key] + ")"}
+                  </span>
+                </span>
               </SelectItem>
             ))}
           </SelectContent>
         </SelectRoot>
-        <label className="flex w-40 items-center gap-1.5 text-[11px] text-ink-secondary">
-          <Trans>Amplitude</Trans>
-          <Slider
+        <div className="flex min-w-[180px] max-w-[230px] flex-1 items-center gap-2 text-[11px] text-ink-secondary">
+          <span className="shrink-0 font-medium">
+            <Trans>Amplitude</Trans>
+          </span>
+          <SliderDetents
+            label={t`Amplitude`}
             value={amplitude}
             min={0.2}
             max={3}
             step={0.1}
-            onValueChange={(v) => {
-              if (typeof v === "number") setAmplitude(v);
-            }}
-            aria-label={t`Amplitude`}
+            detents={[0.5, 1, 1.5, 2, 3]}
+            magnetRadius={0.08}
+            onValueChange={setAmplitude}
+            formatValue={(v) => v.toFixed(1).replace(".", ",") + "×"}
             className="min-w-0 flex-1"
           />
-        </label>
+        </div>
         <SelectRoot
           value={palette}
           onValueChange={(next) => setPalette(next as keyof typeof PALETTES)}
         >
           <SelectTrigger
             aria-label={t`Palette`}
-            className="h-7 w-auto gap-1 text-[11px]"
+            className="h-7 w-auto gap-1.5 bg-panel px-2 text-[11px]"
             data-testid="diagram-palette-select"
           >
-            <SelectValue />
+            <PaletteSwatch name={palette} />
+            <span className="font-medium">{PALETTE_LABELS[palette]}</span>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="viridis">viridis</SelectItem>
-            <SelectItem value="cividis">cividis</SelectItem>
+            {(Object.keys(PALETTES) as (keyof typeof PALETTES)[]).map((key) => (
+              <SelectItem key={key} value={key}>
+                <span className="flex items-center gap-2">
+                  <PaletteSwatch name={key} />
+                  <span>{PALETTE_LABELS[key]}</span>
+                </span>
+              </SelectItem>
+            ))}
           </SelectContent>
         </SelectRoot>
       </div>
@@ -347,52 +389,58 @@ export function ForceDiagrams3DPanel(): ReactElement {
           {t`Résoudre le modèle pour afficher les enveloppes.`}
         </p>
       ) : (
-        <svg
-          viewBox="0 0 640 120"
-          role="img"
-          className="mt-1 min-h-0 w-full flex-1"
-          preserveAspectRatio="xMidYMid meet"
-          aria-hidden
-        >
-          {beams.map((beam, index) => {
+        <div className="mt-2 grid min-h-0 flex-1 auto-cols-[minmax(128px,1fr)] grid-flow-col gap-2 overflow-x-auto pb-0.5">
+          {beams.map((beam) => {
             const memberSamples = samples.get(beam.id);
             if (memberSamples === undefined || memberSamples.length === 0) {
               return null;
             }
-            const values = memberSamples.map((s) => Number(s[component] ?? 0));
+            const values = memberSamples.map((sample) => Number(sample[component] ?? 0));
             const hi = Math.max(...values);
             const lo = Math.min(...values);
-            const half = 46;
-            const y0 = 60;
-            const x = 20 + index * (600 / Math.max(beams.length, 1));
-            const h1 = (Math.abs(hi) / maxAbs) * half * amplitude;
-            const h2 = (Math.abs(lo) / maxAbs) * half * amplitude;
-            const [fillLow, fillMid, fillHigh] = PALETTES[palette];
-            const color = hi >= 0 && lo >= 0 ? fillHigh : lo < 0 && hi < 0 ? fillLow : fillMid;
+            const posPct = Math.min(100, Math.round((Math.max(0, hi) / maxAbs) * 100));
+            const negPct = Math.min(100, Math.round((Math.abs(Math.min(0, lo)) / maxAbs) * 100));
             return (
-              <g key={beam.id}>
-                <rect
-                  x={x}
-                  y={y0 - h1}
-                  width={24}
-                  height={Math.max(h1, 1)}
-                  fill={color}
-                  opacity={0.5}
-                />
-                <rect x={x} y={y0} width={24} height={Math.max(h2, 1)} fill={color} opacity={0.3} />
-                <text x={x + 2} y={12} fontSize={8} fill="#475569">
-                  B{beam.id}
-                </text>
-                <text x={x + 2} y={y0 - h1 - 2} fontSize={7} fill="#475569">
-                  {hi.toPrecision(3)}
-                </text>
-                <text x={x + 2} y={y0 + h2 + 8} fontSize={7} fill="#475569">
-                  {lo.toPrecision(3)}
-                </text>
-              </g>
+              <div
+                key={beam.id}
+                className="flex flex-col justify-between rounded-[6px] border border-hairline bg-panel px-2.5 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-data rounded-[3px] bg-accent-tint px-1.5 py-0.5 text-[10.5px] font-semibold text-accent">
+                    P{beam.id}
+                  </span>
+                  <span className="font-data truncate text-[10px] text-ink-muted">
+                    {beam.section_id}
+                  </span>
+                </div>
+                {/* Bidirectional positive/negative bar gauge */}
+                <div className="my-1.5 flex h-2 w-full overflow-hidden rounded-full bg-panel-subtle">
+                  <div className="flex w-1/2 justify-end border-r border-ink-muted/30">
+                    <div
+                      className="h-full rounded-l-full bg-fea-max transition-all"
+                      style={{ width: negPct + "%" }}
+                    />
+                  </div>
+                  <div className="flex w-1/2 justify-start">
+                    <div
+                      className="h-full rounded-r-full bg-accent transition-all"
+                      style={{ width: posPct + "%" }}
+                    />
+                  </div>
+                </div>
+                <div className="font-data flex items-center justify-between gap-1 text-[10.5px] [font-variant-numeric:tabular-nums]">
+                  <span className="text-fea-max">
+                    {lo < -5 ? formatForceEngineering(lo) : "0,00"}
+                  </span>
+                  <span className="text-[9.5px] text-ink-muted">{unit}</span>
+                  <span className="font-medium text-accent">
+                    {hi > 5 ? "+" + formatForceEngineering(hi) : "0,00"}
+                  </span>
+                </div>
+              </div>
             );
           })}
-        </svg>
+        </div>
       )}
     </section>
   );

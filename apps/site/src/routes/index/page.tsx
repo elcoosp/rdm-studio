@@ -1,4 +1,4 @@
-import sitePkg from "../../../package.json";
+import sitePkg from "../../../package.json" with { type: "json" };
 import { Island } from "@oxide-fw/react";
 import { Lock } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";

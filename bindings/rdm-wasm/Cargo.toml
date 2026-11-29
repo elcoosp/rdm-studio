@@ -14,6 +14,7 @@ rdm-climate = { path = "../../crates/rdm-climate" }
 rdm-model = { path = "../../crates/rdm-model" }
 rdm-eurocode = { path = "../../crates/rdm-eurocode" }
 rdm-solver = { path = "../../crates/rdm-solver" }
+rdm-shell = { path = "../../crates/rdm-shell" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde-wasm-bindgen = { workspace = true }

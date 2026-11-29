@@ -35,7 +35,7 @@ const CONCRETES = ["C20_25", "C25_30", "C30_37", "C35_45", "C40_50", "C45_55", "
 const EXPOSURES = ["X0", "Xc1", "Xc2", "Xc3", "Xc4", "Xd1", "Xd2"] as const;
 
 /** French decimal comma formatting (house display convention). */
-const fr = (v: number, digits = 2): string => v.toFixed(digits).replace(".", ",");
+const fr = (v: number | undefined | null, digits = 2): string => typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
 
 /** One dimensioned arrow line (SVG markers defined once per drawing). */
 function DimLine({

@@ -542,7 +542,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           break;
         case "design_footing":
           // M16.33: reactions rows + FootingOptions (both JSON strings).
-          result = design_footing(args[0] as string, args[1] as string);
+          result = unwrapWasm(design_footing(args[0] as string, args[1] as string));
           break;
         case "dyn_import_record":
           // M16.15: format "" = auto-detect (csv / peer_at2 / esm).
@@ -674,6 +674,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     self.postMessage({ type: "PARAMETRIC_RESULT", json });
     return;
   }
+  function unwrapWasm(v: unknown): any { if (v instanceof Map) { const o: Record<string, unknown> = {}; for (const [k, val] of v.entries()) o[String(k)] = unwrapWasm(val); return o; } if (Array.isArray(v)) return v.map(unwrapWasm); return v; }
   if (request.type === "CANCEL_DYN") {
     // M16.13: idempotent — the next poll of the job returns `cancelled`.
     dynJobs.get(request.token)?.cancel();
@@ -696,7 +697,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     void (async () => {
       try {
         for (;;) {
-          const status = job.poll() as {
+          const status = unwrapWasm(job.poll()) as {
             kind: "progress" | "done" | "fault" | "cancelled";
             step: number;
             total_steps: number;

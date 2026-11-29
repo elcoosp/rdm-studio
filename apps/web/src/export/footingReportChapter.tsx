@@ -51,12 +51,27 @@ export interface FootingSessionRecord {
   designs: FootingDesignSummary[];
 }
 
-let footingSession: FootingSessionRecord | null = null;
+const FOOTING_SESSION_KEY = "rdm-footing-session";
+let footingSession: FootingSessionRecord | null = (() => {
+  try {
+    const raw = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(FOOTING_SESSION_KEY) : null;
+    return raw ? (JSON.parse(raw) as FootingSessionRecord) : null;
+  } catch {
+    return null;
+  }
+})();
 const footingListeners = new Set<() => void>();
 
 /** Called by the footing studio / foundation-table batch design. */
 export function recordFootingSession(value: FootingSessionRecord): void {
   footingSession = value;
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.setItem(FOOTING_SESSION_KEY, JSON.stringify(value));
+    }
+  } catch {
+    /* ignore quota/private-mode errors */
+  }
   for (const listener of footingListeners) {
     listener();
   }

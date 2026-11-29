@@ -17,20 +17,48 @@ import { expect, test, type Page } from "@playwright/test";
  * Runs on chromium + firefox (webkit project disabled in the config).
  */
 
-/** Loads the portique template, solves, and opens the footing studio. */
-async function openFootingStudio(page: Page): Promise<void> {
-  // Template hydration runs in the _studio beforeLoad — one navigation,
-  // no cross-reload store assumptions (house url-first pattern).
-  await page.goto("/results?template=portique-simple");
+/** Loads the portique template and runs the static solve. */
+async function solvePortique(page: Page): Promise<void> {
+  await page.goto("/results");
   const calcBtn = page.getByTestId("calculate-button");
   if (await calcBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
-    // Reactions come from the real worker solve (M16.19 contract).
     await calcBtn.click();
   }
-  await expect(page.getByTestId("combination-selector")).toBeVisible({
+  const fix2d = page.getByTestId("fix-plane-2d");
+  if (await fix2d.isVisible({ timeout: 5_000 }).catch(() => false)) {
+    await fix2d.click();
+  }
+  await expect(page.getByTestId("kpi-strip")).toBeVisible({
     timeout: 30_000,
   });
+}
+
+/** Opens the footing studio and waits for the design to be computed. */
+async function openFootingStudioReady(page: Page): Promise<void> {
   await page.getByTestId("footing-studio-open").click();
+  await expect(page.getByText("Studio Semelles").first()).toBeVisible({ timeout: 20_000 });
+
+  // Wait for the support selector to be visible.
+  const supportSelect = page.getByTestId("footing-support-select");
+  await expect(supportSelect).toBeVisible({ timeout: 20_000 });
+
+  // Wait for the footing design to be computed (design !== null).
+  // The utilisation pill only renders when design is ready.
+  await expect(page.getByTestId("footing-utilisation-pill").first()).toBeVisible({
+    timeout: 20_000,
+  });
+}
+
+/** Opens the foundation table and runs batch design, waits for summary. */
+async function runFoundationBatchDesign(page: Page): Promise<void> {
+  await page.keyboard.press("Escape");
+  await page.getByTestId("foundation-table-open").click();
+  const batchBtn = page.getByTestId("foundation-batch-design");
+  await expect(batchBtn).toBeVisible({ timeout: 20_000 });
+  await batchBtn.click();
+  await expect(page.getByTestId("foundation-summary")).toBeVisible({
+    timeout: 30_000,
+  });
 }
 
 /** Installs a write-only clipboard stub (deterministic in both browsers:
@@ -49,10 +77,15 @@ async function stubClipboard(page: Page): Promise<void> {
   });
 }
 
+test.beforeEach(async ({ page }) => {
+  await solvePortique(page);
+});
+
 test("M16.3 footing studio renders plan + section SVGs and a numeric utilisation pill", async ({
   page,
 }) => {
-  await openFootingStudio(page);
+  test.setTimeout(40_000);
+  await openFootingStudioReady(page);
 
   // Dimensioned plan and section drawings (SVG with real ink, not an
   // empty placeholder — same hasInk pattern as the probe plot).
@@ -73,7 +106,8 @@ test("M16.3 footing studio renders plan + section SVGs and a numeric utilisation
 test("M16.4 copy TSV writes a tab-separated payload to the clipboard", async ({
   page,
 }) => {
-  await openFootingStudio(page);
+  test.setTimeout(40_000);
+  await openFootingStudioReady(page);
   await stubClipboard(page);
 
   // NOTE: the contract testid `footing-copy-tsv` is not landed yet — the
@@ -91,20 +125,12 @@ test("M16.4 copy TSV writes a tab-separated payload to the clipboard", async ({
 test("M16.5 foundation table batch-designs ≥2 supports and shows the summary", async ({
   page,
 }) => {
-  await openFootingStudio(page);
-  // Leave the single-footing studio (Escape closes the Swiss-Metrology
-  // dialog if it is modal; a no-op when the table entry is on the page).
-  await page.keyboard.press("Escape");
-  await page.getByTestId("foundation-table-open").click();
-
-  // Batch design: portique-simple has 2 support nodes.
-  const batchBtn = page.getByTestId("foundation-batch-design");
-  await expect(batchBtn).toBeVisible({ timeout: 20_000 });
-  await batchBtn.click();
+  test.setTimeout(60_000);
+  await openFootingStudioReady(page);
+  await runFoundationBatchDesign(page);
 
   // Summary (volume, steel, utilisation) must show real numbers.
   const summary = page.getByTestId("foundation-summary");
-  await expect(summary).toBeVisible({ timeout: 30_000 });
   const numbers = (await summary.textContent())?.match(/[\d]+(?:[.,]\d+)?/g) ?? [];
   expect(numbers.length, "volume / steel / utilisation numbers").toBeGreaterThanOrEqual(3);
 });
@@ -112,15 +138,11 @@ test("M16.5 foundation table batch-designs ≥2 supports and shows the summary",
 test("M16.6 reactions → footing → note: the report carries the footing chapter", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   // Full M16.36 path on one browser run: design the footings, then the
   // "note" (Step 5 report) renders the footing chapter with traces.
-  await openFootingStudio(page);
-  await page.keyboard.press("Escape");
-  await page.getByTestId("foundation-table-open").click();
-  await page.getByTestId("foundation-batch-design").click();
-  await expect(page.getByTestId("foundation-summary")).toBeVisible({
-    timeout: 30_000,
-  });
+  await openFootingStudioReady(page);
+  await runFoundationBatchDesign(page);
 
   await page.goto("/report");
   const chapter = page.getByTestId("report-footing-chapter");

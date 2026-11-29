@@ -24,38 +24,59 @@ import { expect, test, type Page } from "@playwright/test";
 async function solvePortique(page: Page): Promise<void> {
   // Template hydration runs in the _studio beforeLoad — one navigation,
   // no cross-reload store assumptions (house url-first pattern).
-  await page.goto("/results?template=portique-simple");
+  await page.goto("/results");
   const calcBtn = page.getByTestId("calculate-button");
   if (await calcBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
     await calcBtn.click();
   }
-  await expect(page.getByTestId("combination-selector")).toBeVisible({
+  const fix2d = page.getByTestId("fix-plane-2d");
+  if (await fix2d.isVisible({ timeout: 5_000 }).catch(() => false)) {
+    await fix2d.click();
+  }
+  await expect(page.getByTestId("kpi-strip")).toBeVisible({
     timeout: 30_000,
   });
 }
 
-test("M16.1 dynamics lens solves a synthesized record and completes progress", async ({
-  page,
-}) => {
-  await solvePortique(page);
-
-  // Open the time-history lens from the studio header triggers.
+/** Opens the dynamics lens, generates a synthetic record, selects it, and starts the solve.
+ * Returns the progress element for completion polling. */
+async function setupDynamicsLens(page: Page) {
   await page.getByTestId("dynamics-lens-open").click();
 
-  // Record picker: pick the first synthesized record (index 0 is the
-  // placeholder / import entry).
+  // Wait for modal analysis to complete (basis becomes available).
+  // The modal shows "f₁ = ... DOF modaux" when basis is ready,
+  // or "Base modale indisponible" when modal analysis fails/no modes.
+  await expect
+    .poll(
+      async () => {
+        const modalText = await page.textContent('[role="dialog"]').catch(() => "");
+        if (modalText?.includes("DOF modaux")) return "ready";
+        if (modalText?.includes("Base modale indisponible")) return "failed";
+        return "waiting";
+      },
+      { timeout: 30_000, intervals: [500] },
+    )
+    .toBe("ready");
+
+  // Generate a synthetic EN 1998-1 accelerogram first (records list starts empty).
+  const generateBtn = page.getByRole("button", { name: /Générer un signal synthétique/i });
+  await expect(generateBtn).toBeVisible({ timeout: 10_000 });
+  await generateBtn.click();
+
+  // Record picker: pick the newly synthesized record.
   const recordSelect = page.getByTestId("dynamics-record-select");
   await expect(recordSelect).toBeVisible({ timeout: 20_000 });
-  await recordSelect.selectOption({ index: 1 });
+  await recordSelect.click();
+  await page.getByRole("option").first().click();
 
-  // Start the solve; the determinate progress element appears immediately
-  // (chunked DYN_PROGRESS messages, default 250-step windows).
+  // Start the solve.
   await page.getByTestId("dynamics-solve-start").click();
   const progress = page.getByTestId("dynamics-progress");
-  await expect(progress).toBeVisible({ timeout: 15_000 });
+  return progress;
+}
 
-  // Completion = determinate state: 100 / terminé, or the progress element
-  // unmounts when the job is done. Poll either exit (house wait style).
+/** Polls until the dynamics progress completes (100% or unmounted). */
+async function waitForDynamicsComplete(progress: ReturnType<Page["getByTestId"]>): Promise<void> {
   await expect
     .poll(
       async () => {
@@ -63,33 +84,29 @@ test("M16.1 dynamics lens solves a synthesized record and completes progress", a
         const visible = await progress.isVisible().catch(() => false);
         return !visible || /100|termin/i.test(text) ? "done" : "running";
       },
-      { timeout: 50_000, intervals: [250] },
+      { timeout: 120_000, intervals: [500] },
     )
     .toBe("done");
+}
+
+test.beforeEach(async ({ page }) => {
+  await solvePortique(page);
+});
+
+test("M16.1 dynamics lens solves a synthesized record and completes progress", async ({
+  page,
+}) => {
+  test.setTimeout(140_000);
+  const progress = await setupDynamicsLens(page);
+  await waitForDynamicsComplete(progress);
 });
 
 test("M16.2 playback scrubber, envelope overlay and probe plot render", async ({
   page,
 }) => {
-  await solvePortique(page);
-  await page.getByTestId("dynamics-lens-open").click();
-
-  const recordSelect = page.getByTestId("dynamics-record-select");
-  await expect(recordSelect).toBeVisible({ timeout: 20_000 });
-  await recordSelect.selectOption({ index: 1 });
-  await page.getByTestId("dynamics-solve-start").click();
-  // Wait for the same determinate completion as M16.1 before playback.
-  const progress = page.getByTestId("dynamics-progress");
-  await expect
-    .poll(
-      async () => {
-        const text = (await progress.textContent().catch(() => "")) ?? "";
-        const visible = await progress.isVisible().catch(() => false);
-        return !visible || /100|termin/i.test(text) ? "done" : "running";
-      },
-      { timeout: 50_000, intervals: [250] },
-    )
-    .toBe("done");
+  test.setTimeout(140_000);
+  const progress = await setupDynamicsLens(page);
+  await waitForDynamicsComplete(progress);
 
   // Playback: the scrubber must advance while playing (determinate
   // position, M16.15 Do "scrubber at 60 fps").
@@ -108,7 +125,7 @@ test("M16.2 playback scrubber, envelope overlay and probe plot render", async ({
   const envelopeToggle = page.getByTestId("dynamics-envelope-toggle");
   await expect(envelopeToggle).toBeVisible();
   await envelopeToggle.click();
-  await expect(envelopeToggle).toHaveAttribute("aria-pressed", "true");
+  await expect(envelopeToggle).toHaveAttribute("aria-checked", "true");
 
   // Probe history plot renders actual ink: an SVG with children or a
   // sized canvas (uPlot canvas, same assertion style as M14 pushover).

@@ -242,6 +242,10 @@ msgstr "Actions accidentelles / sismiques"
 msgid "Actions climatiques Eurocode 1"
 msgstr "Actions climatiques Eurocode 1"
 
+#: src/routes/_studio/results.tsx
+msgid "Actions correctives recommandées"
+msgstr "Actions correctives recommandées"
+
 #: src/routes/_studio/loads.tsx
 msgid "Actions de la neige (EN 1991-1-3)"
 msgstr "Actions de la neige (EN 1991-1-3)"
@@ -1041,8 +1045,8 @@ msgid "Comparateur de scénarios"
 msgstr "Comparateur de scénarios"
 
 #: src/routes/_studio/results.tsx
-msgid "Comparer des scénarios de calcul côte à côte"
-msgstr "Comparer des scénarios de calcul côte à côte"
+#~ msgid "Comparer des scénarios de calcul côte à côte"
+#~ msgstr "Comparer des scénarios de calcul côte à côte"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Comportement axial"
@@ -1197,6 +1201,10 @@ msgstr "Créez d'abord des barres."
 msgid "Créez une barre pour étudier les convois mobiles."
 msgstr "Créez une barre pour étudier les convois mobiles."
 
+#: src/routes/_studio/results.tsx
+msgid "Critères de vérification"
+msgstr "Critères de vérification"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Croix de contraintes principales"
 msgstr "Croix de contraintes principales"
@@ -1341,8 +1349,8 @@ msgstr "Diagnostic"
 #. placeholder {0}: inspected.beam_id
 #. placeholder {1}: inspected.governing_check
 #: src/routes/_studio/results.tsx
-msgid "Diagnostic EN 1993-1-1 — P{0} ({1})"
-msgstr "Diagnostic EN 1993-1-1 — P{0} ({1})"
+#~ msgid "Diagnostic EN 1993-1-1 — P{0} ({1})"
+#~ msgstr "Diagnostic EN 1993-1-1 — P{0} ({1})"
 
 #: src/routes/_studio/results.tsx
 msgid "Diagnostic Eurocode 3"
@@ -2800,8 +2808,8 @@ msgid "Optimisation groupée"
 msgstr "Optimisation groupée"
 
 #: src/routes/_studio/results.tsx
-msgid "Optimiser automatiquement les profilés surchargés"
-msgstr "Optimiser automatiquement les profilés surchargés"
+#~ msgid "Optimiser automatiquement les profilés surchargés"
+#~ msgstr "Optimiser automatiquement les profilés surchargés"
 
 #: src/routes/_marketing/index.tsx
 msgid "optimiseur 1-clic"
@@ -3560,10 +3568,14 @@ msgstr "Répétition linéaire"
 msgid "Réponse"
 msgstr "Réponse"
 
-#. placeholder {0}: seismic.method.toUpperCase()
+#. placeholder {0}: (seismic.method ?? combineMethod).toUpperCase()
 #: src/components/AdvancedPanels.tsx
 msgid "Réponse combinée ({0})"
 msgstr "Réponse combinée ({0})"
+
+#: src/routes/_studio/results.tsx
+msgid "Résistances EN 1993-1-1"
+msgstr "Résistances EN 1993-1-1"
 
 #: src/viewport3d/ForceDiagrams3D.tsx
 msgid "Résoudre le modèle pour afficher les enveloppes."
@@ -4084,8 +4096,12 @@ msgid "Toutes les fonctions Pro pendant 48 h"
 msgstr "Toutes les fonctions Pro pendant 48 h"
 
 #: src/routes/_studio/results.tsx
-msgid "Toutes les vérifications EC3 sont vérifiées (η ≤ 1,00)."
-msgstr "Toutes les vérifications EC3 sont vérifiées (η ≤ 1,00)."
+msgid "Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00)."
+msgstr "Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00)."
+
+#: src/routes/_studio/results.tsx
+#~ msgid "Toutes les vérifications EC3 sont vérifiées (η ≤ 1,00)."
+#~ msgstr "Toutes les vérifications EC3 sont vérifiées (η ≤ 1,00)."
 
 #: src/releases/userChangelog.ts
 msgid "Traçabilité"
@@ -4293,8 +4309,8 @@ msgid "Vérifications EC3"
 msgstr "Vérifications EC3"
 
 #: src/routes/_studio/results.tsx
-msgid "Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
-msgstr "Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
+#~ msgid "Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
+#~ msgstr "Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
 
 #: src/components/ValidationModal.tsx
 msgid "Version"
@@ -4398,8 +4414,8 @@ msgstr "Zone de neige"
 #~ msgstr "αcr & badge sway"
 
 #: src/components/M14Panels.tsx
-msgid "δ (cm)"
-msgstr "δ (cm)"
+#~ msgid "δ (cm)"
+#~ msgstr "δ (cm)"
 
 #: src/components/ScenarioCompareModal.tsx
 msgid "Δ CO₂"

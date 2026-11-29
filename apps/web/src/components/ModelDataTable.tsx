@@ -539,7 +539,7 @@ function BeamsSheet({ onHoverBeam, sections, query = "" }: { onHoverBeam?: (id: 
         onRowDelete={(b) => removeBeam(b.id)}
         isRowActive={(b) => beamId === b.id}
         rowClassName={(b) => beamId === b.id || batch.includes(b.id) ? "bg-accent-tint" : undefined}
-        footer={beams.length > 0 ? ({beams.length + " / " + allBeams.length + " poutres · ↑↓ naviguer · Suppr effacer"}{"L_tot = " + totalLengthM.toFixed(2) + " m"}) : undefined}
+        footer={beams.length > 0 ? (<div className="flex items-center justify-between gap-3"><span>{beams.length + " / " + allBeams.length + " poutres · ↑↓ naviguer · Suppr effacer"}</span><span>{"L_tot = " + totalLengthM.toFixed(2) + " m"}</span></div>) : undefined}
       />
     </div>
   );

@@ -128,25 +128,14 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
    - **Never alter historical release notes** (`v1.0.0.md` through `v2.6.0.md`).
    - **Read `docs/releases/notes/${vPREV}.md` first and mirror its exact GFM skeleton verbatim** (banner image, 4-link nav bar, `> [!NOTE]` summary, `## Architecture & Release Matrix` table, `## Detailed Engineering Changelog`, `> [!TIP]` zero-cloud callout, `<details>` commit/diff ledger, and `---` 5-link footer — do not invent new headings, badges, or layout variations).
    - Generate `docs/releases/notes/vX.Y.Z.md` programmatically using **atomic URL assembly (`safe-url-in-scripts`)**.
+   - Clone `docs/releases/notes/${vPREV}.md` via a short single-line `node -e` script (avoiding multiline Markdown heredocs or nested backticks in generated scripts) and update the summary, matrix, changelog sections, and `vPREV..HEAD` ledger.
    - Match the exact canonical GFM structure of `v2.4.0.md`–`v2.6.0.md` with banner, summary, architecture matrix, engineering changelog, and commit ledger.
    - Run an automated post-write audit asserting `0` non-banner `://githubusercontent.com` URLs.
 
 5. **Tag & Publish on GitHub with Release Notes Attached (`gh release`):**
    - Commit manifest bumps and release files to `main`, then push tags.
    - Attach `docs/releases/notes/vX.Y.Z.md` directly as the GitHub Release body via `--notes-file` and re-sync with `gh release edit` if refined.
-6. **Sync the `Nouveautés` Release Metadata (M13.1 single source of truth):**
-   - Run `pnpm --dir packages/brand-studio sync` so the illustration watermarks
-     (`docs/releases/illustrations/vX.Y.Z.png` → `apps/web/public/releases/illustrations/`)
-     and the generated release metadata (`apps/web/src/releases/releaseMeta.generated.ts`:
-     version, date, short git sha, `githubReleaseUrl`, `illustrationPath`) are
-     refreshed from `RELEASE_CATALOG` for every release — never hand-edit the
-     generated file.
-   - Author the user-facing `Nouveautés` entry in
-     `apps/web/src/releases/userChangelog.ts` for the new `vX.Y.Z` using
-     `@lingui/core/macro` `msg\`...\`` descriptors (zero parallel
-     `{ fr, en }` dictionaries — every string flows through `i18n:extract` &
-     `i18n:compile` across `fr, en, es, de, pt_BR`).
-   - Verify in the studio: the header `Nouveautés` trigger shows the pulsing
-     cobalt dot (`localStorage["rdm-whats-new-seen"] !== APP_VERSION`), the
-     modal lists the new version first (`vX.Y.Z · Actuelle`), and every
-     `Voir dans l'interface →` CTA opens its `driver.js` spotlight tour.
+6. **Sync & Author the `Nouveautés` Changelog Entry (M13.1 Single Source of Truth):**
+   - Run `pnpm --dir packages/brand-studio sync` so the illustration watermark and generated release metadata are refreshed automatically.
+   - Add `"vX.Y.Z"` at the top of the `ReleaseVersion` union type and as the first entry in `USER_CHANGELOG` inside `apps/web/src/releases/userChangelog.ts`.
+   - Run `pnpm --filter web i18n:extract && pnpm --filter web i18n:compile` so all new `Nouveautés` descriptors compile cleanly.

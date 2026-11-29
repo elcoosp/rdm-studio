@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { I18nProvider, Trans } from "@lingui/react";
+import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "../i18n/i18n";
 import { studioHref } from "../lib/env";
 import { HeroFallbackSvg, type HeroModel } from "../components/HeroViewport3D";
@@ -65,7 +67,7 @@ export default function Hero3DIsland(): React.ReactElement {
     setMounted(true);
   }, []);
   const options = useMemo<SegmentedOption[]>(
-    () => HERO_MODELS.map((m) => ({ value: m.value, label: i18n._({ id: m.labelId, message: m.label }) })),
+    () => HERO_MODELS.map((m) => ({ value: m.value, label: i18n._(m.label) })),
     // The singleton's locale is set by the layout before mount; re-resolve
     // if it ever changes (the provider re-renders this tree on change).
     [i18n.locale],

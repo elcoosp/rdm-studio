@@ -8,6 +8,121 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.edition.price"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.edition.bullet.1"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/lib/content.ts
+#~ msgid "site.faq.legacy.q"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/lib/content.ts
+#~ msgid "site.faq.legacy.topic"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/lib/content.ts
+#~ msgid "site.faq.legacy.a"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.b2b.cta"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.b2b.bullet.1"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.sponsor.bullet.2"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.b2b.bullet.2"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.edition.bullet.3"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.sponsor.bullet.1"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.b2b.title"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.sponsor.likeActive"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.sponsor.like"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.sponsor.title"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.sponsor.cta"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.sponsor.subtitle"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.b2b.bullet.3"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.b2b.subtitle"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.edition.bullet.2"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.edition.bullet.4"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.sponsor.bullet.3"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.opensource.edition.bullet.5"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.count"
 msgstr ""
@@ -20,11 +135,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.backHome"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.price"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -64,7 +174,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.bullet.1"
+msgid "site.landing.opensource.h2"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -138,11 +248,6 @@ msgid "site.calc.ipe.s5.title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/lib/content.ts
-msgid "site.faq.legacy.q"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.kmod.q"
 msgstr ""
@@ -183,11 +288,6 @@ msgid "site.landing.bento.multimaterial.tag.alu"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/lib/content.ts
-msgid "site.faq.legacy.topic"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.docs.api"
 msgstr ""
@@ -195,6 +295,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.tagline"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.intro"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -213,6 +318,11 @@ msgid "site.calc.ipe.f5"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.filter.building"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.proof.benchmarks"
 msgstr ""
@@ -223,8 +333,18 @@ msgid "site.landing.bento.multimaterial.tag.concrete"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.filter.timber"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.multimaterial.tag.timber"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.title"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -270,11 +390,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.cad.title"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/lib/content.ts
-msgid "site.faq.legacy.a"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -418,16 +533,6 @@ msgid "site.calc.naval.s1.body2"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.b2b.cta"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.b2b.bullet.1"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.updated"
 msgstr ""
@@ -524,11 +629,6 @@ msgid "site.seo.breadcrumb.aria"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.sponsor.bullet.2"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.row.buckling"
 msgstr ""
@@ -599,11 +699,6 @@ msgid "site.calc.naval.f2"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.b2b.bullet.2"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.free.topic"
 msgstr ""
@@ -666,11 +761,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s3.body2"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.intro"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -746,11 +836,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.col.legal"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.bullet.3"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -864,6 +949,11 @@ msgid "site.landing.proof.standards"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.filter.naval"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.title"
 msgstr ""
@@ -891,11 +981,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.header.nav.openSource"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.h2"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -974,8 +1059,18 @@ msgid "site.legal.rgpd.p3"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.filter.bridges"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.report.body"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.cta"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -996,11 +1091,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.accel.a"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.sponsor.bullet.1"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1026,11 +1116,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.solver.body"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.b2b.title"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1162,11 +1247,6 @@ msgid "site.calc.naval.recap.title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.sponsor.likeActive"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.ctaLabel"
 msgstr ""
@@ -1207,6 +1287,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.q"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.subtitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1258,43 +1343,13 @@ msgid "site.landing.hero.badge.solver.tip"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.sponsor.like"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.sponsor.title"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.sponsor.cta"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.sponsor.subtitle"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.storage.topic"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.b2b.bullet.3"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.title"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.b2b.subtitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1311,18 +1366,13 @@ msgid "site.calc.table.rate"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.bullet.2"
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.filter.all"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.hero.badge.eurocodes.tip"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.bullet.4"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1399,11 +1449,6 @@ msgid "site.calc.timber.intro"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.sponsor.bullet.3"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.rgpd.p4"
 msgstr ""
@@ -1436,11 +1481,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.localFirst.metricLabel"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.opensource.edition.bullet.5"
 msgstr ""
 
 #. js-lingui-explicit-id

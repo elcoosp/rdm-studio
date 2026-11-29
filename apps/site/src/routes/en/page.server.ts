@@ -28,7 +28,7 @@ export const meta = defineMeta(() => {
       "3D Timoshenko beam solver, 12 DOF (Rust/WASM, sparse Cholesky)",
       "Eurocodes EN 1990 → 1999 (steel, stainless, aluminium, timber, concrete, fire)",
       "Interactive 3D CAD, DXF / STEP / IGES import",
-      "41 built-in analytical benchmarks",
+      "49 built-in analytical benchmarks",
       "Vector A4 PDF calculation note and .docx, IFC4 / SAF BIM",
     ],
   };
@@ -44,12 +44,12 @@ export const meta = defineMeta(() => {
   return buildHeadTags({
     title: "RDM Studio — 3D structural analysis to the Eurocodes, on your machine",
     description:
-      "Local-first 3D structural analysis workshop: Timoshenko Rust/WASM solver, interactive CAD, EN 1990 → 1999 checks, 41 analytical benchmarks, vector calculation note. Zero cloud.",
+      "Local-first 3D structural analysis workshop: Timoshenko Rust/WASM solver, interactive CAD, EN 1990 → 1999 checks, 49 analytical benchmarks, vector calculation note. Zero cloud.",
     canonicalPath: "/en",
     ogType: "website",
     ogTitle: "RDM Studio — 3D structural analysis to the Eurocodes, 100% local",
     ogDescription:
-      "Timoshenko Rust/WASM solver, 3D CAD, EN 1990 → 1999 checks and 41 analytical benchmarks — your projects never leave your machine.",
+      "Timoshenko Rust/WASM solver, 3D CAD, EN 1990 → 1999 checks and 49 analytical benchmarks — your projects never leave your machine.",
     locale: "en",
     pairedFrPath: "/",
     pairedEnPath: "/en",

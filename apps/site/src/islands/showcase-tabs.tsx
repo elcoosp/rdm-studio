@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { I18nProvider, Trans } from "@lingui/react";
+import { msg } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "../i18n/i18n";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
 import { Button } from "@rdm-studio/ui/primitives";
@@ -30,12 +32,12 @@ import { trackSiteEvent, trackShowcaseFilterChanged, trackShowcaseModelViewed, t
 
 type Filter = "all" | Sector;
 
-const FILTERS: { value: Filter; labelId: string; label: string }[] = [
-  { value: "all", labelId: "site.showcase.filter.all", label: "Tous (15)" },
-  { value: "Naval & Lifting", labelId: "site.showcase.filter.naval", label: "Naval & Levage" },
-  { value: "Building & Framing", labelId: "site.showcase.filter.building", label: "Bâtiment & Charpente" },
-  { value: "Bridges & Frames", labelId: "site.showcase.filter.bridges", label: "Passerelles & Ossatures" },
-  { value: "Timber & Multi-Material", labelId: "site.showcase.filter.timber", label: "Bois & Multi-matériaux" },
+const FILTERS: { value: Filter; label: MessageDescriptor }[] = [
+  { value: "all", label: msg({ id: "site.showcase.filter.all", message: "Tous (15)" }) },
+  { value: "Naval & Lifting", label: msg({ id: "site.showcase.filter.naval", message: "Naval & Levage" }) },
+  { value: "Building & Framing", label: msg({ id: "site.showcase.filter.building", message: "Bâtiment & Charpente" }) },
+  { value: "Bridges & Frames", label: msg({ id: "site.showcase.filter.bridges", message: "Passerelles & Ossatures" }) },
+  { value: "Timber & Multi-Material", label: msg({ id: "site.showcase.filter.timber", message: "Bois & Multi-matériaux" }) },
 ];
 
 /** French display names for the gallery (canonical English slugs stay in URLs). */
@@ -100,7 +102,7 @@ export default function ShowcaseTabsIsland(): React.ReactElement {
   }, [sector]);
   const count = models.length;
   const filterOptions = useMemo(
-    () => FILTERS.map((f) => ({ value: f.value, label: i18n._({ id: f.labelId, message: f.label }) })),
+    () => FILTERS.map((f) => ({ value: f.value, label: i18n._(f.label) })),
     // Re-resolve when the locale changes (the provider re-renders on change).
     [i18n.locale],
   );
@@ -142,7 +144,7 @@ export default function ShowcaseTabsIsland(): React.ReactElement {
             const sectorLabel =
               locale === "en"
                 ? model.sector
-                : (FILTERS.find((f) => f.value === model.sector)?.label ?? model.sector);
+                : (() => { const found = FILTERS.find((f) => f.value === model.sector); return found !== undefined ? i18n._(found.label) : model.sector; })();
             const description =
               locale === "en" ? (EN_DESCRIPTION[model.slug] ?? model.description) : model.description;
             return (

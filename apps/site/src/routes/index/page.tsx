@@ -183,7 +183,7 @@ export default function LandingPage(): React.ReactElement {
   const locale = currentSiteLocale();
   const home = locale === "en" ? "/en" : "/";
   const PROOF_METRICS: [string, string][] = [
-    ["41 / 41", i18n._({ id: "site.landing.proof.benchmarks", message: "benchmarks analytiques" })],
+    ["49 / 49", i18n._({ id: "site.landing.proof.benchmarks", message: "benchmarks analytiques" })],
     ["< 20 ms", i18n._({ id: "site.landing.proof.solver", message: "solveur Cholesky WASM" })],
     ["EN 1990 → 1999", i18n._({ id: "site.landing.proof.standards", message: "multi-matériaux" })],
     [

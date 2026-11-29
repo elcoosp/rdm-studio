@@ -22,7 +22,7 @@ export function buildFaqEn(): FaqItem[] {
     {
       q: "Which standards are covered?",
       topic: "Standards",
-      a: "EN 1990 (combinations), EN 1991 (actions), EN 1993-1-1 (steel, checks 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 for concrete, timber, aluminium and composite. The 41 built-in analytical benchmarks verify the solver on every update.",
+      a: "EN 1990 (combinations), EN 1991 (actions), EN 1993-1-1 (steel, checks 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 for concrete, timber, aluminium and composite. The 49 built-in analytical benchmarks verify the solver on every update.",
     },
     {
       q: "Is RDM Studio really free, with no limits?",

@@ -65,13 +65,13 @@ export const Route = createFileRoute("/_studio/loads")({
   component: LoadsPage,
 });
 
-/** EN 1990 elementary cases (G | Q | W | S | Acc tabs, §8.6 layoutId). */
-const CASES: { id: LoadCaseId; label: string }[] = [
-  { id: "Permanent", label: "G" },
-  { id: "Variable", label: "Q" },
-  { id: "Wind", label: "W" },
-  { id: "Snow", label: "S" },
-  { id: "Acceleration", label: "Acc" },
+/** EN 1990 elementary cases (G | Q | V/W | N/S | Acc tabs, §8.6 layoutId). */
+const CASES: { id: LoadCaseId; label: ReturnType<typeof msg>; title: ReturnType<typeof msg> }[] = [
+  { id: "Permanent", label: msg`G`, title: msg`Charges permanentes (G)` },
+  { id: "Variable", label: msg`Q`, title: msg`Charges d'exploitation (Q)` },
+  { id: "Wind", label: msg`V`, title: msg`Actions du vent (EN 1991-1-4)` },
+  { id: "Snow", label: msg`N`, title: msg`Actions de la neige (EN 1991-1-3)` },
+  { id: "Acceleration", label: msg`Acc`, title: msg`Actions accidentelles / sismiques` },
 ];
 
 type LoadTab = "nodal" | "uniform" | "trapezoid" | "point";
@@ -385,11 +385,12 @@ function LoadsPage() {
             <button
               key={c.id}
               type="button"
+              title={_(c.title)}
               className="relative flex min-h-8 items-center rounded px-2.5 text-[13px] data-[active=true]:text-accent"
               data-active={caseId === c.id}
               onClick={() => setCaseId(c.id)}
             >
-              {c.label}
+              {_(c.label)}
               {caseId === c.id ? (
                 <motion.span
                   layoutId="case-tab-underline"
@@ -1152,7 +1153,7 @@ function EnvLoadGenerators({
         </button>
         <button
           type="button"
-          onClick={() => append("snow", snowSk, false, "Snow", "S")}
+          onClick={() => append("snow", snowSk, false, "Snow", _(msg`N`))}
           className="rounded bg-panel-subtle px-2 py-1 hover:bg-accent-tint hover:text-accent"
           data-testid="env-snow"
         >
@@ -1160,7 +1161,7 @@ function EnvLoadGenerators({
         </button>
         <button
           type="button"
-          onClick={() => append("wind", windVb, false, "Wind", "W")}
+          onClick={() => append("wind", windVb, false, "Wind", _(msg`V`))}
           className="rounded bg-panel-subtle px-2 py-1 hover:bg-accent-tint hover:text-accent"
           data-testid="env-wind"
         >

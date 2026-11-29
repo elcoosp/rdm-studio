@@ -977,8 +977,12 @@ msgid "Code"
 msgstr ""
 
 #: src/components/ModelDataTable.tsx
-msgid "Coller x y z (Tab/CSV) pour créer des nœuds"
+msgid "Coller x y z"
 msgstr ""
+
+#: src/components/ModelDataTable.tsx
+#~ msgid "Coller x y z (Tab/CSV) pour créer des nœuds"
+#~ msgstr ""
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "Colonnes de boulons"
@@ -1135,6 +1139,10 @@ msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Copier l'URL de partage"
+msgstr ""
+
+#: src/components/ModelDataTable.tsx
+msgid "Copier le tableau au format TSV (Excel)"
 msgstr ""
 
 #: src/components/ConnectionStudioModal.tsx
@@ -1517,6 +1525,10 @@ msgstr ""
 #~ msgid "Édition Pro"
 #~ msgstr ""
 
+#: src/components/ModelDataTable.tsx
+msgid "Effacer le filtre"
+msgstr ""
+
 #: src/components/CompositeSectionStudio.tsx
 msgid "Effort normal N (kN)"
 msgstr ""
@@ -1827,8 +1839,28 @@ msgstr ""
 msgid "Fils wireframe : DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) — unités mm converties en m. BIM bidirectionnel : IFC4 structurel (.ifc) et SAF (.saf.json) exportés depuis l'étape Rapport sont réimportés en projets complets."
 msgstr ""
 
+#: src/routes/_studio/loads.tsx
+msgid "Filtrer B1, N2…"
+msgstr ""
+
+#: src/components/ModelDataTable.tsx
+msgid "Filtrer le tableau"
+msgstr ""
+
 #: src/components/ValidationModal.tsx
 msgid "Filtrer les benchmarks"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
+msgid "Filtrer les charges"
+msgstr ""
+
+#: src/components/ModelDataTable.tsx
+msgid "Filtrer nœuds…"
+msgstr ""
+
+#: src/components/ModelDataTable.tsx
+msgid "Filtrer profilé, ID…"
 msgstr ""
 
 #: src/components/LicenseModal.tsx
@@ -3555,6 +3587,10 @@ msgid "Ressorts élastiques"
 msgstr ""
 
 #: src/routes/_studio/loads.tsx
+msgid "Résultante filtrée :"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
 msgid "Résultantes globales"
 msgstr ""
 
@@ -4010,6 +4046,8 @@ msgid "Topologie"
 msgstr ""
 
 #: src/components/FamilyPills.tsx
+#: src/routes/_studio/loads.tsx
+#: src/routes/_studio/supports.tsx
 msgid "Tous"
 msgstr ""
 
@@ -4086,6 +4124,8 @@ msgid "Trois modèles, un atelier — lancez-les en un clic."
 msgstr ""
 
 #: src/components/CompositeSectionStudio.tsx
+#: src/components/ModelDataTable.tsx
+#: src/routes/_studio/loads.tsx
 msgid "TSV"
 msgstr ""
 

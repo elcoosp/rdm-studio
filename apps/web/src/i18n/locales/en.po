@@ -952,8 +952,12 @@ msgid "Code"
 msgstr "Code"
 
 #: src/components/ModelDataTable.tsx
-msgid "Coller x y z (Tab/CSV) pour créer des nœuds"
-msgstr "Paste x y z (Tab/CSV) to create nodes"
+msgid "Coller x y z"
+msgstr ""
+
+#: src/components/ModelDataTable.tsx
+#~ msgid "Coller x y z (Tab/CSV) pour créer des nœuds"
+#~ msgstr "Paste x y z (Tab/CSV) to create nodes"
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "Colonnes de boulons"
@@ -1110,6 +1114,10 @@ msgstr "Copy the SHA-256 fingerprint"
 #: src/routes/_studio/report.tsx
 msgid "Copier l'URL de partage"
 msgstr "Copy share URL"
+
+#: src/components/ModelDataTable.tsx
+msgid "Copier le tableau au format TSV (Excel)"
+msgstr ""
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "Copier pour Excel"
@@ -1480,6 +1488,10 @@ msgstr "Open Source Edition"
 #~ msgid "Édition Pro"
 #~ msgstr "Pro edition"
 
+#: src/components/ModelDataTable.tsx
+msgid "Effacer le filtre"
+msgstr ""
+
 #: src/components/CompositeSectionStudio.tsx
 msgid "Effort normal N (kN)"
 msgstr "Axial force N (kN)"
@@ -1780,9 +1792,29 @@ msgstr "Canonical file, re-importable as-is (Valibot round-trip)."
 msgid "Fils wireframe : DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) — unités mm converties en m. BIM bidirectionnel : IFC4 structurel (.ifc) et SAF (.saf.json) exportés depuis l'étape Rapport sont réimportés en projets complets."
 msgstr "Wireframe: DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) and IGES (110) — mm units converted to m. Bidirectional BIM: structural IFC4 (.ifc) and SAF (.saf.json) files exported from the Report step round-trip into full projects."
 
+#: src/routes/_studio/loads.tsx
+msgid "Filtrer B1, N2…"
+msgstr ""
+
+#: src/components/ModelDataTable.tsx
+msgid "Filtrer le tableau"
+msgstr ""
+
 #: src/components/ValidationModal.tsx
 msgid "Filtrer les benchmarks"
 msgstr "Filter benchmarks"
+
+#: src/routes/_studio/loads.tsx
+msgid "Filtrer les charges"
+msgstr ""
+
+#: src/components/ModelDataTable.tsx
+msgid "Filtrer nœuds…"
+msgstr ""
+
+#: src/components/ModelDataTable.tsx
+msgid "Filtrer profilé, ID…"
+msgstr ""
 
 #~ msgid "Firm branding enregistré"
 #~ msgstr "Firm branding saved"
@@ -3468,6 +3500,10 @@ msgid "Ressorts élastiques"
 msgstr "Elastic springs"
 
 #: src/routes/_studio/loads.tsx
+msgid "Résultante filtrée :"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
 msgid "Résultantes globales"
 msgstr "Global resultants"
 
@@ -3911,6 +3947,8 @@ msgid "Topologie"
 msgstr "Topology"
 
 #: src/components/FamilyPills.tsx
+#: src/routes/_studio/loads.tsx
+#: src/routes/_studio/supports.tsx
 msgid "Tous"
 msgstr "All"
 
@@ -3986,6 +4024,8 @@ msgid "Trois modèles, un atelier — lancez-les en un clic."
 msgstr "Three models, one workshop — launch them in one click."
 
 #: src/components/CompositeSectionStudio.tsx
+#: src/components/ModelDataTable.tsx
+#: src/routes/_studio/loads.tsx
 msgid "TSV"
 msgstr "TSV"
 

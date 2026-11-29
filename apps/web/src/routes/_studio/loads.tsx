@@ -20,7 +20,13 @@ import {
 } from "@rdm-studio/ui/icons";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
-import { Button } from "@rdm-studio/ui/primitives";
+import {
+  Button,
+  TooltipContent,
+  TooltipProvider,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@rdm-studio/ui/primitives";
 import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
 import {
   ComboboxContent,
@@ -379,30 +385,38 @@ function LoadsPage() {
       {/* EN 1990 Case Tabs sub-card */}
       <div className="border-b border-hairline py-3.5 first:pt-0 last:border-b-0 last:pb-0">
         {/* G | Q | W | Acc tabs with the shared layoutId glider (§8.6). */}
-        <div
-          className="flex items-center gap-1 border-b border-hairline pb-2"
-          data-testid="case-tabs"
-        >
-          {CASES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              title={_(c.title)}
-              className="relative flex min-h-8 items-center rounded px-2.5 text-[13px] data-[active=true]:text-accent"
-              data-active={caseId === c.id}
-              onClick={() => setCaseId(c.id)}
-            >
-              {_(c.label)}
-              {caseId === c.id ? (
-                <motion.span
-                  layoutId="case-tab-underline"
-                  className="absolute inset-x-1 -bottom-px h-[2px] bg-accent"
-                  transition={{ type: "spring", stiffness: 520, damping: 40 }}
+        <TooltipProvider delay={150}>
+          <div
+            className="flex items-center gap-1 border-b border-hairline pb-2"
+            data-testid="case-tabs"
+          >
+            {CASES.map((c) => (
+              <TooltipRoot key={c.id}>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      aria-label={_(c.title)}
+                      className="relative flex min-h-8 items-center rounded px-2.5 text-[13px] data-[active=true]:text-accent"
+                      data-active={caseId === c.id}
+                      onClick={() => setCaseId(c.id)}
+                    >
+                      {_(c.label)}
+                      {caseId === c.id ? (
+                        <motion.span
+                          layoutId="case-tab-underline"
+                          className="absolute inset-x-1 -bottom-px h-[2px] bg-accent"
+                          transition={{ type: "spring", stiffness: 520, damping: 40 }}
+                        />
+                      ) : null}
+                    </button>
+                  }
                 />
-              ) : null}
-            </button>
-          ))}
-        </div>
+                <TooltipContent>{_(c.title)}</TooltipContent>
+              </TooltipRoot>
+            ))}
+          </div>
+        </TooltipProvider>
       </div>
 
       {/* EN 1991 Generators sub-card */}

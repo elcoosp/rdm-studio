@@ -190,18 +190,19 @@ function Hero3DContent(): React.ReactElement {
               />
             </p>
           )}
-          <div className="flex items-center gap-2">
-              <CopyButton
-                value={studioHref(`/geometry?template=${template}`)}
-                label={i18n._({ id: "site.hero.copy.label", message: "Copier le lien" })}
-                copiedLabel={i18n._({ id: "site.hero.copy.copied", message: "Copié" })}
-                testId="hero-copy-link"
-                onCopy={() => void trackHeroCopyLinkClicked()}
-              />
+          <div className="flex items-stretch gap-2 pt-1">
+            <CopyButton
+              value={studioHref(`/geometry?template=${template}`)}
+              label={i18n._({ id: "site.hero.copy.label", message: "Copier le lien" })}
+              copiedLabel={i18n._({ id: "site.hero.copy.copied", message: "Copié" })}
+              testId="hero-copy-link"
+              className="h-9 shrink-0 px-3 text-[12.5px]"
+              onCopy={() => void trackHeroCopyLinkClicked()}
+            />
             <a
               href={studioHref(`/geometry?template=${template}`)}
               data-testid="hero-launch"
-              className="flex items-center justify-center gap-1.5 rounded-[4px] bg-accent px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[6px] bg-accent px-4 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
               onClick={() => void trackHeroLaunchStudio(template)}
             >
               <Trans id="site.hero.open" message="Ouvrir dans l'atelier →" />

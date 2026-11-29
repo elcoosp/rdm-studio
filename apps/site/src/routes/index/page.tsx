@@ -204,7 +204,7 @@ export default function LandingPage(): React.ReactElement {
         >
           <div>
             <div className="mb-4 flex items-center gap-3.5">
-              <div className="shrink-0" style={{ width: 96, height: 96 }}><Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="visible" /></div>
+              <div className="shrink-0" style={{ width: 96, height: 96 }}><Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="load"><img src="/logo-rdm-studio.png" alt="RDM Studio" width={96} height={96} className="h-24 w-24 object-contain" /></Island></div>
               <span className="inline-flex items-center rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold text-accent">
                 <Trans id="site.landing.hero.badge" message="100 % OPEN SOURCE · GRATUIT & HORS-LIGNE" />
               </span>

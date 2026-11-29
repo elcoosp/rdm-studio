@@ -182,12 +182,14 @@ impl ShellTri18 {
                 k_local[6 * i + DRILL_SLOT][6 * j + DRILL_SLOT] += alpha * integral;
             }
         }
-        // ω–θz coupling: the quadratic form (c·u + N·θz)² expands with
-        // ∫(N·θz) dA = (A/3)·Σθz → K[u_i][θz_j] = α·(2A/3)·c_i (symmetric).
+        // ω–θz coupling: the quadratic form (c·u + N·θz)² has cross term
+        // 2α·(c·u)·∫N dA·Σθz = 2α·(A/3)·(c·u)·Σθz, so the symmetric matrix
+        // entry (contributing 2·K[u_i][θz_j]·u_i·θz_j to the form) is
+        // K[u_i][θz_j] = α·(A/3)·c_i.
         for i in 0..3 {
             for j in 0..3 {
-                let coupling_ux = alpha * (2.0 * area / 3.0) * c_row[2 * i];
-                let coupling_uy = alpha * (2.0 * area / 3.0) * c_row[2 * i + 1];
+                let coupling_ux = alpha * (area / 3.0) * c_row[2 * i];
+                let coupling_uy = alpha * (area / 3.0) * c_row[2 * i + 1];
                 k_local[6 * i + MEMBRANE_SLOTS[0]][6 * j + DRILL_SLOT] += coupling_ux;
                 k_local[6 * j + DRILL_SLOT][6 * i + MEMBRANE_SLOTS[0]] += coupling_ux;
                 k_local[6 * i + MEMBRANE_SLOTS[1]][6 * j + DRILL_SLOT] += coupling_uy;
@@ -250,6 +252,36 @@ impl ShellTri18 {
         }
         let rotation = self.frame.rotation();
         transform_shell_to_global(&m_local, &rotation)
+    }
+
+    /// Global consistent nodal load vector for a surface load (N/m², the
+    /// GLOBAL frame components): the in-plane part feeds the membrane, the
+    /// normal part the bending.
+    ///
+    /// # Errors
+    /// Errors cannot occur (the geometry is validated at construction).
+    #[must_use]
+    pub fn surface_load_global(&self, load_per_area: [f64; 3]) -> [f64; 18] {
+        let rotation = self.frame.rotation();
+        let local = crate::frames::rotate_to_local(&rotation, load_per_area);
+        let mut f_membrane = [0.0_f64; 6];
+        self.membrane
+            .consistent_load([local[0], local[1], 0.0], &mut f_membrane);
+        let mut f_bending = [0.0_f64; 9];
+        self.bending
+            .consistent_load([0.0, 0.0, local[2]], &mut f_bending);
+        let mut f_local = [0.0_f64; 18];
+        for (bi, slot_i) in MEMBRANE_SLOTS.iter().enumerate() {
+            for node_i in 0..3 {
+                f_local[6 * node_i + slot_i] += f_membrane[2 * node_i + bi];
+            }
+        }
+        for (bi, slot_i) in BENDING_SLOTS.iter().enumerate() {
+            for node_i in 0..3 {
+                f_local[6 * node_i + slot_i] += f_bending[3 * node_i + bi];
+            }
+        }
+        rotate_shell_dofs_to_global(&f_local, &rotation)
     }
 
     /// Global consistent nodal load vector for a pressure `p` (Pa) along

@@ -440,19 +440,21 @@ export function MovingLoadPanel() {
             </div>
           </div>
 
-          <div className="relative mt-3" data-testid="influence-line-plot">
-            <div className="font-data mb-1 flex items-center justify-between text-[10px] text-ink-muted">
+          <div className="mt-3" data-testid="influence-line-plot">
+            <div className="font-data mb-1 text-[10px] text-ink-muted">
               <span>{`η (${etaUnit(response)})`}</span>
-              <span>x (m)</span>
             </div>
-            <div ref={plotRef} className="w-full" />
-            {cursorLeft !== null ? (
-              <div
-                className="pointer-events-none absolute top-0 h-full w-px bg-[#DC2626]"
-                style={{ left: `${cursorLeft}px` }}
-                aria-hidden
-              />
-            ) : null}
+            <div className="relative">
+              <div ref={plotRef} className="w-full" />
+              {cursorLeft !== null ? (
+                <div
+                  className="pointer-events-none absolute top-0 h-full w-px bg-[#DC2626]"
+                  style={{ left: `${cursorLeft}px` }}
+                  aria-hidden
+                />
+              ) : null}
+            </div>
+            <div className="font-data mt-0.5 text-right text-[10px] text-ink-muted">x (m)</div>
           </div>
 
           {/* Governing moving-load envelope. */}

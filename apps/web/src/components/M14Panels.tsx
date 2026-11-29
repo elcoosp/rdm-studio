@@ -77,7 +77,7 @@ export function AutoBucklingCard(): ReactElement {
             α<sub>cr</sub> = <span data-testid="alpha-cr-value">{fmt(report.alpha_cr)}</span>
           </p>
           <table className="w-full font-mono text-[11px]">
-            <thead className="text-left text-ink-muted">
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
               <tr>
                 <th className="py-0.5 pr-2">
                   <Trans>Poteau</Trans>
@@ -218,7 +218,7 @@ export function PushoverPanel(): ReactElement {
         <>
           <div ref={hostRef} data-testid="pushover-plot" className="mb-2 w-full" />
           <table className="w-full font-mono text-[11px]">
-            <thead className="text-left text-ink-muted">
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
               <tr>
                 <th className="py-0.5 pr-2">#</th>
                 <th className="py-0.5 pr-2">λ</th>

@@ -309,7 +309,7 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
         ) : null}
         <div className="mb-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead>
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
               <tr className="border-b ">
                 <th className="py-1 pr-2">
                   <Trans>Membre</Trans>

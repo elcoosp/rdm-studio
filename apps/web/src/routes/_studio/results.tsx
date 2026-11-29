@@ -771,7 +771,7 @@ function ResultsPage() {
             />
           </div>
           <table className="font-data mt-1.5 w-full text-[11px] [font-variant-numeric:tabular-nums]">
-            <thead>
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
               <tr className="text-left text-[10px] text-ink-muted">
                 <th className="py-0.5 font-medium">
                   <Trans>Niveau</Trans>

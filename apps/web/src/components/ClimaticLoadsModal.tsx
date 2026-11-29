@@ -341,7 +341,7 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
           </h3>
           <div className="max-h-40 overflow-y-auto">
             <table className="w-full font-data text-[11px]" data-testid="climatic-loads-table">
-              <thead className="text-left text-ink-muted">
+              <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
                 <tr>
                   <th className="py-0.5 pr-2">Cas</th>
                   <th className="py-0.5 pr-2">

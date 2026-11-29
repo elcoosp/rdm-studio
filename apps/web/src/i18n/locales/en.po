@@ -235,6 +235,10 @@ msgstr "Accidental / seismic actions"
 msgid "Actions climatiques Eurocode 1"
 msgstr ""
 
+#: src/routes/_studio/results.tsx
+msgid "Actions correctives recommandées"
+msgstr ""
+
 #: src/routes/_studio/loads.tsx
 msgid "Actions de la neige (EN 1991-1-3)"
 msgstr "Snow actions (EN 1991-1-3)"
@@ -1016,8 +1020,8 @@ msgid "Comparateur de scénarios"
 msgstr "Scenario comparator"
 
 #: src/routes/_studio/results.tsx
-msgid "Comparer des scénarios de calcul côte à côte"
-msgstr "Comparer des scénarios de calcul côte à côte"
+#~ msgid "Comparer des scénarios de calcul côte à côte"
+#~ msgstr "Comparer des scénarios de calcul côte à côte"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Comportement axial"
@@ -1170,6 +1174,10 @@ msgstr "Create beams first."
 msgid "Créez une barre pour étudier les convois mobiles."
 msgstr "Create a beam to study moving trains."
 
+#: src/routes/_studio/results.tsx
+msgid "Critères de vérification"
+msgstr ""
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Croix de contraintes principales"
 msgstr "Principal stress crosses"
@@ -1309,8 +1317,8 @@ msgstr "Diagnostics"
 #. placeholder {0}: inspected.beam_id
 #. placeholder {1}: inspected.governing_check
 #: src/routes/_studio/results.tsx
-msgid "Diagnostic EN 1993-1-1 — P{0} ({1})"
-msgstr "EN 1993-1-1 diagnosis — P{0} ({1})"
+#~ msgid "Diagnostic EN 1993-1-1 — P{0} ({1})"
+#~ msgstr "EN 1993-1-1 diagnosis — P{0} ({1})"
 
 #: src/routes/_studio/results.tsx
 msgid "Diagnostic Eurocode 3"
@@ -2736,8 +2744,8 @@ msgid "Optimisation groupée"
 msgstr "Grouped optimization"
 
 #: src/routes/_studio/results.tsx
-msgid "Optimiser automatiquement les profilés surchargés"
-msgstr "Optimiser automatiquement les profilés surchargés"
+#~ msgid "Optimiser automatiquement les profilés surchargés"
+#~ msgstr "Optimiser automatiquement les profilés surchargés"
 
 #: src/routes/_marketing/index.tsx
 msgid "optimiseur 1-clic"
@@ -3473,10 +3481,14 @@ msgstr "Linear array"
 msgid "Réponse"
 msgstr "Response"
 
-#. placeholder {0}: seismic.method.toUpperCase()
+#. placeholder {0}: (seismic.method ?? combineMethod).toUpperCase()
 #: src/components/AdvancedPanels.tsx
 msgid "Réponse combinée ({0})"
 msgstr "Réponse combinée ({0})"
+
+#: src/routes/_studio/results.tsx
+msgid "Résistances EN 1993-1-1"
+msgstr ""
 
 #: src/viewport3d/ForceDiagrams3D.tsx
 msgid "Résoudre le modèle pour afficher les enveloppes."
@@ -3984,8 +3996,12 @@ msgid "Toutes les fonctions Pro pendant 48 h"
 msgstr "Every Pro feature for 48 h"
 
 #: src/routes/_studio/results.tsx
-msgid "Toutes les vérifications EC3 sont vérifiées (η ≤ 1,00)."
-msgstr "All EC3 checks pass (η ≤ 1.00)."
+msgid "Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00)."
+msgstr ""
+
+#: src/routes/_studio/results.tsx
+#~ msgid "Toutes les vérifications EC3 sont vérifiées (η ≤ 1,00)."
+#~ msgstr "All EC3 checks pass (η ≤ 1.00)."
 
 #: src/releases/userChangelog.ts
 msgid "Traçabilité"
@@ -4186,8 +4202,8 @@ msgid "Vérifications EC3"
 msgstr "EC3 checks"
 
 #: src/routes/_studio/results.tsx
-msgid "Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
-msgstr "Verify bolted / welded connections (EN 1993-1-8)"
+#~ msgid "Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
+#~ msgstr "Verify bolted / welded connections (EN 1993-1-8)"
 
 #: src/components/ValidationModal.tsx
 msgid "Version"
@@ -4289,8 +4305,8 @@ msgstr "Snow zone"
 #~ msgstr "αcr & sway badge"
 
 #: src/components/M14Panels.tsx
-msgid "δ (cm)"
-msgstr "δ (cm)"
+#~ msgid "δ (cm)"
+#~ msgstr "δ (cm)"
 
 #: src/components/ScenarioCompareModal.tsx
 msgid "Δ CO₂"

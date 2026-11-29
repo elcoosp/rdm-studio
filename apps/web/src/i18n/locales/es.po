@@ -189,6 +189,10 @@ msgstr ""
 msgid "À quoi sert le Pass Projet 48 h ?"
 msgstr ""
 
+#: src/routes/_studio/loads.tsx
+msgid "Acc"
+msgstr ""
+
 #: src/routes/_marketing/index.tsx
 msgid "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, sections personnalisées PRS / RHS / CHS et optimiseur Pareto EC3 en un clic — annulable instantanément."
 msgstr ""
@@ -230,8 +234,20 @@ msgstr ""
 msgid "Actions & Combinaisons EN 1990"
 msgstr ""
 
+#: src/routes/_studio/loads.tsx
+msgid "Actions accidentelles / sismiques"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Actions climatiques Eurocode 1"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
+msgid "Actions de la neige (EN 1991-1-3)"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
+msgid "Actions du vent (EN 1991-1-4)"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
@@ -831,11 +847,19 @@ msgid "Charger un modèle type"
 msgstr ""
 
 #: src/routes/_studio/loads.tsx
+msgid "Charges d'exploitation (Q)"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
 msgid "Charges et combinaisons EN 1990"
 msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Charges mobiles EN 1991-2"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
+msgid "Charges permanentes (G)"
 msgstr ""
 
 #: src/components/ClimaticLoadsModal.tsx
@@ -1867,6 +1891,10 @@ msgstr ""
 #~ msgid "Fz (kN, négatif vers le bas)"
 #~ msgstr "Fz (kN, negative downward)"
 
+#: src/routes/_studio/loads.tsx
+msgid "G"
+msgstr ""
+
 #: src/components/ProjectGalleryModal.tsx
 msgid "Gabarit"
 msgstr ""
@@ -2565,6 +2593,10 @@ msgstr ""
 msgid "Multimatière / joints / feu"
 msgstr ""
 
+#: src/routes/_studio/loads.tsx
+msgid "N"
+msgstr ""
+
 #: src/components/ProjectGalleryModal.tsx
 #~ msgid "Naval & levage —"
 #~ msgstr ""
@@ -3256,6 +3288,10 @@ msgstr ""
 
 #: src/components/M14Panels.tsx
 msgid "Pushover plastique (EN 1998-1)"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
+msgid "Q"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
@@ -4103,6 +4139,10 @@ msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "URL-first studio"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
+msgid "V"
 msgstr ""
 
 #: src/components/CadToolbar.tsx

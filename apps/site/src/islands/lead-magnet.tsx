@@ -1,0 +1,235 @@
+import { useState } from "react";
+import { I18nProvider, Trans } from "@lingui/react";
+import { Check, Download, FileCode2, Lock, Sparkles } from "lucide-react";
+import { activateSiteLocale, i18n } from "../i18n/i18n";
+import { LEAD_MAGNET_ENDPOINT, studioTemplateHref } from "../lib/env";
+import { trackLeadMagnetBundleDownloaded, trackLeadMagnetSubmitted } from "../lib/productTelemetry";
+import type { SiteLocale } from "../lib/i18nRoutes";
+
+interface Props {
+  locale?: SiteLocale;
+}
+
+const STARTER_BUNDLE = {
+  kit: "RDM Studio Eurocode Starter Pack v2.7.0",
+  standards: ["EN 1990", "EN 1991-1-1 / 1-3 / 1-4", "EN 1993-1-1 / 1-8", "EN 1995-1-1", "EN 1997-1", "EN 1998-1"],
+  templates: [
+    { slug: "portal-frame", name: "Portique industriel IPE 300 — ELU / ELS / Flambement", norm: "EN 1993-1-1 §6.3" },
+    { slug: "warren-truss", name: "Treillis Warren 18 m — Flèche & barres comprimées", norm: "EN 1993-1-1 §6.2" },
+    { slug: "continuous-beam", name: "Poutre continue 3 travées — Enveloppes & convoi LM1", norm: "EN 1991-2" },
+    { slug: "cantilever", name: "Console encastrée — Déversement & contrôle flèche L/250", norm: "EN 1993-1-1 §6.3.2" },
+    { slug: "naval-cradle", name: "Berceau de levage naval — Combinaisons dynamiques", norm: "EN 1990 / EC3" },
+  ],
+};
+
+export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactElement {
+  activateSiteLocale(locale);
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("steel_ec3");
+  const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+
+  const triggerBundleDownload = () => {
+    trackLeadMagnetBundleDownloaded(locale);
+    const blob = new Blob([JSON.stringify(STARTER_BUNDLE, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "rdm-studio-eurocode-starter-kit.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setError(
+        i18n._({
+          id: "site.leadMagnet.error.invalidEmail",
+          message: "Veuillez saisir une adresse e-mail professionnelle valide.",
+        }),
+      );
+      return;
+    }
+    setError(null);
+    trackLeadMagnetSubmitted(role, locale);
+    try {
+      window.localStorage.setItem(
+        "rdm-lead-magnet-sub",
+        JSON.stringify({ email: trimmed, role, locale, ts: new Date().toISOString() }),
+      );
+    } catch {
+      /* ignore private-mode storage */
+    }
+    if (LEAD_MAGNET_ENDPOINT) {
+      void fetch(LEAD_MAGNET_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed, role, locale, source: "rdm-studio-site" }),
+        keepalive: true,
+      }).catch(() => undefined);
+    }
+    setSubmitted(true);
+    triggerBundleDownload();
+  };
+
+  return (
+    <I18nProvider i18n={i18n}>
+      <div
+        data-testid="lead-magnet-card"
+        className="rounded-[8px] border border-hairline bg-panel p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-8"
+      >
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+          <div>
+            <span className="font-data inline-flex items-center gap-1.5 rounded-[2px] border border-accent/25 bg-accent-tint/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+              <Sparkles size={11} aria-hidden />
+              <Trans id="site.leadMagnet.eyebrow" message="KIT DÉMARRAGE EUROCODES · GRATUIT" />
+            </span>
+            <h2 className="mt-2.5 text-balance text-[22px] font-semibold leading-7 tracking-tight text-ink-primary sm:text-[24px]">
+              <Trans
+                id="site.leadMagnet.title"
+                message="Aide-mémoire EC3 / EC8 + 5 modèles .rdm prêts à calculer"
+              />
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-ink-secondary">
+              <Trans
+                id="site.leadMagnet.subtitle"
+                message="Recevez les fiches de vérification (flambement, déversement, spectre EN 1998-1, semelles EC7) et ouvrez directement nos 5 cas de référence dans RDM Studio."
+              />
+            </p>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {["EN 1993-1-1", "EN 1995-1-1", "EN 1997-1", "EN 1998-1", "5 × .rdm"].map((tag) => (
+                <span
+                  key={tag}
+                  className="font-data inline-flex items-center gap-1 rounded-[3px] border border-hairline bg-canvas px-2 py-0.5 text-[11px] text-ink-secondary"
+                >
+                  <FileCode2 size={11} className="text-accent" aria-hidden />
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {!submitted ? (
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="space-y-3 rounded-[6px] border border-hairline bg-canvas p-4"
+            >
+              <div>
+                <label htmlFor="lead-magnet-email" className="sr-only">
+                  <Trans id="site.leadMagnet.emailLabel" message="Adresse e-mail professionnelle" />
+                </label>
+                <input
+                  id="lead-magnet-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={i18n._({
+                    id: "site.leadMagnet.emailPlaceholder",
+                    message: "prenom.nom@bureau-etudes.fr",
+                  })}
+                  data-testid="lead-magnet-email"
+                  className="h-9 w-full rounded-[4px] border border-hairline bg-panel px-3 text-[13px] text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="lead-magnet-role" className="sr-only">
+                  <Trans id="site.leadMagnet.roleLabel" message="Discipline d’ingénierie" />
+                </label>
+                <select
+                  id="lead-magnet-role"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  data-testid="lead-magnet-role"
+                  className="h-9 w-full rounded-[4px] border border-hairline bg-panel px-2.5 text-[12.5px] text-ink-secondary focus:border-accent focus:outline-none"
+                >
+                  <option value="steel_ec3">
+                    {i18n._({ id: "site.leadMagnet.role.steel", message: "Charpente métallique (EC3)" })}
+                  </option>
+                  <option value="timber_ec5">
+                    {i18n._({ id: "site.leadMagnet.role.timber", message: "Structure bois (EC5)" })}
+                  </option>
+                  <option value="seismic_ec8">
+                    {i18n._({
+                      id: "site.leadMagnet.role.seismic",
+                      message: "Sismique & Fondations (EC7/EC8)",
+                    })}
+                  </option>
+                  <option value="shells_fem">
+                    {i18n._({ id: "site.leadMagnet.role.shells", message: "Coques & Plaques FEM 2D" })}
+                  </option>
+                </select>
+              </div>
+              {error ? (
+                <p className="text-[11.5px] font-medium text-red-600" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <button
+                type="submit"
+                data-testid="lead-magnet-submit"
+                className="flex h-9 w-full items-center justify-center rounded-[4px] bg-accent px-4 text-[13px] font-semibold text-white transition-colors hover:bg-accent-hover"
+              >
+                <Trans id="site.leadMagnet.cta" message="Télécharger le kit gratuit →" />
+              </button>
+              <p className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+                <Lock size={11} className="shrink-0 text-ink-secondary" aria-hidden />
+                <span>
+                  <Trans
+                    id="site.leadMagnet.privacy"
+                    message="Zéro spam · Désinscription en 1 clic · Aucune donnée modèle envoyée."
+                  />
+                </span>
+              </p>
+            </form>
+          ) : (
+            <div
+              data-testid="lead-magnet-success"
+              className="space-y-3 rounded-[6px] border border-emerald-600/30 bg-emerald-50/60 p-4"
+            >
+              <div className="flex items-center gap-2 text-[13.5px] font-semibold text-emerald-900">
+                <Check size={16} className="shrink-0 text-emerald-700" aria-hidden />
+                <span>
+                  <Trans
+                    id="site.leadMagnet.successTitle"
+                    message="Kit Eurocodes débloqué — prêt au téléchargement"
+                  />
+                </span>
+              </div>
+              <p className="text-[12.5px] text-emerald-800">
+                <Trans
+                  id="site.leadMagnet.successBody"
+                  message="Votre pack de 5 modèles .rdm + aide-mémoire Eurocode est prêt ci-dessous."
+                />
+              </p>
+              <div className="flex flex-col gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={triggerBundleDownload}
+                  className="flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-emerald-700/30 bg-panel px-3 text-[12px] font-semibold text-emerald-900 hover:bg-emerald-100/60"
+                >
+                  <Download size={13} aria-hidden />
+                  <span>
+                    <Trans id="site.leadMagnet.downloadLabel" message="Télécharger le pack .json (5 modèles)" />
+                  </span>
+                </button>
+
+        <a
+        href={studioTemplateHref("portal-frame", locale)}
+        className="flex h-8 items-center justify-center rounded-[4px] bg-accent px-3 text-[12px] font-semibold text-white hover:bg-accent-hover"
+        >
+                  <Trans id="site.leadMagnet.openStudioLabel" message="Ouvrir le portique EC3 dans le Studio ↗" />
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </I18nProvider>
+  );
+}

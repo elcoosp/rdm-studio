@@ -98,6 +98,11 @@ msgid "site.landing.hero.badge"
 msgstr "100% OPEN SOURCE · FREE & OFFLINE"
 
 #. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.localFirst"
+msgstr "100% local-first"
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.b2"
 msgstr "15 engineering templates, built-up sections & EC3 Pareto optimizer"
@@ -196,6 +201,16 @@ msgstr "Steel, stainless, aluminium, timber, concrete, bolts, fire"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.metricLabel"
 msgstr "naval & lifting loads"
+
+#. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.emailLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.title"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -398,6 +413,11 @@ msgid "site.hero.slider.label"
 msgstr "Distributed load (kN)"
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.role.steel"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.offshoreSkid.title"
 msgstr "Offshore module skid"
@@ -498,6 +518,11 @@ msgid "site.hero.copy.label"
 msgstr "Copy link"
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.role.shells"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.tag.cqc"
 msgstr "CQC / SRSS"
@@ -526,6 +551,11 @@ msgstr "Designing a transport/lifting cradle means turning a 3D acceleration fie
 #: src/routes/legal/page.tsx
 msgid "site.legal.editeur.p2"
 msgstr "Publication director: RDM Studio editorial lead. Static hosting provider details will be published on the same date. Once installed as a PWA, the software runs 100% locally on your workstation."
+
+#. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.roleLabel"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -797,6 +827,16 @@ msgstr "Interaction 6.61 (kyy = 1.0)"
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s3.body"
 msgstr "IPE 200 (Wpl,y = 220.6 cm³) in S355, Class 1 section in major-axis bending (flange c/t = 10.5 ≤ 33ε, web c/t = 23 ≤ 72ε with ε = √(235/355)):"
+
+#. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.eyebrow"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.successTitle"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1154,6 +1194,11 @@ msgid "site.landing.opensource.edition.cta"
 msgstr "Open 3D studio →"
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.openStudioLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.liftingBeam.title"
 msgstr "20 t EN 13155 lifting beam"
@@ -1364,6 +1409,16 @@ msgid "site.landing.bento.solver.body"
 msgstr "6-DOF 3D Timoshenko beams in Rust/WASM (faer sparse Cholesky): shear deformation, second-order P-Δ and global linear buckling λcr — solved locally in your browser."
 
 #. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.poweredBy"
+msgstr "Powered by RDM Studio"
+
+#. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.emailPlaceholder"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.proof.aria"
 msgstr "Technical proof points"
@@ -1512,6 +1567,11 @@ msgid "site.calc.naval.recap.title"
 msgstr "Summary"
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.subtitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.ctaLabel"
 msgstr "Open this model in the studio: GL24h beam, kmod and γM, EN 1995-1-1 checks (§6.11 bending, §6.13 shear) and winst/ufin deflections with creep kdef, ready to solve 100% locally."
@@ -1595,6 +1655,11 @@ msgid "site.landing.branding.subtitle"
 msgstr "Deliver client-ready calculation reports under your firm's visual identity."
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.role.seismic"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.offshoreSkid.desc"
 msgstr "12×6 m offshore module skid, multi-material (steel + grating). Stainless 304L to EN 1993-1-4, wind to EN 1991-1-4, seismic to EN 1998-1 and modal analysis."
@@ -1653,6 +1718,11 @@ msgid "site.landing.branding.b3"
 msgstr "Strictly 100% of the same solvers, checks and codes (zero throttling)"
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.role.timber"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.branding.b2"
 msgstr "Complete removal of RDM Studio branding on results and exports"
@@ -1674,6 +1744,16 @@ msgstr "EC3 ratio η"
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.table.rate"
 msgstr "Ratio η"
+
+#. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.cta"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.downloadLabel"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1719,6 +1799,11 @@ msgstr "24 m Warren truss"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.continuousBeam.desc"
 msgstr "Three equal 6 m spans, continuous IPE 300 on columns. Moment redistribution, support reactions and SLS deflection L/250 to EN 1993-1-1."
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.cta"
+msgstr "Try free →"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1804,9 +1889,19 @@ msgid "site.calc.timber.intro"
 msgstr "Verify a GL24h glulam beam to EN 1995-1-1: bending strength fm,d (kmod × fm,k / γM), shear fv,d, instantaneous deflection winst and final deflection ufin with creep kdef."
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.error.invalidEmail"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.rgpd.p4"
 msgstr "Your GDPR rights (access, rectification, erasure, portability) are exercised directly on your machine: .rdm export for portability, clearing local browser storage for erasure."
+
+#. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.successBody"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -1839,6 +1934,11 @@ msgid "site.landing.bento.localFirst.metricLabel"
 msgstr "zero cloud"
 
 #. js-lingui-explicit-id
+#: src/islands/lead-magnet.tsx
+msgid "site.leadMagnet.privacy"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.f6"
 msgstr "αcr = Fcr / FEd — if αcr ≥ 10: 1st-order analysis; if 3 ≤ αcr < 10: P-Δ required"
@@ -1867,18 +1967,3 @@ msgstr "σm,d ≤ fm,d : 9.89 ≤ 14.77 MPa → η = 0.67 ≤ 1.00 → pass (§6
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.f3"
 msgstr "χy = 0.878 (curve b) → Nb,Rd = χy·A·fy/γM1 = 1,109.8 kN → ηN = 180 / 1,110 = 0.16"
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.cta"
-msgstr "Try free →"
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.localFirst"
-msgstr "100% local-first"
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.poweredBy"
-msgstr "Powered by RDM Studio"

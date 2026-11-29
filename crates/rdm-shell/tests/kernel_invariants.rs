@@ -2,6 +2,12 @@
 //! the transformed shell stiffness, symmetry + positive semi-definiteness
 //! of every kernel, and the exactly-6 zero-energy rigid-body modes.
 
+// Kernel-math test code: single-letter DOF/index names and inline
+// constants mirror the reference formulations they are checked against.
+#![allow(clippy::many_single_char_names)]
+#![allow(clippy::unreadable_literal)]
+#![allow(clippy::needless_range_loop)]
+
 use approx::assert_relative_eq;
 use nalgebra::{DMatrix, SymmetricEigen};
 use proptest::prelude::*;

@@ -48,6 +48,12 @@ function locPath(locale: SiteLocale, path: string): string {
   return locale === "fr" ? path : `/${locale}${path}`;
 }
 
+function sectionAnchor(locale: SiteLocale, currentPath: string | undefined, hash: string): string {
+  const home = locPath(locale, "/");
+  const isHome = currentPath === (locale === "fr" ? "/" : `/${locale}`);
+  return isHome ? `#${hash}` : `${home}#${hash}`;
+}
+
 function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentPath: string }) {
   const home = locPath(locale, "/");
   return (
@@ -61,19 +67,19 @@ function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentP
           aria-label={i18n._({ id: "site.header.nav.aria", message: "principale" })}
         >
           <a
-            href={`${home}#fonctionnalites`}
+            href={sectionAnchor(locale, currentPath, "fonctionnalites")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.features" message="Fonctionnalités" />
           </a>
           <a
-            href={`${home}#modeles`}
+            href={sectionAnchor(locale, currentPath, "modeles")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.models" message="Modèles" />
           </a>
           <a
-            href={`${home}#open-source`}
+            href={sectionAnchor(locale, currentPath, "open-source")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.openSource" message="Open Source" />
@@ -126,7 +132,7 @@ function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentP
   );
 }
 
-function MarketingFooter({ locale }: { locale: SiteLocale }) {
+function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentPath?: string }) {
   const home = locPath(locale, "/");
   const legal = locPath(locale, "/legal");
   return (
@@ -149,19 +155,19 @@ function MarketingFooter({ locale }: { locale: SiteLocale }) {
             <Trans id="site.footer.col.product" message="Produit" />
           </p>
           <a
-            href={`${home}#fonctionnalites`}
+            href={sectionAnchor(locale, currentPath, "fonctionnalites")}
             className="block py-0.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.features" message="Fonctionnalités" />
           </a>
           <a
-            href={`${home}#modeles`}
+            href={sectionAnchor(locale, currentPath, "modeles")}
             className="block py-0.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.models" message="Modèles" />
           </a>
           <a
-            href={`${home}#open-source`}
+            href={sectionAnchor(locale, currentPath, "open-source")}
             className="block py-0.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.openSource" message="Open Source" />
@@ -252,7 +258,7 @@ export default function RootLayout({ children, route, url }: Props) {
       <div className="flex min-h-[100dvh] flex-col bg-canvas">
         <MarketingHeader locale={locale} currentPath={currentPath} />
         <main className="flex-1">{children}</main>
-        <MarketingFooter locale={locale} />
+        <MarketingFooter locale={locale} currentPath={currentPath} />
       </div>
     </I18nProvider>
   );

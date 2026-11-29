@@ -1,28 +1,45 @@
 {
-  "$schema": "https://vercel.json",
-  "ignoreCommand": "git show --pretty=\"\" --name-only HEAD | grep -qE '^(apps/web|packages/ui|packages/brand-studio|crates|bindings|scripts|Cargo\\.toml|Cargo\\.lock|pnpm-lock\\.yaml|vercel\\.json)' && exit 1 || exit 0",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "RANGE=$([ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && echo \"$VERCEL_GIT_PREVIOUS_SHA..$VERCEL_GIT_COMMIT_SHA\" || echo \"HEAD~1..HEAD\"); git diff --name-only \"$RANGE\" 2>/dev/null | grep -qE '^(apps/web|packages/ui|packages/brand-studio|crates|bindings|scripts|Cargo\\.toml|Cargo\\.lock|pnpm-lock\\.yaml|vercel\\.json)' && exit 1 || exit 0",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "bash scripts/vercel-build.sh",
   "outputDirectory": "apps/web/dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     },
     {
       "source": "/(.*\\.wasm)",
       "headers": [
-        { "key": "Content-Type", "value": "application/wasm" }
+        {
+          "key": "Content-Type",
+          "value": "application/wasm"
+        }
       ]
     },
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
       ]
     }
   ]

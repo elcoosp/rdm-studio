@@ -2,7 +2,7 @@ import { Island } from "@oxide-fw/react";
 import { Lock } from "lucide-react";
 import { Trans } from "@lingui/react";
 import { i18n } from "@lingui/core";
-import { SPONSOR_URL, CONTACT_URL, studioHref } from "../../lib/env";
+import { studioHref } from "../../lib/env";
 import { buildFaq } from "../../lib/content";
 import { currentSiteLocale } from "../../i18n/i18n";
 import { trackSiteEvent, trackBentoCardClicked, trackOpensourceCtaClicked } from "../../lib/productTelemetry";
@@ -17,7 +17,6 @@ import {
 import { MotionReveal } from "../../components/MotionReveal";
 import {
   CopyButton,
-  LikeBurst,
   StatusBadge,
   Tooltip,
   TooltipGroup,
@@ -445,123 +444,7 @@ export default function LandingPage(): React.ReactElement {
 
       {/* Open-Source Ecosystem — 100 % gratuit + sponsoring & B2B intranet. */}
       <section id="open-source" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <span id="tarifs" />
-        <MotionReveal>
-          <h2 className="text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
-            <Trans id="site.landing.opensource.h2" message="Open Source — 0 €, pour toujours" />
-          </h2>
-          <p className="mt-2 max-w-2xl text-[14px] leading-6 text-ink-secondary">
-            <Trans
-              id="site.landing.opensource.intro"
-              message="L’édition Open Source est complète, gratuite à vie et illimitée : aucun compte, aucun bridage, zéro cloud. Le projet est financé par le sponsoring des bureaux d’études et par les prestations B2B / intranet fermé sur demande."
-            />
-          </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3 lg:grid-cols-3">
-            <article className="flex flex-col justify-between h-full rounded-[8px] border border-hairline bg-panel p-5" data-testid="opensource-edition">
-              <h3 className="text-[15px] font-semibold text-ink-primary">
-                <Trans id="site.landing.opensource.edition.title" message="Édition Open Source" />
-              </h3>
-              <p className="font-data mt-1 text-[22px] font-medium text-ink-primary">
-                <Trans id="site.landing.opensource.edition.price" message="0 €" />
-              </p>
-              <p className="mt-0.5 text-[12px] text-ink-muted">
-                <Trans id="site.landing.opensource.edition.subtitle" message="Gratuit à vie · Illimité" />
-              </p>
-              <ul className="mt-4 flex-1 space-y-1.5 text-[13px] text-ink-secondary">
-                {[
-                  i18n._({ id: "site.landing.opensource.edition.bullet.1", message: "100 % du solveur 3D Timoshenko (EC3, P-Δ, flambement)" }),
-                  i18n._({ id: "site.landing.opensource.edition.bullet.2", message: "Tous les Eurocodes (EN 1990 → 1999)" }),
-                  i18n._({ id: "site.landing.opensource.edition.bullet.3", message: "Les 15 modèles métiers (naval, levage, charpente, bois, mixte)" }),
-                  i18n._({ id: "site.landing.opensource.edition.bullet.4", message: "Tous les exports (PDF A4, .docx, IFC4, SAF, CSV, .rdm)" }),
-                  i18n._({ id: "site.landing.opensource.edition.bullet.5", message: "Zéro compte, zéro bridage, zéro cloud" }),
-                ].map((point) => (
-                  <li key={point} className="flex gap-2">
-                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-                <a
-                  href={studioHref("/geometry")}
-                  data-testid="opensource-cta"
-                  className="mt-2 flex items-center justify-center gap-1.5 rounded-[4px] bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:bg-accent-strong"
-                  onClick={() => void trackOpensourceCtaClicked()}
-                >
-                <Trans id="site.landing.opensource.edition.cta" message="Ouvrir l'atelier 3D →" />
-              </a>
-            </article>
-            <article className="flex flex-col justify-between h-full rounded-[8px] border border-hairline bg-panel p-5" data-testid="opensource-sponsor">
-              <h3 className="text-[15px] font-semibold text-ink-primary">
-                <Trans id="site.landing.opensource.sponsor.title" message="Soutenir le Projet" />
-              </h3>
-              <p className="mt-0.5 text-[12px] text-ink-muted">
-                <Trans id="site.landing.opensource.sponsor.subtitle" message="Sponsoring & mécénat BET" />
-              </p>
-              <ul className="mt-4 flex-1 space-y-1.5 text-[13px] text-ink-secondary">
-                {[
-                  i18n._({ id: "site.landing.opensource.sponsor.bullet.1", message: "Pour les bureaux d’études et indépendants utilisateurs quotidiens" }),
-                  i18n._({ id: "site.landing.opensource.sponsor.bullet.2", message: "Financer le développement ouvert de RDM Studio" }),
-                  i18n._({ id: "site.landing.opensource.sponsor.bullet.3", message: "Visibilité mécène sur le dépôt et la documentation" }),
-                ].map((point) => (
-                  <li key={point} className="flex gap-2">
-                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-2 flex flex-col gap-2">
-                <LikeBurst
-                  initialLiked={false}
-                  initialCount={128}
-                  label={i18n._({ id: "site.landing.opensource.sponsor.like", message: "Soutenir" })}
-                  activeLabel={i18n._({ id: "site.landing.opensource.sponsor.likeActive", message: "Recommandé" })}
-                  testId="opensource-like-burst"
-                  className="w-full"
-                  buttonClassName="flex-1 justify-center"
-                />
-                <a
-                  href={SPONSOR_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-testid="opensource-sponsor-cta"
-                  className="flex w-full items-center justify-center gap-1.5 rounded-[4px] border border-hairline px-3 py-2 text-[13px] font-semibold text-ink-secondary hover:border-accent hover:text-accent"
-                >
-                  <Trans id="site.landing.opensource.sponsor.cta" message="Soutenir sur GitHub ↗" />
-                </a>
-              </div>
-            </article>
-            <article className="flex flex-col justify-between h-full rounded-[8px] border border-hairline bg-panel p-5" data-testid="opensource-b2b">
-              <h3 className="text-[15px] font-semibold text-ink-primary">
-                <Trans id="site.landing.opensource.b2b.title" message="Prestations B2B & Intranet" />
-              </h3>
-              <p className="mt-0.5 text-[12px] text-ink-muted">
-                <Trans id="site.landing.opensource.b2b.subtitle" message="Sur demande — déploiement fermé" />
-              </p>
-              <ul className="mt-4 flex-1 space-y-1.5 text-[13px] text-ink-secondary">
-                {[
-                  i18n._({ id: "site.landing.opensource.b2b.bullet.1", message: "Déploiement sur réseau interne fermé sans internet (DSI / chantiers)" }),
-                  i18n._({ id: "site.landing.opensource.b2b.bullet.2", message: "Gabarits et vérifications métiers sur mesure (EN 13155, DNV-ST-N001)" }),
-                  i18n._({ id: "site.landing.opensource.b2b.bullet.3", message: "Support ingénieur dédié et contrat de maintenance" }),
-                ].map((point) => (
-                  <li key={point} className="flex gap-2">
-                    <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-              <a
-                href={CONTACT_URL}
-                target="_blank"
-                rel="noreferrer"
-                data-testid="opensource-b2b-cta"
-                className="mt-auto flex items-center justify-center gap-1.5 rounded-[4px] border border-hairline px-3 py-2 text-[13px] font-semibold text-ink-secondary hover:border-accent hover:text-accent"
-              >
-                <Trans id="site.landing.opensource.b2b.cta" message="Demander un déploiement ↗" />
-              </a>
-            </article>
-          </div>
-        </MotionReveal>
-      </section>
+        <span id="tarifs" /><MotionReveal><h2 className="text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary"><Trans id="site.landing.opensource.h2" message="100 % des calculs gratuits — Option Branding BET à 29 €/mois" /></h2><p className="mt-2 max-w-2xl text-[14px] leading-6 text-ink-secondary"><Trans id="site.landing.opensource.intro" message="Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte et sans cloud. Seule la personnalisation marque blanche de vos résultats et livrables (cartouche, logo, notes PDF et .docx) est proposée à 29 €/mois." /></p><div className="mt-8 grid gap-4 sm:grid-cols-2"><article className="flex flex-col justify-between h-full rounded-[8px] border border-hairline bg-panel p-5" data-testid="opensource-edition"><div><h3 className="text-[15px] font-semibold text-ink-primary"><Trans id="site.landing.opensource.edition.title" message="Édition Open Source" /></h3><p className="font-data mt-1 text-[22px] font-medium text-ink-primary">0 €</p><p className="mt-0.5 text-[12px] text-ink-muted"><Trans id="site.landing.opensource.edition.subtitle" message="Gratuit à vie · 100 % des calculs sans bridage" /></p><ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary"><li>• 100 % du solveur 3D Timoshenko & Eurocodes EN 1990–1999</li><li>• 15 modèles métiers & tous les exports bruts</li><li>• Zéro compte, zéro bridage, zéro cloud</li></ul></div><a href={studioHref("/geometry")} data-testid="opensource-cta" className="mt-5 flex items-center justify-center rounded-[4px] bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:bg-accent-strong" onClick={() => void trackOpensourceCtaClicked()}><Trans id="site.landing.opensource.edition.cta" message="Ouvrir l'atelier 3D →" /></a></article><article className="flex flex-col justify-between h-full rounded-[8px] border border-accent bg-panel p-5" data-testid="pricing-branding"><div><h3 className="text-[15px] font-semibold text-ink-primary"><Trans id="site.landing.branding.title" message="Branding Bureau d'Études" /></h3><p className="font-data mt-1 text-[22px] font-medium text-ink-primary">29 €/mois</p><p className="mt-0.5 text-[12px] text-ink-muted"><Trans id="site.landing.branding.subtitle" message="Sans engagement · Marque blanche sur résultats & livrables" /></p><ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary"><li>• Logo & cartouche du cabinet sur résultats, PDF A4 et .docx</li><li>• Suppression du filigrane RDM Studio sur vos livrables</li><li>• Strictement les mêmes calculs (aucun bridage)</li></ul></div><a href={studioHref("/geometry")} data-testid="pricing-branding-cta" className="mt-5 flex items-center justify-center rounded-[4px] border border-accent px-3 py-2 text-[13px] font-semibold text-accent hover:bg-accent-tint"><Trans id="site.landing.branding.cta" message="Personnaliser mes livrables →" /></a></article></div></MotionReveal></section>
 
       {/* Engineering FAQ island — smooth ExpandablePanels. */}
       <section className="border-t border-hairline bg-panel">

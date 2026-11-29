@@ -1,3 +1,4 @@
+import { sectionHash, type SectionHashKey } from "../lib/i18nRoutes";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";
@@ -49,7 +50,7 @@ function locPath(locale: SiteLocale, path: string): string {
 }
 
 function sectionAnchor(locale: SiteLocale, currentPath: string | undefined, key: SectionHashKey): string {
-  const hash = sectionHash(locale, key);
+  const hash = sectionHash(key);
   const home = locPath(locale, "/");
   const isHome = currentPath === (locale === "fr" ? "/" : `/${locale}`);
   return isHome ? `#${hash}` : `${home}#${hash}`;
@@ -61,7 +62,7 @@ function handleSectionClick(
   currentPath: string | undefined,
   key: SectionHashKey,
 ): void {
-  const hash = sectionHash(locale, key);
+  const hash = sectionHash(key);
   const isHome = currentPath === (locale === "fr" ? "/" : `/${locale}`);
   e.preventDefault();
   e.stopPropagation();
@@ -104,7 +105,7 @@ function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentP
             <Trans id="site.header.nav.models" message="Modèles" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "open-source")} onClick={(e) => handleSectionClick(e, locale, currentPath, "open-source")}
+            href={sectionAnchor(locale, currentPath, "openSource")} onClick={(e) => handleSectionClick(e, locale, currentPath, "openSource")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.openSource" message="Open Source" />
@@ -192,7 +193,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             <Trans id="site.header.nav.models" message="Modèles" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "open-source")} onClick={(e) => handleSectionClick(e, locale, currentPath, "open-source")}
+            href={sectionAnchor(locale, currentPath, "openSource")} onClick={(e) => handleSectionClick(e, locale, currentPath, "openSource")}
             className="block py-0.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.openSource" message="Open Source" />

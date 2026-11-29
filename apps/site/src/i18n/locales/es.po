@@ -353,6 +353,11 @@ msgid "site.legal.editeur.p1"
 msgstr "Este sitio web y el software RDM Studio se publican como un proyecto de ingeniería de código abierto. Los datos completos de la entidad editora se publicarán en esta página tras su constitución."
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.terms"
+msgstr "condiciones"
+
+#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.cgu"
 msgstr "Condiciones de Uso y Venta"
@@ -544,6 +549,11 @@ msgid "site.landing.bento.ec3.title"
 msgstr "EC3 completo + CalcTrace trazable"
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.notices"
+msgstr "aviso-legal"
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.title"
 msgstr "Edición Open Source"
@@ -647,6 +657,11 @@ msgstr "Flexión §6.61 (az = 1,3 g)"
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.f1"
 msgstr "fm,d = kmod · fm,k / γM = 0,8 × 24 / 1,3 = 14,77 MPa"
+
+#. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.features"
+msgstr "funcionalidades"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -899,6 +914,11 @@ msgid "site.landing.bento.naval.tag.modal"
 msgstr "Modal f₁..f₆"
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.models"
+msgstr "modelos"
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.header.nav.models"
 msgstr "Modelos"
@@ -952,6 +972,11 @@ msgstr "Memoria de cálculo vectorial y BIM"
 #: src/routes/layout.tsx
 msgid "site.header.nav.openSource"
 msgstr "Open Source"
+
+#. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.openSource"
+msgstr "open-source"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1350,6 +1375,11 @@ msgid "site.calc.portal.s3.body"
 msgstr "Resistencia plástica de dintel/pilar e interacción simplificada (factor tomado conservadoramente como kyy = 1,0; CalcTrace detalla Cmy,C0 y kyy exactos):"
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.liability"
+msgstr "responsabilidad"
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.legal.liability"
 msgstr "Responsabilidad del ingeniero"
@@ -1358,6 +1388,11 @@ msgstr "Responsabilidad del ingeniero"
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.liability"
 msgstr "Responsabilidad del ingeniero"
+
+#. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.privacy"
+msgstr "privacidad"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx

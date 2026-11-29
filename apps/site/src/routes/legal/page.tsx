@@ -24,13 +24,13 @@ import { sectionHash, type SiteLocale } from "../../lib/i18nRoutes";
  * `page.server.ts`.
  */
 
-function buildSections(locale: SiteLocale): { id: string; label: string }[] {
+function buildSections(): { id: string; label: string }[] {
   return [
-    { id: sectionHash(locale, "notices"), label: i18n._({ id: "site.legal.nav.editeur", message: "Mentions légales (LCEN)" }) },
-    { id: sectionHash(locale, "terms"), label: i18n._({ id: "site.legal.nav.cgu", message: "CGU & CGV" }) },
-    { id: sectionHash(locale, "privacy"), label: i18n._({ id: "site.legal.nav.rgpd", message: "Confidentialité RGPD" }) },
+    { id: sectionHash("notices"), label: i18n._({ id: "site.legal.nav.editeur", message: "Mentions légales (LCEN)" }) },
+    { id: sectionHash("terms"), label: i18n._({ id: "site.legal.nav.cgu", message: "CGU & CGV" }) },
+    { id: sectionHash("privacy"), label: i18n._({ id: "site.legal.nav.rgpd", message: "Confidentialité RGPD" }) },
     {
-      id: sectionHash(locale, "liability"),
+      id: sectionHash("liability"),
       label: i18n._({ id: "site.legal.nav.liability", message: "Responsabilité de l'ingénieur" }),
     },
   ];
@@ -52,7 +52,7 @@ export default function LegalPage(): React.ReactElement {
             <Trans id="site.legal.nav.title" message="Sur cette page" />
           </p>
           <ul className="space-y-1">
-            {buildSections(locale).map((section) => (
+            {buildSections().map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
@@ -96,7 +96,7 @@ export default function LegalPage(): React.ReactElement {
           </header>
 
           {/* Mentions légales (LCEN art. 6 III 1°). */}
-          <section id={sectionHash(locale, "notices")} className="scroll-mt-20">
+          <section id={sectionHash("notices")} className="scroll-mt-20">
             <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
               <Trans id="site.legal.editeur.title" message="Mentions légales (LCEN)" />
             </h2>
@@ -123,7 +123,7 @@ export default function LegalPage(): React.ReactElement {
           </section>
 
           {/* CGU / CGV. */}
-          <section id={sectionHash(locale, "terms")} className="scroll-mt-20">
+          <section id={sectionHash("terms")} className="scroll-mt-20">
             <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
               <Trans id="site.legal.cgu.title" message="Conditions Générales d'Utilisation & de Vente" />
             </h2>
@@ -150,7 +150,7 @@ export default function LegalPage(): React.ReactElement {
           </section>
 
           {/* RGPD — the zero-cloud stance IS the policy. */}
-          <section id={sectionHash(locale, "privacy")} className="scroll-mt-20">
+          <section id={sectionHash("privacy")} className="scroll-mt-20">
             <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
               <Trans id="site.legal.rgpd.title" message="Politique de Confidentialité RGPD" />
             </h2>
@@ -183,7 +183,7 @@ export default function LegalPage(): React.ReactElement {
           </section>
 
           {/* Engineer responsibility clause. */}
-          <section id={sectionHash(locale, "liability")} className="scroll-mt-20">
+          <section id={sectionHash("liability")} className="scroll-mt-20">
             <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
               <Trans
                 id="site.legal.liability.title"

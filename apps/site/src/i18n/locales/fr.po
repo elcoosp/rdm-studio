@@ -353,6 +353,11 @@ msgid "site.legal.editeur.p1"
 msgstr "Ce site et le logiciel RDM Studio sont édités dans le cadre d'un projet open source. Le logiciel est gratuit et libre : il n'y a ni boutique, ni vente, ni abonnement. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro d'immatriculation et adresse de courrier électronique — seront publiées sur la présente page dès la création de la structure éditrice, conformément à l'article 6 III 1° de la LCEN."
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.terms"
+msgstr "cgu"
+
+#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.cgu"
 msgstr "CGU & CGV"
@@ -544,6 +549,11 @@ msgid "site.landing.bento.ec3.title"
 msgstr "EC3 complet + CalcTrace traçable"
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.notices"
+msgstr "editeur"
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.title"
 msgstr "Édition Open Source"
@@ -647,6 +657,11 @@ msgstr "Flexion §6.61 (az = 1,3 g)"
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.f1"
 msgstr "fm,d = kmod · fm,k / γM = 0,8 × 24 / 1,3 = 14,77 MPa"
+
+#. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.features"
+msgstr "fonctionnalites"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -899,6 +914,11 @@ msgid "site.landing.bento.naval.tag.modal"
 msgstr "Modal f₁..f₆"
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.models"
+msgstr "modeles"
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.header.nav.models"
 msgstr "Modèles"
@@ -952,6 +972,11 @@ msgstr "Note de calcul vectorielle & BIM"
 #: src/routes/layout.tsx
 msgid "site.header.nav.openSource"
 msgstr "Open Source"
+
+#. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.openSource"
+msgstr "open-source"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1350,6 +1375,11 @@ msgid "site.calc.portal.s3.body"
 msgstr "Résistance plastique de traverse/poteau et interaction simplifiée (facteur d'équivalence et moment du 2nd ordre pris à kyy = 1,0 par prudence ; le CalcTrace détaille la valeur exacte de Cmy,C0 et kyy) :"
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.liability"
+msgstr "responsabilite"
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.legal.liability"
 msgstr "Responsabilité de l'ingénieur"
@@ -1358,6 +1388,11 @@ msgstr "Responsabilité de l'ingénieur"
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.liability"
 msgstr "Responsabilité de l'ingénieur"
+
+#. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.privacy"
+msgstr "rgpd"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx

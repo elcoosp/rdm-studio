@@ -353,6 +353,11 @@ msgid "site.legal.editeur.p1"
 msgstr "This website and the RDM Studio software are published as an open-source engineering project. Full publisher details — company name, registered office, registration number, and contact email — will be published on this page upon incorporation."
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.terms"
+msgstr "terms"
+
+#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.cgu"
 msgstr "Terms of Use & Sale"
@@ -544,6 +549,11 @@ msgid "site.landing.bento.ec3.title"
 msgstr "Full EC3 + traceable CalcTrace"
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.notices"
+msgstr "legal-notice"
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.title"
 msgstr "Open Source Edition"
@@ -647,6 +657,11 @@ msgstr "Bending §6.61 (az = 1.3 g)"
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.f1"
 msgstr "fm,d = kmod · fm,k / γM = 0.8 × 24 / 1.3 = 14.77 MPa"
+
+#. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.features"
+msgstr "features"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -899,6 +914,11 @@ msgid "site.landing.bento.naval.tag.modal"
 msgstr "Modal f₁..f₆"
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.models"
+msgstr "templates"
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.header.nav.models"
 msgstr "Templates"
@@ -952,6 +972,11 @@ msgstr "Vector calculation report & BIM"
 #: src/routes/layout.tsx
 msgid "site.header.nav.openSource"
 msgstr "Open Source"
+
+#. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.openSource"
+msgstr "open-source"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1350,6 +1375,11 @@ msgid "site.calc.portal.s3.body"
 msgstr "Plastic resistance of rafter/column and simplified interaction (equivalent uniform moment and second-order factor conservatively taken as kyy = 1.0; CalcTrace details exact Cmy,C0 and kyy):"
 
 #. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.liability"
+msgstr "liability"
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.legal.liability"
 msgstr "Engineer liability"
@@ -1358,6 +1388,11 @@ msgstr "Engineer liability"
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.liability"
 msgstr "Engineer liability"
+
+#. js-lingui-explicit-id
+#: src/lib/i18nRoutes.ts
+msgid "site.hash.privacy"
+msgstr "privacy"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx

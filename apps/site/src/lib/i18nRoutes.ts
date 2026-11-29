@@ -1,3 +1,4 @@
+import { i18n } from "../i18n/i18n";
 import { SITE_LOCALES, type SiteLocale } from "@rdm-studio/ui/deeplinks";
 export { SITE_LOCALES, type SiteLocale };
 
@@ -99,16 +100,21 @@ export type SectionHashKey =
   | "privacy"
   | "liability";
 
-export const SECTION_HASHES: Record<SectionHashKey, Record<SiteLocale, string>> = {
-  features: { fr: "fonctionnalites", en: "features", de: "funktionen", es: "funcionalidades" },
-  models: { fr: "modeles", en: "templates", de: "modelle", es: "modelos" },
-  openSource: { fr: "open-source", en: "open-source", de: "open-source", es: "open-source" },
-  notices: { fr: "editeur", en: "legal-notice", de: "impressum", es: "aviso-legal" },
-  terms: { fr: "cgu", en: "terms", de: "agb", es: "condiciones" },
-  privacy: { fr: "rgpd", en: "privacy", de: "datenschutz", es: "privacidad" },
-  liability: { fr: "responsabilite", en: "liability", de: "haftung", es: "responsabilidad" },
-};
-
-export function sectionHash(locale: SiteLocale, key: SectionHashKey): string {
-  return SECTION_HASHES[key][locale];
+export function sectionHash(key: SectionHashKey): string {
+  switch (key) {
+    case "features":
+      return i18n._({ id: "site.hash.features", message: "fonctionnalites" });
+    case "models":
+      return i18n._({ id: "site.hash.models", message: "modeles" });
+    case "openSource":
+      return i18n._({ id: "site.hash.openSource", message: "open-source" });
+    case "notices":
+      return i18n._({ id: "site.hash.notices", message: "editeur" });
+    case "terms":
+      return i18n._({ id: "site.hash.terms", message: "cgu" });
+    case "privacy":
+      return i18n._({ id: "site.hash.privacy", message: "rgpd" });
+    case "liability":
+      return i18n._({ id: "site.hash.liability", message: "responsabilite" });
+  }
 }

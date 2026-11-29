@@ -1,7 +1,7 @@
 import { Island } from "@oxide-fw/react";
 import { Lock } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";
-import { currentSiteLocale, i18n as siteI18n } from "../../i18n/i18n";
+import { i18n as siteI18n } from "../../i18n/i18n";
 import { sectionHash } from "../../lib/i18nRoutes";
 import { i18n } from "@lingui/core";
 import { studioHref } from "../../lib/env";
@@ -193,7 +193,6 @@ export default function LandingPage(): React.ReactElement {
       i18n._({ id: "site.landing.proof.local", message: "100 % local-first" }),
     ],
   ];
-  const locale = currentSiteLocale();
   return (
     <I18nProvider i18n={siteI18n}>
     <div className="flex flex-col">
@@ -303,7 +302,7 @@ export default function LandingPage(): React.ReactElement {
       </section>
 
       {/* Interactive 14-model showcase island. */}
-      <section id={sectionHash(locale, "models")} className="scroll-mt-20 mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section id={sectionHash("models")} className="scroll-mt-20 mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <MotionReveal>
           <h2 className="text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
             <Trans id="site.landing.showcase.h2" message="Tous les modèles métiers — lancez-les en un clic." />
@@ -321,7 +320,7 @@ export default function LandingPage(): React.ReactElement {
       </section>
 
       {/* Asymmetric 12-column Swiss Metrology Bento Grid. */}
-      <section id={sectionHash(locale, "features")} className="scroll-mt-20 border-y border-hairline bg-panel">
+      <section id={sectionHash("features")} className="scroll-mt-20 border-y border-hairline bg-panel">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <MotionReveal>
             <h2 className="text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
@@ -447,7 +446,7 @@ export default function LandingPage(): React.ReactElement {
       </section>
 
       {/* Open-Source Ecosystem — 100 % gratuit + sponsoring & B2B intranet. */}
-      <section id={sectionHash(locale, "openSource")} className="scroll-mt-20 mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section id={sectionHash("openSource")} className="scroll-mt-20 mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <span id="tarifs" /><MotionReveal><h2 className="text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary"><Trans id="site.landing.opensource.h2" message="100 % des calculs gratuits — Option Branding BET à 29 €/mois" /></h2><p className="mt-2 max-w-2xl text-[14px] leading-6 text-ink-secondary"><Trans id="site.landing.opensource.intro" message="Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte et sans cloud. Seule la personnalisation marque blanche de vos résultats et livrables (cartouche, logo, notes PDF et .docx) est proposée à 29 €/mois." /></p><div className="mt-8 grid gap-4 sm:grid-cols-2"><article className="flex flex-col justify-between h-full rounded-[8px] border border-hairline bg-panel p-5" data-testid="opensource-edition"><div><h3 className="text-[15px] font-semibold text-ink-primary"><Trans id="site.landing.opensource.edition.title" message="Édition Open Source" /></h3><p className="font-data mt-1 text-[22px] font-medium text-ink-primary"><Trans id="site.landing.opensource.edition.price" message="0 €" /></p><p className="mt-0.5 text-[12px] text-ink-muted"><Trans id="site.landing.opensource.edition.subtitle" message="Gratuit à vie · 100 % des calculs sans bridage" /></p><ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary"><li><Trans id="site.landing.opensource.edition.b1" message="• 100 % du solveur 3D Timoshenko & Eurocodes EN 1990–1999" /></li><li><Trans id="site.landing.opensource.edition.b2" message="• 15 modèles métiers & tous les exports bruts" /></li><li><Trans id="site.landing.opensource.edition.b3" message="• Zéro compte, zéro bridage, zéro cloud" /></li></ul></div><a href={studioHref("/geometry")} data-testid="opensource-cta" className="mt-5 flex items-center justify-center rounded-[4px] bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:bg-accent-strong" onClick={() => void trackOpensourceCtaClicked()}><Trans id="site.landing.opensource.edition.cta" message="Ouvrir l'atelier 3D →" /></a></article><article className="flex flex-col justify-between h-full rounded-[8px] border border-accent bg-panel p-5" data-testid="pricing-branding"><div><h3 className="text-[15px] font-semibold text-ink-primary"><Trans id="site.landing.branding.title" message="Branding Bureau d'Études" /></h3><p className="font-data mt-1 text-[22px] font-medium text-ink-primary"><Trans id="site.landing.branding.price" message="29 €/mois" /></p><p className="mt-0.5 text-[12px] text-ink-muted"><Trans id="site.landing.branding.subtitle" message="Sans engagement · Marque blanche sur résultats & livrables" /></p><ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary"><li><Trans id="site.landing.branding.b1" message="• Logo & cartouche du cabinet sur résultats, PDF A4 et .docx" /></li><li><Trans id="site.landing.branding.b2" message="• Suppression du filigrane RDM Studio sur vos livrables" /></li><li><Trans id="site.landing.branding.b3" message="• Strictement les mêmes calculs (aucun bridage)" /></li></ul></div><a href={studioHref("/geometry")} data-testid="pricing-branding-cta" className="mt-5 flex items-center justify-center rounded-[4px] border border-accent px-3 py-2 text-[13px] font-semibold text-accent hover:bg-accent-tint"><Trans id="site.landing.branding.cta" message="Personnaliser mes livrables →" /></a></article></div></MotionReveal></section>
 
       {/* Engineering FAQ island — smooth ExpandablePanels. */}

@@ -73,8 +73,8 @@ msgstr ""
 #. placeholder {0}: res.n_spans
 #. placeholder {1}: res.patterns.length
 #: src/routes/_studio/loads.tsx
-#~ msgid "{0} travées · {1} sous-cas générés (damier EN 1990)"
-#~ msgstr ""
+msgid "{0} travées · {1} sous-cas générés (damier EN 1990)"
+msgstr ""
 
 #. placeholder {0}: results?.length ?? 0
 #: src/components/ValidationModal.tsx
@@ -524,12 +524,12 @@ msgid "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis
 msgstr ""
 
 #: src/routes/_studio/loads.tsx
-msgid "Aucune travée continue détectée (≥ 2 travées alignées requises)"
-msgstr ""
+#~ msgid "Aucune travée continue détectée (≥ 2 travées alignées requises)"
+#~ msgstr ""
 
 #: src/routes/_studio/loads.tsx
-#~ msgid "Aucune travée continue détectée (barres alignées X + appuis Uz)"
-#~ msgstr ""
+msgid "Aucune travée continue détectée (barres alignées X + appuis Uz)"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Auteur"

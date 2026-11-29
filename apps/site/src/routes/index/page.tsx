@@ -325,11 +325,11 @@ export default function LandingPage(): React.ReactElement {
 
       {/* 4-metric technical proof strip. */}
       <section
-        className="border-b border-hairline bg-panel-subtle/60"
+        className="border-b border-hairline bg-panel"
         data-testid="proof-strip"
         aria-label={i18n._({ id: "site.landing.proof.aria", message: "Preuves techniques" })}
       >
-        <MotionReveal className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid grid-cols-2 divide-y divide-hairline sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             {PROOF_METRICS.map(([metric, label], idx) => (
               <div
@@ -341,7 +341,7 @@ export default function LandingPage(): React.ReactElement {
               </div>
             ))}
           </div>
-        </MotionReveal>
+        </div>
       </section>
 
       {/* Interactive 14-model showcase island. */}

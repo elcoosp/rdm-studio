@@ -105,40 +105,92 @@ fn bending_b_at(coords: &[[f64; 2]; 4], xi: f64, eta: f64) -> ([f64; 36], f64) {
     (b, det)
 }
 
-/// Flattened Cartesian shear `B` (2×12) at a tying point (row-major).
+/// One row pair of the COVARIANT shear operators at `(xi, eta)`: the
+/// flattened rows of `ε̃_r = γx·x,ξ + γy·y,ξ` and `ε̃_s = γx·x,η + γy·y,η`
+/// over the 12 DOFs (w, θx, θy per node), plus the Jacobian inverse entries.
 #[must_use]
-fn shear_b_at(coords: &[[f64; 2]; 4], xi: f64, eta: f64) -> [f64; 24] {
-    let (dnx, dny, _) = quad_dxy(coords, xi, eta);
+fn covariant_shear_rows(coords: &[[f64; 2]; 4], xi: f64, eta: f64) -> ([f64; 12], [f64; 12], f64) {
+    let (dnx, dny, det) = quad_dxy(coords, xi, eta);
     let n = quad_shape(xi, eta);
-    let mut b = [0.0_f64; 24];
+    // Jacobian columns: (x,ξ, y,ξ) and (x,η, y,η) recoverable from dnx/dny
+    // via the inverse; recompute directly for clarity.
+    let dn_dxi = quad_dxi(xi, eta);
+    let dn_deta = quad_deta(xi, eta);
+    let mut x_xi = 0.0_f64;
+    let mut y_xi = 0.0_f64;
+    let mut x_eta = 0.0_f64;
+    let mut y_eta = 0.0_f64;
     for i in 0..4 {
-        // γx row (0): ∂w/∂x − θy → columns 3i (w) and 3i+2 (θy).
-        b[3 * i] = dnx[i];
-        b[3 * i + 2] = -n[i];
-        // γy row (1): ∂w/∂y + θx → columns 12+3i (w) and 12+3i+1 (θx).
-        b[12 + 3 * i] = dny[i];
-        b[12 + 3 * i + 1] = n[i];
+        x_xi += dn_dxi[i] * coords[i][0];
+        y_xi += dn_dxi[i] * coords[i][1];
+        x_eta += dn_deta[i] * coords[i][0];
+        y_eta += dn_deta[i] * coords[i][1];
     }
-    b
+    // ε̃_r row: γx·x,ξ + γy·y,ξ.
+    let mut b_r = [0.0_f64; 12];
+    // ε̃_s row: γx·x,η + γy·y,η.
+    let mut b_s = [0.0_f64; 12];
+    for i in 0..4 {
+        b_r[3 * i] = dnx[i] * x_xi + dny[i] * y_xi;
+        b_r[3 * i + 1] = n[i] * y_xi;
+        b_r[3 * i + 2] = -n[i] * x_xi;
+        b_s[3 * i] = dnx[i] * x_eta + dny[i] * y_eta;
+        b_s[3 * i + 1] = n[i] * y_eta;
+        b_s[3 * i + 2] = -n[i] * x_eta;
+    }
+    (b_r, b_s, det)
 }
 
-/// MITC4 assumed shear `B` (2×12) at `(xi, eta)`: the tying-point rows
-/// combined with the linear interpolation weights.
+/// MITC4 assumed shear `B` (2×12) at `(xi, eta)`: the COVARIANT shear
+/// strains (Dvorkin–Bathe) are interpolated from the tying-point values at
+/// `(±√3/5, ±√3/5)` — `ε̃_r` linear in `η` (constant in `ξ`), `ε̃_s` linear
+/// in `ξ` (constant in `η`) — and converted back to Cartesian components
+/// with the pointwise inverse Jacobian. Interpolating the Cartesian
+/// components directly is only equivalent for local-frame-aligned
+/// rectangles and contaminates the assumed field on skewed quads.
 #[must_use]
 fn mitc4_shear_b(coords: &[[f64; 2]; 4], xi: f64, eta: f64) -> [f64; 24] {
-    let b_pp = shear_b_at(coords, TYING, TYING);
-    let b_pm = shear_b_at(coords, TYING, -TYING);
-    let b_mp = shear_b_at(coords, -TYING, TYING);
-    // γx(ξ,η) = γx(ξt, +ηt)·(1 + η/ηt)/2 + γx(ξt, −ηt)·(1 − η/ηt)/2
-    // γy(ξ,η) = γy(+ξt, ηt)·(1 + ξ/ξt)/2 + γy(−ξt, ηt)·(1 − ξ/ξt)/2
-    let hx_p = (1.0 + eta / TYING) / 2.0;
+    let (b_r_pp, b_s_pp, _) = covariant_shear_rows(coords, TYING, TYING);
+    let (b_r_pm, _b_s_pm, _) = covariant_shear_rows(coords, TYING, -TYING);
+    let (_b_r_mp, b_s_mp, _) = covariant_shear_rows(coords, -TYING, TYING);
+    // ε̃_r(ξ,η) = ε̃_r(ξt, +ηt)·(1 + η/ηt)/2 + ε̃_r(ξt, −ηt)·(1 − η/ηt)/2
+    // ε̃_s(ξ,η) = ε̃_s(+ξt, ηt)·(1 + ξ/ξt)/2 + ε̃_s(−ξt, ηt)·(1 − ξ/ξt)/2
+    let hx_p = f64::midpoint(1.0, eta / TYING);
     let hx_m = (1.0 - eta / TYING) / 2.0;
-    let hy_p = (1.0 + xi / TYING) / 2.0;
+    let hy_p = f64::midpoint(1.0, xi / TYING);
     let hy_m = (1.0 - xi / TYING) / 2.0;
+    let mut b_r = [0.0_f64; 12];
+    let mut b_s = [0.0_f64; 12];
+    for col in 0..12 {
+        b_r[col] = hx_p * b_r_pp[col] + hx_m * b_r_pm[col];
+        b_s[col] = hy_p * b_s_pp[col] + hy_m * b_s_mp[col];
+    }
+    // Covariant → Cartesian at (xi, eta): [γx; γy] = J⁻¹ · [ε̃_r; ε̃_s]
+    // with J = [[x,ξ, y,ξ], [x,η, y,η]] and det from quad_dxy.
+    let (_, _, det) = quad_dxy(coords, xi, eta);
+    let inv = if det.abs() > f64::EPSILON {
+        1.0 / det
+    } else {
+        0.0
+    };
+    let dn_dxi = quad_dxi(xi, eta);
+    let dn_deta = quad_deta(xi, eta);
+    let mut x_xi = 0.0_f64;
+    let mut y_xi = 0.0_f64;
+    let mut x_eta = 0.0_f64;
+    let mut y_eta = 0.0_f64;
+    for i in 0..4 {
+        x_xi += dn_dxi[i] * coords[i][0];
+        y_xi += dn_dxi[i] * coords[i][1];
+        x_eta += dn_deta[i] * coords[i][0];
+        y_eta += dn_deta[i] * coords[i][1];
+    }
     let mut b = [0.0_f64; 24];
     for col in 0..12 {
-        b[col] = hx_p * b_pp[col] + hx_m * b_pm[col];
-        b[12 + col] = hy_p * b_pp[12 + col] + hy_m * b_mp[12 + col];
+        // γx = ( y,η·ε̃_r − y,ξ·ε̃_s ) / det
+        b[col] = inv * (y_eta * b_r[col] - y_xi * b_s[col]);
+        // γy = ( −x,η·ε̃_r + x,ξ·ε̃_s ) / det
+        b[12 + col] = inv * (-x_eta * b_r[col] + x_xi * b_s[col]);
     }
     b
 }
@@ -213,16 +265,13 @@ impl ElementKernel<12> for Mitc4Kernel {
                 *o += b_bend[row * 12 + col] * u_e[col];
             }
         }
-        // Centroid shear from the assumed field (average of tying values).
-        let b_pp = shear_b_at(&self.coords, TYING, TYING);
-        let b_pm = shear_b_at(&self.coords, TYING, -TYING);
-        let b_mp = shear_b_at(&self.coords, -TYING, TYING);
+        // Centroid shear from the assumed covariant field (converted to
+        // Cartesian at the centroid).
+        let b_shear = mitc4_shear_b(&self.coords, 0.0, 0.0);
         let mut shear = [0.0_f64; 2];
         for col in 0..12 {
-            let gamma_x = (b_pp[col] + b_pm[col]) / 2.0;
-            let gamma_y = (b_pp[12 + col] + b_mp[12 + col]) / 2.0;
-            shear[0] += gamma_x * u_e[col];
-            shear[1] += gamma_y * u_e[col];
+            shear[0] += b_shear[col] * u_e[col];
+            shear[1] += b_shear[12 + col] * u_e[col];
         }
         PlateStress {
             m: mat3_vec3(&self.d_b, &kappa),
@@ -231,35 +280,5 @@ impl ElementKernel<12> for Mitc4Kernel {
                 self.d_s[1][0] * shear[0] + self.d_s[1][1] * shear[1],
             ],
         }
-    }
-}
-
-#[cfg(test)]
-mod scratch {
-    use super::*;
-
-    #[test]
-    fn probe_shear_b() {
-        let coords = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
-        let z_tiltx = [
-            0.0_f64, 0.0, -1.0, -1.0, 0.0, -1.0, -1.0, 0.0, -1.0, 0.0, 0.0, -1.0,
-        ];
-        for &(xi, eta) in &[(TYING, TYING), (TYING, -TYING), (-TYING, TYING), (0.0, 0.0)] {
-            let b = shear_b_at(&coords, xi, eta);
-            let gamma_x: f64 = (0..12).map(|c| b[c] * z_tiltx[c]).sum();
-            let gamma_y: f64 = (0..12).map(|c| b[12 + c] * z_tiltx[c]).sum();
-            let (dnx, dny, _) = quad_dxy(&coords, xi, eta);
-            println!(
-                "({xi:.3},{eta:.3}) γx = {gamma_x:.3e} γy = {gamma_y:.3e} dnx = {dnx:?} dny = {dny:?}"
-            );
-        }
-        let (bb, _) = bending_b_at(&coords, 0.0, 0.0);
-        let mut kappa = [0.0_f64; 3];
-        for r in 0..3 {
-            for c in 0..12 {
-                kappa[r] += bb[r * 12 + c] * z_tiltx[c];
-            }
-        }
-        println!("κ at center = {kappa:?}");
     }
 }

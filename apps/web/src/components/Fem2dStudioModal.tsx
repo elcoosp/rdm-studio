@@ -13,13 +13,7 @@ import { t } from "@lingui/core/macro";
 import { X } from "lucide-react";
 import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
-import {
-  SelectRoot,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { feaClient, type Fem2dResult } from "../wasmBridge/workerClient";

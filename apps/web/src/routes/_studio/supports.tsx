@@ -160,6 +160,8 @@ function SupportsPage() {
   const navigate = useNavigate();
   const slotRef = useStageSlot("supports");
 
+  const [onlyActiveSupports, setOnlyActiveSupports] = useState(false);
+  const [supportSearch, setSupportSearch] = useState("");
   const lockedFor = (nodeId: number): boolean[] =>
     supports.find((s) => s.node_id === nodeId)?.locked_dofs ?? [
       false,
@@ -523,49 +525,117 @@ function SupportsPage() {
             (rotule).
           </Trans>
         </p>
-        <div className="max-h-56 overflow-auto">
-          <table className="w-full text-[13px]">
-            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
-              <tr>
-                <th className="py-1">
-                  <Trans>Nœud</Trans>
-                </th>
-                {DOF_LABELS.map((d) => (
-                  <th key={d} className="font-data">
-                    {d}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="font-data">
-              {nodes.map((n) => {
+        {(() => {
+          const q = supportSearch.trim().toLowerCase();
+          const filteredNodes = nodes.filter((n) => {
+            const locked = lockedFor(n.id);
+            if (onlyActiveSupports && !locked.some(Boolean)) return false;
+            if (q === "") return true;
+            return ("n" + n.id).includes(q) || String(n.id).includes(q);
+          });
+          const activeCount = nodes.filter((n) => lockedFor(n.id).some(Boolean)).length;
+          const copySupportsTsv = (): void => {
+            const rowsTsv = [
+              ["Nœud", ...DOF_LABELS].join("\t"),
+              ...filteredNodes.map((n) => {
                 const locked = lockedFor(n.id);
-                return (
-                  <tr
-                    key={n.id}
-                    className={`border-t border-hairline ${selectedNodeId === n.id ? "bg-accent-tint" : ""}`}
-                    onClick={() => selectNode(n.id)}
-                  >
-                    <td className="py-1.5">{n.id}</td>
-                    {DOF_LABELS.map((d, i) => (
-                      <td key={d}>
-                        <Checkbox
-                          aria-label={`dof ${d} node ${n.id}`}
-                          checked={locked[i] ?? false}
-                          onCheckedChange={(checked) => {
-                            const next = [...locked];
-                            next[i] = checked === true;
-                            setSupport(n.id, next);
-                          }}
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                return [n.id, ...DOF_LABELS.map((_, i) => (locked[i] ? "1" : "0"))].join("\t");
+              }),
+            ];
+            void navigator.clipboard?.writeText(rowsTsv.join("\n"));
+          };
+          return (
+            <>
+              <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setOnlyActiveSupports(false)}
+                  className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${!onlyActiveSupports ? "bg-accent-tint text-accent" : "text-ink-secondary hover:text-ink-primary"}`}
+                >
+                  <Trans>Tous</Trans>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOnlyActiveSupports(true)}
+                  className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${onlyActiveSupports ? "bg-accent-tint text-accent" : "text-ink-secondary hover:text-ink-primary"}`}
+                >
+                  <Trans>Appuis actifs</Trans>
+                </button>
+                <input
+                  type="text"
+                  value={supportSearch}
+                  onChange={(e) => setSupportSearch(e.target.value)}
+                  placeholder="N1, N2…"
+                  aria-label="Filtrer les nœuds"
+                  className="ml-auto w-20 rounded border border-hairline bg-panel px-1.5 py-0.5 text-[11px] text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={copySupportsTsv}
+                  className="rounded border border-hairline bg-panel px-1.5 py-0.5 text-[11px] text-ink-secondary hover:border-accent hover:text-accent"
+                >
+                  TSV
+                </button>
+              </div>
+              <div
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (filteredNodes.length === 0) return;
+                  const idx = selectedNodeId === null ? -1 : filteredNodes.findIndex((n) => n.id === selectedNodeId);
+                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    const step = e.key === "ArrowDown" ? 1 : -1;
+                    const nextIdx = idx === -1 ? (step > 0 ? 0 : filteredNodes.length - 1) : Math.max(0, Math.min(filteredNodes.length - 1, idx + step));
+                    const nextNode = filteredNodes[nextIdx];
+                    if (nextNode !== undefined) selectNode(nextNode.id);
+                  }
+                }}
+                className="max-h-56 overflow-auto focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
+              >
+                <table className="w-full text-[13px]">
+                  <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
+                    <tr>
+                      <th className="py-1"><Trans>Nœud</Trans></th>
+                      {DOF_LABELS.map((d) => (<th key={d} className="font-data">{d}</th>))}
+                    </tr>
+                  </thead>
+                  <tbody className="font-data">
+                    {filteredNodes.map((n) => {
+                      const locked = lockedFor(n.id);
+                      return (
+                        <tr
+                          key={n.id}
+                          className={`cursor-pointer border-t border-hairline transition-colors ${selectedNodeId === n.id ? "bg-accent-tint" : "hover:bg-canvas"}`}
+                          onClick={() => selectNode(n.id)}
+                        >
+                          <td className="py-1.5">{n.id}</td>
+                          {DOF_LABELS.map((d, i) => (
+                            <td key={d}>
+                              <Checkbox
+                                aria-label={`dof ${d} node ${n.id}`}
+                                checked={locked[i] ?? false}
+                                onCheckedChange={(checked) => {
+                                  const next = [...locked];
+                                  next[i] = checked === true;
+                                  setSupport(n.id, next);
+                                }}
+                              />
+                            </td>
+                          ))}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot className="sticky bottom-0 z-10 border-t border-hairline bg-panel font-data text-[11px] text-ink-secondary">
+                    <tr>
+                      <td colSpan={7} className="py-1">{activeCount + " appui(s) actif(s) / " + nodes.length + " nœuds · ↑↓ naviguer"}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </>
+          );
+        })()}
       </div>
 
       {/* Appuis actifs sub-card */}

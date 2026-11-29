@@ -124,33 +124,15 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
           producing `docs/releases/banner-vX.Y.Z.png`.
    - **Mandatory AI Visual Inspection ("Eyeball Review") of the Illustration:** Before rendering the banner or committing, visually inspect `docs/releases/illustrations/vX.Y.Z.png` to verify clean alpha transparency (no white halo/fringe), zero hallucinated text/numbers/watermarks, and physically coherent structural geometry — regenerate or re-tune the cutout threshold if any defect appears.
 
-4. **Author GitHub-Flavored Markdown Release Notes (`docs/releases/notes/vX.Y.Z.md`):**
-   - **Never alter historical release notes** (`v1.0.0.md` through `v2.4.0.md`).
-   - Create `docs/releases/notes/vX.Y.Z.md` from the Step 1 `vPREV..HEAD` audit following the canonical GFM template:
-     - Clickable `1280×640` banner image pointing to `https://githubusercontent.com` + top navigation bar (`Launch 3D Studio ↗`, `Documentation ↗`, `Overview & Benchmarks ↗`, `Full Diff`, `Sponsor ♥`).
-     - `> [!NOTE]` Release Summary with governing Eurocode/RDM standards.
-     - `## Architecture & Release Matrix` GFM table with verified `blob/main/...` repository links.
-     - `## Detailed Engineering Changelog` grouped by milestone deliverables from `vPREV..HEAD`.
-     - `> [!TIP]` Zero-Cloud Local-First Execution callout, collapsible `<details>` `Commit & Diff Ledger` (`git --no-pager log --no-merges "${vPREV}..HEAD"` + `git --no-pager diff --shortstat "${vPREV}..HEAD"`), and footer links.
+4. **Generate & Audit GitHub-Flavored Markdown Release Notes (`docs/releases/notes/vX.Y.Z.md`):**
+   - **Never alter historical release notes** (`v1.0.0.md` through `v2.6.0.md`).
+   - Generate `docs/releases/notes/vX.Y.Z.md` programmatically using **atomic URL assembly (`safe-url-in-scripts`)**.
+   - Match the exact canonical GFM structure of `v2.4.0.md`–`v2.6.0.md` with banner, summary, architecture matrix, engineering changelog, and commit ledger.
+   - Run an automated post-write audit asserting `0` non-banner `://githubusercontent.com` URLs.
 
-5. **Tag & Publish on GitHub (`gh release`):**
-   - Commit manifest bumps, `packages/brand-studio/src/releases.ts`, `docs/releases/illustrations/vX.Y.Z.png`, `docs/releases/banner-vX.Y.Z.png`, and `docs/releases/notes/vX.Y.Z.md` to `main`.
-   - Create annotated tag and push:
-     ```bash
-     git tag -a vX.Y.Z -m "RDM Studio vX.Y.Z — <Release Title>"
-     git push origin main
-     git push origin vX.Y.Z
-     ```
-   - Demote the previous release and publish `vX.Y.Z` as `Latest`:
-     ```bash
-     gh release edit "\${vPREV}" --latest=false
-     gh release create vX.Y.Z docs/releases/banner-vX.Y.Z.png \
-       --verify-tag \
-       --title "RDM Studio vX.Y.Z — <Release Title>" \
-       --notes-file docs/releases/notes/vX.Y.Z.md \
-       --latest
-     ```
-
+5. **Tag & Publish on GitHub with Release Notes Attached (`gh release`):**
+   - Commit manifest bumps and release files to `main`, then push tags.
+   - Attach `docs/releases/notes/vX.Y.Z.md` directly as the GitHub Release body via `--notes-file` and re-sync with `gh release edit` if refined.
 6. **Sync the `Nouveautés` Release Metadata (M13.1 single source of truth):**
    - Run `pnpm --dir packages/brand-studio sync` so the illustration watermarks
      (`docs/releases/illustrations/vX.Y.Z.png` → `apps/web/public/releases/illustrations/`)

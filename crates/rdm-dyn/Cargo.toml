@@ -1,0 +1,21 @@
+[package]
+name = "rdm-dyn"
+description = "Linear time-history dynamics for RDM Studio: Newmark-beta, modal superposition, records and spectrum-matched synthesis"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+faer = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+realfft = "3.5"
+num-complex = "0.4"
+
+[dev-dependencies]
+approx = { workspace = true }
+serde_json = { workspace = true }
+proptest = { workspace = true }
+
+[lints]
+workspace = true

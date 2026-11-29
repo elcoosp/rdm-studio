@@ -545,7 +545,7 @@ msgstr "In the studio, these exact forces arise from the body acceleration field
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.updated"
-msgstr "Last updated: November 2026 — v2.6.0."
+msgstr "Last updated: November 2026 — v2.7.0."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx

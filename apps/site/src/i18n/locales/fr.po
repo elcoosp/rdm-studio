@@ -545,7 +545,7 @@ msgstr "Dans l'atelier, ces mêmes valeurs naissent du champ volumique : (0 ; 0,
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.updated"
-msgstr "Dernière mise à jour : novembre 2026 — v2.6.0."
+msgstr "Dernière mise à jour : novembre 2026 — v2.7.0."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx

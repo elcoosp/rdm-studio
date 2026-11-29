@@ -42,7 +42,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/calcul-portique-eurocode-3`,
-    softwareVersion: "2.6.0",
+    softwareVersion: "2.7.0",
     description:
       "Vérification d'un poteau de portique HEA 200 en flexion-compression : flambement χy, interaction EN 1993-1-1 6.61/6.62, sensibilité P-Δ αcr — calcul local-first.",
   };

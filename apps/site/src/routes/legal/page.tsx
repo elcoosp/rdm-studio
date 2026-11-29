@@ -207,7 +207,7 @@ export default function LegalPage(): React.ReactElement {
           </section>
 
           <p className="font-data border-t border-hairline pt-4 text-[11px] text-ink-muted">
-            <Trans id="site.legal.updated" message="Dernière mise à jour : novembre 2026 — v2.6.0." />
+            <Trans id="site.legal.updated" message="Dernière mise à jour : novembre 2026 — v2.7.0." />
           </p>
         </div>
       </div>

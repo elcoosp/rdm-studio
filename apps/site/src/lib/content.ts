@@ -1,5 +1,5 @@
 /**
- * Shared landing copy (v2.6.0) — the FAQ literals, kept in one module so
+ * Shared landing copy (v2.7.0) — the FAQ literals, kept in one module so
  * the FAQPage JSON-LD (`index/page.server.ts`) and the FaqAccordion island
  * render the exact same strings. Localized at render time via `i18n._`.
  */

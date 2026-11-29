@@ -58,7 +58,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/calcul-poutre-ipe`,
-    softwareVersion: "2.6.0",
+    softwareVersion: "2.7.0",
     description:
       "Vérification complète d'une poutre IPE selon EN 1993-1-1 : Mc,Rd, Vpl,Rd, flèche ELS, déversement χLT — exemple chiffré et calcul local-first.",
   };

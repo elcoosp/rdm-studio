@@ -78,7 +78,7 @@ export function docsHref(path = "/", lang: SiteLocale = currentSiteLocale()): st
   return lang === "fr" ? `${DOCS_URL}/fr${path}` : `${DOCS_URL}${path}`;
 }
 
-export const SITE_VERSION = readEnv("PUBLIC_SITE_VERSION", readEnv("npm_package_version", "2.6.0"));
+export const SITE_VERSION = readEnv("PUBLIC_SITE_VERSION", readEnv("npm_package_version", "2.7.0"));
 
 export const UMAMI_WEBSITE_ID = readEnv("PUBLIC_UMAMI_WEBSITE_ID", readEnv("VITE_UMAMI_WEBSITE_ID", ""));
 export const UMAMI_SCRIPT_URL = readEnv("PUBLIC_UMAMI_SCRIPT_URL", readEnv("VITE_UMAMI_SCRIPT_URL", "https://cloud.umami.is/script.js"));

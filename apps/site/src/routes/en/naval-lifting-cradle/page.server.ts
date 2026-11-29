@@ -40,7 +40,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/en/naval-lifting-cradle`,
-    softwareVersion: "2.6.0",
+    softwareVersion: "2.7.0",
     description:
       "Sizing a naval lifting/transport cradle under acceleration fields (ax, ay, az) × g: EN 1990, S355 and 6082-T6 aluminium (EN 1999), local-first calculation.",
   };

@@ -20,7 +20,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/en`,
-    softwareVersion: "2.6.0",
+    softwareVersion: "2.7.0",
     description:
       "Local-first 3D structural analysis to the Eurocodes: Timoshenko Rust/WASM solver, 3D CAD, EN 1990 → 1999 checks, vector calculation note — zero cloud.",
     offers: [

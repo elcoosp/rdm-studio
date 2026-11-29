@@ -35,7 +35,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: SITE_URL,
-    softwareVersion: "2.6.0",
+    softwareVersion: "2.7.0",
     description:
       "Atelier de calcul de structures 3D aux Eurocodes local-first : solveur Timoshenko Rust/WASM, CAO 3D, vérifications EN 1990 → 1999, note de calcul vectorielle — zéro cloud.",
     offers: [

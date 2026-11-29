@@ -4633,3 +4633,80 @@ msgstr "Δ δ"
 #: src/components/ScenarioCompareModal.tsx
 msgid "Δ η"
 msgstr "Δ η"
+
+# M15 Part 2 — surfaces (slabs / walls), meshing and contours
+#: src/modeling/surfaceTool.ts
+msgid "Dalle / voile"
+msgstr "Dalle / voile"
+
+#: src/modeling/surfaceTool.ts
+msgid "Épaisseur (m)"
+msgstr "Épaisseur (m)"
+
+#: src/modeling/surfaceTool.ts
+msgid "Taille de maillage (m)"
+msgstr "Taille de maillage (m)"
+
+#: src/modeling/surfaceTool.ts
+msgid "Tracer le contour de la dalle"
+msgstr "Tracer le contour de la dalle"
+
+#: src/modeling/surfaceMesh.ts
+msgid "surface {id} : polygone à seulement {vertices} sommets"
+msgstr "surface {id} : polygone à seulement {vertices} sommets"
+
+#: src/modeling/surfaceMesh.ts
+msgid "surface {id} : polygone dégénéré (aire nulle)"
+msgstr "surface {id} : polygone dégénéré (aire nulle)"
+
+#: src/modeling/surfaceMesh.ts
+msgid "surface {id} : polygone non plan (écart {deviation} m > tolérance {tolerance} m)"
+msgstr "surface {id} : polygone non plan (écart {deviation} m > tolérance {tolerance} m)"
+
+#: src/modeling/surfaceMesh.ts
+msgid "surface {id} : aire {area} m² inférieure au minimum 1e-8 m²"
+msgstr "surface {id} : aire {area} m² inférieure au minimum 1e-8 m²"
+
+#: src/modeling/surfaceMesh.ts
+msgid "surface {id} : épaisseur {thickness} m doit être positive et finie"
+msgstr "surface {id} : épaisseur {thickness} m doit être positive et finie"
+
+#: src/modeling/surfaceMesh.ts
+msgid "surface {id} : les arêtes du polygone s'intersectent (nœud papillon)"
+msgstr "surface {id} : les arêtes du polygone s'intersectent (nœud papillon)"
+
+#: src/modeling/surfaceMesh.ts
+msgid "surface {id} : le trou {hole} n'est pas strictement intérieur au contour"
+msgstr "surface {id} : le trou {hole} n'est pas strictement intérieur au contour"
+
+#: src/modeling/surfaceMesh.ts
+msgid "surface {id} : le trou {hole} recouvre le trou {other}"
+msgstr "surface {id} : le trou {hole} recouvre le trou {other}"
+
+#: src/modeling/surfaceMesh.ts
+msgid "Maillage : {quads} quads, {tris} triangles — élancement max {aspect}, angle min {angle}°"
+msgstr "Maillage : {quads} quads, {tris} triangles — élancement max {aspect}, angle min {angle}°"
+
+#: src/modeling/surfaceMesh.ts
+msgid "ΣF = p·A vérifié à 1e-12"
+msgstr "ΣF = p·A vérifié à 1e-12"
+
+#: src/viewport3d/contourLegend.ts
+msgid "Von Mises (face sup.)"
+msgstr "Von Mises (face sup.)"
+
+#: src/viewport3d/contourLegend.ts
+msgid "Von Mises (face inf.)"
+msgstr "Von Mises (face inf.)"
+
+#: src/viewport3d/contourLegend.ts
+msgid "Moments Wood–Armer"
+msgstr "Moments Wood–Armer"
+
+#: src/viewport3d/contourLegend.ts
+msgid "Flèche uz (m)"
+msgstr "Flèche uz (m)"
+
+#: src/viewport3d/contourLegend.ts
+msgid "Déséquilibré (enveloppe ULS)"
+msgstr "Déséquilibré (enveloppe ULS)"

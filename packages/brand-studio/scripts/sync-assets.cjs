@@ -15,10 +15,10 @@ if (app === "docs") {
 
 // DRY_SITE_VERSION_SYNC: keep apps/site fallback version & JSON-LD softwareVersion aligned with root package.json
 (() => {
-  const rootPkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
+  const rootPkg = JSON.parse(fs.readFileSync(path.join(path.resolve(__dirname, "../../.."), "package.json"), "utf8"));
   const ver = String(rootPkg.version || "").replace(/^v/, "");
   if (!ver) return;
-  const siteEnv = path.join(REPO_ROOT, "apps/site/src/lib/env.ts");
+  const siteEnv = path.join(path.resolve(__dirname, "../../.."), "apps/site/src/lib/env.ts");
   if (fs.existsSync(siteEnv)) {
     const raw = fs.readFileSync(siteEnv, "utf8");
     const next = raw.replace(

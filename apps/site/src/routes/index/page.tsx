@@ -269,11 +269,11 @@ export default function LandingPage(): React.ReactElement {
                   }),
                 ],
               ].map(([badge, tip]) => (
-                <li key={badge} className="rounded-[2px] border border-hairline bg-canvas px-2 py-1">
+                <span key={badge} className="inline-flex rounded-[2px] border border-hairline bg-canvas px-2 py-1">
                   <Tooltip label={tip} side="top">
                     <span className="text-[11px] text-ink-secondary">{badge}</span>
                   </Tooltip>
-                </li>
+                </span>
               ))}
             </TooltipGroup>
           </div>

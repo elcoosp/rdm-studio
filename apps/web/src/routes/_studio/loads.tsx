@@ -1122,7 +1122,7 @@ function LoadsPage() {
           
           {loads.length === 0 ? (
             
-              Aucune charge définie — choisissez un scénario d'accélération ou ajoutez une charge.
+            <p className="px-2 py-2 text-[13px] text-ink-muted"><Trans>Aucune charge définie — choisissez un scénario d'accélération ou ajoutez une charge.</Trans></p>
             
           ) : null}
         

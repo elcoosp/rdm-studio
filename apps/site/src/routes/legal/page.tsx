@@ -3,6 +3,7 @@ import { i18n as siteI18n } from "../../i18n/i18n";
 import { i18n } from "@lingui/core";
 import { docsHref } from "../../lib/env";
 import { currentSiteLocale } from "../../i18n/i18n";
+import { sectionHash, type SiteLocale } from "../../lib/i18nRoutes";
 
 /**
  * `/legal` (v2.2.0) — the v2.1.0 legal page ported verbatim: Mentions
@@ -23,20 +24,21 @@ import { currentSiteLocale } from "../../i18n/i18n";
  * `page.server.ts`.
  */
 
-function buildSections(): { id: string; label: string }[] {
+function buildSections(locale: SiteLocale): { id: string; label: string }[] {
   return [
-    { id: "editeur", label: i18n._({ id: "site.legal.nav.editeur", message: "Mentions légales (LCEN)" }) },
-    { id: "cgu", label: i18n._({ id: "site.legal.nav.cgu", message: "CGU & CGV" }) },
-    { id: "rgpd", label: i18n._({ id: "site.legal.nav.rgpd", message: "Confidentialité RGPD" }) },
+    { id: sectionHash(locale, "notices"), label: i18n._({ id: "site.legal.nav.editeur", message: "Mentions légales (LCEN)" }) },
+    { id: sectionHash(locale, "terms"), label: i18n._({ id: "site.legal.nav.cgu", message: "CGU & CGV" }) },
+    { id: sectionHash(locale, "privacy"), label: i18n._({ id: "site.legal.nav.rgpd", message: "Confidentialité RGPD" }) },
     {
-      id: "responsabilite",
+      id: sectionHash(locale, "liability"),
       label: i18n._({ id: "site.legal.nav.liability", message: "Responsabilité de l'ingénieur" }),
     },
   ];
 }
 
 export default function LegalPage(): React.ReactElement {
-  const home = currentSiteLocale() === "en" ? "/en" : "/";
+  const locale = currentSiteLocale();
+  const home = locale === "fr" ? "/" : `/${locale}`;
   return (
     <I18nProvider i18n={siteI18n}>
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -50,7 +52,7 @@ export default function LegalPage(): React.ReactElement {
             <Trans id="site.legal.nav.title" message="Sur cette page" />
           </p>
           <ul className="space-y-1">
-            {buildSections().map((section) => (
+            {buildSections(locale).map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
@@ -94,7 +96,7 @@ export default function LegalPage(): React.ReactElement {
           </header>
 
           {/* Mentions légales (LCEN art. 6 III 1°). */}
-          <section id="editeur" className="scroll-mt-20">
+          <section id={sectionHash(locale, "notices")} className="scroll-mt-20">
             <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
               <Trans id="site.legal.editeur.title" message="Mentions légales (LCEN)" />
             </h2>
@@ -121,7 +123,7 @@ export default function LegalPage(): React.ReactElement {
           </section>
 
           {/* CGU / CGV. */}
-          <section id="cgu" className="scroll-mt-20">
+          <section id={sectionHash(locale, "terms")} className="scroll-mt-20">
             <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
               <Trans id="site.legal.cgu.title" message="Conditions Générales d'Utilisation & de Vente" />
             </h2>
@@ -148,7 +150,7 @@ export default function LegalPage(): React.ReactElement {
           </section>
 
           {/* RGPD — the zero-cloud stance IS the policy. */}
-          <section id="rgpd" className="scroll-mt-20">
+          <section id={sectionHash(locale, "privacy")} className="scroll-mt-20">
             <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
               <Trans id="site.legal.rgpd.title" message="Politique de Confidentialité RGPD" />
             </h2>
@@ -181,7 +183,7 @@ export default function LegalPage(): React.ReactElement {
           </section>
 
           {/* Engineer responsibility clause. */}
-          <section id="responsabilite" className="scroll-mt-20">
+          <section id={sectionHash(locale, "liability")} className="scroll-mt-20">
             <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
               <Trans
                 id="site.legal.liability.title"

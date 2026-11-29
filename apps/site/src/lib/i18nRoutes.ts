@@ -89,3 +89,26 @@ export function hreflangLinks(
     },
   ];
 }
+
+export type SectionHashKey =
+  | "features"
+  | "models"
+  | "openSource"
+  | "notices"
+  | "terms"
+  | "privacy"
+  | "liability";
+
+export const SECTION_HASHES: Record<SectionHashKey, Record<SiteLocale, string>> = {
+  features: { fr: "fonctionnalites", en: "features", de: "funktionen", es: "funcionalidades" },
+  models: { fr: "modeles", en: "templates", de: "modelle", es: "modelos" },
+  openSource: { fr: "open-source", en: "open-source", de: "open-source", es: "open-source" },
+  notices: { fr: "editeur", en: "legal-notice", de: "impressum", es: "aviso-legal" },
+  terms: { fr: "cgu", en: "terms", de: "agb", es: "condiciones" },
+  privacy: { fr: "rgpd", en: "privacy", de: "datenschutz", es: "privacidad" },
+  liability: { fr: "responsabilite", en: "liability", de: "haftung", es: "responsabilidad" },
+};
+
+export function sectionHash(locale: SiteLocale, key: SectionHashKey): string {
+  return SECTION_HASHES[key][locale];
+}

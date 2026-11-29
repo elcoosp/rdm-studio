@@ -48,7 +48,8 @@ function locPath(locale: SiteLocale, path: string): string {
   return locale === "fr" ? path : `/${locale}${path}`;
 }
 
-function sectionAnchor(locale: SiteLocale, currentPath: string | undefined, hash: string): string {
+function sectionAnchor(locale: SiteLocale, currentPath: string | undefined, key: SectionHashKey): string {
+  const hash = sectionHash(locale, key);
   const home = locPath(locale, "/");
   const isHome = currentPath === (locale === "fr" ? "/" : `/${locale}`);
   return isHome ? `#${hash}` : `${home}#${hash}`;
@@ -58,8 +59,9 @@ function handleSectionClick(
   e: React.MouseEvent<HTMLAnchorElement>,
   locale: SiteLocale,
   currentPath: string | undefined,
-  hash: string,
+  key: SectionHashKey,
 ): void {
+  const hash = sectionHash(locale, key);
   const isHome = currentPath === (locale === "fr" ? "/" : `/${locale}`);
   e.preventDefault();
   e.stopPropagation();
@@ -90,13 +92,13 @@ function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentP
           aria-label={i18n._({ id: "site.header.nav.aria", message: "principale" })}
         >
           <a
-            href={sectionAnchor(locale, currentPath, "fonctionnalites")} onClick={(e) => handleSectionClick(e, locale, currentPath, "fonctionnalites")}
+            href={sectionAnchor(locale, currentPath, "features")} onClick={(e) => handleSectionClick(e, locale, currentPath, "features")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.features" message="Fonctionnalités" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "modeles")} onClick={(e) => handleSectionClick(e, locale, currentPath, "modeles")}
+            href={sectionAnchor(locale, currentPath, "models")} onClick={(e) => handleSectionClick(e, locale, currentPath, "models")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.models" message="Modèles" />
@@ -178,13 +180,13 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             <Trans id="site.footer.col.product" message="Produit" />
           </p>
           <a
-            href={sectionAnchor(locale, currentPath, "fonctionnalites")} onClick={(e) => handleSectionClick(e, locale, currentPath, "fonctionnalites")}
+            href={sectionAnchor(locale, currentPath, "features")} onClick={(e) => handleSectionClick(e, locale, currentPath, "features")}
             className="block py-0.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.features" message="Fonctionnalités" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "modeles")} onClick={(e) => handleSectionClick(e, locale, currentPath, "modeles")}
+            href={sectionAnchor(locale, currentPath, "models")} onClick={(e) => handleSectionClick(e, locale, currentPath, "models")}
             className="block py-0.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.models" message="Modèles" />

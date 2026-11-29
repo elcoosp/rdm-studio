@@ -40,7 +40,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/en/portal-frame-eurocode-3`,
-    softwareVersion: "2.2.0",
+    softwareVersion: "2.6.0",
     description:
       "Check of an HEA 200 portal column in compression and bending: buckling χy, EN 1993-1-1 interaction 6.61/6.62, P-Δ sensitivity αcr — local-first calculation.",
   };

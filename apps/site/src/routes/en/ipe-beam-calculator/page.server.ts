@@ -44,7 +44,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/en/ipe-beam-calculator`,
-    softwareVersion: "2.2.0",
+    softwareVersion: "2.6.0",
     description:
       "Complete check of an IPE beam per EN 1993-1-1: Mc,Rd, Vpl,Rd, SLS deflection, lateral-torsional buckling χLT — worked example and local-first calculation.",
   };

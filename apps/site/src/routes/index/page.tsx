@@ -245,7 +245,7 @@ export default function LandingPage(): React.ReactElement {
               <div className="shrink-0" style={{ width: 96, height: 96 }}><Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="idle" /></div>
               <span className="font-data inline-flex items-center gap-1.5 rounded-[2px] border border-hairline bg-canvas px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
                 <span>v{SITE_VERSION}</span>
-                <span className="text-ink-muted" aria-hidden>·</span>
+                <span className="text-ink-secondary" aria-hidden>·</span>
                 <Trans id="site.landing.hero.badge" message="100 % OPEN SOURCE · GRATUIT & HORS-LIGNE" />
               </span>
             </div>
@@ -370,7 +370,7 @@ export default function LandingPage(): React.ReactElement {
               <span className="font-data text-[11px] font-semibold uppercase tracking-wider text-accent">
                 <Trans id="site.landing.guides.label" message="Guides de calcul pas-à-pas (exemples chiffrés)" />
               </span>
-              <span className="font-data text-[11px] text-ink-muted">EN 1993 · EN 1995</span>
+              <span className="font-data text-[11px] text-ink-secondary">EN 1993 · EN 1995</span>
             </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {(
@@ -482,7 +482,9 @@ export default function LandingPage(): React.ReactElement {
                         src={`${cap.illustration}?v=${SITE_VERSION}`}
                         alt=""
                         loading="lazy"
-                        className="mt-4 h-44 w-full bg-panel object-contain"
+                        width={960}
+                    height={540}
+                    className="mt-4 h-44 w-full bg-panel object-contain"
                       />
                     ) : null}
                     {cap.diagram === "local-first" ? (
@@ -583,7 +585,7 @@ export default function LandingPage(): React.ReactElement {
                   <span className="font-data text-[24px] font-semibold tracking-tight text-ink-primary">
                     <Trans id="site.landing.opensource.edition.price" message="0 €" />
                   </span>
-                  <span className="text-[12px] text-ink-muted">
+                  <span className="text-[12px] text-ink-secondary">
                     <Trans id="site.landing.opensource.edition.period" message="/ gratuit à vie" />
                   </span>
                 </div>
@@ -654,7 +656,7 @@ export default function LandingPage(): React.ReactElement {
                   <span className="font-data text-[24px] font-semibold tracking-tight text-ink-primary">
                     <Trans id="site.landing.branding.price" message="29 €" />
                   </span>
-                  <span className="text-[12px] text-ink-muted">
+                  <span className="text-[12px] text-ink-secondary">
                     <Trans id="site.landing.branding.period" message="/ mois · sans engagement" />
                   </span>
                 </div>

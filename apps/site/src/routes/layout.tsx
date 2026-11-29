@@ -208,7 +208,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
           className="text-[12px]"
           aria-label={i18n._({ id: "site.footer.col.product", message: "Produit" })}
         >
-          <p className="font-data mb-1.5 text-[11px] text-ink-muted">
+          <p className="font-data mb-1.5 text-[11px] text-ink-secondary">
             <Trans id="site.footer.col.product" message="Produit" />
           </p>
           <a
@@ -241,7 +241,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
           className="text-[12px]"
           aria-label={i18n._({ id: "site.footer.col.guides", message: "Guides de calcul" })}
         >
-          <p className="font-data mb-1.5 text-[11px] text-ink-muted">
+          <p className="font-data mb-1.5 text-[11px] text-ink-secondary">
             <Trans id="site.footer.col.guides" message="Guides de calcul" />
           </p>
           <a href={guides.portal} onClick={(e) => handleRouteClick(e, guides.portal)} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
@@ -261,7 +261,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
           className="text-[12px]"
           aria-label={i18n._({ id: "site.footer.col.docs", message: "Documentation" })}
         >
-          <p className="font-data mb-1.5 text-[11px] text-ink-muted">
+          <p className="font-data mb-1.5 text-[11px] text-ink-secondary">
             <Trans id="site.footer.col.docs" message="Documentation" />
           </p>
           <a
@@ -286,7 +286,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
           className="text-[12px]"
           aria-label={i18n._({ id: "site.footer.col.legal", message: "Légal" })}
         >
-          <p className="font-data mb-1.5 text-[11px] text-ink-muted">
+          <p className="font-data mb-1.5 text-[11px] text-ink-secondary">
             <Trans id="site.footer.col.legal" message="Légal" />
           </p>
           <a href={legal} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
@@ -310,7 +310,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
         </nav>
       </div>
       <div className="border-t border-hairline">
-        <p className="font-data mx-auto max-w-6xl px-4 py-3 text-[11px] text-ink-muted sm:px-6">
+        <p className="font-data mx-auto max-w-6xl px-4 py-3 text-[11px] text-ink-secondary sm:px-6">
           <Trans
             id="site.footer.copyright"
             message="© {year} RDM Studio — fonctionne entièrement sur votre poste."

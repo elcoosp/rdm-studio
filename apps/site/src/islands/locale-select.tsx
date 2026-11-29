@@ -50,7 +50,7 @@ export default function LocaleSelectIsland({
     <div ref={rootRef} className="relative" data-testid="locale-switcher">
       <button
         type="button"
-        aria-label={ariaLabel}
+        aria-label={`${LOCALE_META[locale].code} · ${ariaLabel}`}
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((v) => !v)}

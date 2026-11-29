@@ -74,5 +74,15 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/__data",
+      "destination": "/__data.json"
+    },
+    {
+      "source": "/_oxide/vitals",
+      "destination": "/__data.json"
+    }
   ]
 }

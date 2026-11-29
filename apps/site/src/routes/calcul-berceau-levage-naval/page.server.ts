@@ -42,7 +42,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/calcul-berceau-levage-naval`,
-    softwareVersion: "2.2.0",
+    softwareVersion: "2.6.0",
     description:
       "Dimensionnement d'un berceau de levage/transport naval sous champs d'accélération (ax, ay, az) × g : EN 1990, S355 et aluminium 6082-T6 (EN 1999), calcul local-first.",
   };

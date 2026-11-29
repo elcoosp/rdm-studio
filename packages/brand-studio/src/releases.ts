@@ -21,7 +21,7 @@ export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
     subtitle: "Newmark-β & EN 1998-1 · RC Footings · 2D Shells & Ed25519 Review",
     tags: ["Newmark-β & EN 1998", "EC2/EC7 Footings", "AES-256 & Ed25519"],
     stitchIllustrationPrompt:
-      "Square 1:1 composition, pure isometric architectural engineering illustration centered on a solid #FFFFFF background with generous white margins, zero text, zero labels, zero numbers, zero watermarks, zero logos: a steel HEA column bolted to a cutaway reinforced-concrete pad footing showing a clean orthogonal lower rebar mesh cage, vertical starter bars, and upward #1D4ED8 cobalt soil bearing pressure arrows beneath the base, paired with a translucent #1D4ED8 cobalt seismic time-history response waveform ribbon and a faceted precision glass cryptographic lock cube, Swiss metrology daylight studio render with soft contact shadows.",
+      "Name the screen \"v2.7.0\". Square 1:1 composition, pure isometric architectural engineering illustration centered on a solid #FFFFFF background with generous white margins, zero rendered text, zero labels, zero numbers, zero watermarks, zero logos inside the artwork: a steel HEA column bolted to a cutaway reinforced-concrete pad footing showing a clean orthogonal lower rebar mesh cage, vertical starter bars, and upward #1D4ED8 cobalt soil bearing pressure arrows beneath the base, paired with a translucent #1D4ED8 cobalt seismic time-history response waveform ribbon and a faceted precision glass cryptographic lock cube, Swiss metrology daylight studio render with soft contact shadows.",
   },
   {
     version: "v1.0.0",

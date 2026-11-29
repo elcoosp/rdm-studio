@@ -230,6 +230,10 @@ msgstr "Acier, inox, alu, bois, béton, boulons, feu"
 #~ msgid "Actif"
 #~ msgstr "Actif"
 
+#: src/components/CadImportDialog.tsx
+msgid "Action annulable (Ctrl+Z)"
+msgstr "Action annulable (Ctrl+Z)"
+
 #: src/components/OnboardingTour.tsx
 msgid "Actions & Combinaisons EN 1990"
 msgstr "Actions & Combinaisons EN 1990"
@@ -343,6 +347,10 @@ msgstr "Analyse en cours…"
 #~ msgstr "Analyse incrémentale λ avec rotules élasto-plastiques (My/Mpl,y + Mz/Mpl,z + (N/Npl)² ≥ 1) — courbe de capacité δ/Vb et séquence de rotules."
 
 #: src/releases/userChangelog.ts
+msgid "Analyse modale f1..f6 & caméra métrologique 3D"
+msgstr "Analyse modale f1..f6 & caméra métrologique 3D"
+
+#: src/releases/userChangelog.ts
 msgid "Analyse Pushover non-linéaire"
 msgstr "Analyse Pushover non-linéaire"
 
@@ -423,6 +431,10 @@ msgstr "Appui"
 msgid "Appui élastique (k)"
 msgstr "Appui élastique (k)"
 
+#: src/releases/userChangelog.ts
+msgid "Appuis 6 DDL RDM 7"
+msgstr "Appuis 6 DDL RDM 7"
+
 #: src/routes/_studio/supports.tsx
 msgid "Appuis actifs"
 msgstr "Appuis actifs"
@@ -471,9 +483,21 @@ msgstr "Atelier 3D complet en 5 étapes"
 #~ msgid "Atelier 3D complet, 5 étapes"
 #~ msgstr "Atelier 3D complet, 5 étapes"
 
+#: src/releases/userChangelog.ts
+msgid "Atelier 5 étapes"
+msgstr "Atelier 5 étapes"
+
 #: src/routes/_marketing.tsx
 msgid "Atelier de calcul de structures 3D local-first — solveur Rust/WASM, Eurocodes EN 1990 → 1999, zéro cloud."
 msgstr "Atelier de calcul de structures 3D local-first — solveur Rust/WASM, Eurocodes EN 1990 → 1999, zéro cloud."
+
+#: src/releases/userChangelog.ts
+msgid "Atelier local-first 5 étapes & solveur WASM"
+msgstr "Atelier local-first 5 étapes & solveur WASM"
+
+#: src/releases/userChangelog.ts
+msgid "Atelier split-view & tables de données"
+msgstr "Atelier split-view & tables de données"
 
 #: src/components/ValidationModal.tsx
 msgid "Attendu"
@@ -583,6 +607,10 @@ msgstr "benchmarks passent"
 msgid "Bernoulli"
 msgstr "Bernoulli"
 
+#: src/releases/userChangelog.ts
+msgid "Béton EC2, Bois EC5 & Aluminium EC9"
+msgstr "Béton EC2, Bois EC5 & Aluminium EC9"
+
 #: src/routes/_marketing/index.tsx
 msgid "Béton EN 1992"
 msgstr "Béton EN 1992"
@@ -607,6 +635,7 @@ msgstr "Bibliothèque RDM 7"
 msgid "Bibliothèque RDM 7 (12 appuis groupés)"
 msgstr "Bibliothèque RDM 7 (12 appuis groupés)"
 
+#: src/components/CadImportDialog.tsx
 #: src/releases/userChangelog.ts
 msgid "BIM bidirectionnel"
 msgstr "BIM bidirectionnel"
@@ -709,6 +738,10 @@ msgstr "CAO 3D interactive + optimiseur EC3"
 #: src/routes/_studio/report.tsx
 msgid "Capture temps réel de la vue 3D (étape 1–4)"
 msgstr "Capture temps réel de la vue 3D (étape 1–4)"
+
+#: src/releases/userChangelog.ts
+msgid "Capturez les effets du second ordre et optimisez vos profilés."
+msgstr "Capturez les effets du second ordre et optimisez vos profilés."
 
 #: src/routes/_studio/geometry.tsx
 msgid "Caractéristiques de la poutre"
@@ -874,6 +907,10 @@ msgstr "Charges permanentes (G)"
 msgid "Charges réparties générées (kN/m)"
 msgstr "Charges réparties générées (kN/m)"
 
+#: src/releases/userChangelog.ts
+msgid "Charges thermiques ΔT et barres actives uniquement en traction."
+msgstr "Charges thermiques ΔT et barres actives uniquement en traction."
+
 #: src/routes/_marketing/index.tsx
 msgid "Charte graphique sur mesure"
 msgstr "Charte graphique sur mesure"
@@ -898,6 +935,10 @@ msgstr "Choisissez la topologie, la nuance d'acier et la disposition de boulons 
 msgid "Choisissez un cas analytique (plaque trouée de Kirsch, dalle appuyée ou encastrée) et visualisez le maillage triangulaire."
 msgstr "Choisissez un cas analytique (plaque trouée de Kirsch, dalle appuyée ou encastrée) et visualisez le maillage triangulaire."
 
+#: src/releases/userChangelog.ts
+msgid "Choisissez un modèle type depuis le sélecteur d'en-tête."
+msgstr "Choisissez un modèle type depuis le sélecteur d'en-tête."
+
 #: src/routes/_studio/loads.tsx
 msgid "Cible"
 msgstr "Cible"
@@ -905,6 +946,10 @@ msgstr "Cible"
 #: src/components/SettingsPopover.tsx
 #~ msgid "Cisaillement Timoshenko"
 #~ msgstr "Cisaillement Timoshenko"
+
+#: src/releases/userChangelog.ts
+msgid "Cisaillement Timoshenko, thermique ΔT & tirants"
+msgstr "Cisaillement Timoshenko, thermique ΔT & tirants"
 
 #: src/components/CompositeSectionStudio.tsx
 #: src/routes/_studio/report.tsx
@@ -1081,9 +1126,17 @@ msgstr "Confidentialité RGPD"
 msgid "Configurez la géométrie pour lancer le calcul."
 msgstr "Configurez la géométrie pour lancer le calcul."
 
+#: src/releases/userChangelog.ts
+msgid "Configurez les degrés de liberté bloqués ou élastiques sur chaque nœud."
+msgstr "Configurez les degrés de liberté bloqués ou élastiques sur chaque nœud."
+
 #: src/routes/geometry.tsx
 #~ msgid "Connecter au nœud sélectionné"
 #~ msgstr "Connecter au nœud sélectionné"
+
+#: src/releases/userChangelog.ts
+msgid "Consultez le 1er mode propre et les déformées modales."
+msgstr "Consultez le 1er mode propre et les déformées modales."
 
 #: src/releases/userChangelog.ts
 msgid "Contrainte normale σ(z)"
@@ -1181,9 +1234,17 @@ msgstr "Coupe transversale"
 #~ msgid "Courbe de capacité"
 #~ msgstr "Courbe de capacité"
 
+#: src/releases/userChangelog.ts
+msgid "Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés."
+msgstr "Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés."
+
 #: src/routes/_marketing/index.tsx
 msgid "CQC / SRSS"
 msgstr "CQC / SRSS"
+
+#: src/releases/userChangelog.ts
+msgid "Création instantanée de portiques, fermes Polonceau, treillis et pylônes avec cotation 3D."
+msgstr "Création instantanée de portiques, fermes Polonceau, treillis et pylônes avec cotation 3D."
 
 #: src/components/StudioM12Panels.tsx
 msgid "Créer depuis la sélection"
@@ -1222,6 +1283,10 @@ msgstr "Cumul"
 msgid "Cumul masse modale ({0})"
 msgstr "Cumul masse modale ({0})"
 
+#: src/releases/userChangelog.ts
+msgid "Curseur de coupe magnétique"
+msgstr "Curseur de coupe magnétique"
+
 #: src/routes/_marketing/index.tsx
 msgid "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm."
 msgstr "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm."
@@ -1241,6 +1306,10 @@ msgstr "Découverte"
 #: src/releases/userChangelog.ts
 msgid "Découvrez chaque nouveauté avec ses visites guidées et partagez vos modèles via fragment d'URL #p= sans envoi serveur."
 msgstr "Découvrez chaque nouveauté avec ses visites guidées et partagez vos modèles via fragment d'URL #p= sans envoi serveur."
+
+#: src/releases/userChangelog.ts
+msgid "Définissez des charges ΔT ou des diagonales en traction seule."
+msgstr "Définissez des charges ΔT ou des diagonales en traction seule."
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Déformation plane"
@@ -1396,6 +1465,10 @@ msgstr "Diagrammes N/V/T/M sur les membres 3D"
 msgid "Diamètre"
 msgstr "Diamètre"
 
+#: src/releases/userChangelog.ts
+msgid "Dilatation thermique ΔT & tirants tendus"
+msgstr "Dilatation thermique ΔT & tirants tendus"
+
 #: src/components/OptimizerModal.tsx
 msgid "Diminue My ~ (L/2)² — le levier le plus fort sur la flexion"
 msgstr "Diminue My ~ (L/2)² — le levier le plus fort sur la flexion"
@@ -1474,6 +1547,10 @@ msgstr "Drangé aval (μ1 | 0,5μ1)"
 #: src/routes/_studio/report.tsx
 msgid "Drift SLS d_r / h ≤ 1/300 — appariement vertical des nœuds entre niveaux."
 msgstr "Drift SLS d_r / h ≤ 1/300 — appariement vertical des nœuds entre niveaux."
+
+#: src/components/CadImportDialog.tsx
+msgid "DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) convertis en barres."
+msgstr "DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) convertis en barres."
 
 #: src/routes/_marketing/index.tsx
 msgid "DXF / STEP / IGES"
@@ -1760,6 +1837,10 @@ msgstr "Export IFC4 structurel"
 #~ msgid "Export PDF / CSV / .rdm"
 #~ msgstr "Export PDF / CSV / .rdm"
 
+#: src/releases/userChangelog.ts
+msgid "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
+msgstr "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
+
 #: src/components/CommandPalette.tsx
 msgid "Exporter .docx"
 msgstr "Exporter .docx"
@@ -1795,6 +1876,14 @@ msgstr "Exportez la structure en IFC4, puis réimportez-la : nœuds, coordonnée
 #: src/routes/_marketing/index.tsx
 msgid "exports vectoriels"
 msgstr "exports vectoriels"
+
+#: src/releases/userChangelog.ts
+msgid "Extraction des modes propres & cube 3D"
+msgstr "Extraction des modes propres & cube 3D"
+
+#: src/releases/userChangelog.ts
+msgid "Extraction native des arêtes CAO STEP/IGES et contrainte équivalente de Von Mises."
+msgstr "Extraction native des arêtes CAO STEP/IGES et contrainte équivalente de Von Mises."
 
 #: src/components/CommandPalette.tsx
 msgid "Extruder"
@@ -1840,12 +1929,16 @@ msgid "Fichier canonique réimportable à l'identique (round-trip Valibot)."
 msgstr "Fichier canonique réimportable à l'identique (round-trip Valibot)."
 
 #: src/components/CadImportDialog.tsx
+msgid "Filaire CAO"
+msgstr "Filaire CAO"
+
+#: src/components/CadImportDialog.tsx
 #~ msgid "Fils wireframe : DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) — unités mm converties en m."
 #~ msgstr "Fils wireframe : DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) — unités mm converties en m."
 
 #: src/components/CadImportDialog.tsx
-msgid "Fils wireframe : DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) — unités mm converties en m. BIM bidirectionnel : IFC4 structurel (.ifc) et SAF (.saf.json) exportés depuis l'étape Rapport sont réimportés en projets complets."
-msgstr "Fils wireframe : DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) — unités mm converties en m. BIM bidirectionnel : IFC4 structurel (.ifc) et SAF (.saf.json) exportés depuis l'étape Rapport sont réimportés en projets complets."
+#~ msgid "Fils wireframe : DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) — unités mm converties en m. BIM bidirectionnel : IFC4 structurel (.ifc) et SAF (.saf.json) exportés depuis l'étape Rapport sont réimportés en projets complets."
+#~ msgstr "Fils wireframe : DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) — unités mm converties en m. BIM bidirectionnel : IFC4 structurel (.ifc) et SAF (.saf.json) exportés depuis l'étape Rapport sont réimportés en projets complets."
 
 #: src/routes/_studio/loads.tsx
 msgid "Filtrer B1, N2…"
@@ -1882,6 +1975,10 @@ msgstr "Firm branding sur les notes de calcul"
 #: src/components/AdvancedPanels.tsx
 msgid "Flambement global λcr"
 msgstr "Flambement global λcr"
+
+#: src/releases/userChangelog.ts
+msgid "Flambement latéral-torsionnel courbe d"
+msgstr "Flambement latéral-torsionnel courbe d"
 
 #: src/components/ScenarioCompareModal.tsx
 msgid "Flèche max"
@@ -1922,6 +2019,10 @@ msgstr "Formulaire de charge"
 #: src/routes/_studio/report.tsx
 msgid "Fréquences propres (Hz)"
 msgstr "Fréquences propres (Hz)"
+
+#: src/releases/userChangelog.ts
+msgid "Fréquences propres f1..f6, déformées modales animées et vues Iso / XY / XZ / YZ."
+msgstr "Fréquences propres f1..f6, déformées modales animées et vues Iso / XY / XZ / YZ."
 
 #: src/components/OptimizerModal.tsx
 msgid "Frontière de Pareto (masse vs taux de travail)"
@@ -1987,6 +2088,18 @@ msgstr "Générateur Vent & Neige 3D"
 msgid "Générateurs EN 1991"
 msgstr "Générateurs EN 1991"
 
+#: src/releases/userChangelog.ts
+msgid "Générateurs paramétriques"
+msgstr "Générateurs paramétriques"
+
+#: src/releases/userChangelog.ts
+msgid "Générateurs paramétriques natifs Rust"
+msgstr "Générateurs paramétriques natifs Rust"
+
+#: src/releases/userChangelog.ts
+msgid "Générateurs paramétriques Rust & cotation 3D"
+msgstr "Générateurs paramétriques Rust & cotation 3D"
+
 #: src/components/ParametricFrameModal.tsx
 msgid "Générateurs RDM6/7 — portique, treillis, ferme retroussée, pylône. Aperçu mis à jour en direct."
 msgstr "Générateurs RDM6/7 — portique, treillis, ferme retroussée, pylône. Aperçu mis à jour en direct."
@@ -2020,6 +2133,22 @@ msgstr "Générer la structure"
 #: src/routes/_studio/geometry.tsx
 msgid "Générer une ossature paramétrée…"
 msgstr "Générer une ossature paramétrée…"
+
+#: src/releases/userChangelog.ts
+msgid "Générez une note PDF prête pour bureau de contrôle."
+msgstr "Générez une note PDF prête pour bureau de contrôle."
+
+#: src/releases/userChangelog.ts
+msgid "Géométrie, Liaisons, Charges, Résultats et Note de calcul 100 % local."
+msgstr "Géométrie, Liaisons, Charges, Résultats et Note de calcul 100 % local."
+
+#: src/releases/userChangelog.ts
+msgid "Glissez le plan de coupe le long de la barre."
+msgstr "Glissez le plan de coupe le long de la barre."
+
+#: src/components/CadImportDialog.tsx
+msgid "Glissez un fichier ici ou cliquez pour parcourir"
+msgstr "Glissez un fichier ici ou cliquez pour parcourir"
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "Gorge de soudure a"
@@ -2056,6 +2185,10 @@ msgstr "Grille d'accrochage magnétique"
 #: src/components/CompositeSectionStudio.tsx
 msgid "grille en mm"
 msgstr "grille en mm"
+
+#: src/releases/userChangelog.ts
+msgid "Grilles triables/filtrables synchronisées avec la sélection 3D et export TSV."
+msgstr "Grilles triables/filtrables synchronisées avec la sélection 3D et export TSV."
 
 #. placeholder {0}: name.trim()
 #. placeholder {1}: batchIds.length
@@ -2096,6 +2229,26 @@ msgstr "Hauteur H (m)"
 msgid "Idéal pour un livrable signé ce week-end"
 msgstr "Idéal pour un livrable signé ce week-end"
 
+#: src/components/CadImportDialog.tsx
+msgid "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
+msgstr "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
+
+#: src/releases/userChangelog.ts
+msgid "Import CAD STEP / IGES"
+msgstr "Import CAD STEP / IGES"
+
+#: src/releases/userChangelog.ts
+msgid "Import CAD STEP / IGES, accélérations 3 axes & Von Mises"
+msgstr "Import CAD STEP / IGES, accélérations 3 axes & Von Mises"
+
+#: src/releases/userChangelog.ts
+msgid "Import filaire STEP / IGES & contrainte σvM"
+msgstr "Import filaire STEP / IGES & contrainte σvM"
+
+#: src/components/CadImportDialog.tsx
+msgid "Importation locale instantanée dans l'atelier 3D — zéro envoi serveur."
+msgstr "Importation locale instantanée dans l'atelier 3D — zéro envoi serveur."
+
 #: src/routes/_studio/geometry.tsx
 msgid "Importer CAO"
 msgstr "Importer CAO"
@@ -2105,8 +2258,16 @@ msgstr "Importer CAO"
 #~ msgstr "Importer DXF"
 
 #: src/components/CadImportDialog.tsx
-msgid "Importer un modèle CAO"
-msgstr "Importer un modèle CAO"
+#~ msgid "Importer un modèle CAO"
+#~ msgstr "Importer un modèle CAO"
+
+#: src/components/CadImportDialog.tsx
+msgid "Importer un modèle CAO / BIM"
+msgstr "Importer un modèle CAO / BIM"
+
+#: src/releases/userChangelog.ts
+msgid "Importez vos filaires CAO directement dans le navigateur."
+msgstr "Importez vos filaires CAO directement dans le navigateur."
 
 #: src/routes/_studio/report.tsx
 msgid "Imprimer"
@@ -2156,6 +2317,10 @@ msgstr "Inspecteur de section"
 msgid "Inspectez les contraintes de Von Mises, le facteur Kt et la flèche maximale calculés localement en Rust/WASM."
 msgstr "Inspectez les contraintes de Von Mises, le facteur Kt et la flèche maximale calculés localement en Rust/WASM."
 
+#: src/releases/userChangelog.ts
+msgid "Inspectez χy, χz et χLT dans le diagnostic."
+msgstr "Inspectez χy, χz et χLT dans le diagnostic."
+
 #: src/components/CommandPalette.tsx
 msgid "Inverser la sélection"
 msgstr "Inverser la sélection"
@@ -2163,6 +2328,10 @@ msgstr "Inverser la sélection"
 #: src/components/CompositeSectionStudio.tsx
 msgid "IPE + platine semelle"
 msgstr "IPE + platine semelle"
+
+#: src/releases/userChangelog.ts
+msgid "Itérations Newton-Raphson Kg et frontière de Pareto masse / taux EC3."
+msgstr "Itérations Newton-Raphson Kg et frontière de Pareto masse / taux EC3."
 
 #: src/releases/userChangelog.ts
 msgid "Journal des nouveautés & partage #p="
@@ -2498,6 +2667,14 @@ msgstr "Matériau personnalisé…"
 msgid "Matrice 6 DDL des appuis"
 msgstr "Matrice 6 DDL des appuis"
 
+#: src/releases/userChangelog.ts
+msgid "Matrice d'appuis 6 DDL & charges trapézoïdales"
+msgstr "Matrice d'appuis 6 DDL & charges trapézoïdales"
+
+#: src/releases/userChangelog.ts
+msgid "Matrice d'appuis 6 DDL, charges trapézoïdales & SHA-256"
+msgstr "Matrice d'appuis 6 DDL, charges trapézoïdales & SHA-256"
+
 #: src/routes/_studio/results.tsx
 msgid "Mécanisme détecté"
 msgstr "Mécanisme détecté"
@@ -2529,6 +2706,10 @@ msgstr "Mentions légales (LCEN)"
 #: src/components/FeedbackModal.tsx
 msgid "feedback.thankYou"
 msgstr "Merci pour votre retour !"
+
+#: src/releases/userChangelog.ts
+msgid "Micro-interactions ressort & Swiss Metrology"
+msgstr "Micro-interactions ressort & Swiss Metrology"
 
 #: src/components/CommandPalette.tsx
 msgid "Miroir"
@@ -2613,6 +2794,10 @@ msgstr "Modèles rapides (1 clic)"
 msgid "Modèles types"
 msgstr "Modèles types"
 
+#: src/releases/userChangelog.ts
+msgid "Modes propres f1..f6"
+msgstr "Modes propres f1..f6"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Moment crête m_max"
 msgstr "Moment crête m_max"
@@ -2625,6 +2810,10 @@ msgstr "Moment My (kN·m)"
 msgid "Moments concentrés (Mx, My, Mz en kN·m)"
 msgstr "Moments concentrés (Mx, My, Mz en kN·m)"
 
+#: src/releases/userChangelog.ts
+msgid "Moteur WASM en cache & déversement EC3 courbe d"
+msgstr "Moteur WASM en cache & déversement EC3 courbe d"
+
 #: src/routes/_marketing/index.tsx
 msgid "multi-matériaux"
 msgstr "multi-matériaux"
@@ -2632,6 +2821,10 @@ msgstr "multi-matériaux"
 #: src/routes/_marketing/index.tsx
 msgid "Multi-matériaux EC2 / EC5 / EC8 / EC9"
 msgstr "Multi-matériaux EC2 / EC5 / EC8 / EC9"
+
+#: src/releases/userChangelog.ts
+msgid "Multi-matériaux Eurocodes"
+msgstr "Multi-matériaux Eurocodes"
 
 #: src/components/AdvancedPanels.tsx
 msgid "Multimatière / joints / feu"
@@ -2764,10 +2957,18 @@ msgstr "Note de calcul PDF / A4"
 msgid "Note de calcul vectorielle & BIM"
 msgstr "Note de calcul vectorielle & BIM"
 
+#: src/releases/userChangelog.ts
+msgid "Note de calcul vectorielle Takumi"
+msgstr "Note de calcul vectorielle Takumi"
+
 #. js-lingui-explicit-id
 #: src/components/FeedbackModal.tsx
 msgid "feedback.ratingLabel"
 msgstr "Note globale"
+
+#: src/releases/userChangelog.ts
+msgid "Note vectorielle A4"
+msgstr "Note vectorielle A4"
 
 #: src/components/WhatsNewModal.tsx
 msgid "Notes GitHub ↗"
@@ -2903,6 +3104,10 @@ msgstr "Outils CAD RDM 7, ressorts & enveloppes EN 1990"
 #: src/components/CadToolbar.tsx
 msgid "Outils secondaires"
 msgstr "Outils secondaires"
+
+#: src/releases/userChangelog.ts
+msgid "Ouvrez Analyses avancées pour vérifier EC2, EC5, EC9 et Feu."
+msgstr "Ouvrez Analyses avancées pour vérifier EC2, EC5, EC9 et Feu."
 
 #: src/releases/userChangelog.ts
 msgid "Ouvrez deux variantes de modèle côte à côte pour comparer masses et taux."
@@ -3076,6 +3281,14 @@ msgstr "Plan 2D (Uy/Rx/Rz bloqués)"
 msgid "Plan 2D activé — recalcul en cours"
 msgstr "Plan 2D activé — recalcul en cours"
 
+#: src/releases/userChangelog.ts
+msgid "Plan de coupe magnétique"
+msgstr "Plan de coupe magnétique"
+
+#: src/releases/userChangelog.ts
+msgid "Plan de coupe x ∈ [0, L] avec crans magnétiques et retour haptique."
+msgstr "Plan de coupe x ∈ [0, L] avec crans magnétiques et retour haptique."
+
 #: src/components/CommandPalette.tsx
 #: src/components/Fem2dStudioModal.tsx
 #: src/routes/_studio/geometry.tsx
@@ -3154,6 +3367,10 @@ msgstr "Position de la coupe"
 msgid "Position du convoi"
 msgstr "Position du convoi"
 
+#: src/releases/userChangelog.ts
+msgid "Poste de travail Operate-Mode & tables métrologiques"
+msgstr "Poste de travail Operate-Mode & tables métrologiques"
+
 #: src/components/M14Panels.tsx
 msgid "Poteau"
 msgstr "Poteau"
@@ -3220,6 +3437,10 @@ msgstr "Pré-remplit la couverture A4 / .docx de l'étape 5 (cabinet, ingénieur
 #: src/components/WhatsNewModal.tsx
 msgid "Précédent"
 msgstr "Précédent"
+
+#: src/releases/userChangelog.ts
+msgid "Précision bilingue EN/FR & PDF vectoriel Takumi"
+msgstr "Précision bilingue EN/FR & PDF vectoriel Takumi"
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Préconfigurations"
@@ -3462,6 +3683,10 @@ msgstr "Rechercher ID, titre, valeur…"
 msgid "Rechercher une étape, un outil, une analyse…"
 msgstr "Rechercher une étape, un outil, une analyse…"
 
+#: src/components/WhatsNewModal.tsx
+msgid "Rechercher…"
+msgstr "Rechercher…"
+
 #: src/routes/_marketing/index.tsx
 msgid "Recommandé"
 msgstr "Recommandé"
@@ -3670,6 +3895,10 @@ msgstr "Scène temps réel · WebGL"
 #~ msgid "Se(T) = ag·S·[1 + (T/TB)(η·2,5 − 1)] sur 0..TB et combinaison CQC de Der Kiureghian pour les modes proches."
 #~ msgstr "Se(T) = ag·S·[1 + (T/TB)(η·2,5 − 1)] sur 0..TB et combinaison CQC de Der Kiureghian pour les modes proches."
 
+#: src/releases/userChangelog.ts
+msgid "Second ordre P-Δ & multi-matériaux (EC2, EC5, EC9)"
+msgstr "Second ordre P-Δ & multi-matériaux (EC2, EC5, EC9)"
+
 #. placeholder {0}: def.name
 #. placeholder {1}: activeBeamIds.length
 #: src/components/CompositeSectionStudio.tsx
@@ -3756,6 +3985,10 @@ msgstr "Sélectionnez une barre pour appliquer"
 msgid "Sélectionnez une barre pour importer les efforts de l'enveloppe ELU."
 msgstr "Sélectionnez une barre pour importer les efforts de l'enveloppe ELU."
 
+#: src/releases/userChangelog.ts
+msgid "Sélectionnez une ligne pour isoler et cadrer la barre en 3D."
+msgstr "Sélectionnez une ligne pour isoler et cadrer la barre en 3D."
+
 #: src/routes/_studio/results.tsx
 msgid "Sélectionnez une poutre et lancez le calcul"
 msgstr "Sélectionnez une poutre et lancez le calcul"
@@ -3800,13 +4033,33 @@ msgstr "Solveur + EC3 + note A4"
 msgid "Solveur 3D Timoshenko — WASM"
 msgstr "Solveur 3D Timoshenko — WASM"
 
+#: src/releases/userChangelog.ts
+msgid "Solveur 3D Timoshenko Rust/WASM & Eurocode 3"
+msgstr "Solveur 3D Timoshenko Rust/WASM & Eurocode 3"
+
 #: src/routes/_marketing/index.tsx
 msgid "solveur Cholesky WASM"
 msgstr "solveur Cholesky WASM"
 
+#: src/releases/userChangelog.ts
+msgid "Solveur éléments finis 3D Timoshenko en WebAssembly rapide avec vérification EN 1993-1-1."
+msgstr "Solveur éléments finis 3D Timoshenko en WebAssembly rapide avec vérification EN 1993-1-1."
+
+#: src/releases/userChangelog.ts
+msgid "Solveur P-Δ & Pareto"
+msgstr "Solveur P-Δ & Pareto"
+
+#: src/releases/userChangelog.ts
+msgid "Solveur P-Δ tangent & optimiseur Pareto"
+msgstr "Solveur P-Δ tangent & optimiseur Pareto"
+
 #: src/routes/_marketing/index.tsx
 msgid "solveur par pas de temps"
 msgstr "solveur par pas de temps"
+
+#: src/releases/userChangelog.ts
+msgid "Solveur tangent P-Δ réel & optimiseur Pareto EC3"
+msgstr "Solveur tangent P-Δ réel & optimiseur Pareto EC3"
 
 #: src/components/LicenseModal.tsx
 #~ msgid "Solveur Timoshenko + EC3"
@@ -3839,6 +4092,14 @@ msgstr "Spectre élastique"
 #: src/releases/userChangelog.ts
 #~ msgid "SRSS | CQC"
 #~ msgstr "SRSS | CQC"
+
+#: src/components/CadImportDialog.tsx
+msgid "Stabilise automatiquement les filaires CAO bruts par un appui 6 DDL à l'origine."
+msgstr "Stabilise automatiquement les filaires CAO bruts par un appui 6 DDL à l'origine."
+
+#: src/releases/userChangelog.ts
+msgid "Stabilité EC3 courbe d"
+msgstr "Stabilité EC3 courbe d"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Standard"
@@ -3988,6 +4249,10 @@ msgstr "Sur devis"
 msgid "T (s)"
 msgstr "T (s)"
 
+#: src/releases/userChangelog.ts
+msgid "Tables métrologiques"
+msgstr "Tables métrologiques"
+
 #: src/routes/_marketing.tsx
 msgid "Tarifs"
 msgstr "Tarifs"
@@ -4036,6 +4301,10 @@ msgstr "Théorie"
 #: src/components/SettingsPopover.tsx
 msgid "Théorie de poutre"
 msgstr "Théorie de poutre"
+
+#: src/releases/userChangelog.ts
+msgid "Thermique & tirants"
+msgstr "Thermique & tirants"
 
 #: src/components/SettingsPopover.tsx
 msgid "Timoshenko"
@@ -4308,9 +4577,17 @@ msgstr "vérifications EC3"
 msgid "Vérifications EC3"
 msgstr "Vérifications EC3"
 
+#: src/releases/userChangelog.ts
+msgid "Vérifications réglementaires béton, bois GL24h, aluminium 6082-T6 et feu R60."
+msgstr "Vérifications réglementaires béton, bois GL24h, aluminium 6082-T6 et feu R60."
+
 #: src/routes/_studio/results.tsx
 #~ msgid "Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
 #~ msgstr "Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
+
+#: src/releases/userChangelog.ts
+msgid "Verrouillage Ux..Rz, charges linéiques trapézoïdales et sceau SHA-256."
+msgstr "Verrouillage Ux..Rz, charges linéiques trapézoïdales et sceau SHA-256."
 
 #: src/components/ValidationModal.tsx
 msgid "Version"

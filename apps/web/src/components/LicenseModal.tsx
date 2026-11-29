@@ -113,11 +113,12 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
         {/* Firm branding — pre-fills Step 5's ReportBuilder cover. */}
         <div className="mt-3 border-t border-hairline pt-3">
           <h3 className="text-[13px] font-semibold text-ink-primary">
-            <Trans>Branding du bureau d'études</Trans>
+            <Trans>Branding du bureau d'études — 29 €/mois</Trans>
           </h3>
           <p className="mt-0.5 text-[12px] text-ink-secondary">
             <Trans>
-              Pré-remplit la couverture A4 / .docx de l'étape 5 (cabinet, ingénieur, vérificateur).
+              Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans
+              filigrane RDM Studio) — aucun bridage sur les calculs.
             </Trans>
           </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-3">

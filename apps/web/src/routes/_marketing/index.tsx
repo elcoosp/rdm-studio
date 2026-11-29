@@ -23,7 +23,6 @@ import {
   type SegmentedOption,
 } from "@rdm-studio/ui/interior";
 import { HeroFallbackSvg, type HeroModel } from "@/components/HeroViewport3D";
-import { docsHref } from "@/lib/urls";
 import type { TemplateSlug } from "@/schemas/searchParams.schema";
 
 export const Route = createFileRoute("/_marketing/")({
@@ -719,152 +718,67 @@ function LandingPage() {
       {/* Pricing — 4 tiers with 1-click offline activation. */}
       <section id="tarifs" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <h2 className="text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
-          <Trans>Tarifs & éditions</Trans>
+          <Trans>100 % des calculs gratuits — Branding BET à 29 €/mois</Trans>
         </h2>
         <p className="mt-2 max-w-2xl text-[14px] leading-6 text-ink-secondary">
           <Trans>
-            L'édition Découverte est complète pour apprendre et calculer. Le Pass Projet 48 h
-            débloque tout pour un livrable ponctuel, l'édition Pro ajoute le branding du bureau
-            d'études et le multi-matériaux — activation hors-ligne, sans compte.
+            Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de
+            calcul est gratuit à vie, sans compte. Seule la personnalisation marque blanche de vos
+            résultats, notes PDF A4 et exports clients est proposée à 29 €/mois.
           </Trans>
         </p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <article
-            className="rounded-[8px] border border-hairline bg-panel p-5"
+            className="flex flex-col justify-between rounded-[8px] border border-hairline bg-panel p-5"
             data-testid="pricing-free"
           >
-            <h3 className="text-[15px] font-semibold text-ink-primary">
-              <Trans>Découverte</Trans>
-            </h3>
-            <p className="font-data mt-1 text-[22px] font-medium text-ink-primary">0 €</p>
-            <p className="mt-0.5 text-[12px] text-ink-muted">
-              <Trans>pour toujours, sans compte</Trans>
-            </p>
-            <ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary">
-              {[
-                t`Atelier 3D complet en 5 étapes`,
-                t`Solveur + EC3 + note A4`,
-                t`Projets IndexedDB locaux`,
-              ].map((point) => (
-                <li key={point} className="flex gap-2">
-                  <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden />
-                  {point}
-                </li>
-              ))}
-            </ul>
+            <div>
+              <h3 className="text-[15px] font-semibold text-ink-primary">
+                <Trans>Édition Open Source</Trans>
+              </h3>
+              <p className="font-data mt-1 text-[22px] font-medium text-ink-primary">0 €</p>
+              <p className="mt-0.5 text-[12px] text-ink-muted">
+                <Trans>pour toujours — 100 % des calculs sans bridage</Trans>
+              </p>
+              <ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary">
+                <li>• 100 % du solveur 3D Timoshenko & Eurocodes EN 1990–1999</li>
+                <li>• Les 15 modèles métiers & tous les exports bruts</li>
+                <li>• Zéro compte, zéro bridage, zéro cloud</li>
+              </ul>
+            </div>
             <Link
               to="/geometry"
-              className="mt-5 flex items-center justify-center rounded border border-accent px-3 py-2 text-[13px] font-semibold text-accent hover:bg-accent-tint"
+              className="mt-5 flex items-center justify-center rounded bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:bg-accent-strong"
             >
               <Trans>Ouvrir l'atelier 3D</Trans>
             </Link>
           </article>
           <article
-            className="rounded-[8px] border border-hairline bg-panel p-5"
-            data-testid="pricing-pass"
-          >
-            <h3 className="text-[15px] font-semibold text-ink-primary">
-              <Trans>Pass Projet 48 h</Trans>
-            </h3>
-            <p className="font-data mt-1 text-[22px] font-medium text-ink-primary">
-              19 €<span className="text-[13px] text-ink-muted"> HT</span>
-            </p>
-            <p className="mt-0.5 text-[12px] text-ink-muted">
-              <Trans>48 h de plein droit, sans abonnement</Trans>
-            </p>
-            <ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary">
-              {[
-                t`Toutes les fonctions Pro pendant 48 h`,
-                t`Idéal pour un livrable signé ce week-end`,
-                t`Activation 1 clic, hors-ligne`,
-              ].map((point) => (
-                <li key={point} className="flex gap-2">
-                  <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden />
-                  {point}
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              data-testid="pricing-pass-cta"
-              onClick={() => window.dispatchEvent(new Event("rdm-open-license"))}
-              className="mt-5 flex w-full items-center justify-center rounded border border-accent px-3 py-2 text-[13px] font-semibold text-accent hover:bg-accent-tint"
-            >
-              <Trans>Démarrer le pass 48 h</Trans>
-            </button>
-          </article>
-          <article
-            className="rounded-[8px] border border-accent bg-panel p-5"
+            className="flex flex-col justify-between rounded-[8px] border border-accent bg-panel p-5"
             data-testid="pricing-pro"
           >
-            <div className="flex items-center justify-between">
+            <div>
               <h3 className="text-[15px] font-semibold text-ink-primary">
-                <Trans>Bureau d'Études Pro</Trans>
+                <Trans>Branding Bureau d'Études</Trans>
               </h3>
-              <span className="font-data rounded-[2px] border border-accent bg-accent-tint px-1.5 py-0.5 text-[10px] text-accent">
-                <Trans>Recommandé</Trans>
-              </span>
+              <p className="font-data mt-1 text-[22px] font-medium text-ink-primary">29 €/mois</p>
+              <p className="mt-0.5 text-[12px] text-ink-muted">
+                <Trans>sans engagement — marque blanche sur résultats & exports</Trans>
+              </p>
+              <ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary">
+                <li>• Logo & cartouche du cabinet sur résultats, PDF A4 et .docx</li>
+                <li>• Suppression du filigrane RDM Studio sur vos livrables</li>
+                <li>• Même moteur de calcul sans aucun bridage</li>
+              </ul>
             </div>
-            <p className="font-data mt-1 text-[22px] font-medium text-ink-primary">
-              49 €<span className="text-[13px] text-ink-muted"> HT/mois</span>
-            </p>
-            <p className="mt-0.5 text-[12px] text-ink-muted">
-              <Trans>ou licence perpétuelle — hors-ligne</Trans>
-            </p>
-            <ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary">
-              {[
-                t`Firm branding sur les notes de calcul`,
-                t`Multi-matériaux EC2 / EC5 / EC8 / EC9`,
-                t`BIM IFC4 / SAF + support prioritaire`,
-              ].map((point) => (
-                <li key={point} className="flex gap-2">
-                  <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden />
-                  {point}
-                </li>
-              ))}
-            </ul>
             <button
               type="button"
               data-testid="pricing-pro-cta"
               onClick={() => window.dispatchEvent(new Event("rdm-open-license"))}
-              className="mt-5 flex w-full items-center justify-center rounded bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:bg-accent-strong"
+              className="mt-5 flex w-full items-center justify-center rounded border border-accent px-3 py-2 text-[13px] font-semibold text-accent hover:bg-accent-tint"
             >
-              <Trans>Activer une démonstration Pro</Trans>
+              <Trans>Configurer le branding</Trans>
             </button>
-          </article>
-          <article
-            className="rounded-[8px] border border-hairline bg-panel p-5"
-            data-testid="pricing-team"
-          >
-            <h3 className="text-[15px] font-semibold text-ink-primary">
-              <Trans>Équipe / Intranet</Trans>
-            </h3>
-            <p className="font-data mt-1 text-[22px] font-medium text-ink-primary">
-              <Trans>Sur devis</Trans>
-            </p>
-            <p className="mt-0.5 text-[12px] text-ink-muted">
-              <Trans>licences flottantes, déploiement interne</Trans>
-            </p>
-            <ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary">
-              {[
-                t`Volume de postes & gabarits partagés`,
-                t`Charte graphique sur mesure`,
-                t`Contrat de maintenance annuel`,
-              ].map((point) => (
-                <li key={point} className="flex gap-2">
-                  <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden />
-                  {point}
-                </li>
-              ))}
-            </ul>
-            <a
-              href={docsHref("/")}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-5 flex items-center justify-center rounded border border-hairline px-3 py-2 text-[13px] font-semibold text-ink-secondary hover:border-accent hover:text-accent"
-            >
-              <Trans>Documentation d'évaluation ↗</Trans>
-            </a>
           </article>
         </div>
       </section>

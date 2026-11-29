@@ -129,6 +129,10 @@ msgstr ""
 msgid "0 octet cloud"
 msgstr ""
 
+#: src/routes/_marketing/index.tsx
+msgid "100 % des calculs gratuits — Branding BET à 29 €/mois"
+msgstr ""
+
 #: src/components/LicenseModal.tsx
 msgid "100 % du solveur poutres 3D Timoshenko (EC3, P-Δ, flambement)"
 msgstr ""
@@ -170,8 +174,8 @@ msgid "41 / 41"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "48 h de plein droit, sans abonnement"
-msgstr ""
+#~ msgid "48 h de plein droit, sans abonnement"
+#~ msgstr ""
 
 #: src/components/LicenseModal.tsx
 #~ msgid "49 €/mois · Licence perpétuelle"
@@ -263,8 +267,8 @@ msgid "actions navales & levage"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Activation 1 clic, hors-ligne"
-msgstr ""
+#~ msgid "Activation 1 clic, hors-ligne"
+#~ msgstr ""
 
 #: src/components/LicenseModal.tsx
 #~ msgid "Activée"
@@ -279,8 +283,8 @@ msgid "Activer Plan 2D & recalculer"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Activer une démonstration Pro"
-msgstr ""
+#~ msgid "Activer une démonstration Pro"
+#~ msgstr ""
 
 #: src/components/StudioM12Panels.tsx
 msgid "affecter la sélection"
@@ -476,8 +480,8 @@ msgid "Assemblez des profilés en sections droites composées : inerties ramené
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Atelier 3D complet en 5 étapes"
-msgstr ""
+#~ msgid "Atelier 3D complet en 5 étapes"
+#~ msgstr ""
 
 #: src/components/LicenseModal.tsx
 #~ msgid "Atelier 3D complet, 5 étapes"
@@ -505,6 +509,10 @@ msgstr ""
 
 #: src/routes/_studio/supports.tsx
 msgid "Aucun appui — sélectionnez un nœud puis choisissez un preset."
+msgstr ""
+
+#: src/routes/_marketing/index.tsx
+msgid "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte. Seule la personnalisation marque blanche de vos résultats, notes PDF A4 et exports clients est proposée à 29 €/mois."
 msgstr ""
 
 #: src/components/StudioM12Panels.tsx
@@ -645,8 +653,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "BIM IFC4 / SAF + support prioritaire"
-msgstr ""
+#~ msgid "BIM IFC4 / SAF + support prioritaire"
+#~ msgstr ""
 
 #: src/routes/_studio/supports.tsx
 msgid "Bloquez d'abord un DDL : le déplacement imposé s'applique aux DDL verrouillés."
@@ -660,8 +668,16 @@ msgstr ""
 #~ msgid "Branche ascendante exacte + CQC"
 #~ msgstr ""
 
+#: src/routes/_marketing/index.tsx
+msgid "Branding Bureau d'Études"
+msgstr ""
+
 #: src/components/LicenseModal.tsx
-msgid "Branding du bureau d'études"
+#~ msgid "Branding du bureau d'études"
+#~ msgstr ""
+
+#: src/components/LicenseModal.tsx
+msgid "Branding du bureau d'études — 29 €/mois"
 msgstr ""
 
 #: src/components/LicenseModal.tsx
@@ -669,8 +685,8 @@ msgid "Branding enregistré"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Bureau d'Études Pro"
-msgstr ""
+#~ msgid "Bureau d'Études Pro"
+#~ msgstr ""
 
 #: src/routes/_studio/geometry.tsx
 msgid "Buton"
@@ -912,8 +928,8 @@ msgid "Charges thermiques ΔT et barres actives uniquement en traction."
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Charte graphique sur mesure"
-msgstr ""
+#~ msgid "Charte graphique sur mesure"
+#~ msgstr ""
 
 #: src/components/CompositeSectionStudio.tsx
 msgid "Chemin de roulement HEA+UPN"
@@ -1122,6 +1138,10 @@ msgstr ""
 msgid "Confidentialité RGPD"
 msgstr ""
 
+#: src/routes/_marketing/index.tsx
+msgid "Configurer le branding"
+msgstr ""
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Configurez la géométrie pour lancer le calcul."
 msgstr ""
@@ -1151,8 +1171,8 @@ msgid "Contrainte plane · Déformation plane · Flexion DKT — maillage Delaun
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Contrat de maintenance annuel"
-msgstr ""
+#~ msgid "Contrat de maintenance annuel"
+#~ msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Contrats Valibot"
@@ -1300,8 +1320,8 @@ msgid "DDL hors plan (Uy, Rx, Rz) libres — activez le mode Plan 2D."
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Découverte"
-msgstr ""
+#~ msgid "Découverte"
+#~ msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Découvrez chaque nouveauté avec ses visites guidées et partagez vos modèles via fragment d'URL #p= sans envoi serveur."
@@ -1332,8 +1352,8 @@ msgid "Déjà reliés"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Démarrer le pass 48 h"
-msgstr ""
+#~ msgid "Démarrer le pass 48 h"
+#~ msgstr ""
 
 #: src/components/LicenseModal.tsx
 #~ msgid "Démonstration Pro activée"
@@ -1525,8 +1545,8 @@ msgid "Documentation <0>↗</0>"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Documentation d'évaluation ↗"
-msgstr ""
+#~ msgid "Documentation d'évaluation ↗"
+#~ msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Documents"
@@ -1603,6 +1623,7 @@ msgid "Édition Découverte — Évaluation non contractuelle"
 msgstr ""
 
 #: src/components/LicenseModal.tsx
+#: src/routes/_marketing/index.tsx
 msgid "Édition Open Source"
 msgstr ""
 
@@ -1761,8 +1782,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Équipe / Intranet"
-msgstr ""
+#~ msgid "Équipe / Intranet"
+#~ msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Erreurs explicites"
@@ -1969,8 +1990,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Firm branding sur les notes de calcul"
-msgstr ""
+#~ msgid "Firm branding sur les notes de calcul"
+#~ msgstr ""
 
 #: src/components/AdvancedPanels.tsx
 msgid "Flambement global λcr"
@@ -2226,8 +2247,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Idéal pour un livrable signé ce week-end"
-msgstr ""
+#~ msgid "Idéal pour un livrable signé ce week-end"
+#~ msgstr ""
 
 #: src/components/CadImportDialog.tsx
 msgid "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
@@ -2346,8 +2367,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "L'édition Découverte est complète pour apprendre et calculer. Le Pass Projet 48 h débloque tout pour un livrable ponctuel, l'édition Pro ajoute le branding du bureau d'études et le multi-matériaux — activation hors-ligne, sans compte."
-msgstr ""
+#~ msgid "L'édition Découverte est complète pour apprendre et calculer. Le Pass Projet 48 h débloque tout pour un livrable ponctuel, l'édition Pro ajoute le branding du bureau d'études et le multi-matériaux — activation hors-ligne, sans compte."
+#~ msgstr ""
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "L'élévation de l'assemblage s'affiche au premier calcul."
@@ -2566,8 +2587,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "licences flottantes, déploiement interne"
-msgstr ""
+#~ msgid "licences flottantes, déploiement interne"
+#~ msgstr ""
 
 #: src/routes/_studio/results.tsx
 msgid "Limite de drift"
@@ -2819,8 +2840,8 @@ msgid "multi-matériaux"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Multi-matériaux EC2 / EC5 / EC8 / EC9"
-msgstr ""
+#~ msgid "Multi-matériaux EC2 / EC5 / EC8 / EC9"
+#~ msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Multi-matériaux Eurocodes"
@@ -3053,8 +3074,8 @@ msgid "Ossature insérée à ({0} ; {1} ; {2}) m"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "ou licence perpétuelle — hors-ligne"
-msgstr ""
+#~ msgid "ou licence perpétuelle — hors-ligne"
+#~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "Où sont stockés mes projets ?"
@@ -3213,8 +3234,8 @@ msgid "Pas p₂ (colonnes)"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Pass Projet 48 h"
-msgstr ""
+#~ msgid "Pass Projet 48 h"
+#~ msgstr ""
 
 #: src/components/LicenseModal.tsx
 #~ msgid "Pass Projet 48 h démarré"
@@ -3255,6 +3276,10 @@ msgstr ""
 #: src/components/FamilyPills.tsx
 #: src/components/MovingLoadPanel.tsx
 msgid "Perso"
+msgstr ""
+
+#: src/components/LicenseModal.tsx
+msgid "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane RDM Studio) — aucun bridage sur les calculs."
 msgstr ""
 
 #: src/routes/_studio/supports.tsx
@@ -3380,8 +3405,12 @@ msgid "Poteaux, Traverses, Diagonales…"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "pour toujours, sans compte"
+msgid "pour toujours — 100 % des calculs sans bridage"
 msgstr ""
+
+#: src/routes/_marketing/index.tsx
+#~ msgid "pour toujours, sans compte"
+#~ msgstr ""
 
 #: src/components/OptimizerModal.tsx
 msgid "Pourquoi ça échoue ? — 3 remèdes 1-clic"
@@ -3430,8 +3459,8 @@ msgstr ""
 #~ msgstr "beams solved per element"
 
 #: src/components/LicenseModal.tsx
-msgid "Pré-remplit la couverture A4 / .docx de l'étape 5 (cabinet, ingénieur, vérificateur)."
-msgstr ""
+#~ msgid "Pré-remplit la couverture A4 / .docx de l'étape 5 (cabinet, ingénieur, vérificateur)."
+#~ msgstr ""
 
 #: src/components/OnboardingTour.tsx
 #: src/components/WhatsNewModal.tsx
@@ -3528,8 +3557,8 @@ msgid "Projets chiffrés dans IndexedDB, partage par URL compressée, service wo
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Projets IndexedDB locaux"
-msgstr ""
+#~ msgid "Projets IndexedDB locaux"
+#~ msgstr ""
 
 #: src/components/StudioM12Panels.tsx
 msgid "Propriétés isotropes persistées dans la table des matériaux du projet (unités SI internes)."
@@ -3688,8 +3717,8 @@ msgid "Rechercher…"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Recommandé"
-msgstr ""
+#~ msgid "Recommandé"
+#~ msgstr ""
 
 #: src/components/OptimizerModal.tsx
 msgid "Réduire la portée ou ajouter un appui"
@@ -3871,6 +3900,10 @@ msgstr ""
 #~ msgid "Sans abonnement ni compte"
 #~ msgstr ""
 
+#: src/routes/_marketing/index.tsx
+msgid "sans engagement — marque blanche sur résultats & exports"
+msgstr ""
+
 #: src/components/ScenarioCompareModal.tsx
 msgid "Scénario {slot}"
 msgstr ""
@@ -4026,8 +4059,8 @@ msgid "Sol"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Solveur + EC3 + note A4"
-msgstr ""
+#~ msgid "Solveur + EC3 + note A4"
+#~ msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Solveur 3D Timoshenko — WASM"
@@ -4242,8 +4275,8 @@ msgid "Sur cette page"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Sur devis"
-msgstr ""
+#~ msgid "Sur devis"
+#~ msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "T (s)"
@@ -4258,8 +4291,8 @@ msgid "Tarifs"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Tarifs & éditions"
-msgstr ""
+#~ msgid "Tarifs & éditions"
+#~ msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Tassements imposés"
@@ -4361,8 +4394,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Toutes les fonctions Pro pendant 48 h"
-msgstr ""
+#~ msgid "Toutes les fonctions Pro pendant 48 h"
+#~ msgstr ""
 
 #: src/routes/_studio/results.tsx
 msgid "Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00)."
@@ -4622,8 +4655,8 @@ msgid "Voir les tarifs"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Volume de postes & gabarits partagés"
-msgstr ""
+#~ msgid "Volume de postes & gabarits partagés"
+#~ msgstr ""
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Von Mises crête σvM,max"

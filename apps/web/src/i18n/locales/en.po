@@ -127,6 +127,10 @@ msgstr "<0><1/>Imposed displacement (Δ)</0>"
 msgid "0 octet cloud"
 msgstr "0 bytes in the cloud"
 
+#: src/routes/_marketing/index.tsx
+msgid "100 % des calculs gratuits — Branding BET à 29 €/mois"
+msgstr ""
+
 #: src/components/LicenseModal.tsx
 msgid "100 % du solveur poutres 3D Timoshenko (EC3, P-Δ, flambement)"
 msgstr "100 % of the 3D beam Timoshenko solver (EC3, P-Δ, buckling)"
@@ -166,8 +170,8 @@ msgid "41 / 41"
 msgstr "41 / 41"
 
 #: src/routes/_marketing/index.tsx
-msgid "48 h de plein droit, sans abonnement"
-msgstr "48 h of full access, no subscription"
+#~ msgid "48 h de plein droit, sans abonnement"
+#~ msgstr "48 h of full access, no subscription"
 
 #~ msgid "49 €/mois · Licence perpétuelle"
 #~ msgstr "€49/month · perpetual licence"
@@ -256,8 +260,8 @@ msgid "actions navales & levage"
 msgstr "naval & lifting actions"
 
 #: src/routes/_marketing/index.tsx
-msgid "Activation 1 clic, hors-ligne"
-msgstr "1-click activation, offline"
+#~ msgid "Activation 1 clic, hors-ligne"
+#~ msgstr "1-click activation, offline"
 
 #~ msgid "Activée"
 #~ msgstr "Activated"
@@ -270,8 +274,8 @@ msgid "Activer Plan 2D & recalculer"
 msgstr "Activer Plan 2D & recalculer"
 
 #: src/routes/_marketing/index.tsx
-msgid "Activer une démonstration Pro"
-msgstr "Activate a Pro demonstration"
+#~ msgid "Activer une démonstration Pro"
+#~ msgstr "Activate a Pro demonstration"
 
 #: src/components/StudioM12Panels.tsx
 msgid "affecter la sélection"
@@ -463,8 +467,8 @@ msgid "Assemblez des profilés en sections droites composées : inerties ramené
 msgstr "Assemble profiles into built-up sections: transformed inertias, centroid and combined resistance."
 
 #: src/routes/_marketing/index.tsx
-msgid "Atelier 3D complet en 5 étapes"
-msgstr "Complete 3D workshop in 5 steps"
+#~ msgid "Atelier 3D complet en 5 étapes"
+#~ msgstr "Complete 3D workshop in 5 steps"
 
 #~ msgid "Atelier 3D complet, 5 étapes"
 #~ msgstr "Complete 3D workshop, 5 steps"
@@ -492,6 +496,10 @@ msgstr "Expected"
 #: src/routes/_studio/supports.tsx
 msgid "Aucun appui — sélectionnez un nœud puis choisissez un preset."
 msgstr "No supports — select a node then pick a preset."
+
+#: src/routes/_marketing/index.tsx
+msgid "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte. Seule la personnalisation marque blanche de vos résultats, notes PDF A4 et exports clients est proposée à 29 €/mois."
+msgstr ""
 
 #: src/components/StudioM12Panels.tsx
 msgid "Aucun groupe — sélectionnez plusieurs barres (Maj+clic) puis créez un groupe nommé."
@@ -628,8 +636,8 @@ msgstr "Bidirectional BIM"
 #~ msgstr "IFC4 / SAF BIM"
 
 #: src/routes/_marketing/index.tsx
-msgid "BIM IFC4 / SAF + support prioritaire"
-msgstr "IFC4 / SAF BIM + priority support"
+#~ msgid "BIM IFC4 / SAF + support prioritaire"
+#~ msgstr "IFC4 / SAF BIM + priority support"
 
 #: src/routes/_studio/supports.tsx
 msgid "Bloquez d'abord un DDL : le déplacement imposé s'applique aux DDL verrouillés."
@@ -643,17 +651,25 @@ msgstr "Glulam GL24h"
 #~ msgid "Branche ascendante exacte + CQC"
 #~ msgstr "Branche ascendante exacte + CQC"
 
+#: src/routes/_marketing/index.tsx
+msgid "Branding Bureau d'Études"
+msgstr ""
+
 #: src/components/LicenseModal.tsx
-msgid "Branding du bureau d'études"
-msgstr "Engineering firm branding"
+#~ msgid "Branding du bureau d'études"
+#~ msgstr "Engineering firm branding"
+
+#: src/components/LicenseModal.tsx
+msgid "Branding du bureau d'études — 29 €/mois"
+msgstr ""
 
 #: src/components/LicenseModal.tsx
 msgid "Branding enregistré"
 msgstr "Branding saved"
 
 #: src/routes/_marketing/index.tsx
-msgid "Bureau d'Études Pro"
-msgstr "Engineering Firm Pro"
+#~ msgid "Bureau d'Études Pro"
+#~ msgstr "Engineering Firm Pro"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Buton"
@@ -890,8 +906,8 @@ msgid "Charges thermiques ΔT et barres actives uniquement en traction."
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Charte graphique sur mesure"
-msgstr "Tailored brand guidelines"
+#~ msgid "Charte graphique sur mesure"
+#~ msgstr "Tailored brand guidelines"
 
 #: src/components/CompositeSectionStudio.tsx
 msgid "Chemin de roulement HEA+UPN"
@@ -1097,6 +1113,10 @@ msgstr "General Terms of Use & Sale"
 msgid "Confidentialité RGPD"
 msgstr "GDPR privacy"
 
+#: src/routes/_marketing/index.tsx
+msgid "Configurer le branding"
+msgstr ""
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Configurez la géométrie pour lancer le calcul."
 msgstr "Configure the geometry to run the solve."
@@ -1125,8 +1145,8 @@ msgid "Contrainte plane · Déformation plane · Flexion DKT — maillage Delaun
 msgstr "Plane stress · Plane strain · DKT bending — constrained Delaunay mesh, local WASM solve"
 
 #: src/routes/_marketing/index.tsx
-msgid "Contrat de maintenance annuel"
-msgstr "Annual maintenance contract"
+#~ msgid "Contrat de maintenance annuel"
+#~ msgstr "Annual maintenance contract"
 
 #: src/releases/userChangelog.ts
 msgid "Contrats Valibot"
@@ -1272,8 +1292,8 @@ msgid "DDL hors plan (Uy, Rx, Rz) libres — activez le mode Plan 2D."
 msgstr "DDL hors plan (Uy, Rx, Rz) libres — activez le mode Plan 2D."
 
 #: src/routes/_marketing/index.tsx
-msgid "Découverte"
-msgstr "Discovery"
+#~ msgid "Découverte"
+#~ msgstr "Discovery"
 
 #: src/releases/userChangelog.ts
 msgid "Découvrez chaque nouveauté avec ses visites guidées et partagez vos modèles via fragment d'URL #p= sans envoi serveur."
@@ -1303,8 +1323,8 @@ msgid "Déjà reliés"
 msgstr "Already linked"
 
 #: src/routes/_marketing/index.tsx
-msgid "Démarrer le pass 48 h"
-msgstr "Start the 48 h pass"
+#~ msgid "Démarrer le pass 48 h"
+#~ msgstr "Start the 48 h pass"
 
 #~ msgid "Démonstration Pro activée"
 #~ msgstr "Pro demonstration activated"
@@ -1491,8 +1511,8 @@ msgid "Documentation <0>↗</0>"
 msgstr "Documentation <0>↗</0>"
 
 #: src/routes/_marketing/index.tsx
-msgid "Documentation d'évaluation ↗"
-msgstr "Evaluation documentation ↗"
+#~ msgid "Documentation d'évaluation ↗"
+#~ msgstr "Evaluation documentation ↗"
 
 #: src/routes/_studio/report.tsx
 msgid "Documents"
@@ -1567,6 +1587,7 @@ msgid "Édition Découverte — Évaluation non contractuelle"
 msgstr "Discovery Edition — Non-contractual evaluation"
 
 #: src/components/LicenseModal.tsx
+#: src/routes/_marketing/index.tsx
 msgid "Édition Open Source"
 msgstr "Open Source Edition"
 
@@ -1721,8 +1742,8 @@ msgstr "Thickness t (mm)"
 #~ msgstr "Team / Enterprise"
 
 #: src/routes/_marketing/index.tsx
-msgid "Équipe / Intranet"
-msgstr "Team / Intranet"
+#~ msgid "Équipe / Intranet"
+#~ msgstr "Team / Intranet"
 
 #: src/releases/userChangelog.ts
 msgid "Erreurs explicites"
@@ -1921,8 +1942,8 @@ msgstr ""
 #~ msgstr "Firm branding saved"
 
 #: src/routes/_marketing/index.tsx
-msgid "Firm branding sur les notes de calcul"
-msgstr "Firm branding on calculation notes"
+#~ msgid "Firm branding sur les notes de calcul"
+#~ msgstr "Firm branding on calculation notes"
 
 #: src/components/AdvancedPanels.tsx
 msgid "Flambement global λcr"
@@ -2173,8 +2194,8 @@ msgstr "Height H (m)"
 #~ msgstr "3D HTML"
 
 #: src/routes/_marketing/index.tsx
-msgid "Idéal pour un livrable signé ce week-end"
-msgstr "Ideal for a signed deliverable this weekend"
+#~ msgid "Idéal pour un livrable signé ce week-end"
+#~ msgstr "Ideal for a signed deliverable this weekend"
 
 #: src/components/CadImportDialog.tsx
 msgid "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
@@ -2291,8 +2312,8 @@ msgstr "The suggested action fixes the model (missing restraint, undefined secti
 #~ msgstr "The Discovery edition is complete for learning and running calculations. The Pro edition adds engineering-firm branding and multi-material design — offline activation, no account."
 
 #: src/routes/_marketing/index.tsx
-msgid "L'édition Découverte est complète pour apprendre et calculer. Le Pass Projet 48 h débloque tout pour un livrable ponctuel, l'édition Pro ajoute le branding du bureau d'études et le multi-matériaux — activation hors-ligne, sans compte."
-msgstr "The Discovery edition is complete for learning and solving. The 48 h Project Pass unlocks everything for a one-off deliverable, the Pro edition adds firm branding and multi-material — offline activation, no account."
+#~ msgid "L'édition Découverte est complète pour apprendre et calculer. Le Pass Projet 48 h débloque tout pour un livrable ponctuel, l'édition Pro ajoute le branding du bureau d'études et le multi-matériaux — activation hors-ligne, sans compte."
+#~ msgstr "The Discovery edition is complete for learning and solving. The 48 h Project Pass unlocks everything for a one-off deliverable, the Pro edition adds firm branding and multi-material — offline activation, no account."
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "L'élévation de l'assemblage s'affiche au premier calcul."
@@ -2505,8 +2526,8 @@ msgstr "Offline Pro license"
 #~ msgstr "Pro licence activated (offline)"
 
 #: src/routes/_marketing/index.tsx
-msgid "licences flottantes, déploiement interne"
-msgstr "floating licences, in-house deployment"
+#~ msgid "licences flottantes, déploiement interne"
+#~ msgstr "floating licences, in-house deployment"
 
 #: src/routes/_studio/results.tsx
 msgid "Limite de drift"
@@ -2758,8 +2779,8 @@ msgid "multi-matériaux"
 msgstr "multi-material"
 
 #: src/routes/_marketing/index.tsx
-msgid "Multi-matériaux EC2 / EC5 / EC8 / EC9"
-msgstr "Multi-material EC2 / EC5 / EC8 / EC9"
+#~ msgid "Multi-matériaux EC2 / EC5 / EC8 / EC9"
+#~ msgstr "Multi-material EC2 / EC5 / EC8 / EC9"
 
 #: src/releases/userChangelog.ts
 msgid "Multi-matériaux Eurocodes"
@@ -2988,8 +3009,8 @@ msgid "Ossature insérée à ({0} ; {1} ; {2}) m"
 msgstr "Frame inserted at ({0} ; {1} ; {2}) m"
 
 #: src/routes/_marketing/index.tsx
-msgid "ou licence perpétuelle — hors-ligne"
-msgstr "or perpetual licence — offline"
+#~ msgid "ou licence perpétuelle — hors-ligne"
+#~ msgstr "or perpetual licence — offline"
 
 #: src/routes/_marketing/index.tsx
 msgid "Où sont stockés mes projets ?"
@@ -3145,8 +3166,8 @@ msgid "Pas p₂ (colonnes)"
 msgstr "Pitch p₂ (columns)"
 
 #: src/routes/_marketing/index.tsx
-msgid "Pass Projet 48 h"
-msgstr "48 h Project Pass"
+#~ msgid "Pass Projet 48 h"
+#~ msgstr "48 h Project Pass"
 
 #~ msgid "Pass Projet 48 h démarré"
 #~ msgstr "48 h Project Pass started"
@@ -3185,6 +3206,10 @@ msgstr "Normative scope"
 #: src/components/MovingLoadPanel.tsx
 msgid "Perso"
 msgstr "Custom"
+
+#: src/components/LicenseModal.tsx
+msgid "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane RDM Studio) — aucun bridage sur les calculs."
+msgstr ""
 
 #: src/routes/_studio/supports.tsx
 msgid "Personnalisée : composez la matrice 2×3 ci-dessous."
@@ -3307,8 +3332,12 @@ msgid "Poteaux, Traverses, Diagonales…"
 msgstr "Columns, Beams, Braces…"
 
 #: src/routes/_marketing/index.tsx
-msgid "pour toujours, sans compte"
-msgstr "forever, no account"
+msgid "pour toujours — 100 % des calculs sans bridage"
+msgstr ""
+
+#: src/routes/_marketing/index.tsx
+#~ msgid "pour toujours, sans compte"
+#~ msgstr "forever, no account"
 
 #: src/components/OptimizerModal.tsx
 msgid "Pourquoi ça échoue ? — 3 remèdes 1-clic"
@@ -3353,8 +3382,8 @@ msgstr "3D 6-DOF members in Rust/WASM (sparse faer Cholesky): Timoshenko shear, 
 #~ msgstr "beams solved per element"
 
 #: src/components/LicenseModal.tsx
-msgid "Pré-remplit la couverture A4 / .docx de l'étape 5 (cabinet, ingénieur, vérificateur)."
-msgstr "Pre-fills the Step 5 A4 / .docx cover (firm, engineer, checker)."
+#~ msgid "Pré-remplit la couverture A4 / .docx de l'étape 5 (cabinet, ingénieur, vérificateur)."
+#~ msgstr "Pre-fills the Step 5 A4 / .docx cover (firm, engineer, checker)."
 
 #: src/components/OnboardingTour.tsx
 #: src/components/WhatsNewModal.tsx
@@ -3449,8 +3478,8 @@ msgid "Projets chiffrés dans IndexedDB, partage par URL compressée, service wo
 msgstr "Projects kept in IndexedDB, compressed-URL sharing, offline service worker: no engineering data ever leaves your machine."
 
 #: src/routes/_marketing/index.tsx
-msgid "Projets IndexedDB locaux"
-msgstr "Local IndexedDB projects"
+#~ msgid "Projets IndexedDB locaux"
+#~ msgstr "Local IndexedDB projects"
 
 #: src/components/StudioM12Panels.tsx
 msgid "Propriétés isotropes persistées dans la table des matériaux du projet (unités SI internes)."
@@ -3603,8 +3632,8 @@ msgid "Rechercher…"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
-msgid "Recommandé"
-msgstr "Recommended"
+#~ msgid "Recommandé"
+#~ msgstr "Recommended"
 
 #: src/components/OptimizerModal.tsx
 msgid "Réduire la portée ou ajouter un appui"
@@ -3780,6 +3809,10 @@ msgstr "Rust + WASM · < 20 ms"
 #~ msgid "Sans abonnement ni compte"
 #~ msgstr "No subscription, no account"
 
+#: src/routes/_marketing/index.tsx
+msgid "sans engagement — marque blanche sur résultats & exports"
+msgstr ""
+
 #: src/components/ScenarioCompareModal.tsx
 msgid "Scénario {slot}"
 msgstr "Scénario {slot}"
@@ -3932,8 +3965,8 @@ msgid "Sol"
 msgstr "Ground"
 
 #: src/routes/_marketing/index.tsx
-msgid "Solveur + EC3 + note A4"
-msgstr "Solver + EC3 + A4 note"
+#~ msgid "Solveur + EC3 + note A4"
+#~ msgstr "Solver + EC3 + A4 note"
 
 #: src/routes/_studio/report.tsx
 msgid "Solveur 3D Timoshenko — WASM"
@@ -4143,8 +4176,8 @@ msgid "Sur cette page"
 msgstr "On this page"
 
 #: src/routes/_marketing/index.tsx
-msgid "Sur devis"
-msgstr "On quotation"
+#~ msgid "Sur devis"
+#~ msgstr "On quotation"
 
 #: src/routes/_studio/report.tsx
 msgid "T (s)"
@@ -4159,8 +4192,8 @@ msgid "Tarifs"
 msgstr "Pricing"
 
 #: src/routes/_marketing/index.tsx
-msgid "Tarifs & éditions"
-msgstr "Pricing & editions"
+#~ msgid "Tarifs & éditions"
+#~ msgstr "Pricing & editions"
 
 #: src/releases/userChangelog.ts
 msgid "Tassements imposés"
@@ -4261,8 +4294,8 @@ msgstr "All loaded"
 #~ msgstr "All Pro features are unlocked on this machine."
 
 #: src/routes/_marketing/index.tsx
-msgid "Toutes les fonctions Pro pendant 48 h"
-msgstr "Every Pro feature for 48 h"
+#~ msgid "Toutes les fonctions Pro pendant 48 h"
+#~ msgstr "Every Pro feature for 48 h"
 
 #: src/routes/_studio/results.tsx
 msgid "Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00)."
@@ -4515,8 +4548,8 @@ msgid "Voir les tarifs"
 msgstr "See pricing"
 
 #: src/routes/_marketing/index.tsx
-msgid "Volume de postes & gabarits partagés"
-msgstr "Seat volumes & shared templates"
+#~ msgid "Volume de postes & gabarits partagés"
+#~ msgstr "Seat volumes & shared templates"
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Von Mises crête σvM,max"

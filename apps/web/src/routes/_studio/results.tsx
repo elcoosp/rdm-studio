@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { FlexuralBuckling } from "@rdm-studio/ui/icons";
 import { createFileRoute } from "@tanstack/react-router";
@@ -145,13 +146,13 @@ function SolverFaultCard({ fault, onRerun }: { fault: SolveFault; onRerun: () =>
               <Trans>Activer Plan 2D & recalculer</Trans>
             </button>
           ) : (
-            <a
-              href="/supports"
+            <Link
+              to="/supports"
               data-testid="fix-go-supports"
               className="inline-flex items-center rounded-[4px] bg-accent px-2.5 py-1 text-[11.5px] font-semibold text-white hover:bg-accent-strong"
             >
               <Trans>Aller aux Liaisons →</Trans>
-            </a>
+            </Link>
           )}
         </div>
       </div>

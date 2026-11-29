@@ -54,12 +54,35 @@ function sectionAnchor(locale: SiteLocale, currentPath: string | undefined, hash
   return isHome ? `#${hash}` : `${home}#${hash}`;
 }
 
+function handleSectionClick(
+  e: React.MouseEvent<HTMLAnchorElement>,
+  locale: SiteLocale,
+  currentPath: string | undefined,
+  hash: string,
+): void {
+  const isHome = currentPath === (locale === "fr" ? "/" : `/${locale}`);
+  e.preventDefault();
+  e.stopPropagation();
+  if (isHome) {
+    window.history.replaceState(null, "", `#${hash}`);
+    document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+  } else {
+    window.location.assign(`${locPath(locale, "/")}#${hash}`);
+  }
+}
+
+function handleRouteClick(e: React.MouseEvent<HTMLAnchorElement>, href: string): void {
+  e.preventDefault();
+  e.stopPropagation();
+  window.location.assign(href);
+}
+
 function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentPath: string }) {
   const home = locPath(locale, "/");
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-panel/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href={home} className="flex shrink-0 items-center gap-2 text-accent">
+        <a href={home} onClick={(e) => handleRouteClick(e, home)} className="flex shrink-0 items-center gap-2 text-accent">
           <BrandMark size="sm" />
         </a>
         <nav
@@ -67,25 +90,25 @@ function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentP
           aria-label={i18n._({ id: "site.header.nav.aria", message: "principale" })}
         >
           <a
-            href={sectionAnchor(locale, currentPath, "fonctionnalites")}
+            href={sectionAnchor(locale, currentPath, "fonctionnalites")} onClick={(e) => handleSectionClick(e, locale, currentPath, "fonctionnalites")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.features" message="Fonctionnalités" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "modeles")}
+            href={sectionAnchor(locale, currentPath, "modeles")} onClick={(e) => handleSectionClick(e, locale, currentPath, "modeles")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.models" message="Modèles" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "open-source")}
+            href={sectionAnchor(locale, currentPath, "open-source")} onClick={(e) => handleSectionClick(e, locale, currentPath, "open-source")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.openSource" message="Open Source" />
           </a>
           <a
-            href={locPath(locale, "/legal")}
+            href={locPath(locale, "/legal")} onClick={(e) => handleRouteClick(e, locPath(locale, "/legal"))}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.legal" message="Légal" />
@@ -155,19 +178,19 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             <Trans id="site.footer.col.product" message="Produit" />
           </p>
           <a
-            href={sectionAnchor(locale, currentPath, "fonctionnalites")}
+            href={sectionAnchor(locale, currentPath, "fonctionnalites")} onClick={(e) => handleSectionClick(e, locale, currentPath, "fonctionnalites")}
             className="block py-0.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.features" message="Fonctionnalités" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "modeles")}
+            href={sectionAnchor(locale, currentPath, "modeles")} onClick={(e) => handleSectionClick(e, locale, currentPath, "modeles")}
             className="block py-0.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.models" message="Modèles" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "open-source")}
+            href={sectionAnchor(locale, currentPath, "open-source")} onClick={(e) => handleSectionClick(e, locale, currentPath, "open-source")}
             className="block py-0.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.openSource" message="Open Source" />

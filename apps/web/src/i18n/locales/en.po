@@ -184,6 +184,10 @@ msgstr "6 lockable DOFs"
 msgid "À quoi sert le Pass Projet 48 h ?"
 msgstr "What is the 48 h Project Pass for?"
 
+#: src/routes/_studio/loads.tsx
+msgid "Acc"
+msgstr ""
+
 #: src/routes/_marketing/index.tsx
 msgid "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, sections personnalisées PRS / RHS / CHS et optimiseur Pareto EC3 en un clic — annulable instantanément."
 msgstr "10/50/100 mm magnetic snapping, DXF / STEP / IGES import, custom PRS / RHS / CHS sections and a 1-click EC3 Pareto optimizer — instantly undoable."
@@ -223,9 +227,21 @@ msgstr "Steel, stainless, aluminium, timber, concrete, bolts, fire"
 msgid "Actions & Combinaisons EN 1990"
 msgstr "Actions & EN 1990 combinations"
 
+#: src/routes/_studio/loads.tsx
+msgid "Actions accidentelles / sismiques"
+msgstr "Accidental / seismic actions"
+
 #: src/releases/userChangelog.ts
 msgid "Actions climatiques Eurocode 1"
 msgstr ""
+
+#: src/routes/_studio/loads.tsx
+msgid "Actions de la neige (EN 1991-1-3)"
+msgstr "Snow actions (EN 1991-1-3)"
+
+#: src/routes/_studio/loads.tsx
+msgid "Actions du vent (EN 1991-1-4)"
+msgstr "Wind actions (EN 1991-1-4)"
 
 #: src/routes/_marketing/index.tsx
 msgid "actions navales & levage"
@@ -809,12 +825,20 @@ msgid "Charger un modèle type"
 msgstr "Load a template"
 
 #: src/routes/_studio/loads.tsx
+msgid "Charges d'exploitation (Q)"
+msgstr "Imposed actions (Q)"
+
+#: src/routes/_studio/loads.tsx
 msgid "Charges et combinaisons EN 1990"
 msgstr "Loads and EN 1990 combinations"
 
 #: src/releases/userChangelog.ts
 msgid "Charges mobiles EN 1991-2"
 msgstr "EN 1991-2 moving loads"
+
+#: src/routes/_studio/loads.tsx
+msgid "Charges permanentes (G)"
+msgstr "Permanent actions (G)"
 
 #: src/components/ClimaticLoadsModal.tsx
 msgid "Charges réparties générées (kN/m)"
@@ -1817,6 +1841,10 @@ msgstr "Merge duplicates"
 #~ msgid "Fz (kN, négatif vers le bas)"
 #~ msgstr "Fz (kN, negative downward)"
 
+#: src/routes/_studio/loads.tsx
+msgid "G"
+msgstr ""
+
 #: src/components/ProjectGalleryModal.tsx
 msgid "Gabarit"
 msgstr "Template"
@@ -2504,6 +2532,10 @@ msgstr "Multi-material EC2 / EC5 / EC8 / EC9"
 msgid "Multimatière / joints / feu"
 msgstr "Multi-material / joints / fire"
 
+#: src/routes/_studio/loads.tsx
+msgid "N"
+msgstr "S"
+
 #: src/components/ProjectGalleryModal.tsx
 #~ msgid "Naval & levage —"
 #~ msgstr "Naval & lifting —"
@@ -3178,6 +3210,10 @@ msgstr "Can I import my DXF or STEP drawings?"
 #: src/components/M14Panels.tsx
 msgid "Pushover plastique (EN 1998-1)"
 msgstr "Plastic pushover (EN 1998-1)"
+
+#: src/routes/_studio/loads.tsx
+msgid "Q"
+msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "Quelles normes sont couvertes ?"
@@ -4002,6 +4038,10 @@ msgstr "Share URL"
 #: src/releases/userChangelog.ts
 msgid "URL-first studio"
 msgstr "URL-first studio"
+
+#: src/routes/_studio/loads.tsx
+msgid "V"
+msgstr "W"
 
 #: src/components/CadToolbar.tsx
 #~ msgid "Valeur"

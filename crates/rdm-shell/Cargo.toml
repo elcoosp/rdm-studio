@@ -9,6 +9,8 @@ authors.workspace = true
 faer = { workspace = true }
 nalgebra = { workspace = true }
 thiserror = { workspace = true }
+serde = { workspace = true }
+rdm-model = { path = "../rdm-model" }
 
 [dev-dependencies]
 approx = { workspace = true }

@@ -4,13 +4,15 @@
  */
 import { defineLoad, defineMeta } from "@oxide-fw/core/shared";
 import { SITE_URL } from "../../lib/env";
-import { buildFaqEn } from "../../lib/content-en";
+import { activateSiteLocale } from "../../i18n/i18n";
+import { buildFaq } from "../../lib/content";
 import { buildHeadTags } from "../../lib/meta";
 
 export const load = defineLoad(() => ({}));
 
 export const meta = defineMeta(() => {
-  const faq = buildFaqEn();
+  activateSiteLocale("en");
+  const faq = buildFaq();
   const softwareLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",

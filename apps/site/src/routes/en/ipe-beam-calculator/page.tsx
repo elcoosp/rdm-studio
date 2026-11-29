@@ -1,6 +1,12 @@
-/** `/en/ipe-beam-calculator` — English mirror of `/calcul-poutre-ipe`. */
-import CalculPoutreIpePage from "../../calcul-poutre-ipe/page";
+import { I18nProvider } from "@lingui/react";
+import { activateSiteLocale, i18n } from "../../../i18n/i18n";
+import Page from "../../calcul-poutre-ipe/page";
 
-export default function EnIpeBeamCalculatorPage(): React.ReactElement {
-  return <CalculPoutreIpePage />;
+export default function LocalizedPage(): React.ReactElement {
+  activateSiteLocale("en");
+  return (
+    <I18nProvider i18n={i18n}>
+      <Page />
+    </I18nProvider>
+  );
 }

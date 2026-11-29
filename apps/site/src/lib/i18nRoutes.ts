@@ -1,27 +1,42 @@
-/**
- * Bilingual route map (FR `/` + EN `/en`) — the single source of truth for
- * locale-aware routing, hreflang alternates and the FR | EN switcher.
- *
- * FR is the canonical locale (x-default) at the root; EN mirrors live under
- * `/en` with localized SEO slugs.
- */
+import { SITE_LOCALES, type SiteLocale } from "@rdm-studio/ui/deeplinks";
+export { SITE_LOCALES, type SiteLocale };
 
-export type SiteLocale = "fr" | "en";
+export interface LocaleRouteSet {
+  fr: string;
+  en: string;
+  de: string;
+  es: string;
+}
 
-export const LOCALE_ROUTE_PAIRS: ReadonlyArray<{ fr: string; en: string }> = [
-  { fr: "/", en: "/en" },
-  { fr: "/legal", en: "/en/legal" },
-  { fr: "/calcul-poutre-ipe", en: "/en/ipe-beam-calculator" },
-  { fr: "/calcul-portique-eurocode-3", en: "/en/portal-frame-eurocode-3" },
-  { fr: "/calcul-berceau-levage-naval", en: "/en/naval-lifting-cradle" },
-  { fr: "/calcul-poutre-bois-eurocode-5", en: "/en/timber-beam-eurocode-5" },
+export const LOCALE_ROUTE_PAIRS: ReadonlyArray<LocaleRouteSet> = [
+  { fr: "/", en: "/en", de: "/de", es: "/es" },
+  { fr: "/legal", en: "/en/legal", de: "/de/legal", es: "/es/legal" },
+  {
+    fr: "/calcul-poutre-ipe",
+    en: "/en/ipe-beam-calculator",
+    de: "/de/ipe-traeger-berechnung",
+    es: "/es/calculo-viga-ipe",
+  },
+  {
+    fr: "/calcul-portique-eurocode-3",
+    en: "/en/portal-frame-eurocode-3",
+    de: "/de/rahmen-eurocode-3",
+    es: "/es/portico-eurocode-3",
+  },
+  {
+    fr: "/calcul-berceau-levage-naval",
+    en: "/en/naval-lifting-cradle",
+    de: "/de/hebetraverse-schiffbau",
+    es: "/es/cuna-izaje-naval",
+  },
+  {
+    fr: "/calcul-poutre-bois-eurocode-5",
+    en: "/en/timber-beam-eurocode-5",
+    de: "/de/holzbalken-eurocode-5",
+    es: "/es/viga-madera-eurocode-5",
+  },
 ];
 
-/**
- * Normalize a URL path or an Oxide route id (`routes/en/legal`,
- * `routes/index`) to a site path (`/en/legal`, `/`). Query and hash are
- * stripped.
- */
 export function normalizeRoutePath(path: string | undefined | null): string {
   if (!path) return "/";
   let p = path;
@@ -31,43 +46,45 @@ export function normalizeRoutePath(path: string | undefined | null): string {
   return p.startsWith("/") ? p : `/${p}`;
 }
 
-/**
- * Resolve the active locale from a URL path (`/en/...`) or an Oxide route id
- * (`routes/en/...`). Anything that is not under `/en` is French.
- */
 export function localeFromPath(path: string | undefined | null): SiteLocale {
   const norm = normalizeRoutePath(path);
   if (norm === "/en" || norm.startsWith("/en/")) return "en";
+  if (norm === "/de" || norm.startsWith("/de/")) return "de";
+  if (norm === "/es" || norm.startsWith("/es/")) return "es";
   return "fr";
 }
 
-/** Return the localized counterpart of a path (identity outside the map). */
 export function pairedRoute(path: string, locale: SiteLocale): string {
   const norm = normalizeRoutePath(path);
   for (const pair of LOCALE_ROUTE_PAIRS) {
-    if (pair.fr === norm) return locale === "fr" ? pair.fr : pair.en;
-    if (pair.en === norm) return locale === "fr" ? pair.fr : pair.en;
+    if (pair.fr === norm || pair.en === norm || pair.de === norm || pair.es === norm) {
+      return pair[locale];
+    }
   }
-  return locale === "en" ? `/en${norm === "/" ? "" : norm}` : norm;
+  const stripped = norm.replace(/^\/(en|de|es)(?=\/|$)/, "") || "/";
+  return locale === "fr" ? stripped : `/${locale}${stripped === "/" ? "" : stripped}`;
 }
 
-/** `og:locale` value for a site locale. */
 export function ogLocale(locale: SiteLocale): string {
-  return locale === "fr" ? "fr_FR" : "en_US";
+  if (locale === "en") return "en_US";
+  if (locale === "de") return "de_DE";
+  if (locale === "es") return "es_ES";
+  return "fr_FR";
 }
 
-/**
- * hreflang alternates for a route pair. `x-default` points at the French
- * (canonical) URL, per the site's FR-first SEO.
- */
 export function hreflangLinks(
   frPath: string,
   enPath: string,
   siteUrl: string,
 ): Array<Record<string, string>> {
+  const pair = LOCALE_ROUTE_PAIRS.find((r) => r.fr === frPath || r.en === enPath);
+  const dePath = pair?.de ?? `/de${frPath === "/" ? "" : frPath}`;
+  const esPath = pair?.es ?? `/es${frPath === "/" ? "" : frPath}`;
   return [
     { rel: "alternate", hreflang: "fr", href: `${siteUrl}${frPath}` },
     { rel: "alternate", hreflang: "en", href: `${siteUrl}${enPath}` },
+    { rel: "alternate", hreflang: "de", href: `${siteUrl}${dePath}` },
+    { rel: "alternate", hreflang: "es", href: `${siteUrl}${esPath}` },
     { rel: "alternate", hreflang: "x-default", href: `${siteUrl}${frPath}` },
   ];
 }

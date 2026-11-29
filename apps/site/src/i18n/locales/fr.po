@@ -8,124 +8,44 @@ msgstr ""
 "Language: fr\n"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.edition.price"
-#~ msgstr "0 €"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.edition.bullet.1"
-#~ msgstr "100 % du solveur 3D Timoshenko (EC3, P-Δ, flambement)"
-
-#. js-lingui-explicit-id
-#: src/lib/content.ts
-#~ msgid "site.faq.legacy.q"
-#~ msgstr "À quoi sert le Pass Projet 48 h ?"
-
-#. js-lingui-explicit-id
-#: src/lib/content.ts
-#~ msgid "site.faq.legacy.topic"
-#~ msgstr "Ancien produit"
-
-#. js-lingui-explicit-id
-#: src/lib/content.ts
-#~ msgid "site.faq.legacy.a"
-#~ msgstr "Ce produit n’existe plus : l’édition Open Source couvre déjà tous les besoins, 100 % gratuitement. Pour un déploiement intranet fermé ou des vérifications métiers sur mesure (EN 13155, DNV-ST-N001), contactez-nous via la page de contact du projet."
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.b2b.cta"
-#~ msgstr "Demander un déploiement ↗"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.b2b.bullet.1"
-#~ msgstr "Déploiement sur réseau interne fermé sans internet (DSI / chantiers)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.sponsor.bullet.2"
-#~ msgstr "Financer le développement ouvert de RDM Studio"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.b2b.bullet.2"
-#~ msgstr "Gabarits et vérifications métiers sur mesure (EN 13155, DNV-ST-N001)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.edition.bullet.3"
-#~ msgstr "Les 15 modèles métiers (naval, levage, charpente, bois, mixte)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.sponsor.bullet.1"
-#~ msgstr "Pour les bureaux d’études et indépendants utilisateurs quotidiens"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.b2b.title"
-#~ msgstr "Prestations B2B & Intranet"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.sponsor.likeActive"
-#~ msgstr "Recommandé"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.sponsor.like"
-#~ msgstr "Soutenir"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.sponsor.title"
-#~ msgstr "Soutenir le Projet"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.sponsor.cta"
-#~ msgstr "Soutenir sur GitHub ↗"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.sponsor.subtitle"
-#~ msgstr "Sponsoring & mécénat BET"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.b2b.bullet.3"
-#~ msgstr "Support ingénieur dédié et contrat de maintenance"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.b2b.subtitle"
-#~ msgstr "Sur demande — déploiement fermé"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.edition.bullet.2"
-#~ msgstr "Tous les Eurocodes (EN 1990 → 1999)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.edition.bullet.4"
-#~ msgstr "Tous les exports (PDF A4, .docx, IFC4, SAF, CSV, .rdm)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.sponsor.bullet.3"
-#~ msgstr "Visibilité mécène sur le dépôt et la documentation"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.opensource.edition.bullet.5"
-#~ msgstr "Zéro compte, zéro bridage, zéro cloud"
+#: src/islands/hero-3d.tsx
+#~ msgid "site.hero.model.label"
+#~ msgstr "Modèle"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.count"
 msgstr "{count, plural, one {# modèle} other {# modèles}}"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.b1"
+msgstr "• 100 % du solveur 3D Timoshenko & Eurocodes EN 1990–1999"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.b2"
+msgstr "• 15 modèles métiers & tous les exports bruts"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.b1"
+msgstr "• Logo & cartouche du cabinet sur résultats, PDF A4 et .docx"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.b3"
+msgstr "• Strictement les mêmes calculs (aucun bridage)"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.b2"
+msgstr "• Suppression du filigrane RDM Studio sur vos livrables"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.b3"
+msgstr "• Zéro compte, zéro bridage, zéro cloud"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -136,6 +56,11 @@ msgstr "© {year} RDM Studio — fonctionne entièrement sur votre poste."
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.backHome"
 msgstr "← Retour à l'accueil"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.opensource.edition.price"
+msgstr "0 €"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -211,6 +136,11 @@ msgstr "2. Sollicitations du transverse (IPE 200 S355, L = 2,40 m)"
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s2.title"
 msgstr "2. Sollicitations et résistances (ELU)"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.price"
+msgstr "29 €/mois"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -308,6 +238,11 @@ msgid "site.legal.rgpd.p1"
 msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.cantileverCanopy.desc"
+msgstr "Auvent porte-à-faux architectural de 8 m, section CHS 219,1×8. Soulèvement au vent EN 1991-1-4, accumulation de neige et vibration ELS f₁ > 3 Hz."
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.f7"
 msgstr "Av = 1 400 mm² → Vpl,Rd = 286,9 kN → η cisaillement = 0,13 ≤ 1,00"
@@ -328,6 +263,21 @@ msgid "site.landing.proof.benchmarks"
 msgstr "benchmarks analytiques"
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.navalCradle.desc"
+msgstr "Berceau de mise à l'eau 120 t sur bogies ferroviaires 3 essieux. Vérifications barres EN 1993-1-1, charges rail EN 1991-2 et champ d'accélération (ax, ay, az) × g pour transport."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.navalCradle.title"
+msgstr "Berceau de transport naval DNV"
+
+#. js-lingui-explicit-id
+#: src/islands/hero-3d.tsx
+msgid "site.hero.model.navalCradle"
+msgstr "Berceau naval (DNV)"
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.multimaterial.tag.concrete"
 msgstr "Béton EN 1992"
@@ -346,6 +296,11 @@ msgstr "Bois GL24h"
 #: src/routes/index/page.tsx
 msgid "site.landing.branding.title"
 msgstr "Branding Bureau d'Études"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.bracedFrame.title"
+msgstr "Cadre contreventé 3 étages"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -433,6 +388,11 @@ msgid "site.hero.slider.label"
 msgstr "Charge répartie (kN)"
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.offshoreSkid.title"
+msgstr "Châssis offshore"
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.showcase.intro"
 msgstr "Choisissez un secteur, puis un modèle : il s’ouvre profilé, appuyé et prêt à calculer dans l’atelier via le slug canonique (ex. `?template=naval-cradle`)."
@@ -496,6 +456,11 @@ msgstr "Confidentialité RGPD"
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.rgpd"
 msgstr "Confidentialité RGPD"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.cantilever.desc"
+msgstr "Console HEA 200 de 6 m encastrée en pied. Déversement χLT, flèche en bout et vérification moment/effort tranchant à l'encastrement selon EN 1993-1-1."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -619,6 +584,11 @@ msgid "site.calc.naval.f1"
 msgstr "Fd = (m/2) · az = 6 000 × 1,3 × 9,81 = 76,5 kN"
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.howeTruss.desc"
+msgstr "Ferme Howe de 28 m supportant un chemin de roulement de pont roulant. Charpentes de levage EN 1993-6, majoration dynamique φ et flambement latéral des membrures comprimées."
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.multimaterial.tag.fire"
 msgstr "Feu R30–R120"
@@ -697,6 +667,11 @@ msgstr "fvd = kmod · fvk / γM = 0,8 × 3,5 / 1,3 = 2,15 MPa"
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.f2"
 msgstr "Fy = (m/2) · ay = 6 000 × 0,4 × 9,81 = 23,5 kN (cisaillement / roulis)"
+
+#. js-lingui-explicit-id
+#: src/islands/spectral-logo-cube.tsx
+msgid "site.hero.cube.title"
+msgstr "Glisser pour pivoter · Double-clic pour réinitialiser"
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -924,11 +899,6 @@ msgid "site.landing.bento.naval.tag.modal"
 msgstr "Modal f₁..f₆"
 
 #. js-lingui-explicit-id
-#: src/islands/hero-3d.tsx
-msgid "site.hero.model.label"
-msgstr "Modèle"
-
-#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.header.nav.models"
 msgstr "Modèles"
@@ -989,6 +959,11 @@ msgid "site.landing.bento.cad.metricLabel"
 msgstr "optimiseur 1-clic"
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.bracedFrame.desc"
+msgstr "Ossature métallique de bureaux R+2 à palées de stabilité centrées. Séisme EN 1998-1 (CQC/SRSS), vent EN 1991-1-4, vérifications EC3 et optimiseur Pareto en un clic."
+
+#. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.storage.q"
 msgstr "Où sont stockés mes projets ?"
@@ -1044,6 +1019,16 @@ msgid "site.landing.opensource.edition.cta"
 msgstr "Ouvrir l'atelier 3D →"
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.liftingBeam.title"
+msgstr "Palonnier de levage 20 t EN 13155"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.liftingBeam.desc"
+msgstr "Palonnier de levage 20 t, portée 6 m, IPE 500 raidisseur. Déversement χLT selon EN 1993-1-1, fréquences propres modales f₁..f₆ et coefficient dynamique d'élingage."
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.pdelta.a"
 msgstr "Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur RDM Studio calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F."
@@ -1057,6 +1042,16 @@ msgstr "Pareto EC3"
 #: src/routes/legal/page.tsx
 msgid "site.legal.rgpd.p3"
 msgstr "Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de RDM Studio, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.pedestrianBridge.desc"
+msgstr "Passerelle bow-string de 40 m en acier S355 J2. Fatigue selon EN 1993-2, charge de foule EN 1991-2 et critère de confort vibratoire vertical 0,5 m/s²."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.pedestrianBridge.title"
+msgstr "Passerelle piétonne 40 m"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1079,9 +1074,54 @@ msgid "site.legal.rgpd.title"
 msgstr "Politique de Confidentialité RGPD"
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.prattTruss.title"
+msgstr "Pont treillis Pratt 30 m"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.prattTruss.desc"
+msgstr "Pont-treillis Pratt isostatique de 30 m pour passerelle piétonne et cyclable. Règles ponts EN 1993-2, fatigue et convoi routier LM1 selon EN 1991-2."
+
+#. js-lingui-explicit-id
+#: src/islands/hero-3d.tsx
+msgid "site.hero.model.portalFrame"
+msgstr "Portique 18 m"
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.s1.body"
 msgstr "Portique 18 m encastré-articulé : traverse IPE 300, poteaux HEA 200 (S235JR, catalogue EN 10365 : A = 53,8 cm², Iy = 3 690 cm⁴, Wpl,y = 430 cm³). Élancement effectif du poteau Lcr,y = 4,00 m (vent brisé par le panneau rigide). Sollicitations ELU au pied de poteau encastré : NEd = 180 kN (compression), MEd = 45 kN·m en tête."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.pitchedPortal.desc"
+msgstr "Portique à versants inclinés, portée 15 m, pente 15°, jarrets IPE. Neige EN 1991-1-3, vent EN 1991-1-4 et calcul plastique classe 1 selon EC3."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.portalFrame.title"
+msgstr "Portique acier 18 m"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.portalFrame.desc"
+msgstr "Portique simple travée poteaux HEA 200 et traverse IPE 300, pieds encastrés-articulés. Flambement χy, interaction 6.61 et effets P-Δ selon EN 1993-1-1."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.pitchedPortal.title"
+msgstr "Portique toit en pente 15 m"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.cantilever.title"
+msgstr "Potence acier HEA 200"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.cantileverCanopy.title"
+msgstr "Potence d'atelier 5 t"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
@@ -1099,6 +1139,21 @@ msgid "site.calc.ipe.faq.web.a"
 msgstr "Pour un IPE laminé soumis à la flexion simple, les âmes restent dans le domaine non-voilé (limites de classe respectées pour fy ≤ 460 MPa) sauf charges localisées très élevées ou cisaillement dominant : la vérification VEd/Vpl,Rd et la ripage de l'âme (§6.2.7) restent néanmoins calculées par l'atelier."
 
 #. js-lingui-explicit-id
+#: src/islands/hero-3d.tsx
+msgid "site.hero.model.continuousBeam"
+msgstr "Poutre 3 travées"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.continuousBeam.title"
+msgstr "Poutre continue 3 travées 18 m"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.glulamBeam.desc"
+msgstr "Poutre isostatique de 12 m en bois lamellé-collé GL24h. Flexion fm,k, cisaillement fv,k, vibration ELS et fluage kdef selon EN 1995-1-1."
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s1.body"
 msgstr "Poutre isostatique GL24h (fm,k = 24 MPa, fvk = 3,5 MPa, E0,mean = 11 500 MPa) section 160 × 320 mm, portée L = 6,00 m, classe de service 1 (couvert, chauffé), charge moyenne-terme (kmod = 0,8, γM = 1,3, kdef = 0,8). ELU q = 6,0 kN/m, ELS caractéristique q = 4,0 kN/m."
@@ -1109,9 +1164,29 @@ msgid "site.calc.ipe.s1.body"
 msgstr "Poutre isostatique IPE 300 en S235JR (fy = 235 MPa, E = 210 GPa, catalogue EN 10365 : Wpl,y = 628,4 cm³, Iy = 8 356 cm⁴), portée L = 6,00 m, appuis simples, pontage latéral continu (pas de déversement). Charges réparties : ELU q = 15 kN/m, ELS caractéristique q = 10 kN/m."
 
 #. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.glulamBeam.title"
+msgstr "Poutre lamellé-collé GL24h 12 m"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.compositeBeam.title"
+msgstr "Poutre mixte acier-béton"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.compositeBeam.desc"
+msgstr "Poutre mixte IPE 300 + dalle béton 150 mm, goujons connecteurs. Connexion partielle, largeur participante et phasage de construction selon EN 1994-1-1."
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s2.body"
 msgstr "Poutre sur deux appuis sous charge uniforme — moment sur appui nul, moment maximal à mi-portée :"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.warrenTruss.desc"
+msgstr "Poutre treillis Warren isostatique portée 24 m, hauteur 3 m, diagonales CHS 139,7×5. Flambement χz des membrures, déversement χLT et descente de charges nodale selon EN 1993-1-1."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1157,6 +1232,11 @@ msgstr "PRS / RHS / CHS"
 #: src/lib/content.ts
 msgid "site.faq.import.q"
 msgstr "Puis-je importer mes plans DXF ou STEP ?"
+
+#. js-lingui-explicit-id
+#: src/components/HeroViewport3D.tsx
+msgid "site.hero.svg.fallback"
+msgstr "q = {load} kN · Vue 3D indisponible (WebGL) — schéma de secours"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
@@ -1300,6 +1380,11 @@ msgid "site.hero.realtime"
 msgstr "Scène temps réel · WebGL"
 
 #. js-lingui-explicit-id
+#: src/components/HeroViewport3D.tsx
+msgid "site.hero.svg.aria"
+msgstr "Schéma structurel"
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.ec3.body"
 msgstr "Sections classes 1–4, χy / χz / χLT, Nb,Rd, Mc,Rd : chaque clause s'ouvre en formule KaTeX pas-à-pas, vérifiable par le contresignateur, avec empreinte SHA-256 du modèle."
@@ -1313,6 +1398,11 @@ msgstr "Sections légales"
 #: src/routes/legal/page.tsx
 msgid "site.legal.editeur.p3"
 msgstr "Signalement d'un contenu illicite : un courrier électronique de contact sera publié sur la présente page ; les demandes reçoivent une réponse dans un délai raisonnable conformément à la LCEN."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.offshoreSkid.desc"
+msgstr "Skid de module offshore 12×6 m multi-matériaux (acier + caillebotis). Inox 304L EN 1993-1-4, vent EN 1991-1-4, séisme EN 1998-1 et analyse modale."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -1379,6 +1469,26 @@ msgstr "Tous les Eurocodes structurels : actions, acier, béton, bois, aluminium
 #: src/routes/index/page.tsx
 msgid "site.landing.showcase.h2"
 msgstr "Tous les modèles métiers — lancez-les en un clic."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.howeTruss.title"
+msgstr "Treillis Howe industriel 28 m"
+
+#. js-lingui-explicit-id
+#: src/islands/hero-3d.tsx
+msgid "site.hero.model.warrenTruss"
+msgstr "Treillis Warren 24 m"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.warrenTruss.title"
+msgstr "Treillis Warren 24 m"
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.continuousBeam.desc"
+msgstr "Trois travées égales de 6 m, profilé continu IPE 300 sur poteaux. Redistribution des moments, réactions d'appui et flèche ELS L/250 selon EN 1993-1-1."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx

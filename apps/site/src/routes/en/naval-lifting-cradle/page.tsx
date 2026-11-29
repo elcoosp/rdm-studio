@@ -1,6 +1,12 @@
-/** `/en/naval-lifting-cradle` — English mirror of `/calcul-berceau-levage-naval`. */
-import CalculBerceauNavalPage from "../../calcul-berceau-levage-naval/page";
+import { I18nProvider } from "@lingui/react";
+import { activateSiteLocale, i18n } from "../../../i18n/i18n";
+import Page from "../../calcul-berceau-levage-naval/page";
 
-export default function EnNavalLiftingCradlePage(): React.ReactElement {
-  return <CalculBerceauNavalPage />;
+export default function LocalizedPage(): React.ReactElement {
+  activateSiteLocale("en");
+  return (
+    <I18nProvider i18n={i18n}>
+      <Page />
+    </I18nProvider>
+  );
 }

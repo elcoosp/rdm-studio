@@ -1,4 +1,5 @@
-import { Trans } from "@lingui/react";
+import { I18nProvider, Trans } from "@lingui/react";
+import { i18n as siteI18n } from "../../i18n/i18n";
 import { i18n } from "@lingui/core";
 import { docsHref } from "../../lib/env";
 import { currentSiteLocale } from "../../i18n/i18n";
@@ -37,6 +38,7 @@ function buildSections(): { id: string; label: string }[] {
 export default function LegalPage(): React.ReactElement {
   const home = currentSiteLocale() === "en" ? "/en" : "/";
   return (
+    <I18nProvider i18n={siteI18n}>
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <div className="grid gap-8 md:grid-cols-[220px_1fr]">
         {/* Section nav (anchor-synced with the footer links). */}
@@ -121,13 +123,13 @@ export default function LegalPage(): React.ReactElement {
               <p>
                 <Trans
                   id="site.legal.cgu.p1"
-                  message="Licence d'utilisation. RDM Studio est un logiciel libre, fourni gratuitement — pour un usage professionnel ou pédagogique — sous les termes de sa licence open source. Une seule édition, complète, gratuite à vie, sans compte, sans bridage et sans clé d'activation : il n'existe ni édition Pro payante, ni abonnement, ni licence perpétuelle à acheter."
+                  message="Licence d'utilisation. RDM Studio est un logiciel libre, fourni gratuitement — pour un usage professionnel ou pédagogique — sous les termes de sa licence open source. L'édition Open Source est complète, gratuite à vie, sans compte et sans aucun bridage des calculs. Seule l'option Branding Bureau d'Études (29 €/mois, sans engagement) personnalise le logo et le cartouche de vos résultats, notes PDF A4 et rapports .docx."
                 />
               </p>
               <p>
                 <Trans
                   id="site.legal.cgu.p2"
-                  message="Vente. Le logiciel étant gratuit et libre, aucune commande ni aucun paiement n'est requis pour l'utiliser. Les seules prestations facturées sont les services optionnels proposés sur demande — déploiement sur réseau interne fermé, gabarits et vérifications métiers sur mesure, support ingénieur dédié — qui font l'objet d'un devis ; leurs conditions (prix, délai, rétractation) figurent dans le devis accepté par le client."
+                  message="Vente. Le moteur de calcul étant 100 % gratuit, aucun paiement n'est requis pour calculer. L'option Branding Bureau d'Études (29 €/mois) est souscrite en ligne sans engagement et résiliable à tout moment ; le droit de rétractation de 14 jours s'applique conformément à la loi."
                 />
               </p>
               <p>
@@ -197,10 +199,11 @@ export default function LegalPage(): React.ReactElement {
           </section>
 
           <p className="font-data border-t border-hairline pt-4 text-[11px] text-ink-muted">
-            <Trans id="site.legal.updated" message="Dernière mise à jour : novembre 2026 — v2.2.0." />
+            <Trans id="site.legal.updated" message="Dernière mise à jour : novembre 2026 — v2.6.0." />
           </p>
         </div>
       </div>
     </div>
+    </I18nProvider>
   );
 }

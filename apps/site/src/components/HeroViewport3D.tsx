@@ -1,3 +1,4 @@
+import { i18n } from "../i18n/i18n";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Grid, OrbitControls } from "@react-three/drei";
@@ -526,7 +527,7 @@ export function HeroFallbackSvg({
         viewBox="0 0 420 240"
         className="h-full w-full"
         role="img"
-        aria-label="Schéma structurel"
+        aria-label={i18n._({ id: "site.hero.svg.aria", message: "Schéma structurel" })}
       >
         <g stroke="#E2E8F0" strokeWidth="1">
           {[0, 1, 2, 3, 4].map((i) => (
@@ -566,7 +567,7 @@ export function HeroFallbackSvg({
           fill="#94A3B8"
           className="font-data"
         >
-          {`q = ${loadKN} kN · Vue 3D indisponible (WebGL) — schéma de secours`}
+          {i18n._({ id: "site.hero.svg.fallback", message: "q = {load} kN · Vue 3D indisponible (WebGL) — schéma de secours", values: { load: loadKN } })}
         </text>
       </svg>
     </div>

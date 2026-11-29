@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { I18nProvider, Trans } from "@lingui/react";
-import { msg } from "@lingui/core/macro";
+import { I18nProvider, Trans, useLingui } from "@lingui/react";
 import type { MessageDescriptor } from "@lingui/core";
-import { i18n } from "../i18n/i18n";
+import { currentSiteLocale, i18n as siteI18n } from "../i18n/i18n";
 import { studioHref } from "../lib/env";
 import { HeroFallbackSvg, type HeroModel } from "../components/HeroViewport3D";
 import { trackSiteEvent, trackHero3dModelSwitched, trackHero3dLoadChanged, trackHeroCopyLinkClicked, trackHeroLaunchStudio } from "../lib/productTelemetry";
@@ -46,17 +45,30 @@ function heroDeflectionMm(loadKN: number): number {
 
 const HERO_MODELS: {
   value: HeroModel;
-  labelId: string;
-  label: string;
+  label: React.ReactNode;
   template: string;
 }[] = [
-  { value: "portal-frame", labelId: "site.hero.model.portalFrame", label: "Portique 18 m", template: "portal-frame" },
-  { value: "warren-truss", labelId: "site.hero.model.warrenTruss", label: "Treillis Warren 24 m", template: "warren-truss" },
-  { value: "continuous-beam", labelId: "site.hero.model.continuousBeam", label: "Poutre 3 travées", template: "continuous-beam" },
-  { value: "naval-cradle", labelId: "site.hero.model.navalCradle", label: "Berceau naval (DNV)", template: "naval-cradle" },
+  { value: "portal-frame", label: <Trans id="site.hero.model.portalFrame" message="Portique 18 m" />, template: "portal-frame" },
+  { value: "warren-truss", label: <Trans id="site.hero.model.warrenTruss" message="Treillis Warren 24 m" />, template: "warren-truss" },
+  { value: "continuous-beam", label: <Trans id="site.hero.model.continuousBeam" message="Poutre 3 travées" />, template: "continuous-beam" },
+  { value: "naval-cradle", label: <Trans id="site.hero.model.navalCradle" message="Berceau naval (DNV)" />, template: "naval-cradle" },
 ];
 
-export default function Hero3DIsland(): React.ReactElement {
+function renderHeroModelLabel(value: HeroModel): React.ReactNode {
+  switch (value) {
+    case "portal-frame":
+      return <Trans id="site.hero.model.portalFrame" message="Portique 18 m" />;
+    case "warren-truss":
+      return <Trans id="site.hero.model.warrenTruss" message="Treillis Warren 24 m" />;
+    case "continuous-beam":
+      return <Trans id="site.hero.model.continuousBeam" message="Poutre 3 travées" />;
+    case "naval-cradle":
+      return <Trans id="site.hero.model.navalCradle" message="Berceau naval (DNV)" />;
+  }
+}
+
+function Hero3DContent(): React.ReactElement {
+  const { i18n } = useLingui();
   const [model, setModel] = useState<HeroModel>("portal-frame");
   const [loadKN, setLoadKN] = useState(60);
   // Client-only mount: the prerender (and the first client render, matching
@@ -66,12 +78,7 @@ export default function Hero3DIsland(): React.ReactElement {
   useEffect(() => {
     setMounted(true);
   }, []);
-  const options = useMemo<SegmentedOption[]>(
-    () => HERO_MODELS.map((m) => ({ value: m.value, label: i18n._(m.label) })),
-    // The singleton's locale is set by the layout before mount; re-resolve
-    // if it ever changes (the provider re-renders this tree on change).
-    [i18n.locale],
-  );
+  const options: SegmentedOption[] = HERO_MODELS.map((m) => ({ value: m.value, label: m.label }));
   const massKg =
     model === "portal-frame"
       ? 1183
@@ -84,7 +91,6 @@ export default function Hero3DIsland(): React.ReactElement {
   const deflection = heroDeflectionMm(loadKN);
   const template = HERO_MODELS.find((m) => m.value === model)?.template ?? "portique";
   return (
-    <I18nProvider i18n={i18n}>
       <div
         className="overflow-hidden rounded-[8px] border border-hairline bg-canvas"
         data-testid="hero-3d-panel"
@@ -94,7 +100,7 @@ export default function Hero3DIsland(): React.ReactElement {
           <SegmentedControl
             size="sm"
             options={options}
-            label={i18n._({ id: "site.hero.model.label", message: "Modèle" })}
+            label={siteI18n._({ id: "site.hero.model.label", message: "Modèle" })}
             value={model}
             onValueChange={(next) => {
               const m = next as HeroModel;
@@ -203,6 +209,13 @@ export default function Hero3DIsland(): React.ReactElement {
           </div>
         </div>
       </div>
+  );
+}
+
+export default function Hero3DIsland(): React.ReactElement {
+  return (
+    <I18nProvider i18n={siteI18n}>
+      <Hero3DContent />
     </I18nProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { i18n } from "../i18n/i18n";
 import { createElement, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
@@ -403,14 +404,15 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
     const ro = new ResizeObserver(resize);
     ro.observe(host);
     resize();
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
     const v = new THREE.Vector3();
     const inv = new THREE.Matrix4();
     let rafId = 0;
     let disposed = false;
     const loop = () => {
       if (disposed) return;
-      const dt = clock.getDelta();
+      timer.update();
+      const dt = timer.getDelta();
       if (!reducedMotion) {
         uTime.value += dt;
       }
@@ -474,7 +476,7 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
     "data-testid": "spectral-logo-cube",
     role: "img",
     "aria-label": "RDM Studio",
-    title: "Glisser pour pivoter · Double-clic pour réinitialiser",
+    title: i18n._({ id: "site.hero.cube.title", message: "Glisser pour pivoter · Double-clic pour réinitialiser" }),
     style: {
       position: "relative",
       width: 96,

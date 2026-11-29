@@ -6,7 +6,7 @@ import { formatter } from "@lingui/format-po";
 // scoped to the site's two locales (fr source, en translation).
 export default defineConfig({
   sourceLocale: "fr",
-  locales: ["fr", "en"],
+  locales: ["fr", "en", "de", "es"],
   catalogs: [
     {
       path: "<rootDir>/src/i18n/locales/{locale}",

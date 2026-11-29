@@ -1,6 +1,12 @@
-/** `/en/portal-frame-eurocode-3` — English mirror of `/calcul-portique-eurocode-3`. */
-import CalculPortiquePage from "../../calcul-portique-eurocode-3/page";
+import { I18nProvider } from "@lingui/react";
+import { activateSiteLocale, i18n } from "../../../i18n/i18n";
+import Page from "../../calcul-portique-eurocode-3/page";
 
-export default function EnPortalFramePage(): React.ReactElement {
-  return <CalculPortiquePage />;
+export default function LocalizedPage(): React.ReactElement {
+  activateSiteLocale("en");
+  return (
+    <I18nProvider i18n={i18n}>
+      <Page />
+    </I18nProvider>
+  );
 }

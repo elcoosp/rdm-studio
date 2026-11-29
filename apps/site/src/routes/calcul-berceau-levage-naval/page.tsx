@@ -1,4 +1,5 @@
-import { Trans } from "@lingui/react";
+import { I18nProvider, Trans } from "@lingui/react";
+import { i18n as siteI18n } from "../../i18n/i18n";
 import { i18n } from "@lingui/core";
 import { Breadcrumb, DocsHandoff, FaqList, Formula, SeoCta } from "../../components/seo";
 
@@ -55,6 +56,7 @@ function buildFaqNaval(): { q: string; a: string }[] {
 
 export default function CalculBerceauNavalPage(): React.ReactElement {
   return (
+    <I18nProvider i18n={siteI18n}>
     <article className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <Breadcrumb
         page={i18n._({ id: "site.calc.naval.breadcrumb", message: "Calcul de berceau de levage naval" })}
@@ -208,5 +210,6 @@ export default function CalculBerceauNavalPage(): React.ReactElement {
         <FaqList items={buildFaqNaval()} />
       </div>
     </article>
+    </I18nProvider>
   );
 }

@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
-import { I18nProvider, Trans } from "@lingui/react";
-import { msg } from "@lingui/core/macro";
+import { I18nProvider, Trans, useLingui } from "@lingui/react";
 import type { MessageDescriptor } from "@lingui/core";
-import { i18n } from "../i18n/i18n";
+import { currentSiteLocale, i18n as siteI18n } from "../i18n/i18n";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
 import { Button } from "@rdm-studio/ui/primitives";
 import { studioHref } from "../lib/env";
@@ -32,87 +31,127 @@ import { trackSiteEvent, trackShowcaseFilterChanged, trackShowcaseModelViewed, t
 
 type Filter = "all" | Sector;
 
-const FILTERS: { value: Filter; label: MessageDescriptor }[] = [
-  { value: "all", label: msg({ id: "site.showcase.filter.all", message: "Tous (15)" }) },
-  { value: "Naval & Lifting", label: msg({ id: "site.showcase.filter.naval", message: "Naval & Levage" }) },
-  { value: "Building & Framing", label: msg({ id: "site.showcase.filter.building", message: "Bâtiment & Charpente" }) },
-  { value: "Bridges & Frames", label: msg({ id: "site.showcase.filter.bridges", message: "Passerelles & Ossatures" }) },
-  { value: "Timber & Multi-Material", label: msg({ id: "site.showcase.filter.timber", message: "Bois & Multi-matériaux" }) },
+const FILTERS: { value: Filter; label: React.ReactNode }[] = [
+  { value: "all", label: <Trans id="site.showcase.filter.all" message="Tous (15)" /> },
+  { value: "Naval & Lifting", label: <Trans id="site.showcase.filter.naval" message="Naval & Levage" /> },
+  { value: "Building & Framing", label: <Trans id="site.showcase.filter.building" message="Bâtiment & Charpente" /> },
+  { value: "Bridges & Frames", label: <Trans id="site.showcase.filter.bridges" message="Passerelles & Ossatures" /> },
+  { value: "Timber & Multi-Material", label: <Trans id="site.showcase.filter.timber" message="Bois & Multi-matériaux" /> },
 ];
 
-/** French display names for the gallery (canonical English slugs stay in URLs). */
-const FR_TITLE: Record<string, string> = {
-  "portal-frame": "Portique acier 18 m",
-  "warren-truss": "Treillis Warren 24 m",
-  "continuous-beam": "Poutre continue 3 travées 18 m",
-  "cantilever": "Potence acier HEA 200",
-  "pitched-portal": "Portique toit en pente 15 m",
-  "pratt-truss": "Pont treillis Pratt 30 m",
-  "howe-truss": "Treillis Howe industriel 28 m",
-  "braced-frame": "Cadre contreventé 3 étages",
-  "cantilever-canopy": "Potence d'atelier 5 t",
-  "pedestrian-bridge": "Passerelle piétonne 40 m",
-  "naval-cradle": "Berceau de transport naval DNV",
-  "lifting-beam": "Palonnier de levage 20 t EN 13155",
-  "offshore-skid": "Châssis offshore",
-  "glulam-beam": "Poutre lamellé-collé GL24h 12 m",
-  "composite-beam": "Poutre mixte acier-béton",
-};
+function renderFilterLabel(value: Filter): React.ReactNode {
+  switch (value) {
+    case "all":
+      return <Trans id="site.showcase.filter.all" message="Tous (15)" />;
+    case "Naval & Lifting":
+      return <Trans id="site.showcase.filter.naval" message="Naval & Levage" />;
+    case "Building & Framing":
+      return <Trans id="site.showcase.filter.building" message="Bâtiment & Charpente" />;
+    case "Bridges & Frames":
+      return <Trans id="site.showcase.filter.bridges" message="Passerelles & Ossatures" />;
+    case "Timber & Multi-Material":
+      return <Trans id="site.showcase.filter.timber" message="Bois & Multi-matériaux" />;
+  }
+}
 
-/** English descriptions (the catalog holds the French ones). */
-const EN_DESCRIPTION: Record<string, string> = {
-  "portal-frame":
-    "Single-bay portal with HEA 200 columns and IPE 300 rafter, fixed-pinned bases. Flexural buckling χy, interaction 6.61 and second-order P-Δ effects to EN 1993-1-1.",
-  "warren-truss":
-    "Simply supported Warren truss, 24 m span, 3 m deep, CHS 139.7×5 diagonals. Chord buckling χz, lateral-torsional buckling χLT and nodal load distribution to EN 1993-1-1.",
-  "continuous-beam":
-    "Three equal 6 m spans, continuous IPE 300 on columns. Moment redistribution, support reactions and SLS deflection L/250 to EN 1993-1-1.",
-  "cantilever":
-    "6 m HEA 200 cantilever fixed at the base. Lateral-torsional buckling χLT, tip deflection and moment/shear check at the fixity to EN 1993-1-1.",
-  "pitched-portal":
-    "Pitched-roof portal, 15 m span, 15° pitch, tapered IPE sections. Snow to EN 1991-1-3, wind to EN 1991-1-4 and plastic class-1 design to EC3.",
-  "pratt-truss":
-    "Simply supported 30 m Pratt truss for a pedestrian and cycle bridge. Bridge rules to EN 1993-2, fatigue check and LM1 traffic load to EN 1991-2.",
-  "howe-truss":
-    "28 m Howe truss supporting a crane runway. Crane-supporting structures to EN 1993-6, dynamic amplification φ and lateral buckling of compressed chords.",
-  "braced-frame":
-    "Three-storey office steel frame with concentric bracing. Seismic to EN 1998-1 (CQC/SRSS), wind to EN 1991-1-4, member checks to EN 1993-1-1 and one-click Pareto optimizer.",
-  "cantilever-canopy":
-    "8 m architectural cantilever canopy, tapered CHS 219.1×8 section. Wind suction to EN 1991-1-4, snow drift and SLS vibration f₁ > 3 Hz.",
-  "pedestrian-bridge":
-    "40 m tied-arch footbridge, S355 J2. Fatigue to EN 1993-2, crowd load to EN 1991-2 and vertical acceleration comfort limit 0.5 m/s².",
-  "naval-cradle":
-    "120 t launching cradle on 3-axle rail bogies. Member checks to EN 1993-1-1, rail loads to EN 1991-2 and (ax, ay, az) × g acceleration field for transport.",
-  "lifting-beam":
-    "20 t lifting beam, 6 m span, IPE 500 with stiffeners. Lateral-torsional buckling χLT to EN 1993-1-1, modal natural frequencies f₁..f₆ and dynamic amplification for crane hooks.",
-  "offshore-skid":
-    "12×6 m offshore module skid, multi-material (steel + grating). Stainless 304L to EN 1993-1-4, wind to EN 1991-1-4, seismic to EN 1998-1 and modal analysis.",
-  "glulam-beam":
-    "Simply supported 12 m GL24h glulam beam. Bending fm,k, shear fv,k, SLS vibration and creep kdef to EN 1995-1-1.",
-  "composite-beam":
-    "Composite beam IPE 300 + 150 mm concrete slab, headed studs. Partial connection, effective width and construction stages to EN 1994-1-1.",
-};
+function getModelCopy(i18n: typeof siteI18n, slug: string, fallbackTitle: string, fallbackDesc: string): { title: string; description: string } {
+  switch (slug) {
+    case "portal-frame":
+      return {
+        title: i18n._({ id: "site.showcase.model.portalFrame.title", message: "Portique acier 18 m" }),
+        description: i18n._({ id: "site.showcase.model.portalFrame.desc", message: "Portique simple travée poteaux HEA 200 et traverse IPE 300, pieds encastrés-articulés. Flambement χy, interaction 6.61 et effets P-Δ selon EN 1993-1-1." }),
+      };
+    case "warren-truss":
+      return {
+        title: i18n._({ id: "site.showcase.model.warrenTruss.title", message: "Treillis Warren 24 m" }),
+        description: i18n._({ id: "site.showcase.model.warrenTruss.desc", message: "Poutre treillis Warren isostatique portée 24 m, hauteur 3 m, diagonales CHS 139,7×5. Flambement χz des membrures, déversement χLT et descente de charges nodale selon EN 1993-1-1." }),
+      };
+    case "continuous-beam":
+      return {
+        title: i18n._({ id: "site.showcase.model.continuousBeam.title", message: "Poutre continue 3 travées 18 m" }),
+        description: i18n._({ id: "site.showcase.model.continuousBeam.desc", message: "Trois travées égales de 6 m, profilé continu IPE 300 sur poteaux. Redistribution des moments, réactions d'appui et flèche ELS L/250 selon EN 1993-1-1." }),
+      };
+    case "cantilever":
+      return {
+        title: i18n._({ id: "site.showcase.model.cantilever.title", message: "Potence acier HEA 200" }),
+        description: i18n._({ id: "site.showcase.model.cantilever.desc", message: "Console HEA 200 de 6 m encastrée en pied. Déversement χLT, flèche en bout et vérification moment/effort tranchant à l'encastrement selon EN 1993-1-1." }),
+      };
+    case "pitched-portal":
+      return {
+        title: i18n._({ id: "site.showcase.model.pitchedPortal.title", message: "Portique toit en pente 15 m" }),
+        description: i18n._({ id: "site.showcase.model.pitchedPortal.desc", message: "Portique à versants inclinés, portée 15 m, pente 15°, jarrets IPE. Neige EN 1991-1-3, vent EN 1991-1-4 et calcul plastique classe 1 selon EC3." }),
+      };
+    case "pratt-truss":
+      return {
+        title: i18n._({ id: "site.showcase.model.prattTruss.title", message: "Pont treillis Pratt 30 m" }),
+        description: i18n._({ id: "site.showcase.model.prattTruss.desc", message: "Pont-treillis Pratt isostatique de 30 m pour passerelle piétonne et cyclable. Règles ponts EN 1993-2, fatigue et convoi routier LM1 selon EN 1991-2." }),
+      };
+    case "howe-truss":
+      return {
+        title: i18n._({ id: "site.showcase.model.howeTruss.title", message: "Treillis Howe industriel 28 m" }),
+        description: i18n._({ id: "site.showcase.model.howeTruss.desc", message: "Ferme Howe de 28 m supportant un chemin de roulement de pont roulant. Charpentes de levage EN 1993-6, majoration dynamique φ et flambement latéral des membrures comprimées." }),
+      };
+    case "braced-frame":
+      return {
+        title: i18n._({ id: "site.showcase.model.bracedFrame.title", message: "Cadre contreventé 3 étages" }),
+        description: i18n._({ id: "site.showcase.model.bracedFrame.desc", message: "Ossature métallique de bureaux R+2 à palées de stabilité centrées. Séisme EN 1998-1 (CQC/SRSS), vent EN 1991-1-4, vérifications EC3 et optimiseur Pareto en un clic." }),
+      };
+    case "cantilever-canopy":
+      return {
+        title: i18n._({ id: "site.showcase.model.cantileverCanopy.title", message: "Potence d'atelier 5 t" }),
+        description: i18n._({ id: "site.showcase.model.cantileverCanopy.desc", message: "Auvent porte-à-faux architectural de 8 m, section CHS 219,1×8. Soulèvement au vent EN 1991-1-4, accumulation de neige et vibration ELS f₁ > 3 Hz." }),
+      };
+    case "pedestrian-bridge":
+      return {
+        title: i18n._({ id: "site.showcase.model.pedestrianBridge.title", message: "Passerelle piétonne 40 m" }),
+        description: i18n._({ id: "site.showcase.model.pedestrianBridge.desc", message: "Passerelle bow-string de 40 m en acier S355 J2. Fatigue selon EN 1993-2, charge de foule EN 1991-2 et critère de confort vibratoire vertical 0,5 m/s²." }),
+      };
+    case "naval-cradle":
+      return {
+        title: i18n._({ id: "site.showcase.model.navalCradle.title", message: "Berceau de transport naval DNV" }),
+        description: i18n._({ id: "site.showcase.model.navalCradle.desc", message: "Berceau de mise à l'eau 120 t sur bogies ferroviaires 3 essieux. Vérifications barres EN 1993-1-1, charges rail EN 1991-2 et champ d'accélération (ax, ay, az) × g pour transport." }),
+      };
+    case "lifting-beam":
+      return {
+        title: i18n._({ id: "site.showcase.model.liftingBeam.title", message: "Palonnier de levage 20 t EN 13155" }),
+        description: i18n._({ id: "site.showcase.model.liftingBeam.desc", message: "Palonnier de levage 20 t, portée 6 m, IPE 500 raidisseur. Déversement χLT selon EN 1993-1-1, fréquences propres modales f₁..f₆ et coefficient dynamique d'élingage." }),
+      };
+    case "offshore-skid":
+      return {
+        title: i18n._({ id: "site.showcase.model.offshoreSkid.title", message: "Châssis offshore" }),
+        description: i18n._({ id: "site.showcase.model.offshoreSkid.desc", message: "Skid de module offshore 12×6 m multi-matériaux (acier + caillebotis). Inox 304L EN 1993-1-4, vent EN 1991-1-4, séisme EN 1998-1 et analyse modale." }),
+      };
+    case "glulam-beam":
+      return {
+        title: i18n._({ id: "site.showcase.model.glulamBeam.title", message: "Poutre lamellé-collé GL24h 12 m" }),
+        description: i18n._({ id: "site.showcase.model.glulamBeam.desc", message: "Poutre isostatique de 12 m en bois lamellé-collé GL24h. Flexion fm,k, cisaillement fv,k, vibration ELS et fluage kdef selon EN 1995-1-1." }),
+      };
+    case "composite-beam":
+      return {
+        title: i18n._({ id: "site.showcase.model.compositeBeam.title", message: "Poutre mixte acier-béton" }),
+        description: i18n._({ id: "site.showcase.model.compositeBeam.desc", message: "Poutre mixte IPE 300 + dalle béton 150 mm, goujons connecteurs. Connexion partielle, largeur participante et phasage de construction selon EN 1994-1-1." }),
+      };
+    default:
+      return { title: fallbackTitle, description: fallbackDesc };
+  }
+}
 
-export default function ShowcaseTabsIsland(): React.ReactElement {
+function ShowcaseTabsContent(): React.ReactElement {
+  const { i18n } = useLingui();
   const [sector, setSector] = useState<Filter>("all");
-  const locale = i18n.locale === "en" ? "en" : "fr";
+  const locale = currentSiteLocale();
   const models = useMemo<EngineeringModel[]>(() => {
     if (sector === "all") return ENGINEERING_CATALOG;
     return ENGINEERING_CATALOG.filter((m) => m.sector === sector);
   }, [sector]);
   const count = models.length;
-  const filterOptions = useMemo(
-    () => FILTERS.map((f) => ({ value: f.value, label: i18n._(f.label) })),
-    // Re-resolve when the locale changes (the provider re-renders on change).
-    [i18n.locale],
-  );
+  const filterOptions = FILTERS.map((f) => ({ value: f.value, label: f.label }));
   const numberFormat = useMemo(
     () => new Intl.NumberFormat(locale === "en" ? "en-US" : "fr-FR"),
     [locale],
   );
 
   return (
-    <I18nProvider i18n={i18n}>
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-3 border-b border-hairline pb-2">
           <SegmentedControl
@@ -140,13 +179,8 @@ export default function ShowcaseTabsIsland(): React.ReactElement {
               '<svg ',
               '<svg width="100%" height="100%" ',
             );
-            const title = locale === "en" ? model.title : (FR_TITLE[model.slug] ?? model.title);
-            const sectorLabel =
-              locale === "en"
-                ? model.sector
-                : (() => { const found = FILTERS.find((f) => f.value === model.sector); return found !== undefined ? i18n._(found.label) : model.sector; })();
-            const description =
-              locale === "en" ? (EN_DESCRIPTION[model.slug] ?? model.description) : model.description;
+            const { title, description } = getModelCopy(siteI18n, model.slug, model.title, model.description);
+            const sectorLabel = FILTERS.find((f) => f.value === model.sector)?.label ?? model.sector;
             return (
                 <article
                   key={model.slug}
@@ -224,6 +258,13 @@ export default function ShowcaseTabsIsland(): React.ReactElement {
           })}
         </div>
       </div>
+  );
+}
+
+export default function ShowcaseTabsIsland(): React.ReactElement {
+  return (
+    <I18nProvider i18n={siteI18n}>
+      <ShowcaseTabsContent />
     </I18nProvider>
   );
 }

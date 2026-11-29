@@ -421,6 +421,7 @@ export function Tooltip({
     onKeyDown: chain(children.props.onKeyDown, triggerProps.onKeyDown),
   });
 
+  const isHydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
   const anchorRef = useRef<HTMLSpanElement | null>(null);
   const [coords, setCoords] = useState<{ left: number; top: number; bottom: number } | null>(null);
 
@@ -521,7 +522,7 @@ export function Tooltip({
   return (
     <span ref={anchorRef} className={`relative inline-flex ${className}`}>
       {trigger}
-      {typeof document !== "undefined" ? createPortal(popup, document.body) : null}
+      {isHydrated ? createPortal(popup, document.body) : null}
     </span>
   );
 }

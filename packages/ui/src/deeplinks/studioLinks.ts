@@ -1,3 +1,6 @@
+export const SITE_LOCALES = ["fr", "en", "de", "es"] as const;
+export type SiteLocale = (typeof SITE_LOCALES)[number];
+
 /**
  * Typed studio URL builder for deep links across apps/site, apps/docs, apps/web
  * Canonical English query parameters with silent French alias support
@@ -10,8 +13,8 @@ export interface StudioUrlParams {
   step?: "geometry" | "supports" | "loads" | "results" | "report";
   /** Canonical English template slug (14 models) */
   template?: string;
-  /** Locale: "fr" | "en" — activates requested locale on entry */
-  lang?: "fr" | "en";
+  /** Locale: SiteLocale — activates requested locale on entry */
+  lang?: SiteLocale;
   /** Project case ID for sharing */
   caseId?: string;
   /** Load combination selector (e.g., "ULS:0", "SLS:0", "MODE:0") */
@@ -63,7 +66,7 @@ export function buildStudioUrl(params: StudioUrlParams): string {
 export function buildTryInStudioUrl(params: {
   baseUrl: string;
   template: string;
-  lang?: "fr" | "en";
+  lang?: SiteLocale;
   step?: StudioUrlParams["step"];
 }): string {
   return buildStudioUrl({
@@ -79,7 +82,7 @@ export function buildTryInStudioUrl(params: {
  */
 export const studioLinks = {
   /** Open a template at the geometry step */
-  template: (baseUrl: string, template: string, lang: "fr" | "en" = "fr") =>
+  template: (baseUrl: string, template: string, lang: SiteLocale = "fr") =>
     buildStudioUrl({ baseUrl, step: "geometry", template, lang }),
 
   /** Open at results step with specific combination and scale */
@@ -87,22 +90,22 @@ export const studioLinks = {
     combo?: string;
     scale?: "ec3" | "svm" | "auto";
     sls?: 200 | 250 | 300;
-    lang?: "fr" | "en";
+    lang?: SiteLocale;
   }) => buildStudioUrl({ baseUrl, step: "results", ...options }),
 
   /** Open report with shared case ID */
-  report: (baseUrl: string, caseId: string, lang: "fr" | "en" = "fr") =>
+  report: (baseUrl: string, caseId: string, lang: SiteLocale = "fr") =>
     buildStudioUrl({ baseUrl, step: "report", caseId, lang }),
 
   /** Open optimizer modal */
-  optimizer: (baseUrl: string, lang: "fr" | "en" = "fr") =>
+  optimizer: (baseUrl: string, lang: SiteLocale = "fr") =>
     buildStudioUrl({ baseUrl, step: "results", modal: "optim", lang }),
 
   /** Open scenario comparator */
-  compare: (baseUrl: string, lang: "fr" | "en" = "fr") =>
+  compare: (baseUrl: string, lang: SiteLocale = "fr") =>
     buildStudioUrl({ baseUrl, step: "results", modal: "compare", lang }),
 
   /** Open 3D force diagrams */
-  diagrams3d: (baseUrl: string, lang: "fr" | "en" = "fr") =>
+  diagrams3d: (baseUrl: string, lang: SiteLocale = "fr") =>
     buildStudioUrl({ baseUrl, step: "results", diagrams: 1, lang }),
 } as const;

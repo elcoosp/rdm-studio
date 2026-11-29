@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";
-import { SegmentedControl } from "@rdm-studio/ui/interior";
+import { Island } from "@oxide-fw/react";
+import LocaleSelectIsland from "../islands/locale-select";
 import { BrandMark } from "@rdm-studio/ui/primitives";
 import { docsHref, studioHref } from "../lib/env";
 import { activateSiteLocale, currentSiteLocale, i18n } from "../i18n/i18n";
-import { trackSiteEvent, trackLocaleSwitched } from "../lib/productTelemetry";
+import { trackSiteEvent } from "../lib/productTelemetry";
 import {
   localeFromPath,
   normalizeRoutePath,
-  pairedRoute,
   type SiteLocale,
 } from "../lib/i18nRoutes";
 import "../styles/app.css";
@@ -45,12 +45,10 @@ export const meta = {
 
 /** Prefix a site path with the EN locale segment (FR is the root). */
 function locPath(locale: SiteLocale, path: string): string {
-  return locale === "en" ? `/en${path}` : path;
+  return locale === "fr" ? path : `/${locale}${path}`;
 }
 
-function MarketingHeader({ route, url }: { route?: string; url?: string }) {
-  const locale = currentSiteLocale();
-  const currentPath = normalizeRoutePath(route ?? url);
+function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentPath: string }) {
   const home = locPath(locale, "/");
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-panel/95 backdrop-blur">
@@ -97,26 +95,26 @@ function MarketingHeader({ route, url }: { route?: string; url?: string }) {
           </a>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <SegmentedControl
-            size="sm"
-            testId="locale-switcher"
-            label={i18n._({ id: "site.header.language.label", message: "Langue" })}
-            options={[
-              { value: "fr", label: "FR" },
-              { value: "en", label: "EN" },
-            ]}
-            value={locale}
-            onValueChange={(next) => {
-              const from = locale;
-              const to = next as SiteLocale;
-              void trackLocaleSwitched(from, to);
-              window.location.href = pairedRoute(currentPath, next as SiteLocale);
+          <Island
+            component="LocaleSelect"
+            chunk="LocaleSelect"
+            strategy="load"
+            props={{
+              locale,
+              currentPath,
+              ariaLabel: i18n._({ id: "site.header.language.label", message: "Langue" }),
             }}
-          />
+          >
+            <LocaleSelectIsland
+              locale={locale}
+              currentPath={currentPath}
+              ariaLabel={i18n._({ id: "site.header.language.label", message: "Langue" })}
+            />
+          </Island>
           <a
             href={studioHref("/geometry")}
             data-testid="cta-open-studio"
-            className="hidden items-center gap-1 rounded bg-accent px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-accent-strong sm:flex"
+            className="hidden h-8 items-center gap-1 rounded bg-accent px-3 text-[13px] font-semibold text-white hover:bg-accent-strong sm:flex"
             onClick={() => void trackSiteEvent("seo_page_cta_clicked", { template: "home" })}
           >
             <Trans id="site.header.cta.openStudio" message="Ouvrir l'atelier 3D" />
@@ -128,8 +126,7 @@ function MarketingHeader({ route, url }: { route?: string; url?: string }) {
   );
 }
 
-function MarketingFooter() {
-  const locale = currentSiteLocale();
+function MarketingFooter({ locale }: { locale: SiteLocale }) {
   const home = locPath(locale, "/");
   const legal = locPath(locale, "/legal");
   return (
@@ -246,13 +243,16 @@ export default function RootLayout({ children, route, url }: Props) {
   // Locale first: every string below (header, footer, page, islands)
   // reads the singleton, so the route's locale must be active before the
   // first render — SSR and client hydration both enter through here.
-  activateSiteLocale(localeFromPath(route ?? url));
+  const rawPath = route ?? url ?? (typeof window !== "undefined" ? window.location.pathname : "/");
+  const currentPath = normalizeRoutePath(rawPath);
+  const locale = localeFromPath(rawPath);
+  activateSiteLocale(locale);
   return (
     <I18nProvider i18n={i18n}>
       <div className="flex min-h-[100dvh] flex-col bg-canvas">
-        <MarketingHeader route={route} url={url} />
+        <MarketingHeader locale={locale} currentPath={currentPath} />
         <main className="flex-1">{children}</main>
-        <MarketingFooter />
+        <MarketingFooter locale={locale} />
       </div>
     </I18nProvider>
   );

@@ -1,6 +1,12 @@
-/** `/en/legal` — English mirror of `/legal`. */
-import LegalPage from "../../legal/page";
+import { I18nProvider } from "@lingui/react";
+import { activateSiteLocale, i18n } from "../../../i18n/i18n";
+import Page from "../../legal/page";
 
-export default function EnLegalPage(): React.ReactElement {
-  return <LegalPage />;
+export default function LocalizedPage(): React.ReactElement {
+  activateSiteLocale("en");
+  return (
+    <I18nProvider i18n={i18n}>
+      <Page />
+    </I18nProvider>
+  );
 }

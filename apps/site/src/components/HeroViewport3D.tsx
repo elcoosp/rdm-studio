@@ -119,6 +119,8 @@ const MEMBER_SIZE: Record<HeroBeam["kind"], [number, number]> = {
 
 /** Shared unit axis for the segment quaternion (allocation-free). */
 const X_AXIS = new THREE.Vector3(1, 0, 0);
+const _MID = new THREE.Vector3();
+const _DIR = new THREE.Vector3();
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 
 /** Naval cradle acceleration field (ax, ay, az) × g: lateral 0,8 g,
@@ -179,16 +181,16 @@ function Member({ beam, loadKN }: { beam: HeroBeam; loadKN: number }) {
       const f1 = 4 * t1 * (1 - t1);
       const z0 = a.z - amplitude * f0;
       const z1 = b.z - amplitude * f1;
-      const mid = new THREE.Vector3(
+      _MID.set(
         a.x + ((b.x - a.x) * (t0 + t1)) / 2,
         a.y + ((b.y - a.y) * (t0 + t1)) / 2,
         (z0 + z1) / 2,
       );
-      seg.position.copy(mid);
-      const dir = new THREE.Vector3(b.x - a.x, b.y - a.y, z1 - z0).normalize();
+      seg.position.copy(_MID);
+      _DIR.set(b.x - a.x, b.y - a.y, z1 - z0).normalize();
       const quat = segQuats[i];
       if (quat !== undefined) {
-        quat.setFromUnitVectors(X_AXIS, dir);
+        quat.setFromUnitVectors(X_AXIS, _DIR);
         seg.quaternion.copy(quat);
       }
     }

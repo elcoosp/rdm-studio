@@ -59,29 +59,25 @@ test("showcase launch opens the studio with the matching template", async ({ pag
   await expect(page.getByText("Portique 18 m").first()).toBeVisible({ timeout: 15_000 });
 });
 
-test("pricing section opens the licence modal and activates the demo Pro", async ({ page }) => {
+test("pricing section opens the branding modal (29 €/mois) with 0 € open-source tier", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await expect(page.getByTestId("pricing-free")).toContainText("0 €");
+  await expect(page.getByTestId("pricing-pro")).toContainText("29 €/mois");
   await page.getByTestId("pricing-pro-cta").click();
   await expect(page.getByTestId("license-modal")).toBeVisible();
-  await page.getByTestId("license-demo").click();
-  // The studio header badge reflects the Pro tier immediately.
-  await page.goto("/geometry");
-  await expect(page.getByTestId("license-badge")).toContainText("Pro");
+  await expect(page.getByTestId("license-modal")).toContainText("29 €/mois");
 });
 
-test("licence modal validates the RDM-PRO- key prefix", async ({ page }) => {
-  // v2.1.1: the license badge is a 2xl+ header pill — open it at 1920×900.
+test("licence badge opens the Open Source & firm branding modal", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 900 });
   await page.goto("/geometry");
+  await expect(page.getByTestId("license-badge")).toContainText("Open Source");
   await page.getByTestId("license-badge").click();
   await expect(page.getByTestId("license-modal")).toBeVisible();
-  await page.getByTestId("license-key-input").fill("WRONG-KEY-123");
-  await page.getByTestId("license-activate").click();
-  await expect(page.getByText("Une clé valide commence par RDM-PRO-.")).toBeVisible();
-  await page.getByTestId("license-key-input").fill("RDM-PRO-ABCD-1234-EFGH");
-  await page.getByTestId("license-activate").click();
-  await expect(page.getByTestId("license-badge")).toContainText("Pro");
+  await expect(page.getByTestId("license-edition")).toContainText("0 €");
 });
 
 test("legal page covers LCEN, CGU/CGV, RGPD and the responsibility clause", async ({ page }) => {

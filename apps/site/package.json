@@ -11,7 +11,10 @@
     "routes": "oxide routes",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "i18n:extract": "lingui extract",
-    "i18n:compile": "lingui compile --typescript"
+    "i18n:compile": "lingui compile --typescript",
+    "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
+    "predev": "pnpm run sync:assets",
+    "prebuild": "pnpm run sync:assets"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

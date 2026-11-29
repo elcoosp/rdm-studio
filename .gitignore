@@ -51,3 +51,10 @@ docs/releases/illustrations/raw/
 packages/ui/dist/
 .vercel
 .env*
+
+# Synced from packages/brand-studio/assets at predev/prebuild
+apps/*/public/illustrations/
+apps/web/public/logo-rdm-studio.png
+apps/site/public/logo-rdm-studio.png
+apps/docs/public/logo.png
+apps/docs/src/assets/logo.png

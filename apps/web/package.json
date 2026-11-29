@@ -10,7 +10,10 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "i18n:extract": "lingui extract",
-    "i18n:compile": "lingui compile --namespace es"
+    "i18n:compile": "lingui compile --namespace es",
+    "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
+    "predev": "pnpm run sync:assets",
+    "prebuild": "pnpm run sync:assets"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

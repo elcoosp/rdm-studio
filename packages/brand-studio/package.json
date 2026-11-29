@@ -11,7 +11,8 @@
     "render": "node src/cli.ts render",
     "sync": "node src/cli.ts sync",
     "prompts": "node src/cli.ts prompts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "node -e \"process.exit(0)\""
   },
   "dependencies": {
     "@rdm-studio/ui": "workspace:*",

@@ -11,7 +11,10 @@
     "typecheck": "astro check --minimumFails error",
     "lint": "docs-toolkit-lint",
     "qa:components": "docs-toolkit-qa-components",
-    "qa": "docs-toolkit-qa-screenshots"
+    "qa": "docs-toolkit-qa-screenshots",
+    "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
+    "predev": "pnpm run sync:assets",
+    "prebuild": "pnpm run sync:assets"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.1",

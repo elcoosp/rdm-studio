@@ -581,11 +581,19 @@ function SupportsPage() {
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (filteredNodes.length === 0) return;
-                  const idx = selectedNodeId === null ? -1 : filteredNodes.findIndex((n) => n.id === selectedNodeId);
+                  const idx =
+                    selectedNodeId === null
+                      ? -1
+                      : filteredNodes.findIndex((n) => n.id === selectedNodeId);
                   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                     e.preventDefault();
                     const step = e.key === "ArrowDown" ? 1 : -1;
-                    const nextIdx = idx === -1 ? (step > 0 ? 0 : filteredNodes.length - 1) : Math.max(0, Math.min(filteredNodes.length - 1, idx + step));
+                    const nextIdx =
+                      idx === -1
+                        ? step > 0
+                          ? 0
+                          : filteredNodes.length - 1
+                        : Math.max(0, Math.min(filteredNodes.length - 1, idx + step));
                     const nextNode = filteredNodes[nextIdx];
                     if (nextNode !== undefined) selectNode(nextNode.id);
                   }
@@ -595,8 +603,14 @@ function SupportsPage() {
                 <table className="w-full text-[13px]">
                   <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
                     <tr>
-                      <th className="py-1"><Trans>Nœud</Trans></th>
-                      {DOF_LABELS.map((d) => (<th key={d} className="font-data">{d}</th>))}
+                      <th className="py-1">
+                        <Trans>Nœud</Trans>
+                      </th>
+                      {DOF_LABELS.map((d) => (
+                        <th key={d} className="font-data">
+                          {d}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody className="font-data">
@@ -628,7 +642,12 @@ function SupportsPage() {
                   </tbody>
                   <tfoot className="sticky bottom-0 z-10 border-t border-hairline bg-panel font-data text-[11px] text-ink-secondary">
                     <tr>
-                      <td colSpan={7} className="py-1">{activeCount + " appui(s) actif(s) / " + nodes.length + " nœuds · ↑↓ naviguer"}</td>
+                      <td colSpan={7} className="py-1">
+                        {activeCount +
+                          " appui(s) actif(s) / " +
+                          nodes.length +
+                          " nœuds · ↑↓ naviguer"}
+                      </td>
                     </tr>
                   </tfoot>
                 </table>

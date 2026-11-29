@@ -126,22 +126,15 @@ export function DataTable<T>({
               {headerGroup.headers.map((header) => {
                 const canSort = header.column.getCanSort();
                 const sorted = header.column.getIsSorted();
-                const isNumeric =
-                  header.column.columnDef.meta !== undefined &&
-                  (header.column.columnDef.meta as { numeric?: boolean }).numeric === true;
                 return (
-                  <th
-                    key={header.id}
-                    className="border-b border-hairline bg-panel py-1.5 pr-2 font-normal select-none"
-                  >
+                  <ListingTh key={header.id}>
                     {canSort ? (
                       <button
                         type="button"
                         onClick={header.column.getToggleSortingHandler()}
                         className={cn(
                           "inline-flex items-center gap-1 rounded px-0.5 py-0.5 text-left transition-colors hover:text-ink-primary",
-                          
-                          sorted !== false && "font-medium text-accent",
+                          sorted !== false && "font-semibold text-accent",
                         )}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
@@ -149,8 +142,6 @@ export function DataTable<T>({
                           {sorted === "asc" ? "▲" : sorted === "desc" ? "▼" : "⇅"}
                         </span>
                       </button>
-                    ) : isNumeric ? (
-                      {flexRender(header.column.columnDef.header, header.getContext())}
                     ) : (
                       flexRender(header.column.columnDef.header, header.getContext())
                     )}

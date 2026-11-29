@@ -346,18 +346,20 @@ export function AdvancedPanels(): ReactElement {
             >
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold">
-                  <Trans>Réponse combinée ({seismic.method.toUpperCase()})</Trans>
+                  <Trans>
+                    Réponse combinée ({(seismic.method ?? combineMethod).toUpperCase()})
+                  </Trans>
                 </p>
                 <span
                   className={`font-data rounded-[2px] border px-1.5 py-0.5 text-[11px] ${
-                    seismic.combined_g > 0
+                    (seismic.combined_g ?? 0) > 0
                       ? "border-hairline bg-panel-subtle text-ink-primary"
                       : "border-hairline text-ink-muted"
                   }`}
                   data-testid="seismic-combined-value"
                 >
-                  {(seismic.combined_g * 9.81).toFixed(3).replace(".", ",")} m/s² ·{" "}
-                  {seismic.combined_g.toFixed(3).replace(".", ",")} g
+                  {((seismic.combined_g ?? 0) * 9.81).toFixed(3).replace(".", ",")} m/s² ·{" "}
+                  {(seismic.combined_g ?? 0).toFixed(3).replace(".", ",")} g
                 </span>
               </div>
               <table className="w-full font-mono text-[11px]">
@@ -370,7 +372,7 @@ export function AdvancedPanels(): ReactElement {
                   </tr>
                 </thead>
                 <tbody>
-                  {seismic.modes.map((m) => (
+                  {(seismic.modes ?? []).map((m) => (
                     <tr key={m.mode_index} className="border-t border-hairline">
                       <td className="py-0.5 pr-2">{m.mode_index}</td>
                       <td className="py-0.5 pr-2">{m.period_s.toFixed(3)}</td>
@@ -511,15 +513,59 @@ export function AdvancedPanels(): ReactElement {
               </SelectItem>
             </SelectContent>
           </SelectRoot>
-          <ul className="space-y-1">
-            {materialTrace?.map((node, i) => (
-              <li key={i} className="flex justify-between text-xs">
-                <span>{node.title}</span>
-                <span className={node.passed ? "text-emerald-600" : "text-rose-600"}>
-                  {node.value.toFixed(2)} / {node.limit.toFixed(2)} {node.unit}
-                </span>
-              </li>
-            )) ?? <li className="text-xs text-ink-muted">…</li>}
+          <ul className="space-y-1.5">
+            {materialTrace?.map((node, i) => {
+              const fmtEng = (val: number, unit: string): { num: string; unitOut: string } => {
+                if (!Number.isFinite(val)) return { num: "∞", unitOut: "" };
+                if (unit === "N" && Math.max(Math.abs(node.value), Math.abs(node.limit)) >= 1000) {
+                  return { num: (val / 1000).toFixed(2).replace(".", ","), unitOut: "kN" };
+                }
+                if (unit === "m²") {
+                  return { num: (val * 1e4).toFixed(2).replace(".", ","), unitOut: "cm²" };
+                }
+                return { num: val.toFixed(2).replace(".", ","), unitOut: unit };
+              };
+              const vFmt = fmtEng(node.value, node.unit);
+              const lFmt = fmtEng(node.limit, node.unit);
+              const unitLabel = lFmt.unitOut || vFmt.unitOut;
+              return (
+                <li
+                  key={i}
+                  className={`rounded-[5px] border px-2.5 py-1.5 ${
+                    node.passed
+                      ? "border-hairline bg-canvas/55"
+                      : "border-fail-border bg-fail-bg/30"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[11.5px] font-medium leading-snug text-ink-primary">
+                      {node.title}
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-[3px] px-1.5 py-0.5 text-[10px] font-semibold ${
+                        node.passed ? "bg-pass-bg text-pass-text" : "bg-fail-bg text-fail-text"
+                      }`}
+                    >
+                      {node.passed ? "OK" : "Échec"}
+                    </span>
+                  </div>
+                  <div className="font-data mt-1 flex items-center justify-between text-[11px] [font-variant-numeric:tabular-nums]">
+                    <span className="text-ink-muted">
+                      {Number.isFinite(node.limit) ? "Ed / Rd" : "Valeur requise"}
+                    </span>
+                    <span
+                      className={
+                        node.passed ? "font-medium text-pass-text" : "font-semibold text-fail-text"
+                      }
+                    >
+                      {Number.isFinite(node.limit)
+                        ? `${vFmt.num} / ${lFmt.num}${unitLabel ? " " + unitLabel : ""}`
+                        : `${vFmt.num}${unitLabel ? " " + unitLabel : ""}`}
+                    </span>
+                  </div>
+                </li>
+              );
+            }) ?? <li className="text-xs text-ink-muted">…</li>}
           </ul>
         </div>
       ) : null}

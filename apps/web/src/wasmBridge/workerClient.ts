@@ -868,7 +868,9 @@ class FeaClient {
       params.spectrum,
       params.method,
       params.direction,
-    ) as Promise<SeismicCombineReport>;
+    ).then((r) =>
+      typeof r === "string" ? (JSON.parse(r) as SeismicCombineReport) : (r as SeismicCombineReport),
+    );
   }
 
   /**

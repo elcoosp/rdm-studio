@@ -481,7 +481,7 @@ export function MovingLoadPanel() {
                 <dt className="text-[10px] text-ink-muted">Rz max</dt>
                 <dd className="whitespace-nowrap">{fr(envelope.rz_max / 1000, 1)} kN</dd>
               </div>
-              <div className="col-span-2 text-[10px] text-ink-muted sm:col-span-4">
+              <div className="col-span-2 text-[10px] text-ink-muted">
                 {`Convoi ${fr(envelope.train_total_n / 1000, 0)} kN · position governante x = ${fr(
                   envelope.governing_ratio,
                   2,

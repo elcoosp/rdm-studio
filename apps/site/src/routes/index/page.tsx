@@ -329,16 +329,17 @@ export default function LandingPage(): React.ReactElement {
         data-testid="proof-strip"
         aria-label={i18n._({ id: "site.landing.proof.aria", message: "Preuves techniques" })}
       >
-        <MotionReveal>
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="grid grid-cols-2 divide-y divide-hairline border-x border-hairline bg-panel sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-              {PROOF_METRICS.map(([metric, label]) => (
-                <div key={metric} className="flex flex-col gap-0.5 px-4 py-4">
-                  <span className="font-data text-[15px] font-medium text-ink-primary">{metric}</span>
-                  <span className="text-[12px] text-ink-secondary">{label}</span>
-                </div>
-              ))}
-            </div>
+        <MotionReveal className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid grid-cols-2 divide-y divide-hairline sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            {PROOF_METRICS.map(([metric, label], idx) => (
+              <div
+                key={metric}
+                className={`flex flex-col gap-0.5 py-4 ${idx === 0 ? "pr-4" : "px-4"}`}
+              >
+                <span className="font-data text-[15px] font-medium text-ink-primary">{metric}</span>
+                <span className="text-[12px] text-ink-secondary">{label}</span>
+              </div>
+            ))}
           </div>
         </MotionReveal>
       </section>

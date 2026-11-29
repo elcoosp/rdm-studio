@@ -10,6 +10,7 @@ serde = { workspace = true }
 rdm-model = { path = "../rdm-model" }
 rdm-eurocode = { path = "../rdm-eurocode" }
 rdm-mesh = { path = "../rdm-mesh" }
+rdm-shell = { path = "../rdm-shell" }
 faer = { workspace = true }
 nalgebra = { workspace = true }
 glam = { workspace = true }

@@ -1,18 +1,20 @@
-//! 2D finite-element continuum & plate solver (M13.2).
+//! 2D finite-element continuum & plate solver (M13.2, M15.05 rewire).
 //!
 //! Pure Rust, strict SI units (`m`, `Pa`, `N`), no web dependencies, zero
 //! panics. Three theories over the [`rdm_mesh`] constrained Delaunay
-//! triangulation:
+//! triangulation, all driven by the extracted `rdm-shell` kernels (M15.01,
+//! `docs/adr/0002-shell-kernels.md` — moves, not rewrites):
 //!
-//! - **Plane stress / plane strain** (`CST` 3-node and `LST` 6-node
-//!   triangles): nodal displacements `(ux, uy)`, element & smoothed nodal
-//!   stresses `(σxx, σyy, τxy)`, principal stresses `(σ1, σ2, θp)` and the
-//!   Von Mises equivalent stress `σvM` (replaces RDM 7 – Élasticité plane).
-//! - **Kirchhoff plate bending** (`DKT` discrete Kirchhoff triangle,
-//!   Batoz–Bathe–Ho): nodal deflection `w` and rotations `(θx, θy)` under
-//!   area pressure `q` and point loads, with smoothed bending moments
-//!   `(mx, my, mxy)` and equilibrium transverse shears `(vx, vy)`
-//!   (replaces RDM 7 – Flexion des plaques).
+//! - **Plane stress / plane strain** (CST 3-node and LST 6-node triangles
+//!   via `rdm_shell::CstPlaneKernel` / `rdm_shell::LstPlaneKernel`):
+//!   nodal displacements `(ux, uy)`, element & smoothed nodal stresses
+//!   `(σxx, σyy, τxy)`, principal stresses `(σ1, σ2, θp)` and the Von Mises
+//!   equivalent stress `σvM` (replaces RDM 7 – Élasticité plane).
+//! - **Kirchhoff plate bending** (DKT discrete Kirchhoff triangle via
+//!   `rdm_shell::DktKernel`, Batoz–Bathe–Ho): nodal deflection `w` and
+//!   rotations `(θx, θy)` under area pressure `q` and point loads, with
+//!   smoothed bending moments `(mx, my, mxy)` and equilibrium transverse
+//!   shears `(vx, vy)` (replaces RDM 7 – Flexion des plaques).
 //!
 //! Restraints and normal tractions attach to boundary edges through the
 //! mesher's source-edge tags; point loads attach to the nearest mesh node.
@@ -25,6 +27,7 @@ use faer::sparse::SparseColMat;
 use faer::sparse::Triplet;
 use faer::sparse::linalg::solvers::{Llt, SymbolicLlt};
 use rdm_mesh::{MeshParams, MeshRegion, TriMesh, triangulate};
+use rdm_shell::{CstPlaneKernel, DktKernel, ElementKernel, LstPlaneKernel};
 use serde::{Deserialize, Serialize};
 
 /// Plane elasticity theory selection.
@@ -174,7 +177,7 @@ pub struct Fem2dReport {
     /// Nodal DOF values, `dofs_per_node` entries per node
     /// (plane: `ux, uy`; plate: `w, θx, θy`).
     pub dof_values: Vec<f64>,
-    /// Smoothed nodal field names (see [`Fem2dReport::nodal_fields`]).
+    /// Smoothed nodal field names (see the `nodal_fields` field).
     pub field_names: Vec<String>,
     /// Smoothed nodal fields, `field_names.len()` entries per node
     /// (plane: `sigma_vm, sigma_1, sigma_2, theta_p`;
@@ -203,6 +206,12 @@ pub enum Fem2dError {
     #[error("fem2d sparse error: {message}")]
     Sparse {
         /// Underlying faer message.
+        message: String,
+    },
+    /// Extracted kernel construction failure (degenerate element).
+    #[error("fem2d kernel error: {message}")]
+    Kernel {
+        /// Explanation.
         message: String,
     },
 }
@@ -269,6 +278,66 @@ fn validate_spec(spec: &Fem2dSpec) -> Result<(), Fem2dError> {
     Ok(())
 }
 
+/// One plane element backed by an extracted `rdm-shell` kernel.
+enum PlaneKernel {
+    /// Constant-strain triangle (6 DOF).
+    Cst(Box<CstPlaneKernel>),
+    /// Linear-strain triangle (12 DOF).
+    Lst(Box<LstPlaneKernel>),
+}
+
+impl PlaneKernel {
+    /// Scatters the kernel stiffness into the global triplets.
+    fn scatter_stiffness(
+        &self,
+        local_dofs: &[usize],
+        triplets: &mut Vec<Triplet<usize, usize, f64>>,
+    ) {
+        match self {
+            Self::Cst(kernel) => {
+                let mut k_e = [[0.0_f64; 6]; 6];
+                kernel.stiffness(&mut k_e);
+                scatter_block(&k_e, local_dofs, triplets);
+            }
+            Self::Lst(kernel) => {
+                let mut k_e = [[0.0_f64; 12]; 12];
+                kernel.stiffness(&mut k_e);
+                scatter_block(&k_e, local_dofs, triplets);
+            }
+        }
+    }
+
+    /// Plane stresses `(σxx, σyy, τxy)` at the centroid from the element
+    /// DOF vector (plane theory orders `(ux, uy)` per node).
+    fn centroid_stress(&self, u_e: &[f64]) -> [f64; 3] {
+        match self {
+            Self::Cst(kernel) => {
+                let mut u = [0.0_f64; 6];
+                u.copy_from_slice(u_e);
+                kernel.recover_stress(&u).sigma
+            }
+            Self::Lst(kernel) => {
+                let mut u = [0.0_f64; 12];
+                u.copy_from_slice(u_e);
+                kernel.recover_stress(&u).sigma
+            }
+        }
+    }
+}
+
+/// Pushes a full `N×N` element block into the triplet list.
+fn scatter_block<const N: usize>(
+    k_e: &[[f64; N]; N],
+    local_dofs: &[usize],
+    triplets: &mut Vec<Triplet<usize, usize, f64>>,
+) {
+    for (i, gi) in local_dofs.iter().enumerate() {
+        for (j, gj) in local_dofs.iter().enumerate() {
+            triplets.push(Triplet::new(*gi, *gj, k_e[i][j]));
+        }
+    }
+}
+
 /// Solves the plane stress / plane strain problem.
 fn solve_plane(spec: &Fem2dSpec, mesh: &TriMesh) -> Result<Fem2dReport, Fem2dError> {
     let use_lst = spec.element == PlaneElement::Lst;
@@ -285,8 +354,8 @@ fn solve_plane(spec: &Fem2dSpec, mesh: &TriMesh) -> Result<Fem2dReport, Fem2dErr
                 let key = if a < b { (a, b) } else { (b, a) };
                 let mid = *mid_index.entry(key).or_insert_with(|| {
                     vertices.push([
-                        (vertices[key.0][0] + vertices[key.1][0]) / 2.0,
-                        (vertices[key.0][1] + vertices[key.1][1]) / 2.0,
+                        f64::midpoint(vertices[key.0][0], vertices[key.1][0]),
+                        f64::midpoint(vertices[key.0][1], vertices[key.1][1]),
                     ]);
                     vertices.len() - 1
                 });
@@ -304,31 +373,42 @@ fn solve_plane(spec: &Fem2dSpec, mesh: &TriMesh) -> Result<Fem2dReport, Fem2dErr
     let (d_matrix, sigma_z_factor) = plane_d_matrix(spec);
 
     let mut triplets: Vec<Triplet<usize, usize, f64>> = Vec::with_capacity(ndof * 8);
-    // Per element: (corner node ids, all DOF ids, B at the centroid).
-    let mut element_data: Vec<(Vec<usize>, Vec<usize>, Vec<f64>)> = Vec::new();
+    // Per element: (corner node ids, all DOF ids, extracted kernel).
+    let mut element_data: Vec<(Vec<usize>, Vec<usize>, PlaneKernel)> =
+        Vec::with_capacity(mesh.triangles.len());
     for nodes in &elements {
         let coords: Vec<[f64; 2]> = nodes.iter().map(|&n| vertices[n]).collect();
         let local_dofs: Vec<usize> = nodes
             .iter()
             .flat_map(|&n| [dofs_per_node * n, dofs_per_node * n + 1])
             .collect();
-        if use_lst {
-            let (ke, b_centroid) = lst_stiffness(&coords, &d_matrix, spec.thickness);
-            for (i, gi) in local_dofs.iter().enumerate() {
-                for (j, gj) in local_dofs.iter().enumerate() {
-                    triplets.push(Triplet::new(*gi, *gj, ke[(i, j)]));
-                }
+        let kernel = if use_lst {
+            let mut quad = [[0.0_f64; 2]; 6];
+            for (slot, coord) in quad.iter_mut().zip(coords.iter()) {
+                *slot = *coord;
             }
-            element_data.push((nodes[..3].to_vec(), local_dofs, b_centroid));
+            PlaneKernel::Lst(Box::new(
+                LstPlaneKernel::new(quad, d_matrix, spec.thickness, 0.0).map_err(|e| {
+                    Fem2dError::Kernel {
+                        message: e.to_string(),
+                    }
+                })?,
+            ))
         } else {
-            let (ke, b_centroid) = cst_stiffness(&coords, &d_matrix, spec.thickness);
-            for (i, gi) in local_dofs.iter().enumerate() {
-                for (j, gj) in local_dofs.iter().enumerate() {
-                    triplets.push(Triplet::new(*gi, *gj, ke[(i, j)]));
-                }
+            let mut tri = [[0.0_f64; 2]; 3];
+            for (slot, coord) in tri.iter_mut().zip(coords.iter()) {
+                *slot = *coord;
             }
-            element_data.push((nodes[..3].to_vec(), local_dofs, b_centroid));
-        }
+            PlaneKernel::Cst(Box::new(
+                CstPlaneKernel::new(tri, d_matrix, spec.thickness, 0.0).map_err(|e| {
+                    Fem2dError::Kernel {
+                        message: e.to_string(),
+                    }
+                })?,
+            ))
+        };
+        kernel.scatter_stiffness(&local_dofs, &mut triplets);
+        element_data.push((nodes[..3].to_vec(), local_dofs, kernel));
     }
 
     // Loads: pressure tractions + point loads. Quadratic (LST) edges take
@@ -365,23 +445,23 @@ fn solve_plane(spec: &Fem2dSpec, mesh: &TriMesh) -> Result<Fem2dReport, Fem2dErr
     apply_point_loads_plane(spec, &vertices, &mut force, dofs_per_node);
 
     let dof_values = solve_system(
-        triplets,
-        force,
-        locked_dofs_plane(spec, mesh, dofs_per_node, ndof),
+        &triplets,
+        &force,
+        &locked_dofs_plane(spec, mesh, dofs_per_node, ndof),
         ndof,
     )?;
 
     // Element stresses + area-weighted nodal smoothing.
     let mut nodal_sum = vec![[0.0_f64; 3]; vertices.len()];
     let mut nodal_weight = vec![0.0_f64; vertices.len()];
-    for (corner_nodes, local_dofs, b_centroid) in &element_data {
+    for (corner_nodes, local_dofs, kernel) in &element_data {
         let u_e: Vec<f64> = local_dofs.iter().map(|&g| dof_values[g]).collect();
-        let sigma = mat3_vec3(&d_matrix, &mat_rows_vec(b_centroid, 3, &u_e));
-        let weight = element_area(&[
+        let sigma = kernel.centroid_stress(&u_e);
+        let weight = rdm_shell::triangle_area(
             vertices[corner_nodes[0]],
             vertices[corner_nodes[1]],
             vertices[corner_nodes[2]],
-        ]);
+        );
         for &node in corner_nodes {
             nodal_weight[node] += weight / 3.0;
             for (slot, value) in nodal_sum[node].iter_mut().zip(sigma.iter()) {
@@ -437,575 +517,73 @@ fn solve_plane(spec: &Fem2dSpec, mesh: &TriMesh) -> Result<Fem2dReport, Fem2dErr
     })
 }
 
-/// Solves the Mindlin–Reissner plate problem (MITC3 tying triangle).
-/// Constitutive matrix + the plane-strain `σzz` coupling factor
+/// Plane constitutive matrix + the plane-strain `σzz` coupling factor
 /// (`σzz = factor·(σxx + σyy)`; 0 for plane stress).
 fn plane_d_matrix(spec: &Fem2dSpec) -> ([[f64; 3]; 3], f64) {
-    let e = spec.material.e;
-    let nu = spec.material.nu;
-    match spec.theory {
-        FemTheory::PlaneStress => {
-            let f = e / (1.0 - nu * nu);
-            (
-                [
-                    [f, f * nu, 0.0],
-                    [f * nu, f, 0.0],
-                    [0.0, 0.0, f * (1.0 - nu) / 2.0],
-                ],
-                0.0,
-            )
-        }
-        _ => {
-            let f = e / ((1.0 + nu) * (1.0 - 2.0 * nu));
-            (
-                [
-                    [f * (1.0 - nu), f * nu, 0.0],
-                    [f * nu, f * (1.0 - nu), 0.0],
-                    [0.0, 0.0, f * (1.0 - 2.0 * nu) / 2.0],
-                ],
-                nu / (1.0 - nu),
-            )
-        }
-    }
-}
-
-/// Unsigned triangle area (m²).
-fn element_area(coords: &[[f64; 2]]) -> f64 {
-    if coords.len() < 3 {
-        return 0.0;
-    }
-    rdm_mesh::cdt::orient2d(coords[0], coords[1], coords[2]).abs() / 2.0
-}
-
-/// CST stiffness (6×6) and the constant flattened B matrix (3×6).
-fn cst_stiffness(
-    coords: &[[f64; 2]],
-    d: &[[f64; 3]; 3],
-    thickness: f64,
-) -> (nalgebra::SMatrix<f64, 6, 6>, Vec<f64>) {
-    let area = element_area(coords);
-    let doubled = area * 2.0;
-    let b = [
-        [
-            coords[1][1] - coords[2][1],
-            coords[2][1] - coords[0][1],
-            coords[0][1] - coords[1][1],
-        ],
-        [
-            coords[2][0] - coords[1][0],
-            coords[0][0] - coords[2][0],
-            coords[1][0] - coords[0][0],
-        ],
-    ];
-    let mut b_matrix = [[0.0_f64; 6]; 3];
-    for i in 0..3 {
-        b_matrix[0][2 * i] = b[0][i] / doubled;
-        b_matrix[1][2 * i + 1] = b[1][i] / doubled;
-        b_matrix[2][2 * i] = b[1][i] / doubled;
-        b_matrix[2][2 * i + 1] = b[0][i] / doubled;
-    }
-    let b_flat: Vec<f64> = b_matrix.iter().flat_map(|r| r.iter().copied()).collect();
-    let d_flat: Vec<f64> = d.iter().flat_map(|r| r.iter().copied()).collect();
-    let ke = dense_to_smatrix(&mat_t_d_mat(&b_flat, 3, 6, &d_flat, thickness * area));
-    (ke, b_flat)
-}
-
-/// LST stiffness (12×12) via the 3-point edge-midpoint rule, plus the
-/// flattened B matrix (3×12) at the centroid for stress recovery.
-fn lst_stiffness(
-    coords: &[[f64; 2]],
-    d: &[[f64; 3]; 3],
-    thickness: f64,
-) -> (nalgebra::SMatrix<f64, 12, 12>, Vec<f64>) {
-    let gps = [(0.5, 0.0), (0.5, 0.5), (0.0, 0.5)];
-    let mut ke = nalgebra::SMatrix::<f64, 12, 12>::zeros();
-    let d_flat: Vec<f64> = d.iter().flat_map(|r| r.iter().copied()).collect();
-    for (r, s) in gps {
-        let (b_flat, det_j) = lst_b_matrix(coords, r, s);
-        let contrib = mat_t_d_mat(&b_flat, 3, 12, &d_flat, thickness * det_j / 6.0);
-        accumulate(&mut ke, &contrib);
-    }
-    let (b_centroid, _) = lst_b_matrix(coords, 1.0 / 3.0, 1.0 / 3.0);
-    (ke, b_centroid)
-}
-
-/// LST shape-function derivative matrix (flattened 3×12) at `(r, s)`
-/// plus the Jacobian determinant.
-fn lst_b_matrix(coords: &[[f64; 2]], r: f64, s: f64) -> (Vec<f64>, f64) {
-    let l1 = 1.0 - r - s;
-    let dn_dr = [
-        1.0 - 4.0 * l1,
-        4.0 * r - 1.0,
-        0.0,
-        4.0 * (l1 - r),
-        4.0 * s,
-        -4.0 * s,
-    ];
-    let dn_ds = [
-        1.0 - 4.0 * l1,
-        0.0,
-        4.0 * s - 1.0,
-        -4.0 * r,
-        4.0 * r,
-        4.0 * (l1 - s),
-    ];
-    let j00 = coords[1][0] - coords[0][0];
-    let j01 = coords[2][0] - coords[0][0];
-    let j10 = coords[1][1] - coords[0][1];
-    let j11 = coords[2][1] - coords[0][1];
-    let det = j00 * j11 - j01 * j10;
-    let inv = if det.abs() > f64::EPSILON {
-        1.0 / det
+    if let FemTheory::PlaneStress = spec.theory {
+        let material = rdm_shell::ElasticMaterial {
+            e: spec.material.e,
+            nu: spec.material.nu,
+            rho: 0.0,
+        };
+        (material.plane_stress_matrix(), 0.0)
     } else {
-        0.0
-    };
-    let mut b_flat = vec![0.0_f64; 36];
-    for i in 0..6 {
-        let dn_x = inv * (j11 * dn_dr[i] - j10 * dn_ds[i]);
-        let dn_y = inv * (j00 * dn_ds[i] - j01 * dn_dr[i]);
-        b_flat[12 * 0 + 2 * i] = dn_x;
-        b_flat[12 * 1 + 2 * i + 1] = dn_y;
-        b_flat[12 * 2 + 2 * i] = dn_y;
-        b_flat[12 * 2 + 2 * i + 1] = dn_x;
+        // Plane strain (εzz = 0): λ = E·ν/((1+ν)(1−2ν)), μ = E/(2(1+ν)).
+        let e_modulus = spec.material.e;
+        let nu = spec.material.nu;
+        let lambda = e_modulus * nu / ((1.0 + nu) * (1.0 - 2.0 * nu));
+        let shear = e_modulus / (2.0 * (1.0 + nu));
+        (
+            [
+                [lambda + 2.0 * shear, lambda, 0.0],
+                [lambda, lambda + 2.0 * shear, 0.0],
+                [0.0, 0.0, shear],
+            ],
+            nu / (1.0 - nu),
+        )
     }
-    (b_flat, det.abs())
 }
 
-// --- DKT discrete Kirchhoff plate element (Batoz–Bathe–Ho 1980) -------------
-
-/// Cubic area-coordinate monomial exponent triples
-/// `[L1³, L2³, L3³, L1²L2, L1²L3, L2²L1, L2²L3, L3²L1, L3²L2, L1L2L3]`.
-const DKT_MONO: [[u32; 3]; 10] = [
-    [3, 0, 0],
-    [0, 3, 0],
-    [0, 0, 3],
-    [2, 1, 0],
-    [2, 0, 1],
-    [1, 2, 0],
-    [0, 2, 1],
-    [1, 0, 2],
-    [0, 1, 2],
-    [1, 1, 1],
-];
-
-/// DKT rotation basis over the 10 cubic monomials: the homogenized
-/// quadratic-complete terms plus the three edge bubbles `Li·Lj·(Li − Lj)`
-/// (each vanishes at the nodes and at the edge midsides).
-const DKT_BASIS: [[f64; 10]; 9] = [
-    [1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-    [0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0],
-    [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0],
-    [0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
-    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0],
-    [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0],
-    [0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0],
-    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0],
-    [0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
-];
-
-/// Quadratic area monomials `[L1², L2², L3², L1L2, L2L3, L3L1]` spanning the
-/// DKT curvature fields (exact triangle integrals, degree 4 products).
-const DKT_QUAD: [[u32; 3]; 6] = [
-    [2, 0, 0],
-    [0, 2, 0],
-    [0, 0, 2],
-    [1, 1, 0],
-    [0, 1, 1],
-    [1, 0, 1],
-];
-
-/// Factorials `0!..7!` for the exact monomial triangle integrals.
-const DKT_FACT: [f64; 8] = [1.0, 1.0, 2.0, 6.0, 24.0, 120.0, 720.0, 5040.0];
-
-/// Triangle Jacobian determinant (`= 2·A` for counter-clockwise triangles).
-fn dkt_jacobian(coords: &[[f64; 2]]) -> f64 {
-    (coords[1][0] - coords[0][0]) * (coords[2][1] - coords[0][1])
-        - (coords[2][0] - coords[0][0]) * (coords[1][1] - coords[0][1])
-}
-
-/// Area coordinates `(L1, L2, L3)` of point `p` in the triangle.
-fn dkt_area_coords(coords: &[[f64; 2]], p: [f64; 2]) -> [f64; 3] {
-    let det = dkt_jacobian(coords);
-    let l1 = ((coords[1][0] - p[0]) * (coords[2][1] - p[1])
-        - (coords[2][0] - p[0]) * (coords[1][1] - p[1]))
-        / det;
-    let l2 = ((coords[2][0] - p[0]) * (coords[0][1] - p[1])
-        - (coords[0][0] - p[0]) * (coords[2][1] - p[1]))
-        / det;
-    [l1, l2, 1.0 - l1 - l2]
-}
-
-/// Evaluates the 9 rotation basis functions at area coordinates `l`.
-fn dkt_basis_values(l: [f64; 3]) -> [f64; 9] {
-    let mut mono = [0.0_f64; 10];
-    for (m, e) in mono.iter_mut().zip(DKT_MONO.iter()) {
-        *m = l[0].powi(e[0] as i32) * l[1].powi(e[1] as i32) * l[2].powi(e[2] as i32);
-    }
-    let mut out = [0.0_f64; 9];
-    for (o, row) in out.iter_mut().zip(DKT_BASIS.iter()) {
-        *o = row.iter().zip(mono.iter()).map(|(a, b)| a * b).sum();
-    }
-    out
-}
-
-/// Coefficients of `∂(cubic monomial)/∂axis` over the 6 quadratic monomials
-/// (rows indexed by [`DKT_MONO`], columns by [`DKT_QUAD`]).
-fn dkt_monomial_grad_coeffs(coords: &[[f64; 2]], axis: usize) -> [[f64; 6]; 10] {
-    let det = dkt_jacobian(coords);
-    let dl = [
-        [
-            (coords[1][1] - coords[2][1]) / det,
-            (coords[2][1] - coords[0][1]) / det,
-            (coords[0][1] - coords[1][1]) / det,
-        ],
-        [
-            (coords[2][0] - coords[1][0]) / det,
-            (coords[0][0] - coords[2][0]) / det,
-            (coords[1][0] - coords[0][0]) / det,
-        ],
-    ];
-    let mut out = [[0.0_f64; 6]; 10];
-    for (i, e) in DKT_MONO.iter().enumerate() {
-        for k in 0..3 {
-            if e[k] == 0 {
-                continue;
-            }
-            let mut exps = *e;
-            exps[k] -= 1;
-            let Some(slot) = DKT_QUAD.iter().position(|q| *q == exps) else {
-                continue;
-            };
-            out[i][slot] += f64::from(e[k]) * dl[axis][k];
-        }
-    }
-    out
-}
-
-/// DKT rotation map `G` (18×9): global DOFs `(w, θx, θy)` per node → the 18
-/// rotation-basis coefficients (9 for `θx`, 9 for `θy`). The constraint
-/// system enforces: nodal interpolation, linear normal-slope rotation `φ =
-/// θ·ŝ` along each edge, quadratic twist `ψ = θ·n̂` along each edge, and the
-/// discrete Kirchhoff zero-shear condition `γs = 0` at the edge midsides.
-fn dkt_rotation_map(coords: &[[f64; 2]]) -> Result<[[f64; 9]; 18], Fem2dError> {
-    let degenerate = || Fem2dError::InvalidSpec {
-        message: "degenerate plate triangle".to_owned(),
-    };
-    let mut a_mat = nalgebra::SMatrix::<f64, 18, 18>::zeros();
-    let mut rhs = nalgebra::SMatrix::<f64, 18, 9>::zeros();
-    let mut row = 0_usize;
-
-    // 1. nodal interpolation of both rotation components
-    for k in 0..3 {
-        let mut l = [0.0_f64; 3];
-        l[k] = 1.0;
-        let mv = dkt_basis_values(l);
-        for (p, v) in mv.iter().enumerate() {
-            a_mat[(row, p)] = *v;
-            a_mat[(row + 1, 9 + p)] = *v;
-        }
-        rhs[(row, 3 * k + 1)] = 1.0;
-        rhs[(row + 1, 3 * k + 2)] = 1.0;
-        row += 2;
-    }
-
-    // edge table: (i, j, length, unit tangent)
-    let edges: Vec<(usize, usize, f64, [f64; 2])> = (0..3)
-        .map(|i| {
-            let j = (i + 1) % 3;
-            let d = [coords[j][0] - coords[i][0], coords[j][1] - coords[i][1]];
-            let len = (d[0] * d[0] + d[1] * d[1]).sqrt();
-            (i, j, len, [d[0] / len, d[1] / len])
-        })
-        .collect();
-
-    // 2. φ = θ·ŝ linear along each edge (collocation at u = 1/3, 2/3)
-    for &(i, j, _, s) in &edges {
-        for &u in &[1.0 / 3.0, 2.0 / 3.0] {
-            let mut l = [0.0_f64; 3];
-            l[i] = 1.0 - u;
-            l[j] = u;
-            let mv = dkt_basis_values(l);
-            for (p, v) in mv.iter().enumerate() {
-                a_mat[(row, p)] = s[0] * v;
-                a_mat[(row, 9 + p)] = s[1] * v;
-            }
-            rhs[(row, 3 * i + 1)] = (1.0 - u) * s[0];
-            rhs[(row, 3 * i + 2)] = (1.0 - u) * s[1];
-            rhs[(row, 3 * j + 1)] = u * s[0];
-            rhs[(row, 3 * j + 2)] = u * s[1];
-            row += 1;
-        }
-    }
-
-    // 3. ψ = θ·n̂ quadratic along each edge (third difference = 0)
-    for &(i, j, _, s) in &edges {
-        let n = [-s[1], s[0]];
-        for &(u, coef) in &[(1.0, 1.0), (2.0 / 3.0, -3.0), (1.0 / 3.0, 3.0), (0.0, -1.0)] {
-            let mut l = [0.0_f64; 3];
-            l[i] = 1.0 - u;
-            l[j] = u;
-            let mv = dkt_basis_values(l);
-            for (p, v) in mv.iter().enumerate() {
-                a_mat[(row, p)] += coef * n[0] * v;
-                a_mat[(row, 9 + p)] += coef * n[1] * v;
-            }
-        }
-        row += 1;
-    }
-
-    // 4. Kirchhoff zero shear at the edge midsides:
-    //    θy(mid)·sx − θx(mid)·sy − 0.25·(g_i + g_j) = −1.5·(w_j − w_i)/L
-    //    with g_k = −θy(node_k)·sx + θx(node_k)·sy evaluated on the
-    //    interpolated field.
-    for &(i, j, len, s) in &edges {
-        let mut l = [0.0_f64; 3];
-        l[i] = 0.5;
-        l[j] = 0.5;
-        let mid = dkt_basis_values(l);
-        let mut nl = [0.0_f64; 3];
-        nl[i] = 1.0;
-        let mv_i = dkt_basis_values(nl);
-        let mut nl2 = [0.0_f64; 3];
-        nl2[j] = 1.0;
-        let mv_j = dkt_basis_values(nl2);
-        for p in 0..9 {
-            let end = mv_i[p] + mv_j[p];
-            a_mat[(row, p)] = -s[1] * mid[p] - 0.25 * s[1] * end;
-            a_mat[(row, 9 + p)] = s[0] * mid[p] + 0.25 * s[0] * end;
-        }
-        rhs[(row, 3 * i)] = 1.5 / len;
-        rhs[(row, 3 * j)] = -1.5 / len;
-        row += 1;
-    }
-    debug_assert_eq!(row, 18);
-
-    let inv = a_mat.try_inverse().ok_or_else(degenerate)?;
-    let g = inv * rhs;
-    let mut out = [[0.0_f64; 9]; 18];
-    for (r, o) in out.iter_mut().enumerate() {
-        for (c, v) in o.iter_mut().enumerate() {
-            *v = g[(r, c)];
-        }
-    }
-    Ok(out)
-}
-
-/// Curvature-monomial coefficients per DOF (rows: `κx`, `κy`, `κxy` × the 6
-/// quadratic monomials; columns: the 9 nodal DOFs).
-fn dkt_curvature_coeffs(coords: &[[f64; 2]], g: &[[f64; 9]; 18]) -> [[f64; 9]; 18] {
-    let gx_mono = dkt_monomial_grad_coeffs(coords, 0);
-    let gy_mono = dkt_monomial_grad_coeffs(coords, 1);
-    // combine the monomial gradients into per-basis-function gradients
-    let mut gbx = [[0.0_f64; 6]; 9];
-    let mut gby = [[0.0_f64; 6]; 9];
-    for (p, row) in DKT_BASIS.iter().enumerate() {
-        for m in 0..6 {
-            gbx[p][m] = row
-                .iter()
-                .zip(gx_mono.iter())
-                .map(|(c, gm)| c * gm[m])
-                .sum();
-            gby[p][m] = row
-                .iter()
-                .zip(gy_mono.iter())
-                .map(|(c, gm)| c * gm[m])
-                .sum();
-        }
-    }
-    let mut out = [[0.0_f64; 9]; 18];
-    for j in 0..9 {
-        for m in 0..6 {
-            let mut kx = 0.0_f64;
-            let mut ky = 0.0_f64;
-            let mut kxy = 0.0_f64;
-            for p in 0..9 {
-                kx += g[9 + p][j] * gbx[p][m];
-                ky -= g[p][j] * gby[p][m];
-                kxy += g[9 + p][j] * gby[p][m] - g[p][j] * gbx[p][m];
-            }
-            out[m][j] = kx;
-            out[6 + m][j] = ky;
-            out[12 + m][j] = kxy;
-        }
-    }
-    out
-}
-
-/// Exact-integrated DKT stiffness `∫Bᵀ·D_b·B dA` over the quadratic
-/// curvature fields (closed-form monomial triangle integrals).
-fn dkt_stiffness(coords: &[[f64; 2]], ck: &[[f64; 9]; 18], d_b: &[[f64; 3]; 3]) -> [[f64; 9]; 9] {
-    let area = dkt_jacobian(coords).abs() / 2.0;
-    let mut mass = [[0.0_f64; 6]; 6];
-    for (m, em) in DKT_QUAD.iter().enumerate() {
-        for (n, en) in DKT_QUAD.iter().enumerate() {
-            let ex = (em[0] + en[0], em[1] + en[1], em[2] + en[2]);
-            mass[m][n] = 2.0
-                * area
-                * DKT_FACT[ex.0 as usize]
-                * DKT_FACT[ex.1 as usize]
-                * DKT_FACT[ex.2 as usize]
-                / DKT_FACT[(ex.0 + ex.1 + ex.2 + 2) as usize];
-        }
-    }
-    let mut ke = [[0.0_f64; 9]; 9];
-    for i in 0..3 {
-        for j in 0..3 {
-            if d_b[i][j] == 0.0 {
-                continue;
-            }
-            // (Ck_iᵀ · M6 · Ck_j) with Ck_i = rows 6i..6i+6
-            for col_a in 0..9 {
-                for col_b in 0..9 {
-                    let mut acc = 0.0_f64;
-                    for m in 0..6 {
-                        for n in 0..6 {
-                            acc += ck[6 * i + m][col_a] * mass[m][n] * ck[6 * j + n][col_b];
-                        }
-                    }
-                    ke[col_a][col_b] += d_b[i][j] * acc;
-                }
-            }
-        }
-    }
-    ke
-}
-
-/// Curvature matrix `B` (3×9) at point `p` from the monomial coefficients.
-fn dkt_b_at(ck: &[[f64; 9]; 18], coords: &[[f64; 2]], p: [f64; 2]) -> [[f64; 9]; 3] {
-    let l = dkt_area_coords(coords, p);
-    let mut qv = [0.0_f64; 6];
-    for (m, e) in qv.iter_mut().zip(DKT_QUAD.iter()) {
-        *m = l[0].powi(e[0] as i32) * l[1].powi(e[1] as i32) * l[2].powi(e[2] as i32);
-    }
-    let mut out = [[0.0_f64; 9]; 3];
-    for (i, o) in out.iter_mut().enumerate() {
-        for (j, v) in o.iter_mut().enumerate() {
-            let mut acc = 0.0_f64;
-            for m in 0..6 {
-                acc += ck[6 * i + m][j] * qv[m];
-            }
-            *v = acc;
-        }
-    }
-    out
-}
-
-/// Transverse shear resultants `(vx, vy)` (N/m) at the element centroid
-/// from the bending-moment equilibrium `vx = ∂mx/∂x + ∂mxy/∂y`,
-/// `vy = ∂mxy/∂x + ∂my/∂y` (both linear over the element).
-fn dkt_centroid_shear(
-    ck: &[[f64; 9]; 18],
-    u_e: &[f64],
-    d_b: &[[f64; 3]; 3],
-    coords: &[[f64; 2]],
-) -> (f64, f64) {
-    let l = dkt_area_coords(
-        coords,
-        [
-            (coords[0][0] + coords[1][0] + coords[2][0]) / 3.0,
-            (coords[0][1] + coords[1][1] + coords[2][1]) / 3.0,
-        ],
-    );
-    let det = dkt_jacobian(coords);
-    let dl = [
-        [
-            (coords[1][1] - coords[2][1]) / det,
-            (coords[2][1] - coords[0][1]) / det,
-            (coords[0][1] - coords[1][1]) / det,
-        ],
-        [
-            (coords[2][0] - coords[1][0]) / det,
-            (coords[0][0] - coords[2][0]) / det,
-            (coords[1][0] - coords[0][0]) / det,
-        ],
-    ];
-    let mut dqx = [0.0_f64; 6];
-    let mut dqy = [0.0_f64; 6];
-    for (m, e) in DKT_QUAD.iter().enumerate() {
-        for k in 0..3 {
-            if e[k] == 0 {
-                continue;
-            }
-            let mut exps = *e;
-            exps[k] -= 1;
-            let base =
-                l[0].powi(exps[0] as i32) * l[1].powi(exps[1] as i32) * l[2].powi(exps[2] as i32);
-            dqx[m] += f64::from(e[k]) * base * dl[0][k];
-            dqy[m] += f64::from(e[k]) * base * dl[1][k];
-        }
-    }
-    // κ monomial coefficients from the element DOFs, then m = D_b·κ
-    let mut kc = [[0.0_f64; 6]; 3];
-    for j in 0..3 {
-        for m in 0..6 {
-            let mut acc = 0.0_f64;
-            for (col, &u) in u_e.iter().enumerate() {
-                acc += ck[6 * j + m][col] * u;
-            }
-            kc[j][m] = acc;
-        }
-    }
-    let mut mc = [[0.0_f64; 6]; 3];
-    for i in 0..3 {
-        for m in 0..6 {
-            mc[i][m] = d_b[i][0] * kc[0][m] + d_b[i][1] * kc[1][m] + d_b[i][2] * kc[2][m];
-        }
-    }
-    let mut vx = 0.0_f64;
-    let mut vy = 0.0_f64;
-    for m in 0..6 {
-        vx += mc[0][m] * dqx[m] + mc[2][m] * dqy[m];
-        vy += mc[2][m] * dqx[m] + mc[1][m] * dqy[m];
-    }
-    (vx, vy)
-}
-
-/// Bending constitutive matrix `D_b` (moments in N·m/m).
-fn plate_bending_matrix(spec: &Fem2dSpec) -> [[f64; 3]; 3] {
-    let factor = spec.material.e * spec.thickness.powi(3)
-        / (12.0 * (1.0 - spec.material.nu * spec.material.nu));
-    let nu = spec.material.nu;
-    [
-        [factor, factor * nu, 0.0],
-        [factor * nu, factor, 0.0],
-        [0.0, 0.0, factor * (1.0 - nu) / 2.0],
-    ]
-}
-
-/// Solves the Kirchhoff plate problem with the DKT discrete Kirchhoff
-/// triangle (Batoz–Bathe–Ho): exact bending integration, no shear stiffness.
+/// Solves the Kirchhoff plate problem with the extracted DKT kernel
+/// (Batoz–Bathe–Ho): exact bending integration, no shear stiffness.
 fn solve_plate(spec: &Fem2dSpec, mesh: &TriMesh) -> Result<Fem2dReport, Fem2dError> {
     let dofs_per_node = 3usize;
     let ndof = dofs_per_node * mesh.vertices.len();
-    let d_b = plate_bending_matrix(spec);
+    let material = rdm_shell::ElasticMaterial {
+        e: spec.material.e,
+        nu: spec.material.nu,
+        rho: 0.0,
+    };
 
     let mut triplets: Vec<Triplet<usize, usize, f64>> = Vec::with_capacity(ndof * 10);
-    let mut element_coeffs: Vec<[[f64; 9]; 18]> = Vec::with_capacity(mesh.triangles.len());
+    let mut element_kernels: Vec<DktKernel> = Vec::with_capacity(mesh.triangles.len());
     for t in &mesh.triangles {
-        let coords: Vec<[f64; 2]> = t.iter().map(|&n| mesh.vertices[n]).collect();
-        let g = dkt_rotation_map(&coords)?;
-        let ck = dkt_curvature_coeffs(&coords, &g);
-        let ke = dkt_stiffness(&coords, &ck, &d_b);
+        let mut coords = [[0.0_f64; 2]; 3];
+        for (slot, &n) in coords.iter_mut().zip(t.iter()) {
+            *slot = mesh.vertices[n];
+        }
+        let kernel =
+            DktKernel::new(coords, material, spec.thickness).map_err(|e| Fem2dError::Kernel {
+                message: e.to_string(),
+            })?;
         let local_dofs: Vec<usize> = t
             .iter()
             .flat_map(|&n| [3 * n, 3 * n + 1, 3 * n + 2])
             .collect();
-        for (i, gi) in local_dofs.iter().enumerate() {
-            for (j, gj) in local_dofs.iter().enumerate() {
-                triplets.push(Triplet::new(*gi, *gj, ke[i][j]));
-            }
-        }
-        element_coeffs.push(ck);
+        let mut k_e = [[0.0_f64; 9]; 9];
+        kernel.stiffness(&mut k_e);
+        scatter_block(&k_e, &local_dofs, &mut triplets);
+        element_kernels.push(kernel);
     }
 
     let mut force = vec![0.0_f64; ndof];
     if spec.area_pressure.abs() > f64::EPSILON {
         for t in &mesh.triangles {
-            let area = element_area(&[
+            let area = rdm_shell::triangle_area(
                 mesh.vertices[t[0]],
                 mesh.vertices[t[1]],
                 mesh.vertices[t[2]],
-            ]);
+            );
             for &n in t {
                 force[3 * n] -= spec.area_pressure * area / 3.0;
             }
@@ -1018,39 +596,33 @@ fn solve_plate(spec: &Fem2dSpec, mesh: &TriMesh) -> Result<Fem2dReport, Fem2dErr
     }
 
     let dof_values = solve_system(
-        triplets,
-        force,
-        locked_dofs_plate(spec, mesh, dofs_per_node),
+        &triplets,
+        &force,
+        &locked_dofs_plate(spec, mesh, dofs_per_node),
         ndof,
     )?;
 
     let mut nodal_sum = vec![[0.0_f64; 6]; mesh.vertices.len()];
     let mut nodal_weight = vec![0.0_f64; mesh.vertices.len()];
-    for (t, ck) in mesh.triangles.iter().zip(element_coeffs.iter()) {
+    for (t, kernel) in mesh.triangles.iter().zip(element_kernels.iter()) {
+        let mut u_e = [0.0_f64; 9];
+        for (slot, &n) in t.iter().enumerate() {
+            u_e[3 * slot] = dof_values[3 * n];
+            u_e[3 * slot + 1] = dof_values[3 * n + 1];
+            u_e[3 * slot + 2] = dof_values[3 * n + 2];
+        }
+        let stress = kernel.recover_stress(&u_e);
         let coords: Vec<[f64; 2]> = t.iter().map(|&n| mesh.vertices[n]).collect();
-        let centroid = [
-            (coords[0][0] + coords[1][0] + coords[2][0]) / 3.0,
-            (coords[0][1] + coords[1][1] + coords[2][1]) / 3.0,
-        ];
-        let b_c = dkt_b_at(ck, &coords, centroid);
-        let local_dofs: Vec<usize> = t
-            .iter()
-            .flat_map(|&n| [3 * n, 3 * n + 1, 3 * n + 2])
-            .collect();
-        let u_e: Vec<f64> = local_dofs.iter().map(|&g| dof_values[g]).collect();
-        let kappa = mat_rows_vec(&flatten3x9(&b_c), 3, &u_e);
-        let m = mat3_vec3(&d_b, &kappa);
-        let (vx, vy) = dkt_centroid_shear(ck, &u_e, &d_b, &coords);
-        let weight = element_area(&coords);
+        let weight = rdm_shell::triangle_area(coords[0], coords[1], coords[2]);
         for &n in t {
             nodal_weight[n] += weight / 3.0;
             let slots = &mut nodal_sum[n];
             slots[0] += dof_values[3 * n] * weight / 3.0;
-            slots[1] += m[0] * weight / 3.0;
-            slots[2] += m[1] * weight / 3.0;
-            slots[3] += m[2] * weight / 3.0;
-            slots[4] += vx * weight / 3.0;
-            slots[5] += vy * weight / 3.0;
+            slots[1] += stress.m[0] * weight / 3.0;
+            slots[2] += stress.m[1] * weight / 3.0;
+            slots[3] += stress.m[2] * weight / 3.0;
+            slots[4] += stress.v[0] * weight / 3.0;
+            slots[5] += stress.v[1] * weight / 3.0;
         }
     }
     let field_names = vec![
@@ -1156,6 +728,9 @@ fn locked_dofs_plate(spec: &Fem2dSpec, mesh: &TriMesh, dofs_per_node: usize) -> 
     locked
 }
 
+/// Consistent edge-load distributor: `(node_a, node_b, (fx, fy), force)`.
+type EdgeDistribute<'a> = &'a mut dyn FnMut(usize, usize, (f64, f64), &mut [f64]);
+
 /// Computes the pressure-traction totals per tagged boundary edge and
 /// hands `(a, b, (fx, fy))` to the caller's distributor (consistent nodal
 /// loads along the outward normal; `p > 0` pushes inward).
@@ -1163,7 +738,7 @@ fn apply_pressure_edges(
     spec: &Fem2dSpec,
     mesh: &TriMesh,
     vertices: &[[f64; 2]],
-    distribute: &mut dyn FnMut(usize, usize, (f64, f64), &mut [f64]),
+    distribute: EdgeDistribute<'_>,
     force: &mut [f64],
 ) {
     if spec.edge_pressure.abs() <= f64::EPSILON {
@@ -1195,8 +770,8 @@ fn apply_pressure_edges(
             .copied()
         {
             let mid_to_c = [
-                vertices[c][0] - (a[0] + b[0]) / 2.0,
-                vertices[c][1] - (a[1] + b[1]) / 2.0,
+                vertices[c][0] - f64::midpoint(a[0], b[0]),
+                vertices[c][1] - f64::midpoint(a[1], b[1]),
             ];
             if nx * mid_to_c[0] + ny * mid_to_c[1] > 0.0 {
                 nx = -nx;
@@ -1242,9 +817,9 @@ fn nearest_node(vertices: &[[f64; 2]], p: [f64; 2]) -> Option<usize> {
 
 /// Reduces, factorizes (sparse `LLᵀ`) and solves the global system.
 fn solve_system(
-    triplets: Vec<Triplet<usize, usize, f64>>,
-    force: Vec<f64>,
-    locked: Vec<bool>,
+    triplets: &[Triplet<usize, usize, f64>],
+    force: &[f64],
+    locked: &[bool],
     ndof: usize,
 ) -> Result<Vec<f64>, Fem2dError> {
     let free: Vec<usize> = (0..ndof).filter(|&d| !locked[d]).collect();
@@ -1253,7 +828,7 @@ fn solve_system(
         free_index[dof] = slot;
     }
     let mut reduced: Vec<Triplet<usize, usize, f64>> = Vec::new();
-    for t in &triplets {
+    for t in triplets {
         let (i, j, v) = (t.row, t.col, t.val);
         if locked[i] || locked[j] || i > j {
             continue;
@@ -1295,84 +870,9 @@ fn solve_system(
     Ok(dof_values)
 }
 
-// --- Small dense helpers ---------------------------------------------------
-
-/// `Bᵀ·D·B` for a flattened row-major `B` (rows×cols) and a flattened
-/// row-major square `D` (rows×rows).
-fn mat_t_d_mat(b: &[f64], rows: usize, cols: usize, d: &[f64], scale: f64) -> Vec<f64> {
-    let mut db = vec![0.0_f64; rows * cols];
-    for r in 0..rows {
-        for c in 0..cols {
-            let mut acc = 0.0;
-            for k in 0..rows {
-                acc += d[r * rows + k] * b[k * cols + c];
-            }
-            db[r * cols + c] = acc;
-        }
-    }
-    let mut out = vec![0.0_f64; cols * cols];
-    for i in 0..cols {
-        for j in 0..cols {
-            let mut acc = 0.0;
-            for r in 0..rows {
-                acc += b[r * cols + i] * db[r * cols + j];
-            }
-            out[i * cols + j] = acc * scale;
-        }
-    }
-    out
-}
-
-/// Copies a row-major dense product into an `SMatrix` (column-major).
-fn dense_to_smatrix<const N: usize>(dense: &[f64]) -> nalgebra::SMatrix<f64, N, N> {
-    let mut out = nalgebra::SMatrix::<f64, N, N>::zeros();
-    for r in 0..N {
-        for c in 0..N {
-            out[(r, c)] = dense[r * N + c];
-        }
-    }
-    out
-}
-
-/// Accumulates a row-major dense product into an `SMatrix` (column-major).
-fn accumulate<const N: usize>(ke: &mut nalgebra::SMatrix<f64, N, N>, dense: &[f64]) {
-    for r in 0..N {
-        for c in 0..N {
-            ke[(r, c)] += dense[r * N + c];
-        }
-    }
-}
-
-/// Flattens a 3×9 row-major matrix.
-fn flatten3x9(m: &[[f64; 9]; 3]) -> Vec<f64> {
-    m.iter().flat_map(|r| r.iter().copied()).collect()
-}
-
-/// `D·v` for a 3×3 matrix and a 3-vector.
-fn mat3_vec3(d: &[[f64; 3]; 3], v: &[f64]) -> [f64; 3] {
-    let mut out = [0.0_f64; 3];
-    for (r, o) in out.iter_mut().enumerate() {
-        *o = d[r][0] * v[0] + d[r][1] * v[1] + d[r][2] * v[2];
-    }
-    out
-}
-
-/// `B·u` for a flattened row-major `B` (rows×n) and a vector of length n.
-fn mat_rows_vec(b: &[f64], rows: usize, u: &[f64]) -> [f64; 3] {
-    let mut out = [0.0_f64; 3];
-    for (r, o) in out.iter_mut().enumerate().take(rows) {
-        *o = b[r * u.len()..(r + 1) * u.len()]
-            .iter()
-            .zip(u.iter())
-            .map(|(a, c)| a * c)
-            .sum();
-    }
-    out
-}
-
 /// Principal stresses `(σ1, σ2, θp rad)` in 2D.
 fn principal_2d(sx: f64, sy: f64, txy: f64) -> (f64, f64, f64) {
-    let mean = (sx + sy) / 2.0;
+    let mean = f64::midpoint(sx, sy);
     let radius = (((sx - sy) / 2.0).powi(2) + txy * txy).sqrt();
     let theta = 0.5 * txy.atan2(sx - sy);
     (mean + radius, mean - radius, theta)

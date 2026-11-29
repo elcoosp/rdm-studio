@@ -34,10 +34,5 @@ export function buildFaqEn(): FaqItem[] {
       topic: "Import",
       a: "Yes — drag and drop a .dxf, .step or .igs file into the workshop: the wireframe geometry becomes nodes and beams, ready to be profiled and loaded. The .rdm export is canonical and re-importable identically.",
     },
-    {
-      q: "What is the 48 h Project Pass for?",
-      topic: "Legacy product",
-      a: "That product no longer exists: 100% of calculations are already free and unlimited. The optional Firm Branding add-on (€29/month) adds your firm's logo and title block to results and reports.",
-    },
   ];
 }

@@ -67,7 +67,7 @@ function documentXml(blocks: (DocxBlock | DocxTable)[], meta: CoverMeta): string
     // v2.1.1: Édition Découverte evaluation watermark (removed in Pro).
     meta.evaluation === true
       ? `
-<w:p><w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">Édition Découverte — Évaluation non contractuelle</w:t></w:r></w:p>`
+<w:p><w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">RDM Studio — Édition Open Source</w:t></w:r></w:p>`
       : ""
   }`;
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

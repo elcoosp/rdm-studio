@@ -315,10 +315,6 @@ function buildFaq() {
       q: t`Puis-je importer mes plans DXF ou STEP ?`,
       a: t`Oui — glissez-déposez un .dxf, .step ou .igs dans l'atelier : la géométrie filaire devient nœuds et poutres, prête à être profilée et chargée. L'export .rdm est canonique et réimportable à l'identique.`,
     },
-    {
-      q: t`À quoi sert le Pass Projet 48 h ?`,
-      a: t`C'est une journée de plein droit pour un besoin ponctuel : toutes les fonctions Pro (branding, multi-matériaux, BIM, exports) actives 48 h sur votre poste, sans abonnement ni compte. Idéal pour livrer une note de calcul signée ce week-end.`,
-    },
   ] as const;
 }
 

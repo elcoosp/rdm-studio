@@ -402,7 +402,7 @@ function ReportPage() {
               className="font-data border-t border-hairline pt-2 text-center text-[10px] text-ink-muted"
               data-testid="edition-watermark"
             >
-              <Trans>Édition Découverte — Évaluation non contractuelle</Trans>
+              <Trans>RDM Studio — Édition Open Source</Trans>
             </p>
           ) : null}
         </section>

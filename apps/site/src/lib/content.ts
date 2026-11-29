@@ -55,14 +55,5 @@ export function buildFaq(): FaqItem[] {
           "Oui — glissez-déposez un .dxf, .step ou .igs dans l’atelier : la géométrie filaire devient nœuds et poutres, prête à être profilée et chargée. L’export .rdm est canonique et réimportable à l’identique.",
       }),
     },
-    {
-      q: i18n._({ id: "site.faq.legacy.q", message: "À quoi sert le Pass Projet 48 h ?" }),
-      topic: i18n._({ id: "site.faq.legacy.topic", message: "Ancien produit" }),
-      a: i18n._({
-        id: "site.faq.legacy.a",
-        message:
-          "Ce produit n’existe plus : 100 % des calculs sont gratuits et illimités. L'option Branding Bureau d'Études (29 €/mois) ajoute le logo et le cartouche de votre cabinet sur les résultats et notes de calcul.",
-      }),
-    },
   ];
 }

@@ -225,7 +225,7 @@ export function buildReportHtml(
 	  </div>
 	  ${
       options?.watermark === true
-        ? '<div style="border-top: 1px solid #E2E8F0; margin-top: 6px; padding-top: 6px; text-align: center; font-size: 9px; color: #94A3B8;">Édition Découverte — Évaluation non contractuelle</div>'
+        ? '<div style="border-top: 1px solid #E2E8F0; margin-top: 6px; padding-top: 6px; text-align: center; font-size: 9px; color: #94A3B8;">RDM Studio — Édition Open Source</div>'
         : ""
     }
 	</div>`;

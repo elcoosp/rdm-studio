@@ -111,16 +111,15 @@ function LegalPage() {
             <div className="mt-3 space-y-3 text-[14px] leading-6 text-ink-secondary">
               <p>
                 <Trans>
-                  Licence d'utilisation. L'édition Découverte est fournie gratuitement, pour un
-                  usage professionnel ou pédagogique, sous les termes de la licence open source du
-                  projet. L'édition Pro est concédée (non cédée) par clé RDM-PRO- : la clé d'essai
-                  débloque les fonctions Pro sur un poste, la licence perpétuelle les débloque
-                  durablement, l'abonnement mensuel tant qu'il est actif.
+                  Licence d'utilisation. L'édition Open Source est fournie gratuitement, sans aucun
+                  bridage des calculs, pour un usage professionnel ou pédagogique. L'option Branding
+                  Bureau d'Études (29 €/mois, sans engagement) personnalise vos résultats, notes PDF
+                  A4 et rapports .docx à l'image de votre cabinet.
                 </Trans>
               </p>
               <p>
                 <Trans>
-                  Vente. Les commandes d'abonnements ou de licences perpétuelles sont conclus
+                  Vente. Les commandes d'abonnement mensuel Branding Bureau d'Études sont conclues
                   directement avec l'éditeur au moment de l'ouverture de la boutique ; le droit de
                   rétractation de 14 jours s'applique aux consommateurs pour tout contenu numérique
                   non encore activé, conformément aux articles L221-18 et suivants du Code de la

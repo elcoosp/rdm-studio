@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { Trans } from "@lingui/react/macro";
-import { t } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react";
 import { toast } from "sonner";
 import { IconTrash } from "@rdm-studio/ui/icons";
 import { NumberFlowValue } from "@rdm-studio/ui/interior";
@@ -136,6 +137,8 @@ function directionLabel(load: LoadData): string {
  * an 800 ms `HoldToConfirm` and the equilibrium pill is a `StatusBadge`.
  */
 function LoadsPage() {
+  const { _ } = useLingui();
+  const { _ } = useLingui();
   const loads = useProjectStore((s) => s.project.structure.loads);
   const nodes = useProjectStore((s) => s.project.structure.nodes);
   const beams = useProjectStore((s) => s.project.structure.beams);
@@ -1057,6 +1060,8 @@ function EnvLoadGenerators({
   beamId: number;
   onBeamChange: (id: number) => void;
 }): React.ReactElement {
+  const { _ } = useLingui();
+  const { _ } = useLingui();
   const project = useProjectStore((st) => st.project);
   const loadProject = useProjectStore((st) => st.loadProject);
   // v2.0.2: realistic Eurocode defaults — imposed cat. B 3.0 kN/m²,

@@ -5,7 +5,7 @@
 //! a bounded Delaunay flip sweep that respects constrained edges. Zero
 //! panics: every degenerate input surfaces as a typed [`MeshError`].
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::MeshError;
 
@@ -108,7 +108,7 @@ pub(crate) struct Triangulation {
     pub points: Vec<[f64; 2]>,
     pub tris: Vec<Tri>,
     /// Constrained edges that retriangulation must never delete.
-    pub constrained: BTreeMap<(usize, usize), ()>,
+    pub constrained: BTreeSet<(usize, usize)>,
 }
 
 impl Triangulation {
@@ -128,8 +128,8 @@ impl Triangulation {
         if (max[0] - min[0]).max(max[1] - min[1]) <= f64::EPSILON {
             return None;
         }
-        let cx = (min[0] + max[0]) / 2.0;
-        let cy = (min[1] + max[1]) / 2.0;
+        let cx = f64::midpoint(min[0], max[0]);
+        let cy = f64::midpoint(min[1], max[1]);
         let d = (max[0] - min[0]).max(max[1] - min[1]) * 40.0 + 10.0;
         let mut points = points;
         let s0 = points.len();
@@ -142,7 +142,7 @@ impl Triangulation {
         Some(Self {
             points,
             tris,
-            constrained: BTreeMap::new(),
+            constrained: BTreeSet::new(),
         })
     }
 
@@ -184,12 +184,12 @@ impl Triangulation {
 
     /// Removes the given triangles from the live list.
     fn remove_triangles(&mut self, bad: &[usize]) {
-        let bad_set: BTreeMap<usize, ()> = bad.iter().map(|t| (*t, ())).collect();
+        let bad_set: BTreeSet<usize> = bad.iter().copied().collect();
         let old = std::mem::take(&mut self.tris);
         self.tris = old
             .into_iter()
             .enumerate()
-            .filter(|(i, _)| !bad_set.contains_key(i))
+            .filter(|(i, _)| !bad_set.contains(i))
             .map(|(_, t)| t)
             .collect();
     }
@@ -232,7 +232,7 @@ impl Triangulation {
             }
         }
         self.constrained
-            .keys()
+            .iter()
             .any(|e| owners.get(e).copied().unwrap_or(0) == 2)
     }
 
@@ -257,7 +257,7 @@ impl Triangulation {
             return Ok(());
         }
         if self.has_edge(p, q) {
-            self.constrained.insert(edge_key(p, q), ());
+            self.constrained.insert(edge_key(p, q));
             return Ok(());
         }
         // Split at any mesh vertex strictly inside the open segment first:
@@ -276,8 +276,8 @@ impl Triangulation {
             self.recover_segment(v, q, depth + 1)?;
             return Ok(());
         }
-        let killed = self.walk_cavity(p, q)?;
-        let killed_list: Vec<usize> = killed.keys().copied().collect();
+        let killed = self.walk_cavity(p, q);
+        let killed_list: Vec<usize> = killed.iter().copied().collect();
         if killed_list.is_empty() {
             return Err(MeshError::Degenerate {
                 message: format!("segment {p}-{q} crosses no triangle"),
@@ -290,13 +290,13 @@ impl Triangulation {
             })?;
         self.remove_triangles(&killed_list);
         self.retriangulate_cavity(&loop_vertices, p, q)?;
-        self.constrained.insert(edge_key(p, q), ());
+        self.constrained.insert(edge_key(p, q));
         Ok(())
     }
 
     /// Strip of triangles the open segment `(p, q)` passes through.
-    fn walk_cavity(&self, p: usize, q: usize) -> Result<BTreeMap<usize, ()>, MeshError> {
-        let mut killed: BTreeMap<usize, ()> = BTreeMap::new();
+    fn walk_cavity(&self, p: usize, q: usize) -> BTreeSet<usize> {
+        let mut killed: BTreeSet<usize> = BTreeSet::new();
         // Seed: triangles incident to p or q that the segment enters.
         let mut stack: Vec<usize> = Vec::new();
         for (i, t) in self.tris.iter().enumerate() {
@@ -305,23 +305,22 @@ impl Triangulation {
             }
         }
         while let Some(t) = stack.pop() {
-            if killed.contains_key(&t) {
+            if !killed.insert(t) {
                 continue;
             }
-            killed.insert(t, ());
             for k in 0..3 {
                 let a = self.tris[t][k];
                 let b = self.tris[t][(k + 1) % 3];
                 if self.crosses_shared_edge(p, q, a, b) {
                     for n in self.edge_triangles(a, b) {
-                        if n != t && !killed.contains_key(&n) {
+                        if n != t && !killed.contains(&n) {
                             stack.push(n);
                         }
                     }
                 }
             }
         }
-        Ok(killed)
+        killed
     }
 
     /// Wedge test for a triangle sharing `p` or `q`: the segment direction
@@ -502,7 +501,7 @@ impl Triangulation {
                 })
                 .collect();
             for (a, b) in keys {
-                if self.constrained.contains_key(&(a, b)) {
+                if self.constrained.contains(&(a, b)) {
                     continue;
                 }
                 let owners = self.edge_triangles(a, b);

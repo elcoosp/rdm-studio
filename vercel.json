@@ -41,5 +41,6 @@
         }
       ]
     }
-  ]
+  ],
+  "ignoreCommand": "exit 1"
 }

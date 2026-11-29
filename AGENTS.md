@@ -126,6 +126,7 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
 
 4. **Generate & Audit GitHub-Flavored Markdown Release Notes (`docs/releases/notes/vX.Y.Z.md`):**
    - **Never alter historical release notes** (`v1.0.0.md` through `v2.6.0.md`).
+   - **Read `docs/releases/notes/${vPREV}.md` first and mirror its exact GFM skeleton verbatim** (banner image, 4-link nav bar, `> [!NOTE]` summary, `## Architecture & Release Matrix` table, `## Detailed Engineering Changelog`, `> [!TIP]` zero-cloud callout, `<details>` commit/diff ledger, and `---` 5-link footer — do not invent new headings, badges, or layout variations).
    - Generate `docs/releases/notes/vX.Y.Z.md` programmatically using **atomic URL assembly (`safe-url-in-scripts`)**.
    - Match the exact canonical GFM structure of `v2.4.0.md`–`v2.6.0.md` with banner, summary, architecture matrix, engineering changelog, and commit ledger.
    - Run an automated post-write audit asserting `0` non-banner `://githubusercontent.com` URLs.

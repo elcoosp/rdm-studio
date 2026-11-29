@@ -409,6 +409,7 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
     const inv = new THREE.Matrix4();
     let rafId = 0;
     let disposed = false;
+    let firstFrame = true;
     const loop = () => {
       if (disposed) return;
       timer.update();
@@ -449,7 +450,8 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
       renderer.setClearColor(0xffffff, 0);
       renderer.clear();
       renderer.render(scene, cam);
-      if (!ready) {
+      if (firstFrame) {
+        firstFrame = false;
         el.style.opacity = "1";
         setReady(true);
       }

@@ -440,8 +440,8 @@ export function MovingLoadPanel() {
             </div>
           </div>
 
-          <div className="mt-3" data-testid="influence-line-plot">
-            <div className="font-data mb-1 text-[10px] text-ink-muted">
+          <div className="mt-2.5" data-testid="influence-line-plot">
+            <div className="font-data -mb-2 text-[10px] leading-none text-ink-muted">
               <span>{`η (${etaUnit(response)})`}</span>
             </div>
             <div className="relative">
@@ -454,7 +454,9 @@ export function MovingLoadPanel() {
                 />
               ) : null}
             </div>
-            <div className="font-data mt-0.5 text-right text-[10px] text-ink-muted">x (m)</div>
+            <div className="font-data -mt-2.5 text-right text-[10px] leading-none text-ink-muted">
+              x (m)
+            </div>
           </div>
 
           {/* Governing moving-load envelope. */}

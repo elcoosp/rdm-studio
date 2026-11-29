@@ -1,6 +1,11 @@
 //! Patch tests, Cook's membrane, locking study and Navier convergence
 //! (M15.06–M15.11).
 
+// Kernel-math test code: single-letter DOF/index names and inline
+// constants mirror the reference formulations they are checked against.
+#![allow(clippy::many_single_char_names)]
+#![allow(clippy::unreadable_literal)]
+
 use approx::assert_relative_eq;
 use rdm_shell::{ElasticMaterial, ShellModel};
 
@@ -66,7 +71,7 @@ fn k_times_u(
 /// Injects a load vector given in the STORED-DOF convention (rotational
 /// entries are the negated physical moments, matching `point_load`).
 fn inject_loads(model: &mut ShellModel, f: &[f64]) {
-    for (node, chunk) in f.chunks_exact(6).enumerate() {
+    for (node, chunk) in f.as_chunks::<6>().0.iter().enumerate() {
         model.point_load(
             node,
             [chunk[0], chunk[1], chunk[2]],
@@ -233,7 +238,10 @@ fn cooks_membrane_converges() {
     model.point_load(tip_top, [0.0, -0.5, 0.0], [0.0, 0.0, 0.0]);
     model.point_load(tip_bottom, [0.0, -0.5, 0.0], [0.0, 0.0, 0.0]);
     let solution = model.solve().expect("Cook solves");
-    let uy_tip = (solution.node_dofs(tip_top)[1] + solution.node_dofs(tip_bottom)[1]) / 2.0;
+    let uy_tip = f64::midpoint(
+        solution.node_dofs(tip_top)[1],
+        solution.node_dofs(tip_bottom)[1],
+    );
     let delta = -uy_tip;
     println!("Cook membrane 8×8: δC = {delta:.4}");
     // Fixture: converged reference 23.91 with a 3 % band at 8×8.

@@ -190,12 +190,11 @@ export function MovingLoadPanel() {
       legend: { show: false },
       axes: [
         {
-          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${fr(v, 1)} m`),
+          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => fr(v, 1)),
         },
         {
-          size: 88,
-          values: (_u: uPlot, ticks: number[]) =>
-            ticks.map((v) => `${fr(v, 2)} ${etaUnit(influence.response)}`),
+          size: 46,
+          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => fr(v, 2)),
         },
       ],
       series: [
@@ -442,6 +441,10 @@ export function MovingLoadPanel() {
           </div>
 
           <div className="relative mt-3" data-testid="influence-line-plot">
+            <div className="font-data mb-1 flex items-center justify-between text-[10px] text-ink-muted">
+              <span>{`η (${etaUnit(response)})`}</span>
+              <span>x (m)</span>
+            </div>
             <div ref={plotRef} className="w-full" />
             {cursorLeft !== null ? (
               <div
@@ -460,19 +463,19 @@ export function MovingLoadPanel() {
             >
               <div>
                 <dt className="text-[10px] text-ink-muted">M max</dt>
-                <dd>{fr(envelope.my_max / 1000, 1)} kN·m</dd>
+                <dd className="whitespace-nowrap">{fr(envelope.my_max / 1000, 1)} kN·m</dd>
               </div>
               <div>
                 <dt className="text-[10px] text-ink-muted">M min</dt>
-                <dd>{fr(envelope.my_min / 1000, 1)} kN·m</dd>
+                <dd className="whitespace-nowrap">{fr(envelope.my_min / 1000, 1)} kN·m</dd>
               </div>
               <div>
                 <dt className="text-[10px] text-ink-muted">V max</dt>
-                <dd>{fr(envelope.vz_max / 1000, 1)} kN</dd>
+                <dd className="whitespace-nowrap">{fr(envelope.vz_max / 1000, 1)} kN</dd>
               </div>
               <div>
                 <dt className="text-[10px] text-ink-muted">Rz max</dt>
-                <dd>{fr(envelope.rz_max / 1000, 1)} kN</dd>
+                <dd className="whitespace-nowrap">{fr(envelope.rz_max / 1000, 1)} kN</dd>
               </div>
               <div className="col-span-2 text-[10px] text-ink-muted sm:col-span-4">
                 {`Convoi ${fr(envelope.train_total_n / 1000, 0)} kN · position governante x = ${fr(

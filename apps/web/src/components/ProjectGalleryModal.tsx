@@ -203,10 +203,30 @@ import { ENGINEERING_TEMPLATES, canonicalSupports } from "../lib/engineeringTemp
 
 /** v1.6.0 parametric templates (Rust-generated). */
 const PARAMETRIC_TEMPLATES = [
-  { kind: "warren", label: "Treillis Warren 24 m" },
-  { kind: "portique", label: "Portique industriel" },
-  { kind: "potence", label: "Potence encastrée" },
-  { kind: "continue", label: "Poutre continue" },
+  {
+    kind: "warren",
+    label: "Treillis Warren 24 m",
+    description:
+      "Poutre treillis métallique de grande portée (4 panneaux de 6 m) sous charges nodales centrales.",
+  },
+  {
+    kind: "portique",
+    label: "Portique industriel",
+    description:
+      "Halle acier 12 m × 5 m encastrée en pied gauche et articulée à droite sous charge verticale.",
+  },
+  {
+    kind: "potence",
+    label: "Potence encastrée",
+    description:
+      "Console en porte-à-faux de 3 m parfaitement encastrée — flèche analytique PL³/3EI.",
+  },
+  {
+    kind: "continue",
+    label: "Poutre continue",
+    description:
+      "Poutre hyperstatique à 3 travées égales de 6 m illustrant les moments négatifs sur appuis intermédiaires.",
+  },
 ];
 
 const TEMPLATE_LABELS: Record<string, string> = {
@@ -606,6 +626,9 @@ export function ProjectGalleryModal({
                   <span className="font-data mt-1.5 block text-[11px] text-ink-muted">
                     {nodeCount} nœuds · {beamCount} poutres · portée {span.toFixed(0)} m
                     {height > 0 ? ` · h ${height.toFixed(1)} m` : ""}
+                  </span>
+                  <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-secondary">
+                    {tpl.description}
                   </span>
                 </button>
               );

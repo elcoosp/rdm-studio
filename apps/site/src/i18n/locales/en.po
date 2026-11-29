@@ -205,12 +205,12 @@ msgstr "naval & lifting loads"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.emailLabel"
-msgstr ""
+msgstr "Work email address"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.title"
-msgstr ""
+msgstr "EC3 / EC8 Cheat Sheet + 5 Ready-to-Run .rdm Reference Models"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -415,7 +415,7 @@ msgstr "Distributed load (kN)"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.steel"
-msgstr ""
+msgstr "Structural Steel (EC3)"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -520,7 +520,7 @@ msgstr "Copy link"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.shells"
-msgstr ""
+msgstr "2D FEM Plates & Shells"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -555,7 +555,7 @@ msgstr "Publication director: RDM Studio editorial lead. Static hosting provider
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.roleLabel"
-msgstr ""
+msgstr "Engineering discipline"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -831,12 +831,12 @@ msgstr "IPE 200 (Wpl,y = 220.6 cm³) in S355, Class 1 section in major-axis bend
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.eyebrow"
-msgstr ""
+msgstr "EUROCODE STARTER KIT · FREE"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.successTitle"
-msgstr ""
+msgstr "Eurocode Starter Kit unlocked"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1196,7 +1196,7 @@ msgstr "Open 3D studio →"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.openStudioLabel"
-msgstr ""
+msgstr "Open EC3 Portal Frame in Studio ↗"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1416,7 +1416,7 @@ msgstr "Powered by RDM Studio"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.emailPlaceholder"
-msgstr ""
+msgstr "name@engineering-firm.com"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1569,7 +1569,7 @@ msgstr "Summary"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.subtitle"
-msgstr ""
+msgstr "Get our concise design checklists (buckling, LTB, EN 1998-1 spectra, EC7 footings) and load 5 benchmark models straight into RDM Studio."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1657,7 +1657,7 @@ msgstr "Deliver client-ready calculation reports under your firm's visual identi
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.seismic"
-msgstr ""
+msgstr "Seismic & Footings (EC7/EC8)"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1720,7 +1720,7 @@ msgstr "Strictly 100% of the same solvers, checks and codes (zero throttling)"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.timber"
-msgstr ""
+msgstr "Timber Structures (EC5)"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1748,12 +1748,12 @@ msgstr "Ratio η"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.cta"
-msgstr ""
+msgstr "Download Free Starter Kit →"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.downloadLabel"
-msgstr ""
+msgstr "Download Starter Bundle (.json)"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1891,7 +1891,7 @@ msgstr "Verify a GL24h glulam beam to EN 1995-1-1: bending strength fm,d (kmod �
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.error.invalidEmail"
-msgstr ""
+msgstr "Please enter a valid work email address."
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -1901,7 +1901,7 @@ msgstr "Your GDPR rights (access, rectification, erasure, portability) are exerc
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.successBody"
-msgstr ""
+msgstr "Your 5 reference .rdm templates + Eurocode summary bundle are ready below."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -1936,7 +1936,7 @@ msgstr "zero cloud"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.privacy"
-msgstr ""
+msgstr "Zero spam · One-click unsubscribe · Your structural models stay local."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx

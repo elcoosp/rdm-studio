@@ -205,12 +205,12 @@ msgstr "Schiffbau- & Hebelasten"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.emailLabel"
-msgstr ""
+msgstr "Geschäftliche E-Mail-Adresse"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.title"
-msgstr ""
+msgstr "EC3 / EC8 Spickzettel + 5 rechenfertige .rdm-Referenzmodelle"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -415,7 +415,7 @@ msgstr "Streckenlast (kN)"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.steel"
-msgstr ""
+msgstr "Stahlbau (EC3)"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -520,7 +520,7 @@ msgstr "Link kopieren"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.shells"
-msgstr ""
+msgstr "2D-FEM Platten & Schalen"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -555,7 +555,7 @@ msgstr "Verantwortlich im Sinne des Presserechts: Projektleitung RDM Studio. Nac
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.roleLabel"
-msgstr ""
+msgstr "Fachbereich"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -831,12 +831,12 @@ msgstr "IPE 200 (Wpl,y = 220,6 cm³) in S355, Querschnittsklasse 1 bei Biegung u
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.eyebrow"
-msgstr ""
+msgstr "EUROCODE-STARTERPAKET · KOSTENLOS"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.successTitle"
-msgstr ""
+msgstr "Eurocode-Paket freigeschaltet"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1196,7 +1196,7 @@ msgstr "3D-Studio öffnen →"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.openStudioLabel"
-msgstr ""
+msgstr "EC3-Rahmen im Studio öffnen ↗"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1416,7 +1416,7 @@ msgstr "Entwickelt von RDM Studio"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.emailPlaceholder"
-msgstr ""
+msgstr "vorname.nachname@ingenieurbuero.de"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1569,7 +1569,7 @@ msgstr "Zusammenfassung"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.subtitle"
-msgstr ""
+msgstr "Erhalten Sie unsere Nachweis-Checklisten (Knicken, Biegedrillknicken, EN 1998-1 Spektren, EC7 Fundamente) und öffnen Sie 5 Referenzmodelle direkt in RDM Studio."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1657,7 +1657,7 @@ msgstr "Erstellen Sie prüffähige Statikberichte im Corporate Design Ihres Bür
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.seismic"
-msgstr ""
+msgstr "Erdbeben & Gründungen (EC7/EC8)"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1720,7 +1720,7 @@ msgstr "Exakt 100 % derselben Löser, Nachweise und Normen (keine Einschränkung
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.timber"
-msgstr ""
+msgstr "Holzbau (EC5)"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1748,12 +1748,12 @@ msgstr "Ausnutzung η"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.cta"
-msgstr ""
+msgstr "Kostenloses Paket laden →"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.downloadLabel"
-msgstr ""
+msgstr "Starterpaket herunterladen (.json)"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1891,7 +1891,7 @@ msgstr "Nachweis eines BSH-Trägers GL24h nach EN 1995-1-1: Biegefestigkeit fm,d
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.error.invalidEmail"
-msgstr ""
+msgstr "Bitte geben Sie eine gültige E-Mail-Adresse ein."
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -1901,7 +1901,7 @@ msgstr "Ihre DSGVO-Rechte (Auskunft, Berichtigung, Löschung, Datenübertragbark
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.successBody"
-msgstr ""
+msgstr "Ihr Paket mit 5 Referenzmodellen steht unten zum Download bereit."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -1936,7 +1936,7 @@ msgstr "null Cloud"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.privacy"
-msgstr ""
+msgstr "Kein Spam · Abmeldung mit 1 Klick · Alle Modelle bleiben lokal."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx

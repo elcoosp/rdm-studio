@@ -19,7 +19,6 @@
     "types": [
       "node"
     ],
-    "baseUrl": ".",
     "paths": {
       "react": [
         "./node_modules/react"

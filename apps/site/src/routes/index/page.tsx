@@ -330,7 +330,7 @@ export default function LandingPage(): React.ReactElement {
         aria-label={i18n._({ id: "site.landing.proof.aria", message: "Preuves techniques" })}
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid grid-cols-2 divide-y divide-hairline sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="grid grid-cols-2 max-sm:divide-y max-sm:divide-hairline sm:grid-cols-4 sm:divide-x sm:divide-hairline">
             {PROOF_METRICS.map(([metric, label], idx) => (
               <div
                 key={metric}

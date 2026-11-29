@@ -92,6 +92,7 @@ export function DataTable<T>({
       const nextRow = rows[nextIdx];
       if (nextRow !== undefined) {
         onRowClick?.(nextRow.original, event as unknown as React.MouseEvent<HTMLTableRowElement>);
+        onRowHover?.(nextRow.original);
         const tr = hostRef.current?.querySelectorAll("tbody tr")[nextIdx];
         tr?.scrollIntoView({ block: "nearest" });
       }
@@ -117,7 +118,7 @@ export function DataTable<T>({
         className,
       )}
     >
-      <table className="w-full text-[13px]">
+      <table className="w-full border-separate border-spacing-0 text-[13px]">
         <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
@@ -128,7 +129,10 @@ export function DataTable<T>({
                   header.column.columnDef.meta !== undefined &&
                   (header.column.columnDef.meta as { numeric?: boolean }).numeric === true;
                 return (
-                  <th key={header.id} className="py-1 pr-2 font-normal select-none">
+                  <th
+                    key={header.id}
+                    className="border-b border-hairline bg-panel py-1.5 pr-2 font-normal select-none"
+                  >
                     {canSort ? (
                       <button
                         type="button"
@@ -194,7 +198,10 @@ export function DataTable<T>({
         {footer !== undefined ? (
           <tfoot className="sticky bottom-0 z-10 border-t border-hairline bg-panel font-data text-[11px] text-ink-secondary">
             <tr>
-              <td colSpan={Math.max(1, table.getVisibleLeafColumns().length)} className="py-1 pr-2">
+              <td
+                colSpan={Math.max(1, table.getVisibleLeafColumns().length)}
+                className="border-t border-hairline bg-panel py-1 pr-2"
+              >
                 {footer}
               </td>
             </tr>

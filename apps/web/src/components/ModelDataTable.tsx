@@ -133,13 +133,13 @@ export function ModelDataTable({
       const lines = [
         ["ID", "Début", "Fin", "Profilé", "Matériau", "L (m)", "Roulis (°)"].join("\t"),
         ...filtered.map((b) => {
-          const a = nodeMap.get(b.start_node_id);
-          const c = nodeMap.get(b.end_node_id);
+          const a = nodeMap.get(b.n1);
+          const c = nodeMap.get(b.n2);
           const len = a && c ? Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z).toFixed(4) : "0.0000";
           return [
             b.id,
-            b.start_node_id,
-            b.end_node_id,
+            b.n1,
+            b.n2,
             b.section_id,
             b.material_id,
             len,
@@ -273,7 +273,7 @@ export function ModelDataTable({
         </div>
         {open ? (
           <div
-            className="h-44 overflow-auto border-t border-hairline px-2 pb-2"
+            className="flex h-44 flex-col overflow-hidden border-t border-hairline"
             tabIndex={0}
             data-testid="nodes-paste-target"
           >
@@ -429,8 +429,9 @@ function NodesSheet({
     [moveNode, removeNode, supportByNode],
   );
   return (
-    <div ref={paneRef} data-testid="nodes-sheet">
+    <div ref={paneRef} data-testid="nodes-sheet" className="flex min-h-0 flex-1 flex-col">
       <DataTable<NodeData>
+        className="min-h-0 flex-1 px-2"
         columns={columns}
         data={nodes}
         onRowClick={(n) => selectNode(n.id)}
@@ -493,15 +494,15 @@ function BeamsSheet({
         String(b.id).includes(q) ||
         b.section_id.toLowerCase().includes(q) ||
         b.material_id.toLowerCase().includes(q) ||
-        ("n" + b.start_node_id).includes(q) ||
-        ("n" + b.end_node_id).includes(q),
+        ("n" + b.n1).includes(q) ||
+        ("n" + b.n2).includes(q),
     );
   }, [allBeams, query]);
   const totalLengthM = useMemo(() => {
     let sum = 0;
     for (const b of beams) {
-      const a = nodeById.get(b.start_node_id);
-      const c = nodeById.get(b.end_node_id);
+      const a = nodeById.get(b.n1);
+      const c = nodeById.get(b.n2);
       if (a && c) sum += Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z);
     }
     return sum;
@@ -655,8 +656,9 @@ function BeamsSheet({
   );
 
   return (
-    <div ref={paneRef} data-testid="beams-sheet">
+    <div ref={paneRef} data-testid="beams-sheet" className="flex min-h-0 flex-1 flex-col">
       <DataTable
+        className="min-h-0 flex-1 px-2"
         columns={columns}
         data={beams}
         onRowClick={(b, event) => {

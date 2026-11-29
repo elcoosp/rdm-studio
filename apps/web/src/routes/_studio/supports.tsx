@@ -600,14 +600,14 @@ function SupportsPage() {
                 }}
                 className="max-h-56 overflow-auto focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
               >
-                <table className="w-full text-[13px]">
+                <table className="w-full border-separate border-spacing-0 text-[13px]">
                   <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-[11px] text-ink-muted">
                     <tr>
-                      <th className="py-1">
+                      <th className="border-b border-hairline bg-panel py-1.5">
                         <Trans>Nœud</Trans>
                       </th>
                       {DOF_LABELS.map((d) => (
-                        <th key={d} className="font-data">
+                        <th key={d} className="border-b border-hairline bg-panel py-1.5 font-data">
                           {d}
                         </th>
                       ))}

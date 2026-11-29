@@ -797,9 +797,9 @@ function CompositeCanvas({
 
   const stressMy = stressMykNm * 1000;
   const stressN = stressNkN * 1000;
-  const sigma = (zMm: number): number => stressN / result.a + (stressMy / result.iy) * zMm;
-  const sigmaTop = sigma(zMax * 1000);
-  const sigmaBot = sigma(zMin * 1000);
+  const sigma = (zM: number): number => stressN / result.a + (stressMy / result.iy) * zM;
+  const sigmaTop = sigma(zMax);
+  const sigmaBot = sigma(zMin);
   const sigmaAbsMax = Math.max(Math.abs(sigmaTop), Math.abs(sigmaBot), 1);
   const kScale = (diagramWidth * 0.72) / sigmaAbsMax;
   // Neutral fibre z0 where sigma = 0 (My ≠ 0).

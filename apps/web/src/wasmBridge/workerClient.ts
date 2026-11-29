@@ -321,6 +321,7 @@ export type EngineFn =
   | "influence_line_json"
   | "moving_load_train_json"
   | "pattern_loads_envelope_json"
+  | "solve_surface_json"
   | "storey_drift_json"
   | "import_bim"
   | "solve_fem2d_json";

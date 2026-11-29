@@ -130,7 +130,10 @@ pub fn transform_to_global<const N_DOF: usize>(
     k_local: &[[f64; N_DOF]; N_DOF],
     r: &[[f64; 3]; 3],
 ) -> [[f64; N_DOF]; N_DOF] {
-    debug_assert!(N_DOF % 3 == 0, "kernel DOF count must be a 3-multiple");
+    debug_assert!(
+        N_DOF.is_multiple_of(3),
+        "kernel DOF count must be a 3-multiple"
+    );
     let n_node = N_DOF / 3;
     let mut out = [[0.0_f64; N_DOF]; N_DOF];
     for bi in 0..n_node {
@@ -197,26 +200,28 @@ pub fn rotate_dofs_to_local<const N_DOF: usize>(
     out
 }
 
-/// Shell 6-DOF transform block: translations rotate with `R`, rotations
-/// with `−R` (the shell library stores rotations in the extracted M13
-/// slope convention — the negative of the physical right-hand rotation).
-/// `T6` maps global node DOFs to local ones; the shell stiffness/mass
-/// transforms as `K_g = Tᵀ · K_l · T`.
+/// Shell 6-DOF transform block: translations and rotations both rotate with
+/// `R` — the shell library stores rotations in the extracted M13 slope
+/// convention (the negative of the physical right-hand rotation, uniformly
+/// in every frame), and the negation cancels under frame change: the stored
+/// rotation `ẑ×∇w + θz·ẑ` is a plain vector, so the transform is
+/// `T = blockdiag(R, R)`. `T` maps global node DOFs to local ones; the
+/// shell stiffness/mass transforms as `K_g = Tᵀ · K_l · T`.
 #[must_use]
 pub fn transform_shell_to_global<const N_DOF: usize>(
     k_local: &[[f64; N_DOF]; N_DOF],
     r: &[[f64; 3]; 3],
 ) -> [[f64; N_DOF]; N_DOF] {
-    debug_assert!(N_DOF % 6 == 0, "shell DOF count must be a 6-multiple");
+    debug_assert!(
+        N_DOF.is_multiple_of(6),
+        "shell DOF count must be a 6-multiple"
+    );
     let n_node = N_DOF / 6;
     let mut out = [[0.0_f64; N_DOF]; N_DOF];
     for bi in 0..n_node {
         for bj in 0..n_node {
             for a in 0..6 {
                 for b in 0..6 {
-                    // Sign of the rotation half (+1 translations, −1 rotations).
-                    let sign_a = if a >= 3 { -1.0 } else { 1.0 };
-                    let sign_b = if b >= 3 { -1.0 } else { 1.0 };
                     let half_a = (a / 3) * 3;
                     let half_b = (b / 3) * 3;
                     let mut acc = 0.0_f64;
@@ -227,7 +232,7 @@ pub fn transform_shell_to_global<const N_DOF: usize>(
                                 * r[q][b % 3];
                         }
                     }
-                    out[6 * bi + a][6 * bj + b] = sign_a * sign_b * acc;
+                    out[6 * bi + a][6 * bj + b] = acc;
                 }
             }
         }
@@ -235,8 +240,8 @@ pub fn transform_shell_to_global<const N_DOF: usize>(
     out
 }
 
-/// Rotates a shell DOF vector (6-DOF nodes) from local to global:
-/// translations with `Rᵀ`, rotations with `−Rᵀ`.
+/// Rotates a shell DOF vector (6-DOF nodes) from local to global: both the
+/// translation and the stored-rotation halves rotate with `Rᵀ`.
 #[must_use]
 pub fn rotate_shell_dofs_to_global<const N_DOF: usize>(
     v_local: &[f64; N_DOF],
@@ -246,7 +251,6 @@ pub fn rotate_shell_dofs_to_global<const N_DOF: usize>(
     for node in 0..N_DOF / 6 {
         let base = 6 * node;
         for half in 0..2 {
-            let sign = if half == 1 { -1.0 } else { 1.0 };
             let chunk = rotate_to_global(
                 r,
                 [
@@ -256,15 +260,15 @@ pub fn rotate_shell_dofs_to_global<const N_DOF: usize>(
                 ],
             );
             for k in 0..3 {
-                out[base + 3 * half + k] = sign * chunk[k];
+                out[base + 3 * half + k] = chunk[k];
             }
         }
     }
     out
 }
 
-/// Rotates a shell DOF vector (6-DOF nodes) from global to local:
-/// translations with `R`, rotations with `−R`.
+/// Rotates a shell DOF vector (6-DOF nodes) from global to local: both
+/// halves rotate with `R`.
 #[must_use]
 pub fn rotate_shell_dofs_to_local<const N_DOF: usize>(
     v_global: &[f64; N_DOF],
@@ -274,7 +278,6 @@ pub fn rotate_shell_dofs_to_local<const N_DOF: usize>(
     for node in 0..N_DOF / 6 {
         let base = 6 * node;
         for half in 0..2 {
-            let sign = if half == 1 { -1.0 } else { 1.0 };
             let chunk = rotate_to_local(
                 r,
                 [
@@ -284,7 +287,7 @@ pub fn rotate_shell_dofs_to_local<const N_DOF: usize>(
                 ],
             );
             for k in 0..3 {
-                out[base + 3 * half + k] = sign * chunk[k];
+                out[base + 3 * half + k] = chunk[k];
             }
         }
     }

@@ -449,7 +449,10 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
       renderer.setClearColor(0xffffff, 0);
       renderer.clear();
       renderer.render(scene, cam);
-      if (!ready) setReady(true);
+      if (!ready) {
+        el.style.opacity = "1";
+        setReady(true);
+      }
       rafId = requestAnimationFrame(loop);
     };
     loop();
@@ -471,22 +474,30 @@ export default function SpectralLogoCubeIsland(): React.ReactElement {
     };
   }, []);
 
-  return createElement("div", {
-    ref: hostRef,
-    "data-testid": "spectral-logo-cube",
-    role: "img",
-    "aria-label": "RDM Studio",
-    title: i18n._({ id: "site.hero.cube.title", message: "Glisser pour pivoter · Double-clic pour réinitialiser" }),
-    style: {
-      position: "relative",
+  return createElement(
+    "div",
+    {
+      ref: hostRef,
+      "data-testid": "spectral-logo-cube",
+      role: "img",
+      "aria-label": "RDM Studio",
+      title: i18n._({ id: "site.hero.cube.title", message: "Glisser pour pivoter · Double-clic pour réinitialiser" }),
+      style: {
+        position: "relative",
+        width: 96,
+        height: 96,
+        overflow: "hidden",
+      },
+      className: "relative h-full w-full select-none",
+    },
+    createElement("img", {
+      src: "/logo-rdm-studio.png",
+      alt: "",
+      "aria-hidden": true,
       width: 96,
       height: 96,
-      overflow: "hidden",
-      backgroundImage: ready ? "none" : 'url("/logo-rdm-studio.png")',
-      backgroundSize: "contain",
-      backgroundRepeat: "no-repeat",
-      backgroundPosition: "center",
-    },
-    className: "relative h-full w-full select-none",
-  });
+      style: { opacity: ready ? 0 : 1 },
+      className: "pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ease-out",
+    }),
+  );
 }

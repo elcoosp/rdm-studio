@@ -115,7 +115,7 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
 3. **Output Copy-Pasteable Google Stitch Illustration Prompt & Render `1280×640` Banner (`@rdm-studio/brand-studio`):**
    - Register the release metadata (`version`, `title`, `subtitle`, `tags`, `stitchIllustrationPrompt`) derived from Step 1 in `packages/brand-studio/src/releases.ts`.
    - Output a ready-to-copy Google Stitch prompt prefixed with the version screen label (`vX.Y.Z` so the exported file is named `vX.Y.Z.png` in Downloads) instructing Stitch to produce a pure isometric illustration on a solid `#FFFFFF` background with zero rendered text, numbers, or logos.
-   - Once the user provides the exported Stitch PNG (via chat upload or `~/Downloads/vX.Y.Z.png`), save the raw image into `docs/releases/illustrations/raw/vX.Y.Z.png` (gitignored) and run border-connected flood-fill alpha cutout (`PIL`/`scipy`/`cv2`) to save the transparent-background PNG at `docs/releases/illustrations/vX.Y.Z.png`.
+   - Once the user provides the exported Stitch PNG (via chat upload or `~/Downloads/vX.Y.Z.png`), save the raw image into `docs/releases/illustrations/raw/vX.Y.Z.png` (gitignored) run border-connected flood-fill alpha cutout (`PIL`/`scipy`/`cv2`), and **resize & compress the transparent-background PNG to max `512×512` (`sips -Z 512` + `pngquant`/Pillow `optimize=True`)** before saving it at `docs/releases/illustrations/vX.Y.Z.png` (keeping bundle/repo size lean).
    - Render the final `1280×640` banner compositing `docs/releases/illustrations/vX.Y.Z.png` via:
      ```bash
      pnpm --dir packages/brand-studio render -- --version vX.Y.Z

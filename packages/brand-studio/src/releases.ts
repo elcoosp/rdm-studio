@@ -16,12 +16,12 @@ export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
       "Version screen label v2.6.0. Pure isometric illustration on a solid #FFFFFF background with zero rendered text, numbers or logos: a seismograph drawing a response spectrum curve beside a floating link chain, cobalt and crimson accent objects, Swiss metrology drafting style, soft daylight shadows.",
   },
   {
-    version: "2.7.0",
-    title: "Vent & Neige EN 1991, flambement EC3 & pushover plastique",
-    subtitle: "Climatic generator, sway classifier αcr, plastic hinges",
-    tags: ["EN 1991-1-3", "EN 1991-1-4", "EN 1993-1-1", "EN 1998-1"],
+    version: "v2.7.0",
+    title: "Time-History Dynamics, EC2/EC7 Footings & E2E Encryption",
+    subtitle: "Newmark-β & EN 1998-1 · RC Footings · 2D Shells & Ed25519 Review",
+    tags: ["Newmark-β & EN 1998", "EC2/EC7 Footings", "AES-256 & Ed25519"],
     stitchIllustrationPrompt:
-      "Version screen label v2.7.0. Pure isometric illustration on a solid #FFFFFF background with zero rendered text, numbers or logos: a small portal frame building under wind arrows and a snow layer beside a buckling ruler and a plastic hinge pivot, cobalt accents, Swiss metrology drafting style, soft daylight shadows.",
+      "Version screen label v2.7.0. Pure isometric architectural engineering illustration on a pure solid #FFFFFF background, zero text, zero labels, zero numbers, zero logos: a steel portal column anchored onto a cutaway reinforced-concrete pad footing with exposed rebar cage and soil bearing stress arrows, paired with a translucent #1D4ED8 cobalt time-history waveform ribbon and a faceted cryptographic padlock cube, Swiss metrology daylight studio render.",
   },
   {
     version: "v1.0.0",

@@ -79,3 +79,7 @@ export function docsHref(path = "/", lang: SiteLocale = currentSiteLocale()): st
 }
 
 export const SITE_VERSION = readEnv("PUBLIC_SITE_VERSION", readEnv("npm_package_version", "2.6.0"));
+
+export const UMAMI_WEBSITE_ID = readEnv("PUBLIC_UMAMI_WEBSITE_ID", readEnv("VITE_UMAMI_WEBSITE_ID", ""));
+export const UMAMI_SCRIPT_URL = readEnv("PUBLIC_UMAMI_SCRIPT_URL", readEnv("VITE_UMAMI_SCRIPT_URL", "https://cloud.umami.is/script.js"));
+export const LEAD_MAGNET_ENDPOINT = readEnv("PUBLIC_LEAD_MAGNET_ENDPOINT", readEnv("VITE_LEAD_MAGNET_ENDPOINT", ""));

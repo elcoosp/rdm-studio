@@ -5,7 +5,7 @@ import { I18nProvider, Trans } from "@lingui/react";
 import { Island } from "@oxide-fw/react";
 import LocaleSelectIsland from "../islands/locale-select";
 import { BrandMark } from "@rdm-studio/ui/primitives";
-import { docsHref, studioHref } from "../lib/env";
+import { docsHref, studioHref, UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from "../lib/env";
 import { activateSiteLocale, currentSiteLocale, i18n } from "../i18n/i18n";
 import { trackSiteEvent } from "../lib/productTelemetry";
 import {
@@ -342,6 +342,9 @@ export default function RootLayout({ children, route, url }: Props) {
         <MarketingHeader locale={locale} currentPath={currentPath} />
         <main className="flex-1">{children}</main>
         <MarketingFooter locale={locale} currentPath={currentPath} />
+        {UMAMI_WEBSITE_ID ? (
+          <script defer src={UMAMI_SCRIPT_URL} data-website-id={UMAMI_WEBSITE_ID} />
+        ) : null}
       </div>
     </I18nProvider>
   );

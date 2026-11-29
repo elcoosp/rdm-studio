@@ -32,7 +32,9 @@
       "react-dom/*": [
         "./node_modules/react-dom/*"
       ]
-    }
+    },
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0"
   },
   "include": [
     "src/**/*.ts",

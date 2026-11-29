@@ -31,6 +31,8 @@ const SANITIZE_ALLOWLIST: Record<string, string[]> = {
   seo_page_cta_clicked: ["template"],
   docs_try_in_studio_clicked: ["template", "step"],
   locale_switched: ["from", "to"],
+  lead_magnet_submitted: ["role", "locale"],
+  lead_magnet_bundle_downloaded: ["locale"],
 };
 
 function sanitizeTelemetryProps<T extends Record<string, unknown>>(
@@ -119,4 +121,12 @@ export function trackDocsTryInStudioClicked(template: string, step: string): voi
 
 export function trackLocaleSwitched(from: string, to: string): void {
   void trackSiteEvent("locale_switched", { from, to });
+}
+
+export function trackLeadMagnetSubmitted(role: string, locale: string): void {
+  void trackSiteEvent("lead_magnet_submitted", { role, locale });
+}
+
+export function trackLeadMagnetBundleDownloaded(locale: string): void {
+  void trackSiteEvent("lead_magnet_bundle_downloaded", { locale });
 }

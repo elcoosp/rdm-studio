@@ -75,7 +75,7 @@ export default function CalculPortiquePage(): React.ReactElement {
           />
         </p>
 
-        <SeoCta template="portique" />
+        <SeoCta template="portal-frame" />
 
         <h2 className="mt-10 text-[20px] font-semibold text-ink-primary">
           <Trans id="site.calc.portal.s1.title" message="1. Modèle et charges" />

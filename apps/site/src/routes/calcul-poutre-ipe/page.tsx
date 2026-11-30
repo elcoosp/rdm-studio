@@ -84,7 +84,7 @@ export default function CalculPoutreIpePage(): React.ReactElement {
           />
         </p>
 
-        <SeoCta template="travees" />
+        <SeoCta template="continuous-beam" />
 
         <h2 className="mt-10 text-[20px] font-semibold text-ink-primary">
           <Trans id="site.calc.ipe.s1.title" message="1. Données du problème" />

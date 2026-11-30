@@ -26,7 +26,7 @@ test.describe("M9 — CAD power tools", () => {
   test("Compacter merges duplicate nodes and splits a T-junction in one click", async ({
     page,
   }) => {
-    await openStudio(page, "/geometry?template=travees");
+    await openStudio(page, "/geometry?template=continuous-beam");
     // 3-span beam: nodes N1..N4 on the X axis, beams B1..B3.
     expect(await dockCount(page, "nodes")).toBe(4);
     expect(await dockCount(page, "beams")).toBe(3);
@@ -62,7 +62,7 @@ test.describe("M9 — CAD power tools", () => {
   });
 
   test("Discrétiser (N tronçons) subdivides the selected member with presets", async ({ page }) => {
-    await openStudio(page, "/geometry?template=travees");
+    await openStudio(page, "/geometry?template=continuous-beam");
     await page.getByTestId("dock-tab-beams").click();
     await page.locator('[data-testid="data-dock"] table tbody tr').first().click();
     await expect(page).toHaveURL(/beam=1/);
@@ -108,7 +108,7 @@ test.describe("M9 — CAD power tools", () => {
   test("Synchronized metrology table: row click selects in 3D, 3D selection highlights the row", async ({
     page,
   }) => {
-    await openStudio(page, "/geometry?template=travees");
+    await openStudio(page, "/geometry?template=continuous-beam");
     // Table → 3D: clicking a beam row writes the URL selection contract.
     await page.getByTestId("dock-tab-beams").click();
     await page.locator('[data-testid="data-dock"] table tbody tr').nth(1).click();
@@ -117,7 +117,7 @@ test.describe("M9 — CAD power tools", () => {
     await expect(page.getByTestId("beam-length-2")).toContainText("4,00");
 
     // 3D → table: a ?beam= deep link highlights the matching row.
-    await openStudio(page, "/geometry?template=travees&beam=3");
+    await openStudio(page, "/geometry?template=continuous-beam&beam=3");
     await page.getByTestId("dock-tab-beams").click();
     await expect(page.getByTestId("beam-id-3").locator("xpath=ancestor::tr")).toHaveClass(
       /bg-accent-tint/,
@@ -133,7 +133,7 @@ test.describe("M9 — CAD power tools", () => {
   });
 
   test("Spreadsheet paste batch-creates nodes from tab-separated rows", async ({ page }) => {
-    await openStudio(page, "/geometry?template=travees");
+    await openStudio(page, "/geometry?template=continuous-beam");
     await page.getByTestId("nodes-paste-target").focus();
     await page.evaluate(() => {
       const target = document.querySelector('[data-testid="nodes-paste-target"]');
@@ -153,7 +153,7 @@ test.describe("M9 — CAD power tools", () => {
   });
 
   test("Auto-Split on Draw toggle rides the beam tool row", async ({ page }) => {
-    await openStudio(page, "/geometry?template=travees");
+    await openStudio(page, "/geometry?template=continuous-beam");
     await page.getByTestId("tool-beam").click();
     await expect(page.getByTestId("auto-split-toggle")).toBeVisible();
     await expect(page.getByTestId("auto-split-toggle")).toContainText("Auto-découpe");

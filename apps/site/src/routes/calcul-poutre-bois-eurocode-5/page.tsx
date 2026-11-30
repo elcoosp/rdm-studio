@@ -76,7 +76,7 @@ export default function CalculPoutreBoisPage(): React.ReactElement {
         </p>
 
         <SeoCta
-          template="travees"
+          template="glulam-beam"
           label={i18n._({
             id: "site.calc.timber.ctaLabel",
             message:

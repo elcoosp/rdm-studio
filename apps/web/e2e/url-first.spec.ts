@@ -10,7 +10,7 @@ import LZString from "lz-string";
  */
 
 test("?template= hydrates the quick-start model then strips itself", async ({ page }) => {
-  await page.goto("/geometry?template=warren");
+  await page.goto("/geometry?template=warren-truss");
   // The Warren quick-start model is loaded BEFORE the first studio render.
   await expect(page.getByText("Treillis Warren 24 m").first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("dock-tab-beams")).toContainText("11");

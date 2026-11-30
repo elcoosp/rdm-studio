@@ -30,8 +30,8 @@ async function openReportWithSmallModel(page: Page): Promise<void> {
   let lastError: Error | null = null;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      await page.goto("/report?template=portique-simple", { waitUntil: "domcontentloaded", timeout: 30_000 });
-      await expect(page.getByText("Portique simple").first()).toBeVisible({
+      await page.goto("/report?template=portal-frame", { waitUntil: "domcontentloaded", timeout: 30_000 });
+      await expect(page.getByText("Portique 18 m").first()).toBeVisible({
         timeout: 15_000,
       });
       await expect(page.getByTestId("report-cover")).toBeVisible({ timeout: 15_000 });
@@ -107,7 +107,7 @@ test("M16.8 .rdmshare download carries the RDMS1 container and re-imports", asyn
   await chooser.setFiles(path!);
 
   // Known marker: the project name comes back from the decrypted model.
-  await expect(page.getByText("Portique simple").first()).toBeVisible({
+  await expect(page.getByText("Portique 18 m").first()).toBeVisible({
     timeout: 20_000,
   });
 });

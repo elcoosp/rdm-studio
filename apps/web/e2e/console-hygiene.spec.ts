@@ -69,7 +69,7 @@ test("every route loads with zero uncaught console/page errors", async ({ page }
 
 test("the studio workflow (load template → solve → report) stays error-free", async ({ page }) => {
   const errors = await collectErrors(page);
-  await page.goto("/geometry?template=travees");
+  await page.goto("/geometry?template=continuous-beam");
   await expect(page.getByText("Poutre 3 travées").first()).toBeVisible({ timeout: 15_000 });
   await page.getByRole("link", { name: /Étape 4/ }).click();
   const calc = page.getByRole("button", { name: /Calculer/ });

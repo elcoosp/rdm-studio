@@ -1,5 +1,5 @@
 import type { ProjectData } from "@/state/projectStore";
-import type { SolveReport } from "@/wasmBridge/workerClient";
+import type { ModalReport, SolveReport } from "@/wasmBridge/workerClient";
 
 /**
  * Calculation-report document (ARCHITECTURE.md section 5, `pdfTakumiReport.tsx`;
@@ -49,7 +49,7 @@ export function buildReportHtml(
   meta: ReportMeta,
   qrPng?: { src: string; data: Uint8Array },
   stagePng?: { src: string; data: Uint8Array },
-  options?: { watermark?: boolean },
+  options?: { watermark?: boolean; modal?: ModalReport | null },
 ): { html: string; images?: { src: string; data: Uint8Array }[] } {
   const uls = report?.combinations.find((c) => c.kind === "ULS");
   const sls = report?.combinations.find((c) => c.kind === "SLS");
@@ -126,6 +126,31 @@ export function buildReportHtml(
 	</div>`;
 
   // v2.4.0: per-support reaction table with all 6 components (Rx..Mz).
+  const modalSection = (() => {
+    const modes = options?.modal?.modes ?? [];
+    if (modes.length === 0) return "";
+    const rows = modes
+      .slice(0, 6)
+      .map((m) => {
+        const mx = (m.effective_mass_ratios?.[0] ?? 0) * 100;
+        const my = (m.effective_mass_ratios?.[1] ?? 0) * 100;
+        const mz = (m.effective_mass_ratios?.[2] ?? 0) * 100;
+        return `<div style="display: flex; gap: 12px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+		  <span style="width: 64px;">Mode ${m.mode_index}</span>
+		  <span style="width: 84px;">f = ${fmt(m.frequency_hz, 2)} Hz</span>
+		  <span style="width: 84px;">T = ${fmt(1 / Math.max(m.frequency_hz, 1e-9), 2)} s</span>
+		  <span style="width: 72px;">Mx ${fmt(mx, 1)} %</span>
+		  <span style="width: 72px;">My ${fmt(my, 1)} %</span>
+		  <span style="width: 72px;">Mz ${fmt(mz, 1)} %</span>
+		</div>`;
+      })
+      .join("");
+    return `<div style="display: flex; flex-direction: column; gap: 2px;">
+		<span style="font-size: 13px; font-weight: 600;">Fréquences propres & masses modales (EN 1998-1)</span>
+		${rows}
+	  </div>`;
+  })();
+
   const supportReactions = (() => {
     const multipliers = uls?.multipliers ?? [
       ["G", 1.35],
@@ -212,6 +237,7 @@ export function buildReportHtml(
 		<span style="font-size: 13px; font-weight: 600;">Deformations SLS — ${escape(sls?.label ?? "")}</span>
 		${slsRows}
 	  </div>
+	  ${modalSection}
 	  ${reactions}
 	  ${supportReactions}`
     }

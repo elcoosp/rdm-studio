@@ -28,13 +28,18 @@ import {
   feaClient,
   getLastModalReport,
   getLastReport,
+  useLastModalReport,
   useLastReport,
 } from "@/wasmBridge/workerClient";
 import { buildReportHtml } from "@/export/pdfTakumiReport";
 import { downloadDocx, type DocxBlock, type DocxTable, type CoverMeta } from "@/export/docxExport";
 // M16.35: footing chapter (session registry + docx blocks) — module NEW file.
 import { FootingReportChapter, footingDocxBlocks } from "@/export/footingReportChapter";
-import type { CompositeSectionResult, StoreyDriftResult } from "@/wasmBridge/workerClient";
+import type {
+  AutoBucklingReport,
+  CompositeSectionResult,
+  StoreyDriftResult,
+} from "@/wasmBridge/workerClient";
 import {
   getConnectionCheck,
   getMovingEnvelope,
@@ -179,6 +184,9 @@ function ReportPage() {
         })
         .catch(() => undefined);
     }
+    if (project.structure.beams.length > 0 && project.structure.supports.length > 0) {
+      void feaClient.modalAnalysis(project, 6).catch(() => undefined);
+    }
     return () => {
       cancelled = true;
       // Route leave: mirror the project into the local snapshot store
@@ -267,7 +275,7 @@ function ReportPage() {
         { shareUrl, fresh: true },
         qrPng,
         stagePng,
-        { watermark: licenseTier === "free" },
+        { watermark: licenseTier === "free", modal: getLastModalReport() },
       );
       const pdf = await feaClient.renderReportPdf(html, images);
       downloadBytes(`${project.name.replace(/[^\w-]+/g, "_")}-rapport.pdf`, pdf);
@@ -367,7 +375,7 @@ function ReportPage() {
               <Trans>Poids propre automatique</Trans>
             </dt>
             <dd className="font-data text-right">
-              {project.structure.self_weight_enabled ? "oui" : "non"}
+              {project.structure.self_weight_enabled ? t`oui` : t`non`}
             </dd>
             <dt className="text-ink-muted">
               <Trans>Normes</Trans>
@@ -607,9 +615,9 @@ function FingerprintFooter({ qrDataUrl }: { qrDataUrl: string | null }) {
   return (
     <div className="flex items-end justify-between gap-4 border-t border-hairline pt-3">
       <p className="font-data text-[11px] text-ink-muted">
-        Empreinte du modèle (SHA-256) :{" "}
+        <Trans>Empreinte du modèle (SHA-256) :</Trans>{" "}
         <span data-testid="model-fingerprint" className="break-all">
-          {hash ?? "calcul…"}
+          {hash ?? t`calcul…`}
         </span>
         {hash !== null ? (
           <CopyButton
@@ -748,7 +756,7 @@ function ConnectionReportChapter(): React.ReactElement | null {
               <td className="py-1 pr-2">{fr3(node.value * 100, 1)}</td>
               <td className="py-1">
                 <StatusBadge tone={node.passed ? "pass" : "fail"} mono>
-                  {node.passed ? "Conforme" : "Dépassement"}
+                  {node.passed ? t`Conforme` : t`Dépassement`}
                 </StatusBadge>
               </td>
             </tr>
@@ -843,7 +851,7 @@ function DriftReportChapter(): React.ReactElement | null {
               <td className="py-1">{`1/${Math.max(1, Math.round(1 / Math.max(level.ratio / level.limit_denominator, 1e-9)))}`}</td>
               <td className="py-1">
                 <StatusBadge tone={level.passed ? "pass" : "fail"} mono>
-                  {level.passed ? "Conforme" : "Dépassement"}
+                  {level.passed ? t`Conforme` : t`Dépassement`}
                 </StatusBadge>
               </td>
             </tr>
@@ -887,7 +895,7 @@ function CompositeReportChapter(): React.ReactElement | null {
           >
             <figcaption className="font-data mb-1 flex flex-wrap items-center justify-between gap-2 text-[12px] font-medium text-ink-primary">
               <span>
-                {def.name} — {def.elements.length} élément(s) — acier {def.grade}
+                {def.name} — {def.elements.length} <Trans>élément(s) — acier</Trans> {def.grade}
               </span>
               {res !== undefined ? (
                 <span className="flex gap-1.5">
@@ -917,7 +925,9 @@ function CompositeReportChapter(): React.ReactElement | null {
             {res !== undefined ? (
               <CompositeSectionSvg result={res} />
             ) : (
-              <p className="font-data text-[11px] text-ink-muted">Calcul exact en cours…</p>
+              <p className="font-data text-[11px] text-ink-muted">
+                <Trans>Calcul exact en cours…</Trans>
+              </p>
             )}
             {res !== undefined ? (
               <dl className="font-data mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] [font-variant-numeric:tabular-nums] text-ink-secondary sm:grid-cols-3">
@@ -1013,6 +1023,26 @@ function ReportTables() {
   // tables re-render with live non-zero numbers the moment the auto-solve
   // finishes, instead of staying frozen on the (null) first render.
   const report = useLastReport();
+  const modal = useLastModalReport();
+  const [buckling, setBuckling] = useState<AutoBucklingReport | null>(null);
+  useEffect(() => {
+    if (project.structure.beams.length === 0 || project.structure.supports.length === 0) {
+      setBuckling(null);
+      return;
+    }
+    let cancelled = false;
+    void feaClient
+      .autoBucklingLengths(project)
+      .then((res) => {
+        if (!cancelled) setBuckling(res);
+      })
+      .catch(() => {
+        if (!cancelled) setBuckling(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [project]);
   const uls = report?.combinations.find((c) => c.kind === "ULS");
   const sls = report?.combinations.find((c) => c.kind === "SLS");
   const beamById = new Map(project.structure.beams.map((b) => [b.id, b]));
@@ -1028,7 +1058,7 @@ function ReportTables() {
     `P${b.beam_id}`,
     beamById.get(b.beam_id)?.section_id ?? "—",
     fr(b.utilization),
-    b.utilization > 1 ? "NON VERIFIÉ" : "vérifié",
+    b.utilization > 1 ? t`NON VÉRIFIÉ` : t`vérifié`,
   ]);
   const slsRows = (sls?.beams ?? []).map((b) => [
     `P${b.beam_id}`,
@@ -1044,8 +1074,36 @@ function ReportTables() {
     b.chi_z == null ? "—" : fr(b.chi_z),
     b.chi_lt == null ? "—" : fr(b.chi_lt),
     fr(b.utilization),
-    b.utilization > 1 ? "NON VERIFIÉ" : "vérifié",
+    b.utilization > 1 ? t`NON VÉRIFIÉ` : t`vérifié`,
   ]);
+  const ulsForceRows = project.structure.beams.map((beam, beamIdx) => {
+    const multipliers = uls?.multipliers ?? [
+      ["G", 1.35],
+      ["Q", 1.5],
+    ];
+    const byCode = new Map(
+      (report?.cases ?? []).map((c) => [c.code, c.beam_end_forces as number[] | undefined]),
+    );
+    const f = new Array<number>(12).fill(0);
+    const base = beamIdx * 12;
+    for (const [code, factor] of multipliers) {
+      const forces = byCode.get(code);
+      if (forces === undefined) continue;
+      for (let k = 0; k < 12; k++) {
+        f[k] = (f[k] ?? 0) + factor * (forces[base + k] ?? 0);
+      }
+    }
+    const peak = (a: number, b: number): number => (Math.abs(a) >= Math.abs(b) ? a : b);
+    return [
+      `P${beam.id}`,
+      fr(peak(f.at(0) ?? 0, f.at(6) ?? 0) / 1000, 2),
+      fr(peak(f.at(1) ?? 0, f.at(7) ?? 0) / 1000, 2),
+      fr(peak(f.at(2) ?? 0, f.at(8) ?? 0) / 1000, 2),
+      fr(peak(f.at(3) ?? 0, f.at(9) ?? 0) / 1000, 2),
+      fr(peak(f.at(4) ?? 0, f.at(10) ?? 0) / 1000, 2),
+      fr(peak(f.at(5) ?? 0, f.at(11) ?? 0) / 1000, 2),
+    ];
+  });
   // v1.6.0: ELU reactions superpose the ACTUAL ULS multipliers of every
   // elementary case (G, Q, W, S) — the hardcoded 1.35/1.50 ignored the
   // combination table and double-counted wind/snow leading variants.
@@ -1095,11 +1153,42 @@ function ReportTables() {
   const totalMx = reactionRows.reduce((m, r) => m + Number((r[4] ?? "0").replace(",", ".")), 0);
   const totalMy = reactionRows.reduce((m, r) => m + Number((r[5] ?? "0").replace(",", ".")), 0);
   const totalMz = reactionRows.reduce((m, r) => m + Number((r[6] ?? "0").replace(",", ".")), 0);
-  // v1.4.0: modal table (f + T) — last computed eigen report.
-  const modal = getLastModalReport();
-  const modalRows = (modal?.modes ?? [])
-    .slice(0, 6)
-    .map((m) => [`Mode ${m.mode_index}`, fr(m.frequency_hz, 2), fr(1 / m.frequency_hz, 2)]);
+  // v1.4.0 + M10.1: modal table (f + T + effective modal mass ratios Mx/My/Mz %).
+  const modesSlice = (modal?.modes ?? []).slice(0, 6);
+  const sumMx = modesSlice.reduce((s, m) => s + (m.effective_mass_ratios?.at(0) ?? 0) * 100, 0);
+  const sumMy = modesSlice.reduce((s, m) => s + (m.effective_mass_ratios?.at(1) ?? 0) * 100, 0);
+  const sumMz = modesSlice.reduce((s, m) => s + (m.effective_mass_ratios?.at(2) ?? 0) * 100, 0);
+  const modalRows =
+    modesSlice.length === 0
+      ? []
+      : [
+          ...modesSlice.map((m) => [
+            `Mode ${m.mode_index}`,
+            fr(m.frequency_hz, 2),
+            fr(1 / Math.max(m.frequency_hz, 1e-9), 2),
+            fr((m.effective_mass_ratios?.at(0) ?? 0) * 100, 1),
+            fr((m.effective_mass_ratios?.at(1) ?? 0) * 100, 1),
+            fr((m.effective_mass_ratios?.at(2) ?? 0) * 100, 1),
+          ]),
+          ["Σ", "—", "—", fr(sumMx, 1), fr(sumMy, 1), fr(sumMz, 1)],
+        ];
+  const bucklingRows =
+    buckling === null
+      ? []
+      : [
+          [
+            "αcr",
+            fr(buckling.alpha_cr, 2),
+            buckling.sway ? t`Voilement de portique (αcr < 10)` : t`Non-sway (αcr ≥ 10)`,
+            "—",
+          ],
+          ...buckling.columns.map((c) => [
+            `P${c.beam_id}`,
+            `NEd = ${fr(c.n_ed / 1000, 1)} kN`,
+            `ky = ${fr(c.k_y, 2)}`,
+            `kz = ${fr(c.k_z, 2)}`,
+          ]),
+        ];
   // v1.4.0: ELS extreme displacements (|U| from the SLS superposition).
   const extremeDisplacement = (() => {
     const slsCase = report?.cases.find((c) => c.code === "G");
@@ -1119,9 +1208,18 @@ function ReportTables() {
         // v2.1.1: A4 headings + table headers wrapped in Lingui macros.
         {
           title: t`Fréquences propres (Hz)`,
-          headers: [t`Mode`, t`f (Hz)`, t`T (s)`],
+          headers: [t`Mode`, t`f (Hz)`, t`T (s)`, "Mx (%)", "My (%)", "Mz (%)"],
           rows: modalRows,
         },
+        ...(bucklingRows.length > 0
+          ? [
+              {
+                title: t`Auto-flambement EC3 (α_cr)`,
+                headers: [t`Membre`, t`Valeur`, "ky", "kz"],
+                rows: bucklingRows,
+              },
+            ]
+          : []),
         {
           title: `${t`Réactions d'appuis ELU (kN / kN·m)`}${uls !== undefined ? ` — ${uls.label}` : ""}`,
           headers: [t`Appui`, "Rx", "Ry", "Rz", "Mx", "My", "Mz"],
@@ -1137,6 +1235,11 @@ function ReportTables() {
               fr(totalMz, 2),
             ],
           ],
+        },
+        {
+          title: t`Efforts internes 3D`,
+          headers: [t`Poutre`, "N (kN)", "Vy (kN)", "Vz (kN)", "Mx (kN·m)", "My (kN·m)", "Mz (kN·m)"],
+          rows: ulsForceRows,
         },
         {
           title: t`Vérification Eurocode 3`,
@@ -1171,7 +1274,7 @@ function ReportTables() {
                 value={tsv}
                 label={t`Copier TSV`}
                 copiedLabel={t`Copié !`}
-                onCopy={() => toast.info("Table copiée pour Excel (TSV)")}
+                onCopy={() => toast.info(t`Table copiée pour Excel (TSV)`)}
                 className="h-7 px-2"
                 testId={`copy-tsv-${table.rows.length}-${table.headers.length}`}
               />
@@ -1237,23 +1340,19 @@ function ReportBuilder({
   const licenseFirm = useLicenseStore((s) => s.firmName);
   const licenseEngineer = useLicenseStore((s) => s.engineerName);
   const licenseChecker = useLicenseStore((s) => s.checkerName);
-  const [firm, setFirm] = useState(licenseFirm === "" ? "Cabinet — " : licenseFirm);
-  const [engineer, setEngineer] = useState(
-    licenseEngineer === "" ? "Ingénieur : " : licenseEngineer,
-  );
-  const [checker, setChecker] = useState(
-    licenseChecker === "" ? "Vérificateur : " : licenseChecker,
-  );
+  const [firm, setFirm] = useState(licenseFirm);
+  const [engineer, setEngineer] = useState(licenseEngineer);
+  const [checker, setChecker] = useState(licenseChecker);
   const [revision, setRevision] = useState("1.0");
   const [language, setLanguage] = useState<"fr" | "en">("fr");
   const [chapters, setChapters] = useState([
-    { id: "hypotheses", label: "Hypothèses de calcul", on: true },
-    { id: "model", label: "Modèle & sections", on: true },
-    { id: "loads", label: "Chargements EN 1991", on: true },
-    { id: "combinations", label: "Combinaisons EN 1990", on: true },
-    { id: "results", label: "Résultats & enveloppes", on: true },
-    { id: "checks", label: "Vérifications EC3 / EC2 / EC5 / EC9", on: true },
-    { id: "disclaimer", label: "Clause d'ingénieur", on: true },
+    { id: "hypotheses", label: t`Hypothèses de calcul`, on: true },
+    { id: "model", label: t`Modèle & sections`, on: true },
+    { id: "loads", label: t`Chargements EN 1991`, on: true },
+    { id: "combinations", label: t`Combinaisons EN 1990`, on: true },
+    { id: "results", label: t`Résultats & enveloppes`, on: true },
+    { id: "checks", label: t`Vérifications EC3 / EC2 / EC5 / EC9`, on: true },
+    { id: "disclaimer", label: t`Clause d'ingénieur`, on: true },
   ]);
   const [fingerprint, setFingerprint] = useState<string | null>(null);
 
@@ -1349,6 +1448,25 @@ function ReportBuilder({
         }
       }
       if (chapter.id === "results" && enabled.has("results")) {
+        const modalSnap = getLastModalReport();
+        if (modalSnap !== null && modalSnap.modes.length > 0) {
+          out.push({
+            kind: "table",
+            caption:
+              language === "en"
+                ? "Natural frequencies & effective modal masses (EN 1998-1)"
+                : "Fréquences propres & masses modales effectives (EN 1998-1)",
+            header: ["Mode", "f (Hz)", "T (s)", "Mx (%)", "My (%)", "Mz (%)"],
+            rows: modalSnap.modes.slice(0, 6).map((m) => [
+              `Mode ${m.mode_index}`,
+              m.frequency_hz.toFixed(2).replace(".", ","),
+              (1 / Math.max(m.frequency_hz, 1e-9)).toFixed(2).replace(".", ","),
+              ((m.effective_mass_ratios?.at(0) ?? 0) * 100).toFixed(1).replace(".", ","),
+              ((m.effective_mass_ratios?.at(1) ?? 0) * 100).toFixed(1).replace(".", ","),
+              ((m.effective_mass_ratios?.at(2) ?? 0) * 100).toFixed(1).replace(".", ","),
+            ]),
+          });
+        }
         out.push({
           kind: "table",
           caption: `Enveloppe ELU ${uls?.label ?? "1.35G + 1.50Q"} — vérification par membre`,
@@ -1357,7 +1475,7 @@ function ReportBuilder({
             `P${b.beam_id}`,
             beamById.get(b.beam_id)?.section_id ?? "—",
             b.utilization.toFixed(3).replace(".", ","),
-            b.utilization > 1 ? "NON VERIFIÉ" : "vérifié",
+            b.utilization > 1 ? "NON VÉRIFIÉ" : "vérifié",
           ]),
         });
         out.push({
@@ -1471,33 +1589,39 @@ function ReportBuilder({
 
   return (
     <section
-      aria-label="Générateur de rapport"
+      aria-label={t`Générateur de rapport`}
       className="rounded-xl border border-hairline bg-panel/95 p-4"
     >
-      <h3 className="mb-2 text-sm font-bold">Générateur de rapport (PDF + .docx)</h3>
+      <h3 className="mb-2 text-sm font-bold">
+        <Trans>Générateur de rapport (PDF + .docx)</Trans>
+      </h3>
       <div className="mb-3 grid grid-cols-2 gap-2 text-xs">
         <Input
           value={firm}
           onChange={(e) => setFirm(e.target.value)}
-          aria-label="Cabinet"
+          placeholder={t`Cabinet`}
+          aria-label={t`Cabinet`}
           className="h-7"
         />
         <Input
           value={engineer}
           onChange={(e) => setEngineer(e.target.value)}
-          aria-label="Ingénieur"
+          placeholder={t`Ingénieur`}
+          aria-label={t`Ingénieur`}
           className="h-7"
         />
         <Input
           value={checker}
           onChange={(e) => setChecker(e.target.value)}
-          aria-label="Vérificateur"
+          placeholder={t`Vérificateur`}
+          aria-label={t`Vérificateur`}
           className="h-7"
         />
         <Input
           value={revision}
           onChange={(e) => setRevision(e.target.value)}
-          aria-label="Révision"
+          placeholder={t`Révision`}
+          aria-label={t`Révision`}
           className="h-7"
         />
       </div>
@@ -1520,7 +1644,7 @@ function ReportBuilder({
         {/* v2.1.2: FR / EN output as a crisp SegmentedControl. */}
         <SegmentedControl
           size="sm"
-          label="Langue de sortie"
+          label={t`Langue de sortie`}
           value={language}
           onValueChange={(next) => setLanguage(next === "en" ? "en" : "fr")}
           options={[
@@ -1533,11 +1657,11 @@ function ReportBuilder({
           onClick={() => void saveSnapshot(`rapport-${revision}`, project)}
           className="rounded bg-panel-subtle px-2 py-1"
         >
-          Photographier
+          <Trans>Photographier</Trans>
         </button>
       </div>
       <p className="mt-2 text-[11px] text-ink-muted" aria-live="polite">
-        {`SHA-256 : ${fingerprint ?? "calcul…"} — clause d'ingénieur incluse.`}
+        {`SHA-256 : ${fingerprint ?? t`calcul…`} — ${t`clause d'ingénieur incluse.`}`}
       </p>
     </section>
   );
@@ -1568,13 +1692,13 @@ function SortableChapter({
         <Checkbox
           checked={chapter.on}
           onCheckedChange={(checked) => onToggle(checked === true)}
-          aria-label={`Inclure ${chapter.label}`}
+          aria-label={t`Inclure ${chapter.label}`}
         />
         <span className="truncate">{chapter.label}</span>
       </label>
       <button
         type="button"
-        aria-label={`Réordonner ${chapter.label}`}
+        aria-label={t`Réordonner ${chapter.label}`}
         className="flex h-6 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-ink-muted hover:bg-accent-tint hover:text-accent active:cursor-grabbing"
         {...attributes}
         {...listeners}

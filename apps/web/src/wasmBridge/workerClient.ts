@@ -921,6 +921,9 @@ class FeaClient {
         pending.onError(data.fault);
       } else if (data.type === "MODAL_RESULT") {
         lastModalReport = data.report;
+        for (const listener of modalListeners) {
+          listener(lastModalReport);
+        }
         pending.onResult(data.report);
       } else if (data.type === "STRESS_RESULT") {
         pending.onResult(data.grid);
@@ -1488,6 +1491,24 @@ let lastModalReport: ModalReport | null = null;
 
 export function getLastModalReport(): ModalReport | null {
   return lastModalReport;
+}
+
+type ModalListener = (report: ModalReport | null) => void;
+const modalListeners = new Set<ModalListener>();
+
+export function subscribeLastModalReport(listener: ModalListener): () => void {
+  modalListeners.add(listener);
+  listener(lastModalReport);
+  return () => {
+    modalListeners.delete(listener);
+  };
+}
+
+/** React hook form of {@link subscribeLastModalReport}. */
+export function useLastModalReport(): ModalReport | null {
+  const [modal, setModal] = useState<ModalReport | null>(lastModalReport);
+  useEffect(() => subscribeLastModalReport(setModal), []);
+  return modal;
 }
 
 /**

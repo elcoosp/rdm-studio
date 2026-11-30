@@ -4,7 +4,7 @@ import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { chromium, type BrowserContext, type Page } from "@playwright/test";
 
 export interface DemoStep {
-  action: "goto" | "wait" | "highlight" | "click" | "event" | "type" | "press" | "pause";
+  action: "goto" | "wait" | "highlight" | "click" | "scrub" | "event" | "type" | "press" | "pause";
   selector?: string;
   value?: string;
   label?: string;
@@ -112,9 +112,9 @@ async function installDirectorOverlay(page: Page): Promise<void> {
       }
       #rdm-director-hud {
         position: fixed;
-        top: 14px;
+        top: 56px;
         left: 50%;
-        transform: translateX(-50%) translateY(-8px);
+        transform: translateX(-50%) translateY(-6px);
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -255,7 +255,7 @@ async function installDirectorOverlay(page: Page): Promise<void> {
         box.style.height = `${Math.round(rect.height + pad * 2)}px`;
         box.style.opacity = "1";
       },
-      setHud(badge: string | undefined, label: string | undefined) {
+      setHud(badge: string | undefined, label: string | undefined, targetTop?: number) {
         const hud = document.getElementById("rdm-director-hud");
         const bEl = document.getElementById("rdm-director-hud-badge");
         const tEl = document.getElementById("rdm-director-hud-text");
@@ -263,6 +263,13 @@ async function installDirectorOverlay(page: Page): Promise<void> {
         if (!label) {
           hud.classList.remove("visible");
           return;
+        }
+        if (typeof targetTop === "number" && targetTop < 150) {
+          hud.style.top = "auto";
+          hud.style.bottom = "56px";
+        } else {
+          hud.style.bottom = "auto";
+          hud.style.top = "56px";
         }
         bEl.textContent = badge || "FLOW";
         tEl.textContent = label;
@@ -284,7 +291,7 @@ async function highlightAndMoveTo(page: Page, selector: string, badge?: string, 
     ({ rect, x, y, b, l }) => {
       const d = (window as unknown as { __rdmDirector?: Record<string, (...args: unknown[]) => void> }).__rdmDirector;
       if (!d) return;
-      d.setHud(b, l);
+      d.setHud(b, l, rect.top);
       d.highlightRect(rect);
 
       d.moveTo(x, y);
@@ -331,6 +338,31 @@ async function runSteps(page: Page, steps: DemoStep[]): Promise {
     } else if (step.action === "press" && step.value) {
       await page.keyboard.press(step.value).catch(() => {});
       await page.waitForTimeout(step.ms ?? 500);
+    } else if (step.action === "scrub" && step.selector) {
+      const loc = page.locator(step.selector).first();
+      if ((await loc.count()) > 0) {
+        const box = await loc.boundingBox();
+        if (box) {
+          await page.evaluate(
+            ({ rect, b, l }) => {
+              const d = (window as unknown as { __rdmDirector?: Record<string, (...args: unknown[]) => void> }).__rdmDirector;
+              d?.setHud(b, l, rect.top);
+              d?.highlightRect(rect);
+            },
+            { rect: { left: box.x, top: box.y, width: box.width, height: box.height }, b: step.badge, l: step.label },
+          );
+          for (const frac of new Array(0.2, 0.5, 0.8)) {
+            const x = box.x + box.width * frac;
+            const y = box.y + box.height * 0.5;
+            await page.mouse.move(x, y);
+            await page.evaluate(({ x, y }) => {
+              const d = (window as unknown as { __rdmDirector?: { moveTo: (x: number, y: number) => void } }).__rdmDirector;
+              d?.moveTo(x, y);
+            }, { x, y });
+            await page.waitForTimeout(280);
+          }
+        }
+      }
     } else if (step.action === "pause") {
       await page.waitForTimeout(step.ms ?? 700);
     }
@@ -349,6 +381,7 @@ async function captureItem(
     fs.rmSync(TMP_VIDEO_DIR, { recursive: true, force: true });
     fs.mkdirSync(TMP_VIDEO_DIR, { recursive: true });
   }
+  const recordStartedAt = Date.now();
   const context: BrowserContext = await browser.newContext({
       viewport: { width, height },
       deviceScaleFactor: isVideo ? 1 : 2,
@@ -372,8 +405,9 @@ async function captureItem(
   if (item.capture.wait) {
     await page.locator(item.capture.wait).first().waitFor({ state: "visible", timeout: 12_000 }).catch(() => {});
   }
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(250);
   await installDirectorOverlay(page);
+  const readyElapsedSec = Math.max(0, (Date.now() - recordStartedAt - 120) / 1000);
   if (item.capture.steps && item.capture.steps.length > 0) {
     await runSteps(page, item.capture.steps);
   } else {
@@ -399,14 +433,34 @@ async function captureItem(
   const outMp4 = path.join(MEDIA_OUT_DIR, `${item.id}.mp4`);
   const outPoster = path.join(MEDIA_OUT_DIR, `${item.id}-poster.png`);
   if (encodeMp4) {
-    execFileSync(
-      FFMPEG_BIN,
-      [
-        "-y",
-        "-i",
-        rawWebm,
-        "-c:v",
-        fs.rmSync(TMP_VIDEO_DIR, { recursive: true, force: true });
+    const mp4Args = new Array(
+      "-y",
+      "-ss",
+      readyElapsedSec.toFixed(2),
+      "-i",
+      rawWebm,
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "23",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
+      outMp4
+    );
+    execFileSync(FFMPEG_BIN, mp4Args, { stdio: "ignore" });
+    const posterArgs = new Array("-y", "-sseof", "-0.25", "-i", rawWebm, "-frames:v", "1", outPoster);
+    execFileSync(FFMPEG_BIN, posterArgs, { stdio: "ignore" });
+    console.log("  [video]      " + item.id + ".mp4 + " + item.id + "-poster.png");
+  } else {
+    fs.copyFileSync(rawWebm, path.join(MEDIA_OUT_DIR, item.id + ".webm"));
+    console.log("  [video]      " + item.id + ".webm (ffmpeg not found)");
+  }
+
+  fs.rmSync(TMP_VIDEO_DIR, { recursive: true, force: true });
       }
       async function main(): Promise {
         const args = process.argv.slice(2);
@@ -441,15 +495,4 @@ async function captureItem(
       main().catch((err) => {
           console.error(err);
           process.exit(1);
-      });
-      EOF
-      node <<'EOF'
-      const fs = require("fs");
-      const pkgPath = "apps/docs/package.json";
-      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-      pkg.scripts["capture:media"] = "node --experimental-strip-types scripts/capture-media.ts";
-      pkg.scripts["capture:videos"] = "node --experimental-strip-types scripts/capture-media.ts --videos-only";
-      fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
-      EOF
-      node --experimental-strip-types --check apps/docs/scripts/capture-media.ts
-      echo "capture-media.ts syntax OK"
+});

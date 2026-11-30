@@ -2,7 +2,7 @@
  * Swiss Metrology daylight identity: Deep Cobalt accent (#1D4ED8), Inter +
  * JetBrains Mono, hairline borders. Starlight variables map directly onto
  * the @rdm-studio/ui tokens.css single source of truth (imported first). */
-@import '@rdm-studio/ui/tokens-base.css';
+@import '@rdm-studio/ui/tokens.css';
 @import '@fontsource-variable/inter';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/600.css';

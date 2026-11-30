@@ -32,9 +32,9 @@
     },
     {
       "id": "getting-started-solve",
-      "type": "gif",
+      "type": "video",
       "alt": "Animated capture of the Calcul button running the solver and the Results step appearing",
-      "caption": "One click on Calculer: the Cholesky solve, deformed shape and EC3 rates render in under 20 ms.",
+      "caption": "One click on Calculer: sparse Cholesky solve, 3D deformed shape and EC3 rates render in under 20 ms.",
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
@@ -42,7 +42,28 @@
           1440,
           900
         ],
-        "wait": "[data-testid=\"persistent-stage\"]"
+        "wait": "[data-testid=\"persistent-stage\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"geometry-stage-slot\"]",
+            "badge": "01 · PORTAL FRAME",
+            "label": "HEA 200 columns + IPE 300 rafter (18 m)"
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"kpi-strip\"]",
+            "badge": "02 · SOLVE < 20 MS",
+            "label": "Sparse Cholesky LDLᵀ factorization"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"ec3-rail\"]",
+            "badge": "03 · EN 1993-1-1",
+            "label": "Instant EC3 §6.61 / §6.62 utilization ratios",
+            "ms": 900
+          }
+        ]
       }
     },
     {
@@ -62,32 +83,74 @@
     },
     {
       "id": "cad-modeling-snap",
-      "type": "screenshot",
+      "type": "video",
       "alt": "CAD toolbar with magnetic snap active and the DXF import dialog over the 3D viewport",
-      "caption": "Magnetic snap reticles (node square, midpoint triangle, grid crosshair) and DXF import.",
+      "caption": "Interactive 3D CAD toolbar, magnetic grid snapping, 3D shell surfaces and DXF/STEP import.",
       "fallback": "/illustrations/tour-cad-import.png",
       "capture": {
-        "route": "/geometry",
+        "route": "/geometry?template=portal-frame",
         "viewport": [
           1440,
           900
         ],
-        "actions": "hover a beam midpoint, open the DXF import dialog"
+        "wait": "[data-testid=\"persistent-stage\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"tool-modes\"]",
+            "badge": "01 · 3D CAD",
+            "label": "Node, beam & 3D shell surface tools"
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"surface-tool\"]",
+            "badge": "02 · MITC4 SHELL",
+            "label": "Interactive 3D slab & wall surface tool"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"layer-toolbar\"]",
+            "badge": "03 · LAYERS",
+            "label": "Toggle profiles, local axes, nodes & snap grid",
+            "ms": 850
+          }
+        ]
       }
     },
     {
       "id": "cad-optimizer-pareto",
-      "type": "screenshot",
+      "type": "video",
       "alt": "Eurocode 3 Pareto optimizer dialog with the section candidates table",
-      "caption": "1-click Pareto optimizer: mass vs EC3 utilization candidates, 1-click apply with undo.",
+      "caption": "1-click Eurocode 3 Pareto optimizer: mass vs utilization candidates with instant undo.",
       "fallback": "/illustrations/bento-cad-optimizer.png",
       "capture": {
-        "route": "/geometry",
+        "route": "/results?template=portal-frame",
         "viewport": [
           1440,
           900
         ],
-        "actions": "select the governing beam, open the Optimizer dialog"
+        "wait": "[data-testid=\"kpi-strip\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"ec3-rail\"]",
+            "badge": "01 · EC3 CHECK",
+            "label": "Inspect governing member utilization"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"optimizer-modal\"]",
+            "badge": "02 · PARETO EC3",
+            "label": "Compare lightest passing IPE / HEA candidates"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"pareto-scatter\"]",
+            "badge": "03 · OPTIMAL",
+            "label": "Mass vs utilization Pareto frontier",
+            "ms": 900
+          }
+        ]
       }
     },
     {
@@ -152,17 +215,38 @@
     },
     {
       "id": "ec3-calctrace",
-      "type": "screenshot",
+      "type": "video",
       "alt": "CalcTrace tree with the EN 1993-1-1 6.61 clause opened as KaTeX formulas",
-      "caption": "CalcTrace: every EC3 clause unfolds into step-by-step KaTeX formulas with sources.",
+      "caption": "CalcTrace inspector: every Eurocode 3 clause unfolds into step-by-step KaTeX formulas.",
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
-        "route": "/geometry?template=portal-frame",
+        "route": "/results?template=portal-frame",
         "viewport": [
           1440,
           900
         ],
-        "actions": "solve, open the EC3 verification panel, expand clause 6.61"
+        "wait": "[data-testid=\"kpi-strip\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"combination-selector\"]",
+            "badge": "01 · EN 1990",
+            "label": "Select governing ULS combination 1.35G + 1.50Q"
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"ec3-rail\"]",
+            "badge": "02 · CALCTRACE",
+            "label": "Unfold EN 1993-1-1 §6.61 / §6.62 formulas"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"force-diagrams-panel\"]",
+            "badge": "03 · DIAGRAMS",
+            "label": "Synchronized My, Vz & N internal forces",
+            "ms": 900
+          }
+        ]
       }
     },
     {
@@ -227,17 +311,38 @@
     },
     {
       "id": "report-pdf-a4",
-      "type": "screenshot",
+      "type": "video",
       "alt": "Generated A4 vector PDF calculation note with firm branding and SHA-256 fingerprint",
-      "caption": "The A4 calculation note: cover, reactions, EC3 rates, SHA-256 fingerprint.",
+      "caption": "Vector A4 PDF calculation note, firm branding, SHA-256 fingerprint and .rdm / .rdmx export.",
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
-        "route": "/report",
+        "route": "/report?template=portal-frame",
         "viewport": [
           1440,
           900
         ],
-        "actions": "solve, open Report step, generate the Takumi PDF preview"
+        "wait": "[data-testid=\"report-cover\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"report-cover\"]",
+            "badge": "01 · COVER PAGE",
+            "label": "Firm title block, executive summary & reactions"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"model-fingerprint\"]",
+            "badge": "02 · SHA-256",
+            "label": "Cryptographic model & solver fingerprint"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"print-report\"]",
+            "badge": "03 · PDF A4 / DOCX",
+            "label": "Export vector A4 calculation note or .docx",
+            "ms": 900
+          }
+        ]
       }
     },
     {
@@ -763,6 +868,108 @@
           900
         ],
         "actions": "open the 49/49 validation modal, select the RDM filter"
+      }
+    },
+    {
+      "id": "fem2d-dkt-plate",
+      "type": "video",
+      "alt": "2D finite element studio with CDT triangular mesher, CST membrane and 9-DOF DKT thin plate bending",
+      "caption": "FEM 2D Studio: Constrained Delaunay triangulation (CDT), CST membrane & 9-DOF DKT plate bending.",
+      "fallback": "/illustrations/bento-fem2d-dkt.png",
+      "capture": {
+        "route": "/geometry",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"persistent-stage\"]",
+        "steps": [
+          {
+            "action": "event",
+            "value": "rdm-open-fem2d-studio",
+            "badge": "01 · FEM 2D",
+            "label": "Open 2D Surface & Plate Studio (CDT / DKT)"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"fem2d-studio\"]",
+            "badge": "02 · CDT MESH",
+            "label": "Constrained Delaunay mesh & thickness setup"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"fem2d-viewport\"]",
+            "badge": "03 · DKT 9-DOF",
+            "label": "Von Mises stress & Wood-Armer moments",
+            "ms": 900
+          }
+        ]
+      }
+    },
+    {
+      "id": "steel-joints-ec3",
+      "type": "video",
+      "alt": "Bolted steel joint studio EN 1993-1-8 showing Mj,Rd, Sj,ini and step-by-step CalcTrace",
+      "caption": "Steel Joints EN 1993-1-8: interactive bolted end-plate geometry, Mj,Rd, Vj,Rd and rotational stiffness Sj,ini.",
+      "fallback": "/illustrations/bento-multimaterial.png",
+      "capture": {
+        "route": "/results?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"kpi-strip\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"connection-svg\"]",
+            "badge": "01 · EN 1993-1-8",
+            "label": "Bolted end-plate & row geometry preview"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"connection-trace\"]",
+            "badge": "02 · Mj,Rd · Sj,ini",
+            "label": "Component method resistance & stiffness trace",
+            "ms": 900
+          }
+        ]
+      }
+    },
+    {
+      "id": "climate-pushover-3d",
+      "type": "video",
+      "alt": "EN 1991-1-3 snow and EN 1991-1-4 3D wind generator modal injecting roof and facade pressures",
+      "caption": "EN 1991-1-3/1-4 3D Climate Generator: automatic qp(z), cpe,10 wind zones and μ1/μ2 snow load cases.",
+      "fallback": "/illustrations/bento-climate-pushover.png",
+      "capture": {
+        "route": "/loads?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"persistent-stage\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"climatic-loads-modal\"]",
+            "badge": "01 · EN 1991-1-4",
+            "label": "3D Wind & Snow pressure generator"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"climatic-loads-table\"]",
+            "badge": "02 · LOAD CASES",
+            "label": "Generated windward, leeward & roof zones"
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"climatic-inject\"]",
+            "badge": "03 · INJECT",
+            "label": "Inject EN 1990 load cases into the model",
+            "ms": 900
+          }
+        ]
       }
     }
   ]

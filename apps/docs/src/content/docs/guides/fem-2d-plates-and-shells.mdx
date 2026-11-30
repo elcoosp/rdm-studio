@@ -1,0 +1,37 @@
+---
+title: "2D FEM plates & shells"
+description: "Constrained Delaunay meshing, CST membrane, DKT/MITC4 thin-plate bending, mixed beam-shell models, and Wood-Armer reinforcement."
+---
+
+RDM Studio embeds a deterministic 2D finite-element mesher (`rdm-mesh`) and shell solver (`rdm-shell`) running locally in WebAssembly.
+
+## Element formulations
+
+| Formulation | DOFs / node | Engineering application |
+| --- | --- | --- |
+| **Plane stress / strain (CST)** | 2 (`ux, uy`) | Deep beams, shear walls, gusset plates, brackets |
+| **Thin plate bending (DKT)** | 3 (`uz, rx, ry`) | Reinforced concrete slabs, base plates, mat foundations |
+| **Flat shell (EAS-4 / MITC4 / Tri18)** | 6 (`ux..rz`) | Combined membrane + bending folded plates, silos, tanks |
+
+## Mixed 1D beam + 2D shell models
+
+1. Draw closed surface contours on the 3D stage or select an existing 3D frame bay.
+2. Assign thickness `t`, material (concrete C25/30–C50/60 or structural steel), and target mesh size `h`.
+3. Perimeter nodes automatically couple with adjacent 1D Timoshenko beams so slab loads transfer into girders and columns without duplicate nodes.
+
+## Wood-Armer reinforcement moments
+
+For concrete slabs under ULS envelopes, the **Coques & dalles** lens computes top and bottom reinforcement moments `(m_xt, m_yt, m_xb, m_yb)` according to Wood–Armer rules and exports them directly into the calculation report.
+
+## Canonical surface mesh preset
+
+```json
+{
+  "surface": {
+    "formulation": "shell_mitc4",
+    "thickness_m": 0.22,
+    "mesh_size_m": 0.5,
+    "material_id": "C30/37"
+  }
+}
+```

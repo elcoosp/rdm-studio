@@ -1,0 +1,31 @@
+---
+title: "Schema v3 & incremental API"
+description: "Canonical .rdm v3 arena model (NodeId, MemberId, SurfaceId, MemberHinge), deterministic canonical_hash, and ProjectHandle patches."
+---
+
+## Canonical `.rdm` Schema v3 (`PROJECT_FORMAT_VERSION = 3`)
+
+Schema v3 replaces linear array scans with `O(1)` typed slot arenas (`rdm-model::arena`) and automatic lossless migration (`v1 → v2 → v3`) on load:
+
+- **Typed IDs & Allocators:** `NodeId`, `MemberId`, `SurfaceId`, `LoadId`, and monotonic `NextIds` counters prevent ID collisions across undo/redo and collaborative reviews.
+- **Plastic Hinges & Construction Stages:** first-class `MemberHinge` definitions (`hinges`) and sequential construction stages (`stages`).
+- **Deterministic `canonical_hash`:** SHA-256 fingerprint invariant to key ordering and arena slot gaps, embedded in every calculation report `ReproStamp`.
+
+## Incremental `ProjectHandle` & Reversible Patches (`rdm-api`)
+
+Interactive edits apply typed patches (`MoveNode`, `AddMember`, `UpdateLoad`, `SetSupport`, etc.) with exact inverses (`undo`):
+
+- **Dirty tracking & caching:** load-only edits reuse the cached sparse Cholesky symbolic/numeric factorization (`StaticFactorization`), cutting re-solve latency on 10,000+ DOF models by up to 10×.
+- **Shift-invert Lanczos eigensolver:** sparse modal and buckling extraction above 600 DOFs with Sturm inertia certification.
+
+## Canonical `.rdm` v3 header
+
+```json
+{
+  "format_version": 3,
+  "next_ids": { "node": 5, "member": 4, "surface": 1, "load": 3 },
+  "national_annex": "FR",
+  "hinges": [],
+  "stages": []
+}
+```

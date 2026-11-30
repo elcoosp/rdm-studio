@@ -1,0 +1,31 @@
+---
+title: "Schéma v3 & API incrémentale"
+description: "Modèle canonique .rdm v3 à arènes typées (NodeId, MemberId, SurfaceId, MemberHinge), empreinte canonical_hash et ProjectHandle."
+---
+
+## Schéma canonique `.rdm` v3 (`PROJECT_FORMAT_VERSION = 3`)
+
+Le schéma v3 remplace les parcours linéaires par des arènes typées en `O(1)` (`rdm-model::arena`) avec migration automatique sans perte (`v1 → v2 → v3`) au chargement :
+
+- **Identifiants typés & allocateurs :** `NodeId`, `MemberId`, `SurfaceId`, `LoadId` et compteurs monotones `NextIds` garantissant l'unicité lors des annulations/rétablissements et revues collaboratives.
+- **Rotules plastiques & phasage :** définitions natives `MemberHinge` (`hinges`) et phases de construction (`stages`).
+- **Empreinte déterministe `canonical_hash` :** condensat SHA-256 invariant à l'ordre des clés et aux trous d'arène, inscrit dans le `ReproStamp` de chaque note de calcul.
+
+## `ProjectHandle` incrémental & patchs réversibles (`rdm-api`)
+
+Les modifications interactives appliquent des patchs typés (`MoveNode`, `AddMember`, `UpdateLoad`, `SetSupport`) dotés de leur inverse exact (`undo`) :
+
+- **Suivi d'état & cache :** une modification portant uniquement sur les charges réutilise la factorisation Cholesky creuse (`StaticFactorization`), accélérant le recalcul sur les modèles de plus de 10 000 DDL.
+- **Solveur propre creux shift-invert Lanczos :** extraction modale et de flambement au-delà de 600 DDL avec certificat d'inertie de Sturm.
+
+## En-tête canonique `.rdm` v3
+
+```json
+{
+  "format_version": 3,
+  "next_ids": { "node": 5, "member": 4, "surface": 1, "load": 3 },
+  "national_annex": "FR",
+  "hinges": [],
+  "stages": []
+}
+```

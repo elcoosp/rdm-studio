@@ -1,0 +1,31 @@
+---
+title: "Assemblages & sections composées"
+description: "Vérification des assemblages boulonnés EN 1993-1-8 (Mj,Rd, Vj,Rd, Sj,ini) et Studio Sections Droites Composées (Huygens-Steiner)."
+---
+
+## Assemblages métalliques boulonnés (EN 1993-1-8)
+
+Ouvrez **Assemblages (EC3-1-8)** depuis l'étape 1 ou la palette de commandes (`Ctrl+K` / `Cmd+K`) pour vérifier les attaches poutre-poteau et éclissages :
+
+- **Typologies :** platine d'about affleurante, platine débordante, double cornière d'âme et gousset d'âme.
+- **Méthode des composants :** calcule la résistance en traction des rangées de boulons `F_t,Rd`, le cisaillement du panneau d'âme `V_wp,Rd`, la flexion de platine, les cordons de soudure, le moment résistant `M_j,Rd`, l'effort tranchant `V_j,Rd` et la rigidité rotationnelle initiale `S_j,ini`.
+- **Classification :** classe automatiquement l'assemblage (**Rigide**, **Semi-rigide** ou **Articulé**) selon l'EN 1993-1-8 §5.2.2 et réinjecte `S_j,ini` dans le modèle 3D.
+
+## Studio Sections Droites Composées
+
+Ouvrez **Sections Droites Composées** pour composer des profils reconstitués soudés (PRS), doubles UPN, profils renforcés par semelles ou sections mixtes :
+
+- Calcule l'aire `A`, le centre de gravité `(y_G, z_G)`, les axes principaux, les inerties `(I_y, I_z)` par théorème d'Huygens-Steiner, l'inertie de torsion `I_t` et l'axe neutre plastique (ANP).
+- Affiche en temps réel le diagramme des contraintes normales `σ(z)` sous `(N, M_y, M_z)` et enregistre le profil dans `structure.custom_sections`.
+
+## Gabarit canonique d'assemblage EC3-1-8
+
+```json
+{
+  "joint_type": "extended_end_plate",
+  "bolt_grade": "8.8",
+  "bolt_diameter_mm": 20,
+  "bolt_rows": 4,
+  "end_plate_thickness_mm": 18
+}
+```

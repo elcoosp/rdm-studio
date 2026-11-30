@@ -1,0 +1,33 @@
+---
+title: "App desktop, coffre & vie privée"
+description: "Poste natif Tauri v2 hors-ligne, chiffrement AES-256-GCM + Argon2id .rdmx (rdm-vault) et architecture zéro fuite (Zero-Egress)."
+---
+
+## Application Desktop Native (Tauri v2)
+
+RDM Studio s'exécute également comme application desktop native hors-ligne (`apps/desktop`) propulsée par `rdm-desktop-core` et le même noyau Rust (`rdm-api`) :
+
+- **Plateformes :** macOS (`.dmg`), Windows (`.msi` / NSIS avec WebView2 hors-ligne) et Linux (`.AppImage`, `.deb`, `.rpm`).
+- **Persistance sûre :** écriture atomique par renommage, association native des fichiers `.rdm` / `.rdmx` et journaux de crash sanitizés localement sous `<app_data_dir>/crash-logs/`.
+
+## Coffre-fort chiffré `.rdmx` (`rdm-vault`)
+
+Protégez vos modèles confidentiels avant partage ou archivage :
+
+- **Cryptographie :** dérivation de clé Argon2id résistante au matériel + chiffrement authentifié **AES-256-GCM** (`rdm-vault` compilé en WASM et Rust natif).
+- **Verrouillage automatique :** délai d'inactivité configurable verrouillant le projet en mémoire jusqu'à la ressaisie du mot de passe.
+
+## Architecture Zero-Egress
+
+Tous les calculs éléments finis, vérifications Eurocodes, imports CAO et exports PDF/DOCX/IFC4 s'exécutent 100 % localement. Chaque version est validée par `egress-lint` et un contrôle isolé du réseau (`unshare -n`).
+
+## Configuration canonique coffre & desktop
+
+```json
+{
+  "storage_format": ".rdmx",
+  "cipher": "AES-256-GCM",
+  "kdf": "Argon2id",
+  "egress_policy": "zero-egress"
+}
+```

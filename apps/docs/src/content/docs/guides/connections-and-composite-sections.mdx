@@ -1,0 +1,31 @@
+---
+title: "Connections & composite sections"
+description: "EN 1993-1-8 bolted moment/shear joint checks (Mj,Rd, Vj,Rd, Sj,ini) and the Composite Cross-Section Studio (parallel-axis theorem)."
+---
+
+## Bolted steel connections (EN 1993-1-8)
+
+Open **Assemblages (EC3-1-8)** from Step 1 or the Command Palette (`Ctrl+K` / `Cmd+K`) to verify beam-to-column and splice joints:
+
+- **Joint types:** flush end-plate, extended end-plate, double web cleat, and fin plate.
+- **Component method:** computes bolt-row tension resistance `F_t,Rd`, column web panel shear `V_wp,Rd`, end-plate bending, weld throat checks, bending resistance `M_j,Rd`, shear resistance `V_j,Rd`, and initial rotational stiffness `S_j,ini`.
+- **Joint classification:** automatically classifies the joint as **Rigid**, **Semi-rigid**, or **Pinned** per EN 1993-1-8 §5.2.2 and optionally feeds `S_j,ini` back into the 3D frame.
+
+## Composite Cross-Section Studio
+
+Open **Sections Droites Composées** to assemble arbitrary multi-shape cross-sections (built-up welded I-girders, double channels, plated profiles, or concrete-steel sections):
+
+- Computes area `A`, centroid `(y_G, z_G)`, principal axes, second moments of area `(I_y, I_z)` via the parallel-axis theorem, Saint-Venant torsion `I_t`, and plastic neutral axis (PNA).
+- Displays the live normal stress diagram `σ(z)` under `(N, M_y, M_z)` and saves the custom profile into `structure.custom_sections`.
+
+## Canonical EC3-1-8 joint preset
+
+```json
+{
+  "joint_type": "extended_end_plate",
+  "bolt_grade": "8.8",
+  "bolt_diameter_mm": 20,
+  "bolt_rows": 4,
+  "end_plate_thickness_mm": 18
+}
+```

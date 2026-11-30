@@ -1,0 +1,33 @@
+---
+title: "Desktop app, vault & privacy"
+description: "Native Tauri v2 desktop workstation, AES-256-GCM + Argon2id .rdmx encryption (rdm-vault), and zero-egress privacy guarantees."
+---
+
+## Native Desktop Application (Tauri v2)
+
+RDM Studio ships as an offline native desktop workstation (`apps/desktop`) powered by `rdm-desktop-core` and the exact same Rust solver core (`rdm-api`):
+
+- **Platforms:** macOS (`.dmg`), Windows (`.msi` / NSIS with offline WebView2 bootstrapper), and Linux (`.AppImage`, `.deb`, `.rpm`).
+- **Crash-safe persistence:** atomic write-then-rename saves, native `.rdm` / `.rdmx` file associations, and locally sanitized crash logs under `<app_data_dir>/crash-logs/`.
+
+## Encrypted `.rdmx` Vault (`rdm-vault`)
+
+Protect confidential structural models before sharing or archiving:
+
+- **Cryptography:** Argon2id memory-hard key derivation + authenticated **AES-256-GCM** encryption (`rdm-vault` compiled to WASM and native Rust).
+- **Idle auto-lock:** configurable inactivity timeout locks sensitive projects in memory until the passphrase is re-entered.
+
+## Zero-Egress Privacy Architecture
+
+All finite-element solves, Eurocode checks, CAD imports, and PDF/DOCX/IFC4 exports execute 100% locally. Every release is gated by `apps/web/scripts/egress-lint.mjs` and network-isolated (`unshare -n`) verification.
+
+## Canonical vault & desktop configuration
+
+```json
+{
+  "storage_format": ".rdmx",
+  "cipher": "AES-256-GCM",
+  "kdf": "Argon2id",
+  "egress_policy": "zero-egress"
+}
+```

@@ -1,0 +1,31 @@
+---
+title: "Composite floor & EC3-1-8 joints"
+description: "Model a concrete DKT floor slab supported by a steel frame, inspect Wood-Armer reinforcement, and verify EN 1993-1-8 bolted joints."
+---
+
+In this tutorial you combine 1D steel framing, a 2D concrete slab with Wood–Armer reinforcement, and EN 1993-1-8 bolted end-plate verification.
+
+## Step 1 — Create the steel bay & concrete slab
+
+1. Open **Project Gallery** and insert the **Portal frame** (`18 m` span, `HEA 200` columns, `IPE 300` rafters, `S235JR`).
+2. Switch to the **Surface** tool, outline the bay perimeter, and assign a `200 mm` `C30/37` slab with `0.5 m` mesh size.
+
+## Step 2 — Apply ULS floor & climatic loads
+
+1. In Step 3 (**Charges**), apply a `4.5 kN/m²` surface live load (`Q`) plus permanent finishes (`1.5 kN/m²`, `G`).
+2. Click **Neige & Vent (EN 1991)** to generate roof snow (`N`) and wind (`V`) cases automatically.
+
+## Step 3 — Inspect Wood-Armer moments & EC3-1-8 joints
+
+1. Click **Calculer** in Step 4 and open the **Coques & dalles** lens to read peak Wood–Armer reinforcement moments `(m_xt, m_yt, m_xb, m_yb)`.
+2. Open **Assemblages (EC3-1-8)**, select an extended end-plate with 4 rows of `M20 8.8` bolts, and verify `M_Ed / M_j,Rd ≤ 1.0`.
+
+## Canonical tutorial configuration
+
+```json
+{
+  "template": "portal-frame",
+  "slab": { "thickness_m": 0.2, "material": "C30/37", "mesh_size_m": 0.5 },
+  "joint": { "type": "extended_end_plate", "bolts": "M20-8.8", "rows": 4 }
+}
+```

@@ -1,0 +1,37 @@
+---
+title: "Plaques & coques FEM 2D"
+description: "Maillage Delaunay contraint, membrane CST, flexion plaques DKT/MITC4, modèles mixtes poutres-coques et ferraillage Wood-Armer."
+---
+
+RDM Studio embarque un mailleur éléments finis 2D déterministe (`rdm-mesh`) et un solveur surfacique (`rdm-shell`) exécutés localement en WebAssembly.
+
+## Formulations d'éléments
+
+| Formulation | DDL / nœud | Application d'ingénierie |
+| --- | --- | --- |
+| **Contrainte / déformation plane (CST)** | 2 (`ux, uy`) | Voiles de contreventement, poutres-cloisons, goussets |
+| **Flexion de plaque mince (DKT)** | 3 (`uz, rx, ry`) | Dalles béton armé, platines d'assise, radiers |
+| **Coque plane (EAS-4 / MITC4 / Tri18)** | 6 (`ux..rz`) | Membrane + flexion combinées, voiles plissés, silos |
+
+## Modèles mixtes poutres 1D + coques 2D
+
+1. Tracez un contour fermé sur la scène 3D ou sélectionnez une trame de portique existante.
+2. Définissez l'épaisseur `t`, le matériau (béton C25/30–C50/60 ou acier) et la taille de maille `h`.
+3. Les nœuds de rive sont automatiquement couplés aux poutres Timoshenko 1D adjacentes pour transmettre les descentes de charges sans doublons de nœuds.
+
+## Moments de ferraillage Wood-Armer
+
+Pour les dalles béton sous combinaisons ELU, la vue **Coques & dalles** calcule les moments de dimensionnement en nappe supérieure et inférieure `(m_xt, m_yt, m_xb, m_yb)` selon Wood–Armer et les intègre directement à la note de calcul.
+
+## Gabarit canonique de maillage surfacique
+
+```json
+{
+  "surface": {
+    "formulation": "shell_mitc4",
+    "thickness_m": 0.22,
+    "mesh_size_m": 0.5,
+    "material_id": "C30/37"
+  }
+}
+```

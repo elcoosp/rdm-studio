@@ -1,0 +1,29 @@
+---
+title: "Vent, neige, convois & feu"
+description: "Générateurs automatiques vent EN 1991-1-4 et neige EN 1991-1-3, convois roulants LM1 et tenue au feu EN 1993-1-2 (R30–R120)."
+---
+
+## Générateurs Vent (EN 1991-1-4) & Neige (EN 1991-1-3)
+
+Depuis l'étape 3 (**Charges**), cliquez sur **Neige & Vent (EN 1991)** pour générer automatiquement les cas de vent et de neige sur les portiques et toitures :
+
+- **Vent (`EN 1991-1-4`) :** calcule la pression dynamique de pointe `q_p(z)` selon la région de vent, la catégorie de terrain (`0` à `IV`) et la hauteur, puis applique les coefficients `c_pe,10` sur les parois au vent, sous le vent et les versants (`V+`, `V-`).
+- **Neige (`EN 1991-1-3`) :** calcule la charge de neige au sol `s_k`, les coefficients `(C_e, C_t)` et les coefficients de forme `(μ₁, μ₂)` pour la neige uniforme et accumulée.
+
+## Convois roulants & lignes d'influence
+
+Définissez des convois multi-essieux (**LM1** tandem + charge répartie ou essieux personnalisés) le long d'une file de poutres. Le solveur extrait les enveloppes d'efforts et trace les lignes d'influence à 60 ips à l'étape 4.
+
+## Résistance au feu des structures acier (EN 1993-1-2)
+
+Activez la **Vérification incendie** (`R30`, `R60`, `R90`, `R120`) dans l'onglet EC3 pour évaluer le facteur de réduction `k_y,θ` et la température critique `θ_a,cr` selon le facteur de massiveté `A_m / V`.
+
+## Gabarit canonique climat & incendie
+
+```json
+{
+  "wind_en1991_1_4": { "zone": 2, "terrain": "IIIa", "v_b0_ms": 24 },
+  "snow_en1991_1_3": { "zone": "A2", "altitude_m": 350 },
+  "fire_en1993_1_2": { "rating": "R60", "exposed_sides": 3 }
+}
+```

@@ -3977,7 +3977,7 @@ msgstr "Footings"
 #. placeholder {0}: ok.length
 #: src/components/FoundationTablePanel.tsx
 msgid "Semelles — {0} appuis"
-msgstr ""
+msgstr "Footings — {0} supports"
 
 #: src/export/footingReportChapter.tsx
 msgid "Semelles / Fondations"
@@ -4265,7 +4265,7 @@ msgstr "live 3D overlay"
 #. placeholder {0}: s.id
 #: src/routes/_studio/loads.tsx
 msgid "Surface #{0}"
-msgstr ""
+msgstr "Surface #{0}"
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Synthétique EN 1998"

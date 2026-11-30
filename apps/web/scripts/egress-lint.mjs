@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+// M18.13 — egress lint: fails when a built `dist` (or any scanned bundle)
+// references a URL on a host that is not on the strict allowlist. The
+// desktop build runs this after `vite build` so a stray CDN font, remote
+// image, analytics beacon or imported module breaks the build instead of
+// shipping (threat model V6 — docs/security/threat-model.md).
+//
+// Usage: node scripts/egress-lint.mjs <dir> [dir...]   (defaults to dist)
+// The negative test (scripts/egress-lint.test.mjs) injects a hostile URL
+// into a temp fixture and asserts the lint FAILS.
+
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+// Strict allowlist: the application is fully offline (P3, 0 bytes cloud).
+// - localhost / 127.0.0.1: dev servers only — never in a release build,
+//   kept here so the lint tolerates dev artifacts.
+// - schemata and in-document identifiers (#..., data:) are not URLs.
+const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1"]);
+const URL_PATTERN = /https?:\/\/[a-zA-Z0-9._~:/?#[\]@!$&'()*+,;=%-]+/g;
+
+function* walk(dir) {
+  for (const entry of readdirSync(dir)) {
+    const path = join(dir, entry);
+    const info = statSync(path);
+    if (info.isDirectory()) {
+      yield* walk(path);
+    } else if (/\.(js|mjs|css|html|json|svg|wasm)$/i.test(entry)) {
+      yield path;
+    }
+  }
+}
+
+function extractHost(url) {
+  const match = /^[a-z]+:\/\/([^/:?#]+)/i.exec(url);
+  return match === null ? null : match[1].toLowerCase();
+}
+
+export function lintDir(dir) {
+  const violations = [];
+  for (const path of walk(dir)) {
+    const text = readFileSync(path, "utf8");
+    for (const url of text.match(URL_PATTERN) ?? []) {
+      const host = extractHost(url);
+      if (host !== null && !ALLOWED_HOSTS.has(host)) {
+        violations.push({ path, url, host });
+      }
+    }
+  }
+  return violations;
+}
+
+export function lintAll(dirs) {
+  const violations = [];
+  for (const dir of dirs) violations.push(...lintDir(dir));
+  return violations;
+}
+
+const isMain = process.argv[1]?.endsWith("egress-lint.mjs");
+if (isMain) {
+  const dirs = process.argv.slice(2);
+  const targets = dirs.length > 0 ? dirs : ["dist"];
+  let missing = false;
+  for (const dir of targets) {
+    try {
+      statSync(dir);
+    } catch {
+      console.error(`egress-lint: directory not found: ${dir}`);
+      missing = true;
+    }
+  }
+  if (missing) process.exit(2);
+  const violations = lintAll(targets);
+  if (violations.length > 0) {
+    console.error(`egress-lint: ${violations.length} non-allowlisted URL(s):`);
+    for (const v of violations) {
+      console.error(`  ${v.path}: ${v.url} (host ${v.host})`);
+    }
+    process.exit(1);
+  }
+  console.log(`egress-lint: ${targets.join(", ")} clean (allowlist: localhost only)`);
+}

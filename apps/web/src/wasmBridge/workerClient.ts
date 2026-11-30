@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import type { SurfaceData } from "@/state/projectStore";
 import type { WorkerRequest } from "./fea.worker";
+import { WasmWorkerTransport, type EngineTransport } from "./engineTransport";
 
 // ---------------------------------------------------------------------------
 // M16.13–M16.16 — chunked time-history dynamics (DYN_* priority lane).
@@ -548,6 +550,24 @@ export interface SurfaceResult {
   peak_uz: number;
 }
 
+/** Map a material_id to default SI elastic properties for the surface solver. */
+function surfaceMaterialProps(materialId: string): { e: number; nu: number; rho: number } {
+  const id = materialId.toLowerCase();
+  const isConcrete =
+    id.includes("béton") ||
+    id.includes("beton") ||
+    id.includes("c25") ||
+    id.includes("c30") ||
+    id.includes("c35") ||
+    id.includes("c40") ||
+    id.includes("c45") ||
+    id.includes("c50");
+  if (isConcrete) {
+    return { e: 30.0e9, nu: 0.2, rho: 2400.0 };
+  }
+  return { e: 210.0e9, nu: 0.3, rho: 7850.0 };
+}
+
 // ---------------------------------------------------------------------------
 // M12 — connections, influence lines, drift, pattern loads, BIM import
 // ---------------------------------------------------------------------------
@@ -730,11 +750,6 @@ const dynPending = new Map<number, DynPending>();
 let dynTokenCounter = 0;
 /** M16.13: token of the latest `solveDynamicsTimeHistory` call. */
 let activeDynToken = 0;
-/** v2.0.1: engine replies are routed by unique monotonically increasing
- * `callId` (echoed by the worker) — concurrent calls to the same WASM
- * function never overwrite each other's Promise callbacks. */
-const enginePending = new Map<number, LanePending>();
-let engineCallCounter = 0;
 /** v2.0.1: the single validation-suite slot (only one runs at a time). */
 let validationPending: LanePending | null = null;
 /** v2.1.1: the in-flight validation Promise — React 19 StrictMode's
@@ -800,10 +815,17 @@ class FeaClient {
   private worker: Worker;
   private queue: { request: WorkerRequest; pending: Pending }[] = [];
   private busy = false;
+  /** M18.06: every engine call goes through the injected transport —
+   * the web app uses WasmWorkerTransport; the desktop build swaps in
+   * TauriTransport (M18.11) with zero call-site changes. */
+  private readonly transport: EngineTransport;
 
   constructor() {
     this.worker = new Worker(new URL("./fea.worker.ts", import.meta.url), {
       type: "module",
+    });
+    this.transport = new WasmWorkerTransport((request) => {
+      this.worker.postMessage(request);
     });
     this.worker.onmessage = (event: MessageEvent) => {
       const data = event.data as
@@ -842,13 +864,19 @@ class FeaClient {
         | { type: "DYN_FAULT"; token: number; fault: SolveFault }
         | { type: "DYN_CANCELLED"; token: number };
       // v1.8.0: lane messages bypass the ordered queue (priority lanes).
+      if (data.type === "ENGINE_RESULT") {
+        // M18.06: engine replies route through the injected transport
+        // (callId-keyed, fault payloads rejected) — the worker client no
+        // longer owns this lane.
+        this.transport.handleMessage(data);
+        return;
+      }
       if (
         data.type === "LIVE_RESULT" ||
         data.type === "LIVE_FAULT" ||
         data.type === "CASE_RESULT" ||
         data.type === "CASE_FAULT" ||
         data.type === "VALIDATION_RESULT" ||
-        data.type === "ENGINE_RESULT" ||
         data.type === "DYN_PROGRESS" ||
         data.type === "DYN_RESULT" ||
         data.type === "DYN_FAULT" ||
@@ -889,12 +917,6 @@ class FeaClient {
           const pending = dynPending.get(data.token);
           dynPending.delete(data.token);
           pending?.reject({ kind: "cancelled", message: "time history cancelled" });
-        } else {
-          const pending = enginePending.get(data.callId);
-          if (pending !== undefined) {
-            pending.resolve(data.result);
-            enginePending.delete(data.callId);
-          }
         }
         return;
       }
@@ -1157,27 +1179,10 @@ class FeaClient {
   }
 
   /** v1.8.0/v1.9.0: named engine call over the generic lane.
-   * v2.0.1: keyed by a unique `callId` so concurrent calls never collide. */
+   * v2.0.1: callId-keyed routing (owned by the transport, M18.06) so
+   * concurrent calls never collide; fault payloads reject. */
   engineCall(fn: EngineFn, ...args: unknown[]): Promise<unknown> {
-    return new Promise<unknown>((resolve, reject) => {
-      const callId = ++engineCallCounter;
-      enginePending.set(callId, {
-        resolve: (value: unknown) => {
-          if (
-            value !== null &&
-            typeof value === "object" &&
-            "error" in value &&
-            typeof (value as { error?: unknown }).error === "string"
-          ) {
-            reject(new Error((value as { error: string }).error));
-            return;
-          }
-          resolve(value);
-        },
-        reject,
-      });
-      this.worker.postMessage({ type: "ENGINE_CALL", callId, fn, args } satisfies WorkerRequest);
-    });
+    return this.transport.call(fn, ...args);
   }
 
   /** M12.1: complete EN 1993-1-8 connection check (bolt group + welds). */
@@ -1247,7 +1252,21 @@ class FeaClient {
 
   /** M15 Part 2: solves a surface (slab / wall) spec in the worker. */
   solveSurface(spec: Record<string, unknown>): Promise<SurfaceResult> {
-    return this.engineCall("solve_surface_json", spec) as Promise<SurfaceResult>;
+    const surfaces = (spec as { surfaces?: SurfaceData[] }).surfaces ?? [];
+    const s = surfaces[0];
+    if (!s) {
+      return Promise.reject(new Error("surface: no surfaces to solve"));
+    }
+    const surfaceSpec = {
+      polygon: s.polygon,
+      holes: s.holes,
+      thickness: s.thickness,
+      material: surfaceMaterialProps(s.material_id),
+      mesh_size: s.mesh_size ?? null,
+      loads: s.pressure !== undefined ? [{ kind: { UniformPressure: { p: s.pressure } } }] : [],
+      supports: [],
+    };
+    return this.engineCall("solve_surface_json", surfaceSpec) as Promise<SurfaceResult>;
   }
 
   /** M12.2: influence line η(x) of one response along a member. */

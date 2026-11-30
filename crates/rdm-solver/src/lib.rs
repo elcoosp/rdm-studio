@@ -89,3 +89,26 @@ pub fn validate_and_solve(structure: &Structure) -> Result<SolvedModel, SolveErr
     })?;
     solve_model(structure)
 }
+
+/// M18.05: validate + solve with progress/cancel hooks — the desktop
+/// command layer streams the outer behavior-iteration passes and honours
+/// the cancel command between passes.
+///
+/// # Errors
+///
+/// Same contract as [`validate_and_solve`], plus
+/// [`SolveError::Cancelled`] when the token fires.
+pub fn validate_and_solve_with_progress(
+    structure: &Structure,
+    progress: &dyn ProgressSink,
+    cancel: &dyn CancelToken,
+) -> Result<SolvedModel, SolveError> {
+    rdm_model::validate_model(structure).map_err(|issues| SolveError::InvalidModel {
+        message: issues
+            .iter()
+            .map(|issue| issue.message.clone())
+            .collect::<Vec<_>>()
+            .join("; "),
+    })?;
+    solve_model_with_progress(structure, progress, cancel)
+}

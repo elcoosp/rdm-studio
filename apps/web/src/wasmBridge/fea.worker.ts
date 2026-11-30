@@ -1,6 +1,10 @@
 import init, {
   DynamicsJob,
   ModelSession,
+  vault_header,
+  vault_open,
+  vault_seal,
+  vault_seal_with_params,
   beam_span_forces,
   buckling_analysis_json,
   build_combinations_v2_json,
@@ -180,7 +184,12 @@ export interface EngineCallRequest {
     | "design_footing"
     | "dyn_import_record"
     | "dyn_process_record"
-    | "dyn_synthesize_record";
+    | "dyn_synthesize_record"
+    // M18.20/M18.23: .rdmx vault facade.
+    | "vault_seal"
+    | "vault_seal_with_params"
+    | "vault_open"
+    | "vault_header";
   args: unknown[];
 }
 
@@ -555,6 +564,32 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "dyn_synthesize_record":
           // M16.15: spectrum-matched synthetic record + acceptance report.
           result = dyn_synthesize_record(JSON.stringify(args[0] ?? {}));
+          break;
+        case "vault_seal":
+          // M18.23: .rdmx encryption — same rdm-vault containers as the
+          // desktop shell (byte-identical files on both transports).
+          result = Array.from(
+            vault_seal(args[0] as string, args[1] as string) as Uint8Array,
+          );
+          break;
+        case "vault_seal_with_params":
+          // Autosave path: lighter pinned Argon2id parameters (M18.23).
+          result = Array.from(
+            vault_seal_with_params(
+              args[0] as string,
+              args[1] as string,
+              args[2] as number,
+              args[3] as number,
+              args[4] as number,
+              args[5] as boolean,
+            ) as Uint8Array,
+          );
+          break;
+        case "vault_open":
+          result = vault_open(args[0] as string, new Uint8Array(args[1] as number[]));
+          break;
+        case "vault_header":
+          result = vault_header(new Uint8Array(args[0] as number[]));
           break;
         default:
           result = { kind: "Fault", message: "unrouted engine call" };

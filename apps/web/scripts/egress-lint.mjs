@@ -16,7 +16,13 @@ import { join } from "node:path";
 // - localhost / 127.0.0.1: dev servers only — never in a release build,
 //   kept here so the lint tolerates dev artifacts.
 // - schemata and in-document identifiers (#..., data:) are not URLs.
-const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1"]);
+const ALLOWED_HOSTS = new Set([
+  "localhost",
+  "127.0.0.1",
+  // XML namespace identifiers (SVG xmlns) are document identifiers, never
+  // fetched — excluding them keeps the asset scan free of false positives.
+  "www.w3.org",
+]);
 const URL_PATTERN = /https?:\/\/[a-zA-Z0-9._~:/?#[\]@!$&'()*+,;=%-]+/g;
 
 function* walk(dir) {
@@ -25,7 +31,14 @@ function* walk(dir) {
     const info = statSync(path);
     if (info.isDirectory()) {
       yield* walk(path);
-    } else if (/\.(js|mjs|css|html|json|svg|wasm)$/i.test(entry)) {
+    } else if (
+      /\.(js|mjs|cjs|css|html|json|svg|wasm|ttf|otf|woff|woff2|png|jpg|jpeg|webp|ico|webmanifest|xml|txt)$/i.test(
+        entry,
+      )
+    ) {
+      // M18.37: bundled assets — fonts, icons and every dist artifact —
+      // are scanned too: a CDN-hosted font face or a remote-referencing
+      // icon metadata file fails the build exactly like a JS beacon.
       yield path;
     }
   }

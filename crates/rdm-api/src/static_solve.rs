@@ -116,7 +116,36 @@ pub struct SolveReport {
 pub fn build_solve_report(project_json: &str) -> ApiResult<SolveReport> {
     let structure = resolve_strict(project_json)?;
     let solved = validate_and_solve(&structure)?;
+    report_from_parts(&structure, &solved)
+}
 
+/// M18.05/M18.10: progress/cancel-aware variant of [`build_solve_report`]
+/// — the desktop command layer streams the outer behavior-iteration
+/// passes through a Tauri `Channel` and honours the cancel command with
+/// a cancelled fault.
+///
+/// # Errors
+///
+/// Same contract as [`build_solve_report`], plus cancellation.
+pub fn build_solve_report_with_progress(
+    project_json: &str,
+    progress: &dyn rdm_solver::ProgressSink,
+    cancel: &dyn rdm_solver::CancelToken,
+) -> ApiResult<SolveReport> {
+    if cancel.is_cancelled() {
+        return Err(ApiFault::new("cancelled", "solve cancelled"));
+    }
+    let structure = resolve_strict(project_json)?;
+    let solved = rdm_solver::validate_and_solve_with_progress(&structure, progress, cancel)
+        .map_err(ApiFault::from)?;
+    report_from_parts(&structure, &solved)
+}
+
+/// Shared tail of [`build_solve_report`] / [`build_solve_report_with_progress`].
+fn report_from_parts(
+    structure: &rdm_model::Structure,
+    solved: &SolvedModel,
+) -> ApiResult<SolveReport> {
     let mut cases = Vec::new();
     for (case, solution) in &solved.cases {
         cases.push(CaseReport {
@@ -127,7 +156,7 @@ pub fn build_solve_report(project_json: &str) -> ApiResult<SolveReport> {
         });
     }
 
-    let combinations = build_combination_reports(&structure, &solved)?;
+    let combinations = build_combination_reports(structure, solved)?;
     Ok(SolveReport {
         n_nodes: solved.n_nodes,
         n_beams: solved.n_beams,

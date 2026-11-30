@@ -75,4 +75,43 @@ describe("egress lint (M18.13)", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  // M18.37 DoD — bundled assets: the lint walks fonts, icons and every
+  // dist artifact, so a CDN-hosted font face or icon metadata file fails.
+  it("scans bundled fonts and icons (M18.37)", () => {
+    const dir = fixture({
+      "assets/fonts/inter.ttf": "https://fonts.example-cdn.com/inter/v7.ttf",
+      "assets/fonts/jbmono.woff2": "https://cdn.example.org/jetbrains.woff2",
+      "assets/icons/logo.png": "https://static.example.net/logo-v2.png",
+      "assets/fonts/local.ttf": "local binary font data — no URL inside",
+      "assets/icons/local.svg": "<svg xmlns='http://www.w3.org/2000/svg'/>",
+    });
+    try {
+      const violations = lintAll([dir]);
+      const hosts = violations.map((v: { host: string }) => v.host).sort();
+      expect(hosts).toEqual([
+        "cdn.example.org",
+        "fonts.example-cdn.com",
+        "static.example.net",
+      ]);
+      // The offending file kinds are the asset extensions themselves.
+      expect(violations.every((v: { path: string }) =>
+        /\.(ttf|woff2|png)$/.test(v.path),
+      )).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("binary font bytes with no embedded URL pass", () => {
+    const dir = fixture({
+      "assets/fonts/local.ttf": "local binary font data — no URL inside",
+      "assets/manifest.webmanifest": '{"name":"RDM Studio","icons":[{"src":"/icons/icon-512.png"}]}',
+    });
+    try {
+      expect(lintAll([dir])).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

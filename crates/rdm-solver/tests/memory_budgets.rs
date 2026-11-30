@@ -38,6 +38,17 @@ fn probe_peak_mib(scenario: &str) -> usize {
 
 fn assert_under_budget(scenario: &str) {
     let peak = probe_peak_mib(scenario);
+    // The §3 budgets are RELEASE-profile numbers (M17.14/M18.08: the
+    // witness runs are `cargo run --release` / `cargo test --release`).
+    // In the debug profile faer's scratch estimators inflate far past the
+    // real footprint (6 GiB *requested* on a 2-vCPU/4 GiB sandbox without
+    // being touched), so a debug run only records the measurement.
+    if cfg!(debug_assertions) {
+        println!(
+            "cargo:scenario={scenario} debug-profile peak={peak} MiB (recorded, not asserted — budgets are release numbers)"
+        );
+        return;
+    }
     assert!(
         peak < LIMIT_MIB,
         "{scenario} peaked at {peak} MiB ≥ the {LIMIT_MIB} MiB budget"

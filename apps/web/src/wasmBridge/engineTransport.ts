@@ -117,7 +117,7 @@ export class WasmWorkerTransport implements EngineTransport {
 /**
  * In-memory transport for unit tests and offline tooling: records every
  * call and answers from programmable handlers. Also the reference
- * implementation the future `TauriTransport` unit tests clone.
+ * implementation the `TauriTransport` unit tests clone.
  */
 export class MockEngineTransport implements EngineTransport {
   readonly kind = "mock";
@@ -169,4 +169,186 @@ export class MockEngineTransport implements EngineTransport {
   count(fn: EngineFn): number {
     return this.calls.filter((c) => c.fn === fn).length;
   }
+}
+
+// ── M18.11: TauriTransport (desktop shell) ────────────────────────────────
+
+/**
+ * Minimal structural view of the Tauri v2 IPC internals injected into
+ * every webview (`window.__TAURI_INTERNALS__`). Kept structural (not the
+ * `@tauri-apps/api` types) so the web bundle never imports the desktop
+ * SDK — the shell exposes the same engine protocol over `engine_call` /
+ * `engine_call_binary` / `engine_call_progress` / `engine_cancel`
+ * (apps/desktop/src-tauri/src/main.rs).
+ */
+export interface TauriInternals {
+  /** IPC invoke: resolves with the command result, rejects with the
+   * serialized `{kind, message}` fault on the error lane. */
+  invoke(cmd: string, args?: Record<string, unknown>): Promise<unknown>;
+  /** Registers a callback for a `Channel`-shaped argument (progress
+   * streaming); returns the `__CHANNEL__:<id>` wire handle. */
+  transformCallback(callback: (response: unknown) => void, once?: boolean): number;
+}
+
+/** Runtime detection: true inside a Tauri webview (desktop shell).
+ * `globalThis === window` in the webview, so the injected
+ * `__TAURI_INTERNALS__` surfaces on the global object in both the main
+ * thread and workers. */
+export function isTauriRuntime(): boolean {
+  return "__TAURI_INTERNALS__" in globalThis;
+}
+
+/** Reads the injected Tauri internals, `null` on the plain web build. */
+export function tauriInternals(): TauriInternals | null {
+  const internals = (globalThis as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__;
+  return internals ?? null;
+}
+
+/** Shape of the desktop fault the command layer rejects with. */
+function isFaultDto(value: unknown): value is { kind?: unknown; message: unknown } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { message?: unknown }).message === "string"
+  );
+}
+
+/**
+ * Desktop transport over the Tauri IPC (M18.11): same `EngineTransport`
+ * seam as the worker lane, so the UI code is transport-blind. Faults
+ * arrive as rejected invokes carrying `{kind, message}` — normalized to
+ * `Error(message)` with a `kind` property, matching the worker lane's
+ * rejection contract. Progress rides a Tauri `Channel`
+ * (`engine_call_progress`); the ≥ 10 MB binary lane maps to
+ * `engine_call_binary` returning raw bytes (no JSON-string copy, M18.10).
+ */
+export class TauriTransport implements EngineTransport {
+  readonly kind = "tauri";
+
+  private readonly inflightCalls = new Set<Promise<unknown>>();
+  private disposed = false;
+
+  constructor(private readonly internals: TauriInternals) {}
+
+  async call(fn: EngineFn, ...args: unknown[]): Promise<unknown> {
+    if (this.disposed) {
+      throw new Error("engine transport disposed");
+    }
+    // Small-model results below BINARY_THRESHOLD ride the JSON lane;
+    // `callBinary` is opt-in for the export/report endpoints.
+    return this.track(this.invokeJson("engine_call", fn, args));
+  }
+
+  /**
+   * Binary lane (`tauri::ipc::Response` raw bytes): for ≥ 10 MB results
+   * (IFC exports, full reports) — the payload crosses the IPC boundary
+   * without a JSON string copy.
+   */
+  async callBinary(fn: EngineFn, ...args: unknown[]): Promise<Uint8Array> {
+    if (this.disposed) {
+      throw new Error("engine transport disposed");
+    }
+    const bytes = await this.track(this.internals.invoke("engine_call_binary", { endpoint: fn, args }));
+    if (bytes instanceof ArrayBuffer) {
+      return new Uint8Array(bytes);
+    }
+    if (bytes instanceof Uint8Array) {
+      return bytes;
+    }
+    if (typeof bytes === "string") {
+      return new TextEncoder().encode(bytes);
+    }
+    throw new Error("tauri: engine_call_binary returned a non-binary payload");
+  }
+
+  /**
+   * Progress lane: long solves stream `(done, total)` ticks through a
+   * Tauri `Channel` and the final payload resolves at completion.
+   */
+  async callWithProgress(
+    fn: EngineFn,
+    args: unknown[],
+    onProgress: (done: number, total: number) => void,
+  ): Promise<unknown> {
+    if (this.disposed) {
+      throw new Error("engine transport disposed");
+    }
+    const channelHandle = `__CHANNEL__:${this.internals.transformCallback((response: unknown) => {
+      if (
+        typeof response === "object" &&
+        response !== null &&
+        (response as { event?: unknown }).event === "progress"
+      ) {
+        const payload = (response as { payload?: { done?: unknown; total?: unknown } }).payload;
+        onProgress(Number(payload?.done ?? 0), Number(payload?.total ?? 0));
+      }
+    })}`;
+    return this.track(
+      this.invokeJson("engine_call_progress", fn, args, { on_progress: channelHandle }),
+    );
+  }
+
+  /** Flips the desktop cancel flag (`engine_cancel`, M18.05). */
+  async cancel(): Promise<void> {
+    await this.internals.invoke("engine_cancel");
+  }
+
+  /** Non-worker transport: replies resolve through the invoke promises. */
+  handleMessage(): boolean {
+    return false;
+  }
+
+  /** Rejects every in-flight call (page unload / shell teardown). */
+  dispose(): void {
+    this.disposed = true;
+    // The tracked promises reject through the invoke layer itself; the
+    // set is drained as they settle.
+    this.inflightCalls.clear();
+  }
+
+  /** In-flight call count (diagnostics / tests). */
+  get inflight(): number {
+    return this.inflightCalls.size;
+  }
+
+  private track<T>(promise: Promise<T>): Promise<T> {
+    this.inflightCalls.add(promise);
+    return promise.finally(() => {
+      this.inflightCalls.delete(promise);
+    });
+  }
+
+  private async invokeJson(
+    cmd: string,
+    fn: EngineFn,
+    args: unknown[],
+    extra?: Record<string, unknown>,
+  ): Promise<unknown> {
+    try {
+      return await this.internals.invoke(cmd, { endpoint: fn, args, ...extra });
+    } catch (raw) {
+      if (isFaultDto(raw)) {
+        const error = new Error(String(raw.message));
+        (error as Error & { kind?: string }).kind = String(raw.kind ?? "internal");
+        throw error;
+      }
+      throw raw;
+    }
+  }
+}
+
+/**
+ * M18.11: transport factory — Tauri webviews get `TauriTransport`,
+ * everything else falls back to the `WasmWorkerTransport` seam (the
+ * caller wires the worker's postMessage). Same UI test suite passes on
+ * both transports (M18.41 dogfooding rides this seam).
+ */
+export function createEngineTransport(
+  post: (request: EngineCallRequest) => void,
+): EngineTransport {
+  const internals = tauriInternals();
+  if (internals !== null) {
+    return new TauriTransport(internals);
+  }
+  return new WasmWorkerTransport(post);
 }

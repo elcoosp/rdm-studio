@@ -4,7 +4,11 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   MockEngineTransport,
+  TauriTransport,
   WasmWorkerTransport,
+  createEngineTransport,
+  isTauriRuntime,
+  tauriInternals,
   type EngineResultMessage,
 } from "./engineTransport";
 import type { EngineFn, SolveFault } from "./workerClient";
@@ -130,5 +134,162 @@ describe("transport seam over a client-shaped consumer", () => {
       "custom_section_preview#1",
     );
     expect(onMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ── M18.11 — TauriTransport (desktop shell) ──────────────────────────────
+
+/** Scriptable fake of `window.__TAURI_INTERNALS__`. */
+function fakeInternals(responder: (cmd: string, args: Record<string, unknown>) => unknown) {
+  const invokes: { cmd: string; args: Record<string, unknown> }[] = [];
+  let callbackCounter = 0;
+  const callbacks = new Map<number, (response: unknown) => void>();
+  return {
+    invokes,
+    callbacks,
+    invoke: (cmd: string, args?: Record<string, unknown>) => {
+      invokes.push({ cmd, args: args ?? {} });
+      const outcome = responder(cmd, args ?? {});
+      if (outcome instanceof Error) {
+        return Promise.reject(outcome);
+      }
+      return Promise.resolve(outcome);
+    },
+    transformCallback: (cb: (response: unknown) => void) => {
+      callbackCounter += 1;
+      callbacks.set(callbackCounter, cb);
+      return callbackCounter;
+    },
+  };
+}
+
+describe("TauriTransport (M18.11 desktop shell)", () => {
+  it("routes engine calls through the JSON invoke lane", async () => {
+    const internals = fakeInternals((cmd, args) => {
+      expect(cmd).toBe("engine_call");
+      return { endpoint: args.endpoint, solved: true };
+    });
+    const transport = new TauriTransport(internals);
+    await expect(transport.call("solve", { project: 1 })).resolves.toEqual({
+      endpoint: "solve",
+      solved: true,
+    });
+    expect(internals.invokes[0]?.cmd).toBe("engine_call");
+    expect(internals.invokes[0]?.args).toMatchObject({ endpoint: "solve" });
+    expect(transport.inflight).toBe(0);
+  });
+
+  it("normalizes the desktop fault to an Error carrying the fault kind", async () => {
+    const internals = fakeInternals(() => {
+      throw Object.assign(new Error("unstable mechanism: 1 unrestrained node"), {
+        kind: "UnstableMechanism",
+      });
+    });
+    const transport = new TauriTransport(internals);
+    const error = await transport.call("solve", {}).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toBe("unstable mechanism: 1 unrestrained node");
+    expect((error as Error & { kind?: string }).kind).toBe("UnstableMechanism");
+  });
+
+  it("non-fault rejections propagate unchanged", async () => {
+    const internals = fakeInternals(() => {
+      throw new Error("ipc channel closed");
+    });
+    const transport = new TauriTransport(internals);
+    await expect(transport.call("catalog_sections")).rejects.toThrow("ipc channel closed");
+  });
+
+  it("the binary lane returns raw bytes without a JSON string copy", async () => {
+    const payload = new Uint8Array([0x49, 0x46, 0x43]); // "IFC"
+    const internals = fakeInternals((_cmd, args) => {
+      expect(args.endpoint).toBe("export_bim");
+      return payload;
+    });
+    const transport = new TauriTransport(internals);
+    const bytes = await transport.callBinary("export_bim", { project: 1 }, "ifc");
+    expect(bytes).toEqual(payload);
+  });
+
+  it("the binary lane accepts ArrayBuffer and string payloads", async () => {
+    const arrayBuffer = new TauriTransport(
+      fakeInternals(() => new TextEncoder().encode("ab").buffer as ArrayBuffer),
+    );
+    await expect(arrayBuffer.callBinary("export_bim", {})).resolves.toEqual(
+      new TextEncoder().encode("ab"),
+    );
+    const asString = new TauriTransport(fakeInternals(() => "csv,text"));
+    await expect(asString.callBinary("export_bim", {})).resolves.toEqual(
+      new TextEncoder().encode("csv,text"),
+    );
+    const bogus = new TauriTransport(fakeInternals(() => 42));
+    await expect(bogus.callBinary("export_bim", {})).rejects.toThrow("non-binary");
+  });
+
+  it("the progress lane streams Channel ticks and resolves the final payload", async () => {
+    const internals = fakeInternals((cmd, args) => {
+      if (cmd !== "engine_call_progress") {
+        return {};
+      }
+      // Fire two progress ticks through the registered channel, then the
+      // invoke resolves with the final report.
+      const handle = String(args.on_progress);
+      const id = Number(handle.slice("__CHANNEL__:".length));
+      const channel = internals.callbacks.get(id);
+      channel?.({ event: "progress", payload: { done: 1, total: 12 } });
+      channel?.({ event: "progress", payload: { done: 12, total: 12 } });
+      return { cases: 5 };
+    });
+    const transport = new TauriTransport(internals);
+    const ticks: [number, number][] = [];
+    const reply = await transport.callWithProgress("solve", {}, (done, total) => {
+      ticks.push([done, total]);
+    });
+    expect(reply).toEqual({ cases: 5 });
+    expect(ticks).toEqual([
+      [1, 12],
+      [12, 12],
+    ]);
+  });
+
+  it("cancel flips the desktop flag through engine_cancel", async () => {
+    const internals = fakeInternals((cmd) => (cmd === "engine_cancel" ? null : {}));
+    const transport = new TauriTransport(internals);
+    await transport.cancel();
+    expect(internals.invokes.map((i) => i.cmd)).toContain("engine_cancel");
+  });
+
+  it("dispose rejects subsequent calls", async () => {
+    const internals = fakeInternals(() => ({}));
+    const transport = new TauriTransport(internals);
+    transport.dispose();
+    await expect(transport.call("solve", {})).rejects.toThrow("disposed");
+  });
+
+  it("isTauriRuntime is false in the plain vitest DOM and null internals fall back to the worker lane", () => {
+    expect(isTauriRuntime()).toBe(false);
+    expect(tauriInternals()).toBe(null);
+    const posted: unknown[] = [];
+    const transport = createEngineTransport((request) => {
+      posted.push(request);
+    });
+    expect(transport.kind).toBe("wasm-worker");
+    transport.call("solve", {});
+    expect(posted).toHaveLength(1);
+  });
+
+  it("createEngineTransport picks the Tauri transport when the internals are injected", () => {
+    // The vitest suite runs in the node env (no window); the runtime
+    // detection guard handles the absence — injecting a fake window with
+    // the Tauri internals proves the positive branch.
+    const internals = fakeInternals(() => ({}));
+    const fakeWindow = globalThis as unknown as { __TAURI_INTERNALS__?: unknown };
+    fakeWindow.__TAURI_INTERNALS__ = internals;
+    try {
+      const transport = createEngineTransport(() => undefined);
+      expect(transport.kind).toBe("tauri");
+    } finally {
+      delete fakeWindow.__TAURI_INTERNALS__;
+    }
   });
 });

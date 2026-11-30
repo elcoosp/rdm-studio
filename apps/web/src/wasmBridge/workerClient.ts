@@ -488,7 +488,25 @@ export type EngineFn =
   | "design_footing"
   | "dyn_import_record"
   | "dyn_process_record"
-  | "dyn_synthesize_record";
+  | "dyn_synthesize_record"
+  // M18.20/M18.23: .rdmx vault facade (same containers as the desktop).
+  | "vault_seal"
+  | "vault_seal_with_params"
+  | "vault_open"
+  | "vault_header";
+
+// ---------------------------------------------------------------------------
+// M18.20/M18.23 — .rdmx encrypted project container (rdm-vault facade)
+// ---------------------------------------------------------------------------
+
+/** Parsed `.rdmx` header (no decryption — badge + recovery dialog read). */
+export interface VaultHeaderInfo {
+  version: number;
+  memory_kib: number;
+  iterations: number;
+  parallelism: number;
+  deflated: boolean;
+}
 
 // ---------------------------------------------------------------------------
 // M13.3 — 2D plane stress/strain & DKT plate-bending studio (strict SI)
@@ -1040,6 +1058,45 @@ class FeaClient {
    * v2.1.1: concurrent callers share the in-flight Promise (StrictMode
    * safe) — the second `useEffect` call awaits the SAME run instead of
    * rejecting with "validation in flight". */
+  // ── M18.20/M18.23 — .rdmx vault (desktop-parity encrypted projects) ────
+
+  /** Encrypts the project JSON into an `.rdmx` container (random salt +
+   * nonce, default Argon2id parameters, DEFLATE payload). */
+  vaultSeal(passphrase: string, projectJson: string): Promise<number[]> {
+    return this.engineCall("vault_seal", passphrase, projectJson) as Promise<number[]>;
+  }
+
+  /** Autosave-weighted seal: lighter pinned Argon2id parameters. */
+  vaultSealWithParams(
+    passphrase: string,
+    projectJson: string,
+    memoryKib: number,
+    iterations: number,
+    parallelism: number,
+    compress: boolean,
+  ): Promise<number[]> {
+    return this.engineCall(
+      "vault_seal_with_params",
+      passphrase,
+      projectJson,
+      memoryKib,
+      iterations,
+      parallelism,
+      compress,
+    ) as Promise<number[]>;
+  }
+
+  /** Decrypts an `.rdmx` container back to the project JSON (fails closed
+   * on a wrong passphrase or tampering). */
+  vaultOpen(passphrase: string, containerBytes: number[]): Promise<string> {
+    return this.engineCall("vault_open", passphrase, containerBytes) as Promise<string>;
+  }
+
+  /** Reads the container header without decrypting. */
+  vaultHeader(containerBytes: number[]): Promise<VaultHeaderInfo> {
+    return this.engineCall("vault_header", containerBytes) as Promise<VaultHeaderInfo>;
+  }
+
   fetchValidationSuite(): Promise<BenchResultDto[]> {
     if (validationInFlight !== null) {
       return validationInFlight;

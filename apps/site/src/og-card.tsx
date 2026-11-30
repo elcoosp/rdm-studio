@@ -67,7 +67,7 @@ function sanitizeGlyphs(text: string): string {
 function RouteEngineeringIcon({ path }: { path: string }) {
   const s = path.toLowerCase();
   const iconProps = {
-    size: 64,
+    size: 88,
     color: "#0F172A",
     style: { "--color-accent": "#1D4ED8" } as React.CSSProperties,
   };
@@ -252,11 +252,6 @@ export default function OgCard({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            width: "112px",
-            height: "112px",
-            borderRadius: "14px",
-            backgroundColor: "#FFFFFF",
-            border: "1.5px solid #CBD5E1",
             flexShrink: 0,
           }}
         >

@@ -1111,46 +1111,61 @@ function ReportTables() {
   // v1.6.0: ELU reactions superpose the ACTUAL ULS multipliers of every
   // elementary case (G, Q, W, S) — the hardcoded 1.35/1.50 ignored the
   // combination table and double-counted wind/snow leading variants.
-  const reactionRows = project.structure.nodes
-    .filter((n) => project.structure.supports.some((sp) => sp.node_id === n.id))
-    .map((n) => {
-      const nodeIndex = project.structure.nodes.findIndex((x) => x.id === n.id);
-      const multipliers = uls?.multipliers ?? [
-        ["G", 1.35],
-        ["Q", 1.5],
-      ];
-      const byCode = new Map(
-        (report?.cases ?? []).map((c) => [c.code, c.reactions as number[] | undefined]),
-      );
-      let rx = 0;
-      let ry = 0;
-      let rz = 0;
-      let mx = 0;
-      let my = 0;
-      let mz = 0;
-      const i = nodeIndex * 6;
-      for (const [code, factor] of multipliers) {
-        const reactions = byCode.get(code);
-        if (reactions === undefined) {
-          continue;
+  const buildReactionRows = (multipliers: readonly (readonly [string, number])[]) =>
+    project.structure.nodes
+      .filter((n) => project.structure.supports.some((sp) => sp.node_id === n.id))
+      .map((n) => {
+        const nodeIndex = project.structure.nodes.findIndex((x) => x.id === n.id);
+        const byCode = new Map(
+          (report?.cases ?? []).map((c) => [c.code, c.reactions as number[] | undefined]),
+        );
+        let rx = 0;
+        let ry = 0;
+        let rz = 0;
+        let mx = 0;
+        let my = 0;
+        let mz = 0;
+        const i = nodeIndex * 6;
+        for (const [code, factor] of multipliers) {
+          const reactions = byCode.get(code);
+          if (reactions === undefined) {
+            continue;
+          }
+          rx += factor * (reactions[i] ?? 0);
+          ry += factor * (reactions[i + 1] ?? 0);
+          rz += factor * (reactions[i + 2] ?? 0);
+          mx += factor * (reactions[i + 3] ?? 0);
+          my += factor * (reactions[i + 4] ?? 0);
+          mz += factor * (reactions[i + 5] ?? 0);
         }
-        rx += factor * (reactions[i] ?? 0);
-        ry += factor * (reactions[i + 1] ?? 0);
-        rz += factor * (reactions[i + 2] ?? 0);
-        mx += factor * (reactions[i + 3] ?? 0);
-        my += factor * (reactions[i + 4] ?? 0);
-        mz += factor * (reactions[i + 5] ?? 0);
-      }
-      return [
-        `N${n.id}`,
-        fr(rx / 1000, 2),
-        fr(ry / 1000, 2),
-        fr(rz / 1000, 2),
-        fr(mx / 1000, 2),
-        fr(my / 1000, 2),
-        fr(mz / 1000, 2),
-      ];
-    });
+        return [
+          `N${n.id}`,
+          fr(rx / 1000, 2),
+          fr(ry / 1000, 2),
+          fr(rz / 1000, 2),
+          fr(mx / 1000, 2),
+          fr(my / 1000, 2),
+          fr(mz / 1000, 2),
+        ];
+      });
+  const slsReactionRows = buildReactionRows(
+    sls?.multipliers ?? [
+      ["G", 1],
+      ["Q", 1],
+    ],
+  );
+  const slsTotalRx = slsReactionRows.reduce((m, r) => m + Number((r[1] ?? "0").replace(",", ".")), 0);
+  const slsTotalRy = slsReactionRows.reduce((m, r) => m + Number((r[2] ?? "0").replace(",", ".")), 0);
+  const slsTotalRz = slsReactionRows.reduce((m, r) => m + Number((r[3] ?? "0").replace(",", ".")), 0);
+  const slsTotalMx = slsReactionRows.reduce((m, r) => m + Number((r[4] ?? "0").replace(",", ".")), 0);
+  const slsTotalMy = slsReactionRows.reduce((m, r) => m + Number((r[5] ?? "0").replace(",", ".")), 0);
+  const slsTotalMz = slsReactionRows.reduce((m, r) => m + Number((r[6] ?? "0").replace(",", ".")), 0);
+  const reactionRows = buildReactionRows(
+    uls?.multipliers ?? [
+      ["G", 1.35],
+      ["Q", 1.5],
+    ],
+  );
   const totalRx = reactionRows.reduce((m, r) => m + Number((r[1] ?? "0").replace(",", ".")), 0);
   const totalRy = reactionRows.reduce((m, r) => m + Number((r[2] ?? "0").replace(",", ".")), 0);
   const totalRz = reactionRows.reduce((m, r) => m + Number((r[3] ?? "0").replace(",", ".")), 0);
@@ -1212,6 +1227,7 @@ function ReportTables() {
         // v2.1.1: A4 headings + table headers wrapped in Lingui macros.
         {
           title: t`Fréquences propres (Hz)`,
+          subtitle: t`Masses dynamiques : poids propre + charges permanentes G (EN 1998-1 §3.2.4)`,
           headers: [t`Mode`, t`f (Hz)`, t`T (s)`, "Mx (%)", "My (%)", "Mz (%)"],
           rows: modalRows,
         },
@@ -1225,7 +1241,25 @@ function ReportTables() {
             ]
           : []),
         {
+          title: `${t`Réactions d'appuis ELS / non pondérées (kN / kN·m)`}${sls !== undefined ? ` — ${sls.label}` : ""}`,
+          subtitle: t`Combinaison caractéristique non pondérée (1,00G + 1,00Q)`,
+          headers: [t`Appui`, "Rx", "Ry", "Rz", "Mx", "My", "Mz"],
+          rows: [
+            ...slsReactionRows,
+            [
+              "Σ",
+              fr(slsTotalRx, 2),
+              fr(slsTotalRy, 2),
+              fr(slsTotalRz, 2),
+              fr(slsTotalMx, 2),
+              fr(slsTotalMy, 2),
+              fr(slsTotalMz, 2),
+            ],
+          ],
+        },
+        {
           title: `${t`Réactions d'appuis ELU (kN / kN·m)`}${uls !== undefined ? ` — ${uls.label}` : ""}`,
+          subtitle: t`Combinaison fondamentale EN 1990 §6.10 (γG = 1,35 · γQ = 1,50)`,
           headers: [t`Appui`, "Rx", "Ry", "Rz", "Mx", "My", "Mz"],
           rows: [
             ...reactionRows,
@@ -1283,7 +1317,12 @@ function ReportTables() {
         return (
           <div key={table.title}>
             <div className="flex items-center justify-between">
-              <h3 className="text-[13px] font-semibold text-ink-secondary">{table.title}</h3>
+              <div>
+                <h3 className="text-[13px] font-semibold text-ink-secondary">{table.title}</h3>
+                {"subtitle" in table && table.subtitle ? (
+                  <p className="text-[10.5px] text-ink-muted">{table.subtitle}</p>
+                ) : null}
+              </div>
               {/* v2.1.2: interior.dev CopyButton — animated Copy → Check. */}
               <CopyButton
                 value={tsv}

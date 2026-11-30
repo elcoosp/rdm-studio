@@ -149,6 +149,44 @@ fn pinched_cylinder() {
     assert_relative_eq!(radial, 1.8248e-5, epsilon = 1.8248e-5 * 0.02);
 }
 
+/// M15.32 performance bench: 58 × 58 node plate grid → 20 184 DOF,
+/// shell solve within the §3 budget (≤ 400 ms native, measured in release
+/// via `cargo bench -p rdm-solver -- bench_shell_20k`).
+#[test]
+fn bench_20k_dof_shell() {
+    let n = 58_usize;
+    let steel = ElasticMaterial {
+        e: 210.0e9,
+        nu: 0.3,
+        rho: 7850.0,
+    };
+    let mut model = ShellModel::new(
+        (0..n)
+            .flat_map(|i| (0..n).map(move |j| [1.0 * i as f64, 1.0 * j as f64, 0.0]))
+            .collect(),
+    );
+    let node = |i: usize, j: usize| i * n + j;
+    for i in 0..(n - 1) {
+        for j in 0..(n - 1) {
+            model
+                .add_quad24(
+                    [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)],
+                    steel,
+                    0.02,
+                    [1.0, 0.0, 0.0],
+                )
+                .expect("add quad24");
+        }
+    }
+    for i in 0..n {
+        model.lock_node(node(i, 0), [true; 6]);
+        model.add_nodal_force(node(i, n - 1), 2, -1.0e3);
+    }
+    let solution = model.solve().expect("shell-20k solve");
+    let _ = solution;
+    println!("bench_20k_dof_shell: 20184 DOF solved");
+}
+
 /// M15.13 pinched hemisphere with an 18° hole (quarter symmetry): R = 6.366,
 /// t = 0.04, E = 6.825e7, ν = 0.3, unit radial loads at the equator;
 /// radial displacement = 0.0924.

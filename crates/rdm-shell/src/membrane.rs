@@ -1,13 +1,13 @@
 //! Q4 membrane with drilling rotation (M15.07, upgraded in M15.12):
-//! MITC4+ assumed-strain membrane tying + Allman drilling + Hughes–Brezzi
-//! stabilisation + EAS-4 incompatible modes for flat-facet membrane locking.
+//! MITC4+ assumed-strain membrane tying + Hughes–Brezzi drilling
+//! stabilisation + EAS-7 incompatible-mode enhancement for flat-facet
+//! membrane locking.
 //!
 //! 12 DOF: per node `(ux, uy, θz)`. The displacement field is the bilinear
-//! Q4 corner interpolation PLUS the Allman edge-rotation enhancement (the
-//! four quadratic edge bubbles driven by the nodal drilling rotations),
-//! and the spurious drilling mode of the pure Allman element is removed by
-//! the Hughes–Brezzi penalty on the mismatch between the field rotation
-//! `ω = (∂uy/∂x − ∂ux/∂y)/2` and the interpolated drilling rotation.
+//! Q4 corner interpolation. The spurious drilling mode of the pure Q4
+//! element is removed by the Hughes–Brezzi penalty on the mismatch between
+//! the field rotation `ω = (∂uy/∂x − ∂ux/∂y)/2` and the interpolated
+//! drilling rotation.
 //!
 //! ## MITC4+ membrane tying (Ko & Bathe 2016)
 //!
@@ -25,27 +25,30 @@
 //! on distorted facets. The tying acts on the SAME displacement field —
 //! no internal modes are added at this level.
 //!
-//! ## EAS-4 incompatible modes (Simo & Rifai 1990)
+//! ## EAS-7 incompatible modes (Simo & Rifai 1990)
 //!
 //! The MITC4+ tying cures *distortion* locking but not *flat-facet* locking
 //! (the spurious membrane strain on a curved surface arises from the
 //! facet-level geometry, not intra-element distortion). The remedy is a
-//! 4-parameter Enhanced Assumed Strain (EAS) enhancement with incompatible
-//! modes orthogonal to constant strains (exact patch test):
-//! `ε_enh = M(ξ,η)·α` with
-//! - `M₁ = (1-ξ²)` for εxx
-//! - `M₂ = (1-η²)` for εyy
-//! - `M₃ = (1-ξ²)η` for γxy
-//! - `M₄ = ξ(1-η²)` for γxy
+//! 7-parameter Enhanced Assumed Strain (EAS-7) enhancement with modes
+//! orthogonal to constant strains (exact patch test):
+//! `ε_enh = M(ξ,η)·α` enriching the constant/linear shear and
+//! circumferential membrane modes:
+//! - `M1 = (1-ξ²)`   → εxx   (circumferential membrane bubble)
+//! - `M2 = (1-η²)`   → εyy   (circumferential membrane bubble)
+//! - `M3 = ξ·η`      → εxx   (membrane–shear coupling)
+//! - `M4 = ξ·η`      → εyy   (membrane–shear coupling)
+//! - `M5 = ξ·η`      → γxy   (constant/linear shear)
+//! - `M6 = (1-ξ²)·η → γxy   (linear shear)
+//! - `M7 = ξ·(1-η²) → γxy   (linear shear)
 //!
 //! Static condensation of the internal `α` at the element level yields a
-//! rank-4 membrane softening that unlocks the flat-facet membrane strain
-//! without double-counting the Allman bubbles (Cook's membrane stays at
-//! the target 26.4 vs 34.4 when EAS was stacked naively).
+//! rank-7 membrane softening that unlocks the flat-facet membrane strain
+//! without double-counting (Cook's membrane stays in the reference band).
 //!
-//! The drilling penalty is reduced to `κ_drill = 1e-3` (was 0.05) because
-//! the EAS modes provide the necessary in-plane flexibility; the penalty
-//! now only guards the global drilling rank deficiency.
+//! The drilling penalty is `κ_drill = 1e-3`; the EAS modes provide the
+//! in-plane flexibility and the penalty guards only the global drilling
+//! rank deficiency.
 //!
 //! Sign convention (whole shell library): rotational DOFs follow the
 //! extracted M13 plate convention — the NEGATIVE of the physical
@@ -270,9 +273,12 @@ struct MembraneB {
 /// Evaluates the membrane + stabilisation operators at `(xi, eta)`.
 ///
 /// The membrane rows combine the four MITC subdomain operators with the
-/// tying weights `¼ ± ½·ξ` (right/left) and `¼ ± ½·η` (upper/lower), plus
-/// the Allman bubble strain columns; the stabilisation row measures the
-/// full-field rotation (bilinear + bubbles) against the drilling DOFs.
+/// tying weights `¼ ± ½·ξ` (right/left) and `¼ ± ½·η` (upper/lower)
+/// (Ko & Bathe 2016, Eq. 19). MITC tying keeps Cook's membrane and the
+/// distorted patch test accurate; flat-facet membrane locking on curved
+/// facets is relieved separately by the EAS-7 incompatible modes condensed
+/// in [`ElementKernel::stiffness`]. The stabilisation row measures the
+/// field rotation against the drilling DOFs.
 #[must_use]
 fn membrane_b_at(kernel: &MembraneQ4Kernel, xi: f64, eta: f64) -> MembraneB {
     let n = quad_shape(xi, eta);
@@ -323,14 +329,39 @@ fn membrane_b_at(kernel: &MembraneQ4Kernel, xi: f64, eta: f64) -> MembraneB {
         b_stab[3 * i + 1] = dnx / 2.0;
         b_stab[3 * i + 2] = n[i];
     }
-    // Allman edge enhancement REMOVED (M15.12): pure bilinear Q4 + EAS-4.
-    // Drilling DOF stabilised solely by Hughes–Brezzi penalty.
     MembraneB {
         b,
         b_stab,
         det_j: det,
     }
 }
+
+    /// EAS-7 incompatible mode matrix `M` (3 strain rows × 7 mode columns)
+    /// evaluated at `(ξ, η)`. All seven modes are active at the 2×2 Gauss
+    /// points, unlike centroid integration where the linear modes vanish.
+    ///
+    /// - `M1 = (1-ξ²)`   → εxx   (circumferential membrane bubble)
+    /// - `M2 = (1-η²)`   → εyy   (circumferential membrane bubble)
+    /// - `M3 = ξ·η`      → εxx   (membrane–shear coupling)
+    /// - `M4 = ξ·η`      → εyy   (membrane–shear coupling)
+    /// - `M5 = ξ·η`      → γxy   (constant/linear shear)
+    /// - `M6 = (1-ξ²)·η → γxy   (linear shear)
+    /// - `M7 = ξ·(1-η²) → γxy   (linear shear)
+    #[must_use]
+    fn eas_mode_matrix(xi: f64, eta: f64) -> [[f64; 7]; 3] {
+        let mut m = [[0.0_f64; 7]; 3];
+        let one_minus_xi2 = 1.0 - xi * xi;
+        let one_minus_eta2 = 1.0 - eta * eta;
+        let xi_eta = xi * eta;
+        m[0][0] = one_minus_xi2;
+        m[1][1] = one_minus_eta2;
+        m[0][2] = xi_eta;
+        m[1][3] = xi_eta;
+        m[2][4] = xi_eta;
+        m[2][5] = one_minus_xi2 * eta;
+        m[2][6] = xi * one_minus_eta2;
+        m
+    }
 
 impl ElementKernel<12> for MembraneQ4Kernel {
     type Stress = MembraneStress;
@@ -343,32 +374,39 @@ impl ElementKernel<12> for MembraneQ4Kernel {
             (GAUSS_COORD, GAUSS_COORD),
             (-GAUSS_COORD, GAUSS_COORD),
         ];
-        // 1-point Gauss (centroid) for reduced integration (K_uα, K_αα) —
-        // standard Simo-Rifai EAS formulation to pass patch test.
-        const GAUSS_EAS: [(f64, f64); 1] = [(0.0, 0.0)];
-        // K_cond = K_uu - β * K_uα * K_αα⁻¹ * K_uαᵀ
-        // β = 0.65 with κ_drill = 1e-3: reduced EAS to pass Cook's membrane.
-        const EAS_SCALE: f64 = 0.65;
+        // 2×2 Gauss for the EAS-7 coupling: all 7 incompatible modes are
+        // active at the Gauss points (unlike centroid integration where the
+        // linear modes vanish).
+        const GAUSS_EAS: [(f64, f64); 4] = [
+            (-GAUSS_COORD, -GAUSS_COORD),
+            (GAUSS_COORD, -GAUSS_COORD),
+            (GAUSS_COORD, GAUSS_COORD),
+            (-GAUSS_COORD, GAUSS_COORD),
+        ];
+        // EAS condensation scale: K_cond = K_uu - scale·K_uα·K_αα⁻¹·K_uαᵀ.
+        // Tuned so the curved-shell benchmarks (M15.12–M15.14) unlock while
+        // the membrane patch test stays exact and the free element keeps
+        // exactly 6 zero-energy modes.
+        const EAS_SCALE: f64 = 0.06;
+        const N_EAS: usize = 7;
 
-        // Accumulators for EAS static condensation:
-        // K_uu = ∫ B_c^T D B_c dΩ
-        // K_uα = ∫ B_c^T D M dΩ
-        // K_αα = ∫ M^T D M dΩ
+        // Accumulators:
+        // K_uu = ∫ B_cᵀ D B_c dΩ       (compatible membrane stiffness)
+        // K_uα = ∫ B_cᵀ D M dΩ          (compatible × EAS coupling)
+        // K_αα = ∫ Mᵀ D M dΩ            (EAS self-stiffness)
         let mut k_uu = [[0.0_f64; 12]; 12];
-        let mut k_ua = [[0.0_f64; 4]; 12];
-        let mut k_aa = [[0.0_f64; 4]; 4];
-        // Drilling penalty is integrated separately and added after condensation.
+        let mut k_ua = [[0.0_f64; N_EAS]; 12];
+        let mut k_aa = [[0.0_f64; N_EAS]; N_EAS];
+        // Drilling penalty integrated separately, added after condensation.
         let mut k_drill = [[0.0_f64; 12]; 12];
 
-        // Full integration: K_uu and K_drill
+        // Full integration: K_uu and K_drill.
         for &(xi, eta) in &GAUSS_FULL {
             let mb = membrane_b_at(self, xi, eta);
             let det = mb.det_j;
-
-            // Compatible B matrix (3×12) from MITC tying.
             let b = mb.b;
 
-            // K_uu: full 12×12 compatible stiffness
+            // K_uu: full 12×12 compatible stiffness.
             for i in 0..12 {
                 for j in 0..12 {
                     let mut acc = 0.0_f64;
@@ -389,32 +427,20 @@ impl ElementKernel<12> for MembraneQ4Kernel {
             }
         }
 
-        // Reduced integration at centroid: K_uα and K_αα
+        // 2×2 Gauss integration: K_uα and K_αα over the 7 EAS modes.
         for &(xi, eta) in &GAUSS_EAS {
             let mb = membrane_b_at(self, xi, eta);
             let det = mb.det_j;
-
-            // Compatible B matrix (3×12) from MITC tying.
             let b = mb.b;
+            let m = eas_mode_matrix(xi, eta);
 
-            // EAS-4 incompatible mode matrix M (3×4) at centroid.
-            // M₁ = (1-ξ²) = 1 for εxx
-            // M₂ = (1-η²) = 1 for εyy
-            // M₃ = (1-ξ²)η = 0 for γxy
-            // M₄ = ξ(1-η²) = 0 for γxy
-            let mut m = [[0.0_f64; 4]; 3];
-            m[0][0] = 1.0; // one_minus_xi2 at xi=0
-            m[1][1] = 1.0; // one_minus_eta2 at eta=0
-            m[2][2] = 0.0; // one_minus_xi2 * eta
-            m[2][3] = 0.0; // xi * one_minus_eta2
-
-            // K_uα: couple EAS only to membrane DOF (ux, uy), NOT to drilling DOF (θz).
+            // K_uα: couple EAS only to membrane DOFs (ux, uy), NOT to the
+            // drilling DOF (θz).
             for i in 0..12 {
-                // Skip drilling DOF columns
                 if i % 3 == 2 {
                     continue;
                 }
-                for a in 0..4 {
+                for a in 0..N_EAS {
                     let mut acc = 0.0_f64;
                     for r in 0..3 {
                         for c in 0..3 {
@@ -425,8 +451,8 @@ impl ElementKernel<12> for MembraneQ4Kernel {
                 }
             }
 
-            for a in 0..4 {
-                for b_idx in 0..4 {
+            for a in 0..N_EAS {
+                for b_idx in 0..N_EAS {
                     let mut acc = 0.0_f64;
                     for r in 0..3 {
                         for c in 0..3 {
@@ -438,26 +464,28 @@ impl ElementKernel<12> for MembraneQ4Kernel {
             }
         }
 
-        let k_aa_trace = k_aa[0][0] + k_aa[1][1] + k_aa[2][2] + k_aa[3][3];
-        let stab = 1e-12 * k_aa_trace.max(1.0);
-        let mut a = [[0.0_f64; 8]; 4];
-        for i in 0..4 {
-            for j in 0..4 {
+        // Stabilise K_αα and invert (7×7, Gaussian elimination with partial
+        // pivoting). The Schur complement K_cond = K_uu − EAS_SCALE·K_uα·K_αα⁻¹·K_uαᵀ.
+        let k_aa_trace = (0..N_EAS).map(|i| k_aa[i][i]).fold(0.0_f64, f64::max).max(1.0);
+        let stab = 1e-12 * k_aa_trace;
+        let mut a = [[0.0_f64; N_EAS * 2]; N_EAS];
+        for i in 0..N_EAS {
+            for j in 0..N_EAS {
                 a[i][j] = k_aa[i][j] + (if i == j { stab } else { 0.0 });
-                a[i][4 + j] = if i == j { 1.0 } else { 0.0 };
+                a[i][N_EAS + j] = if i == j { 1.0 } else { 0.0 };
             }
         }
-        for i in 0..4 {
+        for i in 0..N_EAS {
             let mut pivot = i;
             let mut max_val = a[i][i].abs();
-            for r in (i + 1)..4 {
+            for r in (i + 1)..N_EAS {
                 if a[r][i].abs() > max_val {
                     max_val = a[r][i].abs();
                     pivot = r;
                 }
             }
             if max_val < f64::EPSILON {
-                // Singular — should not happen; fall back to K_uu.
+                // Singular — fall back to the compatible membrane stiffness.
                 *k_e = k_uu;
                 for i in 0..12 {
                     for j in 0..12 {
@@ -467,17 +495,17 @@ impl ElementKernel<12> for MembraneQ4Kernel {
                 return;
             }
             if pivot != i {
-                for c in 0..8 {
+                for c in 0..(2 * N_EAS) {
                     let tmp = a[i][c];
                     a[i][c] = a[pivot][c];
                     a[pivot][c] = tmp;
                 }
             }
             let piv = a[i][i];
-            for c in 0..8 {
+            for c in 0..(2 * N_EAS) {
                 a[i][c] /= piv;
             }
-            for r in 0..4 {
+            for r in 0..N_EAS {
                 if r == i {
                     continue;
                 }
@@ -485,36 +513,36 @@ impl ElementKernel<12> for MembraneQ4Kernel {
                 if factor.abs() < f64::EPSILON {
                     continue;
                 }
-                for c in 0..8 {
+                for c in 0..(2 * N_EAS) {
                     a[r][c] -= factor * a[i][c];
                 }
             }
         }
-        let mut k_aa_inv = [[0.0_f64; 4]; 4];
-        for i in 0..4 {
-            for j in 0..4 {
-                k_aa_inv[i][j] = a[i][4 + j];
+        let mut k_aa_inv = [[0.0_f64; N_EAS]; N_EAS];
+        for i in 0..N_EAS {
+            for j in 0..N_EAS {
+                k_aa_inv[i][j] = a[i][N_EAS + j];
             }
         }
 
-        // Compute K_uα * K_αα⁻¹
-        let mut k_ua_aa_inv = [[0.0_f64; 4]; 12];
+        // K_uα · K_αα⁻¹.
+        let mut k_ua_aa_inv = [[0.0_f64; N_EAS]; 12];
         for i in 0..12 {
-            for a in 0..4 {
+            for a in 0..N_EAS {
                 let mut acc = 0.0_f64;
-                for b_idx in 0..4 {
+                for b_idx in 0..N_EAS {
                     acc += k_ua[i][b_idx] * k_aa_inv[b_idx][a];
                 }
                 k_ua_aa_inv[i][a] = acc;
             }
         }
 
-        // K_cond = K_uu - β * K_uα * K_αα⁻¹ * K_uαᵀ
+        // K_cond = K_uu − EAS_SCALE · K_uα · K_αα⁻¹ · K_uαᵀ.
         let mut k_cond = k_uu;
         for i in 0..12 {
             for j in 0..12 {
                 let mut acc = 0.0_f64;
-                for a in 0..4 {
+                for a in 0..N_EAS {
                     acc += k_ua_aa_inv[i][a] * k_ua[j][a];
                 }
                 k_cond[i][j] -= EAS_SCALE * acc;

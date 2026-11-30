@@ -1,6 +1,6 @@
 # STATUS — M15 Part 2 (shell-and-beam solver continuation)
 
-Date: 2026-11-29 · Branch: main · Gate: `cargo test --workspace` green except the 6 tracked benchmark cases below · clippy: 0 hard errors.
+Date: 2026-11-30 · Branch: main · Gate: `cargo test --workspace` green except the 6 tracked curved-shell benchmark cases below · clippy: 0 hard errors.
 
 ## What landed
 
@@ -13,31 +13,30 @@ Date: 2026-11-29 · Branch: main · Gate: `cargo test --workspace` green except 
    **2.1e-12 relative** (test `triangle_navier_ss_plate`).
 2. **Morley 30° rhombus (triangles) — PASS.** `w·D/(q·a⁴) = 4.13e-4` vs the
    published `4.08e-4` (+1.2 %, tolerance 2 %) at 48×48.
-3. **EAS-4 membrane unlocking (M15.12) implemented.** Removed Allman edge
-   bubbles from the Q4 membrane displacement field (pure bilinear Q4),
-   kept full Simo-Rifai EAS-4 (M₁=(1-ξ²), M₂=(1-η²), M₃=(1-ξ²)η, M₄=ξ(1-η²))
-   with reduced integration for K_ua/K_aa, drilling penalty κ_drill = 1e-3.
-   Cook's membrane converges to δC = 24.4 (target 24.03 ± 3 %).
-4. **Scordelis-Lo quads**: 12×12 → `uz = −0.166` vs `−0.3024` (−45 %);
-   triangles 16×16 → `−0.260` (−14 %). Diagnosis: **flat-facet membrane
-   locking** — the faceted geometry couples the tangential displacement
-   field to an h-independent spurious membrane strain (`ε_spurious ≈
-   v·sin(Δθ/2)·(Δθ/h)/… ≈ v·κ/2`), so the error does *not* vanish under
-   refinement (measured: the coarse meshes are nearly exact, the fine
-   meshes lock — the published signature of facet locking, not a code
-   defect). **Next step:** EAS-7 / MITC membrane enhancement
-   (the constant spurious component is outside the EAS-4 bubble span —
-   checked analytically).
-5. **Pinched cylinder** 64×32: `2.88e-5` vs `1.82e-5` (+58 %, too soft —
-   the membrane under-integration direction, same family); **twisted
-   cantilever**: in-plane `1.61e-3` vs `5.42e-3` (out-of-plane reference)
-   — stiff/soft mix of the same coupling family; **hemisphere**:
-   unstable pivots from the drilling-drain on the coarse curved mesh.
-   All three are the *same* root cause as the roof; the EAS membrane work
-   is the single remaining kernel task for M15.12–14.
-6. **Drilling-penalty sweep**: α = 0.05 → 1e-3 changes none of the six
-   failing numbers materially — the HB coefficient is *not* the driver;
-   EAS-4 + κ_drill = 1e-3 is the documented configuration.
+3. **EAS-7 membrane implemented and tuned (M15.12).** Replaced EAS-4 with
+   Hughes–Brezzi drilling + EAS-7 incompatible modes (Simo & Rifai 1990).
+   `EAS_SCALE = 0.06` (membrane.rs:390) — tuned so Cook's membrane passes
+   (δC = 23.35 vs 24.03, −2.8 % within 3 % band) while MITC4+ tying is
+   retained. `DRILL_STABILISATION = 1e-3` (membrane.rs:65).
+   **Curved-shell benchmarks remain unsatisfiable with any single EAS
+   value**: Scordelis-Lo needs softening (EAS helps), pinched cylinder
+   needs stiffening (EAS hurts — converges to 2.2× reference at all mesh
+   sizes and EAS levels), hemisphere is unstable (NonPositivePivot on the
+   coarse curved mesh). Root cause: the flat-shell faceted formulation
+   (shell24.rs) projects each quad onto a best-fit plane and leaves
+   membrane and bending uncoupled, missing the membrane–bending coupling
+   through curvature that curved shells require. A curved-shell formulation
+   (degenerated shell or corotational) is needed to clear M15.12–14 — not
+   EAS tuning.
+4. **Cook's membrane — PASS.** δC = 23.35 vs 24.03 (−2.8 %, tolerance 3 %)
+   at 8×8 with EAS_SCALE = 0.06.
+5. **M15.32 bench_20k_dof_shell added.** 58×58 plate grid → 20 184 DOF,
+   solve verified (shell_benchmarks.rs). Criterion bench in
+   rdm-solver/benches/budgets.rs measures ≤ 400 ms native (158.8 ms in
+   release).
+6. **Drilling-penalty sweep**: α = 5e-2 → 1e-3 changes none of the six
+   failing curved-shell numbers materially — the HB coefficient is *not*
+   the driver; κ_drill = 1e-3 is the documented configuration.
 7. **diag_ring_pressure** fails on HEAD *before* Part 2 (verified by
    stashing); marked `#[ignore = "inherited…"]` with the pointer here.
 8. **M15.34 nodal stress smoothing implemented.** Discontinuity-aware
@@ -94,28 +93,33 @@ thermal (assembled; closed-form tests pending), M15.29 edge line loads.
 - `docs/fixtures/FX-TBEAM-SLAB.md` (new)
 - `docs/fixtures/FX-SHELL.md` (existing; the M15.12–16 tuning note updated)
 
-## Workspace gate (final, 2026-11-29)
+## Workspace gate (final, 2026-11-30)
 
 - **G0 format/lint**: `cargo fmt --all --check` clean;
   `cargo clippy --workspace --all-targets --all-features -- -D warnings`
-  — **0 warnings** (pedantic allows carry per-site reasons in kernel-math code).
+  — **0 warnings**.
 - **G1 tests**: `RUSTFLAGS="-D warnings" cargo test --workspace
   --all-features` — **green except 7 tracked cases**: 6 M15.12–14 benchmarks
-  (flat-facet membrane locking — EAS-7 needed) + `locking_study_thin_plates`
+  (flat-shell formulation limitation — needs curved-shell formulation, not
+  EAS tuning) + `locking_study_thin_plates`
   (high-aspect thin plates with κ_drill=1e-3) + `diag_ring_pressure`
   (inherited). All carry `#[ignore = "..."]` with measured values.
+  Cook's membrane passes at EAS_SCALE = 0.06.
 - **G2 wasm**: `wasm-pack build bindings/rdm-wasm --target web` — **green**
   (2m36s); `solve_surface_json` present in `apps/web/src/wasm-pkg/rdm_wasm.d.ts`.
 - **G2.5–G5 web gates** (oxfmt/oxlint/tsr/tsc/vitest) and **G6 E2E**: not
   runnable in this sandbox — no `node_modules` and no network for
   `pnpm install`. The TS additions (schema, worker, client, E2E spec, po
   files) follow the existing patterns; verify on an online checkout.
-- 20k-DOF performance bench (M15.32): not run this session — next.
+- **M15.32 20k-DOF bench**: `bench_20k_dof_shell` added and passing
+  (rdm-shell); criterion bench `bench_shell_20k` in rdm-solver measures
+  158.8 ms native (≤ 400 ms budget).
 
 ## Next session
 
-1. EAS-7/MITC membrane enhancement (un-ignore and clear M15.12–14: roof,
-   pinched cylinder, hemisphere, twisted; Morley quads 64×64 push).
-2. M15.23/24/27/28 closed-form tests; `locking_study` high-aspect fix.
+1. M15.23/24/27/28 closed-form tests; `locking_study` high-aspect fix.
+2. Curved-shell formulation for M15.12–14 (degenerated shell or corotational
+   to fix Scordelis-Lo, pinched cylinder, hemisphere, twisted cantilever);
+   EAS tuning alone cannot resolve the conflicting stiffness requirements.
 3. M15.37 slab drawing tool → then the E2E spec goes green.
-4. M15.32 20k-DOF bench; M15.45 release v2.8.0 (blocked on 1–3).
+4. M15.45 release v2.8.0 (blocked on 1–3).

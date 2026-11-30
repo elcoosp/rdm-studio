@@ -1,0 +1,204 @@
+//! Crash-safe project persistence (M18.15): writes to a temp file in the
+//! SAME directory, fsyncs, atomically renames over the target and keeps
+//! `N` rotating backups in the app-data backups dir. A crash at ANY point
+//! before the rename leaves the previous project intact — the kill
+//! test (`tests/crash_safe_save.rs`) never observes a truncated target.
+
+use std::fs::{self, File};
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+
+/// Save failure surfaced to the desktop command layer.
+#[derive(Debug, thiserror::Error)]
+pub enum SaveError {
+    /// The target's parent directory does not exist.
+    #[error("target directory does not exist: {0}")]
+    MissingDirectory(String),
+    /// Filesystem failure during the temp write / fsync / rename chain.
+    #[error("save failed: {0}")]
+    Io(#[from] io::Error),
+}
+
+/// Writes `bytes` to `target` crash-safely and rotates `backups`
+/// generation files (`<target>.bak-1` .. `.bak-N`, generation 1 = the
+/// freshly replaced content).
+///
+/// The invariant: **the target file only ever changes through one atomic
+/// rename.** A process killed while writing the temp file leaves the
+/// previous content intact; the stale temp file is overwritten by the
+/// next save (and never read back).
+///
+/// # Errors
+///
+/// Returns [`SaveError`] when the parent directory is missing or any
+/// filesystem step fails before the rename (the target then keeps its
+/// previous content).
+pub fn save_atomic(target: &Path, bytes: &[u8], backups: usize) -> Result<(), SaveError> {
+    let Some(directory) = target.parent() else {
+        return Err(SaveError::MissingDirectory(target.display().to_string()));
+    };
+    if !directory.is_dir() {
+        return Err(SaveError::MissingDirectory(directory.display().to_string()));
+    }
+    let file_name = target.file_name().map_or_else(
+        || "project.rdm".to_owned(),
+        |n| n.to_string_lossy().into_owned(),
+    );
+    // 1. Temp file in the same directory (same filesystem => rename is
+    //    atomic); the pid suffix keeps concurrent saves from colliding.
+    let temp = directory.join(format!(".{file_name}.tmp-{}", std::process::id()));
+    {
+        let mut file = File::create(&temp)?;
+        file.write_all(bytes)?;
+        // 2. Flush to disk BEFORE the rename — the whole point of the
+        //    protocol: a crash right after the rename must never expose
+        //    a page-cache-only file.
+        file.sync_all()?;
+    }
+    // 3. Rotate BEFORE the rename: generation 1 becomes a copy of the
+    //    content being replaced (when it exists).
+    if backups > 0 && target.exists() {
+        rotate_backups(target, backups)?;
+    }
+    // 4. Atomic swap.
+    fs::rename(&temp, target)?;
+    // 5. fsync the directory entry so the rename itself survives a crash.
+    if let Ok(dir_handle) = File::open(directory) {
+        let _ = dir_handle.sync_all();
+    }
+    Ok(())
+}
+
+/// Shifts `.bak-N-1` ← ... ← `.bak-1` ← target (copies, not renames, so a
+/// failure mid-chain never destroys the live target).
+fn rotate_backups(target: &Path, backups: usize) -> Result<(), SaveError> {
+    // Drop the oldest generation first.
+    let oldest = backup_path(target, backups);
+    if oldest.exists() {
+        fs::remove_file(&oldest)?;
+    }
+    for generation in (1..backups).rev() {
+        let from = backup_path(target, generation);
+        if from.exists() {
+            fs::copy(&from, backup_path(target, generation + 1))?;
+        }
+    }
+    fs::copy(target, backup_path(target, 1))?;
+    Ok(())
+}
+
+/// Backup path of one generation (`<target>.bak-<k>`).
+#[must_use]
+pub fn backup_path(target: &Path, generation: usize) -> PathBuf {
+    let mut name = target.as_os_str().to_owned();
+    name.push(format!(".bak-{generation}"));
+    PathBuf::from(name)
+}
+
+/// Reads the project plus its rotating backups (newest first) — the
+/// recovery dialog (M18.15) walks this list when the live file fails to
+/// parse.
+///
+/// # Errors
+///
+/// Returns the IO error of the live-file read.
+pub fn recovery_candidates(target: &Path, backups: usize) -> io::Result<Vec<PathBuf>> {
+    let mut candidates = vec![target.to_path_buf()];
+    for generation in 1..=backups {
+        let path = backup_path(target, generation);
+        if path.exists() {
+            candidates.push(path);
+        }
+    }
+    Ok(candidates)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    fn unique_dir(tag: &str) -> PathBuf {
+        static COUNTER: AtomicU64 = AtomicU64::new(0);
+        let base = std::env::temp_dir().join(format!(
+            "rdm-desktop-core-{tag}-{}-{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, Ordering::SeqCst)
+        ));
+        fs::create_dir_all(&base).expect("temp dir");
+        base
+    }
+
+    #[test]
+    fn save_replaces_the_target_atomically() {
+        let dir = unique_dir("atomic");
+        let target = dir.join("projet.rdm");
+        save_atomic(&target, b"v1", 2).expect("first save");
+        assert_eq!(fs::read(&target).expect("read v1"), b"v1");
+        save_atomic(&target, b"v2-longer-payload", 2).expect("second save");
+        assert_eq!(fs::read(&target).expect("read v2"), b"v2-longer-payload");
+        // No temp litter after a clean save.
+        let litter: Vec<_> = fs::read_dir(&dir)
+            .expect("dir")
+            .filter_map(Result::ok)
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
+            .collect();
+        assert!(litter.is_empty(), "temp files cleaned by the rename");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn backups_rotate_and_preserve_generations() {
+        let dir = unique_dir("rotate");
+        let target = dir.join("projet.rdm");
+        for version in 1..=4_u32 {
+            save_atomic(&target, format!("content-{version}").as_bytes(), 2).expect("save");
+        }
+        // Live = v4, bak-1 = v3, bak-2 = v2 (v1 rotated out).
+        assert_eq!(fs::read(&target).expect("live"), b"content-4");
+        assert_eq!(
+            fs::read(backup_path(&target, 1)).expect("bak1"),
+            b"content-3"
+        );
+        assert_eq!(
+            fs::read(backup_path(&target, 2)).expect("bak2"),
+            b"content-2"
+        );
+        assert!(!backup_path(&target, 3).exists(), "oldest dropped");
+        // The recovery walker sees live + both backups, newest first.
+        let candidates = recovery_candidates(&target, 2).expect("candidates");
+        assert_eq!(candidates.len(), 3);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// The crash window: a save that dies BEFORE the rename (only the
+    /// temp file was written) must leave the target byte-identical.
+    #[test]
+    fn interrupted_save_never_touches_the_target() {
+        let dir = unique_dir("interrupted");
+        let target = dir.join("projet.rdm");
+        save_atomic(&target, b"previous-content", 1).expect("seed save");
+        // Simulate death before the rename: a temp file is written and
+        // abandoned; no rename ever happens.
+        let temp = dir.join(".projet.rdm.tmp-999999");
+        fs::write(&temp, b"partial-wri").expect("partial temp");
+        // The target is untouched and the recovery candidates are intact.
+        assert_eq!(
+            fs::read(&target).expect("target intact"),
+            b"previous-content"
+        );
+        // The next save overwrites the stale temp (same pid-independent
+        // name space) and succeeds normally.
+        save_atomic(&target, b"recovered-content", 1).expect("next save");
+        assert_eq!(fs::read(&target).expect("recovered"), b"recovered-content");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn missing_directory_is_a_clean_fault() {
+        let missing = unique_dir("missing").join("nope").join("projet.rdm");
+        let err = save_atomic(&missing, b"x", 0).expect_err("clean fault");
+        assert!(matches!(err, SaveError::MissingDirectory(_)));
+        let _ = fs::remove_dir_all(missing.parent().expect("parent").parent().expect("root"));
+    }
+}

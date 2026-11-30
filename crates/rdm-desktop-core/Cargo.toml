@@ -1,0 +1,17 @@
+[package]
+name = "rdm-desktop-core"
+description = "Portable desktop core: crash-safe atomic save with rotating backups and local settings (M18.15 / M18.18) — shared by the Tauri shell and unit-testable on every OS"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3.14.0"
+
+[lints]
+workspace = true

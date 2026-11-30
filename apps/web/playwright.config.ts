@@ -29,7 +29,14 @@ export default defineConfig({
       // create a WebGL context here, while the full chromium build renders
       // SwiftShader WebGL in new-headless mode — keep the M4/3D contracts
       // exercised (AGENTS.md §2 GPU-fallback guardrail).
-      use: { browserName: "chromium", channel: "chromium" },
+      use: {
+        browserName: "chromium",
+        channel: "chromium",
+        headless: true,
+        launchOptions: {
+          args: ["--enable-features=WebGL", "--ignore-gpu-blocklist", "--use-gl=swiftshader"],
+        },
+      },
     },
     {
       name: "firefox",

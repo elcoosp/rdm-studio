@@ -25,7 +25,7 @@ async function solvePortique(page: Page): Promise<void> {
   // Template hydration runs in the _studio beforeLoad — one navigation,
   // no cross-reload store assumptions (house url-first pattern).
   await page.goto("/results");
-  const calcBtn = page.getByTestId("calculate-button");
+  const calcBtn = page.getByTestId("solve-button");
   if (await calcBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
     await calcBtn.click();
   }

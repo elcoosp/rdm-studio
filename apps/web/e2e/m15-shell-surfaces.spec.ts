@@ -37,7 +37,8 @@ test("M15 dalle sur poutres IPE → pression → contours Von Mises", async ({ p
   await expect(popover).toBeVisible();
   await popover.getByTestId("surface-thickness-input").fill("0.15");
   await popover.getByTestId("surface-mesh-size-input").fill("0.25");
-  await popover.getByTestId("surface-material-select").selectOption("C25/30");
+  await popover.getByTestId("surface-material-select").click();
+  await page.getByRole("option", { name: "Béton C25/30" }).click();
   await popover.getByTestId("surface-validate-button").click();
   // Mesh overlay: quad-dominant grid + quality telemetry (M15.20/21).
   const meshBadge = page.getByTestId("surface-mesh-badge");
@@ -49,7 +50,10 @@ test("M15 dalle sur poutres IPE → pression → contours Von Mises", async ({ p
   await loadPopover.getByTestId("surface-load-pressure-input").fill("10");
   await loadPopover.getByTestId("surface-load-apply").click();
   // Solve and render the Von Mises contours (M15.40/41/44).
+  await page.goto("/results");
   await page.getByTestId("solve-button").click();
+  // Allow the auto-solve surface effect (results.tsx) to complete before opening the lens.
+  await page.waitForTimeout(5000);
   const legend = page.getByTestId("contour-legend");
   await expect(legend).toBeVisible({ timeout: 20_000 });
   await expect(legend).toContainText("Von Mises (face sup.)");

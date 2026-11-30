@@ -20,7 +20,7 @@ import { expect, test, type Page } from "@playwright/test";
 /** Loads the portique template and runs the static solve. */
 async function solvePortique(page: Page): Promise<void> {
   await page.goto("/results");
-  const calcBtn = page.getByTestId("calculate-button");
+  const calcBtn = page.getByTestId("solve-button");
   if (await calcBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
     await calcBtn.click();
   }

@@ -18,6 +18,46 @@ msgstr ""
 #~ msgstr "Vous ne souhaitez plus recevoir ces emails ? <a href=\"{{unsubscribe}}\" class=\"text-accent underline\">Se désinscrire</a>."
 
 #. js-lingui-explicit-id
+#: src/og-card.tsx
+#~ msgid "site.og.localFirst"
+#~ msgstr "100% local-first"
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+#~ msgid "site.og.cta"
+#~ msgstr "Try free →"
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+#~ msgid "site.og.poweredBy"
+#~ msgstr "Powered by RDM Studio"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.f4"
+#~ msgstr "100 % air-gapped : activation Ed25519 offline sans télémétrie"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.f2"
+#~ msgstr "Association OS .rdm / .rdmx chiffré AES-256-GCM + Argon2id"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.platforms"
+#~ msgstr "macOS (.dmg) · Windows (.msi) · Linux (.AppImage / .deb)"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.f1"
+#~ msgstr "Rayon multi-cœurs + SIMD natif (> 10 000 DDL sans limite RAM)"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.f3"
+#~ msgstr "Sauvegarde atomique directe sur serveur fichiers BET & exports CAO/BIM"
+
+#. js-lingui-explicit-id
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.signature"
 msgstr "— L'équipe RDM Studio"
@@ -131,11 +171,6 @@ msgstr "100 % local-first"
 #: src/routes/index/page.tsx
 msgid "site.landing.hero.badge"
 msgstr "100 % OPEN SOURCE · GRATUIT & HORS-LIGNE"
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.localFirst"
-msgstr "100% local-first"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -286,6 +321,21 @@ msgstr "Alu EN 1999"
 #: src/routes/layout.tsx
 msgid "site.footer.docs.api"
 msgstr "API & validation"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.badge"
+msgstr "APPLICATION DESKTOP NATIVE · TAURI V2"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.docs"
+msgstr "Architecture desktop & coffre .rdmx ↗"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.f2.title"
+msgstr "Association OS & serveur fichiers BET"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/_components/EmailLayout.tsx
@@ -560,6 +610,11 @@ msgstr "Châssis offshore"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
+msgid "site.landing.desktop.f3.body"
+msgstr "Chiffrement local Argon2id, verrouillage automatique d'inactivité et activation de licence Ed25519 sans aucun appel réseau."
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
 msgid "site.landing.showcase.intro"
 msgstr "Choisissez un secteur, puis un modèle : il s’ouvre profilé, appuyé et prêt à calculer dans l’atelier via le slug canonique (ex. {slug})."
 
@@ -592,6 +647,11 @@ msgstr "Clé de licence signée (copier-coller)"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.climatePushover.metricLabel"
 msgstr "climat & pushover"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.f3.title"
+msgstr "Coffre .rdmx & réseau air-gapped"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -816,11 +876,6 @@ msgid "site.leadMagnet.orgType.contractor"
 msgstr "Entreprise de charpente / Construction"
 
 #. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.cta"
-msgstr "Try free →"
-
-#. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.orgType.student"
 msgstr "Étudiant / Enseignement / Recherche"
@@ -844,6 +899,11 @@ msgstr "Eurocodes EN 1990–1999 complets, vent/neige 3D & assemblages EC3-1-8"
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.b3"
 msgstr "Exécution 100 % locale dans votre navigateur — zéro compte, zéro cloud"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.f1.body"
+msgstr "Exécution native AVX2 / NEON sur tous les cœurs CPU pour les maillages FEM 2D denses et modèles > 10 000 DDL."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1054,6 +1114,11 @@ msgstr "Ingénieur indépendant / Freelance"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.multimaterial.tag.stainless"
 msgstr "Inox 304L"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.installers"
+msgstr "Installateurs natifs signés :"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
@@ -1451,6 +1516,11 @@ msgid "site.faq.free.a"
 msgstr "Oui. L'édition Open Source est complète et gratuite à vie : solveur 3D & FEM 2D, Eurocodes, 15 modèles métiers et exports — aucun compte, aucun bridage sur le nombre de nœuds ou de barres, aucune donnée envoyée sur un serveur. Seule l'option Branding Bureau d'Études (29 €/mois) personnalise vos résultats, notes PDF A4 et rapports .docx à l'identité de votre cabinet."
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.f2.body"
+msgstr "Ouverture double-clic des projets .rdm, sauvegarde atomique anti-corruption sur lecteur réseau et exports CAO/BIM directs."
+
+#. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.step1"
 msgstr "Ouvrez RDM Studio, lancez Ctrl+K / Cmd+K et ouvrez « Edition & branding »"
@@ -1624,6 +1694,11 @@ msgstr "Portique simple travée poteaux HEA 200 et traverse IPE 300, pieds encas
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.pitchedPortal.title"
 msgstr "Portique toit en pente 15 m"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.title"
+msgstr "Poste natif hors-ligne : solveur Rust multi-cœurs, fichiers .rdm / .rdmx & zéro fuite"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1844,11 +1919,6 @@ msgid "site.email.footer.localFirst"
 msgstr "RDM Studio — Local-first structural engineering. Zero cloud. Your models, your data."
 
 #. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.poweredBy"
-msgstr "Powered by RDM Studio"
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.intro"
 msgstr "RDM Studio est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition unique, gratuite et open source, et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
@@ -2047,6 +2117,11 @@ msgstr "solveur Cholesky WASM"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
+msgid "site.landing.desktop.f1.title"
+msgstr "Solveur multi-cœurs sans limite RAM"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
 msgid "site.landing.bento.solver.metricLabel"
 msgstr "solveur par pas de temps"
 
@@ -2110,6 +2185,11 @@ msgid "site.calc.table.rate"
 msgstr "Taux η"
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.cta"
+msgstr "Télécharger l'app Desktop (v2.8) →"
+
+#. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.cta"
 msgstr "Télécharger le kit gratuit →"
@@ -2133,6 +2213,11 @@ msgstr "Tous les Eurocodes structurels : actions, acier, béton, bois, aluminium
 #: src/routes/index/page.tsx
 msgid "site.landing.showcase.h2"
 msgstr "Tous les modèles métiers — lancez-les en un clic."
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.body"
+msgstr "Installez RDM Studio directement sur votre poste de travail : exécution native multi-threads avec SIMD (AVX2 / NEON) sans plafond mémoire navigateur, association directe des fichiers .rdm et coffres chiffrés AES-256-GCM (.rdmx), sauvegarde atomique sur lecteur réseau BET (SMB/NFS) et conformité air-gapped."
 
 #. js-lingui-explicit-id
 #: src/islands/faq-accordion.tsx

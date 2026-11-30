@@ -16,7 +16,8 @@
     "predev": "pnpm run sync:assets",
     "prebuild": "pnpm run sync:assets",
     "test:unit": "vitest run",
-    "email:dev": "pnpm --filter @rdm-studio/emails dev"
+    "email:dev": "pnpm --filter @rdm-studio/emails dev",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -51,10 +52,11 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "@vitest/coverage-v8": "^5.1.2",
-    "jsdom": "^31.0.1",
     "react-email": "^6.11.17",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "linkedom": "0.18.15",
+    "@playwright/test": "1.65.1"
   },
   "engines": {
     "node": ">=24"

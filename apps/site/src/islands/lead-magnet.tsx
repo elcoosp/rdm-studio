@@ -244,11 +244,11 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
     <I18nProvider i18n={i18n}>
       <div
         data-testid="lead-magnet-card"
-        className="rounded-[8px] border border-hairline bg-panel p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-8"
+        className="rounded-lg border border-hairline bg-panel p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-8"
       >
         <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-center">
           <div>
-            <span className="font-data inline-flex items-center gap-1.5 rounded-[2px] border border-accent/25 bg-accent-tint/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+            <span className="font-data inline-flex items-center gap-1.5 rounded-xs border border-accent/25 bg-accent-tint/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
               <Sparkles size={11} aria-hidden />
               <Trans id="site.leadMagnet.eyebrow" message="KIT DÉMARRAGE EUROCODES · GRATUIT" />
             </span>
@@ -281,7 +281,7 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="space-y-3 rounded-[6px] border border-hairline bg-canvas p-4"
+              className="space-y-3 rounded-md border border-hairline bg-canvas p-4"
             >
               <div>
                 <label htmlFor="lead-magnet-email" className="sr-only">
@@ -435,7 +435,7 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
           ) : (
             <div
               data-testid="lead-magnet-success"
-              className="space-y-3 rounded-[6px] border border-emerald-600/30 bg-emerald-50/60 p-4"
+              className="space-y-3 rounded-md border border-emerald-600/30 bg-emerald-50/60 p-4"
             >
               <div className="flex items-center gap-2 text-[13.5px] font-semibold text-emerald-900">
                 <Check size={16} className="shrink-0 text-emerald-700" aria-hidden />
@@ -456,7 +456,7 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
                 <button
                   type="button"
                   onClick={triggerBundleDownload}
-                  className="flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-emerald-700/30 bg-panel px-3 text-[12px] font-semibold text-emerald-900 hover:bg-emerald-100/60"
+                  className="flex h-8 items-center justify-center gap-1.5 rounded-sm border border-emerald-700/30 bg-panel px-3 text-[12px] font-semibold text-emerald-900 hover:bg-emerald-100/60"
                 >
                   <Download size={13} aria-hidden />
                   <span>
@@ -466,7 +466,7 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
 
                 <a
                   href={studioTemplateHref("portal-frame", locale)}
-                  className="flex h-8 items-center justify-center rounded-[4px] bg-accent px-3 text-[12px] font-semibold text-white hover:bg-accent-hover"
+                  className="flex h-8 items-center justify-center rounded-sm bg-accent px-3 text-[12px] font-semibold text-white hover:bg-accent-hover"
                 >
                   <Trans id="site.leadMagnet.openStudioLabel" message="Ouvrir le portique EC3 dans le Studio ↗" />
                 </a>

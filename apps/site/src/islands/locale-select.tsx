@@ -54,7 +54,7 @@ export default function LocaleSelectIsland({
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-8 items-center gap-1.5 rounded-[4px] border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+        className="flex h-8 items-center gap-1.5 rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       >
         <Globe size={13} strokeWidth={1.6} className="text-ink-muted" aria-hidden />
         <span className="font-data text-[11px] font-semibold text-ink-primary">{active.code}</span>
@@ -70,7 +70,7 @@ export default function LocaleSelectIsland({
         <div
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute right-0 top-full z-50 mt-1.5 w-40 rounded-[6px] border border-hairline bg-panel p-1 shadow-md"
+          className="absolute right-0 top-full z-50 mt-1.5 w-40 rounded-md border border-hairline bg-panel p-1 shadow-md"
         >
           {SITE_LOCALES.map((code) => {
             const meta = LOCALE_META[code];
@@ -92,8 +92,8 @@ export default function LocaleSelectIsland({
                 }}
                 className={
                   isActive
-                    ? "flex items-center justify-between rounded-[4px] bg-accent-tint px-2 py-1.5 text-[12px] font-medium text-accent"
-                    : "flex items-center justify-between rounded-[4px] px-2 py-1.5 text-[12px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+                    ? "flex items-center justify-between rounded-sm bg-accent-tint px-2 py-1.5 text-[12px] font-medium text-accent"
+                    : "flex items-center justify-between rounded-sm px-2 py-1.5 text-[12px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
                 }
               >
                 <span className="flex items-center gap-2">

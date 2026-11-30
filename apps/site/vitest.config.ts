@@ -4,7 +4,8 @@ import react from "@vitejs/plugin-react-swc";
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: "jsdom",
+    environment: "node",
+    setupFiles: ["./tests/setup.ts"],
     globals: true,
     include: ["tests/**/*.test.ts"],
     coverage: {

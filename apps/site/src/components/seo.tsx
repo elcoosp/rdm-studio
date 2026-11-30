@@ -14,7 +14,7 @@ import { trackSiteEvent } from "../lib/productTelemetry";
 export function SeoCta({ template, label }: { template?: string; label?: string }) {
   const href = studioHref(template !== undefined ? `/geometry?template=${template}` : "/geometry");
   return (
-    <div className="my-8 flex flex-wrap items-center gap-4 rounded-[8px] border border-accent bg-accent-tint p-4">
+    <div className="my-8 flex flex-wrap items-center gap-4 rounded-lg border border-accent bg-accent-tint p-4">
       <p className="min-w-0 flex-1 text-[13px] leading-5 text-ink-primary">
         {label ??
           i18n._({
@@ -26,7 +26,7 @@ export function SeoCta({ template, label }: { template?: string; label?: string 
       <a
         href={href}
         data-testid="seo-cta"
-        className="flex shrink-0 items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
+        className="flex shrink-0 items-center gap-1.5 rounded-sm bg-accent px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
         onClick={() => void trackSiteEvent("seo_page_cta_clicked", { template: template ?? "default" })}
       >
         <Trans id="site.seo.cta.open" message="Ouvrir dans l'atelier 3D" />
@@ -39,7 +39,7 @@ export function SeoCta({ template, label }: { template?: string; label?: string 
 /** A normative formula line — JetBrains Mono, left cobalt rule. */
 export function Formula({ children }: { children: ReactNode }) {
   return (
-    <p className="font-data my-2.5 rounded-[4px] border border-hairline border-l-2 border-l-accent bg-canvas px-3 py-2 text-[12.5px] leading-5 text-ink-primary">
+    <p className="font-data my-2.5 rounded-sm border border-hairline border-l-2 border-l-accent bg-canvas px-3 py-2 text-[12.5px] leading-5 text-ink-primary">
       {children}
     </p>
   );
@@ -47,13 +47,13 @@ export function Formula({ children }: { children: ReactNode }) {
 
 export function FaqList({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <dl className="mt-4 divide-y divide-hairline overflow-hidden rounded-[8px] border border-hairline bg-canvas">
+    <dl className="mt-4 divide-y divide-hairline overflow-hidden rounded-lg border border-hairline bg-canvas">
       {items.map((item, idx) => {
         const num = String(idx + 1).padStart(2, "0");
         return (
           <div key={item.q} className="p-4">
             <dt className="flex items-start gap-2.5 text-[14px] font-semibold text-ink-primary">
-              <span className="font-data mt-0.5 shrink-0 rounded-[2px] border border-hairline bg-panel px-1.5 py-0.5 text-[10px] font-medium text-accent">
+              <span className="font-data mt-0.5 shrink-0 rounded-xs border border-hairline bg-panel px-1.5 py-0.5 text-[10px] font-medium text-accent">
                 {num}
               </span>
               <span>{item.q}</span>
@@ -85,7 +85,7 @@ export function Breadcrumb({ page }: { page: string }) {
 
 export function DocsHandoff({ path }: { path: string }) {
   return (
-    <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-hairline bg-canvas p-4">
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-hairline bg-canvas p-4">
       <div className="flex items-start gap-2.5 text-[13px] text-ink-secondary">
         <BookOpen size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden />
         <span>
@@ -99,7 +99,7 @@ export function DocsHandoff({ path }: { path: string }) {
         href={docsHref(path)}
         target="_blank"
         rel="noreferrer"
-        className="font-data shrink-0 rounded-[4px] border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-accent transition-colors hover:border-accent hover:bg-accent-tint"
+        className="font-data shrink-0 rounded-sm border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-accent transition-colors hover:border-accent hover:bg-accent-tint"
       >
         RDM Studio Docs <span aria-hidden>↗</span>
       </a>

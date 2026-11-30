@@ -184,12 +184,12 @@ function ShowcaseTabsContent(): React.ReactElement {
             return (
                 <article
                   key={model.slug}
-                  className="rounded-[8px] border border-hairline bg-panel p-4 flex flex-col h-full"
+                  className="rounded-lg border border-hairline bg-panel p-4 flex flex-col h-full"
                   data-testid={`showcase-${model.slug}`}
                   onClick={() => void trackShowcaseModelViewed(model.slug)}
                 >
                 <div
-                  className="h-32 w-full flex items-center justify-center bg-canvas border border-hairline rounded-[6px] p-2 text-accent"
+                  className="h-32 w-full flex items-center justify-center bg-canvas border border-hairline rounded-md p-2 text-accent"
                   dangerouslySetInnerHTML={{ __html: preview }}
                 />
                 <h3 className="mt-2 text-[14px] font-semibold text-ink-primary">{title}</h3>
@@ -228,7 +228,7 @@ function ShowcaseTabsContent(): React.ReactElement {
                             })}
                             side="top"
                           >
-                            <span className="whitespace-nowrap rounded-[2px] border border-hairline bg-panel px-1 py-0.5 text-[10px]">{ec}</span>
+                            <span className="whitespace-nowrap rounded-xs border border-hairline bg-panel px-1 py-0.5 text-[10px]">{ec}</span>
                           </Tooltip>
                         ))}
                       </TooltipGroup>

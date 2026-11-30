@@ -1,10 +1,10 @@
 import { Island } from "@oxide-fw/react";
-import { Check, Lock } from "lucide-react";
+import { Check, Cpu, Download, HardDrive, Lock, Monitor, ShieldCheck } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";
 import { i18n as siteI18n } from "../../i18n/i18n";
 import { sectionHash } from "../../lib/i18nRoutes";
 import { i18n } from "@lingui/core";
-import { CONTACT_URL, docsHref, SITE_VERSION } from "../../lib/env";
+import { CONTACT_URL, docsHref, SITE_VERSION  } from "../../lib/env";
 import { studioHref } from "../../lib/env";
 import { buildFaq } from "../../lib/content";
 import { currentSiteLocale } from "../../i18n/i18n";
@@ -292,6 +292,14 @@ export default function LandingPage(): React.ReactElement {
               >
                 <Trans id="site.landing.hero.explore" message="Explorer les 15 modèles" />
               </a>
+            <a
+              href="#desktop"
+              className="inline-flex items-center gap-1.5 px-1 py-2 text-[13px] font-medium text-ink-secondary transition-colors hover:text-accent"
+            >
+              <Download size={14} />
+              <Trans id="site.landing.desktop.cta" message="Télécharger l'app Desktop (v2.8)" />
+            </a>
+            
             </div>
             {/* Live technical badges — JetBrains Mono, hairline pills. */}
             <TooltipGroup openDelay={300} skipDelay={400} className="font-data mt-6 flex flex-wrap gap-2">
@@ -560,6 +568,146 @@ export default function LandingPage(): React.ReactElement {
           </div>
         </MotionReveal>
       </div>
+      </section>
+
+      {/* Native Desktop Workstation (Tauri v2) — Dedicated section right after Bento */}
+      <section className="border-b border-hairline bg-canvas">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <MotionReveal>
+            {/* Native Desktop Workstation (Tauri v2) & Offline Installers */}
+          <article
+            id="desktop"
+            data-testid="desktop-download-section"
+            className=" rounded-[8px] border border-hairline bg-panel p-5 sm:p-6"
+          >
+            {/* Header row matching Swiss Metrology bento cards */}
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-5">
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-accent-tint text-accent">
+                  <Monitor size={20} />
+                </span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-data rounded-[2px] border border-accent/30 bg-accent-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                      <Trans id="site.landing.desktop.badge" message="APPLICATION DESKTOP NATIVE · TAURI V2" />
+                    </span>
+                    <span className="font-data rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
+                      macOS · Windows · Linux
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-[18px] font-semibold tracking-tight text-ink-primary">
+                    <Trans
+                      id="site.landing.desktop.title"
+                      message="Poste d'ingénierie natif hors-ligne — macOS, Windows & Linux"
+                    />
+                  </h3>
+                  <p className="mt-1 max-w-2xl text-[13.5px] leading-5 text-ink-secondary">
+                    <Trans
+                      id="site.landing.desktop.body"
+                      message="Toute la puissance du moteur Rust sans navigateur : calcul multi-cœurs sans plafond mémoire, ouverture directe des fichiers .rdm et coffres chiffrés .rdmx sur votre réseau d'entreprise."
+                    />
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href={`${CONTACT_URL.replace(/\/discussions\/?$/, "/releases/latest")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="desktop-download-cta"
+                  className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-accent px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
+                >
+                  <Download size={15} />
+                  <span>
+                    <Trans id="site.landing.desktop.cta" message="Télécharger l'app Desktop (v2.8)" />
+                  </span>
+                </a>
+                <a
+                  href={docsHref("/reference/desktop-vault-and-privacy/")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="desktop-docs-link"
+                  className="inline-flex items-center justify-center rounded-[4px] border border-hairline bg-canvas px-3.5 py-2 text-[12.5px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                >
+                  <Trans id="site.landing.desktop.docs" message="Architecture & coffre .rdmx ↗" />
+                </a>
+              </div>
+            </div>
+
+            {/* 3 Visual Engineering Pillars */}
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              <div className="rounded-[6px] border border-hairline bg-canvas p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-accent-tint text-accent">
+                    <Cpu size={17} />
+                  </span>
+                  <span className="font-data text-[11px] font-semibold text-accent">RAYON + SIMD</span>
+                </div>
+                <h4 className="mt-3 text-[14px] font-semibold text-ink-primary">
+                  <Trans id="site.landing.desktop.f1.title" message="Solveur multi-cœurs sans limite RAM" />
+                </h4>
+                <p className="mt-1 text-[12.5px] leading-5 text-ink-secondary">
+                  <Trans
+                    id="site.landing.desktop.f1.body"
+                    message="Exécution native AVX2 / NEON sur tous les cœurs CPU pour les maillages FEM 2D denses et modèles > 10 000 DDL."
+                  />
+                </p>
+              </div>
+
+              <div className="rounded-[6px] border border-hairline bg-canvas p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-accent-tint text-accent">
+                    <HardDrive size={17} />
+                  </span>
+                  <span className="font-data text-[11px] font-semibold text-accent">.RDM · SMB / NFS</span>
+                </div>
+                <h4 className="mt-3 text-[14px] font-semibold text-ink-primary">
+                  <Trans id="site.landing.desktop.f2.title" message="Association OS & serveur fichiers BET" />
+                </h4>
+                <p className="mt-1 text-[12.5px] leading-5 text-ink-secondary">
+                  <Trans
+                    id="site.landing.desktop.f2.body"
+                    message="Ouverture double-clic des projets .rdm, sauvegarde atomique anti-corruption sur lecteur réseau et exports CAO/BIM directs."
+                  />
+                </p>
+              </div>
+
+              <div className="rounded-[6px] border border-hairline bg-canvas p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-accent-tint text-accent">
+                    <ShieldCheck size={17} />
+                  </span>
+                  <span className="font-data text-[11px] font-semibold text-accent">AES-256-GCM</span>
+                </div>
+                <h4 className="mt-3 text-[14px] font-semibold text-ink-primary">
+                  <Trans id="site.landing.desktop.f3.title" message="Coffre .rdmx & réseau air-gapped" />
+                </h4>
+                <p className="mt-1 text-[12.5px] leading-5 text-ink-secondary">
+                  <Trans
+                    id="site.landing.desktop.f3.body"
+                    message="Chiffrement local Argon2id, verrouillage automatique d'inactivité et activation de licence Ed25519 sans aucun appel réseau."
+                  />
+                </p>
+              </div>
+            </div>
+
+            {/* Platform Installer Strip */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-hairline bg-canvas px-3.5 py-2 text-[11.5px] text-ink-secondary">
+              <span className="font-data font-semibold text-ink-primary">
+                <Trans id="site.landing.desktop.installers" message="Installateurs natifs signés :" />
+              </span>
+              <div className="font-data flex flex-wrap items-center gap-3">
+                <span>macOS Universal (.dmg)</span>
+                <span className="text-hairline">|</span>
+                <span>Windows x64 (.msi / .exe)</span>
+                <span className="text-hairline">|</span>
+                <span>Linux (.AppImage / .deb)</span>
+              </div>
+            </div>
+          </article>
+          </MotionReveal>
+        </div>
       </section>
 
       {/* Open-Source Ecosystem — 100 % gratuit + sponsoring & B2B intranet. */}

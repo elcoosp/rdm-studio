@@ -36,8 +36,8 @@ export default function FaqAccordionIsland({ faq }: { faq: FaqItem[] }): React.R
             onClick={() => setSelectedTopic("__all__")}
             className={
               selectedTopic === "__all__"
-                ? "font-data rounded-[4px] border border-accent bg-accent px-2.5 py-1 text-[11px] font-semibold text-white transition-colors"
-                : "font-data rounded-[4px] border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                ? "font-data rounded-sm border border-accent bg-accent px-2.5 py-1 text-[11px] font-semibold text-white transition-colors"
+                : "font-data rounded-sm border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
             }
           >
             {allLabel}
@@ -51,8 +51,8 @@ export default function FaqAccordionIsland({ faq }: { faq: FaqItem[] }): React.R
                 onClick={() => setSelectedTopic(topic)}
                 className={
                   active
-                    ? "font-data rounded-[4px] border border-accent bg-accent px-2.5 py-1 text-[11px] font-semibold text-white transition-colors"
-                    : "font-data rounded-[4px] border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                    ? "font-data rounded-sm border border-accent bg-accent px-2.5 py-1 text-[11px] font-semibold text-white transition-colors"
+                    : "font-data rounded-sm border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
                 }
               >
                 {topic}
@@ -62,7 +62,7 @@ export default function FaqAccordionIsland({ faq }: { faq: FaqItem[] }): React.R
         </div>
       )}
 
-      <div className="divide-y divide-hairline overflow-hidden rounded-[8px] border border-hairline bg-canvas">
+      <div className="divide-y divide-hairline overflow-hidden rounded-lg border border-hairline bg-canvas">
         {visible.map((item, idx) => {
           const num = String(idx + 1).padStart(2, "0");
           return (
@@ -71,7 +71,7 @@ export default function FaqAccordionIsland({ faq }: { faq: FaqItem[] }): React.R
                 defaultOpen={idx === 0}
                 title={
                   <span className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-ink-primary">
-                    <span className="font-data rounded-[2px] border border-hairline bg-panel px-1.5 py-0.5 text-[11px] font-medium text-accent">
+                    <span className="font-data rounded-xs border border-hairline bg-panel px-1.5 py-0.5 text-[11px] font-medium text-accent">
                       {num}
                     </span>
                     <span>{item.q}</span>

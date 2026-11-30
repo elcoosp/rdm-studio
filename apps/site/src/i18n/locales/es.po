@@ -8,6 +8,46 @@ msgstr ""
 "Language: es\n"
 
 #. js-lingui-explicit-id
+#: src/og-card.tsx
+#~ msgid "site.og.localFirst"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+#~ msgid "site.og.cta"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+#~ msgid "site.og.poweredBy"
+#~ msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.f4"
+#~ msgstr "100 % air-gapped: activación Ed25519 offline sin telemetría"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.f2"
+#~ msgstr "Asociación nativa .rdm / .rdmx cifrado AES-256-GCM + Argon2id"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.platforms"
+#~ msgstr "macOS (.dmg) · Windows (.msi) · Linux (.AppImage / .deb)"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.f1"
+#~ msgstr "Rayon multinúcleo + SIMD nativo (> 10 000 GDL sin límite de RAM)"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+#~ msgid "site.landing.desktop.f3"
+#~ msgstr "Guardado atómico directo en servidor de archivos y exportaciones CAD/BIM"
+
+#. js-lingui-explicit-id
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.signature"
 msgstr ""
@@ -120,11 +160,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.hero.badge"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.localFirst"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -276,6 +311,21 @@ msgstr ""
 #: src/routes/layout.tsx
 msgid "site.footer.docs.api"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.badge"
+msgstr "APP DE ESCRITORIO NATIVA · TAURI V2"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.docs"
+msgstr "Arquitectura y bóveda .rdmx ↗"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.f2.title"
+msgstr "Asociación OS y servidor de archivos SMB/NFS"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/_components/EmailLayout.tsx
@@ -550,6 +600,11 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
+msgid "site.landing.desktop.f3.body"
+msgstr "Cifrado local AES-256-GCM + Argon2id, bloqueo por inactividad y activación Ed25519 offline sin telemetría."
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
 msgid "site.landing.showcase.intro"
 msgstr ""
 
@@ -582,6 +637,11 @@ msgstr ""
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.climatePushover.metricLabel"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.f3.title"
+msgstr "Bóveda cifrada .rdmx y entorno air-gapped"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -806,11 +866,6 @@ msgid "site.leadMagnet.orgType.contractor"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.cta"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.orgType.student"
 msgstr ""
@@ -834,6 +889,11 @@ msgstr ""
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.b3"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.f1.body"
+msgstr "Ejecución nativa AVX2 / NEON en todos los núcleos de CPU para mallas FEM 2D densas y modelos > 10 000 GDL."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1044,6 +1104,11 @@ msgstr ""
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.multimaterial.tag.stainless"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.installers"
+msgstr "Instaladores nativos firmados:"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
@@ -1441,6 +1506,11 @@ msgid "site.faq.free.a"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.f2.body"
+msgstr "Doble clic para abrir proyectos .rdm, guardado atómico en carpetas de red y exportaciones CAD/BIM directas."
+
+#. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.step1"
 msgstr ""
@@ -1614,6 +1684,11 @@ msgstr ""
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.pitchedPortal.title"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.title"
+msgstr "Estación de ingeniería nativa offline — macOS, Windows y Linux"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1834,11 +1909,6 @@ msgid "site.email.footer.localFirst"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.poweredBy"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.intro"
 msgstr ""
@@ -2037,6 +2107,11 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
+msgid "site.landing.desktop.f1.title"
+msgstr "Solver multinúcleo sin límite de RAM"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
 msgid "site.landing.bento.solver.metricLabel"
 msgstr ""
 
@@ -2100,6 +2175,11 @@ msgid "site.calc.table.rate"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.cta"
+msgstr "Descargar app de escritorio (v2.8)"
+
+#. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.cta"
 msgstr ""
@@ -2123,6 +2203,11 @@ msgstr ""
 #: src/routes/index/page.tsx
 msgid "site.landing.showcase.h2"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.desktop.body"
+msgstr "Toda la potencia del motor Rust sin navegador: cálculo multinúcleo sin límite de RAM, apertura directa de archivos .rdm y bóvedas cifradas .rdmx en la red de su oficina."
 
 #. js-lingui-explicit-id
 #: src/islands/faq-accordion.tsx

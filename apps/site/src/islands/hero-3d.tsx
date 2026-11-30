@@ -89,7 +89,7 @@ function Hero3DContent(): React.ReactElement {
   const template = HERO_MODELS.find((m) => m.value === model)?.template ?? "portique";
   return (
       <div
-        className="overflow-hidden rounded-[8px] border border-hairline bg-canvas"
+        className="overflow-hidden rounded-lg border border-hairline bg-canvas"
         data-testid="hero-3d-panel"
       >
         {/* Model switcher (shared spring pill, zero layout jump). */}
@@ -203,7 +203,7 @@ function Hero3DContent(): React.ReactElement {
             <a
               href={studioHref(`/geometry?template=${template}`)}
               data-testid="hero-launch"
-              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[6px] bg-accent px-4 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-4 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
               onClick={() => void trackHeroLaunchStudio(template)}
             >
               <Trans id="site.hero.open" message="Ouvrir dans l'atelier →" />

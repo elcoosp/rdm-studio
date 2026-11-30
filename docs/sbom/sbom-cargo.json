@@ -1,0 +1,9 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "component": {
+  "type": "application",
+  "name": "rdm-studio-rust"
+ },
+ "components": []
+}

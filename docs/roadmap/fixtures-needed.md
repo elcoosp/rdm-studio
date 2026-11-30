@@ -1,6 +1,6 @@
 # Fixtures needed (owner checklist)
 
-Provide each as `docs/fixtures/<standard>/FX-<id>.md|json`: inputs, expected values with units, source (standard clause, public worked example, or your own hand calculation), and the licence/permission to keep it in the repo. Sessions that need a missing fixture are skipped (see ROADMAP §0). Prepare them in milestone order; the first three milestones are the urgent ones.
+Provide each as `docs/fixtures/FX-<id>.md|json`: inputs, expected values with units, source (standard clause, public worked example, or your own hand calculation), and the licence/permission to keep it in the repo. Sessions that need a missing fixture are skipped (see ROADMAP §0). Prepare them in milestone order; the first three milestones are the urgent ones.
 
 
 ## M13

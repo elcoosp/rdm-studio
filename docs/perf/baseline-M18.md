@@ -87,3 +87,20 @@ cores). Reference hardware: 8 vCPU x86_64 cloud VM, 16 GB RAM, Rust
   translated), `tsc --noEmit` green after the wasm rebuild,
   vitest 186+ tests, `vite build` + egress lint on `dist` (fonts/icons
   now scanned, M18.37).
+
+## M18.42 — 100 k-DOF budget (session 31, 2026-11-30)
+
+- `static_sparse.rs` now stores the **upper triangle only** (M18.42):
+  the symmetric duplicate keys doubled the hash-map residency — the
+  scatter visits `i <= j` once per element block (the condensed element
+  stiffness is symmetric) and every consumer reads the map as
+  "upper triangle + diagonal".
+- Per-thread scaling table (M18.04): run
+  `RAYON_NUM_THREADS={1,2,4,8} cargo bench -p rdm-solver --bench
+  native_scaling -- --quick` on the 8-vCPU reference VM and paste the
+  criterion table here (the sandbox below is 2-vCPU, so the multi-thread
+  scaling rows are not measurable here).
+- `mem_probe static-100k` (release): run
+  `cargo test --release -p rdm-solver --test memory_budgets -- --ignored
+  --nocapture` — the counting allocator asserts the < 1 200 MiB peak;
+  the upper-triangle storage is the residency win this record pins.

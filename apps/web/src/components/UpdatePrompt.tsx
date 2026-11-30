@@ -2,38 +2,79 @@ import { useEffect, useRef, useState } from "react";
 import { Workbox } from "workbox-window";
 import { Trans } from "@lingui/react/macro";
 
+const UPDATE_CHECK_MIN_INTERVAL_MS = 60_000;
+const UPDATE_POLL_INTERVAL_MS = 10 * 60_000;
+
 /**
- * PWA update prompt (ARCHITECTURE.md section 5, `UpdatePrompt.tsx`;
- * section 8.7): registers the service worker via workbox-window and offers
- * a discreet reload toast when a new worker is waiting. Also the M5
- * installability hook: `/sw.js` is registered on first visit.
+ * PWA update prompt (ARCHITECTURE.md section 5 & 8.7):
+ * - Registers `/sw.js` via `workbox-window`.
+ * - Because Workbox uses `skipWaiting: true` + `clientsClaim: true`, a new
+ *   deployment activates cleanly in the background so the next normal reload
+ *   (F5 / Cmd+R) serves the new build immediately without a hard reload.
+ * - Distinguishes an actual SW update (`hadControllerRef.current === true`)
+ *   from a first-time install so active CAD sessions are never interrupted
+ *   mid-task; instead, a non-intrusive toast offers an immediate reload.
+ * - Re-checks `wb.update()` when the tab becomes visible or regains network.
  */
 export function UpdatePrompt() {
   const [needRefresh, setNeedRefresh] = useState(false);
-  // Mirrors the state for the "controlling" listener (stale-closure safe).
-  const needRefreshRef = useRef(false);
+  const userAcceptedReloadRef = useRef(false);
+  const hadControllerRef = useRef(false);
+  const lastCheckAtRef = useRef(0);
   const wbRef = useRef<Workbox | null>(null);
 
   useEffect(() => {
     if (!import.meta.env.PROD || !("serviceWorker" in navigator)) {
       return;
     }
+
+    hadControllerRef.current = navigator.serviceWorker.controller !== null;
     const wb = new Workbox("/sw.js");
-    wb.addEventListener("waiting", () => {
-      needRefreshRef.current = true;
-      setNeedRefresh(true);
-    });
-    // v1.5.0 defect: workbox fires "controlling" on the FIRST install too
-    // (clientsClaim) — force-reloading the app mid-task wiped user state
-    // and randomly interrupted flows. Reload only after an ACCEPTED update.
-    wb.addEventListener("controlling", () => {
-      if (needRefreshRef.current) {
-        window.location.reload();
-      }
-    });
-    void wb.register();
     wbRef.current = wb;
+
+    const markUpdateAvailable = () => {
+      setNeedRefresh(true);
+    };
+
+    wb.addEventListener("waiting", markUpdateAvailable);
+    wb.addEventListener("controlling", () => {
+      if (userAcceptedReloadRef.current) {
+        window.location.reload();
+        return;
+      }
+      if (hadControllerRef.current) {
+        markUpdateAvailable();
+      }
+      hadControllerRef.current = true;
+    });
+
+    const checkForUpdate = (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastCheckAtRef.current < UPDATE_CHECK_MIN_INTERVAL_MS) {
+        return;
+      }
+      lastCheckAtRef.current = now;
+      void wb.update().catch(() => undefined);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        checkForUpdate(false);
+      }
+    };
+    const onOnline = () => checkForUpdate(true);
+
+    lastCheckAtRef.current = Date.now();
+    void wb.register();
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("online", onOnline);
+    const intervalId = window.setInterval(() => checkForUpdate(true), UPDATE_POLL_INTERVAL_MS);
+
     return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("online", onOnline);
+      window.clearInterval(intervalId);
       wbRef.current = null;
     };
   }, []);
@@ -53,8 +94,14 @@ export function UpdatePrompt() {
       <button
         type="button"
         className="rounded bg-accent px-3 py-1.5 text-[13px] text-white"
-        onClick={() => {
-          wbRef.current?.messageSkipWaiting();
+        onClick={async () => {
+          userAcceptedReloadRef.current = true;
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg?.waiting) {
+            wbRef.current?.messageSkipWaiting();
+            return;
+          }
+          window.location.reload();
         }}
       >
         <Trans>Recharger</Trans>

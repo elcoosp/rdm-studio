@@ -498,6 +498,10 @@ msgstr "Annuler"
 msgid "API & validation <0>↗</0>"
 msgstr "API & validation <0>↗</0>"
 
+#: src/routes/_studio/geometry.tsx
+msgid "Appliquer"
+msgstr "Appliquer"
+
 #. placeholder {0}: preset.label
 #: src/routes/_studio/supports.tsx
 msgid "Appliquer « {0} » au nœud sélectionné"
@@ -691,6 +695,14 @@ msgstr "Aucune sélection (batch)"
 #: src/routes/_studio/results.tsx
 msgid "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la trace KaTeX."
 msgstr "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la trace KaTeX."
+
+#: src/routes/_studio/geometry.tsx
+msgid "Aucune surface"
+msgstr "Aucune surface"
+
+#: src/routes/_studio/loads.tsx
+msgid "Aucune surface sélectionnée"
+msgstr "Aucune surface sélectionnée"
 
 #: src/routes/_studio/loads.tsx
 #~ msgid "Aucune travée continue détectée (≥ 2 travées alignées requises)"
@@ -1068,6 +1080,10 @@ msgstr "Charge q"
 msgid "Charge répartie (kN)"
 msgstr "Charge répartie (kN)"
 
+#: src/routes/_studio/geometry.tsx
+msgid "Charge surfacique"
+msgstr "Charge surfacique"
+
 #: src/components/ShareSnapshotModal.tsx
 msgid "Charge utile illisible (JSON)."
 msgstr "Charge utile illisible (JSON)."
@@ -1135,6 +1151,10 @@ msgstr "Choisir un fichier"
 #: src/components/CadImportDialog.tsx
 msgid "Choisir un fichier…"
 msgstr "Choisir un fichier…"
+
+#: src/routes/_studio/loads.tsx
+msgid "Choisir une surface"
+msgstr "Choisir une surface"
 
 #: src/releases/userChangelog.ts
 msgid "Choisissez la topologie, la nuance d'acier et la disposition de boulons — le calcul est recalculé à chaque modification."
@@ -1533,6 +1553,10 @@ msgstr "Curseur de coupe magnétique"
 #: src/components/DynamicsLensModal.tsx
 msgid "Curseur temporel"
 msgstr "Curseur temporel"
+
+#: src/routes/_studio/loads.tsx
+msgid "Dalle / Paroi"
+msgstr "Dalle / Paroi"
 
 # M15 Part 2 — surfaces (slabs / walls), meshing and contours
 #: src/modeling/surfaceTool.ts
@@ -2053,9 +2077,9 @@ msgstr "Enveloppes EN 1990"
 #~ msgid "Envoyer des commentaires"
 #~ msgstr "Envoyer des commentaires"
 
-#: src/modeling/surfaceTool.ts
-#~ msgid "Épaisseur (m)"
-#~ msgstr "Épaisseur (m)"
+#: src/routes/_studio/geometry.tsx
+msgid "Épaisseur (m)"
+msgstr "Épaisseur (m)"
 
 #: src/components/FootingStudioModal.tsx
 msgid "Épaisseur couche (m)"
@@ -3202,6 +3226,10 @@ msgid "Matériau « {0} » ajouté à la table du projet"
 msgstr "Matériau « {0} » ajouté à la table du projet"
 
 #: src/routes/_studio/geometry.tsx
+msgid "Matériau de la surface"
+msgstr "Matériau de la surface"
+
+#: src/routes/_studio/geometry.tsx
 msgid "Matériau et profilé"
 msgstr "Matériau et profilé"
 
@@ -3325,8 +3353,8 @@ msgid "Modèle indisponible — vérifiez les appuis."
 msgstr "Modèle indisponible — vérifiez les appuis."
 
 #: src/routes/_studio/results.tsx
-msgid "Modèle insuffisamment appuyé — vérifiez les liaisons avant de recalculer."
-msgstr "Modèle insuffisamment appuyé — vérifiez les liaisons avant de recalculer."
+#~ msgid "Modèle insuffisamment appuyé — vérifiez les liaisons avant de recalculer."
+#~ msgstr "Modèle insuffisamment appuyé — vérifiez les liaisons avant de recalculer."
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Modèle rejeté par la validation Valibot."
@@ -3564,6 +3592,10 @@ msgstr "Nouveautés de l'atelier"
 msgid "Nouvelle norme, raccourci ou ergonomie"
 msgstr "Nouvelle norme, raccourci ou ergonomie"
 
+#: src/routes/_studio/geometry.tsx
+msgid "Nouvelle surface"
+msgstr "Nouvelle surface"
+
 #: src/components/CompositeSectionStudio.tsx
 msgid "Nuance d'acier"
 msgstr "Nuance d'acier"
@@ -3720,8 +3752,8 @@ msgid "Ouvrir un lien…"
 msgstr "Ouvrir un lien…"
 
 #: src/components/FeedbackModal.tsx
-msgid "Ouvrir un ticket GitHub pré-rempli"
-msgstr "Ouvrir un ticket GitHub pré-rempli"
+#~ msgid "Ouvrir un ticket GitHub pré-rempli"
+#~ msgstr "Ouvrir un ticket GitHub pré-rempli"
 
 #: src/components/SettingsPopover.tsx
 msgid "P-Δ (second ordre)"
@@ -4119,6 +4151,11 @@ msgstr "Presets d'appui"
 #: src/components/ModelDataTable.tsx
 msgid "Presse-papiers illisible — attendu « x y z » par ligne"
 msgstr "Presse-papiers illisible — attendu « x y z » par ligne"
+
+#: src/routes/_studio/geometry.tsx
+#: src/routes/_studio/loads.tsx
+msgid "Pression (kN/m²)"
+msgstr "Pression (kN/m²)"
 
 #: src/releases/userChangelog.ts
 #~ msgid "Pression de pointe qp(z) par catégorie de terrain et charges de neige μ1/μ2 (zones A1..E) projetées en charges réparties sur portique — injection en 1 clic."
@@ -4668,6 +4705,10 @@ msgstr "Sélection batch actuelle"
 msgid "Sélection, Magnétisme & Vue"
 msgstr "Sélection, Magnétisme & Vue"
 
+#: src/routes/_studio/geometry.tsx
+msgid "Sélectionner un matériau"
+msgstr "Sélectionner un matériau"
+
 #: src/releases/userChangelog.ts
 msgid "Sélectionnez un convoi préconfiguré ou saisissez vos essieux ; l'animation déplace le train le long de la travée."
 msgstr "Sélectionnez un convoi préconfiguré ou saisissez vos essieux ; l'animation déplace le train le long de la travée."
@@ -4983,8 +5024,8 @@ msgid "Suivant : Définir les charges →"
 msgstr "Suivant : Définir les charges →"
 
 #: src/routes/_studio/geometry.tsx
-msgid "Suivant : Définir les liaisons →"
-msgstr "Suivant : Définir les liaisons →"
+#~ msgid "Suivant : Définir les liaisons →"
+#~ msgstr "Suivant : Définir les liaisons →"
 
 #: src/components/WhatsNewModal.tsx
 msgid "Suivant →"
@@ -5084,6 +5125,11 @@ msgstr "surcouche 3D temps réel"
 #~ msgid "surface {id} : polygone non plan (écart {deviation} m > tolérance {tolerance} m)"
 #~ msgstr "surface {id} : polygone non plan (écart {deviation} m > tolérance {tolerance} m)"
 
+#. placeholder {0}: s.id
+#: src/routes/_studio/loads.tsx
+msgid "Surface #{0}"
+msgstr "Surface #{0}"
+
 #: src/components/DynamicsLensModal.tsx
 msgid "Synthétique EN 1998"
 msgstr "Synthétique EN 1998"
@@ -5113,6 +5159,10 @@ msgstr "Tables métrologiques"
 #~ msgid "Taille de maillage (m)"
 #~ msgstr "Taille de maillage (m)"
 
+#: src/routes/_studio/geometry.tsx
+msgid "Taille de maille (m)"
+msgstr "Taille de maille (m)"
+
 #: src/components/ShareSnapshotModal.tsx
 msgid "Taille estimée du lien"
 msgstr "Taille estimée du lien"
@@ -5141,13 +5191,17 @@ msgstr "Taux EC3 η"
 msgid "Taux max"
 msgstr "Taux max"
 
+#: src/components/FeedbackModal.tsx
+msgid "Télécharger .rdm-bug.json"
+msgstr "Télécharger .rdm-bug.json"
+
 #: src/components/ShareSnapshotModal.tsx
 msgid "Télécharger .rdmshare"
 msgstr "Télécharger .rdmshare"
 
 #: src/components/FeedbackModal.tsx
-msgid "Télécharger le pack .rdm-bug.json"
-msgstr "Télécharger le pack .rdm-bug.json"
+#~ msgid "Télécharger le pack .rdm-bug.json"
+#~ msgstr "Télécharger le pack .rdm-bug.json"
 
 #: src/components/CompositeSectionStudio.tsx
 msgid "Télémétrie en attente du calcul…"
@@ -5185,6 +5239,10 @@ msgstr "Théorie de poutre"
 #: src/releases/userChangelog.ts
 msgid "Thermique & tirants"
 msgstr "Thermique & tirants"
+
+#: src/components/FeedbackModal.tsx
+msgid "Ticket GitHub pré-rempli"
+msgstr "Ticket GitHub pré-rempli"
 
 #: src/components/SettingsPopover.tsx
 msgid "Timoshenko"
@@ -5398,6 +5456,10 @@ msgstr "Validation locale"
 #: src/components/ValidationModal.tsx
 msgid "Validé"
 msgstr "Validé"
+
+#: src/routes/_studio/geometry.tsx
+msgid "Valider"
+msgstr "Valider"
 
 #: src/components/M14Panels.tsx
 msgid "Vb (kN)"
@@ -5651,6 +5713,11 @@ msgstr "Δ δ"
 #: src/components/ScenarioCompareModal.tsx
 msgid "Δ η"
 msgstr "Δ η"
+
+#: src/routes/_studio/geometry.tsx
+#: src/routes/_studio/loads.tsx
+msgid "ΣF = {totalForce} kN"
+msgstr "ΣF = {totalForce} kN"
 
 #: src/modeling/surfaceMesh.ts
 #~ msgid "ΣF = p·A vérifié à 1e-12"

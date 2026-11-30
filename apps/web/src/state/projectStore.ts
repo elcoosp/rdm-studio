@@ -397,7 +397,7 @@ function point(id: number, x: number, y: number, z: number): NodeData {
  */
 function projectFromTemplateSeed(seed: TemplateSeed): ProjectData {
   return {
-    version: 2,
+    version: 1,
     name: seed.name,
     structure: {
       nodes: seed.nodes,

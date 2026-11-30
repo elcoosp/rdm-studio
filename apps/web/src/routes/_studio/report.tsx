@@ -620,7 +620,8 @@ function ReportPage() {
   );
 }
 
-const fr = (v: number, digits = 3): string => v.toFixed(digits).replace(".", ",");
+const fr = (v: number | null | undefined, digits = 3): string =>
+  typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
 
 /** v1.4.0: deterministic SHA-256 model fingerprint + QR footer. */
 function FingerprintFooter({ qrDataUrl }: { qrDataUrl: string | null }) {

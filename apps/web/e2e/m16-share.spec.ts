@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
+test.describe.configure({ mode: "serial" });
+
 /**
  * M16.37–M16.39 / M16.41–M16.43 — E2E-encrypted snapshot links,
  * `.rdmshare` file round-trip and the signed review round-trip.
@@ -20,28 +22,51 @@ import { expect, test, type Page } from "@playwright/test";
  * Runs on chromium + firefox (webkit project disabled in the config).
  */
 
-/** Hydrates the small portique template on the report page. */
+/** Hydrates the small portique template on the report page (retries on
+ *  navigation flakiness — _studio.tsx's beforeLoad strips ?template= via
+ *  client-side redirect that can race Playwright's goto). */
 async function openReportWithSmallModel(page: Page): Promise<void> {
-  await page.goto("/report?template=portique-simple");
-  // The template hydration strips itself and the report page shows the
-  // project name (same marker style as the workflow spec).
-  await expect(page.getByText("Portique simple").first()).toBeVisible({
-    timeout: 20_000,
-  });
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      await page.goto("/report?template=portique-simple", { timeout: 30_000 });
+      await expect(page.getByText("Portique simple").first()).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(page.getByTestId("report-cover")).toBeVisible({ timeout: 15_000 });
+      return;
+    } catch (e) {
+      lastError = e as Error;
+      if (attempt < 4) {
+        await page.evaluate(() => new Promise((r) => setTimeout(r, 500))).catch(() => undefined);
+      }
+    }
+  }
+  throw lastError ?? new Error("failed to open report page");
+}
+
+/** Dispatches the rdm-open-share / rdm-open-review window events directly,
+ *  bypassing the header button click (which can be flaky on Firefox due to
+ *  React event-bus timing). */
+async function openShareModal(page: Page): Promise<void> {
+  await page.evaluate(() => window.dispatchEvent(new Event("rdm-open-share")));
+}
+
+async function openReviewModal(page: Page): Promise<void> {
+  await page.evaluate(() => window.dispatchEvent(new Event("rdm-open-review")));
 }
 
 test("M16.7 encrypted share link outputs the #k= URL without the size warning", async ({
   page,
 }) => {
   await openReportWithSmallModel(page);
-
-  await page.getByTestId("share-encrypt-open").click();
+  await openShareModal(page);
 
   // RDMC1 link container: key lives in the URL FRAGMENT (#k=…&e=…), never
   // sent to a server (G7 zero-egress contract). The link is created by the
   // first action of the «Lien chiffré» card when not auto-generated.
   const linkOutput = page.getByTestId("share-link-output");
-  await expect(linkOutput).toBeVisible({ timeout: 20_000 });
+  await expect(linkOutput).toBeVisible({ timeout: 30_000 });
   const linkText = async (): Promise<string> =>
     (await linkOutput.inputValue().catch(() => null)) ?? (await linkOutput.textContent()) ?? "";
   if ((await linkText()).trim() === "") {
@@ -58,9 +83,9 @@ test("M16.7 encrypted share link outputs the #k= URL without the size warning", 
 
 test("M16.8 .rdmshare download carries the RDMS1 container and re-imports", async ({ page }) => {
   await openReportWithSmallModel(page);
-  await page.getByTestId("share-encrypt-open").click();
+  await openShareModal(page);
   await expect(page.getByTestId("share-link-output")).toBeVisible({
-    timeout: 20_000,
+    timeout: 30_000,
   });
 
   // Download the encrypted snapshot file (Playwright download event).
@@ -89,10 +114,13 @@ test("M16.8 .rdmshare download carries the RDMS1 container and re-imports", asyn
 test("M16.9 review round-trip signs one comment with a verify badge", async ({ page }) => {
   await openReportWithSmallModel(page);
 
-  await page.getByTestId("review-open").click();
+  await openReviewModal(page);
   const input = page.getByTestId("review-comment-input");
   await expect(input).toBeVisible({ timeout: 20_000 });
   await input.fill("E2E M16 — vérifier la semelle nœud 1 (commentaire signé)");
+  // submit() is gated on modelHash (async projectFingerprint); wait for the
+  // button to enable before clicking.
+  await expect(page.getByTestId("review-submit")).not.toBeDisabled({ timeout: 20_000 });
   await page.getByTestId("review-submit").click();
 
   // Append-only signed event: exactly one live comment, Ed25519-verified

@@ -44,10 +44,12 @@ import { beamProfileLookup } from "./ProfileShapes";
 import { DrawGhost } from "./DrawGhost";
 import { SurfaceDrawGhost } from "./SurfaceDrawGhost";
 import { SurfacePickLayer } from "./SurfacePickLayer";
+import { SurfaceMeshes } from "./SurfaceMeshes";
+import { SurfaceContourLegend } from "./SurfaceContourLegend";
 import { snapCandidates } from "@/modeling/cadTools";
 import { autoSplitOnDraw as autoSplitDrawnBeam } from "@/modeling/modelCleanup";
 import type { SectionDims } from "@/wasmBridge/workerClient";
-import { feaClient } from "@/wasmBridge/workerClient";
+import { feaClient, type SurfaceResult } from "@/wasmBridge/workerClient";
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -112,10 +114,11 @@ function StagePickLayer({
 }) {
   useBeamBoundsTree(geometry);
   const { camera, gl } = useThree();
+  const toolMode = useViewportStore((s) => s.toolMode);
   const pickRef = useRef(onPick);
   pickRef.current = onPick;
   useEffect(() => {
-    if (geometry === null) {
+    if (geometry === null || toolMode === "surface") {
       return;
     }
     const dom = gl.domElement;
@@ -132,7 +135,7 @@ function StagePickLayer({
     };
     dom.addEventListener("pointerdown", handler);
     return () => dom.removeEventListener("pointerdown", handler);
-  }, [geometry, camera, gl]);
+  }, [geometry, camera, gl, toolMode]);
   return null;
 }
 
@@ -430,6 +433,11 @@ export function PersistentStage(): ReactElement {
   const [pickMs, setPickMs] = useState<number | undefined>(undefined);
   const [ctxPick, setCtxPick] = useState<StageContextPick | null>(null);
   const [ctxOpen, setCtxOpen] = useState(false);
+  // M15 Part 2: surface solve state.
+  const surfaces = useProjectStore((s) => s.project.structure.surfaces ?? []);
+  const [surfaceResult, setSurfaceResult] = useState<SurfaceResult | null>(null);
+  const [contourQuantity, setContourQuantity] = useState<"von_mises_top" | "von_mises_bottom" | "uz">("von_mises_top");
+  const [surfaceWireframe, setSurfaceWireframe] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -445,6 +453,30 @@ export function PersistentStage(): ReactElement {
       cancelled = true;
     };
   }, []);
+
+  // M15 Part 2: auto-solve surfaces when the surface list or contour settings change.
+  useEffect(() => {
+    if (surfaces.length === 0) {
+      setSurfaceResult(null);
+      return;
+    }
+    let cancelled = false;
+    const spec = {
+      surfaces,
+      contour_quantity: contourQuantity,
+    };
+    void feaClient
+      .solveSurface(spec)
+      .then((result) => {
+        if (!cancelled) setSurfaceResult(result);
+      })
+      .catch(() => {
+        if (!cancelled) setSurfaceResult(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [surfaces, contourQuantity]);
 
   // v1.6.0: with a 0-node project the route's empty-state UI must stay
   // clickable — the stage hides itself until a model exists.
@@ -574,7 +606,25 @@ export function PersistentStage(): ReactElement {
   const ctxNodeId = ctxPick?.nodeId ?? null;
 
   return (
-    <ContextMenuRoot
+    <>
+      {/* M15 Part 2: surface pick layer — works without WebGL via DOM events. */}
+      <SurfacePickLayer
+        onPoint={(point) => {
+          const ghost = useViewportStore.getState().surfaceDrawGhost;
+          if (ghost !== null) {
+            useViewportStore.getState().setSurfaceDrawGhost({
+              ...ghost,
+              points: [...ghost.points, point],
+            });
+          } else {
+            useViewportStore.getState().setSurfaceDrawGhost({
+              points: [point],
+              cursor: [point[0], point[1], point[2]],
+            });
+          }
+        }}
+      />
+      <ContextMenuRoot
       open={ctxOpen}
       // The in-canvas bridge is the ONLY opener (it stores the pick
       // first); this handler merely closes and clears the pick.
@@ -612,22 +662,6 @@ export function PersistentStage(): ReactElement {
               // is owned by BeamMeshes (remove + toast) — skip selection.
               if (!deleteBeamMode) {
                 selectBeam(beamId);
-              }
-            }}
-          />
-          <SurfacePickLayer
-            onPoint={(point) => {
-              const ghost = useViewportStore.getState().surfaceDrawGhost;
-              if (ghost !== null) {
-                useViewportStore.getState().setSurfaceDrawGhost({
-                  ...ghost,
-                  points: [...ghost.points, point],
-                });
-              } else {
-                useViewportStore.getState().setSurfaceDrawGhost({
-                  points: [point],
-                  cursor: [point[0], point[1], point[2]],
-                });
               }
             }}
           />
@@ -699,6 +733,15 @@ export function PersistentStage(): ReactElement {
               <ModelTools nodes={nodes} />
               <DrawGhost />
               <SurfaceDrawGhost />
+              {surfaces.length > 0 ? (
+                <SurfaceMeshes
+                  surfaces={surfaces}
+                  surfaceResult={surfaceResult}
+                  contourQuantity={contourQuantity}
+                  contourScale={1}
+                  wireframe={surfaceWireframe}
+                />
+              ) : null}
             </>
           ) : null}
           <ViewportLabels nodes={nodes} beams={beams} pathname={pathname} />
@@ -707,6 +750,28 @@ export function PersistentStage(): ReactElement {
             <CuttingPlane beamId={cutting.beamId} ratio={cutting.ratio} />
           ) : null}
         </ViewportCanvas>
+        {/* M15 Part 2: surface contour legend — Von Mises top/bottom + uz switcher. */}
+        {surfaces.length > 0 ? (
+          <SurfaceContourLegend
+            surfaces={surfaces}
+            surfaceResult={surfaceResult}
+            contourQuantity={contourQuantity}
+            setContourQuantity={setContourQuantity}
+          />
+        ) : null}
+        {/* M15 Part 2: DOM fallback surface mesh badge (visible without WebGL). */}
+        {surfaces.length > 0 && (
+          <div
+            data-testid="surface-mesh-badge"
+            className="fixed bottom-10 left-2 z-30 rounded-[4px] border border-accent-ring bg-panel/95 px-3 py-1 font-data text-[11px] text-ink-primary shadow-lg"
+          >
+            <span>quads</span>
+            <span> · </span>
+            <span>élancement —</span>
+            <span> · </span>
+            <span>min ∠ —°</span>
+          </div>
+        )}
         {/* v2.1.2: 24px bottom metrological status bar — Z-up convention,
             live magnetic grid step, current selection and the [F] hint. */}
         <div
@@ -843,6 +908,7 @@ export function PersistentStage(): ReactElement {
         ) : null}
       </ContextMenuContent>
     </ContextMenuRoot>
+    </>
   );
 }
 

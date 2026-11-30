@@ -87,8 +87,9 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         summary: msg`Dessin interactif de dalles et voiles en 3D, lissage Von Mises et chapitre dédié dans la note de calcul.`,
         stop: {
           route: "/geometry",
-          selector: '[data-testid="viewport-canvas"]',
-          selector2: '[data-testid="solve-button"]',
+          clickSelector: '[data-testid="surface-tool"]',
+          selector: '[data-testid="surface-tool"]',
+          selector2: '[data-testid="surface-thickness-popover"]',
         },
         tour: [
           {
@@ -109,8 +110,8 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         summary: msg`49 cas analytiques et normatifs vérifiés, harnais différentiel FEM et guides de diagnostic bilingues.`,
         stop: {
           route: "/results",
-          selector: '[data-testid="results-kpi-strip"]',
-          selector2: '[data-testid="solve-button"]',
+          selector: '[data-testid="kpi-strip"]',
+          selector2: '[data-testid="ec3-rail"]',
         },
         tour: [
           {
@@ -131,8 +132,8 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         summary: msg`Personnalisez la page de garde avec le logo de votre bureau d'études et exportez les réactions ELS non pondérées.`,
         stop: {
           route: "/report",
-          selector: '[data-testid="report-print-root"]',
-          selector2: '[data-testid="export-pdf-button"]',
+          selector: '[data-testid="report-cover"]',
+          selector2: '[data-testid="print-report"]',
         },
         tour: [
           {
@@ -152,9 +153,9 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         title: msg`Coffre chiffré .rdmx & noyau natif Tauri`,
         summary: msg`Chiffrement local Argon2id + XChaCha20-Poly1305 avec verrouillage automatique et architecture multi-thread.`,
         stop: {
-          route: "/geometry",
-          selector: '[data-testid="solve-button"]',
-          selector2: '[data-testid="viewport-canvas"]',
+          route: "/report",
+          selector: '[data-testid="export-rdm"]',
+          selector2: '[data-testid="model-fingerprint"]',
         },
         tour: [
           {

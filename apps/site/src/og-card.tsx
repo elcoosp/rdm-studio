@@ -1,3 +1,12 @@
+import {
+  ProfileIpe,
+  SupportFixed,
+  UniformBeamLoad,
+  DynamicAcceleration,
+  SectionCut,
+  LocalAxes,
+} from "@rdm-studio/ui/icons";
+
 interface OgCardProps {
   title?: string;
   subtitle?: string;
@@ -55,6 +64,28 @@ function sanitizeGlyphs(text: string): string {
     .replace(/\s*[—–]\s*/g, " · ");
 }
 
+function RouteEngineeringIcon({ path }: { path: string }) {
+  const s = path.toLowerCase();
+  const iconProps = {
+    size: 64,
+    color: "#0F172A",
+    style: { "--color-accent": "#1D4ED8" } as React.CSSProperties,
+  };
+
+  if (s.includes("ipe")) return <ProfileIpe {...iconProps} />;
+  if (s.includes("portique") || s.includes("portal") || s.includes("rahmen") || s.includes("portico")) {
+    return <SupportFixed {...iconProps} />;
+  }
+  if (s.includes("bois") || s.includes("glulam") || s.includes("brettschichtholz") || s.includes("madera")) {
+    return <UniformBeamLoad {...iconProps} />;
+  }
+  if (s.includes("berceau") || s.includes("naval") || s.includes("schiffs") || s.includes("cuna")) {
+    return <DynamicAcceleration {...iconProps} />;
+  }
+  if (s.includes("legal")) return <SectionCut {...iconProps} />;
+  return <LocalAxes {...iconProps} />;
+}
+
 export default function OgCard({
   title,
   description,
@@ -96,7 +127,7 @@ export default function OgCard({
         borderLeft: "12px solid #1D4ED8",
       }}
     >
-      {/* Top Identity Header with prominent 112px RDM Studio Logo */}
+      {/* Top Identity Header with borderless 112px RDM Studio Logo */}
       <div
         style={{
           display: "flex",
@@ -110,7 +141,7 @@ export default function OgCard({
             display: "flex",
             flexDirection: "row",
             alignItems: "center",
-            gap: "24px",
+            gap: "22px",
           }}
         >
           <img
@@ -168,43 +199,69 @@ export default function OgCard({
         </div>
       </div>
 
-      {/* Editorial Title & Subtitle */}
+      {/* Editorial Title + Subtitle + Shared @rdm-studio/ui/icons Engineering Icon */}
       <div
         style={{
           display: "flex",
-          flexDirection: "column",
-          gap: "18px",
-          maxWidth: "1040px",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "32px",
         }}
       >
         <div
           style={{
             display: "flex",
-            fontSize: "46px",
-            lineHeight: 1.15,
-            fontWeight: 700,
-            letterSpacing: "-0.025em",
-            color: "#0F172A",
-            fontFamily: "Inter",
+            flexDirection: "column",
+            gap: "18px",
+            maxWidth: "910px",
           }}
         >
-          {cleanTitle}
-        </div>
-
-        {cleanDesc ? (
           <div
             style={{
               display: "flex",
-              fontSize: "23px",
-              lineHeight: 1.42,
-              fontWeight: 400,
-              color: "#475569",
+              fontSize: "46px",
+              lineHeight: 1.15,
+              fontWeight: 700,
+              letterSpacing: "-0.025em",
+              color: "#0F172A",
               fontFamily: "Inter",
             }}
           >
-            {cleanDesc}
+            {cleanTitle}
           </div>
-        ) : null}
+
+          {cleanDesc ? (
+            <div
+              style={{
+                display: "flex",
+                fontSize: "23px",
+                lineHeight: 1.42,
+                fontWeight: 400,
+                color: "#475569",
+                fontFamily: "Inter",
+              }}
+            >
+              {cleanDesc}
+            </div>
+          ) : null}
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "112px",
+            height: "112px",
+            borderRadius: "14px",
+            backgroundColor: "#FFFFFF",
+            border: "1.5px solid #CBD5E1",
+            flexShrink: 0,
+          }}
+        >
+          <RouteEngineeringIcon path={p} />
+        </div>
       </div>
 
       {/* Bottom Swiss Metrology Proof Bar */}

@@ -93,13 +93,39 @@ export interface FootingDesignDto {
     w1_mm3: number;
     v_ed_mpa: number;
   } | null;
-  one_way_shear: { direction: string; a_crit_m: number; v_ed_kn_m: number; v_rdc_kn_m: number; ratio: number }[];
-  anchorage: { direction: string; phi_mm: number; fbd_mpa: number; lb_rqd_mm: number; available_mm: number; ratio: number }[];
-  sls: { q_char_kpa: number; q_qp_kpa: number; area_char_m2: number; settlement_mm: number | null; settlement_influence: number | null };
+  one_way_shear: {
+    direction: string;
+    a_crit_m: number;
+    v_ed_kn_m: number;
+    v_rdc_kn_m: number;
+    ratio: number;
+  }[];
+  anchorage: {
+    direction: string;
+    phi_mm: number;
+    fbd_mpa: number;
+    lb_rqd_mm: number;
+    available_mm: number;
+    ratio: number;
+  }[];
+  sls: {
+    q_char_kpa: number;
+    q_qp_kpa: number;
+    area_char_m2: number;
+    settlement_mm: number | null;
+    settlement_influence: number | null;
+  };
   volume_m3: number;
   steel_mass_kg: number;
   steel_mass_note: string;
-  utilisations: { check: string; value: number; limit: number; ratio: number; clause: string; trace: string }[];
+  utilisations: {
+    check: string;
+    value: number;
+    limit: number;
+    ratio: number;
+    clause: string;
+    trace: string;
+  }[];
 }
 
 /** M16.15: EN 1998-1 §3.2.3.1.2 acceptance report of a synthesized record. */
@@ -1048,7 +1074,10 @@ class FeaClient {
   /** M16.13: cancels the in-flight time-history run (idempotent). */
   cancelDynamics(): void {
     if (activeDynToken > 0 && dynPending.has(activeDynToken)) {
-      this.worker.postMessage({ type: "CANCEL_DYN", token: activeDynToken } satisfies WorkerRequest);
+      this.worker.postMessage({
+        type: "CANCEL_DYN",
+        token: activeDynToken,
+      } satisfies WorkerRequest);
     }
   }
 
@@ -1075,11 +1104,7 @@ class FeaClient {
       JSON.stringify(reactionsRows),
       JSON.stringify(options),
     ).then((r) => {
-      if (
-        r !== null &&
-        typeof r === "object" &&
-        (r as { kind?: unknown }).kind === "Fault"
-      ) {
+      if (r !== null && typeof r === "object" && (r as { kind?: unknown }).kind === "Fault") {
         throw new Error((r as { message?: string }).message ?? "footing design fault");
       }
       return r as FootingDesignDto;
@@ -1097,11 +1122,7 @@ class FeaClient {
   }
 
   /** M16.15: processes a record (baseline, PGA scale, spectra; `""` = defaults). */
-  processDynRecord(
-    text: string,
-    format = "",
-    optionsJson = "",
-  ): Promise<ProcessedRecordDto> {
+  processDynRecord(text: string, format = "", optionsJson = ""): Promise<ProcessedRecordDto> {
     return this.engineCall("dyn_process_record", text, format, optionsJson).then((r) => {
       if (r !== null && typeof r === "object" && (r as { kind?: unknown }).kind === "Fault") {
         throw new Error((r as { message?: string }).message ?? "record processing fault");

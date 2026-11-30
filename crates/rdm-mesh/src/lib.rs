@@ -1377,7 +1377,7 @@ fn refine_to_size_field(
                 .iter()
                 .copied()
                 .max_by(|x, y| x.0.total_cmp(&y.0))
-                .map_or_else(Default::default, |e| (e.0, [e.1, e.2]));
+                .map_or_default(|e| (e.0, [e.1, e.2]));
             if !(longest.is_finite() && longest > 0.0) {
                 continue;
             }

@@ -34,6 +34,11 @@ import { CAD_COMMANDS, parseUnitValue, snapCandidates, snapPolar } from "@/model
 import { compactModel } from "@/modeling/modelCleanup";
 import type { CadModel } from "@/modeling/cadTools";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { SurfaceSlab } from "@/components/icons/EngineeringIcons";
+
+function ToolIcon({ Icon, size, className: _className, "aria-hidden": _ariaHidden }: { Icon: React.ComponentType<{ size?: number }>; size?: number; className?: string; "aria-hidden"?: boolean }) {
+  return <Icon size={size} />;
+}
 
 /**
  * v2.0.2 Swiss Metrology CAD strip (DESIGN.md §4): a hairline segmented
@@ -44,15 +49,16 @@ import { trackProductEvent } from "@/lib/productTelemetry";
  * gone.
  */
 
-const PRIMARY: { id: string; label: string; icon: typeof Spline }[] = [
+const PRIMARY: { id: string; label: string; icon: React.ComponentType<{ size?: number }> }[] = [
   { id: "polyline", label: "Polyligne", icon: Spline },
   { id: "extrude", label: "Extruder", icon: BoxSelect },
   { id: "move", label: "Déplacer", icon: Move },
   { id: "rotate", label: "Rotation", icon: RotateCw },
   { id: "mirror", label: "Miroir", icon: FlipHorizontal2 },
+  { id: "surface", label: "Dalle", icon: SurfaceSlab },
 ];
 
-const SECONDARY: { id: string; label: string; icon: typeof Repeat }[] = [
+const SECONDARY: { id: string; label: string; icon: React.ComponentType<{ size?: number }> }[] = [
   { id: "array_linear", label: "Répétition linéaire", icon: Repeat },
   { id: "merge_duplicates", label: "Fusionner doublons", icon: Merge },
   { id: "copy_paste", label: "Copier au curseur", icon: CopyPlus },
@@ -89,6 +95,12 @@ export function CadToolbar(): ReactElement {
   }, [deleteBeamMode, setDeleteBeamMode]);
 
   const runCommand = (id: string): void => {
+    if (id === "surface") {
+      useViewportStore.getState().setToolMode("surface");
+      setFeedback("Dalle — cliquer pour poser les sommets, Entrée pour valider");
+      void trackProductEvent("cad_tool_selected", { tool: "surface" });
+      return;
+    }
     const command = CAD_COMMANDS.find((c) => c.id === id);
     if (command === undefined) {
       return;
@@ -201,11 +213,12 @@ export function CadToolbar(): ReactElement {
               type="button"
               aria-label={tool.label}
               onClick={() => runCommand(tool.id)}
+              data-testid={tool.id === "surface" ? "surface-tool" : undefined}
               className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[5px] px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary active:bg-accent-tint active:text-accent"
             >
-              <tool.icon
+              <ToolIcon
+                Icon={tool.icon}
                 size={15}
-                strokeWidth={1.6}
                 className="text-ink-muted transition-colors group-hover:text-accent"
                 aria-hidden
               />
@@ -238,7 +251,12 @@ export function CadToolbar(): ReactElement {
                 className="cursor-pointer"
                 onSelect={() => runCommand(tool.id)}
               >
-                <tool.icon size={15} strokeWidth={1.6} aria-hidden />
+                <ToolIcon
+                  Icon={tool.icon}
+                  size={15}
+                  className="text-ink-muted"
+                  aria-hidden
+                />
                 {tool.label}
               </DropdownMenuItem>
             ))}

@@ -214,7 +214,7 @@ pub fn solve_surface_json(spec_json: &str) -> Result<JsValue, JsValue> {
     match solve_surface_structure(spec_json) {
         Ok(report) => serde_wasm_bindgen::to_value(&report).map_err(Into::into),
         Err(message) => serde_wasm_bindgen::to_value(&crate::SolveFault {
-            kind: "Surface".to_owned(),
+            kind: "surface".to_owned(),
             message,
         })
         .map_err(Into::into),

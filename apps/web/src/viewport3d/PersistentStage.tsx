@@ -32,7 +32,6 @@ import {
   familyColorOf,
   TurnbuckleMarkers,
 } from "./BeamMeshes";
-import { SurfaceMeshes } from "./SurfaceMeshes";
 import { useLastReport } from "@/wasmBridge/workerClient";
 import { SupportMarkers } from "./SupportMarkers";
 import { NodeMarkers } from "./NodeMarkers";

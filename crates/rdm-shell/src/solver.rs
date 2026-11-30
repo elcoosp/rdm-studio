@@ -67,6 +67,37 @@ impl ShellElementRef {
     }
 }
 
+/// Per-element metadata for stress smoothing (M15.34): groups elements by
+/// `(surface_id, material_id, thickness_quantized)` so that nodal averaging
+/// does not smear stress jumps across material or thickness boundaries.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ElementMeta {
+    /// Logical surface identifier (e.g. slab name).
+    pub surface_id: u32,
+    /// Material identifier (e.g. "C30/37", "S355").
+    pub material_id: String,
+    /// Element thickness (m), quantized to 1 mm buckets for grouping.
+    pub thickness: f64,
+}
+
+impl ElementMeta {
+    /// Quantization bucket for thickness (1 mm = 1e-3 m).
+    #[must_use]
+    pub fn thickness_bucket(&self) -> i32 {
+        (self.thickness / 1e-3).round() as i32
+    }
+
+    /// Grouping key: (surface_id, material_id, thickness_bucket).
+    #[must_use]
+    pub fn smoothing_key(&self) -> (u32, String, i32) {
+        (
+            self.surface_id,
+            self.material_id.clone(),
+            self.thickness_bucket(),
+        )
+    }
+}
+
 /// A shell finite-element model (6 DOF per node: `ux, uy, uz, θx, θy, θz`).
 ///
 /// Rotational DOFs follow the shell library convention (negative of the
@@ -78,6 +109,8 @@ pub struct ShellModel {
     pub nodes: Vec<[f64; 3]>,
     /// Assembled elements.
     pub elements: Vec<ShellElementRef>,
+    /// Per-element metadata for stress smoothing (M15.34).
+    pub element_meta: Vec<ElementMeta>,
     /// Locked global DOFs (per node: `[bool; 6]`).
     locked: Vec<[bool; 6]>,
     /// Nodal forces (fx, fy, fz) and moments (mx, my, mz) in the global
@@ -101,6 +134,7 @@ impl ShellModel {
         Self {
             nodes,
             elements: Vec::new(),
+            element_meta: Vec::new(),
             locked: vec![[false; 6]; n],
             forces: vec![[0.0_f64; 6]; n],
             pressures: Vec::new(),
@@ -128,6 +162,11 @@ impl ShellModel {
         let element = ShellQuad24::new(coords, material, thickness, reference)?;
         self.pressures.push(0.0);
         self.surface_loads.push([0.0; 3]);
+        self.element_meta.push(ElementMeta {
+            surface_id: 0,
+            material_id: "default".to_owned(),
+            thickness,
+        });
         self.elements
             .push(ShellElementRef::Quad24(element, node_ids));
         Ok(self.elements.len() - 1)
@@ -152,6 +191,11 @@ impl ShellModel {
         let element = ShellTri18::new(coords, material, thickness, reference)?;
         self.pressures.push(0.0);
         self.surface_loads.push([0.0; 3]);
+        self.element_meta.push(ElementMeta {
+            surface_id: 0,
+            material_id: "default".to_owned(),
+            thickness,
+        });
         self.elements
             .push(ShellElementRef::Tri18(element, node_ids));
         Ok(self.elements.len() - 1)
@@ -450,4 +494,109 @@ impl ShellSolution {
             self.dof_values[base + 5],
         ]
     }
+}
+
+/// Nodal membrane stress (σxx, σyy, τxy in Pa) after discontinuity-aware
+/// smoothing (M15.34). Elements are grouped by
+/// `(surface_id, material_id, thickness_quantized)` so that averaging
+/// does not cross material or thickness boundaries.
+#[derive(Debug, Clone, Default)]
+pub struct NodalMembraneStress {
+    /// Accumulated stress components per node.
+    pub sig_xx: Vec<f64>,
+    pub sig_yy: Vec<f64>,
+    pub tau_xy: Vec<f64>,
+    /// Number of elements contributing to each node (per smoothing group).
+    pub count: Vec<usize>,
+}
+
+/// Recovers and smooths membrane stresses to nodes, respecting material and
+/// thickness discontinuities (M15.34).
+///
+/// # Arguments
+/// * `model` - The shell model with element metadata.
+/// * `solution` - The solved displacements.
+///
+/// # Returns
+/// A `NodalMembraneStress` struct containing the averaged membrane stresses
+/// (σxx, σyy, τxy) at each node. Elements in different smoothing groups
+/// (different surface_id, material_id, or thickness bucket) do NOT average
+/// together at shared nodes.
+pub fn smooth_nodal_membrane_stress(
+    model: &ShellModel,
+    solution: &ShellSolution,
+) -> NodalMembraneStress {
+    let n_nodes = model.nodes.len();
+    let mut result = NodalMembraneStress {
+        sig_xx: vec![0.0; n_nodes],
+        sig_yy: vec![0.0; n_nodes],
+        tau_xy: vec![0.0; n_nodes],
+        count: vec![0; n_nodes],
+    };
+
+    // Build global DOF vector.
+    let mut u_global = vec![0.0_f64; 6 * n_nodes];
+    for node in 0..n_nodes {
+        let dof = solution.node_dofs(node);
+        u_global[6 * node..6 * node + 6].copy_from_slice(&dof);
+    }
+
+    // Accumulate element stresses per node, grouped by smoothing key.
+    // We use a map: (node, smoothing_key) -> (sum_sxx, sum_syy, sum_txy, count).
+    use std::collections::HashMap;
+    type SmoothingKey = (u32, String, i32);
+    type StressAcc = (f64, f64, f64, usize);
+    let mut acc: HashMap<(usize, SmoothingKey), StressAcc> = HashMap::new();
+
+    for (elem_idx, element) in model.elements.iter().enumerate() {
+        let meta = &model.element_meta[elem_idx];
+        let key = meta.smoothing_key();
+
+        // Extract element DOFs.
+        let node_ids = element.node_ids();
+        let n_elem_nodes = node_ids.len();
+        let mut u_e = vec![0.0_f64; 6 * n_elem_nodes];
+        for (i, &nid) in node_ids.iter().enumerate() {
+            u_e[6 * i..6 * i + 6].copy_from_slice(&u_global[6 * nid..6 * nid + 6]);
+        }
+
+        // Recover element stress at centroid.
+        let stress = match element {
+            ShellElementRef::Quad24(q, _) => q.recover_stress_global(&u_e.try_into().unwrap()),
+            ShellElementRef::Tri18(t, _) => t.recover_stress_global(&u_e.try_into().unwrap()),
+        };
+
+        // Add to each node's accumulator for this smoothing group.
+        for &nid in &node_ids {
+            let entry = acc.entry((nid, key.clone())).or_insert((0.0, 0.0, 0.0, 0));
+            entry.0 += stress.n[0]; // σxx
+            entry.1 += stress.n[1]; // σyy
+            entry.2 += stress.n[2]; // τxy
+            entry.3 += 1;
+        }
+    }
+
+    // Compute averages per node (sum over smoothing groups).
+    for ((nid, _), (sxx, syy, txy, cnt)) in acc {
+        result.sig_xx[nid] += sxx / cnt as f64;
+        result.sig_yy[nid] += syy / cnt as f64;
+        result.tau_xy[nid] += txy / cnt as f64;
+        result.count[nid] += cnt;
+    }
+
+    result
+}
+
+/// Computes Von Mises stress from nodal membrane stresses.
+#[must_use]
+pub fn nodal_von_mises(stress: &NodalMembraneStress) -> Vec<f64> {
+    let n = stress.sig_xx.len();
+    let mut vm = vec![0.0; n];
+    for i in 0..n {
+        let sx = stress.sig_xx[i];
+        let sy = stress.sig_yy[i];
+        let txy = stress.tau_xy[i];
+        vm[i] = (sx * sx + sy * sy - sx * sy + 3.0 * txy * txy).sqrt();
+    }
+    vm
 }

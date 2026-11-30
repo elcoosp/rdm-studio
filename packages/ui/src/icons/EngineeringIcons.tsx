@@ -615,6 +615,28 @@ export function SteelJointIcon({ size = 22, ...props }: IconProps) {
   );
 }
 
+export function SurfaceSlab({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="5" y="5" width="14" height="14" rx="1" />
+      <line x1="5" y1="12" x2="19" y2="12" stroke="var(--color-accent)" />
+      <line x1="12" y1="5" x2="12" y2="19" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function SurfacePressure({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="6" y="5" width="12" height="14" rx="1" />
+      <line x1="12" y1="5" x2="12" y2="19" stroke="var(--color-accent)" />
+      <line x1="4" y1="11" x2="20" y2="11" stroke="var(--color-accent)" />
+      <polyline points="9,8 12,5 15,8" stroke="var(--color-accent)" />
+      <polyline points="9,16 12,19 15,16" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
 export function VolumetricMesh({ size = 22, ...props }: IconProps) {
   return (
     <Svg size={size} {...props}>
@@ -758,6 +780,8 @@ export const engineeringIcons = {
   ConcreteBeamIcon,
   TimberBeamIcon,
   SteelJointIcon,
+  SurfaceSlab,
+  SurfacePressure,
   VolumetricMesh,
   WireframeMesh,
   // Workflow

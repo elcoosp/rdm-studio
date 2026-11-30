@@ -13,8 +13,8 @@ export type RenderMode = "volumetric" | "wireframe";
 
 interface ViewportState {
   /** Active 3D tool mode (v1.4.0 hotkeys share it with Step 1). */
-  toolMode: "select" | "node" | "beam";
-  setToolMode: (mode: "select" | "node" | "beam") => void;
+  toolMode: "select" | "node" | "beam" | "surface";
+  setToolMode: (mode: "select" | "node" | "beam" | "surface") => void;
   /** True while the WebGL canvas is mounted (gates `f` / `i` hotkeys). */
   viewportMounted: boolean;
   setViewportMounted: (mounted: boolean) => void;
@@ -50,6 +50,20 @@ interface ViewportState {
       axisLock: "X" | "Y" | "Z" | null;
     } | null,
   ) => void;
+  /**
+   * M15 Part 2: surface polygon drawing ghost — the points clicked so far
+   * and the live cursor position while drawing.
+   */
+  surfaceDrawGhost: {
+    points: [number, number, number][];
+    cursor: [number, number, number] | null;
+  } | null;
+  setSurfaceDrawGhost: (
+    ghost: {
+      points: [number, number, number][];
+      cursor: [number, number, number] | null;
+    } | null,
+  ) => void;
 }
 
 export const useViewportStore = create<ViewportState>()((set) => ({
@@ -64,4 +78,6 @@ export const useViewportStore = create<ViewportState>()((set) => ({
   setAutoSplitOnDraw: (active) => set({ autoSplitOnDraw: active }),
   drawGhost: null,
   setDrawGhost: (ghost) => set({ drawGhost: ghost }),
+  surfaceDrawGhost: null,
+  setSurfaceDrawGhost: (ghost) => set({ surfaceDrawGhost: ghost }),
 }));

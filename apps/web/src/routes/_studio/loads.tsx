@@ -19,6 +19,7 @@ import {
   SelfWeightGravity,
   ThermalLoadIcon,
   TorqueMoment,
+  SurfacePressure,
 } from "@rdm-studio/ui/icons";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
@@ -83,13 +84,14 @@ const CASES: { id: LoadCaseId; label: ReturnType<typeof msg>; title: ReturnType<
   { id: "Acceleration", label: msg`Acc`, title: msg`Actions accidentelles / sismiques` },
 ];
 
-type LoadTab = "nodal" | "uniform" | "trapezoid" | "point";
+type LoadTab = "nodal" | "uniform" | "trapezoid" | "point" | "surface";
 
 const LOAD_TABS: { id: LoadTab; label: string; icon: typeof NodalPointLoad }[] = [
   { id: "nodal", label: "Nodale", icon: NodalPointLoad },
   { id: "uniform", label: "Uniforme", icon: UniformBeamLoad },
   { id: "trapezoid", label: "Trapézoïdale", icon: TrapezoidalLoad },
   { id: "point", label: "Ponctuelle (a/L)", icon: SpanPointLoad },
+  { id: "surface", label: "Surfacique", icon: SurfacePressure },
 ];
 
 /** Member length in metres from its endpoint nodes. */
@@ -100,6 +102,27 @@ function memberLength(nodes: NodeData[], beam: { n1: number; n2: number }): numb
     return 0;
   }
   return Math.hypot(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z);
+}
+
+/** Calculate polygon area (m²) using shoelace formula. */
+function calculateSurfaceArea(polygon: [number, number, number][], holes: [number, number, number][][]): number {
+  const area = (pts: [number, number, number][]) => {
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const j = (i + 1) % pts.length;
+      const ptI = pts[i];
+      const ptJ = pts[j];
+      if (ptI && ptJ) {
+        a += ptI[0] * ptJ[1] - ptJ[0] * ptI[1];
+      }
+    }
+    return Math.abs(a) / 2;
+  };
+  let total = area(polygon);
+  for (const hole of holes) {
+    total -= area(hole);
+  }
+  return total;
 }
 
 /** Explicit load direction label (v2.4.0 Direction column). */
@@ -208,6 +231,9 @@ function LoadsPage() {
   const [mx, setMx] = useState(0);
   const [my, setMy] = useState(0);
   const [mz, setMz] = useState(0);
+  // M15 Part 2: surface pressure load form state.
+  const [surfaceLoadSurfaceId, setSurfaceLoadSurfaceId] = useState<number | null>(null);
+  const [surfaceLoadPressure, setSurfaceLoadPressure] = useState(10);
   // v1.6.0: the persistent stage slot pane.
   const slotRef = useStageSlot("loads");
 
@@ -342,6 +368,18 @@ function LoadsPage() {
           mz: mz * 1000,
         },
       });
+    }
+    if (tab === "surface") {
+      const surfaces = useProjectStore.getState().project.structure.surfaces ?? [];
+      const surface = surfaces.find((s) => s.id === surfaceLoadSurfaceId);
+      if (surface) {
+        const updateSurface = useProjectStore.getState().updateSurface;
+        updateSurface(surface.id, {
+          load_case: caseId,
+          pressure: surfaceLoadPressure * 1000, // kN/m² to N/m²
+        });
+        void trackProductEvent("load_case_added", { case: caseId, surface: surface.id });
+      }
     }
   };
 
@@ -856,13 +894,58 @@ function LoadsPage() {
                   </NumberFieldRoot>
                 </>
               ) : null}
+              {tab === "surface" ? (
+                <>
+                  <label className="text-xs font-medium text-ink-secondary" htmlFor="load-surface">
+                    <Trans>Dalle / Paroi</Trans>
+                  </label>
+                  <SelectRoot value={surfaceLoadSurfaceId ? String(surfaceLoadSurfaceId) : ""} onValueChange={(v) => setSurfaceLoadSurfaceId(v ? Number(v) : null)}>
+                    <SelectTrigger id="load-surface" className="h-8">
+                      <SelectValue placeholder={<Trans>Choisir une surface</Trans>} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(useProjectStore.getState().project.structure.surfaces ?? []).map((s) => (
+                        <SelectItem key={s.id} value={String(s.id)}>
+                          <Trans>Surface #{s.id}</Trans>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </SelectRoot>
+                  <label className="text-xs font-medium text-ink-secondary" htmlFor="load-pressure">
+                    <Trans>Pression (kN/m²)</Trans>
+                  </label>
+                  <NumberFieldRoot
+                    id="load-pressure"
+                    value={surfaceLoadPressure}
+                    step={1}
+                    min={0}
+                    onValueChange={(v) => {
+                      if (v !== null) setSurfaceLoadPressure(v);
+                    }}
+                    data-testid="surface-load-pressure-input"
+                  >
+                    <NumberFieldInput className="h-8" />
+                  </NumberFieldRoot>
+                  <div data-testid="surface-load-force-result" className="font-data text-[11px] text-ink-muted mt-1">
+                    {(() => {
+                      const surfaces = useProjectStore.getState().project.structure.surfaces ?? [];
+                      const surface = surfaces.find((s) => s.id === surfaceLoadSurfaceId);
+                      if (!surface) return <Trans>Aucune surface sélectionnée</Trans>;
+                      const area = calculateSurfaceArea(surface.polygon, surface.holes);
+                      const totalForce = (surfaceLoadPressure * area).toFixed(2);
+                      return <Trans>ΣF = {totalForce} kN</Trans>;
+                    })()}
+                  </div>
+                </>
+              ) : null}
             </>
           )}
         </div>
         <Button
           className="mt-2 w-full"
-          disabled={tab === "nodal" ? nodes.length === 0 : beams.length === 0}
+          disabled={tab === "nodal" ? nodes.length === 0 : tab === "surface" ? (useProjectStore.getState().project.structure.surfaces ?? []).length === 0 : beams.length === 0}
           onClick={add}
+          data-testid={tab === "surface" ? "surface-load-apply" : undefined}
         >
           <Trans>Ajouter la charge</Trans>
         </Button>

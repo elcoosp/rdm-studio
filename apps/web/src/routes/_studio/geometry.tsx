@@ -1,5 +1,5 @@
 import { Kbd } from "@/components/ui/kbd";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { toast } from "sonner";
@@ -49,6 +49,7 @@ import {
   ProfileUpn,
   ReleaseHinge,
   SteelJointIcon,
+  SurfacePressure,
   TorqueMoment,
 } from "@rdm-studio/ui/icons";
 import { ProjectGalleryModal } from "@/components/ProjectGalleryModal";
@@ -94,9 +95,10 @@ function GeometryPage() {
   const { beamId, selectBeam, selectNode } = useSelectedIds();
   const { render } = useViewportParams();
   const search = Route.useSearch();
-  const navigate = useNavigate();
   const addNode = useProjectStore((s) => s.addNode);
   const addBeam = useProjectStore((s) => s.addBeam);
+  const addSurface = useProjectStore((s) => s.addSurface);
+  const updateSurface = useProjectStore((s) => s.updateSurface);
   const loadProject = useProjectStore((s) => s.loadProject);
   const updateBeam = useProjectStore((s) => s.updateBeam);
   const [sections, setSections] = useState<SectionSummary[]>([]);
@@ -124,6 +126,15 @@ function GeometryPage() {
   const [parametricOpen, setParametricOpen] = useState(false);
   // M11.2: the composite Sections Droites studio dialog.
   const [compositeOpen, setCompositeOpen] = useState(false);
+  // M15 Part 2: surface polygon drawing state.
+  const [surfacePoints, setSurfacePoints] = useState<[number, number][]>([]);
+  const [surfaceThicknessPopoverOpen, setSurfaceThicknessPopoverOpen] = useState(false);
+  const [surfaceThickness, setSurfaceThickness] = useState(0.15);
+  const [surfaceMeshSize, setSurfaceMeshSize] = useState(0.25);
+  const [surfaceMaterial, setSurfaceMaterial] = useState("C25/30");
+  // M15 Part 2: surface pressure load popover.
+  const [surfaceLoadPopoverOpen, setSurfaceLoadPopoverOpen] = useState(false);
+  const [surfaceLoadPressure, setSurfaceLoadPressure] = useState(10);
   // v1.5.0: the data dock rides inside the drawer on phones.
   const isMobile = useMediaQuery("(max-width: 767px)");
   // v1.6.0: the persistent stage slot pane.
@@ -147,6 +158,22 @@ function GeometryPage() {
     window.addEventListener("rdm-open-composite-studio", open);
     return () => window.removeEventListener("rdm-open-composite-studio", open);
   }, []);
+
+  // M15 Part 2: handle Enter key to close surface polygon and open thickness popover.
+  useEffect(() => {
+    if (toolMode !== "surface") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && surfacePoints.length >= 3) {
+        e.preventDefault();
+        setSurfaceThicknessPopoverOpen(true);
+      }
+      if (e.key === "Escape") {
+        setSurfacePoints([]);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toolMode, surfacePoints.length]);
 
   const ipeSections = sections;
   // v2.0.1: FamilyPills filter the profile list directly (by designation
@@ -237,6 +264,62 @@ function GeometryPage() {
     void trackProductEvent("node_placed", {
       n_nodes: project.structure.nodes.length + 1,
     });
+  };
+
+  /** M15 Part 2: validate surface polygon and create surface. */
+  const validateSurface = () => {
+    if (surfacePoints.length < 3) return;
+    const polygon = surfacePoints.map(([x, y]) => [x, y, 0] as [number, number, number]);
+    addSurface({
+      polygon,
+      holes: [],
+      thickness: surfaceThickness,
+      material_id: surfaceMaterial,
+      local_axis: null,
+      mesh_size: surfaceMeshSize,
+      diaphragm: false,
+    });
+    void trackProductEvent("node_placed", {
+      n_nodes: project.structure.nodes.length + 1,
+    });
+    setSurfacePoints([]);
+    setSurfaceThicknessPopoverOpen(false);
+    setToolMode("select");
+  };
+
+  /** Calculate polygon area (m²) using shoelace formula. */
+  const calculateSurfaceArea = (polygon: [number, number, number][], holes: [number, number, number][][]): number => {
+    const area = (pts: [number, number, number][]) => {
+      let a = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const j = (i + 1) % pts.length;
+        const ptI = pts[i];
+        const ptJ = pts[j];
+        if (ptI && ptJ) {
+          a += ptI[0] * ptJ[1] - ptJ[0] * ptI[1];
+        }
+      }
+      return Math.abs(a) / 2;
+    };
+    let total = area(polygon);
+    for (const hole of holes) {
+      total -= area(hole);
+    }
+    return total;
+  };
+
+  /** M15 Part 2: apply surface pressure load to the last created surface. */
+  const applySurfaceLoad = () => {
+    const surfaces = project.structure.surfaces ?? [];
+    if (surfaces.length === 0) return;
+    const surface = surfaces[surfaces.length - 1];
+    if (!surface) return;
+    updateSurface(surface.id, {
+      load_case: "Permanent",
+      pressure: surfaceLoadPressure * 1000, // kN/m² to N/m²
+    });
+    void trackProductEvent("load_case_added", { case: "Permanent", surface: surface.id });
+    setSurfaceLoadPopoverOpen(false);
   };
 
   /** v1.5.0 profile legend: active sections + member counts. */
@@ -635,25 +718,6 @@ function GeometryPage() {
       />
       <ParametricFrameModal open={parametricOpen} onClose={() => setParametricOpen(false)} />
       <CompositeSectionStudio open={compositeOpen} onOpenChange={setCompositeOpen} />
-
-      {isMobile ? (
-        <ModelDataTable
-          onHoverNode={setHoverNodeId}
-          onHoverBeam={setHoverBeamId}
-          sections={sections.map((s) => s.designation)}
-        />
-      ) : null}
-
-      {/* v1.3.0 Step 2 hand-off. */}
-      <button
-        type="button"
-        className="mt-2 w-full rounded border border-hairline px-2.5 py-1.5 text-[13px] text-accent hover:bg-accent-tint disabled:opacity-40"
-        data-testid="next-supports"
-        disabled={project.structure.beams.length === 0}
-        onClick={() => void navigate({ to: "/supports" })}
-      >
-        <Trans>Suivant : Définir les liaisons →</Trans>
-      </button>
     </BottomSheet>
   );
 
@@ -665,6 +729,19 @@ function GeometryPage() {
           slot — it can no longer overlap the app header, the in-stage
           layer toolbar or the Iso|XY|XZ|YZ camera presets. */}
       <CadToolbar />
+      {/* M15 Part 2: Surface load tool button — appears when surfaces exist. */}
+      {(project.structure.surfaces ?? []).length > 0 && (
+        <button
+          type="button"
+          data-testid="surface-load-tool"
+          className="absolute top-12 right-3 z-20 rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-[11px] font-medium text-ink-secondary shadow-[0_4px_12px_rgba(15,23,42,0.10)] hover:border-accent hover:text-accent transition-colors"
+          onClick={() => setSurfaceLoadPopoverOpen(true)}
+          aria-label={t`Charge surfacique`}
+        >
+          <SurfacePressure size={16} />
+          <span className="hidden sm:inline ml-1"><Trans>Charge surfacique</Trans></span>
+        </button>
+      )}
       <div
         ref={slotRef}
         className="relative min-h-0 flex-1 overflow-hidden bg-canvas"
@@ -800,6 +877,7 @@ function GeometryPage() {
             ["select", "Sélection", "V"],
             ["node", "+ Nœud", "N"],
             ["beam", "Relier", "B"],
+            ["surface", "Surface", "S"],
           ] as const
         ).map(([mode, label, hint]) => (
           <button
@@ -853,7 +931,170 @@ function GeometryPage() {
     </section>
   );
 
-  return <DesktopSplit inspector={inspector} main={main} />;
+  return (
+    <>
+      <DesktopSplit inspector={inspector} main={main} />
+      {/* M15 Part 2: Surface thickness / material / mesh popover. */}
+      {surfaceThicknessPopoverOpen && (
+        <div
+          data-testid="surface-thickness-popover"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20"
+          onClick={() => setSurfaceThicknessPopoverOpen(false)}
+        >
+          <div
+            className="bg-panel rounded-[6px] border border-hairline p-4 w-[320px] shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-[13px] font-semibold text-ink-primary mb-3">
+              <Trans>Nouvelle surface</Trans>
+            </h3>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-medium text-ink-secondary mb-1">
+                  <Trans>Épaisseur (m)</Trans>
+                </label>
+                <input
+                  data-testid="surface-thickness-input"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  max="10"
+                  value={surfaceThickness}
+                  onChange={(e) => setSurfaceThickness(Number(e.target.value))}
+                  className="font-data w-full h-8 rounded-[4px] border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-ink-secondary mb-1">
+                  <Trans>Taille de maille (m)</Trans>
+                </label>
+                <input
+                  data-testid="surface-mesh-size-input"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  max="5"
+                  value={surfaceMeshSize}
+                  onChange={(e) => setSurfaceMeshSize(Number(e.target.value))}
+                  className="font-data w-full h-8 rounded-[4px] border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-ink-secondary mb-1">
+                  <Trans>Matériau</Trans>
+                </label>
+                <SelectRoot
+                  value={surfaceMaterial}
+                  onValueChange={(next) => next !== null && setSurfaceMaterial(next)}
+                >
+                  <SelectTrigger
+                    data-testid="surface-material-select"
+                    className="h-8"
+                    aria-label={t`Matériau de la surface`}
+                  >
+                    <SelectValue placeholder={t`Sélectionner un matériau`} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="C25/30">
+                      <span className="flex items-center gap-1.5">Béton C25/30</span>
+                    </SelectItem>
+                    <SelectItem value="C30/37">
+                      <span className="flex items-center gap-1.5">Béton C30/37</span>
+                    </SelectItem>
+                    <SelectItem value="S235">
+                      <span className="flex items-center gap-1.5">Acier S235</span>
+                    </SelectItem>
+                    <SelectItem value="S355">
+                      <span className="flex items-center gap-1.5">Acier S355</span>
+                    </SelectItem>
+                  </SelectContent>
+                </SelectRoot>
+              </div>
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                className="rounded-[4px] border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
+                onClick={() => setSurfaceThicknessPopoverOpen(false)}
+              >
+                <Trans>Annuler</Trans>
+              </button>
+              <button
+                type="button"
+                data-testid="surface-validate-button"
+                className="rounded-[4px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-accent-strong"
+                onClick={validateSurface}
+              >
+                <Trans>Valider</Trans>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* M15 Part 2: Surface pressure load popover. */}
+      {surfaceLoadPopoverOpen && (
+        <div
+          data-testid="surface-load-popover"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20"
+          onClick={() => setSurfaceLoadPopoverOpen(false)}
+        >
+          <div
+            className="bg-panel rounded-[6px] border border-hairline p-4 w-[320px] shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-[13px] font-semibold text-ink-primary mb-3">
+              <Trans>Charge surfacique</Trans>
+            </h3>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-medium text-ink-secondary mb-1">
+                  <Trans>Pression (kN/m²)</Trans>
+                </label>
+                <input
+                  data-testid="surface-load-pressure-input"
+                  type="number"
+                  step="1"
+                  min="0"
+                  max="1000"
+                  value={surfaceLoadPressure}
+                  onChange={(e) => setSurfaceLoadPressure(Number(e.target.value))}
+                  className="font-data w-full h-8 rounded-[4px] border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
+                />
+              </div>
+              <div className="font-data text-[11px] text-ink-muted mt-1">
+                {(() => {
+                  const surfaces = useProjectStore.getState().project.structure.surfaces ?? [];
+                  if (surfaces.length === 0) return <Trans>Aucune surface</Trans>;
+                  const surface = surfaces[surfaces.length - 1];
+                  if (!surface) return <Trans>Aucune surface</Trans>;
+                  const area = calculateSurfaceArea(surface.polygon, surface.holes);
+                  const totalForce = (surfaceLoadPressure * area).toFixed(2);
+                  return <Trans>ΣF = {totalForce} kN</Trans>;
+                })()}
+              </div>
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                className="rounded-[4px] border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
+                onClick={() => setSurfaceLoadPopoverOpen(false)}
+              >
+                <Trans>Annuler</Trans>
+              </button>
+              <button
+                type="button"
+                data-testid="surface-load-apply"
+                className="rounded-[4px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-accent-strong"
+                onClick={applySurfaceLoad}
+              >
+                <Trans>Appliquer</Trans>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
 
 /** Material-family icon for the Matériau Select trigger rows. */

@@ -674,7 +674,15 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     self.postMessage({ type: "PARAMETRIC_RESULT", json });
     return;
   }
-  function unwrapWasm(v: unknown): any { if (v instanceof Map) { const o: Record<string, unknown> = {}; for (const [k, val] of v.entries()) o[String(k)] = unwrapWasm(val); return o; } if (Array.isArray(v)) return v.map(unwrapWasm); return v; }
+  function unwrapWasm(v: unknown): any {
+    if (v instanceof Map) {
+      const o: Record<string, unknown> = {};
+      for (const [k, val] of v.entries()) o[String(k)] = unwrapWasm(val);
+      return o;
+    }
+    if (Array.isArray(v)) return v.map(unwrapWasm);
+    return v;
+  }
   if (request.type === "CANCEL_DYN") {
     // M16.13: idempotent — the next poll of the job returns `cancelled`.
     dynJobs.get(request.token)?.cancel();

@@ -154,6 +154,31 @@ export interface ModelSettingsData {
   p_delta?: boolean;
 }
 
+/** M15 Part 2: surface (slab / wall) definition — polygon on a level plane. */
+export interface SurfaceData {
+  id: number;
+  /** Polygon vertices in global XYZ (m) — CCW, closed implicitly. */
+  polygon: [number, number, number][];
+  /** Optional holes (inner polygons). */
+  holes: [number, number, number][][];
+  /** Constant thickness (m). */
+  thickness: number;
+  /** Material id (steel grade or concrete class). */
+  material_id: string;
+  /** Optional local axis for orthotropic materials. */
+  local_axis?: [number, number, number] | null;
+  /** Target mesh size (m) — quad-dominant conforming mesh. */
+  mesh_size?: number | null;
+  /** Diaphragm flag for rigid floor behavior. */
+  diaphragm: boolean;
+  /** Surface load case id (Permanent | Variable | Wind | Snow | Acceleration). */
+  load_case?: LoadCaseId;
+  /** Uniform pressure (N/m², positive = downward -Z). */
+  pressure?: number;
+  /** Assigned surface_id for result grouping (auto = index + 1). */
+  surface_id?: number;
+}
+
 export interface ProjectData {
   version: number;
   name: string;
@@ -180,6 +205,8 @@ export interface ProjectData {
     levels?: { id: number; elevation: number; name?: string }[];
     /** M11.1: user-authored built-up cross-sections (schema v2). */
     custom_sections?: CompositeSectionDefData[];
+    /** M15 Part 2: surfaces (slabs / walls). */
+    surfaces?: SurfaceData[];
   };
 }
 
@@ -323,6 +350,14 @@ interface ProjectState {
   replaceLoads: (loads: LoadData[]) => void;
   removeLoad: (index: number) => void;
   toggleSelfWeight: () => void;
+  /** M15 Part 2: adds a surface (slab / wall) to the model. */
+  addSurface: (surface: Omit<SurfaceData, "id">) => number;
+  /** M15 Part 2: updates a surface (thickness, material, mesh, pressure). */
+  updateSurface: (id: number, patch: Partial<SurfaceData>) => void;
+  /** M15 Part 2: removes a surface from the model. */
+  removeSurface: (id: number) => void;
+  /** M15 Part 2: clears all surfaces (undoable). */
+  clearSurfaces: () => void;
   loadProject: (project: ProjectData) => void;
   resetDemo: () => void;
 }
@@ -723,6 +758,7 @@ export function demoProject(): ProjectData {
       sections: {},
       materials: {},
       self_weight_enabled: true,
+      surfaces: [],
     },
   };
 }
@@ -1217,6 +1253,55 @@ export const useProjectStore = create<ProjectState>()(
             },
           },
         })),
+      /** M15 Part 2: adds a surface (slab / wall) to the model. */
+      addSurface: (surface) => {
+        let newId = 0;
+        set((st) => {
+          newId = (st.project.structure.surfaces ?? []).reduce((m, s) => Math.max(m, s.id), 0) + 1;
+          return {
+            project: {
+              ...st.project,
+              structure: {
+                ...st.project.structure,
+                surfaces: [...(st.project.structure.surfaces ?? []), { ...surface, id: newId }],
+              },
+            },
+          };
+        });
+        return newId;
+      },
+      /** M15 Part 2: updates a surface (thickness, material, mesh, pressure). */
+      updateSurface: (id, patch) =>
+        set((st) => ({
+          project: {
+            ...st.project,
+            structure: {
+              ...st.project.structure,
+              surfaces: (st.project.structure.surfaces ?? []).map((s) =>
+                s.id === id ? { ...s, ...patch } : s,
+              ),
+            },
+          },
+        })),
+      /** M15 Part 2: removes a surface from the model. */
+      removeSurface: (id) =>
+        set((st) => ({
+          project: {
+            ...st.project,
+            structure: {
+              ...st.project.structure,
+              surfaces: (st.project.structure.surfaces ?? []).filter((s) => s.id !== id),
+            },
+          },
+        })),
+      /** M15 Part 2: clears all surfaces (undoable). */
+      clearSurfaces: () =>
+        set((st) => ({
+          project: {
+            ...st.project,
+            structure: { ...st.project.structure, surfaces: [] },
+          },
+        })),
       loadProject: (project) =>
         set({
           project: {
@@ -1232,6 +1317,8 @@ export const useProjectStore = create<ProjectState>()(
               load_cases: project.structure.load_cases ?? [],
               groups: project.structure.groups ?? [],
               levels: project.structure.levels ?? [],
+              custom_sections: project.structure.custom_sections ?? [],
+              surfaces: project.structure.surfaces ?? [],
             },
           },
         }),

@@ -51,7 +51,8 @@ function sanitizeGlyphs(text: string): string {
     .replace(/Δ/g, "Delta")
     .replace(/≤/g, "<=")
     .replace(/≥/g, ">=")
-    .replace(/→/g, "->");
+    .replace(/→/g, "->")
+    .replace(/\s*[—–]\s*/g, " · ");
 }
 
 export default function OgCard({

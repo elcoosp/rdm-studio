@@ -1,0 +1,29 @@
+---
+title: Dynamique, fondations et revues signées
+description: Exécuter des simulations sismiques temporelles Newmark-β (AT2/ESM/CSV), dimensionner les semelles isolées et filantes selon EN 1992-1-1 et EN 1997-1, et échanger des revues signées Ed25519 hors-ligne.
+sidebar:
+  order: 8
+---
+
+Au-delà du calcul statique et modal, RDM Studio intègre la dynamique transitoire temporelle, le dimensionnement géotechnique des fondations et un circuit de revue cryptographique hors-ligne dans le même atelier local-first.
+
+## Dynamique temporelle (Newmark-β)
+
+Ouvrez la lentille Dynamique à l'Étape 4 (Résultats) pour intégrer l'équation du mouvement sous accélérogramme :
+
+1. Importer un enregistrement : chargez des fichiers `AT2` (PEER), `ESM` ou `CSV` à deux colonnes (`t`, `a_g`), ou utilisez les signaux harmoniques/synthétiques intégrés.
+2. Paramétrer l'intégration : réglez les coefficients de Newmark-β (`γ = 0,5`, `β = 0,25` accélération moyenne par défaut), l'amortissement de Rayleigh (`ζ`), le pas de temps `Δt` et le facteur d'échelle.
+3. Exploration interactive & sondes : suivez l'avancement avec annulation instantanée, parcourez la déformée temporelle à 60 ips dans la scène 3D, consultez les courbes `uPlot` (déplacements, effort tranchant à la base) et vérifiez les barres au pic selon l'EN 1998-1.
+
+## Semelles isolées et filantes (EN 1992-1-1 / EN 1997-1)
+
+Ouvrez la lentille Fondations à l'Étape 4 pour dimensionner les semelles béton directement à partir des réactions d'appui ELU et ELS calculées :
+
+- Portance géotechnique (`EN 1997-1 Annexe D`) : vérifie la contrainte au sol sur surface réduite `q_Ed ≤ q_Rd` (facteurs de capacité portante `N_c`, `N_q`, `N_γ`, forme et inclinaison, approches de calcul AC1 / AC2 / AC3).
+- Vérifications béton armé (`EN 1992-1-1`) : calcule les armatures de flexion (`A_s,x`, `A_s,y`), l'effort tranchant et le poinçonnement (`v_Ed ≤ v_Rd,c`) sur le contour de contrôle à `2d`.
+- Dimensionnement par lot en 1 clic : prédimensionne automatiquement l'ensemble des appuis sélectionnés (`B × L × h`) et exporte le tableau de descente de charges en TSV.
+
+## Partage chiffré & revues signées Ed25519
+
+- Liens de projet chiffrés (`.rdmshare` / `#k=…`) : chiffre l'archive `.rdm` dans le navigateur en AES-256-GCM ; la clé de déchiffrement reste dans le fragment d'URL (`#k=…`) et n'est jamais transmise sur le réseau.
+- Notes de revue signées (`.rdmreview`) : les vérificateurs ajoutent des observations horodatées signées par clé Ed25519 et exportent un fichier `.rdmreview` vérifiable intégralement hors-ligne.

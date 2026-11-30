@@ -1,0 +1,29 @@
+---
+title: Dynamics, footings and signed reviews
+description: Run Newmark-β time-history earthquake simulations (AT2/ESM/CSV), size isolated and strip concrete footings to EN 1992-1-1 and EN 1997-1, and exchange Ed25519-signed offline review packages.
+sidebar:
+  order: 8
+---
+
+Beyond static and modal analysis, RDM Studio integrates transient time-history dynamics, geotechnical footing sizing, and cryptographic peer-review workflows in the same local-first workspace.
+
+## Time-history dynamics (Newmark-β)
+
+Open the Dynamique lens in Step 4 (Résultats) to integrate the equations of motion under ground acceleration records:
+
+1. Import ground motion: load standard `AT2` (PEER), `ESM`, or two-column `CSV` accelerograms (`t`, `a_g`), or use built-in synthetic/harmonic pulses.
+2. Configure integration: set the Newmark-β parameters (`γ = 0.5`, `β = 0.25` average acceleration by default), Rayleigh damping (`ζ`), time step `Δt`, and scaling factor.
+3. Interactive scrubbing & probes: monitor solver progress with instant cancellation, scrub through time steps at 60 fps in the 3D viewport, inspect `uPlot` displacement/base-shear time histories, and verify peak member utilization against EN 1998-1 acceptance limits.
+
+## Isolated and strip footings (EN 1992-1-1 / EN 1997-1)
+
+Open the Fondations lens in Step 4 to size concrete spread footings directly from the solved ULS and SLS support reactions:
+
+- Geotechnical bearing (`EN 1997-1 Annex D`): checks effective-area soil bearing pressure `q_Ed ≤ q_Rd` (Meyerhof/Hansen bearing capacity factors `N_c`, `N_q`, `N_γ`, inclination and shape factors, Design Approaches DA1 / DA2 / DA3).
+- Structural concrete checks (`EN 1992-1-1`): verifies bending reinforcement (`A_s,x`, `A_s,y`), one-way beam shear, and perimeter punching shear (`v_Ed ≤ v_Rd,c`) at `2d` from the column face.
+- 1-click batch sizing: auto-dimensions all selected supports (`B × L × h`) and exports the load-takedown and footing schedule as TSV.
+
+## Encrypted sharing & Ed25519 signed reviews
+
+- Encrypted project links (`.rdmshare` / `#k=…`): encrypts the compressed `.rdm` payload in the browser with AES-256-GCM; the decryption key stays in the URL hash fragment (`#k=…`) and never leaves your workstation over HTTP.
+- Signed review notes (`.rdmreview`): reviewers attach timestamped comments signed with an Ed25519 keypair and export a portable `.rdmreview` bundle verifiable completely offline.

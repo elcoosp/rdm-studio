@@ -11,15 +11,162 @@ interface Props {
   locale?: SiteLocale;
 }
 
+const makeRdmProject = (
+  name: string,
+  nodes: { id: number; x: number; y: number; z: number }[],
+  beams: { id: number; n1: number; n2: number; section_id: string; material_id: string }[],
+  supports: { node_id: number; ux: boolean; uy: boolean; uz: boolean; rx: boolean; ry: boolean; rz: boolean }[],
+  loads: unknown[],
+) => ({
+  schema_version: "1.0",
+  name,
+  structure: {
+    nodes,
+    beams,
+    supports,
+    loads,
+    self_weight_enabled: true,
+    national_annex: "FR",
+  },
+});
+
 const STARTER_BUNDLE = {
   kit: "RDM Studio Eurocode Starter Pack v2.7.0",
   standards: ["EN 1990", "EN 1991-1-1 / 1-3 / 1-4", "EN 1993-1-1 / 1-8", "EN 1995-1-1", "EN 1997-1", "EN 1998-1"],
   templates: [
-    { slug: "portal-frame", name: "Portique industriel IPE 300 — ELU / ELS / Flambement", norm: "EN 1993-1-1 §6.3" },
-    { slug: "warren-truss", name: "Treillis Warren 18 m — Flèche & barres comprimées", norm: "EN 1993-1-1 §6.2" },
-    { slug: "continuous-beam", name: "Poutre continue 3 travées — Enveloppes & convoi LM1", norm: "EN 1991-2" },
-    { slug: "cantilever", name: "Console encastrée — Déversement & contrôle flèche L/250", norm: "EN 1993-1-1 §6.3.2" },
-    { slug: "naval-cradle", name: "Berceau de levage naval — Combinaisons dynamiques", norm: "EN 1990 / EC3" },
+    {
+      slug: "portal-frame",
+      name: "Portique industriel IPE 300 — ELU / ELS / Flambement",
+      norm: "EN 1993-1-1 §6.3",
+      project: makeRdmProject(
+        "Portique industriel 18 m (EC3)",
+        [
+          { id: 1, x: 0, y: 0, z: 0 },
+          { id: 2, x: 0, y: 0, z: 6 },
+          { id: 3, x: 18, y: 0, z: 6 },
+          { id: 4, x: 18, y: 0, z: 0 },
+        ],
+        [
+          { id: 1, n1: 1, n2: 2, section_id: "HEA 200", material_id: "S235JR" },
+          { id: 2, n1: 2, n2: 3, section_id: "IPE 300", material_id: "S235JR" },
+          { id: 3, n1: 3, n2: 4, section_id: "HEA 200", material_id: "S235JR" },
+        ],
+        [
+          { node_id: 1, ux: true, uy: true, uz: true, rx: true, ry: true, rz: true },
+          { node_id: 4, ux: true, uy: true, uz: true, rx: true, ry: true, rz: true },
+        ],
+        [
+          { kind: "Distributed", beam_id: 2, case: "G", qx: 0, qy: 0, qz: -6000 },
+          { kind: "Distributed", beam_id: 2, case: "Q", qx: 0, qy: 0, qz: -9000 },
+        ],
+      ),
+    },
+    {
+      slug: "warren-truss",
+      name: "Treillis Warren 12 m — Flèche & barres comprimées",
+      norm: "EN 1993-1-1 §6.2",
+      project: makeRdmProject(
+        "Treillis Warren 12 m (EC3)",
+        [
+          { id: 1, x: 0, y: 0, z: 0 },
+          { id: 2, x: 4, y: 0, z: 0 },
+          { id: 3, x: 8, y: 0, z: 0 },
+          { id: 4, x: 12, y: 0, z: 0 },
+          { id: 5, x: 2, y: 0, z: 2 },
+          { id: 6, x: 6, y: 0, z: 2 },
+          { id: 7, x: 10, y: 0, z: 2 },
+        ],
+        [
+          { id: 1, n1: 1, n2: 2, section_id: "HEA 160", material_id: "S235JR" },
+          { id: 2, n1: 2, n2: 3, section_id: "HEA 160", material_id: "S235JR" },
+          { id: 3, n1: 3, n2: 4, section_id: "HEA 160", material_id: "S235JR" },
+          { id: 4, n1: 5, n2: 6, section_id: "HEA 160", material_id: "S235JR" },
+          { id: 5, n1: 6, n2: 7, section_id: "HEA 160", material_id: "S235JR" },
+          { id: 6, n1: 1, n2: 5, section_id: "CHS 114.3x4", material_id: "S235JR" },
+          { id: 7, n1: 5, n2: 2, section_id: "CHS 114.3x4", material_id: "S235JR" },
+          { id: 8, n1: 2, n2: 6, section_id: "CHS 114.3x4", material_id: "S235JR" },
+          { id: 9, n1: 6, n2: 3, section_id: "CHS 114.3x4", material_id: "S235JR" },
+          { id: 10, n1: 3, n2: 7, section_id: "CHS 114.3x4", material_id: "S235JR" },
+          { id: 11, n1: 7, n2: 4, section_id: "CHS 114.3x4", material_id: "S235JR" },
+        ],
+        [
+          { node_id: 1, ux: true, uy: true, uz: true, rx: true, ry: false, rz: true },
+          { node_id: 4, ux: false, uy: true, uz: true, rx: true, ry: false, rz: true },
+        ],
+        [
+          { kind: "Nodal", node_id: 5, case: "Q", fx: 0, fy: 0, fz: -25000, mx: 0, my: 0, mz: 0 },
+          { kind: "Nodal", node_id: 6, case: "Q", fx: 0, fy: 0, fz: -25000, mx: 0, my: 0, mz: 0 },
+          { kind: "Nodal", node_id: 7, case: "Q", fx: 0, fy: 0, fz: -25000, mx: 0, my: 0, mz: 0 },
+        ],
+      ),
+    },
+    {
+      slug: "continuous-beam",
+      name: "Poutre continue 3 travées — Enveloppes & convoi LM1",
+      norm: "EN 1991-2",
+      project: makeRdmProject(
+        "Poutre continue 3x6 m (IPE 300)",
+        [
+          { id: 1, x: 0, y: 0, z: 0 },
+          { id: 2, x: 6, y: 0, z: 0 },
+          { id: 3, x: 12, y: 0, z: 0 },
+          { id: 4, x: 18, y: 0, z: 0 },
+        ],
+        [
+          { id: 1, n1: 1, n2: 2, section_id: "IPE 300", material_id: "S235JR" },
+          { id: 2, n1: 2, n2: 3, section_id: "IPE 300", material_id: "S235JR" },
+          { id: 3, n1: 3, n2: 4, section_id: "IPE 300", material_id: "S235JR" },
+        ],
+        [
+          { node_id: 1, ux: true, uy: true, uz: true, rx: true, ry: false, rz: true },
+          { node_id: 2, ux: false, uy: true, uz: true, rx: true, ry: false, rz: true },
+          { node_id: 3, ux: false, uy: true, uz: true, rx: true, ry: false, rz: true },
+          { node_id: 4, ux: false, uy: true, uz: true, rx: true, ry: false, rz: true },
+        ],
+        [
+          { kind: "Distributed", beam_id: 1, case: "Q", qx: 0, qy: 0, qz: -12000 },
+          { kind: "Distributed", beam_id: 2, case: "Q", qx: 0, qy: 0, qz: -12000 },
+          { kind: "Distributed", beam_id: 3, case: "Q", qx: 0, qy: 0, qz: -12000 },
+        ],
+      ),
+    },
+    {
+      slug: "cantilever",
+      name: "Console encastrée — Déversement & contrôle flèche L/250",
+      norm: "EN 1993-1-1 §6.3.2",
+      project: makeRdmProject(
+        "Console encastree 4 m (HEA 200)",
+        [
+          { id: 1, x: 0, y: 0, z: 0 },
+          { id: 2, x: 4, y: 0, z: 0 },
+        ],
+        [{ id: 1, n1: 1, n2: 2, section_id: "HEA 200", material_id: "S235JR" }],
+        [{ node_id: 1, ux: true, uy: true, uz: true, rx: true, ry: true, rz: true }],
+        [{ kind: "Nodal", node_id: 2, case: "Q", fx: 0, fy: 0, fz: -18000, mx: 0, my: 0, mz: 0 }],
+      ),
+    },
+    {
+      slug: "naval-cradle",
+      name: "Berceau de levage naval — Combinaisons dynamiques",
+      norm: "EN 1990 / EC3",
+      project: makeRdmProject(
+        "Berceau de levage 2.4 m (IPE 200 S355)",
+        [
+          { id: 1, x: 0, y: 0, z: 0 },
+          { id: 2, x: 1.2, y: 0, z: 0 },
+          { id: 3, x: 2.4, y: 0, z: 0 },
+        ],
+        [
+          { id: 1, n1: 1, n2: 2, section_id: "IPE 200", material_id: "S355J2" },
+          { id: 2, n1: 2, n2: 3, section_id: "IPE 200", material_id: "S355J2" },
+        ],
+        [
+          { node_id: 1, ux: true, uy: true, uz: true, rx: true, ry: false, rz: true },
+          { node_id: 3, ux: false, uy: true, uz: true, rx: true, ry: false, rz: true },
+        ],
+        [{ kind: "Nodal", node_id: 2, case: "Q", fx: 0, fy: 23500, fz: -76500, mx: 0, my: 0, mz: 0 }],
+      ),
+    },
   ],
 };
 

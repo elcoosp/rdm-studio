@@ -1,70 +1,72 @@
 ---
 title: Reports and BIM exports
-description: Produce the vector A4 PDF calculation note, the structured .docx, the SHA-256 fingerprint and ?p= share links — then export IFC4, SAF, OpenSees TCL, glTF, .rdm and CSV for downstream tools.
+description: Produce the vector A4 PDF calculation note with custom firm logo, Page-1 executive summary, modal masses, global buckling αcr, structured .docx, SHA-256 fingerprint, encrypted .rdmshare links, and BIM exports (IFC4, SAF, OpenSees TCL, glTF, CSV).
 sidebar:
   order: 7
 ---
 
 import DocMedia from '../../../components/DocMedia.astro';
 
-The Rapport step is where the model becomes a deliverable. Everything is generated
-locally — the PDF renderer, the .docx writer and every BIM exporter run in the tab.
+The **Rapport** step turns your solved structural model into an auditable engineering deliverable. Everything runs 100 % locally in your browser — the Takumi vector PDF renderer, the `.docx` generator, the SHA-256 hasher, and every BIM exporter execute on your machine with zero cloud upload.
 
-<DocMedia
-  id="report-pdf-a4"
-  type="screenshot"
-/>
+<DocMedia id="report-pdf-a4" type="screenshot" />
 
-## The vector A4 PDF note
+## BET Firm Branding & Custom Logo
 
-The note uses the Takumi vector renderer (not a raster screenshot): selectable text,
-embedded Inter and JetBrains Mono faces, and hairline tables that print cleanly on
-any printer. The cover carries the firm branding fields of the Firm Branding option (€29/month) — bureau
-name, address, logo — followed by the model summary, the combination table, the
-reactions, the EC3 verification table and the deflection checks. Page breaks respect
-`break-inside: avoid` on tables and section figures.
+In **Édition & branding** (`⌘K`), engineering offices can configure their firm name, signing engineer, checking engineer, revision index, and upload a **custom firm logo** (`PNG`, `SVG`, `JPEG`, or `WebP`, up to `512 KB`, stored locally in `localStorage`). The logo renders automatically in:
 
-## SHA-256 fingerprint and ?p= sharing
+- The **A4 calculation note cover** (`report-cover`),
+- The **Takumi vector PDF** header, and
+- The **structured `.docx`** title block.
 
-Every note embeds the SHA-256 fingerprint of the exact serialized model state that was
-solved — the contresignateur can recompute it from the attached `.rdm` and verify the
-match. The share button compresses the model into the URL itself (`?p=…`, lz-string,
-revalidated by Valibot on read): the link contains the whole project and transits no
-server.
+## Page-1 Executive Summary & Complete Mechanical Tables
 
-<DocMedia
-  id="report-exports-bim"
-  type="screenshot"
-/>
+Directly beneath the cover block, the report opens with a **Design Checks & Stability Summary** banner (`Synthèse des vérifications & stabilité`) summarizing:
 
-## Structured .docx
+1. **Max ULS utilization (`η_max`)** with the governing member ID and Eurocode clause (`Mb,Rd`, `Npl,Rd`, `Von Mises`, etc.),
+2. **Max SLS deflection (`δ_max`)** in millimetres alongside its span ratio (`L/…`),
+3. **Global elastic critical load factor (`α_cr`)** and EN 1993-1-1 §5.2.1 sway classification (`Non-sway ≥ 10` vs `Sway < 10`), and
+4. **Fundamental eigenfrequency (`f₁`)** and period (`T₁ = 1 / f₁`).
 
-The Word export is structured, not a text dump: heading levels, real tables, and
-figure placeholders survive round-trip editing so the note can be extended inside a
-bureau's own template.
+When you open the **Rapport** step, the solver automatically computes and populates all mechanical tables without requiring manual sub-tab visits:
+
+- **Natural frequencies & effective modal masses (`EN 1998-1 §4.3.3.3`)**: `Mode 1..6`, `f (Hz)`, `T (s)`, `Mx (%)`, `My (%)`, `Mz (%)`, and cumulative modal mass `Σ`.
+- **Global buckling & effective column lengths (`EN 1993-1-1 §5.2`)**: global `α_cr`, sway status, and per-column `(N_Ed, k_y, k_z)`.
+- **3D ULS internal forces**: governing `N (kN)`, `Vy (kN)`, `Vz (kN)`, `Mx (kN·m)`, `My (kN·m)`, and `Mz (kN·m)` per member.
+- **Eurocode 3 member verification**: cross-section **Class (`Cl. 1..4`)**, governing **Criterion**, plastic/buckling moment resistance **`Mb,Rd (kN·m)`**, peak von Mises stress **`σ_vM (MPa)`**, reduction factors **`χ_y`, `χ_z`, `χ_LT`**, utilization **`η`**, and pass/fail status.
+
+## SHA-256 fingerprint, `?p=` URLs, and encrypted `.rdmshare`
+
+Every calculation note embeds the **SHA-256 fingerprint** of the exact serialized model state that was solved so a checking engineer (*contresignateur*) can verify byte-level integrity against the `.rdm` source file.
+
+- **Compressed URL (`?p=…`)**: encodes the model directly in the URL (`lz-string`, validated by Valibot on load) with zero server transit.
+- **Encrypted review link (`.rdmshare` / `#k=…`)**: encrypts the project payload client-side with **AES-256-GCM** using a key placed in the URL fragment (`#k=…`, never sent over HTTP) and warns before export if the payload exceeds `2 MB`.
+
+<DocMedia id="report-exports-bim" type="screenshot" />
+
+## Structured `.docx`
+
+The Word export generates real OpenXML headings, formatted tables (including modal frequencies, ULS checks, reactions, and deflections), and figure placeholders so a firm can append custom cover sheets or site photos in Word or LibreOffice.
 
 ## The export matrix
 
 | Export | Target | What it carries |
 | --- | --- | --- |
-| `.rdm` | canonical JSON | nodes, beams, sections, loads, settings — reimportable byte-exact |
-| IFC4 | BIM authoring | IfcBeam/IfcColumn entities with profile geometry |
-| SAF | EN 1993-1-1 structural analysis | members, sections, materials, load cases |
-| OpenSees TCL | research workflows | nodes, elements, elastic section commands |
-| glTF | 3D web viewer | mesh geometry with member colors |
-| CSV | spreadsheets | reactions, verifications, deflections |
+| `.rdm` | Canonical JSON | Nodes, beams, surfaces, sections, loads, settings — reimportable byte-exact |
+| `.rdmshare` / `.rdmreview` | Encrypted & signed review | AES-256-GCM encrypted snapshot + offline Ed25519-signed review comments |
+| IFC4 | BIM authoring | `IfcBeam` / `IfcColumn` entities with profile geometry |
+| SAF | EN 1993-1-1 structural analysis | Members, sections, materials, load cases |
+| OpenSees TCL | Research workflows | Nodes, elements, elastic section commands |
+| glTF | 3D web viewer | Mesh geometry with member utilization colors |
+| CSV | Spreadsheets | Reactions, verifications, deflections |
 
-The standalone 3D HTML export inlines `three.module.js` (three@0.187 ships
-`build/three.module.js` — no `three.min.js`) so a reviewer can orbit the deformed
-model from a single emailed file, offline.
+The standalone 3D HTML export inlines `three.module.js` so a reviewer can orbit the deformed model offline from a single file.
 
 ## Copy-for-Excel TSV
 
-Each report table exposes `Copier pour Excel`: tab-separated values with French
-decimal commas and non-breaking space units (`235 MPa`, `4,82 mm`), pasting directly
-into a spreadsheet without reformatting.
+Every report table exposes `Copier pour Excel`: tab-separated values with locale-formatted decimals and units (`235 MPa`, `4,82 mm`) ready to paste directly into Excel or LibreOffice Calc.
 
 ## Next steps
 
-- What the tables contain: [Results and section cut](/guides/results-and-section-cut/).
+- Time-history dynamics & foundations: [Dynamics, footings and signed reviews](/guides/dynamics-and-footings/).
 - Verify before you sign: [EC3 check and optimizer](/guides/ec3-check-and-optimizer/).

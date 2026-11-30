@@ -1,71 +1,72 @@
 ---
 title: Notes de calcul et exports BIM
-description: Produire la note de calcul PDF A4 vectorielle, le .docx structuré, l'empreinte SHA-256 et les liens de partage ?p= — puis exporter IFC4, SAF, OpenSees TCL, glTF, .rdm et CSV pour les outils aval.
+description: Produire la note de calcul PDF A4 vectorielle avec logo du bureau d'études, synthèse Page 1, masses modales, flambement global αcr, .docx structuré, empreinte SHA-256, liens chiffrés .rdmshare et exports BIM (IFC4, SAF, OpenSees TCL, glTF, CSV).
 sidebar:
   order: 7
 ---
 
 import DocMedia from '../../../../components/DocMedia.astro';
 
-L'étape Rapport transforme le modèle en livrable. Tout se génère localement — le
-rendeur PDF, le rédacteur .docx et chaque exportateur BIM tournent dans l'onglet.
+L'étape **Rapport** transforme le modèle calculé en un livrable d'ingénierie auditable. Tout s'exécute à 100 % localement sur votre poste — le rendeur PDF vectoriel Takumi, le générateur `.docx`, le calcul d'empreinte SHA-256 et chaque exportateur BIM tournent dans l'onglet sans aucun envoi vers le cloud.
 
-<DocMedia
-  id="report-pdf-a4"
-  type="screenshot"
-/>
+<DocMedia id="report-pdf-a4" type="screenshot" />
 
-## La note PDF A4 vectorielle
+## Branding Bureau d'Études & logo personnalisé
 
-La note utilise le rendeur vectoriel Takumi (pas une capture raster) : texte
-sélectionnable, polices Inter et JetBrains Mono embarquées, et tableaux à filets fins
-qui s'impriment proprement sur n'importe quelle imprimante. La couverture porte les
-champs de branding de l'option Bureau d'Études (29 €/mois) — raison sociale, adresse, logo —
-suivis de la synthèse du modèle, du tableau des combinaisons, des réactions, du
-tableau de vérification EC3 et des contrôles de flèche. Les sauts de page respectent
-`break-inside: avoid` sur les tableaux et les figures de section.
+Dans **Édition & branding** (`⌘K`), le bureau d'études renseigne sa raison sociale, l'ingénieur projeteur, le vérificateur, l'indice de révision et peut importer son **propre logo** (`PNG`, `SVG`, `JPEG` ou `WebP`, jusqu'à `512 Ko`, conservé localement dans `localStorage`). Le logo s'affiche automatiquement dans :
 
-## Empreinte SHA-256 et partage ?p=
+- Le **cartouche de couverture A4** (`report-cover`),
+- L'en-tête du **PDF vectoriel Takumi**, et
+- Le cartouche du document **Word `.docx`**.
 
-Chaque note embarque l'empreinte SHA-256 de l'état sérialisé exact du modèle qui a été
-résolu — le contresignateur peut la recalculer depuis le `.rdm` attaché et vérifier la
-correspondance. Le bouton de partage compresse le modèle dans l'URL elle-même
-(`?p=…`, lz-string, revalidé par Valibot à la relecture) : le lien contient tout le
-projet et ne transite par aucun serveur.
+## Synthèse Page 1 & tableaux mécaniques complets
 
-<DocMedia
-  id="report-exports-bim"
-  type="screenshot"
-/>
+Dès le haut de la Page 1, l'encadré **Synthèse des vérifications & stabilité** récapitule les indicateurs déterminants :
 
-## .docx structuré
+1. **Taux de travail maximal ELU (`η_max`)** avec la barre et l'article déterminant (`Mb,Rd`, `Npl,Rd`, `Von Mises`, etc.),
+2. **Flèche maximale ELS (`δ_max`)** en millimètres et son élancement relatif (`L/…`),
+3. **Facteur de charge critique global (`α_cr`)** et classification EN 1993-1-1 §5.2.1 (`Non-sway ≥ 10` ou `Sway < 10`), et
+4. **Fréquence propre fondamentale (`f₁`)** et période associée (`T₁ = 1 / f₁`).
 
-L'export Word est structuré, pas un déversoir de texte : niveaux de titres, vrais
-tableaux et emplacements de figures survivent à l'édition aller-retour pour que la
-note puisse être prolongée dans le gabarit d'un bureau d'études.
+À l'ouverture de l'onglet **Rapport**, le solveur calcule et remplit automatiquement l'ensemble des tableaux sans manipulation préalable :
 
-## La matrice d'exports
+- **Fréquences propres & masses modales effectives (`EN 1998-1 §4.3.3.3`)** : `Mode 1..6`, `f (Hz)`, `T (s)`, `Mx (%)`, `My (%)`, `Mz (%)` et somme cumulée `Σ`.
+- **Auto-flambement global & longueurs efficaces (`EN 1993-1-1 §5.2`)** : `α_cr` global, sensibilité au 2nd ordre et facteurs `(N_Ed, k_y, k_z)` par poteau.
+- **Efforts internes 3D à l'ELU** : `N (kN)`, `Vy (kN)`, `Vz (kN)`, `Mx (kN·m)`, `My (kN·m)` et `Mz (kN·m)` déterminants par barre.
+- **Vérification Eurocode 3** : **Classe (`Cl. 1..4`)**, **Critère** déterminant, moment résistant **`Mb,Rd (kN·m)`**, contrainte de von Mises **`σ_vM (MPa)`**, coefficients **`χ_y`, `χ_z`, `χ_LT`**, taux **`η`** et statut.
+
+## Empreinte SHA-256, partage `?p=` et liens chiffrés `.rdmshare`
+
+Chaque note embarque l'**empreinte SHA-256** de l'état sérialisé exact du modèle calculé afin que le contresignateur puisse vérifier l'intégrité binaire vis-à-vis du fichier `.rdm`.
+
+- **URL compressée (`?p=…`)** : encode le modèle dans l'URL (`lz-string`, revalidé par Valibot à la lecture) sans passer par un serveur.
+- **Lien de revue chiffré (`.rdmshare` / `#k=…`)** : chiffre le projet côté client en **AES-256-GCM** avec la clé placée dans le fragment d'URL (`#k=…`, jamais transmis en HTTP) et avertit avant export si la taille dépasse `2 Mo`.
+
+<DocMedia id="report-exports-bim" type="screenshot" />
+
+## Export `.docx` structuré
+
+L'export Word génère de vrais niveaux de titres OpenXML et de vrais tableaux (fréquences propres, vérifications ELU, réactions d'appui, flèches) pour permettre au bureau d'études d'insérer ses propres pages de garde ou photos de chantier sous Word ou LibreOffice.
+
+## Matrice des exports
 
 | Export | Cible | Contenu |
 | --- | --- | --- |
-| `.rdm` | JSON canonique | nœuds, barreaux, sections, charges, réglages — réimportable à l'identique |
-| IFC4 | BIM | entités IfcBeam/IfcColumn avec géométrie de profils |
-| SAF | analyse de structures EN 1993-1-1 | barreaux, sections, matériaux, cas de charge |
-| OpenSees TCL | workflows de recherche | nœuds, éléments, commandes de sections élastiques |
-| glTF | visionneuse 3D web | géométrie maillée avec couleurs par barreau |
-| CSV | tableurs | réactions, vérifications, flèches |
+| `.rdm` | JSON canonique | Nœuds, barres, surfaces, profilés, charges, réglages — réimportable à l'identique |
+| `.rdmshare` / `.rdmreview` | Revue chiffrée & signée | Instantané chiffré AES-256-GCM + commentaires signés Ed25519 hors-ligne |
+| IFC4 | BIM | Entités `IfcBeam` / `IfcColumn` avec géométrie des profilés |
+| SAF | Calcul de structures EN 1993-1-1 | Barres, sections, matériaux, cas de charge |
+| OpenSees TCL | Recherche & scripts | Nœuds, éléments, commandes de sections élastiques |
+| glTF | Visionneuse 3D | Maillage 3D avec code couleur des taux de travail |
+| CSV | Tableurs | Réactions, vérifications, flèches |
 
-L'export HTML 3D autonome inline `three.module.js` (three@0.187 livre
-`build/three.module.js` — pas de `three.min.js`) : un relecteur peut faire tourner le
-modèle déformé depuis un unique fichier envoyé par e-mail, hors-ligne.
+L'export HTML 3D autonome embarque `three.module.js` afin qu'un relecteur puisse manipuler la déformée 3D hors-ligne depuis un fichier unique.
 
 ## Copier pour Excel (TSV)
 
-Chaque tableau de la note expose `Copier pour Excel` : valeurs tabulées à virgule
-française et unités à espace insécable (`235 MPa`, `4,82 mm`), à coller directement
-dans un tableur sans reformatage.
+Chaque tableau de la note dispose du bouton `Copier pour Excel` : valeurs tabulées avec virgule décimale et unités (`235 MPa`, `4,82 mm`), prêtes à coller directement dans Excel ou LibreOffice Calc.
 
 ## Pour aller plus loin
 
-- Le contenu des tableaux : [Résultats et coupe de section](/fr/guides/results-and-section-cut/).
-- Vérifier avant de signer : [Vérification EC3 et optimiseur](/fr/guides/ec3-check-and-optimizer/).
+- Dynamique temporelle & fondations : Dynamique, fondations et revues signées.
+- Vérifier avant de signer : Vérification EC3 et optimiseur.

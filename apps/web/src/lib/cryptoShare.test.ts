@@ -137,7 +137,7 @@ describe("FX-CRYPTO-VECTORS (deterministic known-answer vectors)", () => {
     const raw = fromBase64Url(toBase64Url(container));
     if (typeof CompressionStream !== "undefined") {
       // When the platform compresses, the flags byte announces deflate-raw.
-      expect(raw[5] & 0b01).toBe(0b01);
+      expect((raw[5] ?? 0) & 0b01).toBe(0b01);
     }
     const plaintext = await decryptRdmc1(container, hexToBytes(KAT_KEY_HEX));
     expect(new TextDecoder().decode(plaintext)).toBe(KAT_MODEL.repeat(4));

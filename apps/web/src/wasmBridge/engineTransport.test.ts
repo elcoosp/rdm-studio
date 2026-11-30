@@ -170,12 +170,12 @@ describe("TauriTransport (M18.11 desktop shell)", () => {
       return { endpoint: args.endpoint, solved: true };
     });
     const transport = new TauriTransport(internals);
-    await expect(transport.call("solve", { project: 1 })).resolves.toEqual({
-      endpoint: "solve",
+    await expect(transport.call("build_combinations_v2_json", { project: 1 })).resolves.toEqual({
+      endpoint: "build_combinations_v2_json",
       solved: true,
     });
     expect(internals.invokes[0]?.cmd).toBe("engine_call");
-    expect(internals.invokes[0]?.args).toMatchObject({ endpoint: "solve" });
+    expect(internals.invokes[0]?.args).toMatchObject({ endpoint: "build_combinations_v2_json" });
     expect(transport.inflight).toBe(0);
   });
 
@@ -186,7 +186,7 @@ describe("TauriTransport (M18.11 desktop shell)", () => {
       });
     });
     const transport = new TauriTransport(internals);
-    const error = await transport.call("solve", {}).catch((e: unknown) => e);
+    const error = await transport.call("build_combinations_v2_json", {}).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toBe("unstable mechanism: 1 unrestrained node");
     expect((error as Error & { kind?: string }).kind).toBe("UnstableMechanism");
@@ -197,7 +197,7 @@ describe("TauriTransport (M18.11 desktop shell)", () => {
       throw new Error("ipc channel closed");
     });
     const transport = new TauriTransport(internals);
-    await expect(transport.call("catalog_sections")).rejects.toThrow("ipc channel closed");
+    await expect(transport.call("export_bim")).rejects.toThrow("ipc channel closed");
   });
 
   it("the binary lane returns raw bytes without a JSON string copy", async () => {
@@ -242,7 +242,7 @@ describe("TauriTransport (M18.11 desktop shell)", () => {
     });
     const transport = new TauriTransport(internals);
     const ticks: [number, number][] = [];
-    const reply = await transport.callWithProgress("solve", {}, (done, total) => {
+    const reply = await transport.callWithProgress("build_combinations_v2_json", [{}], (done, total) => {
       ticks.push([done, total]);
     });
     expect(reply).toEqual({ cases: 5 });
@@ -263,7 +263,7 @@ describe("TauriTransport (M18.11 desktop shell)", () => {
     const internals = fakeInternals(() => ({}));
     const transport = new TauriTransport(internals);
     transport.dispose();
-    await expect(transport.call("solve", {})).rejects.toThrow("disposed");
+    await expect(transport.call("build_combinations_v2_json", {})).rejects.toThrow("disposed");
   });
 
   it("isTauriRuntime is false in the plain vitest DOM and null internals fall back to the worker lane", () => {
@@ -274,7 +274,7 @@ describe("TauriTransport (M18.11 desktop shell)", () => {
       posted.push(request);
     });
     expect(transport.kind).toBe("wasm-worker");
-    transport.call("solve", {});
+    transport.call("build_combinations_v2_json", {});
     expect(posted).toHaveLength(1);
   });
 

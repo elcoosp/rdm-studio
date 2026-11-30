@@ -144,6 +144,25 @@ function ReportPage() {
   const [hasExported, setHasExported] = useState(false);
   const [wasemEmitted, setWasemEmitted] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [surfaceResult, setSurfaceResult] = useState<SurfaceResult | null>(null);
+
+  useEffect(() => {
+    const surfaces = project.structure.surfaces ?? [];
+    if (surfaces.length === 0) {
+      setSurfaceResult(null);
+      return;
+    }
+    let cancelled = false;
+    void feaClient
+      .solveSurface({ surfaces, contour_quantity: "von_mises_top" })
+      .then((result) => {
+        if (!cancelled) setSurfaceResult(result);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [project.structure.surfaces]);
   // v2.1.1: ReportBuilder registers its .docx exporter so the rail-top
   // `Word (.docx)` button shares the SAME cover/chapter payload.
   const docxExportRef = useRef<() => void>(() => undefined);

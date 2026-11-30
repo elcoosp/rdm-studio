@@ -91,7 +91,9 @@ export type TelemetryEventKind =
   | "dynamics_solve_started"
   | "footing_designed"
   | "share_link_created"
-  | "review_comment_added";
+  | "review_comment_added"
+  // M18: .rdmx vault encryption
+  | "project_encrypted";
 
 export interface TelemetryEvent {
   kind: TelemetryEventKind;
@@ -169,6 +171,7 @@ const ALLOWLIST: Record<TelemetryEventKind, string[]> = {
   footing_designed: ["supports", "kind"],
   share_link_created: ["chars"],
   review_comment_added: ["anchor"],
+  project_encrypted: ["remember"],
 };
 
 // Search-term fields — truncated to 24 safe chars `[a-zA-Z0-9._ -]`.

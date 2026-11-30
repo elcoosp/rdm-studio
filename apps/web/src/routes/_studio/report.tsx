@@ -408,7 +408,10 @@ function ReportPage() {
           {/* M15 Part 2: Coques & dalles — Wood–Armer moments for surfaces,
               rendered whenever the project defines at least one surface. */}
           {(project.structure.surfaces ?? []).length > 0 ? (
-            <CoquesReportChapter surfaces={project.structure.surfaces ?? []} />
+            <CoquesReportChapter
+              surfaces={project.structure.surfaces ?? []}
+              surfaceResult={surfaceResult}
+            />
           ) : null}
           {/* M12.5: advanced analyses chapters render whenever present. */}
           <ConnectionReportChapter />
@@ -876,48 +879,11 @@ function DriftReportChapter(): React.ReactElement | null {
  */
 function CoquesReportChapter({
   surfaces,
+  surfaceResult,
 }: {
   surfaces: { id: number; thickness: number; material_id: string }[];
+  surfaceResult: SurfaceResult | null;
 }): React.ReactElement | null {
-  const [surfaceResult, setSurfaceResult] = useState<SurfaceResult | null>(null);
-  const [surfaceError, setSurfaceError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (surfaces.length === 0) {
-      setSurfaceResult(null);
-      return;
-    }
-    const s = surfaces[0];
-    let cancelled = false;
-    void feaClient
-      .solveSurface({
-        surfaces,
-        contour_quantity: "von_mises_top",
-      })
-      .then((result) => {
-        if (!cancelled) setSurfaceResult(result);
-      })
-      .catch((err) => {
-        if (!cancelled) setSurfaceError(String(err));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [surfaces]);
-
-  if (surfaceError !== null) {
-    return (
-      <section className="mt-4" data-testid="report-coques-chapter">
-        <h3 className="text-[15px] font-semibold">
-          <Trans>Coques &amp; dalles — Moments Wood–Armer</Trans>
-        </h3>
-        <p className="mt-0.5 text-[12px] text-ink-secondary">
-          <Trans>Impossible de calculer la surface : {surfaceError}</Trans>
-        </p>
-      </section>
-    );
-  }
-
   if (surfaceResult === null) {
     return null;
   }
@@ -1748,7 +1714,57 @@ function ReportBuilder({
               level.passed ? "vérifié" : "NON VERIFIÉ",
             ]),
           });
-        }
+      }
+      // M15 Part 2: Coques & dalles — Wood–Armer moments in .docx.
+      if (chapter.id === "coques" && enabled.has("coques") && surfaceResult !== null) {
+        const wa = surfaceResult.wood_armer ?? [];
+        out.push({
+          kind: "table",
+          caption:
+            language === "en"
+              ? "Slabs / walls — Wood–Armer moments (first element)"
+              : "Coques & dalles — Moments Wood–Armer (1er élément)",
+          header: ["Grandeur", "Valeur", "Unité"],
+          rows: [
+            [
+              "Von Mises max (face sup.)",
+              (
+                (Math.max(...surfaceResult.element_von_mises, 1e-12) / 1e6).toFixed(1).replace(
+                  ".",
+                  ",",
+                )
+              ),
+              "MPa",
+            ],
+            [
+              "Flèche |uz| max",
+              (surfaceResult.peak_uz * 1000).toFixed(2).replace(".", ","),
+              "mm",
+            ],
+            [
+              "ΣF (charge totale)",
+              surfaceResult.load_total[2].toFixed(0).replace(".", ","),
+              "N",
+            ],
+            [
+              "Qualité — élancement",
+              surfaceResult.quality[0].toFixed(1).replace(".", ","),
+              "—",
+            ],
+            [
+              "Qualité — angle min",
+              surfaceResult.quality[1].toFixed(1).replace(".", ","),
+              "deg",
+            ],
+            ...(wa.length > 0
+              ? [[
+                  "Moment Wood–Armer mxt (él. 1)",
+                  wa[0]?.toFixed(0).replace(".", ",") ?? "0",
+                  "N·m/m",
+                ]]
+              : []),
+          ],
+        });
       }
       if (chapter.id === "checks" && enabled.has("checks")) {
         out.push({

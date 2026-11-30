@@ -113,9 +113,41 @@ msgstr "<0><1/>Cas de charges & combinaisons EN 1990</0>"
 msgid "<0><1/>Déplacement imposé (Δ)</0>"
 msgstr "<0><1/>Déplacement imposé (Δ)</0>"
 
+#: src/routes/_marketing/privacy.tsx
+msgid "<0>Aucun appel réseau :</0> le moteur de calcul, les vérifications Eurocode et l'interface s'exécutent intégralement dans votre navigateur ou dans l'application de bureau. Aucune fonction ne construit d'URL distante."
+msgstr "<0>Kein Netzwerkaufruf:</0> Der Solver, die Eurocode-Prüfungen und die Oberfläche laufen vollständig in Ihrem Browser oder in der Desktop-Anwendung. Keine Funktion baut eine entfernte URL auf.\""
+
 #: src/components/EncryptProjectModal.tsx
 msgid "<0>Aucune récupération possible</0> : si vous perdez cette phrase secrète, le projet est définitivement illisible. Il n'existe ni service de récupération, ni copie de secours."
 msgstr ""
+
+#: src/routes/_marketing/privacy.tsx
+msgid "<0>Capture de paquets :</0> lancez <1>tcpdump -i any 'tcp or udp'</1> (ou Wireshark) pendant une session complète — modélisation, calcul, rapport, export, chiffrement : aucune trame à destination d'une adresse hors de la machine (hors résolution mDNS locale du poste)."
+msgstr "<0>Paketerfassung:</0> Führen Sie <1>tcpdump -i any 'tcp or udp'</1> (oder Wireshark) während einer vollen Sitzung aus — Modellierung, Berechnung, Bericht, Export, Verschlüsselung: kein Frame verlässt die Maschine (abgesehen von der lokalen mDNS-Auflösung des Arbeitsplatzes).\""
+
+#: src/routes/_marketing/privacy.tsx
+msgid "<0>Fichiers locaux uniquement :</0> les projets <1>.rdm</1>, les conteneurs chiffrés <2>.rdmx</2>, les revues <3>.rdmreview</3> et les instantanés de partage <4>.rdmshare</4> sont écrits et lus par vous, sur votre poste."
+msgstr "<0>Nur lokale Dateien:</0> Die Projekte <1>.rdm</1>, die verschlüsselten Container <2>.rdmx</2>, die Prüfberichte <3>.rdmreview</3> und die Freigabe-Snapshots <4>.rdmshare</4> werden von Ihnen auf Ihrem Rechner geschrieben und gelesen.\""
+
+#: src/routes/_marketing/privacy.tsx
+msgid "<0>Journalisation de crash locale :</0> en cas d'incident, un rapport sanitisé est écrit dans le dossier de données de l'application (<1>crash-logs/</1>) ; il n'est <2>jamais</2> envoyé automatiquement — c'est vous qui décidez de le joindre à un ticket."
+msgstr "<0>Lokale Crash-Aufzeichnung:</0> Im Fehlerfall wird ein bereinigter Bericht in den Anwendungsdatenordner geschrieben (<1>crash-logs/</1>); er wird <2>nie</2> automatisch gesendet — Sie entscheiden, ob Sie ihn einem Ticket beilegen.\""
+
+#: src/routes/_marketing/privacy.tsx
+msgid "<0>Mises à jour manuelles :</0> l'application de bureau vérifie un manifeste signé <1>que vous importez</1>. Aucun client HTTP ne sonde un serveur de mise à jour."
+msgstr "<0>Manuelle Updates:</0> Die Desktop-Anwendung prüft ein signiertes Manifest, <1>das Sie importieren</1>. Kein HTTP-Client fragt einen Update-Server ab.\""
+
+#: src/routes/_marketing/privacy.tsx
+msgid "<0>Pare-feu :</0> bloquez en sortie tous les domaines pour les postes exécutant RDM Studio — l'application fonctionne à l'identique hors ligne. Un poste <1>jamais connecté</1> installe et exécute l'application sans aucune erreur réseau."
+msgstr "<0>Firewall:</0> Sperren Sie alle ausgehenden Domänen für die Rechner, auf denen RDM Studio läuft — die Anwendung funktioniert offline identisch. Ein <1>nie verbundener</1> Arbeitsplatz installiert und startet sie ohne jeden Netzwerkfehler.\""
+
+#: src/routes/_marketing/privacy.tsx
+msgid "<0>Reproductibilité :</0> les artefacts de bureau publiés sont reproductibles (<1>scripts/repro-check.sh</1>) et accompagnés d'un SBOM CycloneDX et d'un récapitulatif SHA256 — vous auditez l'exact binaire que vous exécutez."
+msgstr "<0>Reproduzierbarkeit:</0> Die veröffentlichten Desktop-Artefakte sind reproduzierbar (<1>scripts/repro-check.sh</1>) und mit einem CycloneDX-SBOM sowie einer SHA256-Übersicht versehen — Sie auditieren exakt die Binärdatei, die Sie ausführen.\""
+
+#: src/routes/_marketing/privacy.tsx
+msgid "<0>Sandbox réseau :</0> exécutez le binaire de bureau dans un namespace sans réseau : <1>unshare -n ./rdm-studio</1> puis <2>strace -f -e trace=connect -o /tmp/rdm.strace</2> — le journal attendu ne contient <3>aucun</3> appel <4>connect()</4>. C'est exactement le job CI <5>desktop-zero-egress</5> exécuté à chaque release."
+msgstr "<0>Netzwerk-Sandbox:</0> Führen Sie die Desktop-Binärdatei in einem Namespace ohne Netzwerk aus: <1>unshare -n ./rdm-studio</1>, dann <2>strace -f -e trace=connect -o /tmp/rdm.strace</2> — das erwartete Protokoll enthält <3>keinen</3> einzigen <4>connect()</4>-Aufruf. Das ist exakt der CI-Job <5>desktop-zero-egress</5>, der bei jedem Release läuft.\""
 
 #: src/routes/_marketing/index.tsx
 msgid "0 octet cloud"
@@ -279,6 +311,10 @@ msgstr "Activer Plan 2D & recalculer"
 #: src/components/StudioM12Panels.tsx
 msgid "affecter la sélection"
 msgstr "affecter la sélection"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Affirmation couverte"
+msgstr "Abgedeckte Aussage\""
 
 #: src/components/StudioM12Panels.tsx
 msgid "Ajouter"
@@ -540,6 +576,10 @@ msgstr "No results — run a solve on Step 4."
 msgid "Aucun résultat."
 msgstr "Aucun résultat."
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Aucun SDK d'analytics, aucun rapport de crash automatique"
+msgstr "Kein Analytics-SDK, kein automatischer Crash-Bericht\""
+
 #: src/releases/userChangelog.ts
 msgid "Aucun serveur de licence : la clé est vérifiée hors ligne dans le navigateur."
 msgstr "Aucun serveur de licence : la clé est vérifiée hors ligne dans le navigateur."
@@ -551,6 +591,14 @@ msgstr "Aucune charge définie — choisissez un scénario d'accélération ou a
 #: src/routes/_marketing/legal.tsx
 msgid "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Aucune donnée ne quitte cette machine"
+msgstr "Keine Daten verlassen diese Maschine\""
+
+#: src/components/SettingsPopover.tsx
+msgid "Aucune donnée ne quitte cette machine — <0>en savoir plus</0>"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Aucune donnée ne quitte votre poste : calcul f64, chiffrement et exports restent locaux."
@@ -583,6 +631,14 @@ msgstr ""
 #: src/routes/_studio/loads.tsx
 msgid "Aucune travée continue détectée (barres alignées X + appuis Uz)"
 msgstr "Aucune travée continue détectée (barres alignées X + appuis Uz)"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Aucune URL distante dans les JS/WASM/HTML/polices/icônes livrées"
+msgstr "Keine entfernte URL in den ausgelieferten JS/WASM/HTML/Schriften/Ikonen\""
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Audit statique des livrables"
+msgstr "Statischer Audit der ausgelieferten Artefakte"
 
 #: src/routes/_studio/report.tsx
 msgid "Auteur"
@@ -873,6 +929,10 @@ msgstr "Chaque échec de calcul devient un diagnostic pédagogique : cause, memb
 #: src/releases/userChangelog.ts
 msgid "Chaque état (étape, sélection, outil) vit dans l'URL : partagez un lien exact vers votre vue d'atelier."
 msgstr "Chaque état (étape, sélection, outil) vit dans l'URL : partagez un lien exact vers votre vue d'atelier."
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Chaque garantie ci-dessus est couverte par une vérification automatisée du dépôt :"
+msgstr "Jede obige Garantie ist durch eine automatisierte Repository-Prüfung abgedeckt:\""
 
 #: src/releases/userChangelog.ts
 msgid "Chaque groupe nommé apparaît comme une ligne unique avec les badges des membres couverts."
@@ -1185,6 +1245,14 @@ msgstr "Conditions aux limites RDM 7"
 msgid "Conditions Générales d'Utilisation & de Vente"
 msgstr "Conditions Générales d'Utilisation & de Vente"
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Confidentialité"
+msgstr "Datenschutz\""
+
+#: src/routes/_marketing.tsx
+msgid "Confidentialité — zéro fuite de données"
+msgstr ""
+
 #: src/routes/_marketing.tsx
 #: src/routes/_marketing/legal.tsx
 msgid "Confidentialité RGPD"
@@ -1226,6 +1294,10 @@ msgstr "Prüfen Sie die Zusammenfassung auf Seite 1 und die Tabelle der ungewich
 msgid "Conteneur .rdmshare & piste d'audit"
 msgstr ""
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Content-Security-Policy sans remote"
+msgstr "Content-Security-Policy ohne Remote\""
+
 #: src/viewport3d/SurfaceContourLegend.tsx
 msgid "Contour"
 msgstr ""
@@ -1249,6 +1321,10 @@ msgstr "Von-Mises-Spannungen & Wood–Armer"
 #: src/releases/userChangelog.ts
 msgid "Contrats Valibot"
 msgstr "Contrats Valibot"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Contrôle"
+msgstr "Kontrolle\""
 
 #: src/releases/userChangelog.ts
 msgid "Contrôlez la capacité portante au sol et le cisaillement de poinçonnement."
@@ -1354,6 +1430,10 @@ msgstr "Courbe générale d (αLT = 0,76) pour sections soudées et profilés é
 msgid "CQC / SRSS"
 msgstr "CQC / SRSS"
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Crash logs écrits localement uniquement (M18.38) + audit egress-lint"
+msgstr "Crash-Logs nur lokal geschrieben (M18.38) + Egress-lint-Audit\""
+
 #: src/releases/userChangelog.ts
 msgid "Création instantanée de portiques, fermes Polonceau, treillis et pylônes avec cotation 3D."
 msgstr "Création instantanée de portiques, fermes Polonceau, treillis et pylônes avec cotation 3D."
@@ -1385,6 +1465,14 @@ msgstr "Critères de vérification"
 #: src/components/Fem2dStudioModal.tsx
 msgid "Croix de contraintes principales"
 msgstr "Croix de contraintes principales"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "CSP & isolation"
+msgstr "CSP & Isolation\""
+
+#: src/routes/_marketing/privacy.tsx
+msgid "CSP web sans connect-src distant ; CSP Tauri en allowlist stricte"
+msgstr "Web-CSP ohne entfernte connect-src; Tauri-CSP mit strikter Allowlist\""
 
 #: src/components/AdvancedPanels.tsx
 msgid "Cumul"
@@ -2201,6 +2289,10 @@ msgstr "Galerie de projets"
 msgid "Galet (kN)"
 msgstr "Galet (kN)"
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Garanties zéro fuite"
+msgstr "Garantien ohne Datenabfluss\""
+
 #: src/routes/_studio/report.tsx
 msgid "Générateur de rapport"
 msgstr ""
@@ -2518,6 +2610,10 @@ msgstr ""
 msgid "Intégrez votre logo et vos signatures ingénieur/vérificateur sur la note de calcul."
 msgstr "Fügen Sie Ihr Logo sowie Ingenieur- und Prüferunterschriften in den Statikbericht ein."
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Interdiction réseau au niveau du noyau"
+msgstr "Netzwerksperre auf Kernelebene\""
+
 #: src/components/CommandPalette.tsx
 msgid "Inverser la sélection"
 msgstr "Inverser la sélection"
@@ -2574,6 +2670,10 @@ msgstr "La licence Pro expire-t-elle hors-ligne ?"
 msgid "La palette ⌘K ouvre l'édition de licence : clé, empreinte et logo de la note."
 msgstr "La palette ⌘K ouvre l'édition de licence : clé, empreinte et logo de la note."
 
+#: src/routes/_marketing/privacy.tsx
+msgid "La politique de sécurité du contenu de la web app n'autorise aucune destination <0>connect-src</0> distante ; celle de l'application de bureau (Tauri) est une allowlist stricte sans origine externe. Toutes les polices et icônes sont embarquées dans le bundle (aucune CDN), et le service worker ne met en cache que les ressources locales de l'origine propre."
+msgstr "Die Content-Security-Policy der Web-App erlaubt kein entferntes <0>connect-src</0>-Ziel; die der Desktop-Anwendung (Tauri) ist eine strenge Allowlist ohne externe Herkunft. Alle Schriften und Ikonen liegen im Bundle (kein CDN), und der Service Worker cached nur lokale Ressourcen der eigenen Herkunft.\""
+
 #: src/releases/userChangelog.ts
 msgid "La trace EN 1993-1-8 détaille chaque composante (bride en T, cisaillement, soudures) avec sa formule et son ratio."
 msgstr "La trace EN 1993-1-8 détaille chaque composante (bride en T, cisaillement, soudures) avec sa formule et son ratio."
@@ -2621,6 +2721,10 @@ msgstr ""
 #: src/components/Fem2dStudioModal.tsx
 msgid "Largeur a (mm)"
 msgstr "Largeur a (mm)"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Le binaire de bureau démarre sans namespace réseau et n'ouvre aucune connexion"
+msgstr "Die Desktop-Binärdatei startet ohne Netzwerk-Namespace und öffnet keine Verbindung\""
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Le calcul 2D a échoué : vérifiez la géométrie et les appuis."
@@ -2895,6 +2999,10 @@ msgstr ""
 msgid "Maintien latéral mi-travée (kz = 0,5)"
 msgstr "Maintien latéral mi-travée (kz = 0,5)"
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Manifeste de mise à jour signé à importer manuellement, jamais consulté automatiquement"
+msgstr "Signiertes Update-Manifest manuell importiert, nie automatisch abgefragt\""
+
 #: src/routes/_studio/results.tsx
 msgid "Masquer"
 msgstr "Masquer"
@@ -2990,6 +3098,7 @@ msgstr "Mentions légales"
 
 #: src/routes/_marketing.tsx
 #: src/routes/_marketing/legal.tsx
+#: src/routes/_marketing/privacy.tsx
 msgid "Mentions légales (LCEN)"
 msgstr "Mentions légales (LCEN)"
 
@@ -3008,6 +3117,10 @@ msgstr "Miroir y"
 #: src/components/CompositeSectionStudio.tsx
 msgid "Miroir z"
 msgstr "Miroir z"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Mises à jour hors ligne"
+msgstr "Offline-Updates\""
 
 #: src/routes/_marketing/index.tsx
 msgid "Modal f₁..f₆"
@@ -3401,8 +3514,8 @@ msgid "Outils CAD RDM 7, ressorts & enveloppes EN 1990"
 msgstr "Outils CAD RDM 7, ressorts & enveloppes EN 1990"
 
 #: src/components/CadToolbar.tsx
-msgid "Outils secondaires"
-msgstr "Outils secondaires"
+#~ msgid "Outils secondaires"
+#~ msgstr "Outils secondaires"
 
 #: src/releases/userChangelog.ts
 msgid "Ouvrez Analyses avancées pour vérifier EC2, EC5, EC9 et Feu."
@@ -3671,6 +3784,10 @@ msgid "Poids propre, auto-élevage de scénarios et champs d'accélération 3 ax
 msgstr "Poids propre, auto-élevage de scénarios et champs d'accélération 3 axes sur chaque cas."
 
 #: src/routes/_marketing/legal.tsx
+msgid "Politique de confidentialité détaillée et preuve automatisée « zéro fuite » : voir la page <0>Confidentialité — aucune donnée ne quitte cette machine</0>."
+msgstr ""
+
+#: src/routes/_marketing/legal.tsx
 msgid "Politique de Confidentialité RGPD"
 msgstr "Politique de Confidentialité RGPD"
 
@@ -3802,6 +3919,10 @@ msgstr "Pression répartie q (kPa)"
 msgid "Prêt à calculer — vérifiez les appuis et les charges puis lancez le solveur."
 msgstr "Prêt à calculer — vérifiez les appuis et les charges puis lancez le solveur."
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Preuve automatisée"
+msgstr "Automatisierter Nachweis\""
+
 #: src/routes/_marketing/index.tsx
 msgid "Preuves techniques"
 msgstr "Preuves techniques"
@@ -3895,6 +4016,10 @@ msgstr "Quelles normes sont couvertes ?"
 msgid "Questions d'ingénieurs"
 msgstr "Questions d'ingénieurs"
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Questions juridiques : voir <0>Mentions légales (LCEN)</0> et la politique RGPD associée."
+msgstr "Rechtliche Fragen: siehe <0>Impressum (LCEN)</0> und die zugehörige DSGVO-Richtlinie.\""
+
 #: src/components/CadToolbar.tsx
 msgid "Raccourcis"
 msgstr "Raccourcis"
@@ -3950,6 +4075,10 @@ msgstr "RDM Studio est un logiciel d'ingénierie local-first : cette page décri
 #: src/routes/_marketing/legal.tsx
 msgid "RDM Studio est un outil d'aide au calcul : les hypothèses, le dimensionnement des sections, les charges introduites et l'interprétation des résultats relèvent de la responsabilité professionnelle de l'ingénieur qui signe la note de calcul. Le logiciel reproduit les formules des normes citées, y compris leurs limites d'application ; hors de ces limites (élancement excessif, assemblages non modélisés, effets dynamiques non couverts), le résultat doit être invalidé par une expertise."
 msgstr "RDM Studio est un outil d'aide au calcul : les hypothèses, le dimensionnement des sections, les charges introduites et l'interprétation des résultats relèvent de la responsabilité professionnelle de l'ingénieur qui signe la note de calcul. Le logiciel reproduit les formules des normes citées, y compris leurs limites d'application ; hors de ces limites (élancement excessif, assemblages non modélisés, effets dynamiques non couverts), le résultat doit être invalidé par une expertise."
+
+#: src/routes/_marketing/privacy.tsx
+msgid "RDM Studio est une station de calcul <0>100 % locale</0>. Le modèle structurel, les résultats, les notes de revue, les fichiers chiffrés et les journaux de crash restent sur votre disque. Il n'existe <1>aucun serveur</1>, aucun compte, aucune télémétrie et aucun canal réseau sortant dans le produit."
+msgstr "RDM Studio ist eine <0>100 % lokale</0> Rechenstation. Das Strukturmodell, die Ergebnisse, die Prüfberichte, die verschlüsselten Dateien und die Crash-Logs bleiben auf Ihrer Festplatte. Es gibt <1>keinen Server</1>, kein Konto, keine Telemetrie und keinen ausgehenden Netzwerkkanal im Produkt.\""
 
 #: src/routes/_marketing/index.tsx
 msgid "RDM Studio fonctionne-t-il vraiment hors-ligne ?"
@@ -4218,6 +4347,10 @@ msgstr "Sections composées"
 #: src/releases/userChangelog.ts
 msgid "Sections composées, diagramme σ(z) & notes .docx"
 msgstr "Sections composées, diagramme σ(z) & notes .docx"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Sections confidentialité"
+msgstr "Datenschutz-Abschnitte\""
 
 #: src/routes/_studio/report.tsx
 msgid "Sections construites résolues nativement par le solveur WASM — mécanique exacte, classification EN 1993-1-1 Table 5.2."
@@ -4588,6 +4721,7 @@ msgid "Supprimés"
 msgstr "Supprimés"
 
 #: src/routes/_marketing/legal.tsx
+#: src/routes/_marketing/privacy.tsx
 msgid "Sur cette page"
 msgstr "Sur cette page"
 
@@ -4701,6 +4835,10 @@ msgstr "Terminer"
 #: src/components/ClimaticLoadsModal.tsx
 msgid "Terrain"
 msgstr "Terrain"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Test"
+msgstr "Test\""
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Théorie"
@@ -4847,6 +4985,10 @@ msgstr "Un audit garantit que chaque lien de la documentation pointe vers une pa
 msgid "Un bureau d'études complet, du modèle à la note de calcul."
 msgstr "Un bureau d'études complet, du modèle à la note de calcul."
 
+#: src/routes/_marketing/privacy.tsx
+msgid "Un département IT peut vérifier chaque affirmation sans lire le code source :"
+msgstr "Eine IT-Abteilung kann jede Aussage ohne Lesen des Quellcodes verifizieren:\""
+
 #: src/routes/_studio/results.tsx
 msgid "Un facteur de cas sert d'ordre de grandeur : conversions SI vers affichage exclusives à l'UI."
 msgstr "Un facteur de cas sert d'ordre de grandeur : conversions SI vers affichage exclusives à l'UI."
@@ -4977,6 +5119,10 @@ msgstr "Manual check at the peak: N* = s*·k_Acc·N_Acc compared to Npl,Rd / MRd
 #: src/components/FootingStudioModal.tsx
 msgid "Vérification par clause"
 msgstr "Clause-by-clause verification"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Vérification par un service informatique"
+msgstr "Verifikation durch die IT-Abteilung\""
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Vérifications des barres aux pics (EN 1993-1-1)"
@@ -5115,6 +5261,10 @@ msgstr "Zéro lien mort"
 #: src/releases/userChangelog.ts
 msgid "Zéro octet cloud (#p=)"
 msgstr "Zéro octet cloud (#p=)"
+
+#: src/routes/_marketing/privacy.tsx
+msgid "Zéro télémétrie"
+msgstr "Keine Telemetrie\""
 
 #: src/components/ClimaticLoadsModal.tsx
 msgid "Zone"

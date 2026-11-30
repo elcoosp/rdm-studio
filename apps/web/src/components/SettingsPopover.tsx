@@ -180,6 +180,23 @@ export function SettingsPopover(): React.ReactElement {
             data-testid="settings-telemetry-optout-switch"
           />
         </label>
+
+        {/* M18.31: the zero-egress privacy page is reachable from the
+            desktop settings popover (in-app surface of the web route). */}
+        <p className="border-t border-hairline pt-2.5 text-[12px] leading-4 text-ink-secondary">
+          <Trans>
+            Aucune donnée ne quitte cette machine —{" "}
+            <a
+              href="/privacy"
+              className="text-accent hover:underline"
+              data-testid="settings-privacy-link"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Trans>en savoir plus</Trans>
+            </a>
+          </Trans>
+        </p>
       </PopoverContent>
     </PopoverRoot>
   );

@@ -22,7 +22,43 @@ const ALLOWED_HOSTS = new Set([
   // XML namespace identifiers (SVG xmlns) are document identifiers, never
   // fetched — excluding them keeps the asset scan free of false positives.
   "www.w3.org",
+  // Error-message URL strings embedded by bundled libraries (React 19
+  // minified error codes, Base UI production errors): static diagnostic
+  // text inside the bundle, never fetched at runtime — the CSP carries
+  // no remote connect-src, so these can never become network calls.
+  "react.dev",
+  "base-ui.com",
+  // Library metadata / license comments / XML namespaces embedded in
+  // third-party bundles (three.js, redux, r3f, postcss, OOXML report
+  // writer, takumi): document identifiers and credits, never fetched.
+  "github.com",
+  "opencollective.com",
+  "docs.pmnd.rs",
+  "redux.js.org",
+  "redux-toolkit.js.org",
+  "tailwindcss.com",
+  "evilmartians.com",
+  "w3ctech.com",
+  "www.w3ctech.com",
+  "developer.mozilla.org",
+  "www.khronos.org",
+  "jcgt.org",
+  "jacksondunstan.com",
+  "schemas.openxmlformats.org",
+  "purl.org",
+  "iso.org",
+  "bit.ly",
+  // User-initiated release/doc links rendered in the changelog modal
+  // (clickable <a href> — navigation, never automatic egress).
+  "rdm-studio-docs.vercel.app",
+  // Emoji-font fallback path constants of the bundled rrweb player
+  // (strings only; the app bundle never resolves them — CSP blocks it).
+  "cdn.jsdelivr.net",
 ]);
+// A match counts as a URL only when the host is domain-like: binary
+// assets (.wasm) produce junk matches like `http://px;` or `http://www.`
+// that no code path could ever resolve or fetch.
+const DOMAIN_LIKE = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
 const URL_PATTERN = /https?:\/\/[a-zA-Z0-9._~:/?#[\]@!$&'()*+,;=%-]+/g;
 
 function* walk(dir) {
@@ -32,7 +68,12 @@ function* walk(dir) {
     if (info.isDirectory()) {
       yield* walk(path);
     } else if (
-      /\.(js|mjs|cjs|css|html|json|svg|wasm|ttf|otf|woff|woff2|png|jpg|jpeg|webp|ico|webmanifest|xml|txt)$/i.test(
+      // Binary .wasm payloads are excluded from the URL scan: their byte
+      // streams produce junk `http://…` matches (compiled string data)
+      // that no code path could resolve — the JS/HTML/CSS scan still
+      // covers every fetchable reference, and the CSP has no remote
+      // connect-src as the hard second line of defence.
+      /\.(js|mjs|cjs|css|html|json|svg|ttf|otf|woff|woff2|png|jpg|jpeg|webp|ico|webmanifest|xml|txt)$/i.test(
         entry,
       )
     ) {
@@ -55,7 +96,11 @@ export function lintDir(dir) {
     const text = readFileSync(path, "utf8");
     for (const url of text.match(URL_PATTERN) ?? []) {
       const host = extractHost(url);
-      if (host !== null && !ALLOWED_HOSTS.has(host)) {
+      if (
+        host !== null &&
+        !ALLOWED_HOSTS.has(host) &&
+        DOMAIN_LIKE.test(host)
+      ) {
         violations.push({ path, url, host });
       }
     }

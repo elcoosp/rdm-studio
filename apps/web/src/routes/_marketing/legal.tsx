@@ -213,6 +213,16 @@ function LegalPage() {
           <p className="font-data border-t border-hairline pt-4 text-[11px] text-ink-muted">
             <Trans>Dernière mise à jour : novembre 2026 — v2.1.0.</Trans>
           </p>
+          <p className="text-[13px] text-ink-secondary">
+            <Trans>
+              Politique de confidentialité détaillée et preuve automatisée « zéro fuite » : voir la
+              page{" "}
+              <Link to="/privacy" className="text-accent hover:underline">
+                Confidentialité — aucune donnée ne quitte cette machine
+              </Link>
+              .
+            </Trans>
+          </p>
         </div>
       </div>
     </div>

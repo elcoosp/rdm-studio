@@ -10,161 +10,179 @@
 
 // Import Routes
 
-import { Route as rootRoute } from "./routes/__root";
-import { Route as StudioImport } from "./routes/_studio";
-import { Route as MarketingImport } from "./routes/_marketing";
-import { Route as MarketingIndexImport } from "./routes/_marketing/index";
-import { Route as StudioSupportsImport } from "./routes/_studio/supports";
-import { Route as StudioResultsImport } from "./routes/_studio/results";
-import { Route as StudioReportImport } from "./routes/_studio/report";
-import { Route as StudioLoadsImport } from "./routes/_studio/loads";
-import { Route as StudioGeometryImport } from "./routes/_studio/geometry";
-import { Route as MarketingLegalImport } from "./routes/_marketing/legal";
+import { Route as rootRoute } from './routes/__root'
+import { Route as StudioImport } from './routes/_studio'
+import { Route as MarketingImport } from './routes/_marketing'
+import { Route as MarketingIndexImport } from './routes/_marketing/index'
+import { Route as StudioSupportsImport } from './routes/_studio/supports'
+import { Route as StudioResultsImport } from './routes/_studio/results'
+import { Route as StudioReportImport } from './routes/_studio/report'
+import { Route as StudioLoadsImport } from './routes/_studio/loads'
+import { Route as StudioGeometryImport } from './routes/_studio/geometry'
+import { Route as MarketingPrivacyImport } from './routes/_marketing/privacy'
+import { Route as MarketingLegalImport } from './routes/_marketing/legal'
 
 // Create/Update Routes
 
 const StudioRoute = StudioImport.update({
-  id: "/_studio",
+  id: '/_studio',
   getParentRoute: () => rootRoute,
-} as any);
+} as any)
 
 const MarketingRoute = MarketingImport.update({
-  id: "/_marketing",
+  id: '/_marketing',
   getParentRoute: () => rootRoute,
-} as any);
+} as any)
 
 const MarketingIndexRoute = MarketingIndexImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => MarketingRoute,
-} as any);
+} as any)
 
 const StudioSupportsRoute = StudioSupportsImport.update({
-  id: "/supports",
-  path: "/supports",
+  id: '/supports',
+  path: '/supports',
   getParentRoute: () => StudioRoute,
-} as any);
+} as any)
 
 const StudioResultsRoute = StudioResultsImport.update({
-  id: "/results",
-  path: "/results",
+  id: '/results',
+  path: '/results',
   getParentRoute: () => StudioRoute,
-} as any);
+} as any)
 
 const StudioReportRoute = StudioReportImport.update({
-  id: "/report",
-  path: "/report",
+  id: '/report',
+  path: '/report',
   getParentRoute: () => StudioRoute,
-} as any);
+} as any)
 
 const StudioLoadsRoute = StudioLoadsImport.update({
-  id: "/loads",
-  path: "/loads",
+  id: '/loads',
+  path: '/loads',
   getParentRoute: () => StudioRoute,
-} as any);
+} as any)
 
 const StudioGeometryRoute = StudioGeometryImport.update({
-  id: "/geometry",
-  path: "/geometry",
+  id: '/geometry',
+  path: '/geometry',
   getParentRoute: () => StudioRoute,
-} as any);
+} as any)
+
+const MarketingPrivacyRoute = MarketingPrivacyImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => MarketingRoute,
+} as any)
 
 const MarketingLegalRoute = MarketingLegalImport.update({
-  id: "/legal",
-  path: "/legal",
+  id: '/legal',
+  path: '/legal',
   getParentRoute: () => MarketingRoute,
-} as any);
+} as any)
 
 // Populate the FileRoutesByPath interface
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/_marketing": {
-      id: "/_marketing";
-      path: "";
-      fullPath: "";
-      preLoaderRoute: typeof MarketingImport;
-      parentRoute: typeof rootRoute;
-    };
-    "/_studio": {
-      id: "/_studio";
-      path: "";
-      fullPath: "";
-      preLoaderRoute: typeof StudioImport;
-      parentRoute: typeof rootRoute;
-    };
-    "/_marketing/legal": {
-      id: "/_marketing/legal";
-      path: "/legal";
-      fullPath: "/legal";
-      preLoaderRoute: typeof MarketingLegalImport;
-      parentRoute: typeof MarketingImport;
-    };
-    "/_studio/geometry": {
-      id: "/_studio/geometry";
-      path: "/geometry";
-      fullPath: "/geometry";
-      preLoaderRoute: typeof StudioGeometryImport;
-      parentRoute: typeof StudioImport;
-    };
-    "/_studio/loads": {
-      id: "/_studio/loads";
-      path: "/loads";
-      fullPath: "/loads";
-      preLoaderRoute: typeof StudioLoadsImport;
-      parentRoute: typeof StudioImport;
-    };
-    "/_studio/report": {
-      id: "/_studio/report";
-      path: "/report";
-      fullPath: "/report";
-      preLoaderRoute: typeof StudioReportImport;
-      parentRoute: typeof StudioImport;
-    };
-    "/_studio/results": {
-      id: "/_studio/results";
-      path: "/results";
-      fullPath: "/results";
-      preLoaderRoute: typeof StudioResultsImport;
-      parentRoute: typeof StudioImport;
-    };
-    "/_studio/supports": {
-      id: "/_studio/supports";
-      path: "/supports";
-      fullPath: "/supports";
-      preLoaderRoute: typeof StudioSupportsImport;
-      parentRoute: typeof StudioImport;
-    };
-    "/_marketing/": {
-      id: "/_marketing/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof MarketingIndexImport;
-      parentRoute: typeof MarketingImport;
-    };
+    '/_marketing': {
+      id: '/_marketing'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof MarketingImport
+      parentRoute: typeof rootRoute
+    }
+    '/_studio': {
+      id: '/_studio'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof StudioImport
+      parentRoute: typeof rootRoute
+    }
+    '/_marketing/legal': {
+      id: '/_marketing/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof MarketingLegalImport
+      parentRoute: typeof MarketingImport
+    }
+    '/_marketing/privacy': {
+      id: '/_marketing/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof MarketingPrivacyImport
+      parentRoute: typeof MarketingImport
+    }
+    '/_studio/geometry': {
+      id: '/_studio/geometry'
+      path: '/geometry'
+      fullPath: '/geometry'
+      preLoaderRoute: typeof StudioGeometryImport
+      parentRoute: typeof StudioImport
+    }
+    '/_studio/loads': {
+      id: '/_studio/loads'
+      path: '/loads'
+      fullPath: '/loads'
+      preLoaderRoute: typeof StudioLoadsImport
+      parentRoute: typeof StudioImport
+    }
+    '/_studio/report': {
+      id: '/_studio/report'
+      path: '/report'
+      fullPath: '/report'
+      preLoaderRoute: typeof StudioReportImport
+      parentRoute: typeof StudioImport
+    }
+    '/_studio/results': {
+      id: '/_studio/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof StudioResultsImport
+      parentRoute: typeof StudioImport
+    }
+    '/_studio/supports': {
+      id: '/_studio/supports'
+      path: '/supports'
+      fullPath: '/supports'
+      preLoaderRoute: typeof StudioSupportsImport
+      parentRoute: typeof StudioImport
+    }
+    '/_marketing/': {
+      id: '/_marketing/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof MarketingIndexImport
+      parentRoute: typeof MarketingImport
+    }
   }
 }
 
 // Create and export the route tree
 
 interface MarketingRouteChildren {
-  MarketingLegalRoute: typeof MarketingLegalRoute;
-  MarketingIndexRoute: typeof MarketingIndexRoute;
+  MarketingLegalRoute: typeof MarketingLegalRoute
+  MarketingPrivacyRoute: typeof MarketingPrivacyRoute
+  MarketingIndexRoute: typeof MarketingIndexRoute
 }
 
 const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingLegalRoute: MarketingLegalRoute,
+  MarketingPrivacyRoute: MarketingPrivacyRoute,
   MarketingIndexRoute: MarketingIndexRoute,
-};
+}
 
-const MarketingRouteWithChildren = MarketingRoute._addFileChildren(MarketingRouteChildren);
+const MarketingRouteWithChildren = MarketingRoute._addFileChildren(
+  MarketingRouteChildren,
+)
 
 interface StudioRouteChildren {
-  StudioGeometryRoute: typeof StudioGeometryRoute;
-  StudioLoadsRoute: typeof StudioLoadsRoute;
-  StudioReportRoute: typeof StudioReportRoute;
-  StudioResultsRoute: typeof StudioResultsRoute;
-  StudioSupportsRoute: typeof StudioSupportsRoute;
+  StudioGeometryRoute: typeof StudioGeometryRoute
+  StudioLoadsRoute: typeof StudioLoadsRoute
+  StudioReportRoute: typeof StudioReportRoute
+  StudioResultsRoute: typeof StudioResultsRoute
+  StudioSupportsRoute: typeof StudioSupportsRoute
 }
 
 const StudioRouteChildren: StudioRouteChildren = {
@@ -173,77 +191,100 @@ const StudioRouteChildren: StudioRouteChildren = {
   StudioReportRoute: StudioReportRoute,
   StudioResultsRoute: StudioResultsRoute,
   StudioSupportsRoute: StudioSupportsRoute,
-};
+}
 
-const StudioRouteWithChildren = StudioRoute._addFileChildren(StudioRouteChildren);
+const StudioRouteWithChildren =
+  StudioRoute._addFileChildren(StudioRouteChildren)
 
 export interface FileRoutesByFullPath {
-  "": typeof StudioRouteWithChildren;
-  "/legal": typeof MarketingLegalRoute;
-  "/geometry": typeof StudioGeometryRoute;
-  "/loads": typeof StudioLoadsRoute;
-  "/report": typeof StudioReportRoute;
-  "/results": typeof StudioResultsRoute;
-  "/supports": typeof StudioSupportsRoute;
-  "/": typeof MarketingIndexRoute;
+  '': typeof StudioRouteWithChildren
+  '/legal': typeof MarketingLegalRoute
+  '/privacy': typeof MarketingPrivacyRoute
+  '/geometry': typeof StudioGeometryRoute
+  '/loads': typeof StudioLoadsRoute
+  '/report': typeof StudioReportRoute
+  '/results': typeof StudioResultsRoute
+  '/supports': typeof StudioSupportsRoute
+  '/': typeof MarketingIndexRoute
 }
 
 export interface FileRoutesByTo {
-  "": typeof StudioRouteWithChildren;
-  "/legal": typeof MarketingLegalRoute;
-  "/geometry": typeof StudioGeometryRoute;
-  "/loads": typeof StudioLoadsRoute;
-  "/report": typeof StudioReportRoute;
-  "/results": typeof StudioResultsRoute;
-  "/supports": typeof StudioSupportsRoute;
-  "/": typeof MarketingIndexRoute;
+  '': typeof StudioRouteWithChildren
+  '/legal': typeof MarketingLegalRoute
+  '/privacy': typeof MarketingPrivacyRoute
+  '/geometry': typeof StudioGeometryRoute
+  '/loads': typeof StudioLoadsRoute
+  '/report': typeof StudioReportRoute
+  '/results': typeof StudioResultsRoute
+  '/supports': typeof StudioSupportsRoute
+  '/': typeof MarketingIndexRoute
 }
 
 export interface FileRoutesById {
-  __root__: typeof rootRoute;
-  "/_marketing": typeof MarketingRouteWithChildren;
-  "/_studio": typeof StudioRouteWithChildren;
-  "/_marketing/legal": typeof MarketingLegalRoute;
-  "/_studio/geometry": typeof StudioGeometryRoute;
-  "/_studio/loads": typeof StudioLoadsRoute;
-  "/_studio/report": typeof StudioReportRoute;
-  "/_studio/results": typeof StudioResultsRoute;
-  "/_studio/supports": typeof StudioSupportsRoute;
-  "/_marketing/": typeof MarketingIndexRoute;
+  __root__: typeof rootRoute
+  '/_marketing': typeof MarketingRouteWithChildren
+  '/_studio': typeof StudioRouteWithChildren
+  '/_marketing/legal': typeof MarketingLegalRoute
+  '/_marketing/privacy': typeof MarketingPrivacyRoute
+  '/_studio/geometry': typeof StudioGeometryRoute
+  '/_studio/loads': typeof StudioLoadsRoute
+  '/_studio/report': typeof StudioReportRoute
+  '/_studio/results': typeof StudioResultsRoute
+  '/_studio/supports': typeof StudioSupportsRoute
+  '/_marketing/': typeof MarketingIndexRoute
 }
 
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "" | "/legal" | "/geometry" | "/loads" | "/report" | "/results" | "/supports" | "/";
-  fileRoutesByTo: FileRoutesByTo;
-  to: "" | "/legal" | "/geometry" | "/loads" | "/report" | "/results" | "/supports" | "/";
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths:
+    | ''
+    | '/legal'
+    | '/privacy'
+    | '/geometry'
+    | '/loads'
+    | '/report'
+    | '/results'
+    | '/supports'
+    | '/'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | ''
+    | '/legal'
+    | '/privacy'
+    | '/geometry'
+    | '/loads'
+    | '/report'
+    | '/results'
+    | '/supports'
+    | '/'
   id:
-    | "__root__"
-    | "/_marketing"
-    | "/_studio"
-    | "/_marketing/legal"
-    | "/_studio/geometry"
-    | "/_studio/loads"
-    | "/_studio/report"
-    | "/_studio/results"
-    | "/_studio/supports"
-    | "/_marketing/";
-  fileRoutesById: FileRoutesById;
+    | '__root__'
+    | '/_marketing'
+    | '/_studio'
+    | '/_marketing/legal'
+    | '/_marketing/privacy'
+    | '/_studio/geometry'
+    | '/_studio/loads'
+    | '/_studio/report'
+    | '/_studio/results'
+    | '/_studio/supports'
+    | '/_marketing/'
+  fileRoutesById: FileRoutesById
 }
 
 export interface RootRouteChildren {
-  MarketingRoute: typeof MarketingRouteWithChildren;
-  StudioRoute: typeof StudioRouteWithChildren;
+  MarketingRoute: typeof MarketingRouteWithChildren
+  StudioRoute: typeof StudioRouteWithChildren
 }
 
 const rootRouteChildren: RootRouteChildren = {
   MarketingRoute: MarketingRouteWithChildren,
   StudioRoute: StudioRouteWithChildren,
-};
+}
 
 export const routeTree = rootRoute
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
 
 /* ROUTE_MANIFEST_START
 {
@@ -259,6 +300,7 @@ export const routeTree = rootRoute
       "filePath": "_marketing.tsx",
       "children": [
         "/_marketing/legal",
+        "/_marketing/privacy",
         "/_marketing/"
       ]
     },
@@ -274,6 +316,10 @@ export const routeTree = rootRoute
     },
     "/_marketing/legal": {
       "filePath": "_marketing/legal.tsx",
+      "parent": "/_marketing"
+    },
+    "/_marketing/privacy": {
+      "filePath": "_marketing/privacy.tsx",
       "parent": "/_marketing"
     },
     "/_studio/geometry": {

@@ -9,7 +9,7 @@ import {
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { Trans } from "@lingui/react/macro";
-import { BadgeCheck, ChevronDown } from "lucide-react";
+import { BadgeCheck, ChevronDown, Compass, MessageSquarePlus } from "lucide-react";
 import { retainSearchParams } from "@tanstack/react-router";
 import { getStudioSteps } from "@/router";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -27,6 +27,8 @@ import { FootingStudioModal } from "@/components/FootingStudioModal";
 import { FoundationTablePanel } from "@/components/FoundationTablePanel";
 import { ReviewPanel } from "@/components/ReviewPanel";
 import { ShareSnapshotModal } from "@/components/ShareSnapshotModal";
+import { FeedbackModal } from "@/components/FeedbackModal";
+import { startSessionRecorder } from "@/lib/sessionRecorder";
 import { SegmentedControl, Tooltip } from "@rdm-studio/ui/interior";
 import { BrandMark } from "@rdm-studio/ui/primitives";
 import { openProjectOrCadFile } from "@/hooks/useFileOpening";
@@ -250,6 +252,10 @@ function StudioLayout() {
   const [foundationOpen, setFoundationOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  useEffect(() => {
+    startSessionRecorder();
+  }, []);
   const prevPathRef = useRef<string | null>(null);
   const dwellStartRef = useRef<number>(0);
   useEffect(() => {
@@ -278,6 +284,7 @@ function StudioLayout() {
     const openFoundation = () => setFoundationOpen(true);
     const openReview = () => setReviewOpen(true);
     const openShare = () => setShareOpen(true);
+    const openFeedback = () => setFeedbackOpen(true);
     window.addEventListener("rdm-open-validation", openValidation);
     window.addEventListener("rdm-open-gallery", openGallery);
     window.addEventListener("rdm-open-whats-new", openWhatsNew);
@@ -288,6 +295,7 @@ function StudioLayout() {
     window.addEventListener("rdm-open-foundation-table", openFoundation);
     window.addEventListener("rdm-open-review", openReview);
     window.addEventListener("rdm-open-share", openShare);
+    window.addEventListener("rdm-open-feedback", openFeedback);
     return () => {
       window.removeEventListener("rdm-open-validation", openValidation);
       window.removeEventListener("rdm-open-gallery", openGallery);
@@ -299,6 +307,7 @@ function StudioLayout() {
       window.removeEventListener("rdm-open-foundation-table", openFoundation);
       window.removeEventListener("rdm-open-review", openReview);
       window.removeEventListener("rdm-open-share", openShare);
+      window.removeEventListener("rdm-open-feedback", openFeedback);
     };
   }, []);
   // M16: Alt-based openers (the centralized `useAppHotkeys` layer is not
@@ -432,25 +441,39 @@ function StudioLayout() {
             <BadgeCheck size={14} strokeWidth={1.5} className="text-pass-text" aria-hidden />
             <span className="hidden 2xl:inline font-data">49 / 49</span>
           </button>
+          <Tooltip label={<Trans>Signaler un bug ou une idée · Replay</Trans>} side="bottom">
+            <button
+              type="button"
+              data-testid="feedback-open"
+              aria-label="Signaler un bug ou une idée"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-accent"
+              onClick={() => setFeedbackOpen(true)}
+            >
+              <MessageSquarePlus size={14} strokeWidth={1.6} aria-hidden />
+            </button>
+          </Tooltip>
           <Tooltip label={<Trans>Visite guidée illustrée</Trans>} side="bottom">
             <button
               type="button"
-              aria-label="Aide"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-panel text-[12px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+              aria-label="Visite guidée illustrée"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
               onClick={() => window.dispatchEvent(new Event("rdm-start-tour"))}
             >
-              ?
+              <Compass size={14} strokeWidth={1.6} aria-hidden />
             </button>
           </Tooltip>
         </div>
       </header>
       {validationOpen ? <ValidationModal onClose={() => setValidationOpen(false)} /> : null}
+      {feedbackOpen ? <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} /> : null}
       {whatsNewOpen ? <WhatsNewModal onClose={() => setWhatsNewOpen(false)} /> : null}
       {fem2dOpen ? <Fem2dStudioModal onClose={() => setFem2dOpen(false)} /> : null}
       {climaticOpen ? <ClimaticLoadsModal onClose={() => setClimaticOpen(false)} /> : null}
       {dynamicsOpen ? <DynamicsLensModal open onClose={() => setDynamicsOpen(false)} /> : null}
       {footingOpen ? <FootingStudioModal open onClose={() => setFootingOpen(false)} /> : null}
-      {foundationOpen ? <FoundationTablePanel open onClose={() => setFoundationOpen(false)} /> : null}
+      {foundationOpen ? (
+        <FoundationTablePanel open onClose={() => setFoundationOpen(false)} />
+      ) : null}
       {reviewOpen ? <ReviewPanel open onClose={() => setReviewOpen(false)} /> : null}
       {shareOpen ? <ShareSnapshotModal open onClose={() => setShareOpen(false)} /> : null}
       {/* Locked workstation shell — on md+ the main region NEVER page-

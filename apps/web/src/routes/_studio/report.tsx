@@ -536,7 +536,9 @@ function ReportPage() {
                   className="flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Lock size={12} strokeWidth={1.6} aria-hidden />
-                  <span className="truncate"><Trans>Lien chiffré</Trans></span>
+                  <span className="truncate">
+                    <Trans>Lien chiffré</Trans>
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -546,7 +548,9 @@ function ReportPage() {
                   className="flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <PenTool size={12} strokeWidth={1.6} aria-hidden />
-                  <span className="truncate"><Trans>Revue signée</Trans></span>
+                  <span className="truncate">
+                    <Trans>Revue signée</Trans>
+                  </span>
                 </button>
               </div>
               {qrDataUrl !== null ? (
@@ -652,7 +656,7 @@ function useCompositeResults(defs: { name: string }[]): Record<string, Composite
   return results;
 }
 
-const fr3 = (v: number, digits = 3): string => v.toFixed(digits).replace(".", ",");
+const fr3 = (v: number | null | undefined, digits = 3): string => typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
 const EMPTY_CUSTOM_SECTIONS: never[] = [];
 
 /**

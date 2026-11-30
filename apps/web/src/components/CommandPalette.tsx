@@ -354,6 +354,11 @@ export function CommandPalette({
               className="py-1"
               heading={<GroupHeading>{t`Préférences & Aide`}</GroupHeading>}
             >
+              <PaletteRow
+                icon={Sparkles}
+                label={t`Signaler un bug / une idée (Replay rrweb)`}
+                onSelect={() => fire("rdm-open-feedback")}
+              />
               {/* M13.1: the Nouveautés dialog + spotlight tours. */}
               <PaletteRow
                 icon={Sparkles}

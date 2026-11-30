@@ -10,6 +10,8 @@ members = [
     "crates/rdm-climate",
     "crates/rdm-solver",
     "crates/rdm-cad",
+    "crates/rdm-api",
+    "crates/rdm-desktop-core",
     "bindings/rdm-wasm",
 ]
 

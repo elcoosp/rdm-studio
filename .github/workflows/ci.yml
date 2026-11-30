@@ -90,3 +90,24 @@ jobs:
 
       - name: E2E Tests
         run: pnpm --filter web test:e2e
+
+  g11-golden:
+    name: G11 Golden Parity (native vs wasm, 1e-9)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+
+      - name: Native golden dump
+        run: cargo run -p rdm-api --bin g11_dump -- target/g11-native.json
+
+      - name: Build wasm for Node
+        run: wasm-pack build bindings/rdm-wasm --target nodejs --out-dir target/g11-pkg
+
+      - name: Compare native vs wasm to 1e-9 relative
+        run: node scripts/g11-compare.mjs target/g11-native.json target/g11-pkg

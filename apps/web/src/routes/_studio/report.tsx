@@ -1,3 +1,4 @@
+import { i18n } from "@lingui/core";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Trans } from "@lingui/react/macro";
@@ -293,7 +294,7 @@ function ReportPage() {
       const { html, images } = buildReportHtml(
         project,
         report,
-        { shareUrl, fresh: true },
+        { shareUrl, fresh: true, locale: i18n.locale },
         qrPng,
         stagePng,
         { watermark: licenseTier === "free", modal: getLastModalReport(), firmLogoDataUrl },

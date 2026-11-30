@@ -964,6 +964,15 @@ msgstr "Target"
 msgid "Cisaillement Timoshenko, thermique ΔT & tirants"
 msgstr "Cisaillement Timoshenko, thermique ΔT & tirants"
 
+#. placeholder {0}: b.class_index
+#: src/routes/_studio/report.tsx
+msgid "Cl. {0}"
+msgstr "Cl. {0}"
+
+#: src/routes/_studio/report.tsx
+msgid "Classe"
+msgstr "Class"
+
 #: src/components/CompositeSectionStudio.tsx
 #: src/routes/_studio/report.tsx
 msgid "Classe compression"
@@ -1269,6 +1278,10 @@ msgstr "Create beams first."
 #: src/components/MovingLoadPanel.tsx
 msgid "Créez une barre pour étudier les convois mobiles."
 msgstr "Create a beam to study moving trains."
+
+#: src/routes/_studio/report.tsx
+msgid "Critère"
+msgstr "Criterion"
 
 #: src/routes/_studio/results.tsx
 msgid "Critères de vérification"
@@ -2268,6 +2281,10 @@ msgstr "Importation locale instantanée dans l'atelier 3D — zéro envoi serveu
 msgid "Importer CAO"
 msgstr "Import CAD"
 
+#: src/components/LicenseModal.tsx
+msgid "Importer le logo (PNG / SVG)"
+msgstr "Upload logo (PNG / SVG)"
+
 #: src/components/DynamicsLensModal.tsx
 msgid "Importer un accélérogramme…"
 msgstr "Import an accelerogram…"
@@ -2658,6 +2675,14 @@ msgstr "Local-first, GDPR by design"
 #: src/components/ReviewPanel.tsx
 msgid "Log vérifié"
 msgstr "Log verified"
+
+#: src/components/LicenseModal.tsx
+msgid "Logo du bureau d'études"
+msgstr "Engineering firm logo"
+
+#: src/components/LicenseModal.tsx
+msgid "Logo trop volumineux (max 512 Ko)"
+msgstr "Logo file too large (max 512 KB)"
 
 #: src/components/FeedbackModal.tsx
 msgid "Logs console & erreurs"
@@ -4342,6 +4367,10 @@ msgstr "Delete load"
 #: src/components/StudioM12Panels.tsx
 msgid "Supprimer le groupe"
 msgstr "Delete group"
+
+#: src/components/LicenseModal.tsx
+msgid "Supprimer le logo"
+msgstr "Remove logo"
 
 #: src/components/StudioM12Panels.tsx
 msgid "Supprimer le niveau"

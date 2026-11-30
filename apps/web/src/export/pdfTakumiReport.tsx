@@ -49,7 +49,7 @@ export function buildReportHtml(
   meta: ReportMeta,
   qrPng?: { src: string; data: Uint8Array },
   stagePng?: { src: string; data: Uint8Array },
-  options?: { watermark?: boolean; modal?: ModalReport | null },
+  options?: { watermark?: boolean; modal?: ModalReport | null; firmLogoDataUrl?: string | null },
 ): { html: string; images?: { src: string; data: Uint8Array }[] } {
   const uls = report?.combinations.find((c) => c.kind === "ULS");
   const sls = report?.combinations.find((c) => c.kind === "SLS");
@@ -126,6 +126,11 @@ export function buildReportHtml(
 	</div>`;
 
   // v2.4.0: per-support reaction table with all 6 components (Rx..Mz).
+  const firmLogoImg =
+    options?.firmLogoDataUrl && options.firmLogoDataUrl.startsWith("data:image/")
+      ? `<img src="${options.firmLogoDataUrl}" style="height: 36px; max-width: 150px; object-fit: contain;" />`
+      : "";
+
   const modalSection = (() => {
     const modes = options?.modal?.modes ?? [];
     if (modes.length === 0) return "";
@@ -237,6 +242,7 @@ export function buildReportHtml(
 		<span style="font-size: 13px; font-weight: 600;">Deformations SLS — ${escape(sls?.label ?? "")}</span>
 		${slsRows}
 	  </div>
+	  ${firmLogoImg}
 	  ${modalSection}
 	  ${reactions}
 	  ${supportReactions}`

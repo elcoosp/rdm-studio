@@ -137,6 +137,7 @@ function ReportPage() {
   // M11.3: cover title block reads the licensed engineer / checker names.
   const licenseEngineer = useLicenseStore((s) => s.engineerName);
   const licenseChecker = useLicenseStore((s) => s.checkerName);
+  const firmLogoDataUrl = useLicenseStore((s) => s.firmLogoDataUrl);
   const [busy, setBusy] = useState(false);
   const [hasSolved, setHasSolved] = useState(false);
   const [hasExported, setHasExported] = useState(false);
@@ -275,7 +276,7 @@ function ReportPage() {
         { shareUrl, fresh: true },
         qrPng,
         stagePng,
-        { watermark: licenseTier === "free", modal: getLastModalReport() },
+        { watermark: licenseTier === "free", modal: getLastModalReport(), firmLogoDataUrl },
       );
       const pdf = await feaClient.renderReportPdf(html, images);
       downloadBytes(`${project.name.replace(/[^\w-]+/g, "_")}-rapport.pdf`, pdf);
@@ -1067,6 +1068,9 @@ function ReportTables() {
   // v1.4.0: the full EC3 breakdown (σvM, χ factors, η, status) per member.
   const ec3Rows = (uls?.beams ?? []).map((b) => [
     `P${b.beam_id}`,
+    b.class_index == null ? "—" : t`Cl. ${b.class_index}`,
+    b.governing_check || "—",
+    fr(b.m_rd / 1000, 1),
     fr(b.max_sigma_vm / 1e6, 1),
     // serde-wasm-bindgen serializes Option::None as UNDEFINED (not null),
     // so the guard must be nullish or non-governing members crash the sheet.
@@ -1243,7 +1247,18 @@ function ReportTables() {
         },
         {
           title: t`Vérification Eurocode 3`,
-          headers: [t`Poutre`, "σvM (MPa)", "χy", "χz", "χLT", "η", t`Statut`],
+          headers: [
+            t`Poutre`,
+            t`Classe`,
+            t`Critère`,
+            "Mb,Rd (kN·m)",
+            "σvM (MPa)",
+            "χy",
+            "χz",
+            "χLT",
+            "η",
+            t`Statut`,
+          ],
           rows: ec3Rows,
         },
         {

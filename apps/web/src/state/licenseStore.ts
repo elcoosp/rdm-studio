@@ -18,6 +18,8 @@ export interface LicenseState {
   firmName: string;
   engineerName: string;
   checkerName: string;
+  /** Firm logo Data URL (PNG/SVG/JPEG/WebP, stored locally in localStorage). */
+  firmLogoDataUrl: string | null;
   /** Validates the `RDM-PRO-` prefix, Ed25519 signature, and activates the Pro tier. */
   activateKey: (key: string) => Promise<{ ok: boolean; error?: string }>;
   /** 1-click demonstration Pro (evaluation, no key required). */
@@ -58,6 +60,7 @@ export const useLicenseStore = create<LicenseState>()(
       firmName: "",
       engineerName: "",
       checkerName: "",
+      firmLogoDataUrl: null,
       activateKey: async (key) => {
         const trimmed = key.trim();
         if (!trimmed.startsWith(LICENSE_PREFIX)) {
@@ -77,7 +80,7 @@ export const useLicenseStore = create<LicenseState>()(
         set({ tier: "pro", licenseKey: `${LICENSE_PREFIX}DEMO` });
       },
       resetToFree: () =>
-        set({ tier: "free", licenseKey: null, firmName: "", engineerName: "", checkerName: "" }),
+        set({ tier: "free", licenseKey: null, firmName: "", engineerName: "", checkerName: "", firmLogoDataUrl: null }),
     }),
     { name: "rdm-license" },
   ),

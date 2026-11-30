@@ -29,12 +29,27 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
   const firmName = useLicenseStore((s) => s.firmName);
   const engineerName = useLicenseStore((s) => s.engineerName);
   const checkerName = useLicenseStore((s) => s.checkerName);
+  const firmLogoDataUrl = useLicenseStore((s) => s.firmLogoDataUrl);
   const [firm, setFirm] = useState(firmName);
   const [engineer, setEngineer] = useState(engineerName);
   const [checker, setChecker] = useState(checkerName);
+  const [logoUrl, setLogoUrl] = useState<string | null>(firmLogoDataUrl);
+
+  const handleLogoFile = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 512 * 1024) {
+      toast.error(t`Logo trop volumineux (max 512 Ko)`);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setLogoUrl(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const saveBranding = () => {
-    useLicenseStore.setState({ firmName: firm, engineerName: engineer, checkerName: checker });
+    useLicenseStore.setState({ firmName: firm, engineerName: engineer, checkerName: checker, firmLogoDataUrl: logoUrl });
     toast.info(t`Branding enregistré`, {
       description: t`La couverture des notes de calcul pré-remplira ces champs.`,
     });
@@ -139,6 +154,35 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
                 />
               </label>
             ))}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={t`Logo du bureau d'études`}
+                data-testid="license-firm-logo-preview"
+                className="h-10 max-w-[140px] rounded border border-hairline bg-white object-contain p-1"
+              />
+            ) : null}
+            <label className="cursor-pointer rounded-[4px] border border-hairline bg-panel-subtle px-2.5 py-1 text-[12px] font-medium text-ink-primary hover:bg-accent-tint">
+              <Trans>Importer le logo (PNG / SVG)</Trans>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                data-testid="license-firm-logo-input"
+                className="hidden"
+                onChange={(e) => handleLogoFile(e.target.files?.[0])}
+              />
+            </label>
+            {logoUrl ? (
+              <button
+                type="button"
+                onClick={() => setLogoUrl(null)}
+                className="text-[12px] text-ink-muted hover:text-fail-text"
+              >
+                <Trans>Supprimer le logo</Trans>
+              </button>
+            ) : null}
           </div>
           <button
             type="button"

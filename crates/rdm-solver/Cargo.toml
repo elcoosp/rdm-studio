@@ -16,6 +16,7 @@ faer = { workspace = true }
 nalgebra = { workspace = true }
 glam = { workspace = true }
 thiserror = { workspace = true }
+hashbrown = "0.17"
 
 # M18.04 (ADR 0004): native builds unlock faer's rayon-backed parallel
 # factorization/solve. The wasm32 build never sees this dependency block,

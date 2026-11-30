@@ -15,6 +15,8 @@
 
 use std::collections::BTreeMap;
 
+use hashbrown::HashMap;
+
 use faer::Side;
 use faer::linalg::solvers::Solve;
 use faer::sparse::SparseColMat;
@@ -223,7 +225,7 @@ fn solve_once(
     }
 
     // --- Assemble the global stiffness (full symmetric triplet map) -------
-    let mut stiffness: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+    let mut stiffness: HashMap<(usize, usize), f64> = HashMap::with_capacity(structure.beams.len().saturating_mul(72) + ndof);
     let mut springs: Vec<(usize, f64)> = Vec::new();
     // v1.7.0: inclined supports — penalty projection along the user axis.
     let mut inclines: Vec<(usize, [f64; 3])> = Vec::new();
@@ -250,7 +252,7 @@ fn solve_once(
         }
     }
 
-    let assemble = |i: usize, j: usize, v: f64, map: &mut BTreeMap<(usize, usize), f64>| {
+    let assemble = |i: usize, j: usize, v: f64, map: &mut HashMap<(usize, usize), f64>| {
         if v == 0.0 {
             return;
         }
@@ -388,24 +390,30 @@ fn solve_once(
         }
         return Ok(behavior_check(structure, active, solutions));
     }
-    let reduced_mat = SparseColMat::<usize, f64>::try_new_from_triplets(n_free, n_free, &reduced)
-        .map_err(|e| SolveError::Sparse {
-        message: e.to_string(),
-    })?;
-    let symbolic = match SymbolicLlt::try_new(reduced_mat.symbolic(), Side::Upper) {
-        Ok(symbolic) => symbolic,
-        Err(e) => {
-            return Err(SolveError::UnstableMechanism {
-                message: format!("symbolic factorization failed: {e}"),
-            });
-        }
-    };
-    let llt = match Llt::try_new_with_symbolic(symbolic, reduced_mat.as_ref(), Side::Upper) {
-        Ok(llt) => llt,
-        Err(e) => {
-            // v1.7.0: diagnose the mechanism — name the offending nodes.
-            let message = diagnose_mechanism(structure, &free, n_free, &e.to_string());
-            return Err(SolveError::UnstableMechanism { message });
+    let llt = {
+        let reduced_mat =
+            SparseColMat::<usize, f64>::try_new_from_triplets(n_free, n_free, &reduced).map_err(
+
+                |e| SolveError::Sparse {
+                    message: e.to_string(),
+                },
+            )?;
+        drop(reduced);
+        let symbolic = match SymbolicLlt::try_new(reduced_mat.symbolic(), Side::Upper) {
+            Ok(symbolic) => symbolic,
+            Err(e) => {
+                return Err(SolveError::UnstableMechanism {
+                    message: format!("symbolic factorization failed: {e}"),
+                });
+            }
+        };
+        match Llt::try_new_with_symbolic(symbolic, reduced_mat.as_ref(), Side::Upper) {
+            Ok(llt) => llt,
+            Err(e) => {
+                // v1.7.0: diagnose the mechanism — name the offending nodes.
+                let message = diagnose_mechanism(structure, &free, n_free, &e.to_string());
+                return Err(SolveError::UnstableMechanism { message });
+            }
         }
     };
 

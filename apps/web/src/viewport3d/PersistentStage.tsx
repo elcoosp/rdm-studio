@@ -32,6 +32,7 @@ import {
   familyColorOf,
   TurnbuckleMarkers,
 } from "./BeamMeshes";
+import { SurfaceMeshes } from "./SurfaceMeshes";
 import { useLastReport } from "@/wasmBridge/workerClient";
 import { SupportMarkers } from "./SupportMarkers";
 import { NodeMarkers } from "./NodeMarkers";
@@ -42,6 +43,8 @@ import { DimensionLines } from "./DimensionLines";
 import { useBeamBoundsTree, pickBeamAtRay } from "./useBvhPicking";
 import { beamProfileLookup } from "./ProfileShapes";
 import { DrawGhost } from "./DrawGhost";
+import { SurfaceDrawGhost } from "./SurfaceDrawGhost";
+import { SurfacePickLayer } from "./SurfacePickLayer";
 import { snapCandidates } from "@/modeling/cadTools";
 import { autoSplitOnDraw as autoSplitDrawnBeam } from "@/modeling/modelCleanup";
 import type { SectionDims } from "@/wasmBridge/workerClient";
@@ -613,6 +616,22 @@ export function PersistentStage(): ReactElement {
               }
             }}
           />
+          <SurfacePickLayer
+            onPoint={(point) => {
+              const ghost = useViewportStore.getState().surfaceDrawGhost;
+              if (ghost !== null) {
+                useViewportStore.getState().setSurfaceDrawGhost({
+                  ...ghost,
+                  points: [...ghost.points, point],
+                });
+              } else {
+                useViewportStore.getState().setSurfaceDrawGhost({
+                  points: [point],
+                  cursor: [point[0], point[1], point[2]],
+                });
+              }
+            }}
+          />
           <StageContextMenuBridge
             geometry={sharedGeometry}
             nodes={nodes}
@@ -680,6 +699,7 @@ export function PersistentStage(): ReactElement {
               />
               <ModelTools nodes={nodes} />
               <DrawGhost />
+              <SurfaceDrawGhost />
             </>
           ) : null}
           <ViewportLabels nodes={nodes} beams={beams} pathname={pathname} />

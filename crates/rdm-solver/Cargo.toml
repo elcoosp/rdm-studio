@@ -7,6 +7,7 @@ authors.workspace = true
 
 [dependencies]
 serde = { workspace = true }
+serde_json = { workspace = true }
 rdm-model = { path = "../rdm-model" }
 rdm-eurocode = { path = "../rdm-eurocode" }
 rdm-mesh = { path = "../rdm-mesh" }
@@ -20,7 +21,11 @@ thiserror = { workspace = true }
 approx = { workspace = true }
 proptest = { workspace = true }
 insta = { workspace = true }
-serde_json = { workspace = true }
+criterion = { workspace = true }
+
+[[bench]]
+name = "budgets"
+harness = false
 
 [lints]
 workspace = true

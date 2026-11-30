@@ -1,0 +1,11 @@
+# M17.03–M17.04 — cargo-mutants configuration.
+# Nightly CI runs `cargo mutants --in-place` per kernel; survivors must be
+# killed with tests or justified in docs/mutation/M17-triage.md (< 5 % DoD).
+timeout = 120.0
+exclude_globs = [
+  "benches/*",
+  "tests/*",
+  "*/tests/*",
+  "*/benches/*",
+  "bindings/rdm-wasm/src/wasm-pkg/*",
+]

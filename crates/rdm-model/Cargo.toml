@@ -12,8 +12,14 @@ thiserror = { workspace = true }
 sha2 = { workspace = true }
 
 [dev-dependencies]
+rdm-cad = { path = "../rdm-cad" }
 approx = { workspace = true }
 proptest = { workspace = true }
+criterion = { workspace = true }
+
+[[bench]]
+name = "json_boundary"
+harness = false
 
 [lints]
 workspace = true

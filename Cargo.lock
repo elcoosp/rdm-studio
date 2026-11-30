@@ -1388,6 +1388,7 @@ name = "rdm-dyn"
 version = "2.7.0"
 dependencies = [
  "approx 0.6.0-rc2",
+ "criterion",
  "faer",
  "num-complex",
  "proptest",
@@ -1435,7 +1436,9 @@ name = "rdm-model"
 version = "2.7.0"
 dependencies = [
  "approx 0.6.0-rc2",
+ "criterion",
  "proptest",
+ "rdm-cad",
  "serde",
  "serde_json",
  "sha2",
@@ -1461,6 +1464,7 @@ name = "rdm-solver"
 version = "2.7.0"
 dependencies = [
  "approx 0.6.0-rc2",
+ "criterion",
  "faer",
  "glam 0.34.3",
  "insta",

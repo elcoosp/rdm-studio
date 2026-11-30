@@ -1,0 +1,88 @@
+name: Nightly Bench Gate
+
+# M17.02 — nightly criterion run against the stored baselines in
+# `docs/perf/baseline-M17.json`, failing at +10 % (ROADMAP §2 G8), with the
+# delta table posted to the run summary (and to a PR when `gh workflow run
+# bench-nightly.yml -f pr=<number>` is used). The M17.08 fuzz budget (10
+# CPU-minutes per target) rides the same nightly schedule.
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR number to comment the delta table on (optional)"
+        required: false
+        default: ""
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  criterion:
+    name: Criterion budgets (fail at +10 %)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4.2.1
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            target
+          key: bench-nightly-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
+
+      # M17.02 Done-criterion: the gate itself must be able to catch an
+      # injected slowdown before it judges the real measurements.
+      - name: Gate self-test (injected +20 % slowdown)
+        run: python3 scripts/bench_gate.py --self-test
+
+      - name: Run criterion budget benches (save nightly baseline)
+        run: |
+          cargo bench -p rdm-solver --bench budgets -- --save-baseline nightly
+          cargo bench -p rdm-dyn --bench budgets -- --save-baseline nightly
+          cargo bench -p rdm-shell --bench elements -- --save-baseline nightly
+
+      - name: Judge against stored baseline (+10 % fails)
+        id: gate
+        run: python3 scripts/bench_gate.py
+
+      - name: Delta table
+        if: always()
+        run: |
+          python3 scripts/bench_report.py >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Comment deltas on the requested PR
+        if: always() && inputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/bench_report.py > /tmp/deltas.md || true
+          gh pr comment "$PR" --body-file /tmp/deltas.md
+        # `gh` needs the repo checkout context; PR number comes from the
+        # dispatch input.
+
+  fuzz:
+    name: cargo-fuzz (10 CPU-minutes per target)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Setup Rust nightly
+        uses: dtolnay/rust-toolchain@nightly
+
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+
+      - name: Smoke-run every fuzz target (60 s each)
+        run: bash fuzz/run_all.sh 60
+
+      # Full 10 CPU-minute budget per target, nightly only (M17.08 DoD).
+      - name: Full fuzz budget (600 s per target)
+        run: bash fuzz/run_all.sh 600

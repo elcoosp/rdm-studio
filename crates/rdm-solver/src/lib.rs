@@ -9,6 +9,7 @@
 pub mod buckling;
 pub mod drift;
 pub mod envelopes;
+pub mod error_catalogue;
 pub mod fem2d;
 pub mod internal_forces;
 pub mod loads;
@@ -22,6 +23,7 @@ pub mod seismic;
 pub mod static_sparse;
 pub mod stiffness;
 pub mod validation;
+pub mod validation_book;
 
 pub use buckling::{
     BucklingMode, BucklingReport, ColumnBucklingLengths, SwayClass, buckling_analysis,

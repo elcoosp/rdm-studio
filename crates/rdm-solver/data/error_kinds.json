@@ -1,0 +1,13 @@
+{
+  "description": "Canonical machine kinds of the RDM Studio engine faults (M17.19). Single source of truth: crates/rdm-solver/src/error_catalogue.rs CATALOGUE. apps/web/src/lib/errorCatalogue.ts must cover exactly these kinds; the exhaustive tests on both sides fail on drift.",
+  "kinds": [
+    "invalid_model",
+    "invalid_payload",
+    "mechanism",
+    "load",
+    "sparse",
+    "surface",
+    "cancelled",
+    "internal"
+  ]
+}

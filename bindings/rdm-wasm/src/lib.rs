@@ -135,15 +135,9 @@ pub struct SolveFault {
 
 impl From<&SolveError> for SolveFault {
     fn from(err: &SolveError) -> Self {
-        let (kind, message) = match err {
-            SolveError::InvalidModel { message } => ("invalid_model", message.clone()),
-            SolveError::UnstableMechanism { message } => ("mechanism", message.clone()),
-            SolveError::Load(err) => ("load", err.to_string()),
-            SolveError::Sparse { message } => ("sparse", message.clone()),
-        };
         Self {
-            kind: kind.to_owned(),
-            message,
+            kind: err.fault_kind().to_owned(),
+            message: err.to_string(),
         }
     }
 }
@@ -806,11 +800,11 @@ pub fn catalog_materials() -> Result<JsValue, JsValue> {
 #[wasm_bindgen]
 pub fn migrate_project_json(project_json: &str) -> Result<String, JsValue> {
     let project = rdm_model::ProjectFile::load_json(project_json.as_bytes())
-        .map_err(|e| fault_err("InvalidModel", format!("invalid .rdm payload: {e}")))?;
+        .map_err(|e| fault_err("invalid_model", format!("invalid .rdm payload: {e}")))?;
     project
         .to_canonical_json()
         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-        .map_err(|e| fault_err("InvalidModel", format!("canonical write failed: {e}")))
+        .map_err(|e| fault_err("invalid_model", format!("canonical write failed: {e}")))
 }
 
 /// Solves the `.rdm` JSON project and returns the typed report.
@@ -1360,7 +1354,7 @@ pub fn project_fingerprint(project_json: &str) -> Result<JsValue, JsValue> {
     match outcome {
         Ok(hash) => serde_wasm_bindgen::to_value(&hash).map_err(Into::into),
         Err(message) => serde_wasm_bindgen::to_value(&SolveFault {
-            kind: "InvalidModel".to_owned(),
+            kind: "invalid_model".to_owned(),
             message,
         })
         .map_err(Into::into),
@@ -1655,7 +1649,7 @@ pub fn build_combinations_v2_json(project_json: &str) -> Result<JsValue, JsValue
             );
             serde_wasm_bindgen::to_value(&combos).map_err(Into::into)
         }
-        Err(message) => fault_js("InvalidModel", message),
+        Err(message) => fault_js("invalid_model", message),
     }
 }
 
@@ -1672,27 +1666,27 @@ pub fn member_calc_trace(project_json: &str, beam_index: usize) -> Result<JsValu
     // the §6.3.2.2 LTB reduction, all through the one-entry caches.
     let structure = match cached_structure(project_json) {
         Ok(s) => s,
-        Err(e) => return fault_js("SolveError", e.to_string()),
+        Err(e) => return fault_js(e.fault_kind(), e.to_string()),
     };
     let solved = match cached_solved_model(project_json) {
         Ok(s) => s,
-        Err(e) => return fault_js("SolveError", e.to_string()),
+        Err(e) => return fault_js(e.fault_kind(), e.to_string()),
     };
     let Some(beam) = structure.beams.get(beam_index) else {
         return fault_js(
-            "InvalidModel",
+            "invalid_model",
             format!("beam index {beam_index} out of range"),
         );
     };
     let Some(section) = structure.sections.get(&beam.section_id) else {
         return fault_js(
-            "InvalidModel",
+            "invalid_model",
             format!("unknown section {}", beam.section_id),
         );
     };
     let Some(material) = structure.materials.get(&beam.material_id) else {
         return fault_js(
-            "InvalidModel",
+            "invalid_model",
             format!("unknown material {}", beam.material_id),
         );
     };
@@ -1801,7 +1795,7 @@ pub fn compute_envelopes_json(project_json: &str) -> Result<JsValue, JsValue> {
     // swallowed by the UI as "no envelopes").
     let structure = match cached_structure(project_json) {
         Ok(s) => s,
-        Err(e) => return fault_js("SolveError", e.to_string()),
+        Err(e) => return fault_js(e.fault_kind(), e.to_string()),
     };
     let combos = rdm_eurocode::build_combinations_v2(
         &structure.load_cases,
@@ -1811,7 +1805,7 @@ pub fn compute_envelopes_json(project_json: &str) -> Result<JsValue, JsValue> {
     // mount no longer re-solves the model from scratch in the worker.
     let solved = match cached_solved_model(project_json) {
         Ok(s) => s,
-        Err(e) => return fault_js("SolveError", e.to_string()),
+        Err(e) => return fault_js(e.fault_kind(), e.to_string()),
     };
     let case_map: std::collections::BTreeMap<String, rdm_model::LoadCase> = structure
         .load_cases
@@ -1844,7 +1838,7 @@ pub fn compute_envelopes_json(project_json: &str) -> Result<JsValue, JsValue> {
         .collect();
     match rdm_solver::compute_envelopes(&structure, &solved, &combos_ref) {
         Ok(envelopes) => serde_wasm_bindgen::to_value(&envelopes).map_err(Into::into),
-        Err(e) => fault_js("SolveError", e.to_string()),
+        Err(e) => fault_js(e.fault_kind(), e.to_string()),
     }
 }
 
@@ -1870,7 +1864,7 @@ pub fn custom_section_preview(
         "SolidRound" => rdm_eurocode::solid_round(h),
         _ => {
             return fault_js(
-                "InvalidModel",
+                "invalid_model",
                 format!("unknown custom section kind {kind}"),
             );
         }
@@ -1891,13 +1885,13 @@ pub fn custom_section_preview(
 pub fn compute_composite_section(def_json: &str) -> Result<String, JsValue> {
     let def: rdm_model::CompositeSectionDef = serde_json::from_str(def_json).map_err(|e| {
         fault_err(
-            "InvalidModel",
+            "invalid_model",
             format!("malformed composite section payload: {e}"),
         )
     })?;
     let result = rdm_cad::compute_composite_section(&def)
-        .map_err(|err| fault_err("InvalidModel", err.to_string()))?;
-    serde_json::to_string(&result).map_err(|e| fault_err("InvalidModel", e.to_string()))
+        .map_err(|err| fault_err("invalid_model", err.to_string()))?;
+    serde_json::to_string(&result).map_err(|e| fault_err("invalid_model", e.to_string()))
 }
 
 /// v1.8.0: EN 1991 action generators (`kind`: `imposed|snow|wind`),
@@ -1936,14 +1930,14 @@ pub fn generate_env_loads_json(
                 area_m2: tributary_m,
             },
         ),
-        _ => return fault_js("InvalidModel", format!("unknown EN 1991 kind {kind}")),
+        _ => return fault_js("invalid_model", format!("unknown EN 1991 kind {kind}")),
     };
     // v2.1.1: serialize through serde_json as a STRING — serde_wasm_bindgen
     // cannot represent the internally-tagged flattened `Load` enum and used
     // to hand back `[{}]`, poisoning the model with case-less loads.
     match serde_json::to_string(&vec![load]) {
         Ok(json) => Ok(JsValue::from_str(&json)),
-        Err(e) => fault_js("InvalidModel", format!("serialize loads: {e}")),
+        Err(e) => fault_js("invalid_model", format!("serialize loads: {e}")),
     }
 }
 
@@ -1975,19 +1969,19 @@ pub fn optimize_sections_json(
     let candidates: Vec<rdm_eurocode::ProfileCandidate> =
         match serde_json::from_str(candidates_json) {
             Ok(c) => c,
-            Err(e) => return fault_js("InvalidModel", format!("bad candidates: {e}")),
+            Err(e) => return fault_js("invalid_model", format!("bad candidates: {e}")),
         };
     // v2.0.1: parse + resolve through the cache — the mass totals read the
     // resolved section table instead of an always-empty one.
     let structure = match cached_structure(project_json) {
         Ok(s) => s,
-        Err(e) => return fault_js("SolveError", e.to_string()),
+        Err(e) => return fault_js(e.fault_kind(), e.to_string()),
     };
     // v2.0.1: reuse the one-entry factorization cache — the optimizer and
     // the solve share the same factorization instead of doubling it.
     let solved = match cached_solved_model(project_json) {
         Ok(s) => s,
-        Err(e) => return fault_js("SolveError", e.to_string()),
+        Err(e) => return fault_js(e.fault_kind(), e.to_string()),
     };
     let fy = structure.materials.values().next().map_or(235e6, |m| m.fy);
     let mut group_of_beam: std::collections::HashMap<u32, (usize, String)> =
@@ -2105,11 +2099,11 @@ pub fn buckling_analysis_json(project_json: &str, n_modes: usize) -> Result<JsVa
     // reuse the parsed structure (no fresh serde walk per call).
     let structure = match cached_structure(project_json) {
         Ok(s) => s,
-        Err(e) => return fault_js("SolveError", e.to_string()),
+        Err(e) => return fault_js(e.fault_kind(), e.to_string()),
     };
     match rdm_solver::buckling_analysis(&structure, n_modes) {
         Ok(report) => serde_wasm_bindgen::to_value(&report).map_err(Into::into),
-        Err(e) => fault_js("SolveError", e.to_string()),
+        Err(e) => fault_js(e.fault_kind(), e.to_string()),
     }
 }
 
@@ -2148,7 +2142,7 @@ pub fn seismic_spectrum_json(
 ) -> Result<JsValue, JsValue> {
     match seismic_spectrum_ordinals(ag_g, ground, spectrum, periods_json) {
         Ok(values) => serde_wasm_bindgen::to_value(&values).map_err(Into::into),
-        Err(message) => fault_js("InvalidModel", message),
+        Err(message) => fault_js("invalid_model", message),
     }
 }
 
@@ -2224,9 +2218,9 @@ pub fn generate_climatic_loads_json(
     match generate_climatic_loads_structure(project_json, params_json) {
         Ok(report) => match serde_json::to_string(&report) {
             Ok(payload) => Ok(JsValue::from_str(&payload)),
-            Err(e) => fault_js("SolveError", e.to_string()),
+            Err(e) => fault_js("internal", e.to_string()),
         },
-        Err(message) => fault_js("SolveError", message),
+        Err(message) => fault_js("invalid_payload", message),
     }
 }
 
@@ -2310,9 +2304,9 @@ pub fn auto_buckling_lengths_json(project_json: &str) -> Result<JsValue, JsValue
     match auto_buckling_structure(project_json) {
         Ok(report) => match serde_json::to_string(&report) {
             Ok(payload) => Ok(JsValue::from_str(&payload)),
-            Err(e) => fault_js("SolveError", e.to_string()),
+            Err(e) => fault_js("internal", e.to_string()),
         },
-        Err(message) => fault_js("SolveError", message),
+        Err(message) => fault_js("invalid_payload", message),
     }
 }
 
@@ -2346,9 +2340,9 @@ pub fn pushover_analysis_json(project_json: &str, params_json: &str) -> Result<J
     match pushover_structure(project_json, params_json) {
         Ok(report) => match serde_json::to_string(&report) {
             Ok(payload) => Ok(JsValue::from_str(&payload)),
-            Err(e) => fault_js("SolveError", e.to_string()),
+            Err(e) => fault_js("internal", e.to_string()),
         },
-        Err(message) => fault_js("SolveError", message),
+        Err(message) => fault_js("invalid_payload", message),
     }
 }
 
@@ -2474,7 +2468,7 @@ pub fn seismic_modal_combine_json(
         seismic_modal_combine_structure(project_json, ag_g, ground, spectrum, method, direction);
     match outcome {
         Ok(report) => serde_wasm_bindgen::to_value(&report).map_err(Into::into),
-        Err(message) => fault_js("SolveError", message),
+        Err(message) => fault_js("invalid_payload", message),
     }
 }
 
@@ -2488,7 +2482,7 @@ pub fn seismic_modal_combine_json(
 pub fn export_bim(project_json: &str, format: &str) -> Result<String, JsValue> {
     let project = match parse_project(project_json) {
         Ok(p) => p,
-        Err(message) => return Err(fault_err("InvalidModel", message)),
+        Err(message) => return Err(fault_err("invalid_model", message)),
     };
     let outcome: Option<String> = match format {
         "ifc4" => Some(rdm_cad::export_ifc4_structural(&project)),
@@ -2498,7 +2492,7 @@ pub fn export_bim(project_json: &str, format: &str) -> Result<String, JsValue> {
         "gltf" => rdm_cad::export_gltf(&project).ok(),
         _ => None,
     };
-    outcome.ok_or_else(|| fault_err("InvalidModel", format!("unknown BIM format {format}")))
+    outcome.ok_or_else(|| fault_err("invalid_model", format!("unknown BIM format {format}")))
 }
 
 /// v1.8.0 stateful session: caches the parsed model + solved cases so
@@ -2543,7 +2537,7 @@ impl ModelSession {
                 self.solved = None;
                 Ok(())
             }
-            Err(message) => Err(fault_err("InvalidModel", message)),
+            Err(message) => Err(fault_err("invalid_model", message)),
         }
     }
 
@@ -2569,14 +2563,14 @@ impl ModelSession {
             return Ok(false);
         }
         let Some(project) = self.project.as_ref() else {
-            return Err(fault_err("InvalidModel", "no model open".to_owned()));
+            return Err(fault_err("invalid_model", "no model open".to_owned()));
         };
         match rdm_solver::solve_model(&project.structure) {
             Ok(solved) => {
                 self.solved = Some(solved);
                 Ok(true)
             }
-            Err(e) => Err(fault_err("SolveError", e.to_string())),
+            Err(e) => Err(fault_err(e.fault_kind(), e.to_string())),
         }
     }
 
@@ -2591,17 +2585,17 @@ impl ModelSession {
     pub fn solve_case_rhs(&self, weights_json: &str) -> Result<JsValue, JsValue> {
         let Some(solved) = self.solved.as_ref() else {
             return Err(fault_err(
-                "InvalidModel",
+                "invalid_model",
                 "no cached solve — call solve_session".to_owned(),
             ));
         };
         let weights: Vec<(rdm_model::LoadCase, f64)> = match serde_json::from_str(weights_json) {
             Ok(w) => w,
-            Err(e) => return Err(fault_err("InvalidModel", format!("bad weights: {e}"))),
+            Err(e) => return Err(fault_err("invalid_model", format!("bad weights: {e}"))),
         };
         match rdm_solver::superimpose(solved, &weights) {
             Ok((u, r, f)) => serde_wasm_bindgen::to_value(&(u, r, f)).map_err(Into::into),
-            Err(e) => fault_js("SolveError", e.to_string()),
+            Err(e) => fault_js(e.fault_kind(), e.to_string()),
         }
     }
 
@@ -2635,7 +2629,7 @@ use rdm_eurocode::{
 pub fn multi_material_check_json(kind: &str, params_json: &str) -> Result<JsValue, JsValue> {
     let params: serde_json::Value = match serde_json::from_str(params_json) {
         Ok(v) => v,
-        Err(e) => return fault_js("InvalidModel", format!("bad params: {e}")),
+        Err(e) => return fault_js("invalid_model", format!("bad params: {e}")),
     };
     let p = |field: &str, default: f64| -> f64 { params[field].as_f64().unwrap_or(default) };
     let trace: Vec<rdm_eurocode::CalcTraceNode> = match kind {
@@ -2716,7 +2710,7 @@ pub fn multi_material_check_json(kind: &str, params_json: &str) -> Result<JsValu
         }
         _ => {
             return fault_js(
-                "InvalidModel",
+                "invalid_model",
                 format!("unknown multi-material kind {kind}"),
             );
         }
@@ -2741,11 +2735,11 @@ pub fn moving_loads_envelope_json(
     // engine endpoints (an unresolved structure faults the assembly).
     let structure = match cached_structure(project_json) {
         Ok(s) => s,
-        Err(e) => return fault_js("SolveError", e.to_string()),
+        Err(e) => return fault_js(e.fault_kind(), e.to_string()),
     };
     match rdm_solver::tandem_envelope(&structure, beam_index, n_positions.clamp(1, 24)) {
         Ok(envelope) => serde_wasm_bindgen::to_value(&envelope).map_err(Into::into),
-        Err(e) => fault_js("SolveError", e.to_string()),
+        Err(e) => fault_js(e.fault_kind(), e.to_string()),
     }
 }
 
@@ -2850,7 +2844,7 @@ fn uls_envelope_forces(project_json: &str, beam_id: u32) -> Result<(f64, f64, f6
 #[wasm_bindgen]
 pub fn ec3_connection_check(input_json: &str) -> Result<JsValue, JsValue> {
     let raw: serde_json::Value = serde_json::from_str(input_json)
-        .map_err(|e| fault_err("InvalidModel", format!("bad connection input: {e}")))?;
+        .map_err(|e| fault_err("invalid_model", format!("bad connection input: {e}")))?;
     let mut input = rdm_eurocode::ConnectionInput {
         topology: rdm_eurocode::JointTopology::parse(
             raw["topology"].as_str().unwrap_or("fin_plate"),
@@ -2886,7 +2880,7 @@ pub fn ec3_connection_check(input_json: &str) -> Result<JsValue, JsValue> {
                 input.m_ed = m;
                 forces_source = "uls_envelope".into();
             }
-            Err(e) => return fault_js("SolveError", e.to_string()),
+            Err(e) => return fault_js(e.fault_kind(), e.to_string()),
         }
     }
     let result = rdm_eurocode::ec3_connection_check(&input);
@@ -3010,7 +3004,7 @@ pub fn influence_line_json(
     })();
     match outcome {
         Ok(dto) => serde_wasm_bindgen::to_value(&dto).map_err(Into::into),
-        Err(err) => fault_js("SolveError", err.to_string()),
+        Err(err) => fault_js(err.fault_kind(), err.to_string()),
     }
 }
 
@@ -3083,7 +3077,7 @@ pub fn moving_load_train_json(
     })();
     match outcome {
         Ok(envelope) => serde_wasm_bindgen::to_value(&envelope).map_err(Into::into),
-        Err(err) => fault_js("SolveError", err.to_string()),
+        Err(err) => fault_js(err.fault_kind(), err.to_string()),
     }
 }
 
@@ -3301,7 +3295,7 @@ pub fn pattern_loads_envelope_json(project_json: &str) -> Result<JsValue, JsValu
     })();
     match outcome {
         Ok(dto) => serde_wasm_bindgen::to_value(&dto).map_err(Into::into),
-        Err(err) => fault_js("SolveError", err.to_string()),
+        Err(err) => fault_js(err.fault_kind(), err.to_string()),
     }
 }
 
@@ -3320,7 +3314,7 @@ pub fn storey_drift_json(project_json: &str, limit_denominator: u32) -> Result<J
     })();
     match outcome {
         Ok(report) => serde_wasm_bindgen::to_value(&report).map_err(Into::into),
-        Err(e) => fault_js("SolveError", e.to_string()),
+        Err(e) => fault_js(e.fault_kind(), e.to_string()),
     }
 }
 
@@ -3359,7 +3353,7 @@ pub fn import_bim(text: &str, format: &str, name: &str) -> Result<JsValue, JsVal
         // serde_wasm_bindgen::to_value would hand back an object so
         // JSON.parse("[object Object]") would reject the import.
         Ok(json) => Ok(JsValue::from_str(&json)),
-        Err(err) => fault_js("SolveError", err.to_string()),
+        Err(err) => fault_js(err.fault_kind(), err.to_string()),
     }
 }
 

@@ -635,16 +635,20 @@ pub fn parse_record_text(text: &str, format: &str) -> Result<AccelerationRecord,
             let csv = parse_csv(text).map_err(|e| e.to_string());
             match csv {
                 Ok(record) => Ok(record),
-                Err(csv_err) => parse_peer_at2(text)
-                    .map_err(|e| e.to_string())
-                    .or_else(|peer_err| {
-                        parse_esm(text)
-                            .map_err(|e| e.to_string())
-                            .map_err(|esm_err| {
-                                format!("auto detection failed — csv: {csv_err}; peer_at2: \
-                                         {peer_err}; esm: {esm_err}")
-                            })
-                    }),
+                Err(csv_err) => {
+                    parse_peer_at2(text)
+                        .map_err(|e| e.to_string())
+                        .or_else(|peer_err| {
+                            parse_esm(text)
+                                .map_err(|e| e.to_string())
+                                .map_err(|esm_err| {
+                                    format!(
+                                        "auto detection failed — csv: {csv_err}; peer_at2: \
+                                         {peer_err}; esm: {esm_err}"
+                                    )
+                                })
+                        })
+                }
             }
         }
         other => Err(format!(
@@ -754,8 +758,8 @@ pub fn process_record_text(
 pub fn synthesize_record(spec_json: &str) -> Result<SynthesizedRecordDto, String> {
     let spec: RecordSynthesisSpec =
         serde_json::from_str(spec_json).map_err(|e| format!("synthesis spec JSON: {e}"))?;
-    let spectrum = En1998Spectrum::new(spec.ground, spec.ag_m_s2, spec.xi)
-        .map_err(|e| e.to_string())?;
+    let spectrum =
+        En1998Spectrum::new(spec.ground, spec.ag_m_s2, spec.xi).map_err(|e| e.to_string())?;
     let mut synthesizer = Synthesizer::new(spectrum, spec.seed);
     if let Some(v) = spec.duration_s {
         synthesizer.duration_s = v;
@@ -787,17 +791,15 @@ pub fn synthesize_record(spec_json: &str) -> Result<SynthesizedRecordDto, String
 ///
 /// Returns the parse / spectrum / compliance error message.
 pub fn record_set_compliance(request_json: &str) -> Result<SpectrumComplianceReport, String> {
-    let request: RecordSetComplianceRequest = serde_json::from_str(request_json)
-        .map_err(|e| format!("record-set request JSON: {e}"))?;
+    let request: RecordSetComplianceRequest =
+        serde_json::from_str(request_json).map_err(|e| format!("record-set request JSON: {e}"))?;
     let spectrum = En1998Spectrum::new(request.ground, request.ag_m_s2, request.xi)
         .map_err(|e| e.to_string())?;
     let mut records = Vec::with_capacity(request.records.len());
     for (i, source) in request.records.iter().enumerate() {
         let format = source.format.as_deref().unwrap_or("auto");
-        records.push(
-            parse_record_text(&source.text, format)
-                .map_err(|e| format!("record {i}: {e}"))?,
-        );
+        records
+            .push(parse_record_text(&source.text, format).map_err(|e| format!("record {i}: {e}"))?);
     }
     let set = RecordSet::new(&request.name, records);
     let mut range = AcceptanceRange::default();
@@ -874,8 +876,7 @@ impl DynamicsJob {
     /// failures — nothing is integrated before the first poll.
     #[wasm_bindgen(constructor)]
     pub fn new(request_json: &str) -> Result<DynamicsJob, JsError> {
-        let engine =
-            DynEngine::from_json(request_json).map_err(|m| JsError::new(&m))?;
+        let engine = DynEngine::from_json(request_json).map_err(|m| JsError::new(&m))?;
         Ok(Self {
             engine,
             finished: false,
@@ -892,10 +893,9 @@ impl DynamicsJob {
             return Err(JsError::new("dynamics job is already finished"));
         }
         let status = match self.engine.advance() {
-            DynStep::Progress { step, total_steps } => DynPollStatusDto::Progress {
-                step,
-                total_steps,
-            },
+            DynStep::Progress { step, total_steps } => {
+                DynPollStatusDto::Progress { step, total_steps }
+            }
             DynStep::Done { result } => {
                 self.finished = true;
                 DynPollStatusDto::Done {
@@ -945,8 +945,7 @@ impl DynamicsJob {
 /// Returns a `JsError` on malformed JSON, validation or solve failures.
 #[wasm_bindgen]
 pub fn dyn_solve_time_history(request_json: &str) -> Result<JsValue, JsError> {
-    let result =
-        run_time_history(request_json).map_err(|m| JsError::new(&m))?;
+    let result = run_time_history(request_json).map_err(|m| JsError::new(&m))?;
     serde_wasm_bindgen::to_value(&result).map_err(Into::into)
 }
 
@@ -969,7 +968,11 @@ pub fn dyn_import_record(text: &str, format: &str) -> Result<JsValue, JsError> {
 ///
 /// Returns a `JsError` on parse / options / processing failures.
 #[wasm_bindgen]
-pub fn dyn_process_record(text: &str, format: &str, options_json: &str) -> Result<JsValue, JsError> {
+pub fn dyn_process_record(
+    text: &str,
+    format: &str,
+    options_json: &str,
+) -> Result<JsValue, JsError> {
     let processed =
         process_record_text(text, format, options_json).map_err(|m| JsError::new(&m))?;
     serde_wasm_bindgen::to_value(&processed).map_err(Into::into)
@@ -995,8 +998,7 @@ pub fn dyn_synthesize_record(spec_json: &str) -> Result<JsValue, JsError> {
 /// Returns a `JsError` on request / parse / compliance failures.
 #[wasm_bindgen]
 pub fn dyn_record_set_compliance(request_json: &str) -> Result<JsValue, JsError> {
-    let report =
-        record_set_compliance(request_json).map_err(|m| JsError::new(&m))?;
+    let report = record_set_compliance(request_json).map_err(|m| JsError::new(&m))?;
     serde_wasm_bindgen::to_value(&report).map_err(Into::into)
 }
 
@@ -1009,8 +1011,7 @@ pub fn dyn_record_set_compliance(request_json: &str) -> Result<JsValue, JsError>
 /// Returns a `JsError` on malformed payloads or canonicalization failures.
 #[wasm_bindgen]
 pub fn model_hash(project_json: &str) -> Result<String, JsError> {
-    crate::project_fingerprint_structure(project_json)
-        .map_err(|m| JsError::new(&m))
+    crate::project_fingerprint_structure(project_json).map_err(|m| JsError::new(&m))
 }
 
 #[cfg(test)]
@@ -1102,7 +1103,8 @@ mod tests {
         for (a_val, b_val) in a.probe_acceleration.iter().zip(&b.probe_acceleration) {
             assert_abs_diff_eq!(a_val, b_val, epsilon = 1e-9);
         }
-        for (a_val, b_val) in a.probe_absolute_acceleration
+        for (a_val, b_val) in a
+            .probe_absolute_acceleration
             .iter()
             .zip(&b.probe_absolute_acceleration)
         {
@@ -1115,7 +1117,10 @@ mod tests {
             (&a.displacement_envelope, &b.displacement_envelope),
             (&a.velocity_envelope, &b.velocity_envelope),
             (&a.acceleration_envelope, &b.acceleration_envelope),
-            (&a.absolute_acceleration_envelope, &b.absolute_acceleration_envelope),
+            (
+                &a.absolute_acceleration_envelope,
+                &b.absolute_acceleration_envelope,
+            ),
             (&a.reaction_envelope, &b.reaction_envelope),
         ] {
             for (a_val, b_val) in a_env.min.iter().zip(&b_env.min) {
@@ -1254,12 +1259,7 @@ mod tests {
         let one_shot = run(make(Some(4000)));
         assert_same_result(&one_shot, &chunked);
         assert_eq!(chunked.probe_displacement.len(), 4001 * 3);
-        assert!(
-            chunked
-                .probe_displacement
-                .iter()
-                .all(|v| v.is_finite())
-        );
+        assert!(chunked.probe_displacement.iter().all(|v| v.is_finite()));
         assert!(elapsed < std::time::Duration::from_secs(60));
     }
 
@@ -1400,17 +1400,15 @@ mod tests {
     /// checks deterministically.
     #[test]
     fn synthesized_record_passes_acceptance() {
-        let dto = synthesize_record(
-            "{\"ground\": \"B\", \"ag_m_s2\": 2.5, \"xi\": 0.05, \"seed\": 42}",
-        )
-        .expect("synthesizes");
+        let dto =
+            synthesize_record("{\"ground\": \"B\", \"ag_m_s2\": 2.5, \"xi\": 0.05, \"seed\": 42}")
+                .expect("synthesizes");
         assert!(dto.acceptance.pass, "seed 42 must pass acceptance");
         assert!(dto.acceptance.stationary_duration_s >= 10.0);
         // Same seed → the exact same record.
-        let again = synthesize_record(
-            "{\"ground\": \"B\", \"ag_m_s2\": 2.5, \"xi\": 0.05, \"seed\": 42}",
-        )
-        .expect("synthesizes");
+        let again =
+            synthesize_record("{\"ground\": \"B\", \"ag_m_s2\": 2.5, \"xi\": 0.05, \"seed\": 42}")
+                .expect("synthesizes");
         assert_eq!(dto.record.accelerations, again.record.accelerations);
     }
 
@@ -1445,7 +1443,11 @@ mod tests {
             .expect("compliance");
         assert_eq!(report.n_records, 3);
         assert!(report.pass, "matched set must comply");
-        assert!(report.min_gm_ratio >= 0.9, "gm ratio {}", report.min_gm_ratio);
+        assert!(
+            report.min_gm_ratio >= 0.9,
+            "gm ratio {}",
+            report.min_gm_ratio
+        );
     }
 
     /// M16.44: model_hash returns the same SHA-256 hex as the fingerprint
@@ -1455,7 +1457,8 @@ mod tests {
         let mut s = rdm_model::Structure::default();
         s.nodes.push(rdm_model::Node::new(1, 0.0, 0.0, 0.0));
         s.nodes.push(rdm_model::Node::new(2, 4.0, 0.0, 0.0));
-        s.beams.push(rdm_model::Beam::frame(1, 1, 2, "IPE 200", "S235JR"));
+        s.beams
+            .push(rdm_model::Beam::frame(1, 1, 2, "IPE 200", "S235JR"));
         s.supports.push(rdm_model::Support {
             node_id: 1,
             locked_dofs: [true, true, true, true, false, false],
@@ -1474,11 +1477,12 @@ mod tests {
         let json = serde_json::to_string(&project).expect("project json");
         let hash = crate::project_fingerprint_structure(&json).expect("fingerprint");
         assert_eq!(hash.len(), 64);
-        assert!(hash.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
+        assert!(
+            hash.chars()
+                .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+        );
         // The dynamics module exposes the identical helper.
-        let parsed: rdm_model::ProjectFile =
-            serde_json::from_str(&json).expect("parse back");
+        let parsed: rdm_model::ProjectFile = serde_json::from_str(&json).expect("parse back");
         assert_eq!(parsed.fingerprint().expect("fp"), hash);
     }
 }
-

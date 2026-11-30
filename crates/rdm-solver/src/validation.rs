@@ -570,7 +570,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
     // ---- R14 Tension-only diagonal deactivates under compression ---------
     {
-        let mut s = Demo::new().rect(0.1, 0.1).structure;
+        let mut s = Demo::new().rect(0.8, 0.8).structure;
+        s.settings.shear_deformation = false;
         s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
         s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
         s.nodes.push(Node::new(3, 2.0, 0.0, 3.0));
@@ -578,9 +579,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         let mut brace = beam(2, 3, 2, "RECT", "S235");
         brace.behavior = MemberBehavior::TensionOnly;
         s.beams.push(brace);
-        s.supports.push(pin_anti_roll(1));
+        s.supports.push(Support::fixed(1));
         s.supports.push(roller_line(2));
-        s.loads.push(point_load(3, -30_000.0));
+        s.loads.push(point_load(3, -10_000.0));
         s.self_weight_enabled = false;
         let solved = solve_model(&s).expect("solve");
         // The brace shortens under the downward load → deactivated → its

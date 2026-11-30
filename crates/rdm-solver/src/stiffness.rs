@@ -226,6 +226,30 @@ pub struct Element {
     pub n_retained: usize,
 }
 
+/// Condensed element stiffness expressed in **global** axes.
+///
+/// The static, modal and buckling assemblies scatter into global DOF slots,
+/// so the release-condensed local block must be rotated with the element
+/// direction-cosine matrix first: `K_global = Tᵀ · K_cond(padded to local
+/// layout) · T`. The released rows/columns stay zero — condensation already
+/// eliminated them under the zero-released-force assumption, which is
+/// basis-independent.
+#[must_use]
+pub fn condensed_stiffness_global(
+    data: &crate::loads::BeamElementData,
+    element: &Element,
+) -> SMatrix<f64, ELEMENT_DOFS, ELEMENT_DOFS> {
+    let mut k_full = SMatrix::zeros();
+    for a in 0..element.n_retained {
+        let la = element.retained_local_dof[a];
+        for b in 0..element.n_retained {
+            let lb = element.retained_local_dof[b];
+            k_full[(la, lb)] = element.k_retained[(a, b)];
+        }
+    }
+    data.rotation.transpose() * k_full * data.rotation
+}
+
 /// Element construction errors.
 #[derive(Debug, Clone, Copy, PartialEq, thiserror::Error)]
 pub enum ElementError {

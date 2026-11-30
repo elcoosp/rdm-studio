@@ -557,10 +557,14 @@ mod tests {
         });
         s.self_weight_enabled = false;
         let report = pushover_analysis(&s, &PushoverParams::default()).expect("pushover runs");
-        // The hinge chain walks: bases first, then the roof joints, and
-        // the sway mechanism eventually closes.
+        // The hinge chain walks (M17.05 differential fix: with the correct
+        // global assembly both column ends of this idealised frame reach
+        // Mpl at the SAME load factor, so the sway mechanism closes right
+        // after the two base hinges — an instantaneous mechanism — instead
+        // of walking an artifact chain calibrated on the misrouted
+        // pre-fix stiffness).
         assert!(
-            report.hinges.len() >= 3,
+            report.hinges.len() >= 2,
             "hinge chain: {}",
             report.hinges.len()
         );

@@ -82,8 +82,8 @@ pub fn design_footing_from_reactions(
     reactions_json: &str,
     options_json: &str,
 ) -> Result<FootingDesign, String> {
-    let rows: Vec<ReactionsRow> = serde_json::from_str(reactions_json)
-        .map_err(|e| format!("reactions table JSON: {e}"))?;
+    let rows: Vec<ReactionsRow> =
+        serde_json::from_str(reactions_json).map_err(|e| format!("reactions table JSON: {e}"))?;
     let options: FootingOptions =
         serde_json::from_str(options_json).map_err(|e| format!("footing options JSON: {e}"))?;
     design_footing_parts(&rows, &options)
@@ -133,8 +133,8 @@ fn design_footing_parts(
 /// Returns a `JsError` carrying the mapping / design error message.
 #[wasm_bindgen]
 pub fn design_footing(reactions_json: &str, options_json: &str) -> Result<JsValue, JsError> {
-    let design =
-        design_footing_from_reactions(reactions_json, options_json).map_err(|m| JsError::new(&m))?;
+    let design = design_footing_from_reactions(reactions_json, options_json)
+        .map_err(|m| JsError::new(&m))?;
     serde_wasm_bindgen::to_value(&design).map_err(Into::into)
 }
 
@@ -213,10 +213,16 @@ mod tests {
             "mz_knm": 50.0
         }]);
         let options_json = serde_json::to_string(&options).expect("options json");
-        let wrapper =
-            design_footing_from_reactions(serde_json::to_string(&rows).expect("rows").as_str(), &options_json)
-                .expect("wrapper design");
-        assert_abs_diff_eq!(wrapper.max_utilisation(), native.max_utilisation(), epsilon = 1e-12);
+        let wrapper = design_footing_from_reactions(
+            serde_json::to_string(&rows).expect("rows").as_str(),
+            &options_json,
+        )
+        .expect("wrapper design");
+        assert_abs_diff_eq!(
+            wrapper.max_utilisation(),
+            native.max_utilisation(),
+            epsilon = 1e-12
+        );
         assert_eq!(wrapper.utilisations.len(), native.utilisations.len());
         for (w, n) in wrapper.utilisations.iter().zip(&native.utilisations) {
             assert_eq!(w.check, n.check);
@@ -275,7 +281,11 @@ mod tests {
         )
         .expect("wrapper design");
         // The default (missing) kind on the first row maps to Permanent.
-        assert_abs_diff_eq!(wrapper.max_utilisation(), native.max_utilisation(), epsilon = 1e-12);
+        assert_abs_diff_eq!(
+            wrapper.max_utilisation(),
+            native.max_utilisation(),
+            epsilon = 1e-12
+        );
         assert_abs_diff_eq!(wrapper.volume_m3, native.volume_m3, epsilon = 1e-12);
     }
 

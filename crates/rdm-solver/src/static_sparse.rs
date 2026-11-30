@@ -219,11 +219,20 @@ fn solve_once(
         // retained block, assembled at the retained global DOFs.
         let element = build_case_element(data, &zero_load())
             .map_err(|e| SolveError::Load(LoadVectorError::from(e)))?;
+        // M17.05 differential fix: the condensed block is in LOCAL axes —
+        // rotate it to global before scattering, exactly like the load
+        // scatter (`scatter_element_load`) and the modal/buckling
+        // assemblies. Scattering the raw local block misrouted every
+        // member that is not aligned with the global X axis (e.g. columns
+        // received their bending stiffness in the wrong slots).
+        let k_global = crate::stiffness::condensed_stiffness_global(data, &element);
         for i in 0..element.n_retained {
-            let gi = data.local_to_global[element.retained_local_dof[i]];
+            let li = element.retained_local_dof[i];
+            let gi = data.local_to_global[li];
             for j in 0..element.n_retained {
-                let gj = data.local_to_global[element.retained_local_dof[j]];
-                assemble(gi, gj, scale * element.k_retained[(i, j)], &mut stiffness);
+                let lj = element.retained_local_dof[j];
+                let gj = data.local_to_global[lj];
+                assemble(gi, gj, scale * k_global[(li, lj)], &mut stiffness);
             }
         }
     }
@@ -487,10 +496,11 @@ fn solve_once(
             };
             let element = build_case_element(data, &f_local)
                 .map_err(|e| SolveError::Load(LoadVectorError::from(e)))?;
-            let mut u_local = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
+            let mut u_global = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
             for (local_dof, &gdof) in data.local_to_global.iter().enumerate() {
-                u_local[(local_dof, 0)] = displacements[gdof];
+                u_global[(local_dof, 0)] = displacements[gdof];
             }
+            let u_local = data.rotation * u_global;
             let mut f_end = element.end_forces(&u_local);
             if !active[b] {
                 // Deactivated members keep only their residual force.

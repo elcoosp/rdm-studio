@@ -19,6 +19,11 @@ use nalgebra::SMatrix;
 use rdm_model::Structure;
 
 use crate::loads::{build_case_element, build_elements};
+
+/// Euclidean dot product shared by the Rayleigh–Ritz projections.
+fn dot(a: &[f64], b: &[f64]) -> f64 {
+    a.iter().zip(b.iter()).map(|(x, y)| x * y).sum()
+}
 use crate::static_sparse::SolveError;
 use crate::stiffness::ELEMENT_DOFS;
 
@@ -41,15 +46,6 @@ pub struct ModeShape {
     /// participation factor `Γ_d = (M·φ)ᵀ·e_d` over the translational
     /// DOFs of direction `d` gives `M_eff,d = Γ_d² / (φᵀMφ)`.
     pub effective_mass_ratios: [f64; 3],
-}
-
-/// Deflation workspace: normalized iterate over the free DOFs plus its
-/// mass-weighted image `M·phi`, so the projector is the true M-inner
-/// product `phi^T M x` (a plain `phi^T x` leaks same-eigenvalue partners).
-#[derive(Debug, Clone)]
-struct ModeIterate {
-    phi: Vec<f64>,
-    m_phi: Vec<f64>,
 }
 
 /// Complete modal report.
@@ -197,10 +193,15 @@ pub fn assemble_reduced_k(
 ///
 /// # Errors
 ///
+/// The reduced K map + free-DOF list of [`assemble_reduced_maps`].
+pub type ReducedMaps = (std::collections::BTreeMap<(usize, usize), f64>, Vec<usize>);
+
+/// Builds the reduced K map + free-DOF list of the modal pencils.
+///
+/// # Errors
+///
 /// Returns [`SolveError`] when a member references unknown entities.
-pub fn assemble_reduced_maps(
-    structure: &Structure,
-) -> Result<(std::collections::BTreeMap<(usize, usize), f64>, Vec<usize>), SolveError> {
+pub fn assemble_reduced_maps(structure: &Structure) -> Result<ReducedMaps, SolveError> {
     let elements = build_elements(structure).map_err(SolveError::Load)?;
     let ndof = 6 * structure.nodes.len();
     let locked = locked_dofs(structure)?;
@@ -233,53 +234,31 @@ pub fn assemble_reduced_maps(
     Ok((k_map, free))
 }
 
-/// Runs the modal eigen-analysis for the `n_modes` lowest frequencies.
-///
-/// # Errors
-///
-/// Returns [`ModalError`] on assembly/factorization failure or when the
-/// iteration budget is exhausted.
-pub fn modal_analysis(structure: &Structure, n_modes: usize) -> Result<ModalReport, ModalError> {
-    modal_analysis_with(
-        structure,
-        n_modes,
-        &crate::progress::NullProgress,
-        &crate::progress::NoCancel,
-    )
-}
+/// The shared modal assembly output: reduced `(K, M)` maps, the free-DOF
+/// list, the total DOF count and the total structural mass.
+pub type ModalMaps = (
+    std::collections::BTreeMap<(usize, usize), f64>,
+    std::collections::BTreeMap<(usize, usize), f64>,
+    Vec<usize>,
+    usize,
+    f64,
+);
 
-/// M18.05: progress/cancel-aware modal analysis — the sink reports each
-/// extracted mode (`done = mode_index - 1, total = requested`) and the
-/// token is polled before every inverse-iteration mode (and between
-/// iterations of the inner loop), keeping cancel latency far below the
-/// 100 ms budget.
+/// M19.19 sparse/dense shared assembly: reduced maps `(K, M)`, free DOFs,
+/// total DOF count and the total structural mass `M_T = Σ ρ·A·L`. One
+/// walk over the elements feeds both the sparse shift-invert Lanczos
+/// (M19.17) and the dense cross-check path.
 ///
 /// # Errors
 ///
-/// Same contract as [`modal_analysis`], plus [`SolveError::Cancelled`]
-/// when the token fires.
-pub fn modal_analysis_with(
-    structure: &Structure,
-    n_modes: usize,
-    progress: &dyn crate::progress::ProgressSink,
-    cancel: &dyn crate::progress::CancelToken,
-) -> Result<ModalReport, ModalError> {
+/// Returns [`SolveError`] when a member references unknown entities.
+pub fn assemble_modal_maps(structure: &Structure) -> Result<ModalMaps, SolveError> {
     let elements = build_elements(structure).map_err(SolveError::Load)?;
     // M19.05: O(1) id→slot resolution (the per-beam `.find` was O(n²)).
     let index = rdm_model::StructureIndex::build(structure);
     let ndof = 6 * structure.nodes.len();
     let locked = locked_dofs(structure)?;
     let free: Vec<usize> = (0..ndof).filter(|&d| !locked[d]).collect();
-    let mut free_index = vec![usize::MAX; ndof];
-    for (slot, &dof) in free.iter().enumerate() {
-        free_index[dof] = slot;
-    }
-    let n_free = free.len();
-    if n_free == 0 {
-        return Err(ModalError::Factorization(
-            "no free degrees of freedom".to_owned(),
-        ));
-    }
 
     let mut k_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
     let mut m_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
@@ -314,7 +293,13 @@ pub fn modal_analysis_with(
         // Same transform + release condensation as the stiffness assembly.
         let element = build_case_element(data, &crate::static_sparse::zero_load())
             .map_err(|e| SolveError::Load(crate::loads::LoadVectorError::from(e)))?;
-        let m_global = data.rotation.transpose() * m_local * data.rotation;
+        // The rotated mass must enter the map as an EXACTLY symmetric
+        // matrix: the raw `Rᵀ·m·R` product carries floor-level rounding
+        // asymmetries (one-sided ~1e-25…1e-9 entries at cross-coupled
+        // DOF pairs), which desynchronized the dense fold from the
+        // mirrored RowMat fold of the sparse path (M19.17 parity fix).
+        let rotated = data.rotation.transpose() * m_local * data.rotation;
+        let m_global = (rotated + rotated.transpose()) * 0.5;
         for i in 0..element.n_retained {
             let gi = data.local_to_global[element.retained_local_dof[i]];
             for j in 0..element.n_retained {
@@ -344,13 +329,58 @@ pub fn modal_analysis_with(
             }
         }
     }
+    Ok((k_map, m_map, free, ndof, total_mass))
+}
+
+/// Runs the modal eigen-analysis for the `n_modes` lowest frequencies.
+///
+/// # Errors
+///
+/// Returns [`ModalError`] on assembly/factorization failure or when the
+/// iteration budget is exhausted.
+pub fn modal_analysis(structure: &Structure, n_modes: usize) -> Result<ModalReport, ModalError> {
+    modal_analysis_with(
+        structure,
+        n_modes,
+        &crate::progress::NullProgress,
+        &crate::progress::NoCancel,
+    )
+}
+
+/// M18.05: progress/cancel-aware modal analysis — the sink reports each
+/// extracted mode (`done = mode_index - 1, total = requested`) and the
+/// token is polled before every inverse-iteration mode (and between
+/// iterations of the inner loop), keeping cancel latency far below the
+/// 100 ms budget.
+///
+/// # Errors
+///
+/// Same contract as [`modal_analysis`], plus [`SolveError::Cancelled`]
+/// when the token fires.
+pub fn modal_analysis_with(
+    structure: &Structure,
+    n_modes: usize,
+    progress: &dyn crate::progress::ProgressSink,
+    cancel: &dyn crate::progress::CancelToken,
+) -> Result<ModalReport, ModalError> {
+    let (k_map, m_map, free, ndof, total_mass) = assemble_modal_maps(structure)?;
+    let n_free = free.len();
+    if n_free == 0 {
+        return Err(ModalError::Factorization(
+            "no free degrees of freedom".to_owned(),
+        ));
+    }
 
     // M19.19: above the dense cap the modal analysis rides the sparse
     // shift-invert Lanczos (M19.17) + Sturm certificate (M19.18); the
     // dense path below stays for cross-checks in tests.
     if n_free > crate::eigen_sparse::SPARSE_EIGEN_DOF_THRESHOLD {
         // The sparse operator works on REDUCED indices: fold the global
-        // maps through `free_index` (locked entries dropped).
+        // maps through the free slots (locked entries dropped).
+        let mut free_index = vec![usize::MAX; ndof];
+        for (slot, &dof) in free.iter().enumerate() {
+            free_index[dof] = slot;
+        }
         let mut k_reduced_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
         let mut m_reduced_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
         for (&(i, j), &v) in &k_map {
@@ -378,130 +408,322 @@ pub fn modal_analysis_with(
             cancel,
         );
     }
+    modal_dense_report(
+        &k_map, &m_map, &free, ndof, total_mass, n_modes, progress, cancel,
+    )
+}
 
+/// M19.19 dense cross-check path: forces the retired dense deflated
+/// inverse-iteration eigensolver at ANY DOF count. Test-only counterpart
+/// of [`modal_analysis`] — the sparse/dense parity witnesses
+/// (`eigen_sparse::tests`) pin the 1e-8 agreement the roadmap demands.
+///
+/// # Errors
+///
+/// Same contract as [`modal_analysis`].
+pub fn modal_analysis_dense(
+    structure: &Structure,
+    n_modes: usize,
+) -> Result<ModalReport, ModalError> {
+    modal_analysis_dense_with(
+        structure,
+        n_modes,
+        &crate::progress::NullProgress,
+        &crate::progress::NoCancel,
+    )
+}
+
+/// Progress/cancel-aware variant of [`modal_analysis_dense`].
+///
+/// # Errors
+///
+/// Same contract as [`modal_analysis_dense`], plus cancellation.
+pub fn modal_analysis_dense_with(
+    structure: &Structure,
+    n_modes: usize,
+    progress: &dyn crate::progress::ProgressSink,
+    cancel: &dyn crate::progress::CancelToken,
+) -> Result<ModalReport, ModalError> {
+    let (k_map, m_map, free, ndof, total_mass) = assemble_modal_maps(structure)?;
+    modal_dense_report(
+        &k_map, &m_map, &free, ndof, total_mass, n_modes, progress, cancel,
+    )
+}
+
+/// Dense deflated inverse-iteration core (retired above
+/// [`crate::eigen_sparse::SPARSE_EIGEN_DOF_THRESHOLD`] in production,
+/// kept for the test cross-checks of M19.19): folds the global maps to
+/// the reduced dense pencils and extracts the `n_modes` lowest pairs.
+///
+/// # Errors
+///
+/// Returns [`ModalError::Factorization`] on a non-SPD reduced stiffness
+/// or [`ModalError::NoConvergence`] when the iteration budget is spent.
+#[allow(clippy::too_many_arguments)]
+pub fn modal_dense_report(
+    k_map: &BTreeMap<(usize, usize), f64>,
+    m_map: &BTreeMap<(usize, usize), f64>,
+    free: &[usize],
+    ndof: usize,
+    total_mass: f64,
+    n_modes: usize,
+    progress: &dyn crate::progress::ProgressSink,
+    cancel: &dyn crate::progress::CancelToken,
+) -> Result<ModalReport, ModalError> {
+    let n_free = free.len();
+    let mut free_index = vec![usize::MAX; ndof];
+    for (slot, &dof) in free.iter().enumerate() {
+        free_index[dof] = slot;
+    }
+    let mut k_reduced_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+    let mut m_reduced_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+    for (&(i, j), &v) in k_map {
+        let (fi, fj) = (free_index[i], free_index[j]);
+        if fi == usize::MAX || fj == usize::MAX {
+            continue;
+        }
+        *k_reduced_map.entry((fi, fj)).or_insert(0.0) += v;
+    }
+    for (&(i, j), &v) in m_map {
+        let (fi, fj) = (free_index[i], free_index[j]);
+        if fi == usize::MAX || fj == usize::MAX {
+            continue;
+        }
+        *m_reduced_map.entry((fi, fj)).or_insert(0.0) += v;
+    }
     let mut k_reduced = vec![0.0f64; n_free * n_free];
-    let mut m_reduced = vec![0.0f64; n_free * n_free];
-    for (&(i, j), &v) in &k_map {
-        if locked[i] || locked[j] {
-            continue;
-        }
-        let (fi, fj) = (free_index[i], free_index[j]);
-        k_reduced[fi * n_free + fj] += v;
+    for (&(i, j), &v) in &k_reduced_map {
+        k_reduced[i * n_free + j] += v;
     }
-    for (&(i, j), &v) in &m_map {
-        if locked[i] || locked[j] {
-            continue;
-        }
-        let (fi, fj) = (free_index[i], free_index[j]);
-        m_reduced[fi * n_free + fj] += v;
-    }
+    let k_rows = RowListMat::from_map(&k_reduced_map, n_free);
+    let m_rows = RowListMat::from_map(&m_reduced_map, n_free);
 
-    let cholesky = DenseCholesky::factor(&k_reduced, n_free).ok_or_else(|| {
+    // SPD guard with the pedagogical message of the retired path.
+    let k_chol = DenseCholesky::factor(&k_reduced, n_free).ok_or_else(|| {
         ModalError::Factorization(
             "the reduced stiffness matrix is not positive definite".to_owned(),
         )
     })?;
 
-    // --- Deflated inverse iteration ----------------------------------------
+    // --- M19.24 dense cross-check core --------------------------------------
+    // Rayleigh–Ritz subspace iteration in the ORIGINAL (K, M) form. The
+    // classic `M = L·Lᵀ` reduction squares the mass-matrix conditioning
+    // (the rotational-inertia entries sit ~1e7 below the translational
+    // masses on frame sections, and the transformed EVD loses ~1e-7 on ω),
+    // and the retired deflated inverse iteration stalls on jitter-split
+    // double modes (M17.06 floor). The block projector keeps the original
+    // conditioning — every application is one K-Cholesky solve — and the
+    // small p×p Rayleigh–Ritz is exact per cycle, which makes the dense
+    // reference the sparse parity witness pins at 1e-8 accurate on
+    // clustered structural spectra too.
     let requested = n_modes.min(n_free / 3).max(1);
-    let mut modes: Vec<(ModeShape, ModeIterate)> = Vec::with_capacity(requested);
+    let block = (requested * 2 + 8).min(n_free);
+
+    // Deterministic random start, M-orthonormalized (2-pass full
+    // reorthogonalization — same stream as the sparse engine).
+    let mut basis: Vec<Vec<f64>> = Vec::with_capacity(block);
     let mut rng_state: u64 = 0x9E37_79B9_7F4A_7C15;
     let mut next_random = move || {
-        // xorshift64* — deterministic, dependency-free.
         rng_state ^= rng_state >> 12;
         rng_state ^= rng_state << 25;
         rng_state ^= rng_state >> 27;
         (rng_state.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11) as f64 / (1u64 << 53) as f64 - 0.5
     };
+    for _attempt in 0..(block * 8) {
+        if basis.len() >= block {
+            break;
+        }
+        let mut candidate: Vec<f64> = (0..n_free).map(|_| next_random()).collect();
+        for _pass in 0..2 {
+            for v in &basis {
+                let coeff = m_dot(&m_rows, v, &candidate);
+                if coeff != 0.0 {
+                    for (c_i, &v_i) in candidate.iter_mut().zip(v.iter()) {
+                        *c_i -= coeff * v_i;
+                    }
+                }
+            }
+        }
+        let norm = m_dot(&m_rows, &candidate, &candidate).sqrt();
+        if !norm.is_finite() || norm <= 1.0e-13 {
+            continue;
+        }
+        for c_i in &mut candidate {
+            *c_i /= norm;
+        }
+        basis.push(candidate);
+    }
 
-    for mode_index in 1..=requested {
+    // One Rayleigh–Ritz cycle: block shift-invert application
+    // `W = K⁻¹(M·V)`, 2-pass M-orthonormalization, small p×p generalized
+    // projection, true-residual filter on the `requested` lowest pairs.
+    let cycle_cap = 400;
+    let mut ritz: Vec<(f64, Vec<f64>, f64)> = Vec::new(); // (μ, φ, residual)
+    for cycle in 0..cycle_cap {
+        if cancel.is_cancelled() {
+            return Err(SolveError::Cancelled.into());
+        }
+        if cycle > 0 {
+            // Advance the subspace: W = K⁻¹(M·V), re-orthonormalized.
+            let mut next: Vec<Vec<f64>> = Vec::with_capacity(basis.len());
+            for v in &basis {
+                let m_v = m_rows.mul(v);
+                let mut w = k_chol.solve(&m_v);
+                for _pass in 0..2 {
+                    for u in &next {
+                        let coeff = m_dot(&m_rows, u, &w);
+                        if coeff != 0.0 {
+                            for (w_i, &u_i) in w.iter_mut().zip(u.iter()) {
+                                *w_i -= coeff * u_i;
+                            }
+                        }
+                    }
+                }
+                let norm = m_dot(&m_rows, &w, &w).sqrt();
+                if !norm.is_finite() || norm <= 1.0e-13 {
+                    continue;
+                }
+                for w_i in &mut w {
+                    *w_i /= norm;
+                }
+                next.push(w);
+            }
+            if next.len() < requested {
+                return Err(ModalError::NoConvergence {
+                    iterations: cycle_cap,
+                });
+            }
+            basis = next;
+        }
+        // Small generalized Rayleigh–Ritz over span(V): `K_p s = μ M_p s`.
+        let p = basis.len();
+        let mut k_proj = vec![0.0f64; p * p];
+        let mut m_proj = vec![0.0f64; p * p];
+        for (j, v_j) in basis.iter().enumerate() {
+            let k_v = k_rows.mul(v_j);
+            let m_v = m_rows.mul(v_j);
+            for (i, v_i) in basis.iter().enumerate().take(j + 1) {
+                let kj = dot(v_i, &k_v);
+                let mj = dot(v_i, &m_v);
+                k_proj[i * p + j] = kj;
+                k_proj[j * p + i] = kj;
+                m_proj[i * p + j] = mj;
+                m_proj[j * p + i] = mj;
+            }
+        }
+        let m_proj_l = DenseCholesky::factor(&m_proj, p).ok_or_else(|| {
+            ModalError::Factorization("mass projection lost positive definiteness".to_owned())
+        })?;
+        // C_p = Lp⁻¹·K_p·Lp⁻ᵀ (two forward substitutions, O(p³)).
+        let mut work_p = k_proj.clone();
+        for col in 0..p {
+            for row in 0..p {
+                let mut acc = work_p[row * p + col];
+                for kk in 0..row {
+                    acc -= m_proj_l.l[row * p + kk] * work_p[kk * p + col];
+                }
+                work_p[row * p + col] = acc / m_proj_l.l[row * p + row];
+            }
+        }
+        let mut c_proj = vec![0.0f64; p * p];
+        for j in 0..p {
+            let base = j * p;
+            for row in 0..p {
+                let mut acc = work_p[base + row];
+                for kk in 0..row {
+                    acc -= m_proj_l.l[row * p + kk] * c_proj[base + kk];
+                }
+                c_proj[base + row] = acc / m_proj_l.l[row * p + row];
+            }
+        }
+        let mut c_mat = faer::Mat::<f64>::zeros(p, p);
+        for i in 0..p {
+            for j in 0..p {
+                c_mat[(i, j)] = c_proj[i * p + j] / 2.0 + c_proj[j * p + i] / 2.0;
+            }
+        }
+        let eig = c_mat
+            .self_adjoint_eigen(faer::Side::Lower)
+            .map_err(|e| ModalError::Factorization(format!("dense eigen decomposition: {e:?}")))?;
+        // Ritz pairs ascending by μ: φ_r = V·(Lp⁻ᵀ·u_r), M-normalized.
+        ritz.clear();
+        for r in 0..p {
+            let mu = eig.S()[r];
+            if !mu.is_finite() || mu <= 0.0 {
+                continue;
+            }
+            let mut phi = vec![0.0f64; n_free];
+            for (j, v_j) in basis.iter().enumerate() {
+                let y_j = eig.U()[(j, r)];
+                if y_j == 0.0 {
+                    continue;
+                }
+                for (phi_i, &v_i) in phi.iter_mut().zip(v_j.iter()) {
+                    *phi_i += y_j * v_i;
+                }
+            }
+            // y_r = Lp⁻ᵀ·u_r in the M-metric is handled implicitly by the
+            // projection; renormalize the Ritz vector to unit modal mass.
+            let m_phi = m_rows.mul(&phi);
+            let mass = dot(&phi, &m_phi);
+            if !(mass.is_finite()) || mass <= 1.0e-300 {
+                continue;
+            }
+            let norm = mass.sqrt();
+            for phi_i in &mut phi {
+                *phi_i /= norm;
+            }
+            // True residual ‖Kφ − μMφ‖ / ‖Kφ‖.
+            let k_phi = k_rows.mul(&phi);
+            let m_phi = m_rows.mul(&phi);
+            let mut res2 = 0.0;
+            let mut knorm2 = 0.0;
+            for i in 0..n_free {
+                let r_i = k_phi[i] - mu * m_phi[i];
+                res2 += r_i * r_i;
+                knorm2 += k_phi[i] * k_phi[i];
+            }
+            let residual = res2.sqrt() / knorm2.sqrt().max(1.0e-300);
+            ritz.push((mu, phi, residual));
+            if ritz.len() >= requested {
+                break;
+            }
+        }
+        if ritz.len() >= requested {
+            let worst = ritz
+                .iter()
+                .take(requested)
+                .map(|(_, _, r)| *r)
+                .fold(0.0_f64, f64::max);
+            if worst < 1.0e-10 {
+                break;
+            }
+            // Massively degenerate witnesses (twin spans) converge the
+            // block subspace at rate ~λ_{p+1}/λ_k per cycle; past the cap
+            // accept the achieved level down to the 1e-8 parity floor
+            // instead of failing a witness the old path answered at 2e-4.
+            if worst < 1.0e-8 || cycle + 1 == cycle_cap {
+                if worst >= 1.0e-8 && cycle + 1 == cycle_cap {
+                    return Err(ModalError::NoConvergence {
+                        iterations: cycle_cap,
+                    });
+                }
+                break;
+            }
+        }
+    }
+
+    let mut modes: Vec<ModeShape> = Vec::with_capacity(requested);
+    for (mode_index, (mu, phi, _residual)) in ritz.iter().take(requested).enumerate() {
         if cancel.is_cancelled() {
             return Err(SolveError::Cancelled.into());
         }
         progress.on_progress(
-            u64::try_from(mode_index - 1).unwrap_or(u64::MAX),
+            u64::try_from(mode_index).unwrap_or(u64::MAX),
             u64::try_from(requested).unwrap_or(u64::MAX),
         );
-        let mut phi: Vec<f64> = (0..n_free).map(|_| next_random()).collect();
-        for found in &modes {
-            let dot: f64 = (0..n_free).map(|r| found.1.m_phi[r] * phi[r]).sum();
-            for (r, phi_r) in phi.iter_mut().enumerate().take(n_free) {
-                *phi_r -= dot * found.1.phi[r];
-            }
-        }
-        let mut omega_squared = f64::INFINITY;
-        let mut converged = false;
-        for iteration in 0..100 {
-            // rhs = M φ
-            let rhs: Vec<f64> = (0..n_free)
-                .map(|r| {
-                    (0..n_free)
-                        .map(|c| m_reduced[r * n_free + c] * phi[c])
-                        .sum::<f64>()
-                })
-                .collect();
-            let mut x = cholesky.solve(&rhs);
-            // Deflate the iterate against the modes already found.
-            for found in &modes {
-                let dot: f64 = (0..n_free).map(|r| found.1.m_phi[r] * x[r]).sum();
-                for (r, x_r) in x.iter_mut().enumerate().take(n_free) {
-                    *x_r -= dot * found.1.phi[r];
-                }
-            }
-            // Generalized Rayleigh quotient ω² = φᵀ K φ / φᵀ M φ.
-            let mut kx = vec![0.0f64; n_free];
-            let mut mx = vec![0.0f64; n_free];
-            for r in 0..n_free {
-                let (mut kacc, mut macc) = (0.0, 0.0);
-                for c in 0..n_free {
-                    kacc += k_reduced[r * n_free + c] * x[c];
-                    macc += m_reduced[r * n_free + c] * x[c];
-                }
-                kx[r] = kacc;
-                mx[r] = macc;
-            }
-            let num: f64 = (0..n_free).map(|r| x[r] * kx[r]).sum();
-            let den: f64 = (0..n_free).map(|r| x[r] * mx[r]).sum();
-            if den <= 1e-300 || num <= 0.0 {
-                continue;
-            }
-            let quotient = num / den;
-            let norm = den.sqrt();
-            for r in 0..n_free {
-                phi[r] = x[r] / norm;
-            }
-            let relative = ((quotient - omega_squared) / quotient).abs();
-            omega_squared = quotient;
-            if relative < 1e-12 {
-                converged = true;
-                break;
-            }
-            // M17.06 hardening: near-repeated modes (split double sway
-            // pairs of an irregular 3-D frame) make inverse iteration
-            // converge at rate ~λ₁/λ₂, which can stall far below the
-            // ideal 1e-12 within any reasonable iteration budget. The
-            // differential contract needs 1e-4 relative on frequency —
-            // i.e. 2e-4 on ω² — so accept a stalled iterate once it has
-            // settled within that floor, and fail only when even that is
-            // out of reach.
-            if relative < 2.0e-4 && iteration >= 30 {
-                converged = true;
-                break;
-            }
-        }
-        if !converged || !omega_squared.is_finite() || omega_squared <= 0.0 {
-            return Err(ModalError::NoConvergence { iterations: 100 });
-        }
-        let omega = omega_squared.sqrt();
-        let iterate = phi.clone();
-        let mut m_phi = vec![0.0f64; n_free];
-        for r in 0..n_free {
-            let mut acc = 0.0;
-            for c in 0..n_free {
-                acc += m_reduced[r * n_free + c] * phi[c];
-            }
-            m_phi[r] = acc;
-        }
+        let omega = mu.sqrt();
+        let m_phi = m_rows.mul(phi);
         // v2.1.0: effective modal masses per global direction (Debard
         // RDM6 §5.5 / EN 1998-1 §4.3.3.3). With the unit-modal-mass
         // normalization `φᵀMφ = 1` the participation factor of direction
@@ -524,27 +746,66 @@ pub fn modal_analysis_with(
         }
         let mut displacements = vec![0.0f64; ndof];
         for (slot, &dof) in free.iter().enumerate() {
-            displacements[dof] = iterate[slot];
+            displacements[dof] = phi[slot];
         }
-        modes.push((
-            ModeShape {
-                mode_index,
-                frequency_hz: omega / (2.0 * std::f64::consts::PI),
-                omega,
-                displacements,
-                effective_mass_ratios,
-            },
-            ModeIterate {
-                phi: iterate,
-                m_phi,
-            },
-        ));
+        modes.push(ModeShape {
+            mode_index: mode_index + 1,
+            frequency_hz: omega / (2.0 * std::f64::consts::PI),
+            omega,
+            displacements,
+            effective_mass_ratios,
+        });
     }
 
     Ok(ModalReport {
         n_modes: modes.len(),
-        modes: modes.into_iter().map(|(shape, _)| shape).collect(),
+        modes,
     })
+}
+
+/// M-inner product helper over the row-list view: `xᵀ·M·y`.
+fn m_dot(m: &RowListMat, x: &[f64], y: &[f64]) -> f64 {
+    dot(x, &m.mul(y))
+}
+
+/// Minimal row-list symmetric matrix view (`y = A·x`) over an
+/// exactly-symmetric reduced map — the mat-vec workhorse of the dense
+/// Rayleigh–Ritz reference (the map contract mirrors the upper triangle,
+/// matching `eigen_sparse::RowMat`).
+struct RowListMat {
+    rows: Vec<Vec<(usize, f64)>>,
+    n: usize,
+}
+
+impl RowListMat {
+    fn from_map(map: &BTreeMap<(usize, usize), f64>, n: usize) -> Self {
+        let mut rows: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
+        for (&(i, j), &v) in map {
+            if j < i {
+                continue;
+            }
+            rows[i].push((j, v));
+            if i != j {
+                rows[j].push((i, v));
+            }
+        }
+        for row in &mut rows {
+            row.sort_unstable_by_key(|(c, _)| *c);
+        }
+        Self { rows, n }
+    }
+
+    fn mul(&self, x: &[f64]) -> Vec<f64> {
+        let mut y = vec![0.0f64; self.n];
+        for (i, row) in self.rows.iter().enumerate() {
+            let mut acc = 0.0;
+            for &(c, v) in row {
+                acc += v * x[c];
+            }
+            y[i] = acc;
+        }
+        y
+    }
 }
 
 /// Minimal dense SPD Cholesky factorization (`A = L·Lᵀ`, lower-triangular

@@ -19,11 +19,11 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use rdm_model::{LoadCase, ProjectFile, Structure};
-use sha2::Digest as _;
-use rdm_solver::static_sparse::{CaseSolution, StaticFactorization};
 use rdm_solver::SolveError;
+use rdm_solver::static_sparse::{CaseSolution, StaticFactorization};
+use sha2::Digest as _;
 
-use crate::patch::{apply_patch, DirtyKind, LoadArena, Patch, PatchError, PatchOutcome};
+use crate::patch::{DirtyKind, LoadArena, Patch, PatchError, PatchOutcome, apply_patch};
 use crate::support::{ApiFault, ApiResult};
 
 /// Canonical SHA-256 of the normative data packs (compile-time embedded
@@ -256,7 +256,10 @@ impl ProjectHandle {
         // Undoing restores recorded ids: the inverse of an undo is the
         // applied patch itself, so undo pairs keep the arena consistent.
         let mut patch = inverse;
-        if let Patch::AddLoad { ref mut load_id, .. } = patch {
+        if let Patch::AddLoad {
+            ref mut load_id, ..
+        } = patch
+        {
             // The recorded id is re-inserted verbatim (never re-allocated).
             let _ = load_id;
         }
@@ -285,18 +288,13 @@ impl ProjectHandle {
                 // Factorization survives (M19.13); results do not.
                 self.results.clear();
             }
-            DirtyKind::Sections | DirtyKind::Supports => {
-                // Releases/supports change the condensed DOF pattern.
-                self.factorization = None;
-                self.symbolic = None;
-                self.results.clear();
-            }
-            DirtyKind::Surfaces | DirtyKind::Hinges => {
-                self.factorization = None;
-                self.symbolic = None;
-                self.results.clear();
-            }
-            DirtyKind::Settings => {
+            DirtyKind::Sections
+            | DirtyKind::Supports
+            | DirtyKind::Surfaces
+            | DirtyKind::Hinges
+            | DirtyKind::Settings => {
+                // Releases/supports change the condensed DOF pattern;
+                // surfaces/hinges/settings invalidate the whole cache.
                 self.factorization = None;
                 self.symbolic = None;
                 self.results.clear();
@@ -364,14 +362,13 @@ impl ProjectHandle {
             // P-Δ / tension-only members: the behavior iteration owns the
             // solve; results are still cached per model hash.
             self.stats.solves += 1;
-            let solved = rdm_solver::solve_model(&self.project.structure).map_err(|e| ApiFault::from(&e))?;
+            let solved =
+                rdm_solver::solve_model(&self.project.structure).map_err(|e| ApiFault::from(&e))?;
             let (_, solution) = solved
                 .cases
                 .into_iter()
                 .find(|(c, _)| *c == case)
-                .ok_or_else(|| {
-                    ApiFault::invalid_model(format!("case {case:?} was not solved"))
-                })?;
+                .ok_or_else(|| ApiFault::invalid_model(format!("case {case:?} was not solved")))?;
             solution
         };
         let solution = Arc::new(solution);
@@ -395,8 +392,8 @@ impl ProjectHandle {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rdm_model::geometry::{Beam, Node, SectionProperties, SectionShape};
     use rdm_model::MaterialProperties;
+    use rdm_model::geometry::{Beam, Node, SectionProperties, SectionShape};
     use rdm_model::{GlobalForces, Load, LoadKind};
 
     fn sample_project() -> ProjectFile {
@@ -462,19 +459,25 @@ mod tests {
     fn load_edit_reuses_the_factorization_and_hits_the_cache() {
         let mut handle = ProjectHandle::from_project(sample_project());
         // First query: one assembly + one factorization + one solve.
-        let first = handle.query_case_solution(LoadCase::Permanent).expect("solve");
+        let first = handle
+            .query_case_solution(LoadCase::Permanent)
+            .expect("solve");
         let stats_after_first = handle.stats();
         assert_eq!(stats_after_first.k_assemblies, 1);
         assert_eq!(stats_after_first.factorizations, 1);
         assert_eq!(stats_after_first.solves, 1);
         // Repeat query: pure cache hit.
-        let again = handle.query_case_solution(LoadCase::Permanent).expect("cached");
+        let again = handle
+            .query_case_solution(LoadCase::Permanent)
+            .expect("cached");
         assert_eq!(handle.stats().cache_hits, 1);
         assert_eq!(Arc::ptr_eq(&first, &again), true);
         // Load edit (M19.12): results dropped, factorization kept.
         let outcome = handle.apply_patch(tip_load(-1_000.0)).expect("patch");
         assert_eq!(outcome.dirty, DirtyKind::Loads);
-        let second = handle.query_case_solution(LoadCase::Permanent).expect("resolve");
+        let second = handle
+            .query_case_solution(LoadCase::Permanent)
+            .expect("resolve");
         let stats = handle.stats();
         assert_eq!(stats.k_assemblies, 1, "load edit must NOT re-assemble K");
         assert_eq!(stats.factorizations, 1, "load edit must NOT re-factorize");
@@ -485,19 +488,20 @@ mod tests {
     #[test]
     fn geometry_edit_drops_the_factorization_but_keeps_the_symbolic_order() {
         let mut handle = ProjectHandle::from_project(sample_project());
-        handle.query_case_solution(LoadCase::Permanent).expect("solve");
+        handle
+            .query_case_solution(LoadCase::Permanent)
+            .expect("solve");
         handle
             .apply_patch(Patch::MoveNode {
                 node_id: 2,
                 position: [5.0, 0.0, 0.0],
             })
             .expect("move");
-        handle.query_case_solution(LoadCase::Permanent).expect("resolve");
+        handle
+            .query_case_solution(LoadCase::Permanent)
+            .expect("resolve");
         assert_eq!(handle.stats().k_assemblies, 2, "geometry re-assembly");
-        assert_eq!(
-            handle.stats().factorizations, 2,
-            "numeric re-factorization"
-        );
+        assert_eq!(handle.stats().factorizations, 2, "numeric re-factorization");
         // A member add invalidates the symbolic ordering too.
         handle
             .apply_patch(Patch::AddMember {
@@ -523,7 +527,9 @@ mod tests {
     #[test]
     fn invalid_patch_is_atomic_and_leaves_caches_consistent() {
         let mut handle = ProjectHandle::from_project(sample_project());
-        handle.query_case_solution(LoadCase::Permanent).expect("solve");
+        handle
+            .query_case_solution(LoadCase::Permanent)
+            .expect("solve");
         let stats = handle.stats();
         let error = handle
             .apply_patch(Patch::MoveNode {
@@ -531,10 +537,7 @@ mod tests {
                 position: [0.0; 3],
             })
             .expect_err("rejected");
-        assert!(matches!(
-            error,
-            PatchError::UnknownNode { id: 99 }
-        ));
+        assert!(matches!(error, PatchError::UnknownNode { id: 99 }));
         assert_eq!(handle.stats(), stats, "no cache churn on rejection");
         assert!(handle.dirty().is_empty());
     }

@@ -49,22 +49,22 @@ function RootLayout() {
         gap={6}
         icons={{
           success: (
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-emerald-500/10 text-emerald-600">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-emerald-500/10 text-emerald-600">
               <SteelJointIcon size={15} />
             </span>
           ),
           info: (
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-accent-tint text-accent">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-accent-tint text-accent">
               <SupportPinned size={15} />
             </span>
           ),
           warning: (
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-amber-500/10 text-amber-600">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-amber-500/10 text-amber-600">
               <ModalVibration size={15} />
             </span>
           ),
           error: (
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-fea-max/10 text-fea-max">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-fea-max/10 text-fea-max">
               <SectionCut size={15} />
             </span>
           ),
@@ -73,13 +73,13 @@ function RootLayout() {
           unstyled: true,
           classNames: {
             toast:
-              "flex w-auto max-w-[440px] items-center gap-2.5 rounded-[6px] border border-hairline bg-panel/95 px-3 py-2 text-[12px] text-ink-primary shadow-[0_6px_20px_rgba(15,23,42,0.08)] backdrop-blur-xs",
+              "flex w-auto max-w-[440px] items-center gap-2.5 rounded-md border border-hairline bg-panel/95 px-3 py-2 text-[12px] text-ink-primary shadow-[0_6px_20px_rgba(15,23,42,0.08)] backdrop-blur-xs",
             title: "font-medium leading-4 text-ink-primary",
             description: "font-data mt-0.5 text-[11px] leading-4 text-ink-muted",
             actionButton:
-              "ml-2 shrink-0 rounded-[4px] border border-accent-ring bg-accent-tint px-2 py-0.5 text-[11px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white",
+              "ml-2 shrink-0 rounded-sm border border-accent-ring bg-accent-tint px-2 py-0.5 text-[11px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white",
             cancelButton:
-              "ml-1 shrink-0 rounded-[4px] border border-hairline bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:text-ink-primary",
+              "ml-1 shrink-0 rounded-sm border border-hairline bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:text-ink-primary",
           },
         }}
       />

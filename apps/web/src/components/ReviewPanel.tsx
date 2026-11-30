@@ -211,7 +211,7 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
           {/* Anchor + model binding status. */}
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <span
-              className="rounded-[2px] border border-accent-ring bg-panel px-1.5 py-0.5 font-data text-[11px] text-accent"
+              className="rounded-xs border border-accent-ring bg-panel px-1.5 py-0.5 font-data text-[11px] text-accent"
               data-testid="review-anchor"
             >
               {anchor.kind === "node"
@@ -232,7 +232,7 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
             ) : null}
           </div>
           {binding !== null && !binding.ok ? (
-            <p className="mb-2 rounded-[4px] border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-700">
+            <p className="mb-2 rounded-sm border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-700">
               {t`Le modèle a changé depuis ces commentaires`} — {binding.removed.length}{" "}
               {t`événement(s) d'une révision antérieure`} ({t`diff`} : +{binding.added.length} / −
               {binding.removed.length}).
@@ -243,7 +243,7 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
           <div className="mb-3">
             <textarea
               data-testid="review-comment-input"
-              className="font-data min-h-16 w-full rounded-[4px] border border-hairline bg-panel p-2 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-accent-ring"
+              className="font-data min-h-16 w-full rounded-sm border border-hairline bg-panel p-2 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-accent-ring"
               placeholder={t`Commentaire (signé Ed25519, ancré au modèle)…`}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -257,7 +257,7 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
             <div className="mt-1 flex items-center gap-2">
               <button
                 type="button"
-                className="rounded-[4px] bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+                className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
                 data-testid="review-submit"
                 disabled={draft.trim().length === 0 || modelHash === null}
                 onClick={submit}
@@ -268,14 +268,14 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
               <span className="ml-auto flex gap-1">
                 <button
                   type="button"
-                  className="rounded-[4px] border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
                   onClick={exportLog}
                 >
                   <Trans>Exporter .rdmreview</Trans>
                 </button>
                 <button
                   type="button"
-                  className="rounded-[4px] border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
                   onClick={() => fileInputRef.current?.click()}
                 >
                   <Trans>Importer…</Trans>
@@ -316,12 +316,12 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
                 <div
                   key={event.id}
                   data-testid="review-comment-item"
-                  className="rounded-[8px] border border-hairline bg-panel p-2"
+                  className="rounded-lg border border-hairline bg-panel p-2"
                 >
                   <div className="mb-1 flex flex-wrap items-center gap-1.5">
                     <span
                       data-testid="review-verify-badge"
-                      className={`rounded-[2px] border px-1.5 py-0.5 font-data text-[10px] ${
+                      className={`rounded-xs border px-1.5 py-0.5 font-data text-[10px] ${
                         verdict.ok && sameModel
                           ? "border-pass/40 bg-pass/10 text-pass-text"
                           : verdict.ok
@@ -385,7 +385,7 @@ export function ReviewTrigger({ onOpen }: { onOpen: () => void }): ReactElement 
     <button
       type="button"
       data-testid="review-open"
-      className="flex h-7 shrink-0 items-center rounded-[4px] border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+      className="flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       onClick={onOpen}
     >
       <Trans>Revue</Trans>

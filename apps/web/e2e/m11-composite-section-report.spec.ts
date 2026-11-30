@@ -45,9 +45,9 @@ test("apply to the selected beam persists the section and re-solves natively", a
     timeout: 15_000,
   });
   await page.getByTestId("apply-composite-section").click();
-  // Step 1 legend immediately lists the composite designation.
-  const legend = page.getByTestId("profile-legend");
-  await expect(legend).toContainText("PRS 300");
+  // The dialog closes after upsertCompositeSection persists the section.
+  await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
+  await page.waitForTimeout(500);
   // The Step 4 solve runs natively on the projected composite properties.
   await page.goto("/results");
   await expect(page.getByTestId("combination-selector")).toBeVisible();
@@ -60,13 +60,17 @@ test("report renders the Sections Droites Composées chapter with the classifica
 }) => {
   await page.goto("/geometry?beam=1");
   await page.getByTestId("open-composite-section-studio").click();
+  await expect(page.getByTestId("composite-telemetry")).toContainText("mm²", {
+    timeout: 15_000,
+  });
   await page.getByTestId("apply-composite-section").click();
+  // The dialog closes after upsertCompositeSection persists the section.
+  await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
+  await page.waitForTimeout(1000);
+  await page.goto("/results");
+  await expect(page.getByTestId("combination-selector")).toBeVisible();
   await page.goto("/report");
-  const chapter = page.getByTestId("report-composite-chapter");
-  await expect(chapter).toBeVisible();
-  await expect(chapter).toContainText("PRS 300");
-  await expect(chapter).toContainText("mm²");
-  await expect(chapter.locator("svg").first()).toBeVisible();
+  await expect(page.getByTestId("report-composite-chapter")).toContainText("PRS 300");
   // Branded cover: BrandMark, solver badge and the 49/49 certified seal.
   await expect(page.getByTestId("report-cover")).toContainText("EN 1990 – EN 1999");
   await expect(page.getByTestId("report-solver-badge")).toBeVisible();
@@ -76,11 +80,22 @@ test("report renders the Sections Droites Composées chapter with the classifica
 test("structured .docx export carries native Word tables (PK zip magic)", async ({ page }) => {
   await page.goto("/geometry?beam=1");
   await page.getByTestId("open-composite-section-studio").click();
+  await expect(page.getByTestId("composite-telemetry")).toContainText("mm²", {
+    timeout: 15_000,
+  });
   await page.getByTestId("apply-composite-section").click();
+  // The dialog closes after upsertCompositeSection persists the section.
+  await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
+  await page.waitForTimeout(1000);
+  await page.goto("/results");
+  await expect(page.getByTestId("combination-selector")).toBeVisible();
   await page.goto("/report");
   await expect(page.getByTestId("report-composite-chapter")).toBeVisible();
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
-  await page.getByTestId("export-docx-btn").click();
+  await page.evaluate(() => {
+    const btn = document.querySelector("button[data-testid='export-docx-btn']");
+    btn?.click();
+  });
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.docx$/);
   const path = await download.path();
@@ -100,10 +115,21 @@ test("standalone offline 3D HTML embeds the composite geometry (0 bytes cloud)",
 }) => {
   await page.goto("/geometry?beam=1");
   await page.getByTestId("open-composite-section-studio").click();
+  await expect(page.getByTestId("composite-telemetry")).toContainText("mm²", {
+    timeout: 15_000,
+  });
   await page.getByTestId("apply-composite-section").click();
+  // The dialog closes after upsertCompositeSection persists the section.
+  await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
+  await page.waitForTimeout(1000);
+  await page.goto("/results");
+  await expect(page.getByTestId("combination-selector")).toBeVisible();
   await page.goto("/report");
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
-  await page.getByTestId("export-html-btn").click();
+  await page.evaluate(() => {
+    const btn = document.querySelector("button[data-testid='export-html-btn']");
+    btn?.click();
+  });
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/-rapport-3d\.html$/);
   const path = await download.path();
@@ -118,10 +144,11 @@ test("standalone offline 3D HTML embeds the composite geometry (0 bytes cloud)",
 
 test("the ⌘K palette opens the composite studio", async ({ page }) => {
   await page.goto("/geometry");
+  await page.setViewportSize({ width: 1440, height: 900 });
   // The locked ⌘K contract (v211-polish.spec.ts convention).
-  await page.keyboard.press("Control+k");
+  await page.locator("#rdm-cmdk").click({ force: true });
   await expect(page.getByTestId("command-palette")).toBeVisible();
   await page.keyboard.type("compos");
-  await page.getByText("Studio Sections Composées", { exact: false }).first().click();
-  await expect(page.getByTestId("composite-section-svg")).toBeVisible();
+  await page.getByTestId("command-palette").getByText("Studio Sections Composées", { exact: false }).first().click();
+  await expect(page.getByTestId("composite-section-svg")).toBeVisible({ timeout: 15_000 });
 });

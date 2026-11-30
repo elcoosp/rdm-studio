@@ -55,7 +55,7 @@ export function SurfaceContourLegend({
         <div className="flex gap-0.5">
           <button
             data-testid="contour-quantity-vm-top"
-            className={`rounded-[2px] px-1.5 py-0.5 text-[10px] transition-colors ${
+            className={`rounded-xs px-1.5 py-0.5 text-[10px] transition-colors ${
               contourQuantity === "von_mises_top"
                 ? "bg-accent text-white"
                 : "text-ink-secondary hover:bg-panel-subtle"
@@ -66,7 +66,7 @@ export function SurfaceContourLegend({
           </button>
           <button
             data-testid="contour-quantity-vm-bottom"
-            className={`rounded-[2px] px-1.5 py-0.5 text-[10px] transition-colors ${
+            className={`rounded-xs px-1.5 py-0.5 text-[10px] transition-colors ${
               contourQuantity === "von_mises_bottom"
                 ? "bg-accent text-white"
                 : "text-ink-secondary hover:bg-panel-subtle"
@@ -77,7 +77,7 @@ export function SurfaceContourLegend({
           </button>
           <button
             data-testid="contour-quantity-uz"
-            className={`rounded-[2px] px-1.5 py-0.5 text-[10px] transition-colors ${
+            className={`rounded-xs px-1.5 py-0.5 text-[10px] transition-colors ${
               contourQuantity === "uz"
                 ? "bg-accent text-white"
                 : "text-ink-secondary hover:bg-panel-subtle"

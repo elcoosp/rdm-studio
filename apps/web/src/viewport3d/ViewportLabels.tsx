@@ -50,7 +50,7 @@ function ProjectedBadges({ items }: { items: BadgeItem[] }) {
     const nextMap = new Map<string, HTMLSpanElement>();
     for (const item of items) {
       const span = document.createElement("span");
-      span.className = `font-data absolute left-0 top-0 inline-block whitespace-nowrap rounded-[2px] border px-1.5 py-0.5 text-[10px] leading-none [font-variant-numeric:tabular-nums] ${TONE[item.kind]}`;
+      span.className = `font-data absolute left-0 top-0 inline-block whitespace-nowrap rounded-xs border px-1.5 py-0.5 text-[10px] leading-none [font-variant-numeric:tabular-nums] ${TONE[item.kind]}`;
       span.style.boxShadow = "0 1px 4px rgba(15, 23, 42, 0.10)";
       span.style.willChange = "transform";
       span.textContent = item.text;

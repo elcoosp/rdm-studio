@@ -14,8 +14,8 @@ use std::collections::BTreeMap;
 
 use hashbrown::HashMap;
 
-use crate::geometry::{Beam, Node};
 use crate::Structure;
+use crate::geometry::{Beam, Node};
 
 /// Dense id→slot maps over one [`Structure`] snapshot.
 #[derive(Debug, Clone, Default)]
@@ -32,6 +32,14 @@ pub struct StructureIndex {
     /// Slot maps as sorted B-tree views for deterministic diagnostics.
     pub node_ids: BTreeMap<u32, usize>,
 }
+
+/// The `dof_offset` failure payload (the unknown node id) — a typed
+/// unit error instead of `Result<_, ()>` (M19 lint hygiene).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UnknownNode(
+    /// The missing node id.
+    pub u32,
+);
 
 impl StructureIndex {
     /// Builds the index over `structure` (one O(n) pass).
@@ -70,12 +78,12 @@ impl StructureIndex {
     ///
     /// # Errors
     ///
-    /// Returns `Err(())` when the node id is unknown.
-    pub fn dof_offset(&self, node_id: u32) -> Result<usize, ()> {
+    /// Returns [`UnknownNode`] when the node id is unknown.
+    pub fn dof_offset(&self, node_id: u32) -> Result<usize, UnknownNode> {
         self.node_slot
             .get(&node_id)
             .map(|&slot| 6 * slot)
-            .ok_or(())
+            .ok_or(UnknownNode(node_id))
     }
 
     /// O(1) node lookup.
@@ -122,8 +130,8 @@ impl StructureIndex {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geometry::{Beam, Node};
     use crate::Support;
+    use crate::geometry::{Beam, Node};
 
     #[test]
     fn index_lookups_match_linear_scans() {
@@ -137,7 +145,7 @@ mod tests {
         s.supports.push(Support::fixed(30));
         let index = StructureIndex::build(&s);
         assert_eq!(index.dof_offset(30), Ok(6 * 2));
-        assert_eq!(index.dof_offset(99), Err(()));
+        assert_eq!(index.dof_offset(99), Err(UnknownNode(99)));
         assert_eq!(index.beam(&s, 3).map(|b| b.n1), Some(10));
         assert_eq!(index.beam_slot(7), Some(0));
         assert_eq!(index.support_of_node(&s, 30).map(|s| s.node_id), Some(30));

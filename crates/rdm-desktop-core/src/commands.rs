@@ -17,6 +17,7 @@
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Relaxed;
 
 use rdm_api::support::{ApiFault, ApiResult};
@@ -76,6 +77,17 @@ pub const ENDPOINTS: &[&str] = &[
     "dyn_import_record",
     "dyn_process_record",
     "dyn_synthesize_record",
+    // M19.10/M19.11 — the shell-owned ProjectHandle (typed reversible
+    // patches; the same registry contract as the wasm `handle_api`).
+    "handle_open",
+    "handle_apply_patch",
+    "handle_undo",
+    "handle_query_summary",
+    "handle_query_case",
+    "handle_query_stats",
+    "handle_query_repro_stamp",
+    "handle_export_json",
+    "handle_close",
 ];
 
 /// Output of one engine call. The desktop shell sends `Json` through the
@@ -275,6 +287,26 @@ fn faulted_str<T: serde::Serialize>(
     }
 }
 
+// --- M19.10/M19.11 — shell-owned ProjectHandle registry ----------------------
+
+/// Registry of open handles (the desktop shell is single-user; a plain
+/// `Mutex` mirrors the wasm `handle_api` contract — same slot ids, same
+/// patch vocabulary, so the UI code is transport-blind).
+static HANDLE_REGISTRY: Mutex<
+    Option<std::collections::BTreeMap<u32, rdm_api::handle::ProjectHandle>>,
+> = Mutex::new(None);
+static NEXT_HANDLE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(1);
+
+fn with_handle_registry<T>(
+    f: impl FnOnce(&mut std::collections::BTreeMap<u32, rdm_api::handle::ProjectHandle>) -> ApiResult<T>,
+) -> ApiResult<T> {
+    let mut guard = HANDLE_REGISTRY
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let map = guard.get_or_insert_with(std::collections::BTreeMap::new);
+    f(map)
+}
+
 // --- dispatch ---------------------------------------------------------------
 
 fn dispatch(
@@ -422,6 +454,117 @@ fn dispatch(
                 &project_json,
                 &params_json,
             ))
+        }
+        // --- M19.10/M19.11 ProjectHandle family ---------------------------
+        "handle_open" => {
+            let project_json = arg_str(endpoint, args, 0)?;
+            let handle = rdm_api::handle::ProjectHandle::open_json(project_json)
+                .map_err(|fault| ApiFault::new("invalid_model", fault.message))?;
+            let summary = handle.summary();
+            let id = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
+            with_handle_registry(|map| {
+                map.insert(id, handle);
+                Ok(())
+            })?;
+            serialize(&serde_json::json!({ "handleId": id, "summary": summary }))
+        }
+        "handle_apply_patch" => {
+            let handle_id = arg_u32(endpoint, args, 0)?;
+            let patch_json = arg_str(endpoint, args, 1)?;
+            let patch: rdm_api::patch::Patch = serde_json::from_str(patch_json).map_err(|e| {
+                ApiFault::new("invalid_model", format!("invalid patch payload: {e}"))
+            })?;
+            let outcome = with_handle_registry(|map| {
+                let handle = map.get_mut(&handle_id).ok_or_else(|| {
+                    ApiFault::new("invalid_model", format!("unknown handle {handle_id}"))
+                })?;
+                handle
+                    .apply_patch(patch)
+                    .map_err(|e| ApiFault::new("invalid_model", e.to_string()))
+            })?;
+            serialize(&outcome)
+        }
+        "handle_undo" => {
+            let handle_id = arg_u32(endpoint, args, 0)?;
+            let inverse_json = arg_str(endpoint, args, 1)?;
+            let inverse: rdm_api::patch::Patch =
+                serde_json::from_str(inverse_json).map_err(|e| {
+                    ApiFault::new("invalid_model", format!("invalid inverse payload: {e}"))
+                })?;
+            let outcome = with_handle_registry(|map| {
+                let handle = map.get_mut(&handle_id).ok_or_else(|| {
+                    ApiFault::new("invalid_model", format!("unknown handle {handle_id}"))
+                })?;
+                handle
+                    .undo(inverse)
+                    .map_err(|e| ApiFault::new("invalid_model", e.to_string()))
+            })?;
+            serialize(&outcome)
+        }
+        "handle_query_summary" => {
+            let handle_id = arg_u32(endpoint, args, 0)?;
+            let summary = with_handle_registry(|map| {
+                let handle = map.get(&handle_id).ok_or_else(|| {
+                    ApiFault::new("invalid_model", format!("unknown handle {handle_id}"))
+                })?;
+                Ok(handle.summary())
+            })?;
+            serialize(&summary)
+        }
+        "handle_query_case" => {
+            let handle_id = arg_u32(endpoint, args, 0)?;
+            let case_code = arg_str(endpoint, args, 1)?;
+            let case = rdm_model::LoadCase::from_code(case_code).ok_or_else(|| {
+                ApiFault::new(
+                    "invalid_model",
+                    format!("unknown elementary case code {case_code}"),
+                )
+            })?;
+            let solution = with_handle_registry(|map| {
+                let handle = map.get_mut(&handle_id).ok_or_else(|| {
+                    ApiFault::new("invalid_model", format!("unknown handle {handle_id}"))
+                })?;
+                handle.query_case_solution(case)
+            })?;
+            serialize(&*solution)
+        }
+        "handle_query_stats" => {
+            let handle_id = arg_u32(endpoint, args, 0)?;
+            let stats = with_handle_registry(|map| {
+                let handle = map.get(&handle_id).ok_or_else(|| {
+                    ApiFault::new("invalid_model", format!("unknown handle {handle_id}"))
+                })?;
+                Ok(handle.stats())
+            })?;
+            serialize(&stats)
+        }
+        "handle_query_repro_stamp" => {
+            let handle_id = arg_u32(endpoint, args, 0)?;
+            let stamp = with_handle_registry(|map| {
+                let handle = map.get(&handle_id).ok_or_else(|| {
+                    ApiFault::new("invalid_model", format!("unknown handle {handle_id}"))
+                })?;
+                Ok(handle.repro_stamp())
+            })?;
+            serialize(&stamp)
+        }
+        "handle_export_json" => {
+            let handle_id = arg_u32(endpoint, args, 0)?;
+            let json = with_handle_registry(|map| {
+                let handle = map.get(&handle_id).ok_or_else(|| {
+                    ApiFault::new("invalid_model", format!("unknown handle {handle_id}"))
+                })?;
+                handle.export_json()
+            })?;
+            serialize(&json)
+        }
+        "handle_close" => {
+            let handle_id = arg_u32(endpoint, args, 0)?;
+            with_handle_registry(|map| {
+                map.remove(&handle_id);
+                Ok(())
+            })?;
+            serialize(&serde_json::json!({ "closed": true }))
         }
         "run_validation_suite" => serialize(&rdm_api::export::run_validation_suite()),
         "multi_material_check_json" => serialize(&rdm_api::checks::multi_material_check(

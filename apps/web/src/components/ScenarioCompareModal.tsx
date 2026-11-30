@@ -132,7 +132,7 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
               ["B", right, setRight],
             ] as const
           ).map(([slot, value, setter]) => (
-            <div key={slot} className="rounded-[8px] border border-hairline p-3 ">
+            <div key={slot} className="rounded-lg border border-hairline p-3 ">
               <p className="mb-1 text-xs font-bold text-ink-muted">{slot}</p>
               {/* v2.1.2: scenario picker as a Base UI Select (zero raw selects). */}
               <SelectRoot

@@ -258,7 +258,7 @@ export function LoadingButton({
           run();
         }}
         className={cn(
-          "relative inline-flex h-9 select-none items-center justify-center rounded-[4px] border border-hairline bg-accent px-3.5 text-[13px] font-semibold text-white outline-none transition-[filter,background-color] duration-150 hover:bg-accent-strong focus-visible:shadow-[0_0_0_2px_var(--color-accent-ring)] disabled:opacity-50",
+          "relative inline-flex h-9 select-none items-center justify-center rounded-sm border border-hairline bg-accent px-3.5 text-[13px] font-semibold text-white outline-none transition-[filter,background-color] duration-150 hover:bg-accent-strong focus-visible:shadow-[0_0_0_2px_var(--color-accent-ring)] disabled:opacity-50",
           className,
         )}
         style={{ borderRadius: 4, touchAction: "manipulation" }}

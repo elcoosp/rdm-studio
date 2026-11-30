@@ -7,7 +7,7 @@ export function Textarea({ className, ...props }: JSX.IntrinsicElements["textare
   return (
     <textarea
       className={cn(
-        "font-data min-h-16 w-full rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-[12px] text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring",
+        "font-data min-h-16 w-full rounded-sm border border-hairline bg-panel px-2 py-1.5 text-[12px] text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring",
         className,
       )}
       {...props}

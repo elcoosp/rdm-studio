@@ -116,8 +116,10 @@ impl MemberHinge {
                 ratio: self.position_ratio,
             });
         }
-        if !(self.yield_strength > 0.0 && self.yield_strength.is_finite())
-            || !(self.plastic_capacity > 0.0 && self.plastic_capacity.is_finite())
+        if self.yield_strength <= 0.0
+            || !self.yield_strength.is_finite()
+            || self.plastic_capacity <= 0.0
+            || !self.plastic_capacity.is_finite()
         {
             return Err(HingeError::NonPositiveStrength { hinge_id: self.id });
         }
@@ -142,7 +144,10 @@ mod tests {
         assert!(hinge.validate(&[5]).is_ok());
         assert!(matches!(
             hinge.validate(&[6]),
-            Err(HingeError::UnknownMember { hinge_id: 1, member_id: 5 })
+            Err(HingeError::UnknownMember {
+                hinge_id: 1,
+                member_id: 5
+            })
         ));
         let outside = MemberHinge {
             position_ratio: 1.2,

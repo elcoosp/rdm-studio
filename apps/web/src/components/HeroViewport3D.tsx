@@ -2,7 +2,14 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Grid, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { spectrumColor } from "@rdm-studio/ui/viewport";
+import {
+  spectrumColor,
+  SVG_ACCENT,
+  SVG_DANGER,
+  SVG_GRID,
+  SVG_INK,
+  SVG_SURFACE,
+} from "@rdm-studio/ui/viewport";
 
 /**
  * HeroViewport3D (v2.1.2): the single-context Three.js / R3F structural
@@ -225,7 +232,7 @@ function Joint({ node }: { node: HeroNode }) {
   return (
     <mesh position={[node.x, node.y, node.z]}>
       <sphereGeometry args={[0.09, 12, 10]} />
-      <meshStandardMaterial color="#0F172A" roughness={0.5} />
+      <meshStandardMaterial color={SVG_INK} roughness={0.5} />
     </mesh>
   );
 }
@@ -237,7 +244,7 @@ function Support({ node, fixed }: { node: HeroNode; fixed: boolean }) {
       <group position={[node.x, node.y, node.z - 0.14]}>
         <mesh>
           <boxGeometry args={[0.7, 0.5, 0.1]} />
-          <meshStandardMaterial color="#1D4ED8" roughness={0.5} />
+          <meshStandardMaterial color={SVG_ACCENT} roughness={0.5} />
         </mesh>
       </group>
     );
@@ -246,7 +253,7 @@ function Support({ node, fixed }: { node: HeroNode; fixed: boolean }) {
     <group position={[node.x, node.y, node.z - 0.16]}>
       <mesh rotation={[0, 0, 0]}>
         <coneGeometry args={[0.24, 0.32, 12]} />
-        <meshStandardMaterial color="#1D4ED8" roughness={0.5} />
+        <meshStandardMaterial color={SVG_ACCENT} roughness={0.5} />
       </mesh>
     </group>
   );
@@ -271,11 +278,11 @@ function LoadArrow({
     <group position={[x, y, zBottom + shaft / 2]}>
       <mesh>
         <cylinderGeometry args={[0.02 + 0.012 * intensity, 0.02 + 0.012 * intensity, shaft, 8]} />
-        <meshStandardMaterial color="#DC2626" />
+        <meshStandardMaterial color={SVG_DANGER} />
       </mesh>
       <mesh position={[0, 0, -shaft / 2 - 0.09]} rotation={[Math.PI, 0, 0]}>
         <coneGeometry args={[0.075 + 0.04 * intensity, 0.18, 10]} />
-        <meshStandardMaterial color="#DC2626" />
+        <meshStandardMaterial color={SVG_DANGER} />
       </mesh>
     </group>
   );
@@ -313,7 +320,7 @@ function HeroScene({ model, loadKN }: { model: HeroModel; loadKN: number }) {
   const arrowTip = model === "portique" ? 5.06 : model === "warren" ? 3.06 : 0.06;
   return (
     <>
-      <color attach="background" args={["#F8FAFC"]} />
+      <color attach="background" args={[SVG_SURFACE]} />
       <ambientLight intensity={0.85} />
       <directionalLight position={[6, -8, 12]} intensity={1.25} />
       <directionalLight position={[-8, 6, 6]} intensity={0.4} />
@@ -448,7 +455,7 @@ export function HeroFallbackSvg({
         role="img"
         aria-label="Schéma structurel"
       >
-        <g stroke="#E2E8F0" strokeWidth="1">
+        <g stroke={SVG_GRID} strokeWidth="1">
           {[0, 1, 2, 3, 4].map((i) => (
             <line key={`v${i}`} x1={40 + i * 85} y1="30" x2={40 + i * 85} y2="215" />
           ))}
@@ -465,12 +472,12 @@ export function HeroFallbackSvg({
         </g>
         {model === "travees"
           ? [40, 155, 270, 380].map((x) => (
-              <g key={x} stroke="#1D4ED8" fill="#1D4ED8">
+              <g key={x} stroke={SVG_ACCENT} fill={SVG_ACCENT}>
                 <path d={`M${x - 9} 212 L${x + 9} 212 L${x} 198 Z`} />
               </g>
             ))
           : null}
-        <g stroke="#DC2626" strokeWidth="1.5" fill="none">
+        <g stroke={SVG_DANGER} strokeWidth="1.5" fill="none">
           {[110, 148, 186, 224, 262, 300].map((x) => (
             <g key={x}>
               <line x1={x} y1="46" x2={x} y2="72" />

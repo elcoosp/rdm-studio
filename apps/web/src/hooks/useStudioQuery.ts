@@ -62,8 +62,20 @@ export function useSelectedIds(): {
 } {
   const search = useStudioSearch();
   const updateSearch = useUpdateSearch();
-  const beamId = typeof search.beam === "number" ? search.beam : null;
-  const nodeId = typeof search.node === "number" ? search.node : null;
+  const beamIdRaw = search.beam;
+  const nodeIdRaw = search.node;
+  const beamId =
+    typeof beamIdRaw === "number"
+      ? beamIdRaw
+      : typeof beamIdRaw === "string" && !Number.isNaN(Number(beamIdRaw))
+        ? Number(beamIdRaw)
+        : null;
+  const nodeId =
+    typeof nodeIdRaw === "number"
+      ? nodeIdRaw
+      : typeof nodeIdRaw === "string" && !Number.isNaN(Number(nodeIdRaw))
+        ? Number(nodeIdRaw)
+        : null;
   // NOTE: clears keep the key PRESENT with an explicit `undefined` value —
   // `retainSearchParams` only re-injects keys ABSENT from the next search.
   const selectBeam = useCallback(

@@ -171,7 +171,7 @@ export function CopyButton({
       whileTap={disabled || reduced ? undefined : { y: 1 }}
       transition={CELL}
       style={{ borderRadius: 4, touchAction: "manipulation" }}
-      className={`inline-flex select-none items-center gap-1.5 rounded-[4px] border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary outline-none transition-[border-color,background-color] duration-150 hover:bg-panel-subtle focus-visible:shadow-[0_0_0_2px_var(--color-accent-ring)] disabled:opacity-50 ${className}`}
+      className={`inline-flex select-none items-center gap-1.5 rounded-sm border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary outline-none transition-[border-color,background-color] duration-150 hover:bg-panel-subtle focus-visible:shadow-[0_0_0_2px_var(--color-accent-ring)] disabled:opacity-50 ${className}`}
     >
       <span className="grid size-[14px] shrink-0" aria-hidden="true">
         <motion.svg

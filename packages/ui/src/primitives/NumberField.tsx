@@ -14,7 +14,7 @@ export function NumberFieldInput({ className, ...props }: NumberFieldPrimitive.I
   return (
     <NumberFieldPrimitive.Input
       className={cn(
-        "font-data h-8 w-full rounded-[4px] border border-hairline bg-panel px-2 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring",
+        "font-data h-8 w-full rounded-sm border border-hairline bg-panel px-2 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring",
         className,
       )}
       {...props}
@@ -33,7 +33,7 @@ function StepperButton({ className, ...props }: React.HTMLAttributes<HTMLButtonE
     <button
       type="button"
       className={cn(
-        "flex size-6 items-center justify-center rounded-[3px] border border-hairline text-[12px] text-ink-secondary hover:border-border-subtle hover:text-ink-primary",
+        "flex size-6 items-center justify-center rounded-sm border border-hairline text-[12px] text-ink-secondary hover:border-border-subtle hover:text-ink-primary",
         className,
       )}
       {...props}

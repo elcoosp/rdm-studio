@@ -312,22 +312,38 @@ fn validate_load(load: &Load, index: &rdm_model::StructureIndex) -> Result<(), P
     let ok = match &load.kind {
         rdm_model::LoadKind::Nodal { node_id, forces } => {
             index.dof_offset(*node_id).is_ok()
-                && [forces.fx, forces.fy, forces.fz, forces.mx, forces.my, forces.mz]
-                    .iter()
-                    .all(|&v| finite(v))
+                && [
+                    forces.fx, forces.fy, forces.fz, forces.mx, forces.my, forces.mz,
+                ]
+                .iter()
+                .all(|&v| finite(v))
         }
-        rdm_model::LoadKind::PointOnSpan { beam_id, position_ratio, forces } => {
+        rdm_model::LoadKind::PointOnSpan {
+            beam_id,
+            position_ratio,
+            forces,
+        } => {
             index.beam_slot(*beam_id).is_some()
                 && finite(*position_ratio)
                 && (0.0..=1.0).contains(position_ratio)
-                && [forces.fx, forces.fy, forces.fz, forces.mx, forces.my, forces.mz]
-                    .iter()
-                    .all(|&v| finite(v))
+                && [
+                    forces.fx, forces.fy, forces.fz, forces.mx, forces.my, forces.mz,
+                ]
+                .iter()
+                .all(|&v| finite(v))
         }
-        rdm_model::LoadKind::Trapezoid { beam_id, q_start, q_end, .. } => {
-            index.beam_slot(*beam_id).is_some() && finite(*q_start) && finite(*q_end)
-        }
-        rdm_model::LoadKind::Thermal { beam_id, delta_t, delta_ty, delta_tz } => {
+        rdm_model::LoadKind::Trapezoid {
+            beam_id,
+            q_start,
+            q_end,
+            ..
+        } => index.beam_slot(*beam_id).is_some() && finite(*q_start) && finite(*q_end),
+        rdm_model::LoadKind::Thermal {
+            beam_id,
+            delta_t,
+            delta_ty,
+            delta_tz,
+        } => {
             index.beam_slot(*beam_id).is_some()
                 && finite(*delta_t)
                 && finite(*delta_ty)
@@ -396,13 +412,20 @@ pub fn apply_patch(
                 .iter()
                 .position(|n| n.id == node_id)
                 .ok_or(PatchError::UnknownNode { id: node_id })?;
-            let old = [structure.nodes[slot].x, structure.nodes[slot].y, structure.nodes[slot].z];
+            let old = [
+                structure.nodes[slot].x,
+                structure.nodes[slot].y,
+                structure.nodes[slot].z,
+            ];
             structure.nodes[slot].x = position[0];
             structure.nodes[slot].y = position[1];
             structure.nodes[slot].z = position[2];
             Ok(PatchOutcome {
                 applied: Patch::MoveNode { node_id, position },
-                inverse: Patch::MoveNode { node_id, position: old },
+                inverse: Patch::MoveNode {
+                    node_id,
+                    position: old,
+                },
                 dirty: DirtyKind::Geometry,
                 allocated_load_id: None,
             })
@@ -415,7 +438,10 @@ pub fn apply_patch(
                 .ok_or(PatchError::UnknownNode { id: node_id })?;
             // A referenced node (member end, nodal load, support) cannot
             // be deleted — the edit must go through those patches first.
-            let referenced = structure.beams.iter().any(|b| b.n1 == node_id || b.n2 == node_id)
+            let referenced = structure
+                .beams
+                .iter()
+                .any(|b| b.n1 == node_id || b.n2 == node_id)
                 || structure
                     .loads
                     .iter()
@@ -466,7 +492,10 @@ pub fn apply_patch(
                 allocated_load_id: None,
             })
         }
-        Patch::SetMemberSection { beam_id, section_id } => {
+        Patch::SetMemberSection {
+            beam_id,
+            section_id,
+        } => {
             let slot = structure
                 .beams
                 .iter()
@@ -478,9 +507,12 @@ pub fn apply_patch(
                 });
             }
             let old = structure.beams[slot].section_id.clone();
-            structure.beams[slot].section_id = section_id.clone();
+            structure.beams[slot].section_id.clone_from(&section_id);
             Ok(PatchOutcome {
-                applied: Patch::SetMemberSection { beam_id, section_id },
+                applied: Patch::SetMemberSection {
+                    beam_id,
+                    section_id,
+                },
                 inverse: Patch::SetMemberSection {
                     beam_id,
                     section_id: old,
@@ -489,7 +521,10 @@ pub fn apply_patch(
                 allocated_load_id: None,
             })
         }
-        Patch::SetMemberMaterial { beam_id, material_id } => {
+        Patch::SetMemberMaterial {
+            beam_id,
+            material_id,
+        } => {
             let slot = structure
                 .beams
                 .iter()
@@ -501,7 +536,7 @@ pub fn apply_patch(
                 });
             }
             let old = structure.beams[slot].material_id.clone();
-            structure.beams[slot].material_id = material_id.clone();
+            structure.beams[slot].material_id.clone_from(&material_id);
             Ok(PatchOutcome {
                 applied: Patch::SetMemberMaterial {
                     beam_id,
@@ -598,10 +633,7 @@ pub fn apply_patch(
             structure.loads[slot] = load;
             Ok(PatchOutcome {
                 applied: Patch::ReplaceLoad { load_id, load },
-                inverse: Patch::ReplaceLoad {
-                    load_id,
-                    load: old,
-                },
+                inverse: Patch::ReplaceLoad { load_id, load: old },
                 dirty: DirtyKind::Loads,
                 allocated_load_id: None,
             })
@@ -637,11 +669,9 @@ pub fn apply_patch(
                     id: support.node_id,
                 });
             }
-            structure.supports.push(support.clone());
+            structure.supports.push(support);
             Ok(PatchOutcome {
-                applied: Patch::AddSupport {
-                    support: support.clone(),
-                },
+                applied: Patch::AddSupport { support },
                 inverse: Patch::DeleteSupport {
                     node_id: support.node_id,
                 },
@@ -672,7 +702,8 @@ pub fn apply_patch(
                     id: surface.material_id.clone(),
                 });
             }
-            structure.next_ids.surface = surface.id.saturating_add(1).max(structure.next_ids.surface);
+            structure.next_ids.surface =
+                surface.id.saturating_add(1).max(structure.next_ids.surface);
             structure.surfaces.push(surface.clone());
             Ok(PatchOutcome {
                 applied: Patch::AddSurface {
@@ -840,10 +871,21 @@ mod tests {
     fn add_and_delete_node_roundtrip() {
         let mut s = sample();
         let mut arena = LoadArena::new(&s);
-        let outcome = apply_patch(&mut s, &mut arena, Patch::AddNode { node: Node::new(0, 1.0, 2.0, 3.0) })
-            .expect("add node");
+        let outcome = apply_patch(
+            &mut s,
+            &mut arena,
+            Patch::AddNode {
+                node: Node::new(0, 1.0, 2.0, 3.0),
+            },
+        )
+        .expect("add node");
         // id 0 → allocated from the arena counter.
-        assert_eq!(outcome.applied, Patch::AddNode { node: Node::new(3, 1.0, 2.0, 3.0) });
+        assert_eq!(
+            outcome.applied,
+            Patch::AddNode {
+                node: Node::new(3, 1.0, 2.0, 3.0)
+            }
+        );
         assert_eq!(outcome.dirty, DirtyKind::Geometry);
         let restored = apply_patch(&mut s, &mut arena, outcome.inverse).expect("undo");
         assert_eq!(restored.dirty, DirtyKind::Geometry);
@@ -859,7 +901,10 @@ mod tests {
         let outcome = apply_patch(
             &mut s,
             &mut arena,
-            Patch::MoveNode { node_id: 2, position: [5.0, 1.0, -1.0] },
+            Patch::MoveNode {
+                node_id: 2,
+                position: [5.0, 1.0, -1.0],
+            },
         )
         .expect("move");
         assert_ne!(s, before);
@@ -871,23 +916,51 @@ mod tests {
     fn load_arena_ids_are_monotonic_and_reversible() {
         let mut s = sample();
         let mut arena = LoadArena::new(&s);
-        let a = apply_patch(&mut s, &mut arena, Patch::AddLoad { load_id: 0, load: nodal_load(-1.0) })
-            .expect("add load a");
+        let a = apply_patch(
+            &mut s,
+            &mut arena,
+            Patch::AddLoad {
+                load_id: 0,
+                load: nodal_load(-1.0),
+            },
+        )
+        .expect("add load a");
         let id_a = a.allocated_load_id.expect("allocated id");
-        let b = apply_patch(&mut s, &mut arena, Patch::AddLoad { load_id: 0, load: nodal_load(-2.0) })
-            .expect("add load b");
+        let b = apply_patch(
+            &mut s,
+            &mut arena,
+            Patch::AddLoad {
+                load_id: 0,
+                load: nodal_load(-2.0),
+            },
+        )
+        .expect("add load b");
         let id_b = b.allocated_load_id.expect("allocated id");
         assert!(id_b > id_a, "ids strictly increase");
         apply_patch(&mut s, &mut arena, Patch::DeleteLoad { load_id: id_b }).expect("delete b");
-        let c = apply_patch(&mut s, &mut arena, Patch::AddLoad { load_id: 0, load: nodal_load(-3.0) })
-            .expect("add load c");
+        let c = apply_patch(
+            &mut s,
+            &mut arena,
+            Patch::AddLoad {
+                load_id: 0,
+                load: nodal_load(-3.0),
+            },
+        )
+        .expect("add load c");
         assert_ne!(c.allocated_load_id, Some(id_b), "never re-issued");
         // Undo everything: the recorded id of b is restored verbatim and
         // the arena shrinks to that single load (undo order differs from
         // the append order, so the Vec positions differ — ids do not).
         apply_patch(&mut s, &mut arena, c.inverse).expect("undo c");
-        apply_patch(&mut s, &mut arena, Patch::AddLoad { load_id: id_b, load: nodal_load(-2.0) })
-            .expect("undo delete b (restores the recorded id)");
+        apply_patch(
+            &mut s,
+            &mut arena,
+            Patch::AddLoad {
+                load_id: id_b,
+                load: nodal_load(-2.0),
+            },
+        )
+        .expect("undo delete b (restores the recorded id)");
         apply_patch(&mut s, &mut arena, a.inverse).expect("undo a");
         assert_eq!(arena.ids, vec![id_b], "only b remains, same arena id");
     }
@@ -901,35 +974,87 @@ mod tests {
         // duplicate member, degenerate member, duplicate support, unknown
         // load id, unknown hinge, non-finite position.
         assert!(matches!(
-            apply_patch(&mut s, &mut arena, Patch::MoveNode { node_id: 42, position: [0.0; 3] }),
+            apply_patch(
+                &mut s,
+                &mut arena,
+                Patch::MoveNode {
+                    node_id: 42,
+                    position: [0.0; 3]
+                }
+            ),
             Err(PatchError::UnknownNode { id: 42 })
         ));
         assert!(matches!(
-            apply_patch(&mut s, &mut arena, Patch::SetMemberSection { beam_id: 9, section_id: "IPE 200".to_owned() }),
+            apply_patch(
+                &mut s,
+                &mut arena,
+                Patch::SetMemberSection {
+                    beam_id: 9,
+                    section_id: "IPE 200".to_owned()
+                }
+            ),
             Err(PatchError::UnknownMember { id: 9 })
         ));
         assert!(matches!(
-            apply_patch(&mut s, &mut arena, Patch::AddMember { beam: Beam::frame(1, 1, 2, "IPE 200", "S235JR") }),
+            apply_patch(
+                &mut s,
+                &mut arena,
+                Patch::AddMember {
+                    beam: Beam::frame(1, 1, 2, "IPE 200", "S235JR")
+                }
+            ),
             Err(PatchError::DuplicateMemberId { id: 1 })
         ));
         assert!(matches!(
-            apply_patch(&mut s, &mut arena, Patch::AddMember { beam: Beam::frame(2, 1, 1, "IPE 200", "S235JR") }),
+            apply_patch(
+                &mut s,
+                &mut arena,
+                Patch::AddMember {
+                    beam: Beam::frame(2, 1, 1, "IPE 200", "S235JR")
+                }
+            ),
             Err(PatchError::DegenerateMember)
         ));
         assert!(matches!(
-            apply_patch(&mut s, &mut arena, Patch::AddMember { beam: Beam::frame(2, 1, 2, "NOPE", "S235JR") }),
+            apply_patch(
+                &mut s,
+                &mut arena,
+                Patch::AddMember {
+                    beam: Beam::frame(2, 1, 2, "NOPE", "S235JR")
+                }
+            ),
             Err(PatchError::UnknownSection { .. })
         ));
         assert!(matches!(
-            apply_patch(&mut s, &mut arena, Patch::AddMember { beam: Beam::frame(2, 1, 2, "IPE 200", "NOPE") }),
+            apply_patch(
+                &mut s,
+                &mut arena,
+                Patch::AddMember {
+                    beam: Beam::frame(2, 1, 2, "IPE 200", "NOPE")
+                }
+            ),
             Err(PatchError::UnknownMaterial { .. })
         ));
         assert!(matches!(
-            apply_patch(&mut s, &mut arena, Patch::ReplaceLoad { load_id: 77, load: nodal_load(-1.0) }),
+            apply_patch(
+                &mut s,
+                &mut arena,
+                Patch::ReplaceLoad {
+                    load_id: 77,
+                    load: nodal_load(-1.0)
+                }
+            ),
             Err(PatchError::UnknownLoad { id: 77 })
         ));
         assert!(matches!(
-            apply_patch(&mut s, &mut arena, Patch::MoveNode { node_id: 2, position: [f64::NAN, 0.0, 0.0] }),
+            apply_patch(
+                &mut s,
+                &mut arena,
+                Patch::MoveNode {
+                    node_id: 2,
+                    position: [f64::NAN, 0.0, 0.0]
+                }
+            ),
             Err(PatchError::NonFinite)
         ));
         assert_eq!(s, before, "all rejected patches mutated nothing");
@@ -948,15 +1073,29 @@ mod tests {
             .expect("unreferenced member deletes");
         apply_patch(&mut s, &mut arena, outcome.inverse).expect("undo");
         // A span load blocks the deletion of its member.
-        apply_patch(&mut s, &mut arena, Patch::AddLoad { load_id: 0, load: span_load(-1.0) })
-            .expect("add span load");
+        apply_patch(
+            &mut s,
+            &mut arena,
+            Patch::AddLoad {
+                load_id: 0,
+                load: span_load(-1.0),
+            },
+        )
+        .expect("add span load");
         assert!(matches!(
             apply_patch(&mut s, &mut arena, Patch::DeleteMember { beam_id: 1 }),
             Err(PatchError::MemberReferenced { id: 1 })
         ));
         // A nodal load blocks the deletion of its node too.
-        apply_patch(&mut s, &mut arena, Patch::AddLoad { load_id: 0, load: nodal_load(-1.0) })
-            .expect("add load");
+        apply_patch(
+            &mut s,
+            &mut arena,
+            Patch::AddLoad {
+                load_id: 0,
+                load: nodal_load(-1.0),
+            },
+        )
+        .expect("add load");
         assert!(matches!(
             apply_patch(&mut s, &mut arena, Patch::DeleteNode { node_id: 2 }),
             Err(PatchError::NodeReferenced { id: 2 })
@@ -974,8 +1113,8 @@ mod tests {
             incline: None,
             settlement: [0.0; 6],
         };
-        let outcome = apply_patch(&mut s, &mut arena, Patch::AddSupport { support })
-            .expect("add support");
+        let outcome =
+            apply_patch(&mut s, &mut arena, Patch::AddSupport { support }).expect("add support");
         assert_eq!(outcome.dirty, DirtyKind::Supports);
         assert!(matches!(
             apply_patch(&mut s, &mut arena, Patch::AddSupport { support }),
@@ -991,8 +1130,8 @@ mod tests {
         let mut arena = LoadArena::new(&s);
         let mut settings = s.settings;
         settings.p_delta = true;
-        let outcome = apply_patch(&mut s, &mut arena, Patch::SetSettings { settings })
-            .expect("settings");
+        let outcome =
+            apply_patch(&mut s, &mut arena, Patch::SetSettings { settings }).expect("settings");
         assert!(s.settings.p_delta);
         apply_patch(&mut s, &mut arena, outcome.inverse).expect("undo");
         assert!(!s.settings.p_delta);

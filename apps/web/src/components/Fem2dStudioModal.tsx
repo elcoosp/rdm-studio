@@ -363,7 +363,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
   return (
     <DialogRoot open onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogContent
-        className="max-w-[1040px] gap-0 overflow-hidden rounded-[8px] border-hairline p-0"
+        className="max-w-[1040px] gap-0 overflow-hidden rounded-lg border-hairline p-0"
         style={{ width: "1040px", background: "#FFFFFF" }}
         data-testid="fem2d-studio"
       >
@@ -385,7 +385,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
             type="button"
             aria-label={t`Fermer`}
             data-testid="fem2d-close"
-            className="flex h-7 w-7 items-center justify-center rounded-[4px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+            className="flex h-7 w-7 items-center justify-center rounded-sm text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
             onClick={onClose}
           >
             <X size={16} strokeWidth={1.5} aria-hidden />
@@ -678,11 +678,11 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
               )}
               {/* Legend colorbar (5-tier thermal spectrum). */}
               <div
-                className="pointer-events-none absolute bottom-3 right-3 rounded-[6px] border border-hairline bg-panel/95 p-2"
+                className="pointer-events-none absolute bottom-3 right-3 rounded-md border border-hairline bg-panel/95 p-2"
                 data-testid="fem2d-legend"
               >
                 <div
-                  className="flex h-3 w-40 overflow-hidden rounded-[3px]"
+                  className="flex h-3 w-40 overflow-hidden rounded-sm"
                   data-testid="fem2d-legend-tiers"
                 >
                   {FRINGE_TIERS.map((c) => (

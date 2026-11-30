@@ -128,7 +128,7 @@ export function SegmentedControl({
     <div
       role="radiogroup"
       aria-label={label} data-testid={testId}
-      className={`relative inline-block min-w-max shrink-0 select-none rounded-[6px] border border-hairline bg-panel-subtle/70 p-0.5 ${className}`}
+      className={`relative inline-block min-w-max shrink-0 select-none rounded-md border border-hairline bg-panel-subtle/70 p-0.5 ${className}`}
     >
       <div
         className="relative grid"
@@ -154,7 +154,7 @@ export function SegmentedControl({
             that glides under the active option — nothing else moves. */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-[4px] bg-panel shadow-[0_0_0_1px_var(--color-hairline)]"
+          className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-sm bg-panel shadow-[0_0_0_1px_var(--color-hairline)]"
           style={{ width: `${100 / count}%`, x: thumbX }}
           initial={false}
         >
@@ -191,7 +191,7 @@ export function SegmentedControl({
               onClick={() => !option.disabled && select(option.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
               onPointerEnter={() => !option.disabled && setHovered(i)}
-              className="cursor-default rounded-[4px] outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--color-accent-ring)]"
+              className="cursor-default rounded-sm outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--color-accent-ring)]"
             >
               <span className="sr-only">{option.label}</span>
             </button>

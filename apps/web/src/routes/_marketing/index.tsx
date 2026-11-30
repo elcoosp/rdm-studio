@@ -340,7 +340,7 @@ function HeroStage(): React.ReactElement {
   const template = HERO_MODELS.find((m) => m.value === model)?.template ?? "portal-frame";
   return (
     <div
-      className="overflow-hidden rounded-[8px] border border-hairline bg-canvas"
+      className="overflow-hidden rounded-lg border border-hairline bg-canvas"
       data-testid="hero-3d-panel"
     >
       {/* Model switcher (shared-layoutId spring pill, zero layout jump). */}
@@ -527,7 +527,7 @@ function LandingPage() {
               ].map((badge) => (
                 <li
                   key={badge}
-                  className="rounded-[2px] border border-hairline bg-canvas px-2 py-1"
+                  className="rounded-xs border border-hairline bg-canvas px-2 py-1"
                 >
                   {badge}
                 </li>
@@ -593,7 +593,7 @@ function LandingPage() {
                   aria-selected={index === activeShowcase}
                   data-testid={`showcase-${model.kind}`}
                   onClick={() => setActiveShowcase(index)}
-                  className={`flex min-w-[190px] items-center gap-2 rounded-[4px] border px-3 py-2.5 text-left text-[13px] font-medium transition-colors ${
+                  className={`flex min-w-[190px] items-center gap-2 rounded-sm border px-3 py-2.5 text-left text-[13px] font-medium transition-colors ${
                     index === activeShowcase
                       ? "border-accent bg-accent-tint text-accent"
                       : "border-hairline bg-panel text-ink-secondary hover:border-border-subtle hover:text-ink-primary"
@@ -606,7 +606,7 @@ function LandingPage() {
             })}
           </div>
           {/* Active model: architectural linework + telemetry. */}
-          <div className="grid gap-0 overflow-hidden rounded-[8px] border border-hairline bg-panel md:grid-cols-[1fr_220px]">
+          <div className="grid gap-0 overflow-hidden rounded-lg border border-hairline bg-panel md:grid-cols-[1fr_220px]">
             <div className="min-h-[220px] bg-canvas p-6">{showcase.art}</div>
             <div className="border-t border-hairline p-4 md:border-t-0 md:border-l">
               <dl className="font-data space-y-2.5 text-[12px]">
@@ -662,11 +662,11 @@ function LandingPage() {
               return (
                 <Reveal key={cap.title} className={cap.spanClass} delay={index * 0.05}>
                   <article
-                    className="flex h-full flex-col rounded-[8px] border border-hairline bg-panel p-5"
+                    className="flex h-full flex-col rounded-lg border border-hairline bg-panel p-5"
                     data-testid={`bento-${index}`}
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-[4px] bg-accent-tint text-accent">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-accent-tint text-accent">
                         <Icon size={22} />
                       </span>
                       <span className="font-data text-right text-[12px] leading-4 text-ink-secondary">
@@ -679,7 +679,7 @@ function LandingPage() {
                     <h3 className="mt-4 text-[15px] font-semibold text-ink-primary">{cap.title}</h3>
                     <p className="mt-1.5 text-[13px] leading-5 text-ink-secondary">{cap.body}</p>
                     {cap.formula !== undefined ? (
-                      <p className="font-data mt-2 rounded-[4px] border border-hairline bg-canvas px-2 py-1 text-[11px] text-accent">
+                      <p className="font-data mt-2 rounded-sm border border-hairline bg-canvas px-2 py-1 text-[11px] text-accent">
                         {cap.formula}
                       </p>
                     ) : null}
@@ -688,7 +688,7 @@ function LandingPage() {
                         {cap.tags.map((tag) => (
                           <li
                             key={tag}
-                            className="font-data rounded-[2px] border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[10px] text-ink-secondary"
+                            className="font-data rounded-xs border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[10px] text-ink-secondary"
                           >
                             {tag}
                           </li>
@@ -700,7 +700,7 @@ function LandingPage() {
                         src={cap.illustration}
                         alt=""
                         loading="lazy"
-                        className="mt-3 h-44 w-full border border-hairline rounded-[4px] bg-canvas object-contain p-2"
+                        className="mt-3 h-44 w-full border border-hairline rounded-sm bg-canvas object-contain p-2"
                       />
                     ) : null}
                   </article>
@@ -725,7 +725,7 @@ function LandingPage() {
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <article
-            className="flex flex-col justify-between rounded-[8px] border border-hairline bg-panel p-5"
+            className="flex flex-col justify-between rounded-lg border border-hairline bg-panel p-5"
             data-testid="pricing-free"
           >
             <div>
@@ -750,7 +750,7 @@ function LandingPage() {
             </Link>
           </article>
           <article
-            className="flex flex-col justify-between rounded-[8px] border border-accent bg-panel p-5"
+            className="flex flex-col justify-between rounded-lg border border-accent bg-panel p-5"
             data-testid="pricing-pro"
           >
             <div>

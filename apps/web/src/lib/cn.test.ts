@@ -97,7 +97,7 @@ describe("v2.1.2 Base UI hygiene (zero raw native controls)", () => {
 
 describe("v2.1.2 engineering icon parity (44 icons)", () => {
   it("exports all 44 icons from EngineeringIcons.tsx", async () => {
-    const module = await import("../components/icons/EngineeringIcons");
+    const module = await import("@rdm-studio/ui/icons");
     const expected = [
       // 32 from mockups/icons-sheet.html
       "ProfileIpe",
@@ -159,7 +159,7 @@ describe("v2.1.2 engineering icon parity (44 icons)", () => {
 // consolidation is ENFORCED here — zero dark-mode variant classes and zero
 // ad-hoc rounded-md / rounded-lg radii anywhere in the design system
 // sources (packages/ui, apps/web/src, apps/site/src, apps/docs/src).
-// Buttons use rounded-[4px], cards/overlays rounded-[8px] (DESIGN.md §5).
+// Buttons use rounded-sm, cards/overlays rounded-lg (DESIGN.md §5).
 // Test files are excluded from the scan so the patterns below never
 // self-flag.
 // ---------------------------------------------------------------------------
@@ -212,7 +212,17 @@ describe("Design System hygiene (Swiss Metrology Daylight)", () => {
     expect(dsOffenders(/\b(?:bg|border|text)-slate-/)).toEqual([]);
   });
 
-  it("contains zero ad-hoc rounded-md / rounded-lg radii", () => {
-    expect(dsOffenders(/rounded-(?:md|lg)\b/)).toEqual([]);
+  // M19 design sync: `rounded-md` (6px) / `rounded-lg` (8px) are now
+  // CANONICAL — the `--radius-md` / `--radius-lg` tokens of
+  // `@rdm-studio/ui/tokens.css`. The law stays "zero ad-hoc radii": raw
+  // arbitrary `rounded-[Npx]` classes are forbidden (the designSync
+  // guardrail of `packages/ui` enforces the same across site/docs).
+  it("contains zero ad-hoc rounded-[Npx] radii", () => {
+    // Exclude this file itself (its own regex literals match the pattern).
+    expect(
+      dsOffenders(/rounded-\[[^\]]+\]/).filter(
+        (file) => !file.endsWith("lib/cn.test.ts"),
+      ),
+    ).toEqual([]);
   });
 });

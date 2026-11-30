@@ -391,7 +391,7 @@ export function CompositeSectionStudio({
                     key={preset.slug}
                     type="button"
                     data-testid={`composite-preset-${preset.slug}`}
-                    className={`rounded-[4px] border px-2 py-1 text-[12px] font-medium transition-colors ${
+                    className={`rounded-sm border px-2 py-1 text-[12px] font-medium transition-colors ${
                       def.name === preset.build().name
                         ? "border-accent bg-accent-tint text-accent"
                         : "border-hairline bg-panel text-ink-secondary hover:border-accent hover:text-accent"
@@ -450,7 +450,7 @@ export function CompositeSectionStudio({
                 {def.elements.map((el, index) => (
                   <div
                     key={index}
-                    className={`rounded-[6px] border p-2 ${
+                    className={`rounded-md border p-2 ${
                       selectedElement === index
                         ? "border-accent bg-accent-tint/40"
                         : "border-hairline bg-panel"
@@ -517,7 +517,7 @@ export function CompositeSectionStudio({
                 <button
                   type="button"
                   data-testid="composite-add-plate"
-                  className="rounded-[4px] border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
                   onClick={() => addElement({ kind: "plate", length: 0.2, thickness: 0.01 })}
                 >
                   + <Trans>Platine</Trans>
@@ -525,7 +525,7 @@ export function CompositeSectionStudio({
                 <button
                   type="button"
                   data-testid="composite-add-profile"
-                  className="rounded-[4px] border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
                   onClick={() => addElement({ kind: "profile", designation: "IPE 200" })}
                 >
                   + <Trans>Profilé</Trans>
@@ -533,7 +533,7 @@ export function CompositeSectionStudio({
                 <button
                   type="button"
                   data-testid="composite-add-chs"
-                  className="rounded-[4px] border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
                   onClick={() => addElement({ kind: "chs", diameter: 0.1143, thickness: 0.006 })}
                 >
                   + CHS
@@ -541,7 +541,7 @@ export function CompositeSectionStudio({
                 <button
                   type="button"
                   data-testid="composite-add-rhs"
-                  className="rounded-[4px] border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
                   onClick={() =>
                     addElement({ kind: "rhs", height: 0.2, width: 0.1, thickness: 0.008 })
                   }
@@ -558,7 +558,7 @@ export function CompositeSectionStudio({
             <button
               type="button"
               data-testid="apply-composite-section"
-              className="w-full rounded-[4px] bg-accent px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-40"
+              className="w-full rounded-sm bg-accent px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-40"
               disabled={activeBeamIds.length === 0 || result === null}
               onClick={apply}
             >
@@ -777,7 +777,7 @@ function CompositeCanvas({
   if (result === null) {
     return (
       <div
-        className="flex h-64 items-center justify-center rounded-[8px] border border-hairline bg-panel-subtle text-[12px] text-ink-muted"
+        className="flex h-64 items-center justify-center rounded-lg border border-hairline bg-panel-subtle text-[12px] text-ink-muted"
         data-testid="composite-section-svg"
       >
         {error !== null ? error : <Trans>Calcul en cours…</Trans>}
@@ -828,7 +828,7 @@ function CompositeCanvas({
 
   return (
     <figure
-      className="rounded-[8px] border border-hairline bg-canvas p-2"
+      className="rounded-lg border border-hairline bg-canvas p-2"
       data-testid="composite-section-svg"
     >
       <svg
@@ -970,7 +970,7 @@ function CompositeTelemetry({
   if (result === null) {
     return (
       <div
-        className="rounded-[8px] border border-hairline bg-panel p-3 text-[12px] text-ink-muted"
+        className="rounded-lg border border-hairline bg-panel p-3 text-[12px] text-ink-muted"
         data-testid="composite-telemetry"
       >
         {error !== null ? error : <Trans>Télémétrie en attente du calcul…</Trans>}
@@ -998,7 +998,7 @@ function CompositeTelemetry({
     cls <= 2 ? "pass" : cls === 3 ? "warn" : "fail";
   return (
     <div
-      className="rounded-[8px] border border-hairline bg-panel p-2.5"
+      className="rounded-lg border border-hairline bg-panel p-2.5"
       data-testid="composite-telemetry"
     >
       <div className="flex items-center justify-between gap-2">

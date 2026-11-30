@@ -310,7 +310,7 @@ export function MovingLoadPanel() {
             ) : null}
           </div>
           {/* Swiss Metrology convoy elevation & 60 fps scrubber */}
-          <div className="mt-2.5 rounded-[6px] border border-hairline bg-canvas/65 p-2.5">
+          <div className="mt-2.5 rounded-md border border-hairline bg-canvas/65 p-2.5">
             <div data-testid="train-scrubber">
               <SliderDetents
                 label={t`Position du convoi`}
@@ -424,7 +424,7 @@ export function MovingLoadPanel() {
             <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-hairline/80 pt-2">
               <button
                 type="button"
-                className={`inline-flex h-6.5 shrink-0 items-center gap-1.5 rounded-[4px] border px-2.5 text-[11px] font-medium transition-colors ${
+                className={`inline-flex h-6.5 shrink-0 items-center gap-1.5 rounded-sm border px-2.5 text-[11px] font-medium transition-colors ${
                   playing
                     ? "border-accent bg-accent-tint text-accent"
                     : "border-hairline bg-panel text-ink-secondary hover:border-accent hover:text-accent"

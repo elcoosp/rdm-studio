@@ -4,52 +4,52 @@ expression: value
 ---
 {
   "ag_g": 0.25,
-  "combined_g": 0.08617866023,
+  "combined_g": 0.08617865119,
   "cumulative_mass_ratio": 0.3714281777,
   "direction": "Z",
   "ground": "A",
   "method": "cqc",
   "modes": [
     {
-      "frequency_hz": 9.152901583,
-      "mass_ratio": 0.000000000000000000000000000000000005589237624,
+      "frequency_hz": 9.152901589,
+      "mass_ratio": 0.0000000000000000000000000004921034926,
       "mode_index": 1.0,
       "period_s": 0.1092549713,
-      "spectral_g": 0.5231374283
+      "spectral_g": 0.5231374281
     },
     {
       "frequency_hz": 13.06737753,
-      "mass_ratio": 0.0000000000000001687474367,
+      "mass_ratio": 0.000000000000000000001858805777,
       "mode_index": 2.0,
       "period_s": 0.07652644901,
       "spectral_g": 0.4413161225
     },
     {
-      "frequency_hz": 33.43530048,
-      "mass_ratio": 0.2022127442,
+      "frequency_hz": 33.4353004,
+      "mass_ratio": 0.2022126051,
       "mode_index": 3.0,
-      "period_s": 0.02990850944,
-      "spectral_g": 0.3247712736
+      "period_s": 0.02990850951,
+      "spectral_g": 0.3247712738
     },
     {
       "frequency_hz": 47.51172232,
-      "mass_ratio": 0.1692154335,
+      "mass_ratio": 0.1692155726,
       "mode_index": 4.0,
       "period_s": 0.02104743737,
       "spectral_g": 0.3026185934
     },
     {
-      "frequency_hz": 172.1028123,
-      "mass_ratio": 0.00000000000000004270134537,
+      "frequency_hz": 172.1028118,
+      "mass_ratio": 0.0000000000000000000000004488428374,
       "mode_index": 5.0,
-      "period_s": 0.005810480297,
-      "spectral_g": 0.2645262007
+      "period_s": 0.005810480313,
+      "spectral_g": 0.2645262008
     },
     {
-      "frequency_hz": 205.6628597,
-      "mass_ratio": 0.0000000000000000004831510028,
+      "frequency_hz": 205.6628601,
+      "mass_ratio": 0.000000000000000000000003761904489,
       "mode_index": 6.0,
-      "period_s": 0.004862326631,
+      "period_s": 0.004862326622,
       "spectral_g": 0.2621558166
     }
   ],

@@ -59,9 +59,9 @@ function PaletteRow({
     <Command.Item
       value={`${label} ${shortcut ?? ""}`}
       onSelect={onSelect}
-      className="group flex cursor-pointer items-center gap-2.5 rounded-[4px] px-2.5 py-1.5 text-[13px] text-ink-primary transition-colors data-[selected=true]:bg-accent-tint data-[selected=true]:text-accent"
+      className="group flex cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-[13px] text-ink-primary transition-colors data-[selected=true]:bg-accent-tint data-[selected=true]:text-accent"
     >
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-canvas text-ink-secondary transition-colors group-data-[selected=true]:border-accent-ring group-data-[selected=true]:bg-panel group-data-[selected=true]:text-accent">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-hairline bg-canvas text-ink-secondary transition-colors group-data-[selected=true]:border-accent-ring group-data-[selected=true]:bg-panel group-data-[selected=true]:text-accent">
         <Icon size={14} strokeWidth={1.5} />
       </span>
       <span className={mono ? "font-data truncate" : "truncate"}>{label}</span>
@@ -164,7 +164,7 @@ export function CommandPalette({
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-[8px] border border-hairline bg-panel shadow-[0_12px_32px_rgba(15,23,42,0.12)]"
+        className="w-full max-w-lg overflow-hidden rounded-lg border border-hairline bg-panel shadow-[0_12px_32px_rgba(15,23,42,0.12)]"
         onClick={(e) => e.stopPropagation()}
         data-testid="command-palette"
       >

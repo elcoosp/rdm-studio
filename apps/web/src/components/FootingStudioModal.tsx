@@ -604,7 +604,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>B (m)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={bM}
                   min={0.5}
                   step={0.1}
@@ -615,7 +615,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>L (m)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={lM}
                   min={0.5}
                   step={0.1}
@@ -627,7 +627,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>h (m)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={hM}
                   min={0.2}
                   step={0.05}
@@ -655,7 +655,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 </span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={colB}
                   min={0.15}
                   step={0.05}
@@ -668,7 +668,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 </span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={colL}
                   min={0.15}
                   step={0.05}
@@ -701,7 +701,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>fyk (MPa)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={fyk}
                   min={400}
                   max={600}
@@ -735,7 +735,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>ψ₂</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={psi2}
                   min={0}
                   max={1}
@@ -747,7 +747,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>D (m)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={foundationDepth}
                   min={0.5}
                   step={0.1}
@@ -758,7 +758,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>φ' (°)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={soilPhi}
                   min={0}
                   step={1}
@@ -769,7 +769,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>γ (kN/m³)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={soilGamma}
                   min={10}
                   step={0.5}
@@ -780,7 +780,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>γ_sat (kN/m³)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={soilGammaSat}
                   min={10}
                   step={0.5}
@@ -791,7 +791,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>c' (kPa)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={soilC}
                   min={0}
                   step={1}
@@ -804,7 +804,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 </span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={soilThickness}
                   min={1}
                   step={0.5}
@@ -817,7 +817,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 </span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={waterDepth}
                   min={0}
                   step={0.5}
@@ -828,7 +828,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>Es (MPa)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={es}
                   min={1}
                   step={1}
@@ -859,7 +859,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                       key={u.check}
                       data-testid="footing-utilisation-pill"
                       title={`${u.clause} — ${u.trace}`}
-                      className={`rounded-[2px] border px-1.5 py-0.5 font-data text-[11px] ${
+                      className={`rounded-xs border px-1.5 py-0.5 font-data text-[11px] ${
                         pillTone(u.ratio) === "fail"
                           ? "border-red-600/50 bg-red-600/10 text-red-700"
                           : pillTone(u.ratio) === "warn"
@@ -937,7 +937,7 @@ export function FootingStudioTrigger({ onOpen }: { onOpen: () => void }): ReactE
     <button
       type="button"
       data-testid="footing-studio-open"
-      className="flex h-7 shrink-0 items-center rounded-[4px] border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+      className="flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       onClick={onOpen}
     >
       <Trans>Studio semelles</Trans>

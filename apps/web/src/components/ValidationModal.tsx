@@ -75,7 +75,7 @@ function SummaryCard({
   tone?: "pass" | "fail" | "warn" | "accent";
 }) {
   return (
-    <div className="flex flex-col items-center gap-1 p-3 rounded-[6px] border border-hairline bg-panel">
+    <div className="flex flex-col items-center gap-1 p-3 rounded-md border border-hairline bg-panel">
       <span className="font-data text-[11px] text-ink-muted">{label}</span>
       <span
         className={`font-data text-[22px] font-semibold tabular-nums ${tone === "pass" ? "text-emerald-700" : tone === "fail" ? "text-rose-600" : "text-ink-primary"}`}
@@ -158,7 +158,7 @@ function ResultsTable({
           aria-label={t`Exporter en TSV`}
         />
       </div>
-      <div className="overflow-x-auto rounded-[6px] border border-hairline">
+      <div className="overflow-x-auto rounded-md border border-hairline">
         <table className="w-full text-left text-[11px] font-data">
           <thead className="sticky top-0 z-10 border-b border-hairline bg-panel-subtle/50">
             <tr className="border-b border-hairline">
@@ -314,7 +314,7 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
                 alt=""
                 width={96}
                 height={54}
-                className="rounded-[4px] border border-hairline shrink-0"
+                className="rounded-sm border border-hairline shrink-0"
                 aria-hidden="true"
               />
               <div>
@@ -344,7 +344,7 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
                 type="button"
                 onClick={onClose}
                 aria-label={t`Fermer`}
-                className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-hairline text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+                className="flex h-8 w-8 items-center justify-center rounded-sm border border-hairline text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
               >
                 <X size={18} strokeWidth={1.5} aria-hidden />
               </button>
@@ -429,7 +429,7 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
               <Trans>Exécution de la suite de validation…</Trans>
             </div>
           ) : fault !== null ? (
-            <div className="rounded-[4px] border border-rose-200 bg-rose-50 p-4 text-rose-600 text-[13px]">
+            <div className="rounded-sm border border-rose-200 bg-rose-50 p-4 text-rose-600 text-[13px]">
               {fault}
             </div>
           ) : (

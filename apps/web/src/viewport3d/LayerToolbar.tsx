@@ -39,7 +39,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
   const { t } = useLingui();
 
   const btnClass = (active: boolean) =>
-    `flex h-6 w-6 items-center justify-center rounded-[4px] transition-colors ${
+    `flex h-6 w-6 items-center justify-center rounded-sm transition-colors ${
       active
         ? "bg-accent/14 text-accent font-medium"
         : "text-ink-muted hover:bg-panel-subtle hover:text-ink-primary"
@@ -47,7 +47,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
 
   return (
     <div
-      className="pointer-events-auto flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-panel/95 px-1.5 shadow-xs backdrop-blur"
+      className="pointer-events-auto flex h-8 items-center gap-1 rounded-md border border-hairline bg-panel/95 px-1.5 shadow-xs backdrop-blur"
       data-testid="layer-toolbar"
     >
       <TooltipGroup>
@@ -121,7 +121,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
                 key={value}
                 type="button"
                 data-testid={`snap-${label}`}
-                className={`font-data h-5 rounded-[3px] px-1.5 text-[10px] font-medium transition-colors ${
+                className={`font-data h-5 rounded-sm px-1.5 text-[10px] font-medium transition-colors ${
                   snapStep === value
                     ? "bg-accent text-white shadow-2xs"
                     : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"

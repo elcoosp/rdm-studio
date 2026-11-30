@@ -124,9 +124,13 @@ fn beam() -> Structure {
             r: Some(0.009),
         },
     );
+    // 3 spans = 12 free DOFs so the requested mode counts sit below the
+    // n_free/3 extraction cap (3 modes of a 2-node witness exceeded it).
     s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-    s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+    s.nodes.push(Node::new(2, 2.0, 0.0, 0.0));
+    s.nodes.push(Node::new(3, 4.0, 0.0, 0.0));
     s.beams.push(Beam::frame(1, 1, 2, "IPE", "S235"));
+    s.beams.push(Beam::frame(2, 2, 3, "IPE", "S235"));
     s.supports.push(Support {
         node_id: 1,
         locked_dofs: [true, true, true, true, false, false],
@@ -135,7 +139,7 @@ fn beam() -> Structure {
         settlement: [0.0; 6],
     });
     s.supports.push(Support {
-        node_id: 2,
+        node_id: 3,
         locked_dofs: [false, true, true, false, false, false],
         spring_stiffness: [0.0; 6],
         incline: None,
@@ -250,8 +254,7 @@ fn modal_reports_one_pair_per_mode() {
 #[test]
 fn buckling_cancel_aborts_between_modes_within_budget() {
     let structure = portal();
-    let (flag, sink) = CancelAfterReports::new(1);
-    flag.store(true, Ordering::SeqCst);
+    let (_flag, sink) = CancelAfterReports::new(1);
     let outcome = rdm_solver::buckling_analysis_with(&structure, 4, &sink, &sink.token);
     match outcome {
         Err(BucklingError::Cancelled) => {}

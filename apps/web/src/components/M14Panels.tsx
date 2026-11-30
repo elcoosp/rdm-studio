@@ -53,14 +53,14 @@ export function AutoBucklingCard(): ReactElement {
   };
 
   return (
-    <div className="rounded-[8px] border border-hairline p-2" data-testid="auto-buckling-card">
+    <div className="rounded-lg border border-hairline p-2" data-testid="auto-buckling-card">
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <p className="text-xs font-semibold">
           <Trans>Auto-flambement EC3 (α_cr)</Trans>
         </p>
         {report !== null ? (
           <span
-            className={`rounded-[2px] border px-1.5 py-0.5 text-[11px] font-semibold ${
+            className={`rounded-xs border px-1.5 py-0.5 text-[11px] font-semibold ${
               report.sway
                 ? "border-fea-warn/50 bg-fea-warn/10 text-ink-primary"
                 : "border-pass/40 bg-pass/10 text-pass-text"
@@ -104,7 +104,7 @@ export function AutoBucklingCard(): ReactElement {
           </table>
           <button
             type="button"
-            className="mt-2 w-full rounded-[4px] bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90"
+            className="mt-2 w-full rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90"
             data-testid="auto-buckling-btn"
             disabled={busy}
             onClick={() => {
@@ -203,14 +203,14 @@ export function PushoverPanel(): ReactElement {
   );
 
   return (
-    <div className="rounded-[8px] border border-hairline p-2" data-testid="pushover-panel">
+    <div className="rounded-lg border border-hairline p-2" data-testid="pushover-panel">
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <p className="text-xs font-semibold">
           <Trans>Pushover plastique (EN 1998-1)</Trans>
         </p>
         {collapseLabel !== null ? (
           <span
-            className="rounded-[2px] border border-fea-warn/50 bg-fea-warn/10 px-1.5 py-0.5 text-[11px]"
+            className="rounded-xs border border-fea-warn/50 bg-fea-warn/10 px-1.5 py-0.5 text-[11px]"
             data-testid="pushover-collapse"
           >
             <Trans> Mécanisme à λ = {collapseLabel}</Trans>

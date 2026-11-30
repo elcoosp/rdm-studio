@@ -48,6 +48,15 @@ import init, {
   solve_surface_json,
   storey_drift_json,
   validate_model_issues,
+  handle_open,
+  handle_apply_patch,
+  handle_undo,
+  handle_query_summary,
+  handle_query_case,
+  handle_query_stats,
+  handle_query_repro_stamp,
+  handle_export_json,
+  handle_close,
 } from "../wasm-pkg/rdm_wasm.js";
 
 /**
@@ -189,7 +198,18 @@ export interface EngineCallRequest {
     | "vault_seal"
     | "vault_seal_with_params"
     | "vault_open"
-    | "vault_header";
+    | "vault_header"
+    // M19.10/M19.11: the worker-owned ProjectHandle (typed reversible
+    // patches — no whole-project JSON crosses the boundary after open).
+    | "handle_open"
+    | "handle_apply_patch"
+    | "handle_undo"
+    | "handle_query_summary"
+    | "handle_query_case"
+    | "handle_query_stats"
+    | "handle_query_repro_stamp"
+    | "handle_export_json"
+    | "handle_close";
   args: unknown[];
 }
 
@@ -590,6 +610,37 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           break;
         case "vault_header":
           result = vault_header(new Uint8Array(args[0] as number[]));
+          break;
+        // M19.10/M19.11 — ProjectHandle registry over the boundary: an
+        // edit sends one typed patch (~hundreds of bytes) and receives
+        // the small outcome + summary payloads (< 2 KB budget).
+        case "handle_open":
+          result = handle_open(args[0] as string);
+          break;
+        case "handle_apply_patch":
+          result = handle_apply_patch(args[0] as number, args[1] as string);
+          break;
+        case "handle_undo":
+          result = handle_undo(args[0] as number, args[1] as string);
+          break;
+        case "handle_query_summary":
+          result = handle_query_summary(args[0] as number);
+          break;
+        case "handle_query_case":
+          result = handle_query_case(args[0] as number, args[1] as string);
+          break;
+        case "handle_query_stats":
+          result = handle_query_stats(args[0] as number);
+          break;
+        case "handle_query_repro_stamp":
+          result = handle_query_repro_stamp(args[0] as number);
+          break;
+        case "handle_export_json":
+          result = handle_export_json(args[0] as number);
+          break;
+        case "handle_close":
+          handle_close(args[0] as number);
+          result = { closed: true };
           break;
         default:
           result = { kind: "Fault", message: "unrouted engine call" };

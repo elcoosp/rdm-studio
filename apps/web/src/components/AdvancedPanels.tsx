@@ -211,7 +211,7 @@ export function AdvancedPanels(): ReactElement {
               direction and their cumulative sum (EN 1998-1 §4.3.3.3). */}
           {modal !== null && (modal.modes ?? []).length > 0 ? (
             <div
-              className="mb-3 rounded-[8px] border border-hairline p-2"
+              className="mb-3 rounded-lg border border-hairline p-2"
               data-testid="modal-effective-masses"
             >
               <p className="mb-1.5 text-xs font-semibold">
@@ -341,7 +341,7 @@ export function AdvancedPanels(): ReactElement {
           </div>
           {seismic !== null ? (
             <div
-              className="rounded-[8px] border border-hairline p-2"
+              className="rounded-lg border border-hairline p-2"
               data-testid="seismic-combined-report"
             >
               <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -351,7 +351,7 @@ export function AdvancedPanels(): ReactElement {
                   </Trans>
                 </p>
                 <span
-                  className={`font-data rounded-[2px] border px-1.5 py-0.5 text-[11px] ${
+                  className={`font-data rounded-xs border px-1.5 py-0.5 text-[11px] ${
                     (seismic.combined_g ?? 0) > 0
                       ? "border-hairline bg-panel-subtle text-ink-primary"
                       : "border-hairline text-ink-muted"
@@ -531,7 +531,7 @@ export function AdvancedPanels(): ReactElement {
               return (
                 <li
                   key={i}
-                  className={`rounded-[5px] border px-2.5 py-1.5 ${
+                  className={`rounded-md border px-2.5 py-1.5 ${
                     node.passed
                       ? "border-hairline bg-canvas/55"
                       : "border-fail-border bg-fail-bg/30"
@@ -542,7 +542,7 @@ export function AdvancedPanels(): ReactElement {
                       {node.title}
                     </span>
                     <span
-                      className={`shrink-0 rounded-[3px] px-1.5 py-0.5 text-[10px] font-semibold ${
+                      className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-semibold ${
                         node.passed ? "bg-pass-bg text-pass-text" : "bg-fail-bg text-fail-text"
                       }`}
                     >

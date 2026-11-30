@@ -435,7 +435,7 @@ function GeometryPage() {
               key={kind}
               type="button"
               data-testid={testId}
-              className="truncate rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-left text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-accent-tint/50 hover:text-accent"
+              className="truncate rounded-sm border border-hairline bg-panel px-2 py-1.5 text-left text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-accent-tint/50 hover:text-accent"
               onClick={() => {
                 const project = quickStartProject(kind);
                 loadProject(project);
@@ -476,7 +476,7 @@ function GeometryPage() {
           {cadError !== null ? <p className="text-[11px] text-fea-max">{cadError}</p> : null}
           <button
             type="button"
-            className="flex w-full items-center justify-center gap-1.5 rounded-[4px] bg-accent px-2.5 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent-strong"
+            className="flex w-full items-center justify-center gap-1.5 rounded-sm bg-accent px-2.5 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent-strong"
             data-testid="add-node"
             onClick={placeNode}
           >
@@ -487,7 +487,7 @@ function GeometryPage() {
         <div className="mt-1.5 grid grid-cols-2 gap-1.5">
           <button
             type="button"
-            className="min-w-0 whitespace-nowrap rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+            className="min-w-0 whitespace-nowrap rounded-sm border border-hairline bg-panel px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
             data-testid="open-cad-import"
             onClick={() => setCadOpen(true)}
           >
@@ -495,7 +495,7 @@ function GeometryPage() {
           </button>
           <button
             type="button"
-            className="min-w-0 whitespace-nowrap rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+            className="min-w-0 whitespace-nowrap rounded-sm border border-hairline bg-panel px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
             data-testid="open-gallery"
             onClick={() => setGalleryOpen(true)}
           >
@@ -505,7 +505,7 @@ function GeometryPage() {
         {/* M13.3: Visual 2D FEM studio (plaques & élasticité plane). */}
         <button
           type="button"
-          className="mt-1.5 w-full whitespace-nowrap rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+          className="mt-1.5 w-full whitespace-nowrap rounded-sm border border-hairline bg-panel px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
           data-testid="open-fem2d-studio"
           onClick={() => window.dispatchEvent(new Event("rdm-open-fem2d-studio"))}
         >
@@ -514,7 +514,7 @@ function GeometryPage() {
         {/* M9.3: Bibliothèque d'ossatures paramétrées (Ossatures §3.10). */}
         <button
           type="button"
-          className="mt-1.5 w-full rounded-[4px] border border-accent bg-accent-tint px-2 py-1.5 text-[12px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
+          className="mt-1.5 w-full rounded-sm border border-accent bg-accent-tint px-2 py-1.5 text-[12px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
           data-testid="open-parametric-generator"
           onClick={() => setParametricOpen(true)}
         >
@@ -523,7 +523,7 @@ function GeometryPage() {
         {/* M9.1: 1-click topological cleanup (Compacter / Nettoyer §3.7). */}
         <button
           type="button"
-          className="mt-1.5 w-full rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+          className="mt-1.5 w-full rounded-sm border border-hairline bg-panel px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
           data-testid="compact-model-inspector"
           onClick={runCompact}
         >
@@ -628,7 +628,7 @@ function GeometryPage() {
         {/* M11.2: entry trigger of the visual Sections Droites studio. */}
         <button
           type="button"
-          className="mt-2 w-full rounded-[4px] border border-accent bg-accent-tint px-2 py-1.5 text-[12px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
+          className="mt-2 w-full rounded-sm border border-accent bg-accent-tint px-2 py-1.5 text-[12px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
           data-testid="open-composite-section-studio"
           onClick={() => setCompositeOpen(true)}
         >
@@ -670,7 +670,7 @@ function GeometryPage() {
         </div>
         <button
           type="button"
-          className="mt-2.5 w-full rounded-[4px] bg-accent px-2.5 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-40"
+          className="mt-2.5 w-full rounded-sm bg-accent px-2.5 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-40"
           disabled={beamN1 === null || beamN2 === null || beamN1 === beamN2 || pairAlreadyLinked}
           data-testid="connect-beam"
           onClick={() => {
@@ -741,7 +741,7 @@ function GeometryPage() {
         <button
           type="button"
           data-testid="surface-load-tool"
-          className="absolute top-12 right-3 z-20 rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-[11px] font-medium text-ink-secondary shadow-[0_4px_12px_rgba(15,23,42,0.10)] hover:border-accent hover:text-accent transition-colors"
+          className="absolute top-12 right-3 z-20 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-[11px] font-medium text-ink-secondary shadow-[0_4px_12px_rgba(15,23,42,0.10)] hover:border-accent hover:text-accent transition-colors"
           onClick={() => setSurfaceLoadPopoverOpen(true)}
           aria-label={t`Charge surfacique`}
         >
@@ -777,7 +777,7 @@ function GeometryPage() {
               </Button>
               <button
                 type="button"
-                className="rounded-[4px] border border-hairline px-3 py-1.5 text-[13px] text-ink-secondary"
+                className="rounded-sm border border-hairline px-3 py-1.5 text-[13px] text-ink-secondary"
                 onClick={() => setCadOpen(true)}
               >
                 <Trans>Importer CAO</Trans>
@@ -801,7 +801,7 @@ function GeometryPage() {
                   key={kind}
                   type="button"
                   data-testid={`quick-${kind}`}
-                  className="truncate rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-left text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-accent-tint/50 hover:text-accent"
+                  className="truncate rounded-sm border border-hairline bg-panel px-2 py-1.5 text-left text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-accent-tint/50 hover:text-accent"
                   onClick={() => loadProject(quickStartProject(kind))}
                 >
                   {label}
@@ -829,7 +829,7 @@ function GeometryPage() {
               >
                 <span
                   aria-hidden
-                  className="inline-block h-2 w-2 rounded-[2px]"
+                  className="inline-block h-2 w-2 rounded-xs"
                   style={{ backgroundColor: familyColorOf(designation) }}
                 />
                 {designation} × {count}
@@ -893,7 +893,7 @@ function GeometryPage() {
             key={mode}
             type="button"
             data-testid={mode === "surface" ? "surface-tool" : `tool-${mode}`}
-            className={`inline-flex h-6.5 items-center gap-1.5 rounded-[4px] px-2.5 text-[11.5px] font-medium transition-colors ${
+            className={`inline-flex h-6.5 items-center gap-1.5 rounded-sm px-2.5 text-[11.5px] font-medium transition-colors ${
               toolMode === mode
                 ? "bg-accent-tint text-accent ring-1 ring-accent-ring"
                 : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
@@ -951,7 +951,7 @@ function GeometryPage() {
           onClick={() => setSurfaceThicknessPopoverOpen(false)}
         >
           <div
-            className="bg-panel rounded-[6px] border border-hairline p-4 w-[320px] shadow-lg"
+            className="bg-panel rounded-md border border-hairline p-4 w-[320px] shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-[13px] font-semibold text-ink-primary mb-3">
@@ -970,7 +970,7 @@ function GeometryPage() {
                   max="10"
                   value={surfaceThickness}
                   onChange={(e) => setSurfaceThickness(Number(e.target.value))}
-                  className="font-data w-full h-8 rounded-[4px] border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
+                  className="font-data w-full h-8 rounded-sm border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
                 />
               </div>
               <div>
@@ -985,7 +985,7 @@ function GeometryPage() {
                   max="5"
                   value={surfaceMeshSize}
                   onChange={(e) => setSurfaceMeshSize(Number(e.target.value))}
-                  className="font-data w-full h-8 rounded-[4px] border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
+                  className="font-data w-full h-8 rounded-sm border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
                 />
               </div>
               <div>
@@ -1023,7 +1023,7 @@ function GeometryPage() {
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
-                className="rounded-[4px] border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
+                className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
                 onClick={() => setSurfaceThicknessPopoverOpen(false)}
               >
                 <Trans>Annuler</Trans>
@@ -1031,7 +1031,7 @@ function GeometryPage() {
               <button
                 type="button"
                 data-testid="surface-validate-button"
-                className="rounded-[4px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-accent-strong"
+                className="rounded-sm bg-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-accent-strong"
                 onClick={validateSurface}
               >
                 <Trans>Valider</Trans>
@@ -1048,7 +1048,7 @@ function GeometryPage() {
           onClick={() => setSurfaceLoadPopoverOpen(false)}
         >
           <div
-            className="bg-panel rounded-[6px] border border-hairline p-4 w-[320px] shadow-lg"
+            className="bg-panel rounded-md border border-hairline p-4 w-[320px] shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-[13px] font-semibold text-ink-primary mb-3">
@@ -1067,7 +1067,7 @@ function GeometryPage() {
                   max="1000"
                   value={surfaceLoadPressure}
                   onChange={(e) => setSurfaceLoadPressure(Number(e.target.value))}
-                  className="font-data w-full h-8 rounded-[4px] border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
+                  className="font-data w-full h-8 rounded-sm border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
                 />
               </div>
               <div className="font-data text-[11px] text-ink-muted mt-1">
@@ -1085,7 +1085,7 @@ function GeometryPage() {
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
-                className="rounded-[4px] border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
+                className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
                 onClick={() => setSurfaceLoadPopoverOpen(false)}
               >
                 <Trans>Annuler</Trans>
@@ -1093,7 +1093,7 @@ function GeometryPage() {
               <button
                 type="button"
                 data-testid="surface-load-apply"
-                className="rounded-[4px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-accent-strong"
+                className="rounded-sm bg-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-accent-strong"
                 onClick={applySurfaceLoad}
               >
                 <Trans>Appliquer</Trans>

@@ -763,7 +763,7 @@ export function PersistentStage(): ReactElement {
         {surfaces.length > 0 && (
           <div
             data-testid="surface-mesh-badge"
-            className="fixed bottom-10 left-2 z-30 rounded-[4px] border border-accent-ring bg-panel/95 px-3 py-1 font-data text-[11px] text-ink-primary shadow-lg"
+            className="fixed bottom-10 left-2 z-30 rounded-sm border border-accent-ring bg-panel/95 px-3 py-1 font-data text-[11px] text-ink-primary shadow-lg"
           >
             <span>quads</span>
             <span> · </span>

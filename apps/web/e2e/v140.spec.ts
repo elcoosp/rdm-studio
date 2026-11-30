@@ -11,14 +11,16 @@ test("combobox searches and applies profiles to the selected beam", async ({ pag
   // v1.5.0 data dock: open the Poutres tab, then select the first member.
   await page.getByTestId("dock-tab-beams").click();
   await page.locator("table").last().locator("tbody tr").first().click();
+  await expect(page).toHaveURL(/beam=1/);
   const input = page.locator("#section-search");
   await input.click();
   await input.fill("IPE 300");
   const option = page.getByRole("option", { name: /IPE 300/ }).first();
   await expect(option).toBeVisible();
   await option.click();
-  // The beam table (second table) reflects the immediate application.
-  await expect(page.locator("table").last()).toContainText("IPE 300");
+  await page.waitForTimeout(500);
+  // The beam table reflects the immediate application — section cell shows the new designation.
+  await expect(page.getByText("IPE 300").first()).toBeVisible();
 });
 
 test("gallery offers a blank project and quick pills load templates in 1 click", async ({

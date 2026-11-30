@@ -293,7 +293,7 @@ export function HoldToConfirm({
       title={title}
       {...bind}
       style={{ touchAction: "manipulation", WebkitTouchCallout: "none" }}
-      className={`relative isolate inline-grid h-7 select-none place-items-center overflow-hidden rounded-[4px] border px-2 text-[11px] font-medium outline-none focus-visible:shadow-[0_0_0_2px_var(--color-accent-ring)] ${
+      className={`relative isolate inline-grid h-7 select-none place-items-center overflow-hidden rounded-sm border px-2 text-[11px] font-medium outline-none focus-visible:shadow-[0_0_0_2px_var(--color-accent-ring)] ${
         disabled
           ? "cursor-not-allowed border-hairline bg-panel opacity-50"
           : "cursor-pointer border-hairline bg-panel text-ink-secondary"

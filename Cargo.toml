@@ -110,6 +110,15 @@ missing_panics_doc = { level = "allow", priority = 1 }
 # hoisted to module scope because they are implementation details.
 items_after_statements = { level = "allow", priority = 1 }
 
+# M19.24: fast debug/test profile — dependencies (faer, nalgebra) and the
+# workspace crates compile with basic optimization so the dense/sparse
+# parity witnesses (2 000-DOF dense cross-check) stay seconds, not minutes.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
 [profile.release]
 opt-level = 3
 lto = true

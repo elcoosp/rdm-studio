@@ -695,19 +695,19 @@ function SupportsPage() {
                   {active.map((d) => (
                     <span
                       key={d}
-                      className="rounded-[2px] border border-hairline bg-panel-subtle px-1 py-0 text-[10px] text-ink-primary"
+                      className="rounded-xs border border-hairline bg-panel-subtle px-1 py-0 text-[10px] text-ink-primary"
                     >
                       {d}
                     </span>
                   ))}
                   {sprung ? (
-                    <span className="rounded-[2px] border border-accent-ring bg-accent-tint px-1 py-0 text-[10px] text-accent">
+                    <span className="rounded-xs border border-accent-ring bg-accent-tint px-1 py-0 text-[10px] text-accent">
                       <Trans>élastique</Trans>
                     </span>
                   ) : null}
                   {settled ? (
                     <span
-                      className="rounded-[2px] border border-hairline bg-panel-subtle px-1 py-0 text-[10px] text-fea-mid"
+                      className="rounded-xs border border-hairline bg-panel-subtle px-1 py-0 text-[10px] text-fea-mid"
                       data-testid={`settlement-badge-${s.node_id}`}
                     >
                       Δ imposé

@@ -205,7 +205,7 @@ test("switching FR → EN translates header Settings, Step 4 advanced tab and St
 
   await page.goto("/report");
   await page.waitForURL(/\/report/);
-  await expect(page.getByText("Note de calcul").first()).toBeVisible({
+  await expect(page.getByText(/Note de calcul|Calculation note/).first()).toBeVisible({
     timeout: 15_000,
   });
 });

@@ -414,7 +414,7 @@ export function ViewportCanvas({
         {/* v2.4.0: discreet deletion-mode banner (top-centre). */}
         {deleteMode ? (
           <div
-            className="pointer-events-none absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded-[4px] border border-fea-max bg-fea-max/10 px-2.5 py-1 font-data text-[11px] font-medium text-fea-max backdrop-blur"
+            className="pointer-events-none absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded-sm border border-fea-max bg-fea-max/10 px-2.5 py-1 font-data text-[11px] font-medium text-fea-max backdrop-blur"
             data-testid="delete-beam-banner"
           >
             <Trans>Cliquez une poutre pour la supprimer — Échap pour quitter</Trans>

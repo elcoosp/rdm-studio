@@ -2,4 +2,4 @@
 source: crates/rdm-api/tests/golden.rs
 expression: value
 ---
-"de7184018cde2bcbfc096a0bcc34f73cdcae1d6d035a553a618336263826aafc"
+"994a9bce34e857615e74faf45f2a664cf6d64a9054e7f95caf2b6f1afad29235"

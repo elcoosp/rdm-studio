@@ -23,10 +23,10 @@ export function UtilizationProgress({
     <ProgressPrimitive.Root
       value={clamped * 100}
       aria-label={ariaLabel}
-      className={cn("h-1 w-full overflow-hidden rounded-[2px] bg-panel-subtle", className)}
+      className={cn("h-1 w-full overflow-hidden rounded-xs bg-panel-subtle", className)}
     >
       <ProgressPrimitive.Track className="h-1 w-full">
-        <ProgressPrimitive.Indicator className={cn("h-1 rounded-[2px]", fill)} />
+        <ProgressPrimitive.Indicator className={cn("h-1 rounded-xs", fill)} />
       </ProgressPrimitive.Track>
     </ProgressPrimitive.Root>
   );

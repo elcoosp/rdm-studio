@@ -206,7 +206,7 @@ function WireframePreview({ params }: { params: GeneratorParams }): ReactElement
   const supportIds = new Set(draft.supports.map((s) => s.node_id));
   return (
     <figure
-      className="flex min-h-[220px] flex-1 flex-col rounded-[8px] border border-hairline bg-canvas p-2"
+      className="flex min-h-[220px] flex-1 flex-col rounded-lg border border-hairline bg-canvas p-2"
       data-testid="generator-preview"
     >
       <svg
@@ -653,7 +653,7 @@ export function ParametricFrameModal({
           <button
             type="button"
             data-testid="generator-insert"
-            className="rounded-[4px] border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+            className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
             onClick={onInsert}
           >
             {t`Insérer à l'origine`}
@@ -661,7 +661,7 @@ export function ParametricFrameModal({
           <button
             type="button"
             data-testid="generator-replace"
-            className="rounded-[4px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent-strong"
+            className="rounded-sm bg-accent px-3 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent-strong"
             onClick={onReplace}
           >
             {t`Remplacer le projet`}

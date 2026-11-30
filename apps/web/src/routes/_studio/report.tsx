@@ -1,4 +1,3 @@
-import { i18n } from "@lingui/core";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Trans } from "@lingui/react/macro";
@@ -294,7 +293,7 @@ function ReportPage() {
       const { html, images } = buildReportHtml(
         project,
         report,
-        { shareUrl, fresh: true, locale: i18n.locale },
+        { shareUrl, fresh: true },
         qrPng,
         stagePng,
         { watermark: licenseTier === "free", modal: getLastModalReport(), firmLogoDataUrl },
@@ -571,7 +570,7 @@ function ReportPage() {
                   data-testid="share-encrypt-open"
                   title={t`Partage chiffré AES-256-GCM #k= / .rdmshare (Alt+L)`}
                   onClick={() => window.dispatchEvent(new Event("rdm-open-share"))}
-                  className="flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                  className="flex h-8 items-center justify-center gap-1.5 rounded-sm border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Lock size={12} strokeWidth={1.6} aria-hidden />
                   <span className="truncate">
@@ -583,7 +582,7 @@ function ReportPage() {
                   data-testid="review-open"
                   title={t`Journal de revue signé Ed25519 (Alt+M)`}
                   onClick={() => window.dispatchEvent(new Event("rdm-open-review"))}
-                  className="flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                  className="flex h-8 items-center justify-center gap-1.5 rounded-sm border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <PenTool size={12} strokeWidth={1.6} aria-hidden />
                   <span className="truncate">

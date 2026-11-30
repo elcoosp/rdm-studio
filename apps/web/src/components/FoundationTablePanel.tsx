@@ -230,7 +230,7 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className="rounded-[4px] bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+              className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
               data-testid="foundation-batch-design"
               disabled={running || rows.length === 0}
               onClick={() => void runBatch()}
@@ -328,7 +328,7 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
           </div>
           {batch.length > 0 ? (
             <div
-              className="font-data mt-3 flex flex-wrap gap-4 rounded-[8px] border border-hairline p-2 text-[11px]"
+              className="font-data mt-3 flex flex-wrap gap-4 rounded-lg border border-hairline p-2 text-[11px]"
               data-testid="foundation-summary"
             >
               <span>
@@ -365,7 +365,7 @@ export function FoundationTableTrigger({ onOpen }: { onOpen: () => void }): Reac
     <button
       type="button"
       data-testid="foundation-table-open"
-      className="flex h-7 shrink-0 items-center rounded-[4px] border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+      className="flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       onClick={onOpen}
     >
       <Trans>Tableau fondations</Trans>

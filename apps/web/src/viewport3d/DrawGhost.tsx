@@ -87,12 +87,12 @@ export function DrawGhost(): React.ReactElement | null {
       <Html position={[mid.x, mid.y, mid.z]} center zIndexRange={[20, 0]}>
         <div
           data-testid="draw-ghost-hud"
-          className="font-data pointer-events-none flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]"
+          className="font-data pointer-events-none flex items-center gap-2 whitespace-nowrap rounded-sm border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]"
         >
           {ghost.axisLock !== null ? (
             <span
               data-testid="draw-ghost-axis"
-              className="rounded-[2px] bg-accent-tint px-1 font-semibold text-accent"
+              className="rounded-xs bg-accent-tint px-1 font-semibold text-accent"
             >
               {ghost.axisLock}
             </span>

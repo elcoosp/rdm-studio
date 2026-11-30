@@ -121,11 +121,11 @@ export function SurfaceDrawGhost(): React.ReactElement | null {
         >
           <div
             data-testid="surface-draw-ghost-hud"
-            className="font-data pointer-events-none flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]"
+            className="font-data pointer-events-none flex items-center gap-2 whitespace-nowrap rounded-sm border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]"
           >
             <span>Sommets: {points.length}</span>
             {isClosed && (
-              <span className="rounded-[2px] bg-pass-bg px-1 font-semibold text-pass-text">
+              <span className="rounded-xs bg-pass-bg px-1 font-semibold text-pass-text">
                 Enter pour valider
               </span>
             )}

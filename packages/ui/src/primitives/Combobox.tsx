@@ -16,7 +16,7 @@ export function ComboboxInput({ className, placeholder, ...props }: ComboboxPrim
     <ComboboxPrimitive.Input
       placeholder={placeholder ?? "Rechercher un profilé…"}
       className={cn(
-        "font-data h-[30px] w-full rounded-[4px] border border-hairline bg-panel px-2 text-[12px] text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring",
+        "font-data h-[30px] w-full rounded-sm border border-hairline bg-panel px-2 text-[12px] text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring",
         className,
       )}
       {...props}
@@ -28,7 +28,7 @@ export function ComboboxTrigger({ className, ...props }: ComboboxPrimitive.Trigg
   return (
     <ComboboxPrimitive.Trigger
       className={cn(
-        "flex h-[30px] w-full items-center justify-between gap-1 rounded-[4px] border border-hairline bg-panel px-2 text-left text-[13px] text-ink-primary",
+        "flex h-[30px] w-full items-center justify-between gap-1 rounded-sm border border-hairline bg-panel px-2 text-left text-[13px] text-ink-primary",
         className,
       )}
       {...props}
@@ -51,7 +51,7 @@ export function ComboboxContent<T>({
       <ComboboxPrimitive.Positioner sideOffset={4} className="z-50">
         <ComboboxPrimitive.Popup
           className={cn(
-            "max-h-80 w-[var(--anchor-width)] overflow-auto rounded-[8px] border border-hairline bg-panel shadow-[0_8px_24px_rgba(15,23,42,0.08)]",
+            "max-h-80 w-[var(--anchor-width)] overflow-auto rounded-lg border border-hairline bg-panel shadow-[0_8px_24px_rgba(15,23,42,0.08)]",
             className,
           )}
           {...props}

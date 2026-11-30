@@ -15,6 +15,8 @@
 //!   collected — the report contains only the panic text, a UTC
 //!   timestamp, the crate version and the OS family/arch pair.
 
+use std::fmt::Write as _;
+
 use std::io::Write as _;
 use std::path::Path;
 use std::path::PathBuf;
@@ -105,11 +107,20 @@ pub fn build_crash_report(
         .map_or(0, |d| d.as_secs());
     let mut report = String::with_capacity(1024);
     report.push_str("RDM Studio crash report (local only - never uploaded)\n");
-    report.push_str(&format!("timestamp_utc: {}\n", utc_stamp(now)));
-    report.push_str(&format!("app_version: {app_version}\n"));
-    report.push_str(&format!("os: {} {}\n", std::env::consts::OS, std::env::consts::ARCH));
-    report.push_str(&format!("thread: {}\n", sanitize_line(thread_name, homes)));
-    report.push_str(&format!("location: {}\n", sanitize_line(panic_location, homes)));
+    let _ = writeln!(report, "timestamp_utc: {}\n", utc_stamp(now));
+    let _ = writeln!(report, "app_version: {app_version}\n");
+    let _ = writeln!(
+        report,
+        "os: {} {}\n",
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    );
+    let _ = writeln!(report, "thread: {}\n", sanitize_line(thread_name, homes));
+    let _ = writeln!(
+        report,
+        "location: {}\n",
+        sanitize_line(panic_location, homes)
+    );
     report.push_str("message:\n");
     for line in panic_message.lines() {
         report.push_str("  ");
@@ -151,7 +162,10 @@ pub fn write_crash_log(app_data_dir: &Path, report: &str) -> Result<PathBuf, std
             .map_or(0, |d| d.as_secs()),
     );
     let seq = CRASH_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let path = dir.join(format!("crash-{stamp}-{pid}-{seq:04}.log", pid = std::process::id()));
+    let path = dir.join(format!(
+        "crash-{stamp}-{pid}-{seq:04}.log",
+        pid = std::process::id()
+    ));
     {
         let mut file = std::fs::File::create(&path)?;
         file.write_all(report.as_bytes())?;
@@ -176,7 +190,7 @@ pub fn prune_old_logs(dir: &Path) {
         return;
     };
     let mut logs: Vec<PathBuf> = entries
-        .filter_map(|entry| entry.ok())
+        .filter_map(Result::ok)
         .filter(|entry| {
             let name = entry.file_name();
             let name = name.to_string_lossy();
@@ -211,7 +225,7 @@ pub fn install_panic_hook(app_data_dir: PathBuf) {
     let previous_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         previous_hook(info);
-        let home_refs: Vec<&Path> = home_dirs.iter().map(|p| p.as_path()).collect();
+        let home_refs: Vec<&Path> = home_dirs.iter().map(PathBuf::as_path).collect();
         let message = match info.payload().downcast_ref::<&str>() {
             Some(text) => (*text).to_owned(),
             None => match info.payload().downcast_ref::<String>() {
@@ -219,9 +233,10 @@ pub fn install_panic_hook(app_data_dir: PathBuf) {
                 None => "opaque panic payload".to_owned(),
             },
         };
-        let location = info
-            .location()
-            .map_or_else(|| "unknown".to_owned(), |loc| loc.to_string());
+        let location = info.location().map_or_else(
+            || "unknown".to_owned(),
+            |loc| loc.to_string(),
+        );
         let thread = std::thread::current();
         let thread_name = thread.name().unwrap_or("unnamed").to_owned();
         let backtrace: Vec<String> = std::backtrace::Backtrace::force_capture()
@@ -273,7 +288,10 @@ mod tests {
             &[home],
         );
         assert!(!out.contains("secretuser"), "leaked account: {out}");
-        assert!(out.contains("~/.cargo/registry"), "expected ~ redaction: {out}");
+        assert!(
+            out.contains("~/.cargo/registry"),
+            "expected ~ redaction: {out}"
+        );
     }
 
     #[test]
@@ -282,7 +300,10 @@ mod tests {
             "at /very/long/path/that/identifies/nobody/faer-0.24.4/src/lib.rs:7",
             &no_homes(),
         );
-        assert!(!out.contains("/very/long/path"), "expected tail trim: {out}");
+        assert!(
+            !out.contains("/very/long/path"),
+            "expected tail trim: {out}"
+        );
         assert!(out.contains("faer-0.24.4/src/lib.rs:7"), "kept tail: {out}");
     }
 

@@ -173,6 +173,9 @@ function MarketingFooter() {
           >
             <Trans>Confidentialité RGPD</Trans>
           </Link>
+          <Link to="/privacy" className="block py-0.5 text-ink-secondary hover:text-ink-primary">
+            <Trans>Confidentialité — zéro fuite de données</Trans>
+          </Link>
           <Link
             to="/legal"
             hash="responsabilite"

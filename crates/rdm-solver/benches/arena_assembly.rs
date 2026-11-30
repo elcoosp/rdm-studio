@@ -134,9 +134,7 @@ fn bench_assembly(c: &mut Criterion) {
     ];
     for (label, (nx, ny, nz)) in sizes {
         let structure = grid_frame(nx, ny, nz);
-        group.throughput(criterion::Throughput::Elements(
-            structure.nodes.len() as u64,
-        ));
+        group.throughput(criterion::Throughput::Elements(structure.nodes.len() as u64));
         group.bench_with_input(
             criterion::BenchmarkId::new("build_elements_o1", label),
             &structure,

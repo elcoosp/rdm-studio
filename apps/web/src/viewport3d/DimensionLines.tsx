@@ -56,7 +56,7 @@ function DimensionLine({
         style={{ pointerEvents: "none", userSelect: "none" }}
       >
         <span
-          className="font-data inline-block whitespace-nowrap rounded-[2px] border border-accent-ring bg-accent-tint/95 px-1.5 py-0.5 text-[10px] leading-none text-accent [font-variant-numeric:tabular-nums]"
+          className="font-data inline-block whitespace-nowrap rounded-xs border border-accent-ring bg-accent-tint/95 px-1.5 py-0.5 text-[10px] leading-none text-accent [font-variant-numeric:tabular-nums]"
           data-testid="dimension-label"
         >
           {`${fr(length)} m`}

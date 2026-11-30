@@ -229,7 +229,7 @@ export function LikeBurst({
         }}
         style={{ touchAction: "manipulation" }}
         className={cn(
-          "inline-flex h-9 select-none items-center gap-2 rounded-[4px] border border-hairline bg-panel px-3 text-[13px] font-medium text-ink-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] outline-none transition-colors hover:border-accent hover:text-accent",
+          "inline-flex h-9 select-none items-center gap-2 rounded-sm border border-hairline bg-panel px-3 text-[13px] font-medium text-ink-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:opacity-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] outline-none transition-colors hover:border-accent hover:text-accent",
           disabled && "opacity-50 cursor-not-allowed",
           buttonClassName,
         )}
@@ -268,7 +268,7 @@ export function LikeBurst({
               {SPARKS.map((spark, i) => (
                 <motion.span
                   key={i}
-                  className="absolute block rounded-[1.5px] bg-accent"
+                  className="absolute block rounded-xs bg-accent"
                   style={{
                     width: spark.size,
                     height: spark.size,

@@ -92,6 +92,28 @@ pub struct PushoverReport {
     pub horizontal_axis: String,
     /// Total pattern weight superposed (all cases, weight 1).
     pub n_pattern_loads: usize,
+    /// M19.20 sparse-path telemetry (JSON-skipped — the wire contract is
+    /// unchanged; the perf gate and tests read it in-process).
+    #[serde(skip)]
+    pub sparse_stats: PushoverSparseStats,
+}
+
+/// M19.20 factorization telemetry of the sparse pushover path: one
+/// initial `StaticFactorization` carried across the whole analysis, each
+/// hinge event applied as a rank-2 Woodbury downdate, full re-factorization
+/// only at the rank cap (error/accumulation reset).
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct PushoverSparseStats {
+    /// Full `assemble_static` + `symbolic_and_llt` runs (1 on a healthy
+    /// sparse run: the initial factorization; +1 per rank-cap reset or
+    /// failed mechanism verdict).
+    pub n_factorizations: usize,
+    /// Rank-2 Woodbury hinge-condensation updates applied.
+    pub n_woodbury_updates: usize,
+    /// Hinge events that re-routed to an exact re-factorization instead
+    /// of a Woodbury downdate (near-mechanism capacitance or a rejected
+    /// exactness valve).
+    pub n_hinge_refactorizations: usize,
 }
 
 /// Plastic capacities of one beam section.
@@ -129,6 +151,472 @@ fn pattern_response(solved: &SolvedModel) -> Result<PatternState, SolveError> {
 /// Solves the pushover pattern of the structure (all loads, weight 1).
 fn solve_pattern(structure: &Structure) -> Result<PatternState, SolveError> {
     let solved = crate::static_sparse::solve_model(structure)?;
+    pattern_response(&solved)
+}
+
+// ---------------------------------------------------------------------------
+// M19.20 — sparse pushover engine: one `StaticFactorization`, rank-2
+// Woodbury hinge condensation
+// ---------------------------------------------------------------------------
+
+/// Maximum accumulated Woodbury rank before the engine re-factorizes on
+/// the current released state (bounds memory `Σ r_i × n` and resets the
+/// rounding accumulation of long hinge chains).
+const WOODBURY_RANK_CAP: usize = 48;
+
+/// Outcome of one hinge-condensation formation (M19.20).
+#[derive(Debug)]
+enum HingeOutcome {
+    /// The release changed nothing in the reduced system.
+    None,
+    /// Apply the exact rank-2 Woodbury downdate (boxed — the update's
+    /// dense `P` columns dwarf the unit variants).
+    Apply(Box<WoodburyUpdate>),
+    /// Re-factorize on the true released state at the next solve — the
+    /// collapse semantics then match the reference path exactly (a failed
+    /// factorization = mechanism), which is the correct handling of
+    /// near-mechanism states (instantaneous sway mechanisms have a
+    /// near-singular capacitance the Woodbury inverse must not invert).
+    Refactorize,
+}
+
+/// One hinge condensation update: the released end's two rotational DOFs
+/// are eliminated from the element (`Schur complement`), which changes the
+/// global stiffness by the EXACT low-rank downdate
+/// `ΔK = U·C·Uᵀ` with `C = −K_cc⁻¹` (the released `2×2` diagonal block of
+/// the before-element, in local axes) and `U = Rᵀ·G_local` scattered to
+/// the member's global DOFs (`G_local` = the released columns of the
+/// before-element's retained block). `K⁻¹` is then composed through the
+/// Woodbury identity `(K + UCUᵀ)⁻¹ = K⁻¹ − K⁻¹U (C⁻¹ + UᵀK⁻¹U)⁻¹ UᵀK⁻¹`.
+#[derive(Debug)]
+struct WoodburyUpdate {
+    /// Compact `n×2` update in REDUCED slots `(slot, value)` — the
+    /// operator composition. Locked DOFs carry no reduced row.
+    u_free: [Vec<(usize, f64)>; 2],
+    /// Compact `n×2` update in GLOBAL DOFs — the locked-row reaction
+    /// correction `(global dof, value)`.
+    u_global: [Vec<(usize, f64)>; 2],
+    /// `K_old⁻¹·U` (two dense reduced columns).
+    p: [Vec<f64>; 2],
+    /// Capacitance inverse `M = (C⁻¹ + UᵀK⁻¹U)⁻¹` (`2×2`, symmetric).
+    m_inv: [[f64; 2]; 2],
+    /// `C·(Uᵀ·u)` re-uses `C⁻¹`? No — `C` itself (2×2) for the reaction
+    /// correction `(K_cur u)_locked = (K₀ u)_locked + U (C (Uᵀ u))`.
+    c: [[f64; 2]; 2],
+}
+
+/// M19.20 sparse pushover engine: the factorization of the initial
+/// (unreleased) state plus the ordered stack of hinge-condensation
+/// downdates. Every pattern solve costs ONE `LLᵀ` back-substitution per
+/// case plus the rank terms — no re-assembly, no re-factorization.
+struct PushoverEngine {
+    factorization: crate::static_sparse::StaticFactorization,
+    stack: Vec<WoodburyUpdate>,
+    stats: PushoverSparseStats,
+    /// Set when the exactness valve rejected a formed update: the next
+    /// pattern solve re-factorizes on the true released state instead of
+    /// composing the stack.
+    force_refactorize: bool,
+}
+
+impl PushoverEngine {
+    /// Builds the engine when the model is eligible for the sparse path
+    /// (first-order linear statics without the behavior iteration).
+    /// `None` = ineligible (the caller rides the reference path); the
+    /// `Err` variant propagates a genuine factorization failure.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SolveError`] when the eligible model fails to factorize.
+    fn try_new(structure: &Structure) -> Result<Option<Self>, SolveError> {
+        let eligible = !structure.settings.p_delta
+            && structure
+                .beams
+                .iter()
+                .all(|b| b.behavior == rdm_model::MemberBehavior::Standard)
+            && structure
+                .supports
+                .iter()
+                .all(|s| s.incline.is_none() && s.settlement.iter().all(|v| *v == 0.0));
+        if !eligible {
+            return Ok(None);
+        }
+        let factorization = crate::static_sparse::factorize_static(structure)?;
+        Ok(Some(Self {
+            factorization,
+            stack: Vec::new(),
+            stats: PushoverSparseStats {
+                n_factorizations: 1,
+                n_woodbury_updates: 0,
+                n_hinge_refactorizations: 0,
+            },
+            force_refactorize: false,
+        }))
+    }
+
+    /// Applies the CURRENT operator `K_cur⁻¹` to a reduced RHS: one `LLᵀ`
+    /// back-substitution followed by the ordered Woodbury terms.
+    fn apply(&self, rhs_reduced: &[f64]) -> Vec<f64> {
+        let n_free = self.factorization.n_free();
+        let mut mat = faer::Mat::<f64>::zeros(n_free, 1);
+        for (slot, &v) in rhs_reduced.iter().enumerate() {
+            mat[(slot, 0)] = v;
+        }
+        self.factorization.solve_reduced(&mut mat);
+        let mut y: Vec<f64> = (0..n_free).map(|i| mat[(i, 0)]).collect();
+        for update in &self.stack {
+            // y ← y − P·(M·(Uᵀ y)).
+            let mut u_ty = [0.0f64; 2];
+            for (k, column) in update.u_free.iter().enumerate() {
+                u_ty[k] = column.iter().map(|(slot, v)| v * y[*slot]).sum();
+            }
+            for k in 0..2 {
+                let m_uty = update.m_inv[k][0] * u_ty[0] + update.m_inv[k][1] * u_ty[1];
+                if m_uty == 0.0 {
+                    continue;
+                }
+                for (slot, &p) in update.p[k].iter().enumerate() {
+                    y[slot] -= p * m_uty;
+                }
+            }
+        }
+        y
+    }
+
+    /// Re-factorizes on the CURRENT released state (rank cap / update
+    /// verification fallback) and clears the stack — the factorization
+    /// then IS `K_cur` by construction.
+    fn refactorize(&mut self, structure: &Structure) -> Result<(), SolveError> {
+        // Count the attempt: a FAILED refactorization is the mechanism
+        // collapse verdict (the caller turns the Err into collapse), and
+        // the telemetry must account for every hinge event.
+        self.stats.n_factorizations += 1;
+        self.factorization = crate::static_sparse::factorize_static(structure)?;
+        self.stack.clear();
+        Ok(())
+    }
+
+    /// Forms the rank-2 downdate of one hinge release (before the release
+    /// is applied to `working`): `U`, `P = K_cur⁻¹U`, `M = S⁻¹` with
+    /// `S = C⁻¹ + UᵀK⁻¹U = −K_cc + UᵀP`. A non-positive-definite `S` is
+    /// the mechanism collapse (the exact counterpart of the reference
+    /// path's failed Cholesky). Returns `None` when the release changes
+    /// nothing (already-detached DOFs) or when the exactness valve rejects
+    /// the low-rank identity (degenerate pivot branch — the caller
+    /// re-factorizes instead).
+    fn form_update(
+        &mut self,
+        working: &Structure,
+        beam_id: u32,
+        is_end: bool,
+    ) -> Result<HingeOutcome, SolveError> {
+        let elements = crate::loads::build_elements(working).map_err(SolveError::Load)?;
+        let position =
+            working
+                .beams
+                .iter()
+                .position(|b| b.id == beam_id)
+                .ok_or(SolveError::Sparse {
+                    message: format!("pushover hinge references missing beam {beam_id}"),
+                })?;
+        let data = &elements[position];
+        let (c1, c2) = if is_end {
+            (10usize, 11usize)
+        } else {
+            (4usize, 5usize)
+        };
+        let before = crate::loads::build_case_element(data, &crate::static_sparse::zero_load())
+            .map_err(|e| SolveError::Load(crate::loads::LoadVectorError::from(e)))?;
+        // Embed the retained block into the 12×12 local layout (released
+        // rows/cols stay zero).
+        let mut k_local = nalgebra::SMatrix::<f64, 12, 12>::zeros();
+        for a in 0..before.n_retained {
+            let la = before.retained_local_dof[a];
+            for b in 0..before.n_retained {
+                let lb = before.retained_local_dof[b];
+                k_local[(la, lb)] = before.k_retained[(a, b)];
+            }
+        }
+        let k_cc = nalgebra::SMatrix::<f64, 2, 2>::new(
+            k_local[(c1, c1)],
+            k_local[(c1, c2)],
+            k_local[(c2, c1)],
+            k_local[(c2, c2)],
+        );
+        let Some(k_cc_inv) = k_cc.try_inverse() else {
+            // Degenerate pivot block (the detached branch of
+            // `Element::build`): the low-rank identity does not apply —
+            // the caller re-factorizes on the true element instead.
+            return Ok(HingeOutcome::Refactorize);
+        };
+        let mut g_local = nalgebra::SMatrix::<f64, 12, 2>::zeros();
+        for a in 0..12 {
+            g_local[(a, 0)] = k_local[(a, c1)];
+            g_local[(a, 1)] = k_local[(a, c2)];
+        }
+        // Local → global: `k_global = Rᵀ·k_local·R`, so a local column
+        // maps as `u_g = Rᵀ·g_local` and `ΔK_global = U_g·C·U_gᵀ` with
+        // `C = −K_cc⁻¹` (the `2×2` stays in local axes, sandwiched).
+        let u_g = data.rotation.transpose() * g_local;
+        let c = [
+            [-k_cc_inv[(0, 0)], -k_cc_inv[(0, 1)]],
+            [-k_cc_inv[(1, 0)], -k_cc_inv[(1, 1)]],
+        ];
+        // Scatter to global DOFs (operator: reduced slots; reactions:
+        // global rows) and skip exact-zero couplings.
+        let mut u_free: [Vec<(usize, f64)>; 2] = [Vec::new(), Vec::new()];
+        let mut u_global: [Vec<(usize, f64)>; 2] = [Vec::new(), Vec::new()];
+        for a in 0..12 {
+            let gi = data.local_to_global[a];
+            for k in 0..2 {
+                let value = u_g[(a, k)];
+                if value == 0.0 {
+                    continue;
+                }
+                u_global[k].push((gi, value));
+                if let Some(slot) = self.free_slot(gi) {
+                    u_free[k].push((slot, value));
+                }
+            }
+        }
+        if u_free.iter().all(Vec::is_empty) {
+            // The release changes nothing in the reduced system (a fully
+            // detached member end): no update needed.
+            return Ok(HingeOutcome::None);
+        }
+        // P = K_cur⁻¹·U (two reduced columns through the current operator).
+        let mut p: [Vec<f64>; 2] = [Vec::new(), Vec::new()];
+        for k in 0..2 {
+            let rhs: Vec<f64> = (0..self.factorization.n_free())
+                .map(|slot| {
+                    u_free[k]
+                        .iter()
+                        .find(|(s, _)| *s == slot)
+                        .map_or(0.0, |(_, v)| *v)
+                })
+                .collect();
+            p[k] = self.apply(&rhs);
+        }
+        // Capacitance S = C⁻¹ + UᵀP = −K_cc + UᵀP (2×2, symmetric).
+        let mut s = [[0.0f64; 2]; 2];
+        for i in 0..2 {
+            for j in 0..2 {
+                let utp: f64 = u_free[j].iter().map(|(slot, v)| v * p[i][*slot]).sum();
+                s[i][j] = -k_cc[(i, j)] + utp;
+            }
+        }
+        // Stability of the rank-2 DOWNDATE (`C ≺ 0`): `K_new ≻ 0 ⟺
+        // K_cc − UᵀK⁻¹U ≻ 0` (the scalar identity `k22 − k12²/k11 > 0`).
+        // A borderline / non-positive capacitance (instantaneous sway
+        // mechanism) re-routes the event through a true re-factorization,
+        // whose failure IS the collapse — semantics parity with the
+        // reference path instead of inverting a near-singular `S`.
+        let mut t = [[0.0f64; 2]; 2];
+        for i in 0..2 {
+            for j in 0..2 {
+                let utp: f64 = u_free[j].iter().map(|(slot, v)| v * p[i][*slot]).sum();
+                t[i][j] = k_cc[(i, j)] - utp;
+            }
+        }
+        let det_t = t[0][0] * t[1][1] - t[0][1] * t[1][0];
+        let trace_t = t[0][0] + t[1][1];
+        let scale = t[0][0].abs().max(t[1][1].abs()).max(t[0][1].abs()).max(1.0);
+        let clearly_stable = trace_t > 0.0 && det_t > 1.0e-10 * scale * scale;
+        if !clearly_stable {
+            return Ok(HingeOutcome::Refactorize);
+        }
+        let det_m = det_t;
+        let m_inv = [
+            [s[1][1] / det_m, -s[0][1] / det_m],
+            [-s[1][0] / det_m, s[0][0] / det_m],
+        ];
+        self.stats.n_woodbury_updates += 1;
+        Ok(HingeOutcome::Apply(Box::new(WoodburyUpdate {
+            u_free,
+            u_global,
+            p,
+            m_inv,
+            c,
+        })))
+    }
+
+    fn free_slot(&self, global_dof: usize) -> Option<usize> {
+        let fi = self.factorization.free_index(global_dof);
+        if fi == usize::MAX { None } else { Some(fi) }
+    }
+
+    /// Rank-cap / exactness-valve reset before a pattern solve (the
+    /// accumulated stack is replaced by one factorization on the CURRENT
+    /// released state).
+    fn ensure_rank_budget(&mut self, working: &Structure) -> Result<(), SolveError> {
+        if self.force_refactorize || self.stack.len() >= WOODBURY_RANK_CAP {
+            self.refactorize(working)?;
+            self.force_refactorize = false;
+        }
+        Ok(())
+    }
+
+    /// Exactness valve: the formed downdate must reproduce the TRUE
+    /// element change `ΔK_member = K_after − K_before` (both condensed
+    /// blocks rotated to global axes). Any drift (degenerate pivot
+    /// branch of `Element::build`) re-routes the event through a full
+    /// re-factorization — correctness first, speed second.
+    fn verify_update(
+        working_before: &Structure,
+        beam_id: u32,
+        is_end: bool,
+        update: &WoodburyUpdate,
+    ) -> bool {
+        let Ok(elements) = crate::loads::build_elements(working_before) else {
+            return false;
+        };
+        let Some(position) = working_before.beams.iter().position(|b| b.id == beam_id) else {
+            return false;
+        };
+        let data = &elements[position];
+        let (c1, c2) = if is_end {
+            (10usize, 11usize)
+        } else {
+            (4usize, 5usize)
+        };
+        let Ok(before_el) =
+            crate::loads::build_case_element(data, &crate::static_sparse::zero_load())
+        else {
+            return false;
+        };
+        let before_block = crate::stiffness::condensed_stiffness_global(data, &before_el);
+        // After-state: flip the release flags on a local copy of the data.
+        let mut data_after = data.clone();
+        if is_end {
+            data_after.released[10] = true;
+            data_after.released[11] = true;
+        } else {
+            data_after.released[4] = true;
+            data_after.released[5] = true;
+        }
+        let Ok(after_el) =
+            crate::loads::build_case_element(&data_after, &crate::static_sparse::zero_load())
+        else {
+            return false;
+        };
+        let after_block = crate::stiffness::condensed_stiffness_global(&data_after, &after_el);
+        // Woodbury side: `U_g·C·U_gᵀ` embedded on the member's global DOFs.
+        let mut delta_wb = nalgebra::SMatrix::<f64, 12, 12>::zeros();
+        for i in 0..12 {
+            let gi = data.local_to_global[i];
+            for j in 0..12 {
+                let gj = data.local_to_global[j];
+                let mut acc = 0.0;
+                for a in 0..2 {
+                    for b in 0..2 {
+                        let ui = update.u_global[a]
+                            .iter()
+                            .find(|(g, _)| *g == gi)
+                            .map_or(0.0, |(_, v)| *v);
+                        let uj = update.u_global[b]
+                            .iter()
+                            .find(|(g, _)| *g == gj)
+                            .map_or(0.0, |(_, v)| *v);
+                        acc += ui * update.c[a][b] * uj;
+                    }
+                }
+                delta_wb[(i, j)] = acc;
+            }
+        }
+        let mut max_actual = 0.0f64;
+        let mut max_drift = 0.0f64;
+        for i in 0..12 {
+            for j in 0..12 {
+                let actual = after_block[(i, j)] - before_block[(i, j)];
+                max_actual = max_actual.max(actual.abs());
+                max_drift = max_drift.max((actual - delta_wb[(i, j)]).abs());
+            }
+        }
+        let _ = (c1, c2);
+        max_drift <= 1.0e-7 * max_actual.max(1.0e-12) + 1.0e-9
+    }
+}
+
+/// Pattern solve dispatch: the sparse M19.20 engine when the model is
+/// eligible, the full-reanalysis reference path otherwise.
+fn solve_with_engine(
+    engine: &mut Option<PushoverEngine>,
+    structure: &Structure,
+) -> Result<PatternState, SolveError> {
+    match engine.as_mut() {
+        Some(engine) => solve_pattern_sparse(engine, structure),
+        None => solve_pattern(structure),
+    }
+}
+
+/// Solves the pushover pattern through the M19.20 sparse engine: per-case
+/// RHS assembly on the released working structure, ONE operator
+/// application per case (back-substitution + Woodbury terms), the shared
+/// `case_response` and the locked-row reaction correction of the
+/// downdates. Bit-comparable with the reference superposition path.
+fn solve_pattern_sparse(
+    engine: &mut PushoverEngine,
+    working: &Structure,
+) -> Result<PatternState, SolveError> {
+    engine.ensure_rank_budget(working)?;
+    let assembled = engine.factorization.assembled();
+    let elements = crate::loads::build_elements(working).map_err(SolveError::Load)?;
+    let n_free = assembled.free.len();
+    let mut solutions: Vec<(LoadCase, crate::static_sparse::CaseSolution)> =
+        Vec::with_capacity(assembled.cases.len());
+    for case in assembled.cases.clone() {
+        let rhs = crate::loads::assemble_case_vector(working, &elements, case)
+            .map_err(SolveError::Load)?;
+        // Reduced RHS (no settlements on the sparse path — eligibility).
+        let mut rhs_reduced: Vec<f64> = Vec::with_capacity(n_free);
+        for &dof in &assembled.free {
+            rhs_reduced.push(rhs[dof]);
+        }
+        let displacements_reduced = engine.apply(&rhs_reduced);
+        let mut displacements = vec![0.0f64; assembled.ndof];
+        for (slot, &dof) in assembled.free.iter().enumerate() {
+            displacements[dof] = displacements_reduced[slot];
+        }
+        let mut solution = crate::static_sparse::case_response(
+            working,
+            assembled,
+            &elements,
+            engine.factorization.active(),
+            &displacements,
+            &rhs,
+            case,
+        )?;
+        // Locked-row reaction correction: `(K_cur u)_locked =
+        // (K₀ u)_locked + U·(C·(Uᵀu))_locked` — `case_response` only
+        // walked the K₀ map.
+        for update in &engine.stack {
+            let mut u_tu = [0.0f64; 2];
+            for (k, column) in update.u_free.iter().enumerate() {
+                u_tu[k] = column
+                    .iter()
+                    .map(|(slot, v)| v * displacements_reduced[*slot])
+                    .sum();
+            }
+            let mut c_utu = [0.0f64; 2];
+            for k in 0..2 {
+                c_utu[k] = update.c[k][0] * u_tu[0] + update.c[k][1] * u_tu[1];
+            }
+            for (k, column) in update.u_global.iter().enumerate() {
+                for (gi, v) in column {
+                    if assembled.locked[*gi] {
+                        solution.reactions[*gi] += v * c_utu[k];
+                    }
+                }
+            }
+        }
+        solutions.push((case, solution));
+    }
+    let solved = crate::static_sparse::SolvedModel {
+        n_nodes: working.nodes.len(),
+        n_beams: working.beams.len(),
+        cases: solutions,
+        inactive_beam_ids: Vec::new(),
+    };
     pattern_response(&solved)
 }
 
@@ -201,12 +689,35 @@ pub fn pushover_analysis_with(
     progress: &dyn crate::progress::ProgressSink,
     cancel: &dyn crate::progress::CancelToken,
 ) -> Result<PushoverReport, SolveError> {
+    // M19.20: eligible models ride the sparse engine (one factorization,
+    // rank-2 Woodbury hinge condensation); everything else (P-Δ,
+    // tension/compression-only iteration, settlements, inclined supports)
+    // keeps the full-reanalysis reference path.
+    let mut engine = PushoverEngine::try_new(structure)?;
+    let mut report = pushover_event_loop(structure, params, progress, cancel, &mut engine)?;
+    if let Some(engine) = engine.as_ref() {
+        report.sparse_stats = engine.stats.clone();
+    }
+    Ok(report)
+}
+
+/// The event-to-event plastic hinge loop, parameterized by the pattern
+/// solve step (`reference` full reanalysis or M19.20 sparse engine) —
+/// both paths share the identical demand scan, capacity curve and
+/// collapse semantics.
+fn pushover_event_loop(
+    structure: &Structure,
+    params: &PushoverParams,
+    progress: &dyn crate::progress::ProgressSink,
+    cancel: &dyn crate::progress::CancelToken,
+    engine: &mut Option<PushoverEngine>,
+) -> Result<PushoverReport, SolveError> {
     let mut working = structure.clone();
     // Plastic moments injected at formed hinges (per node, per axis).
     let mut plastic_nodal_moments: Vec<(u32, f64, f64)> = Vec::new();
     let mut hinge_ends: Vec<(u32, bool)> = Vec::new(); // (beam_id, is_end)
 
-    let (mut displacements, mut reactions, mut end_forces) = solve_pattern(&working)?;
+    let (mut displacements, mut reactions, mut end_forces) = solve_with_engine(engine, structure)?;
     let (monitored, axis) =
         monitored_node_and_axis(structure, &displacements, params.monitored_node_id);
     let dof_base = structure.dof_offset(monitored).unwrap_or(0);
@@ -330,6 +841,46 @@ pub fn pushover_analysis_with(
         });
         hinge_ends.push((beam_id, offset == 6));
 
+        // M19.20: condense the released rotational DOFs as an exact
+        // rank-2 downdate BEFORE the release mutation (formed against the
+        // current operator state). A formation failure is the mechanism
+        // collapse (same semantics as a failed solve). A rejected
+        // exactness valve re-routes the event through a full
+        // re-factorization at the next solve.
+        if let Some(engine) = engine.as_mut() {
+            match engine.form_update(&working, beam_id, offset == 6) {
+                Ok(HingeOutcome::Apply(update)) => {
+                    if PushoverEngine::verify_update(&working, beam_id, offset == 6, &update) {
+                        engine.stack.push(*update);
+                    } else {
+                        if std::env::var("RDM_PUSHOVER_DEBUG").is_ok() {
+                            eprintln!("pushover event {event}: beam {beam_id} valve-rejected");
+                        }
+                        engine.stats.n_woodbury_updates -= 1;
+                        engine.stats.n_hinge_refactorizations += 1;
+                        engine.force_refactorize = true;
+                    }
+                }
+                Ok(HingeOutcome::None) => {}
+                Ok(HingeOutcome::Refactorize) => {
+                    if std::env::var("RDM_PUSHOVER_DEBUG").is_ok() {
+                        eprintln!("pushover event {event}: beam {beam_id} refactorize");
+                    }
+                    engine.stats.n_hinge_refactorizations += 1;
+                    engine.force_refactorize = true;
+                }
+                // A formation failure (unknown beam, element error) is
+                // handled exactly like a failed solve: mechanism collapse.
+                Err(e) => {
+                    if std::env::var("RDM_PUSHOVER_DEBUG").is_ok() {
+                        eprintln!("pushover: hinge formation collapse at λ={lambda_event}: {e}");
+                    }
+                    collapse_lambda = Some(lambda_event);
+                    break;
+                }
+            }
+        }
+
         // Mutate the working copy: releases + accumulated plastic moments.
         if let Some(working_beam) = working.beams.iter_mut().find(|b| b.id == beam_id) {
             if offset == 0 {
@@ -373,14 +924,16 @@ pub fn pushover_analysis_with(
         }
         working.loads = loads;
 
-        match solve_pattern(&working) {
+        match solve_with_engine(engine, &working) {
             Ok((u, r, f)) => {
                 displacements = u;
                 reactions = r;
                 end_forces = f;
             }
             Err(e) => {
-                let _ = e;
+                if std::env::var("RDM_PUSHOVER_DEBUG").is_ok() {
+                    eprintln!("pushover: solve collapse at λ={lambda_event}: {e}");
+                }
                 collapse_lambda = Some(lambda_event);
                 break;
             }
@@ -425,6 +978,7 @@ pub fn pushover_analysis_with(
             "x".to_owned()
         },
         n_pattern_loads,
+        sparse_stats: PushoverSparseStats::default(),
     })
 }
 
@@ -639,6 +1193,140 @@ mod tests {
                 "elastic response stays linear"
             );
         }
+    }
+
+    /// M19.20 parity: the sparse Woodbury path must reproduce the
+    /// reference full-reanalysis path EXACTLY (same hinge sequence, same
+    /// capacity curve) — the reference re-solves everything from scratch
+    /// per event, the sparse path composes rank-2 downdates.
+    #[test]
+    fn sparse_path_matches_reference_hinge_sequence() {
+        let mut s = Structure::default();
+        s.materials.insert(
+            "S235".to_owned(),
+            MaterialProperties {
+                e: 210e9,
+                g: 80.8e9,
+                nu: 0.3,
+                rho: 7850.0,
+                fy: 235e6,
+                fu: 360e6,
+            },
+        );
+        s.sections.insert(
+            "RECT".to_owned(),
+            SectionProperties {
+                shape: SectionShape::General,
+                a: 0.01,
+                iy: 8.33e-6,
+                iz: 8.33e-6,
+                it: 2.29e-7,
+                iw: None,
+                wel_y: 1.666e-4,
+                wel_z: 1.666e-4,
+                wpl_y: Some(2.5e-4),
+                wpl_z: Some(2.5e-4),
+                h: Some(0.1),
+                b: Some(0.1),
+                tw: Some(0.1),
+                tf: Some(0.1),
+                r: Some(0.0),
+            },
+        );
+        s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
+        s.nodes.push(Node::new(2, 0.0, 0.0, 3.0));
+        s.nodes.push(Node::new(3, 4.0, 0.0, 3.0));
+        s.nodes.push(Node::new(4, 4.0, 0.0, 0.0));
+        s.beams.push(Beam::frame(1, 1, 2, "RECT", "S235"));
+        s.beams.push(Beam::frame(2, 2, 3, "RECT", "S235"));
+        s.beams.push(Beam::frame(3, 3, 4, "RECT", "S235"));
+        s.supports.push(Support::fixed(1));
+        s.supports.push(Support::fixed(4));
+        let mpl = 235e6 * 2.5e-4;
+        let load = 4.0 * mpl / 3.0;
+        s.loads.push(Load {
+            case: LoadCase::Wind,
+            kind: LoadKind::Nodal {
+                node_id: 2,
+                forces: GlobalForces {
+                    fx: 0.0,
+                    fy: load,
+                    fz: 0.0,
+                    mx: 0.0,
+                    my: 0.0,
+                    mz: 0.0,
+                },
+            },
+        });
+        s.self_weight_enabled = false;
+        let mut params = PushoverParams::default();
+        params.max_hinges = 12;
+        let reference = {
+            // Force the reference path by making the engine ineligible is
+            // impossible on a clean model — instead re-run the event loop
+            // with a `None` engine (the private seam).
+            let mut none: Option<PushoverEngine> = None;
+            pushover_event_loop(
+                &s,
+                &params,
+                &crate::progress::NullProgress,
+                &crate::progress::NoCancel,
+                &mut none,
+            )
+            .expect("reference pushover")
+        };
+        let sparse = pushover_analysis(&s, &params).expect("sparse pushover");
+        assert_eq!(
+            reference.hinges.len(),
+            sparse.hinges.len(),
+            "hinge count parity: reference {:?} vs sparse {:?}",
+            reference
+                .hinges
+                .iter()
+                .map(|h| (h.beam_id, h.end.clone(), h.lambda))
+                .collect::<Vec<_>>(),
+            sparse
+                .hinges
+                .iter()
+                .map(|h| (h.beam_id, h.end.clone(), h.lambda))
+                .collect::<Vec<_>>(),
+        );
+        for (r, sp) in reference.hinges.iter().zip(sparse.hinges.iter()) {
+            assert_eq!(r.beam_id, sp.beam_id);
+            assert_eq!(r.end, sp.end);
+            assert!(
+                (r.lambda - sp.lambda).abs() <= 1.0e-9 * r.lambda.abs().max(1.0),
+                "hinge λ drift: reference {} vs sparse {}",
+                r.lambda,
+                sp.lambda
+            );
+        }
+        assert_eq!(reference.collapse_lambda, sparse.collapse_lambda);
+        let last_r = reference.points.last().expect("reference curve");
+        let last_s = sparse.points.last().expect("sparse curve");
+        assert!(
+            ((last_r.displacement_m - last_s.displacement_m) / last_r.displacement_m.max(1e-12))
+                .abs()
+                < 1.0e-6,
+            "capacity drift: reference {} vs sparse {}",
+            last_r.displacement_m,
+            last_s.displacement_m
+        );
+        // Every hinge is either an exact Woodbury downdate or an exact
+        // re-factorization reset (the instantaneous-sway-mechanism hinge
+        // re-routes to the true factorization) — nothing else.
+        assert!(
+            sparse.sparse_stats.n_woodbury_updates + sparse.sparse_stats.n_hinge_refactorizations
+                == sparse.hinges.len(),
+            "every hinge accounted: {} woodbury + {} refactorizations vs {} hinges",
+            sparse.sparse_stats.n_woodbury_updates,
+            sparse.sparse_stats.n_hinge_refactorizations,
+            sparse.hinges.len()
+        );
+        assert!(
+            sparse.sparse_stats.n_woodbury_updates >= 1,
+            "the healthy hinges must ride the Woodbury path"
+        );
     }
 
     #[test]

@@ -34,7 +34,7 @@ import { CAD_COMMANDS, parseUnitValue, snapCandidates, snapPolar } from "@/model
 import { compactModel } from "@/modeling/modelCleanup";
 import type { CadModel } from "@/modeling/cadTools";
 import { trackProductEvent } from "@/lib/productTelemetry";
-import { SurfaceSlab } from "@/components/icons/EngineeringIcons";
+import { SurfaceSlab } from "@rdm-studio/ui/icons";
 
 function ToolIcon({
   Icon,
@@ -223,7 +223,7 @@ export function CadToolbar(): ReactElement {
               type="button"
               onClick={() => runCommand(tool.id)}
               data-testid={tool.id === "surface" ? "cad-surface-tool" : undefined}
-              className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[5px] px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary active:bg-accent-tint active:text-accent"
+              className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary active:bg-accent-tint active:text-accent"
             >
               <ToolIcon
                 Icon={tool.icon}
@@ -243,7 +243,7 @@ export function CadToolbar(): ReactElement {
 
         <DropdownMenuRoot>
           <DropdownMenuTrigger
-            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[5px] px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
           >
             <Trans>Plus</Trans>
             <ChevronDown size={13} strokeWidth={1.6} className="text-ink-muted" aria-hidden />
@@ -273,7 +273,7 @@ export function CadToolbar(): ReactElement {
           data-testid="compact-model"
           aria-label={t`Compacter le modèle`}
           onClick={runCompact}
-          className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[5px] px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
+          className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
         >
           <Merge
             size={15}
@@ -292,7 +292,7 @@ export function CadToolbar(): ReactElement {
           aria-pressed={deleteBeamMode}
           aria-label={t`Supprimer des poutres`}
           onClick={() => toggleDeleteBeamMode()}
-          className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[5px] px-2 text-[12px] font-medium transition-colors ${
+          className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors ${
             deleteBeamMode
               ? "bg-fea-max/12 text-fea-max ring-1 ring-fea-max/30"
               : "text-ink-secondary hover:bg-fea-max/10 hover:text-fea-max"
@@ -307,7 +307,7 @@ export function CadToolbar(): ReactElement {
 
       {/* Right: crisp inline metrology step & shortcuts */}
       <div className="flex shrink-0 items-center gap-2">
-        <div className="inline-flex h-7 items-center gap-1.5 rounded-[5px] border border-hairline bg-canvas/70 px-2">
+        <div className="inline-flex h-7 items-center gap-1.5 rounded-md border border-hairline bg-canvas/70 px-2">
           <label
             htmlFor="cad-unit-value"
             className="hidden text-[11px] font-medium text-ink-muted sm:inline"
@@ -319,7 +319,7 @@ export function CadToolbar(): ReactElement {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             aria-label={t`Valeur unitaire`}
-            className="font-data h-6 w-12 rounded-[3px] border-0 bg-panel px-1 text-center text-[11.5px] font-semibold text-ink-primary shadow-2xs focus-visible:ring-1 focus-visible:ring-accent"
+            className="font-data h-6 w-12 rounded-sm border-0 bg-panel px-1 text-center text-[11.5px] font-semibold text-ink-primary shadow-2xs focus-visible:ring-1 focus-visible:ring-accent"
           />
           <span
             aria-live="polite"
@@ -334,7 +334,7 @@ export function CadToolbar(): ReactElement {
           type="button"
           onClick={() => setCheatOpen(true)}
           aria-label={t`Raccourcis clavier`}
-          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[5px] px-2 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
+          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
         >
           <Trans>Raccourcis</Trans>
           <Kbd className="font-data px-1 py-0 text-[10px]">?</Kbd>
@@ -362,7 +362,7 @@ export function CadToolbar(): ReactElement {
               <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                 <Trans>Dessin &amp; Transformations</Trans>
               </p>
-              <ul className="divide-y divide-hairline rounded-[6px] border border-hairline bg-panel">
+              <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
                 {CAD_COMMANDS.slice(0, 7).map((c) => (
                   <li
                     key={c.id}
@@ -379,7 +379,7 @@ export function CadToolbar(): ReactElement {
               <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                 <Trans>Sélection, Magnétisme &amp; Vue</Trans>
               </p>
-              <ul className="divide-y divide-hairline rounded-[6px] border border-hairline bg-panel">
+              <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
                 {CAD_COMMANDS.slice(7).map((c) => (
                   <li
                     key={c.id}
@@ -411,7 +411,7 @@ export function CadToolbar(): ReactElement {
             <button
               type="button"
               onClick={() => setCheatOpen(false)}
-              className="rounded-[4px] border border-hairline bg-panel px-3 py-1 text-[12px] font-medium text-ink-primary hover:bg-panel-subtle"
+              className="rounded-sm border border-hairline bg-panel px-3 py-1 text-[12px] font-medium text-ink-primary hover:bg-panel-subtle"
             >
               <Trans>Fermer</Trans>
             </button>

@@ -99,10 +99,10 @@ test("step 3 quick scenarios write acceleration fields and clear undoably", asyn
   await expect(page.getByTestId("resultant-summary")).toContainText("ΣFz");
   // Vider les charges + undo restores the field.
   await page.getByTestId("clear-loads").click();
-  await expect(page.locator("table tbody")).not.toContainText("×g");
+  await expect(page.locator("table tbody").last()).not.toContainText("×g");
   // Undo inside the toast (scoped: the header undo button shares no label).
   await page.locator("[data-sonner-toast]").getByRole("button", { name: "Annuler" }).click();
-  await expect(page.locator("table tbody")).toContainText("×g");
+  await expect(page.locator("table tbody").last()).toContainText("×g");
 });
 
 test("step 4 offers six eigenmodes and the three thermal scales", async ({ page }) => {

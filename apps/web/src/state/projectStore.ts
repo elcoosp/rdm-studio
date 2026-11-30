@@ -8,6 +8,20 @@ import {
   type TemplateSeed,
 } from "@/lib/engineeringTemplates";
 import { subdivideBeam as subdivideBeamModel } from "@/modeling/modelCleanup";
+import {
+  addBeamPatch,
+  addLoadPatch,
+  addSupportPatch,
+  deleteBeamPatch,
+  deleteLoadPatch,
+  deleteSupportPatch,
+  emitStorePatch,
+  moveNodePatch,
+  resyncHandleAfterHistory,
+  replaceLoadPatch,
+  setMemberReleasesPatch,
+  setMemberSectionPatch,
+} from "@/wasmBridge/handlePatch";
 
 /**
  * Model store (ARCHITECTURE.md section 5, `store.ts`): Zustand + Zundo
@@ -803,7 +817,7 @@ export const useProjectStore = create<ProjectState>()(
         }));
         return id;
       },
-      moveNode: (id, x, y, z) =>
+      moveNode: (id, x, y, z) => {
         set((st) => ({
           project: {
             ...st.project,
@@ -812,8 +826,14 @@ export const useProjectStore = create<ProjectState>()(
               nodes: st.project.structure.nodes.map((n) => (n.id === id ? { ...n, x, y, z } : n)),
             },
           },
-        })),
-      removeNode: (id) =>
+        }));
+        // M19.11: the same edit mirrors into the worker-owned handle as a
+        // typed reversible geometry patch (fire-and-forget — the store
+        // stays the rendering source of truth; ≥ 30 updates/s drag rate).
+        void emitStorePatch(moveNodePatch(id, [x, y, z]));
+      },
+      removeNode: (id) => {
+        void emitStorePatch({ DeleteNode: { node_id: id } });
         set((st) => ({
           project: {
             ...st.project,
@@ -827,7 +847,8 @@ export const useProjectStore = create<ProjectState>()(
               ),
             },
           },
-        })),
+        }));
+      },
       addBeam: (n1, n2, sectionId, materialId) => {
         const id = get().project.structure.beams.reduce((m, b) => Math.max(m, b.id), 0) + 1;
         set((st) => ({
@@ -853,9 +874,15 @@ export const useProjectStore = create<ProjectState>()(
             },
           },
         }));
+        // M19.11: mirror the canonical beam record into the engine handle
+        // (read back post-commit so the patch is exactly the stored shape).
+        const beamRecord = get().project.structure.beams.find((b) => b.id === id);
+        if (beamRecord) {
+          void emitStorePatch(addBeamPatch(beamRecord as unknown as Record<string, unknown>));
+        }
         return id;
       },
-      updateBeam: (id, patch) =>
+      updateBeam: (id, patch) => {
         set((st) => ({
           project: {
             ...st.project,
@@ -864,7 +891,22 @@ export const useProjectStore = create<ProjectState>()(
               beams: st.project.structure.beams.map((b) => (b.id === id ? { ...b, ...patch } : b)),
             },
           },
-        })),
+        }));
+        // M19.11: mirror the merged member record — a section/material or
+        // end-release edit rides the exact `SetMemberSection` /
+        // `SetMemberReleases` vocabulary.
+        const beam = get().project.structure.beams.find((b) => b.id === id);
+        if (beam) {
+          if (typeof patch.releases_start !== "undefined" || typeof patch.releases_end !== "undefined") {
+            void emitStorePatch(
+              setMemberReleasesPatch(id, beam.releases_start, beam.releases_end),
+            );
+          }
+          if (typeof patch.section_id !== "undefined") {
+            void emitStorePatch(setMemberSectionPatch(id, beam.section_id));
+          }
+        }
+      },
       batchUpdateBeams: (ids, patch) =>
         set((st) => {
           const selected = new Set(ids);
@@ -970,7 +1012,13 @@ export const useProjectStore = create<ProjectState>()(
             structure: { ...st.project.structure, supports: [] },
           },
         })),
-      setSupport: (nodeId, lockedDofs) =>
+      setSupport: (nodeId, lockedDofs) => {
+        // M19.11: a support edit is DeleteSupport + AddSupport in the
+        // patch vocabulary (one support per node).
+        const previous = get().project.structure.supports.find((s) => s.node_id === nodeId);
+        if (previous) {
+          void emitStorePatch(deleteSupportPatch(nodeId));
+        }
         set((st) => {
           const others = st.project.structure.supports.filter((s) => s.node_id !== nodeId);
           const existing = st.project.structure.supports.find((s) => s.node_id === nodeId);
@@ -991,7 +1039,12 @@ export const useProjectStore = create<ProjectState>()(
               },
             },
           };
-        }),
+        });
+        const support = get().project.structure.supports.find((s) => s.node_id === nodeId);
+        if (support) {
+          void emitStorePatch(addSupportPatch(support as unknown as Record<string, unknown>));
+        }
+      },
       setSupportSprings: (nodeId, springs) =>
         set((st) => {
           const others = st.project.structure.supports.filter((s) => s.node_id !== nodeId);
@@ -1199,7 +1252,7 @@ export const useProjectStore = create<ProjectState>()(
             structure: { ...st.project.structure, loads },
           },
         })),
-      addNodalLoad: (nodeId, fz, loadCase, fx = 0, fy = 0, moments) =>
+      addNodalLoad: (nodeId, fz, loadCase, fx = 0, fy = 0, moments) => {
         set((st) => ({
           project: {
             ...st.project,
@@ -1223,7 +1276,14 @@ export const useProjectStore = create<ProjectState>()(
               ],
             },
           },
-        })),
+        }));
+        // M19.11: the load edit rides the exact `AddLoad` patch (the
+        // handle allocates the arena id — M19.08 load-id monotonicity).
+        const load = get().project.structure.loads[get().project.structure.loads.length - 1];
+        if (load) {
+          void emitStorePatch(addLoadPatch(load as unknown as Record<string, unknown>));
+        }
+      },
       subdivideBeam: (beamId, segments) =>
         set((st) => {
           // M9.2 (Ossatures §3.8.13): the pure `modelCleanup` transform
@@ -1235,7 +1295,10 @@ export const useProjectStore = create<ProjectState>()(
           }
           return { project: result.project };
         }),
-      removeLoad: (index) =>
+      removeLoad: (index) => {
+        // M19.11: loads are append-only in the store, so the store index
+        // IS the handle's arena id (`DeleteLoad`).
+        void emitStorePatch(deleteLoadPatch(index));
         set((st) => ({
           project: {
             ...st.project,
@@ -1244,7 +1307,8 @@ export const useProjectStore = create<ProjectState>()(
               loads: st.project.structure.loads.filter((_, i) => i !== index),
             },
           },
-        })),
+        }));
+      },
       toggleSelfWeight: () =>
         set((st) => ({
           project: {
@@ -1436,12 +1500,18 @@ if (typeof window !== "undefined") {
 /** Undo/Redo over the model history (zundo temporal). */
 export function undoModel(): void {
   useProjectStore.temporal.getState().undo();
+  // M19.11: re-sync the engine-side handle with the restored snapshot —
+  // the zundo walk restores the store; the handle mirror re-opens on the
+  // canonical project (exact, idempotent).
+  void resyncHandleAfterHistory(JSON.stringify(useProjectStore.getState().project));
   const count = useProjectStore.getState().batch.selectedBeamIds.length;
   void trackProductEvent("undo_burst", { count });
 }
 
 export function redoModel(): void {
   useProjectStore.temporal.getState().redo();
+  // M19.11: same handle re-sync as the undo path (exact mirror parity).
+  void resyncHandleAfterHistory(JSON.stringify(useProjectStore.getState().project));
 }
 
 /** Reads a legacy-or-envelope IDB entry, `null` on any failure. */

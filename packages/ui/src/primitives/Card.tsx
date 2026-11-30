@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ForwardRefExoticComponent, RefAttributes } from "react";
+import type { ForwardRefExoticComponent, HTMLAttributes, RefAttributes } from "react";
 import { cn } from "../lib/cn";
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
@@ -7,9 +7,9 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const cardVariants = {
-  default: "rounded-[8px] border border-hairline bg-panel",
-  panel: "rounded-[6px] border border-hairline bg-panel",
-  overlay: "rounded-[8px] border border-hairline bg-panel shadow-floating",
+  default: "rounded-lg border border-hairline bg-panel",
+  panel: "rounded-md border border-hairline bg-panel",
+  overlay: "rounded-lg border border-hairline bg-panel shadow-floating",
 };
 
 const cardPaddings = {
@@ -40,3 +40,12 @@ export const Card = Object.assign(
   )) as ForwardRefExoticComponent<CardProps & RefAttributes<HTMLDivElement>>,
   { displayName: "Card" },
 );
+/** Section title inside a card (M19 design sync: the app-side pair). */
+export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h3 className={cn("text-title-sm font-semibold text-ink-primary", className)} {...props} />;
+}
+
+/** Card body padding block (M19 design sync: the app-side pair). */
+export function CardBody({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("px-4 py-3", className)} {...props} />;
+}

@@ -2117,10 +2117,6 @@ msgstr "Extrusion, miroir, rotation, répétition linéaire et fusion de doublon
 msgid "f (Hz)"
 msgstr "f (Hz)"
 
-#: src/routes/_marketing/legal.tsx
-msgid "Facturation B2B & TVA. Les tarifs s'entendent en euros hors taxes (HT), majorés de la TVA française applicable ou soumis au mécanisme d'autoliquidation intracommunautaire pour les professionnels assujettis disposant d'un numéro de TVA valide (article L. 221-3 du Code de la consommation)."
-msgstr "B2B-Abrechnung & MwSt. Alle Preise verstehen sich in Euro zuzüglich gesetzlicher französischer Mehrwertsteuer oder unterliegen dem innergemeinschaftlichen Reverse-Charge-Verfahren für umsatzsteuerpflichtige Unternehmen mit gültiger USt-IdNr. (Art. L. 221-3 des französischen Verbraucherschutzgesetzes)."
-
 #: src/components/EncryptProjectModal.tsx
 msgid "Faible"
 msgstr ""
@@ -5089,12 +5085,8 @@ msgid "Vérification complète des assemblages boulonnés : plaque bout de poutr
 msgstr "Vérification complète des assemblages boulonnés : plaque bout de poutre, bridle en T, soudures à gorge et rigidité initiale."
 
 #: src/routes/_marketing/legal.tsx
-msgid "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications d'Annexe Nationale (EN 1990 à EN 1998) incombant au concepteur. La responsabilité financière cumulée de l'éditeur est strictement plafonnée aux sommes versées au titre de la licence au cours des douze (12) derniers mois."
-msgstr "Gegenprüfung. Die 49 integrierten analytischen Benchmarks prüfen den Solver bei jeder Version, und jeder Berechnungsbericht trägt den SHA-256-Fingerabdruck des berechneten Modells. Der Herausgeber haftet nicht für eine Nutzung außerhalb des Normbereichs, fehlerhafte Eingabedaten oder unterlassene Prüfungen der Nationalen Anhänge (EN 1990 bis EN 1998) durch den Tragwerksplaner. Die Gesamthaftung des Herausgebers ist auf die in den letzten zwölf (12) Monaten gezahlten Lizenzgebühren begrenzt."
-
-#: src/routes/_marketing/legal.tsx
-#~ msgid "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
-#~ msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+msgid "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
 
 #: src/routes/_studio/results.tsx
 msgid "Vérification EC3"

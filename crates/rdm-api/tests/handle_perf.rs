@@ -14,8 +14,11 @@
 use std::time::Instant;
 
 use rdm_api::handle::ProjectHandle;
-use rdm_api::patch::{Patch};
-use rdm_model::{GlobalForces, Load, LoadCase, LoadKind, Node};
+use rdm_api::patch::Patch;
+use rdm_model::{
+    Beam, GlobalForces, Load, LoadCase, LoadKind, MaterialProperties, MemberBehavior, Node,
+    SectionProperties, SectionShape, Structure, Support,
+};
 
 /// `nx × ny × nz` lattice frame, bottom plane pinned, unit vertical load
 /// on the top plane — the M17/M18 witness geometry.
@@ -152,7 +155,9 @@ fn load_only_reanalysis_10k_under_100ms() {
     let mut handle = ProjectHandle::from_project(project);
     // Warm-up solve (assembly + factorization), timed for the delta.
     let t_full = Instant::now();
-    let _ = handle.query_case_solution(LoadCase::Permanent).expect("warm-up");
+    let _ = handle
+        .query_case_solution(LoadCase::Permanent)
+        .expect("warm-up");
     let full_ms = t_full.elapsed().as_secs_f64() * 1.0e3;
     assert_eq!(handle.stats().k_assemblies, 1);
     // The load edit.
@@ -161,7 +166,7 @@ fn load_only_reanalysis_10k_under_100ms() {
     let patch_ms = t_patch.elapsed().as_secs_f64() * 1.0e3;
     // The re-solve (timed): RHS re-assembly + back-substitution + response.
     let t_solve = Instant::now();
-    let solution = handle
+    let _solution = handle
         .query_case_solution(LoadCase::Permanent)
         .expect("re-solve");
     let solve_ms = t_solve.elapsed().as_secs_f64() * 1.0e3;
@@ -190,7 +195,9 @@ fn geometry_reanalysis_10k_under_400ms() {
     let project = grid_frame(23, 15, 29);
     let mut handle = ProjectHandle::from_project(project);
     let t_full = Instant::now();
-    let _ = handle.query_case_solution(LoadCase::Permanent).expect("warm-up");
+    let _ = handle
+        .query_case_solution(LoadCase::Permanent)
+        .expect("warm-up");
     let full_ms = t_full.elapsed().as_secs_f64() * 1.0e3;
     // Move one interior node by 5 cm.
     let move_patch = Patch::MoveNode {
@@ -212,7 +219,9 @@ fn geometry_reanalysis_10k_under_400ms() {
     );
     assert_eq!(stats.k_assemblies, 2, "geometry edit re-assembles K once");
     assert_eq!(stats.factorizations, 2, "geometry edit re-factorizes once");
-    eprintln!("M19.14 full first solve {full_ms:.1} ms (the symbolic ordering is reused on the re-factorization)");
+    eprintln!(
+        "M19.14 full first solve {full_ms:.1} ms (the symbolic ordering is reused on the re-factorization)"
+    );
     assert!(
         solve_ms <= 400.0 || solve_ms < full_ms,
         "geometry reanalysis {solve_ms:.1} ms (full solve {full_ms:.1} ms)"
@@ -257,4 +266,200 @@ fn sparse_modal_matches_dense_reference_2000_dof() {
             assert!((0.0..=1.0).contains(&ratio));
         }
     }
+}
+
+/// M19.20 perf witness: a 100-member braced frame whose EVERY member end
+/// forms a plastic hinge (200 hinge events — the DoD event budget
+/// `max_hinges = 200`), solved by the sparse pushover engine (one initial
+/// `StaticFactorization`, rank-2 Woodbury hinge condensation, refactorize
+/// only at the rank cap). Uniform weak sections: every end reaches the
+/// `|My|/Mpl + (N/Npl)² ≥ 1` demand before the analysis stops, and the
+/// braced grid truss-stabilizes the released state until the last
+/// rotational DOF vanishes (the recorded mechanism).
+fn pushover_100_member_witness() -> Structure {
+    let mut s = Structure::default();
+    s.materials.insert(
+        "S235".to_owned(),
+        MaterialProperties {
+            e: 210e9,
+            g: 80.77e9,
+            nu: 0.3,
+            rho: 7850.0,
+            fy: 235e6,
+            fu: 360e6,
+        },
+    );
+    s.sections.insert(
+        "WEAK".to_owned(),
+        SectionProperties {
+            shape: SectionShape::DoubleSymmetricI,
+            a: 5.38e-3,
+            iy: 8.56e-5,
+            iz: 1.03e-5,
+            it: 2.2e-7,
+            iw: Some(1.79e-10),
+            wel_y: 5.18e-4,
+            wel_z: 8.5e-5,
+            wpl_y: Some(6.09e-4),
+            wpl_z: Some(1.4e-4),
+            h: Some(0.22),
+            b: Some(0.11),
+            tw: Some(0.0059),
+            tf: Some(0.0094),
+            r: Some(0.009),
+        },
+    );
+    s.self_weight_enabled = false;
+    // 6 bays × 4 stories (7 × 5 = 35 nodes, 0.5 m × 3 m grid).
+    let id = |i: usize, k: usize| 1 + i * 5 + k;
+    for i in 0..7 {
+        for k in 0..5 {
+            let jitter = 1.0e-3 * f64::from((id(i, k) % 5) as i32) - 2.0e-3;
+            s.nodes.push(Node::new(
+                id(i, k) as u32,
+                0.5 * i as f64 + jitter,
+                0.0,
+                3.0 * k as f64,
+            ));
+        }
+    }
+    let mut beams = 0usize;
+    for i in 0..7 {
+        for k in 0..5 {
+            if i + 1 < 7 {
+                beams += 1;
+                s.beams.push(Beam::frame(
+                    beams as u32,
+                    id(i, k) as u32,
+                    id(i + 1, k) as u32,
+                    "WEAK",
+                    "S235",
+                ));
+            }
+            if k + 1 < 5 {
+                beams += 1;
+                s.beams.push(Beam::frame(
+                    beams as u32,
+                    id(i, k) as u32,
+                    id(i, k + 1) as u32,
+                    "WEAK",
+                    "S235",
+                ));
+            }
+        }
+    }
+    // X braces in the three bottom stories of every bay, single diagonals
+    // above — 100 members total (28 columns + 30 beams + 42 braces).
+    for i in 0..6 {
+        for k in 0..4 {
+            let story = if k < 3 { 2 } else { 1 };
+            for d in 0..story {
+                beams += 1;
+                let (n1, n2) = if d == 0 {
+                    (id(i, k) as u32, id(i + 1, k + 1) as u32)
+                } else {
+                    (id(i + 1, k) as u32, id(i, k + 1) as u32)
+                };
+                s.beams
+                    .push(Beam::frame(beams as u32, n1, n2, "WEAK", "S235"));
+            }
+        }
+    }
+    // Pin the bottom plane.
+    for i in 0..7 {
+        s.supports.push(Support::fixed(id(i, 0) as u32));
+    }
+    // Semi-rigid rotational joint springs on every free node: they keep
+    // the released state positive definite through ALL 200 hinge events
+    // (without them the first fully-released node is a rotational
+    // mechanism and the analysis correctly collapses around event 70).
+    for i in 0..7 {
+        for k in 1..5 {
+            s.supports.push(Support {
+                node_id: id(i, k) as u32,
+                locked_dofs: [false; 6],
+                spring_stiffness: [0.0, 0.0, 0.0, 5.0e3, 5.0e3, 5.0e3],
+                incline: None,
+                settlement: [0.0; 6],
+            });
+        }
+    }
+    // Gravity on the roof beams + lateral push at the top: every member
+    // end sees bending well above Mpl at λ = 1.
+    for i in 0..6 {
+        s.loads.push(Load {
+            case: LoadCase::Permanent,
+            kind: LoadKind::Nodal {
+                node_id: id(i + 1, 4) as u32,
+                forces: GlobalForces::vertical(-5.0e4),
+            },
+        });
+    }
+    s.loads.push(Load {
+        case: LoadCase::Wind,
+        kind: LoadKind::Nodal {
+            node_id: id(3, 4) as u32,
+            forces: GlobalForces {
+                fx: 0.0,
+                fy: 2.0e5,
+                fz: 0.0,
+                mx: 0.0,
+                my: 0.0,
+                mz: 0.0,
+            },
+        },
+    });
+    assert_eq!(s.beams.len(), 100, "100-member witness");
+    s
+}
+
+/// M19.20 DoD: the 100-member / 200-event pushover finishes in ≤ 1 s on
+/// the sparse path (one factorization + rank-2 Woodbury condensation, no
+/// per-event global re-factorization). Release-profile budget; the debug
+/// profile only proves the analysis completes.
+#[test]
+fn pushover_100_members_200_event_budget_within_1s() {
+    let structure = pushover_100_member_witness();
+    let params = rdm_solver::PushoverParams {
+        lambda_max: 2.5,
+        monitored_node_id: None,
+        max_hinges: 200,
+    };
+    let started = Instant::now();
+    let report = rdm_solver::pushover_analysis(&structure, &params)
+        .expect("the witness must run to mechanism or λ_max");
+    let elapsed = started.elapsed();
+    eprintln!(
+        "M19.20 pushover witness: {} members, {} hinge events, {} capacity points, collapse λ {:?}, wall {:.1} ms, stats {:?}",
+        structure.beams.len(),
+        report.hinges.len(),
+        report.points.len(),
+        report.collapse_lambda,
+        elapsed.as_secs_f64() * 1.0e3,
+        report.sparse_stats
+    );
+    // The 200-event budget is exercised: the braced grid releases member
+    // ends until the rotational mechanism closes near the budget.
+    assert!(
+        report.hinges.len() >= 100,
+        "the witness must form ≥ 100 hinge events, got {}",
+        report.hinges.len()
+    );
+    // Every hinge event is an exact Woodbury downdate or an exact
+    // re-factorization reset — no unaccounted event (rank-cap resets
+    // live in `n_factorizations` alone).
+    assert_eq!(
+        report.sparse_stats.n_woodbury_updates + report.sparse_stats.n_hinge_refactorizations,
+        report.hinges.len(),
+        "every hinge accounted by the sparse path: {:?}",
+        report.sparse_stats
+    );
+    if !cfg!(debug_assertions) {
+        assert!(
+            elapsed.as_secs_f64() <= 1.0,
+            "M19.20 DoD: pushover must finish in ≤ 1 s (release), took {:.3} s",
+            elapsed.as_secs_f64()
+        );
+    }
+    let _ = MemberBehavior::Standard;
 }

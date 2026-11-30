@@ -9,14 +9,13 @@
 //! undo/redo history stays on the JS side (zundo stores the patches, the
 //! worker replays `apply_patch` / the exact inverse).
 
-use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use wasm_bindgen::prelude::*;
 
 use rdm_api::handle::ProjectHandle;
 use rdm_api::handle::ProjectSummary;
-use rdm_api::patch::PatchOutcome;
 
 /// Registry slot map type.
 type HandleMap = std::collections::BTreeMap<u32, ProjectHandle>;
@@ -26,9 +25,7 @@ type HandleMap = std::collections::BTreeMap<u32, ProjectHandle>;
 static HANDLES: Mutex<Option<HandleMap>> = Mutex::new(None);
 static NEXT_HANDLE: AtomicU32 = AtomicU32::new(1);
 
-fn with_registry<T>(
-    f: impl FnOnce(&mut HandleMap) -> Result<T, JsValue>,
-) -> Result<T, JsValue> {
+fn with_registry<T>(f: impl FnOnce(&mut HandleMap) -> Result<T, JsValue>) -> Result<T, JsValue> {
     let mut guard = HANDLES
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -132,16 +129,15 @@ pub fn handle_query_summary(handle_id: u32) -> Result<JsValue, JsValue> {
 /// Returns a fault-shaped `JsValue` on unknown handles / cases / solves.
 #[wasm_bindgen]
 pub fn handle_query_case(handle_id: u32, case_code: &str) -> Result<JsValue, JsValue> {
-    let case = rdm_model::LoadCase::from_code(case_code).ok_or_else(|| {
-        handle_fault(format!("unknown elementary case code {case_code}"))
-    })?;
+    let case = rdm_model::LoadCase::from_code(case_code)
+        .ok_or_else(|| handle_fault(format!("unknown elementary case code {case_code}")))?;
     let solution = with_registry(|map| {
         let handle = map
             .get_mut(&handle_id)
             .ok_or_else(|| handle_fault(format!("unknown handle {handle_id}")))?;
-        handle
-            .query_case_solution(case)
-            .map_err(|fault| serde_wasm_bindgen::to_value(&fault).unwrap_or_else(|_| JsValue::from_str("fault")))
+        handle.query_case_solution(case).map_err(|fault| {
+            serde_wasm_bindgen::to_value(&fault).unwrap_or_else(|_| JsValue::from_str("fault"))
+        })
     })?;
     serde_wasm_bindgen::to_value(&*solution).map_err(Into::into)
 }

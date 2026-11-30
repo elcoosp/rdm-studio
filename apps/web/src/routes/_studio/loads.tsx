@@ -1421,7 +1421,7 @@ function EnvLoadGenerators({
 
   return (
     <div
-      className="mb-3 rounded-[8px] border border-hairline p-3 text-xs"
+      className="mb-3 rounded-lg border border-hairline p-3 text-xs"
       aria-label="Générateurs EN 1991"
     >
       <p className="mb-2 font-semibold">Générateurs EN 1991 & thermique</p>
@@ -1758,7 +1758,7 @@ function LoadCaseManager(): React.ReactElement {
                 className="font-data flex items-center gap-1.5 text-[11px] text-ink-secondary"
               >
                 <span
-                  className={`rounded-[2px] px-1 py-0 text-[10px] ${
+                  className={`rounded-xs px-1 py-0 text-[10px] ${
                     combo.kind === "ULS"
                       ? "bg-accent-tint text-accent"
                       : "bg-panel-subtle text-ink-primary"

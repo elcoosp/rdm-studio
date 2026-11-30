@@ -119,7 +119,7 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
         </DialogHeader>
         <div className="grid gap-4 md:grid-cols-2">
           {/* EN 1991-1-4 wind column */}
-          <section className="rounded-[8px] border border-hairline p-3">
+          <section className="rounded-lg border border-hairline p-3">
             <h3 className="mb-2 text-[13px] font-semibold">
               <Trans>Vent — EN 1991-1-4</Trans>
             </h3>
@@ -216,7 +216,7 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
             ) : null}
           </section>
           {/* EN 1991-1-3 snow column */}
-          <section className="rounded-[8px] border border-hairline p-3">
+          <section className="rounded-lg border border-hairline p-3">
             <h3 className="mb-2 text-[13px] font-semibold">
               <Trans>Neige — EN 1991-1-3</Trans>
             </h3>
@@ -335,7 +335,7 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
           </section>
         </div>
         {/* Generated line loads preview */}
-        <section className="mt-3 rounded-[8px] border border-hairline p-3">
+        <section className="mt-3 rounded-lg border border-hairline p-3">
           <h3 className="mb-2 text-[13px] font-semibold">
             <Trans>Charges réparties générées (kN/m)</Trans>
           </h3>
@@ -366,14 +366,14 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
         </section>
         <div className="mt-3 flex items-center justify-between gap-3">
           <span
-            className="font-data rounded-[2px] border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[11px] text-ink-secondary"
+            className="font-data rounded-xs border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[11px] text-ink-secondary"
             data-testid="climatic-load-count"
           >
             {loadCount} charges
           </span>
           <button
             type="button"
-            className="rounded-[4px] bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-40"
+            className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-40"
             data-testid="climatic-inject"
             disabled={report === null || report.loads.length === 0}
             onClick={inject}

@@ -77,7 +77,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
               type="button"
               onClick={onClose}
               aria-label={t`Fermer`}
-              className="flex h-7 w-7 items-center justify-center rounded-[4px] hover:bg-panel-subtle hover:text-ink-primary"
+              className="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-panel-subtle hover:text-ink-primary"
             >
               <X size={18} strokeWidth={1.5} aria-hidden />
             </button>
@@ -86,7 +86,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
 
         {/* Single open-source edition — no paid tiers, no activation key. */}
         <section
-          className="mt-3 border border-hairline rounded-[8px] bg-panel p-3"
+          className="mt-3 border border-hairline rounded-lg bg-panel p-3"
           data-testid="license-edition"
         >
           <div className="flex items-center justify-between gap-2">
@@ -164,7 +164,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
                 className="h-10 max-w-[140px] rounded border border-hairline bg-white object-contain p-1"
               />
             ) : null}
-            <label className="cursor-pointer rounded-[4px] border border-hairline bg-panel-subtle px-2.5 py-1 text-[12px] font-medium text-ink-primary hover:bg-accent-tint">
+            <label className="cursor-pointer rounded-sm border border-hairline bg-panel-subtle px-2.5 py-1 text-[12px] font-medium text-ink-primary hover:bg-accent-tint">
               <Trans>Importer le logo (PNG / SVG)</Trans>
               <input
                 type="file"
@@ -187,7 +187,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
           <button
             type="button"
             onClick={saveBranding}
-            className="mt-2 rounded-[4px] border border-accent px-3 py-1.5 text-[13px] font-semibold text-accent hover:bg-accent-tint"
+            className="mt-2 rounded-sm border border-accent px-3 py-1.5 text-[13px] font-semibold text-accent hover:bg-accent-tint"
           >
             <Trans>Enregistrer le branding</Trans>
           </button>

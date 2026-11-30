@@ -223,12 +223,12 @@ export function FeedbackModal({ open, onClose }: Props) {
               <Trans>100 % local-first · aucune donnée envoyée sans votre action</Trans>
             </p>
           </div>
-          <div className="flex items-center gap-1 rounded-[5px] border border-hairline bg-canvas p-0.5">
+          <div className="flex items-center gap-1 rounded-md border border-hairline bg-canvas p-0.5">
             <button
               type="button"
               data-testid="feedback-tab-report"
               onClick={() => setTab("report")}
-              className={`rounded-[4px] px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+              className={`rounded-sm px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
                 tab === "report"
                   ? "bg-panel text-accent shadow-xs"
                   : "text-ink-secondary hover:text-ink-primary"
@@ -240,7 +240,7 @@ export function FeedbackModal({ open, onClose }: Props) {
               type="button"
               data-testid="feedback-tab-replay"
               onClick={() => setTab("replay")}
-              className={`flex items-center gap-1 rounded-[4px] px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+              className={`flex items-center gap-1 rounded-sm px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
                 tab === "replay"
                   ? "bg-panel text-accent shadow-xs"
                   : "text-ink-secondary hover:text-ink-primary"
@@ -259,7 +259,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                 type="button"
                 data-testid="feedback-kind-bug"
                 onClick={() => setKind("bug")}
-                className={`flex items-center gap-2.5 rounded-[6px] border px-3 py-2 text-left transition-colors ${
+                className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
                   kind === "bug"
                     ? "border-accent bg-accent-tint/50 text-accent"
                     : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
@@ -279,7 +279,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                 type="button"
                 data-testid="feedback-kind-idea"
                 onClick={() => setKind("idea")}
-                className={`flex items-center gap-2.5 rounded-[6px] border px-3 py-2 text-left transition-colors ${
+                className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
                   kind === "idea"
                     ? "border-accent bg-accent-tint/50 text-accent"
                     : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
@@ -335,12 +335,12 @@ export function FeedbackModal({ open, onClose }: Props) {
               </div>
             </div>
 
-            <div className="rounded-[6px] border border-hairline bg-canvas p-3">
+            <div className="rounded-md border border-hairline bg-canvas p-3">
               <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
                 <Trans>Pièces jointes de diagnostic (locales)</Trans>
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
-                <label className="flex cursor-pointer items-start gap-2 rounded-[4px] border border-hairline bg-panel p-2 text-[11.5px]">
+                <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
                   <Checkbox
                     checked={includeReplay}
                     onCheckedChange={setIncludeReplay}
@@ -356,7 +356,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                   </div>
                 </label>
 
-                <label className="flex cursor-pointer items-start gap-2 rounded-[4px] border border-hairline bg-panel p-2 text-[11.5px]">
+                <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
                   <Checkbox
                     checked={includeLogs}
                     onCheckedChange={setIncludeLogs}
@@ -372,7 +372,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                   </div>
                 </label>
 
-                <label className="flex cursor-pointer items-start gap-2 rounded-[4px] border border-hairline bg-panel p-2 text-[11.5px]">
+                <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
                   <Checkbox
                     checked={includeProject}
                     onCheckedChange={setIncludeProject}
@@ -424,7 +424,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                 const f = e.dataTransfer.files?.item(0);
                 if (f) void handleLoadReplayFile(f);
               }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-dashed border-hairline bg-canvas px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-hairline bg-canvas px-4 py-3"
             >
               <div className="text-[12px] text-ink-secondary">
                 <Trans>Glissez-déposez un fichier</Trans>{" "}
@@ -457,7 +457,7 @@ export function FeedbackModal({ open, onClose }: Props) {
             </div>
             {loadedBundle ? (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-hairline bg-panel-subtle px-3 py-2 text-[12px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-hairline bg-panel-subtle px-3 py-2 text-[12px]">
                   <div>
                     <span className="font-semibold text-ink-primary">{loadedBundle.title}</span>
                     <span className="font-data ml-1.5 text-[11px] text-ink-muted">
@@ -480,7 +480,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                 {loadedBundle.rrwebEvents && loadedBundle.rrwebEvents.length >= 2 ? (
                   <div
                     ref={playerHostRef}
-                    className="flex justify-center overflow-hidden rounded-[6px] border border-hairline bg-canvas p-2"
+                    className="flex justify-center overflow-hidden rounded-md border border-hairline bg-canvas p-2"
                   />
                 ) : (
                   <p className="text-[12px] text-ink-muted">
@@ -488,7 +488,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                   </p>
                 )}
                 {loadedBundle.consoleLogs && loadedBundle.consoleLogs.length > 0 ? (
-                  <div className="max-h-32 overflow-auto rounded-[6px] border border-hairline bg-canvas p-2.5 font-data text-[11px]">
+                  <div className="max-h-32 overflow-auto rounded-md border border-hairline bg-canvas p-2.5 font-data text-[11px]">
                     <div className="mb-1 flex items-center gap-1 font-semibold text-ink-secondary">
                       <Terminal size={12} aria-hidden />
                       <Trans>Logs console capturés</Trans> ({loadedBundle.consoleLogs.length})

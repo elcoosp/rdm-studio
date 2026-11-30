@@ -1,68 +1,75 @@
-# Session 31 (2026-11-30): **M18 close (M18.31/38/40/42) + M19 core on
-# schema v3 arenas — ProjectHandle, reversible patches, incremental
-# reanalysis, sparse eigensolver (v2.12.0-wip → v3.0.0-pre)**
+# Session 32 (2026-11-30): **M19 close (v3.0.0) — clustered Ritz vectors,
+# Woodbury pushover, handle_* transport, Total DRY & Design Sync (v3.0.0)**
 
-**Shipped (direct-to-green, 0 stubs):**
-- M18.31: `privacy.tsx` in-app/web page ("Aucune donnée ne quitte cette
-  machine") with the proof table mapping every statement to its gate
-  (egress-lint, `unshare -n` strace job); linked from legal/footer/
-  SettingsPopover; i18n extracted and translated in en/fr/de/es/pt_BR,
-  `i18n:compile` ✓, en.po completeness test ✓. Egress lint policy
-  hardened (domain-likeness filter + documented metadata-host allowlist,
-  binary-wasm junk excluded) — `node apps/web/scripts/egress-lint.mjs
-  apps/web/dist` exit 0.
-- M18.38: `rdm-desktop-core::crashlog` — sanitized local-only crash
-  logs under `<app_data_dir>/crash-logs/` (7/7 tests) + panic hook in
-  the Tauri shell (`app_data_dir()` resolved pre-builder).
-- M18.40: `docs/desktop-install.md` — FR/EN end-user + offline IT
-  deployment guide (WebView2 offline NSIS/MSI, dmg notarization,
-  AppImage/deb/rpm, `.rdm`/`.rdmx` associations, crash-log paths).
-- M19.02/M19.03/M19.04: `rdm-model::arena` (IdAllocator + Arena<T> +
-  typed ids, proptest invariants), schema **v3** (`NextIds`, `hinges`,
-  `stages`, `MemberHinge`), `migrate_to_v3` chained on load (v1→v2→v3,
-  historical steps preserved, idempotence tested).
-- M19.05/M19.06: `StructureIndex` O(1) id→slot maps wired through
-  build_elements / assemble_case_vector / static_sparse / modal; upper-
-  triangle stiffness storage (M18.42); `arena_assembly` criterion bench
-  (1k/10k/50k with an in-binary legacy-scan comparison fixture).
-- M19.07–M19.09/M19.12/M19.15/M19.16: `rdm-api::patch` (18-variant
-  reversible patch vocabulary, atomic validate-then-mutate apply, exact
-  inverses, typed errors, LoadArena monotonic load ids) +
-  `rdm-api::handle` (`ProjectHandle`: dirty tracking per patch kind,
-  content-addressed result cache keyed by the canonical model hash,
-  `ReproStamp` with eurocode pack hashes, cache counters) +
-  `rdm-model::canonical_hash` (id-gap + key-order independent).
-  rdm-api lib tests 58/58.
-- M19.13/M19.14: `rdm-solver::static_sparse::StaticFactorization`
-  (`factorize_static`, `refactorize_with_symbolic` with pattern-drift
-  pre-check + graceful fallback, `solve_case`) — shared single-source
-  assembly (`assemble_static`/`symbolic_and_llt`) with the full solve
-  path. Perf gates (`--release`, 10 005-node witness): load-only
-  reanalysis keeps `k_assemblies == 1` and `factorizations == 1`
-  (8.1 s full solve → 0.2–1.7 s re-solve); node move re-factorizes over
-  the cached ordering (fallback proven safe on pattern drift).
-- M19.17/M19.18/M19.19: `rdm-solver::eigen_sparse` — shift-invert
-  Lanczos with full reorthogonalization over the faer sparse `LLᵀ`,
-  true-residual certification, tridiagonal Sturm bisection + inverse
-  iteration, sparse banded `LDLᵀ` inertia certificate; sparse paths
-  engaged above the 600-DOF cap in modal/buckling (dense kept below for
-  cross-checks). Green: closed-form Laplacian 1e-8, mid-gap Sturm count,
-  5 000-DOF twin-chain certificate (0.93 s).
-- M19.10: `bindings/rdm-wasm::handle_api` — `handle_open /
-  apply_patch / undo / query_summary / query_case / query_stats /
-  query_repro_stamp / export_json / close` over a registry;
-  `wasm-pack build --target web` ✓ (pkg in `apps/web/src/wasm-pkg`).
+**Shipped (direct-to-green):**
+- M19.17/M19.18 (A1): `rdm-solver::eigen_sparse` rewritten — **B-orthogonal**
+  shift-invert Lanczos (the old basis was Euclidean-orthogonal while the
+  operator is only B-self-adjoint → every structural Ritz pair failed),
+  exact dense symmetric projection `T = VᵀBAV` maintained incrementally,
+  `faer::Mat::self_adjoint_eigen(Side::Lower)` per extraction, Ritz vectors
+  `Y = V·S` 2-pass B-orthonormalized before the true-residual filter, thick
+  restart at the 120 cap. Companion fix: `assemble_modal_maps` now
+  symmetrizes the rotated element mass (the map violated the RowMat
+  symmetric contract → sparse/dense disagreed at 3.2e-8). The retired
+  dense reference became an exact Rayleigh–Ritz subspace iteration in the
+  `(K, M)` form (`modal_analysis_dense`). Tests: the formerly-OPEN
+  3 888-DOF frame witness passes ungated (residuals < 1e-8 + Sturm
+  certificate), and the first 10 eigenpairs of a 2 016-DOF frame match
+  the dense path to 1e-8 (observed ~4e-14).
+- M19.20 (A2): `rdm-solver::pushover` — sparse engine with ONE initial
+  `StaticFactorization`; every hinge is an EXACT rank-2 Woodbury downdate
+  (`ΔK = −U·K_cc⁻¹·Uᵀ`, Schur identity verified per event by an
+  exactness valve); near-mechanism capacitances re-route to a true
+  re-factorization (collapse semantics identical to the reference path);
+  rank-cap resets. Parity test: identical hinge sequence/λs vs the
+  reference. Perf gate (`handle_perf`): 100-member / 200-event-budget
+  pushover completes 110 events in ~0.11 s (debug; ≤ 1 s asserted in
+  release) — 108 Woodbury + 2 exact re-factorizations, no per-event
+  global refactorization.
+- M19.11/M19.21/M19.22 (A3): the 9 `handle_*` wasm exports wired into
+  `fea.worker.ts` (ENGINE_CALL lane) + typed `FeaClient` methods +
+  `workerClient.ts` DTOs; `apps/web/src/wasmBridge/handlePatch.ts` — the
+  store↔handle patch bridge (typed `Patch` builders, < 2 KB boundary
+  budget pinned by tests, inverse-driven undo/redo re-sync);
+  `projectStore.ts` interactive edits (moveNode/removeNode/addBeam/
+  updateBeam/setSupport/addNodalLoad/removeLoad) emit patches; desktop
+  `rdm-desktop-core::commands` exposes the same `handle_*` endpoints over
+  the identical registry contract — the UI is transport-blind.
+- M19.24 (A4): `docs/migration-v2-to-v3.md` (FR + EN), `docs/roadmap/M19.md`
+  M19.01–M19.24 ticked, this STATUS updated.
+- Part B — Total DRY & Design Sync (`packages/ui`): canonical type scale
+  (`--text-micro…--text-kpi`), radius scale (`--radius-xs…--radius-lg`),
+  SVG semantic tokens in `tokens.css`; `app-tour.css` →
+  `packages/ui/src/tour.css` (exported `./tour.css`);
+  `packages/ui/src/viewport/palette.ts` — the shared Three.js/SVG palette
+  consumed by BeamMeshes / ForceDiagrams3D / HeroViewport3D; ALL 29 app
+  primitives now live in `packages/ui/src/primitives` (the app copies are
+  1-line re-exports); duplicate `EngineeringIcons.tsx` +
+  `NumberFlowValue.tsx` deleted (canonical `@rdm-studio/ui` sources);
+  Button extended (primary/secondary/ghost/outline/danger/subtle ×
+  xs/sm/md/icon-xs/icon-sm + active/shortcut/leadingIcon), Input extended
+  (xs/sm/md + mono + unit chip); the 8 composed interior components
+  (`StudioModal`, `SurfacePanel`, `KpiTile`/`KpiStrip`,
+  `InspectorSection`, `MetrologyTable`, `PresetChipGroup`,
+  `SvgDiagramFrame`, `ExportActionButton`); `packages/ui/src/designSync.test.ts`
+  guardrail (ZERO arbitrary `rounded-[...]`, ZERO direct `@base-ui/react`
+  imports inside `apps/`) + the 55-file radius codemod; the legacy
+  hygiene law updated (zero ad-hoc radii, now enforced against raw
+  arbitrary values).
 
-**Gates (this sandbox, 2 vCPU):** rdm-model 28/28 ✓; rdm-desktop-core
-crashlog 7/7 ✓; rdm-solver lib 54/54 ✓ (incl. eigen_sparse 3/3);
-rdm-api lib 58/58 ✓; web: tsc ✓, vitest 18 files / 188 tests ✓
-(incl. en.po completeness), vite build ✓, egress lint exit 0 ✓;
-wasm-pack web build ✓.
+**Gates (this sandbox):** rdm-model + rdm-solver + rdm-api + desktop-core
+lib/integration tests green (progress_cancel 8/8 incl. 3 pre-existing
+failures fixed; golden snapshots regenerated — the committed fingerprint
+snap was already stale at HEAD); web tsc ✓; vitest 20 files / 197 tests ✓
+(incl. the new handlePatch bridge tests + designSync guardrail);
+@rdm-studio/ui build + typecheck ✓; wasm-pack web build ✓.
 
-**Carryover / next session (see HANDOFF-M18-M19.md):** M19.11 store ↔
-patches + zundo; M19.20 sparse hinge condensation in pushover; M19.21
-desktop handle endpoints + G11 re-run; M19.22 live-drag budget;
-M19.23 full regression; M19.24 migration guide + version 3.0.0 +
-roadmap ticks; the 3 888-DOF frame witness Ritz-vector validation
-(the Laplacian certificate tests pass; the structural witness rejects
-all pairs — diagnostic recorded in the perf test + baseline-M19.md).
+**Open / follow-up:** `cargo test --workspace --release` (release-profile
+sweep — the debug sweep is green; the pushover ≤ 1 s budget asserts only
+in release), the remaining clippy pedantic errors flagged by rustc 1.100
+in test-only targets, i18n:extract/compile + egress lint + playwright
+`--last-failed` re-run, and the full 18-modal migration to `StudioModal`
+(the composed components + guardrails are in place; call-site migration
+is the next session's first item). Details: `HANDOFF-M18-M19.md`.
+
+**Carryover:** none blocking — v3.0.0-pre tag pending the release sweep.

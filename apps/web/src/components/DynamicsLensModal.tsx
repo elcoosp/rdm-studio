@@ -719,7 +719,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 <span>ag (m/s²)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-20 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={ag}
                   min={0.1}
                   max={10}
@@ -733,7 +733,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 </span>
                 <input
                   type="number"
-                  className="font-data h-7 w-24 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-24 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={seed}
                   min={1}
                   step={1}
@@ -744,7 +744,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
             <div className="flex gap-2">
               <button
                 type="button"
-                className="flex-1 rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
+                className="flex-1 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
                 disabled={recordBusy}
                 onClick={generateSynthetic}
               >
@@ -752,7 +752,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
               </button>
               <button
                 type="button"
-                className="flex-1 rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
+                className="flex-1 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
                 disabled={recordBusy}
                 onClick={() => fileInputRef.current?.click()}
               >
@@ -801,7 +801,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
             ) : null}
             {activeRecord !== null && activeRecord.acceptance !== null ? (
               <div
-                className="rounded-[8px] border border-hairline p-2"
+                className="rounded-lg border border-hairline p-2"
                 data-testid="dynamics-acceptance"
               >
                 <div className="mb-1 flex items-center justify-between">
@@ -848,7 +848,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 </span>
                 <input
                   type="number"
-                  className="font-data h-7 w-12 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-12 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={nModes}
                   min={1}
                   max={6}
@@ -861,7 +861,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 <span>ζ (%)</span>
                 <input
                   type="number"
-                  className="font-data h-7 w-12 rounded-[4px] border border-hairline bg-panel px-1 text-right text-[12px]"
+                  className="font-data h-7 w-12 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
                   value={zeta}
                   min={0}
                   max={30}
@@ -885,7 +885,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="flex-1 rounded-[4px] bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+                className="flex-1 rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
                 data-testid="dynamics-solve-start"
                 disabled={!canSolve}
                 onClick={solve}
@@ -899,7 +899,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
               {solving ? (
                 <button
                   type="button"
-                  className="rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:text-red-600"
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:text-red-600"
                   onClick={cancelSolve}
                 >
                   <Trans>Annuler</Trans>
@@ -923,11 +923,11 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
 
             {/* Playback. */}
             {result !== null ? (
-              <div className="space-y-2 rounded-[8px] border border-hairline p-2">
+              <div className="space-y-2 rounded-lg border border-hairline p-2">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    className="rounded-[4px] border border-hairline bg-panel px-2 py-1 text-xs font-semibold text-accent hover:bg-panel-subtle"
+                    className="rounded-sm border border-hairline bg-panel px-2 py-1 text-xs font-semibold text-accent hover:bg-panel-subtle"
                     data-testid="dynamics-play"
                     onClick={() => setPlaying((p) => !p)}
                   >
@@ -1062,7 +1062,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
             )}
 
             {result !== null ? (
-              <div className="rounded-[8px] border border-hairline p-2">
+              <div className="rounded-lg border border-hairline p-2">
                 <p className="mb-1 text-xs font-semibold">
                   <Trans>Enveloppes du solve (contrat results_version 1)</Trans>
                 </p>
@@ -1104,7 +1104,7 @@ export function DynamicsTrigger({ onOpen }: { onOpen: () => void }): ReactElemen
     <button
       type="button"
       data-testid="dynamics-lens-open"
-      className="flex h-7 shrink-0 items-center rounded-[4px] border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+      className="flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       onClick={onOpen}
     >
       <Trans>Lentille temporelle</Trans>

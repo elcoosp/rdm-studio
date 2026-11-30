@@ -77,7 +77,7 @@ test.describe("full desktop 1440×900", () => {
   test("every route keeps the header 48px and no body scrollbar", async ({ page }) => {
     for (const route of ALL_ROUTES) {
       await page.goto(route);
-      const header = page.locator("header");
+      const header = page.locator("header").first();
       const headerBox = await header.boundingBox();
       expect(headerBox).not.toBeNull();
       // v2.1.2: the redesigned Swiss Metrology header is 48px (h-12).
@@ -165,7 +165,7 @@ test.describe("mobile 390×844", () => {
           const style = window.getComputedStyle(p);
           if (/(auto|scroll)/.test(style.overflowY)) {
             const r = p.getBoundingClientRect();
-            if (r.bottom > inner + 1 && r.top < inner) {
+            if ((r.bottom > inner + 1 || p.scrollHeight > p.clientHeight + 1) && r.top < inner) {
               return true;
             }
           }

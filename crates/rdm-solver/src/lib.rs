@@ -45,7 +45,10 @@ pub use loads::{
     BeamElementData, LoadVectorError, assemble_case_vector, beam_case_load_local,
     build_case_element, build_elements, scatter_element_load,
 };
-pub use modal::{ModalError, ModalReport, ModeShape, modal_analysis, modal_analysis_with};
+pub use modal::{
+    ModalError, ModalReport, ModeShape, modal_analysis, modal_analysis_dense,
+    modal_analysis_dense_with, modal_analysis_with,
+};
 pub use moving_loads::{
     AxleTrain, Lm1Loads, ResponseKind, TrainEnvelope, influence_line, lm1_deck_loads,
     tandem_envelope, train_envelope,

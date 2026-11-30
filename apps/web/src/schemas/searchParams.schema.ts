@@ -41,7 +41,19 @@ export const TemplateSlug = v.picklist([
 export type TemplateSlug = v.InferOutput<typeof TemplateSlug>;
 
 /** Selected member / node ids (geometry picker, docked inspector). */
-const SelectedId = v.pipe(v.number(), v.integer(), v.minValue(0));
+const SelectedId = v.pipe(
+  v.union([v.number(), v.string()]),
+  v.transform((input) => {
+    if (typeof input === "string") {
+      const n = Number(input);
+      return Number.isNaN(n) ? input : n;
+    }
+    return input;
+  }),
+  v.number(),
+  v.integer(),
+  v.minValue(0),
+);
 
 /** Camera preset of the persistent stage (`?view=face-xz`). */
 const ViewPreset = v.picklist(["iso", "top-xy", "face-xz", "side-yz"]);

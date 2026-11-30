@@ -126,7 +126,7 @@ test.describe("v1.6.0 — parametric & metrology", () => {
       .first()
       .click();
     await expect(page.getByTestId("parametric-configurator")).toBeVisible();
-    await page.getByTestId("generate-parametric").click();
+    await page.getByTestId("generate-parametric-btn").click();
     await expect(page.getByText(/moteur Rust rdm-cad/)).toBeVisible({ timeout: 15_000 });
     // 24 m / 4 panneaux: 9 nœuds · 15 poutres (header telemetry).
     await expect(page.getByText("9 nœuds · 15 poutres").first()).toBeVisible();
@@ -193,11 +193,11 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     await expect(page.getByTestId("support-row-1")).toContainText("×");
   });
 
-  test("Snow (S) elementary case tab exists on Step 3", async ({ page }) => {
+  test("Snow (N) elementary case tab exists on Step 3", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/loads");
     await expect(page.getByTestId("case-tabs")).toContainText("G");
-    await expect(page.getByTestId("case-tabs")).toContainText("S");
+    await expect(page.getByTestId("case-tabs")).toContainText("N");
     // Moments concentrés section present and collapsible.
     await expect(page.getByTestId("moments-section")).toBeVisible();
   });

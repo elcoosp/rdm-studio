@@ -42,12 +42,12 @@ export function CadImportDialog({
   return (
     <DialogRoot open={open} onOpenChange={(next: boolean) => (next ? undefined : onClose())}>
       <DialogContent
-        className="max-w-[540px] gap-0 overflow-hidden rounded-[8px] border-hairline p-0"
+        className="max-w-[540px] gap-0 overflow-hidden rounded-lg border-hairline p-0"
         data-testid="cad-import-dialog"
       >
         <DialogHeader className="border-b border-hairline bg-canvas/60 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-accent-ring bg-accent-tint text-accent">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-accent-ring bg-accent-tint text-accent">
               <FileUp size={16} strokeWidth={1.7} aria-hidden />
             </span>
             <div className="min-w-0">
@@ -85,7 +85,7 @@ export function CadImportDialog({
               setDragOver(false);
               triggerImport(e.dataTransfer.files?.[0]);
             }}
-            className={`flex cursor-pointer flex-col items-center justify-center rounded-[8px] border border-dashed px-4 py-5 text-center transition-colors ${
+            className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-5 text-center transition-colors ${
               dragOver
                 ? "border-accent bg-accent-tint/40"
                 : "border-hairline bg-canvas/55 hover:border-accent-ring hover:bg-accent-tint/20"
@@ -104,13 +104,13 @@ export function CadImportDialog({
 
           {/* 2-column format breakdown */}
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-[6px] border border-hairline bg-panel p-2.5">
+            <div className="rounded-md border border-hairline bg-panel p-2.5">
               <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-primary">
                 <Layers size={13} className="text-accent" aria-hidden />
                 <span>
                   <Trans>Filaire CAO</Trans>
                 </span>
-                <span className="font-data ml-auto rounded-[3px] bg-canvas px-1.5 py-px text-[9.5px] font-medium text-ink-muted">
+                <span className="font-data ml-auto rounded-sm bg-canvas px-1.5 py-px text-[9.5px] font-medium text-ink-muted">
                   mm → m
                 </span>
               </div>
@@ -121,13 +121,13 @@ export function CadImportDialog({
               </p>
             </div>
 
-            <div className="rounded-[6px] border border-hairline bg-panel p-2.5">
+            <div className="rounded-md border border-hairline bg-panel p-2.5">
               <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-primary">
                 <PackageCheck size={13} className="text-accent" aria-hidden />
                 <span>
                   <Trans>BIM bidirectionnel</Trans>
                 </span>
-                <span className="font-data ml-auto rounded-[3px] bg-accent-tint px-1.5 py-px text-[9.5px] font-medium text-accent">
+                <span className="font-data ml-auto rounded-sm bg-accent-tint px-1.5 py-px text-[9.5px] font-medium text-accent">
                   Complet
                 </span>
               </div>
@@ -142,7 +142,7 @@ export function CadImportDialog({
           {/* Boundary condition card */}
           <label
             htmlFor="cad-encastre-check"
-            className="flex cursor-pointer items-start gap-2.5 rounded-[6px] border border-hairline bg-canvas/50 px-3 py-2.5 transition-colors hover:border-accent-ring"
+            className="flex cursor-pointer items-start gap-2.5 rounded-md border border-hairline bg-canvas/50 px-3 py-2.5 transition-colors hover:border-accent-ring"
           >
             <Checkbox
               defaultChecked
@@ -176,7 +176,7 @@ export function CadImportDialog({
 
           {error !== null && error !== undefined && error !== "" ? (
             <div
-              className="rounded-[6px] border border-fail-border bg-fail-bg/40 px-3 py-2 text-[11.5px] text-fail-text"
+              className="rounded-md border border-fail-border bg-fail-bg/40 px-3 py-2 text-[11.5px] text-fail-text"
               role="alert"
             >
               {error}

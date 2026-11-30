@@ -8,7 +8,7 @@ export function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) 
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "flex size-4 items-center justify-center rounded-[3px] border border-hairline bg-panel transition-colors data-[checked]:border-accent data-[checked]:bg-accent",
+        "flex size-4 items-center justify-center rounded-sm border border-hairline bg-panel transition-colors data-[checked]:border-accent data-[checked]:bg-accent",
         className,
       )}
       {...props}

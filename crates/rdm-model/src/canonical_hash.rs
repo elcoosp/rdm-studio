@@ -13,6 +13,7 @@
 
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use std::fmt::Write as _;
 
 use crate::Structure;
 
@@ -145,7 +146,7 @@ fn canonical_rows(structure: &Structure) -> Vec<Vec<String>> {
     );
     // 6 — settings + self-weight + surface/line families.
     let mut flags = String::new();
-    flags.push_str(&format!("sw:{:?}", structure.self_weight_enabled));
+    let _ = writeln!(flags, "sw:{}", structure.self_weight_enabled);
     flags.push_str(&serde_json::to_string(&structure.settings).unwrap_or_default());
     families.push(vec![flags]);
     // 7 — load-case definitions (sorted by id: the step history is
@@ -303,8 +304,8 @@ pub fn canonical_model_hash(structure: &Structure) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geometry::{Beam, Node, SectionProperties, SectionShape};
     use crate::MaterialProperties;
+    use crate::geometry::{Beam, Node, SectionProperties, SectionShape};
 
     fn sample() -> Structure {
         let mut s = Structure::default();
@@ -362,18 +363,27 @@ mod tests {
         renumbered.beams[0].id = 9;
         renumbered.beams[0].n1 = 7;
         renumbered.beams[0].n2 = 42;
-        assert_eq!(canonical_model_hash(&sample()), canonical_model_hash(&renumbered));
+        assert_eq!(
+            canonical_model_hash(&sample()),
+            canonical_model_hash(&renumbered)
+        );
     }
 
     #[test]
     fn hash_changes_with_physics() {
         let mut moved = sample();
         moved.nodes[1].x = 4.5;
-        assert_ne!(canonical_model_hash(&sample()), canonical_model_hash(&moved));
+        assert_ne!(
+            canonical_model_hash(&sample()),
+            canonical_model_hash(&moved)
+        );
         let mut heavier = sample();
         let material = heavier.materials.get_mut("S235JR").unwrap();
         material.rho = 7900.0;
-        assert_ne!(canonical_model_hash(&sample()), canonical_model_hash(&heavier));
+        assert_ne!(
+            canonical_model_hash(&sample()),
+            canonical_model_hash(&heavier)
+        );
     }
 
     #[test]

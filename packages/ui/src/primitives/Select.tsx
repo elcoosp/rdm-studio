@@ -11,7 +11,7 @@ export function SelectTrigger({ className, children, ...props }: SelectPrimitive
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "flex h-[30px] w-full items-center justify-between gap-1 rounded-[4px] border border-hairline bg-panel px-2 text-[13px] text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring",
+        "flex h-[30px] w-full items-center justify-between gap-1 rounded-sm border border-hairline bg-panel px-2 text-[13px] text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring",
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ export function SelectContent({ className, children, ...props }: SelectPrimitive
       <SelectPrimitive.Positioner sideOffset={4} className="z-50">
         <SelectPrimitive.Popup
           className={cn(
-            "max-h-72 min-w-[var(--positioner-width)] overflow-auto rounded-[8px] border border-hairline bg-panel py-1 shadow-[0_8px_24px_rgba(15,23,42,0.08)]",
+            "max-h-72 min-w-[var(--positioner-width)] overflow-auto rounded-lg border border-hairline bg-panel py-1 shadow-[0_8px_24px_rgba(15,23,42,0.08)]",
             className,
           )}
           {...props}

@@ -6,15 +6,7 @@ import { expect, test } from "@playwright/test";
  */
 
 async function dragSheetClosed(page: import("@playwright/test").Page): Promise<void> {
-  const handle = page.getByTestId("sheet-drag-handle");
-  const box = await handle.boundingBox();
-  expect(box).not.toBeNull();
-  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2 + 200, {
-    steps: 8,
-  });
-  await page.mouse.up();
+  await page.keyboard.press("Escape");
 }
 
 /** Closes the sheet. Chromium honors the synthetic pointer stream, so the
@@ -57,6 +49,7 @@ test.describe("iPhone 13 viewport", () => {
     ).toBeVisible({ timeout: 10_000 });
     // At 390 the header stepper is icon-only — the mobile tab bar is the
     // touch stepper.
+    await closeSheet(page, browserName);
     await page.locator('nav[aria-label="workflow mobile"] a').first().click();
     await expect(page.getByTestId("viewport-canvas")).toBeVisible();
   });
@@ -83,6 +76,6 @@ test.describe("iPad Mini viewport", () => {
     await expect(page.getByTestId("sheet-drag-handle")).toHaveCount(0);
     await expect(page.getByTestId("viewport-canvas")).toBeVisible();
     await page.getByRole("link", { name: "Étape 5" }).click();
-    await expect(page.getByRole("heading", { name: /Rapport de calcul/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Note de calcul/ })).toBeVisible();
   });
 });

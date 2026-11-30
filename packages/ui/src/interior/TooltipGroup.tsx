@@ -496,7 +496,7 @@ export function Tooltip({
               aria-hidden
               layout={!reduced}
               transition={reduced ? { duration: 0 } : GLIDE}
-              className="absolute inset-0 rounded-[8px] border border-hairline bg-panel shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+              className="absolute inset-0 rounded-lg border border-hairline bg-panel shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
             />
             <motion.span
               layout={reduced ? false : "position"}

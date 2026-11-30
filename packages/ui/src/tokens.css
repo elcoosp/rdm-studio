@@ -49,6 +49,33 @@
   --radius-sheet-top: 16px;
   --radius-panel: 0.5rem;
   --radius-card: 8px;
+  /* Canonical radius scale (M19 design sync) — every app maps its
+   * arbitrary `rounded-[Npx]` onto these four steps. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Canonical type scale (M19 design sync) — replaces the fragmented
+   * arbitrary `text-[Npx]` classes; JetBrains Mono keeps `tabular-nums`. */
+  --text-micro: 0.625rem; /* 10px — kicker/eyebrow */
+  --text-caption: 0.6875rem; /* 11px — badges, hints */
+  --text-body-sm: 0.75rem; /* 12px — dense tables */
+  --text-body: 0.8125rem; /* 13px — default body */
+  --text-title-sm: 0.875rem; /* 14px — section titles */
+  --text-kpi: 1.375rem; /* 22px — KPI numerals */
+
+  /* SVG semantic palette (M19 design sync) — the shared Three.js /
+   * engineering-SVG colors (viewport palette + iconography). */
+  --svg-accent: #1D4ED8;
+  --svg-accent-soft: #93C5FD;
+  --svg-danger: #DC2626;
+  --svg-ok: #10B981;
+  --svg-warn: #F59E0B;
+  --svg-grid: #E2E8F0;
+  --svg-ink: #0F172A;
+  --svg-ink-muted: #526071;
+  --svg-surface: #F8FAFC;
 
   /* Typography */
   --font-sans: 'Inter', system-ui, sans-serif;
@@ -131,6 +158,28 @@
   --radius-panel: 0.5rem;
   --radius-control: 4px;
   --radius-overlay: 8px;
+  /* Canonical scales (M19 design sync) — Tailwind v4 utilities:
+   * `rounded-xs/sm/md/lg`, `text-micro/caption/body-sm/body/title-sm/kpi`,
+   * `stroke-svg-accent`, `fill-svg-grid`, … resolve from here. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --text-micro: 0.625rem;
+  --text-caption: 0.6875rem;
+  --text-body-sm: 0.75rem;
+  --text-body: 0.8125rem;
+  --text-title-sm: 0.875rem;
+  --text-kpi: 1.375rem;
+  --color-svg-accent: #1d4ed8;
+  --color-svg-accent-soft: #93c5fd;
+  --color-svg-danger: #dc2626;
+  --color-svg-ok: #10b981;
+  --color-svg-warn: #f59e0b;
+  --color-svg-grid: #e2e8f0;
+  --color-svg-ink: #0f172a;
+  --color-svg-ink-muted: #526071;
+  --color-svg-surface: #f8fafc;
 }
 
 @layer base {

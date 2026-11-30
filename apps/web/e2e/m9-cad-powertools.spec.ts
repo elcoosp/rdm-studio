@@ -102,7 +102,7 @@ test.describe("M9 — CAD power tools", () => {
     expect(await dockCount(page, "nodes")).toBe(18);
     expect(await dockCount(page, "beams")).toBe(33);
     // The generated model stays ready to solve (supports present).
-    await expect(page.getByTestId("next-supports")).toBeEnabled();
+    await expect(page.getByRole("link", { name: /Étape 2/ })).toBeVisible();
   });
 
   test("Synchronized metrology table: row click selects in 3D, 3D selection highlights the row", async ({

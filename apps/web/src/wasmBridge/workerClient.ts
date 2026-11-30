@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import type { SurfaceData } from "@/state/projectStore";
 import type { WorkerRequest } from "./fea.worker";
-import { WasmWorkerTransport, type EngineTransport } from "./engineTransport";
+import {
+  MockEngineTransport,
+  WasmWorkerTransport,
+  type EngineTransport,
+} from "./engineTransport";
 
 // ---------------------------------------------------------------------------
 // M16.13–M16.16 — chunked time-history dynamics (DYN_* priority lane).
@@ -458,6 +462,47 @@ export interface PushoverReport {
   n_pattern_loads: number;
 }
 
+/** M19.10 — one typed reversible patch outcome (mirrors `PatchOutcome`). */
+export interface PatchOutcomeDto {
+  /** The patch as applied (allocated ids resolved). */
+  applied: Record<string, unknown>;
+  /** The exact inverse — applying it restores the previous state. */
+  inverse: Record<string, unknown>;
+  /** Cache-invalidations triggered (`geometry` | `loads` | ...). */
+  dirty: string;
+  /** Load id allocated by an `AddLoad` patch (`load_id == 0`). */
+  allocated_load_id: number | null;
+}
+
+/** M19.10 — the small per-edit summary (counts, model hash, next ids). */
+export interface HandleSummaryDto {
+  n_nodes: number;
+  n_beams: number;
+  n_surfaces: number;
+  n_loads: number;
+  n_supports: number;
+  n_hinges: number;
+  next_node_id: number;
+  next_beam_id: number;
+  next_load_id: number;
+  model_hash: string;
+}
+
+/** M19.12 — cache counters of the handle (counter-test evidence). */
+export interface HandleStatsDto {
+  k_assemblies: number;
+  factorizations: number;
+  solves: number;
+  cache_hits: number;
+}
+
+/** M19.16 — the result stamp (ADR-7). */
+export interface ReproStampDto {
+  solver_version: string;
+  pack_hashes: Record<string, string>;
+  model_hash: string;
+}
+
 export type EngineFn =
   | "build_combinations_v2_json"
   | "member_calc_trace"
@@ -493,7 +538,18 @@ export type EngineFn =
   | "vault_seal"
   | "vault_seal_with_params"
   | "vault_open"
-  | "vault_header";
+  | "vault_header"
+  // M19.10/M19.11: the worker-owned ProjectHandle — typed reversible
+  // patches, small queries, no whole-project JSON after open.
+  | "handle_open"
+  | "handle_apply_patch"
+  | "handle_undo"
+  | "handle_query_summary"
+  | "handle_query_case"
+  | "handle_query_stats"
+  | "handle_query_repro_stamp"
+  | "handle_export_json"
+  | "handle_close";
 
 // ---------------------------------------------------------------------------
 // M18.20/M18.23 — .rdmx encrypted project container (rdm-vault facade)
@@ -830,7 +886,10 @@ let autoSolveRunner: { trigger: () => Promise<SolveReport> } | null = null;
 
 /** Singleton worker client; requests are queued in order. */
 class FeaClient {
-  private worker: Worker;
+  /** `null` in Worker-less environments (unit tests, offline tooling) —
+   * the client degrades to a rejecting transport and the M19.11 patch
+   * bridge stays a no-op instead of crashing the module load. */
+  private worker: Worker | null;
   private queue: { request: WorkerRequest; pending: Pending }[] = [];
   private busy = false;
   /** M18.06: every engine call goes through the injected transport —
@@ -839,13 +898,28 @@ class FeaClient {
   private readonly transport: EngineTransport;
 
   constructor() {
+    if (typeof Worker === "undefined") {
+      // Worker-less environment (vitest node/jsdom without Worker): the
+      // client never posts and every engine call rejects — the store's
+      // patch emissions stay fire-and-forget no-ops.
+      this.worker = null;
+      this.transport = new MockEngineTransport();
+      this.wireWorkerMessages(null);
+      return;
+    }
     this.worker = new Worker(new URL("./fea.worker.ts", import.meta.url), {
       type: "module",
     });
     this.transport = new WasmWorkerTransport((request) => {
-      this.worker.postMessage(request);
+      this.worker?.postMessage(request);
     });
-    this.worker.onmessage = (event: MessageEvent) => {
+    this.wireWorkerMessages(this.worker);
+  }
+
+  /** Routes worker messages through the lane handlers (shared by both
+   * construction paths). */
+  private wireWorkerMessages(worker: Worker | null): void {
+    worker?.addEventListener("message", (event: MessageEvent) => {
       const data = event.data as
         | { type: "SOLVE_RESULT"; report: SolveReport }
         | { type: "SOLVE_FAULT"; fault: SolveFault }
@@ -991,7 +1065,7 @@ class FeaClient {
         pending.onResult(data);
       }
       this.drain();
-    };
+    });
   }
 
   private drain(): void {
@@ -1001,7 +1075,7 @@ class FeaClient {
     this.busy = true;
     const next = this.queue[0];
     if (next !== undefined) {
-      this.worker.postMessage(next.request);
+      this.worker?.postMessage(next.request);
     }
   }
 
@@ -1026,19 +1100,19 @@ class FeaClient {
     for (const listener of liveListeners) {
       listener(token);
     }
-    this.worker.postMessage({ type: "CANCEL_SOLVE" } satisfies WorkerRequest);
+    this.worker?.postMessage({ type: "CANCEL_SOLVE" } satisfies WorkerRequest);
     return new Promise<void>((resolve, reject) => {
       lanePending.set(token, {
         resolve: resolve as (value: unknown) => void,
         reject,
       });
-      this.worker.postMessage({ type: "LIVE_SOLVE", token, project } satisfies WorkerRequest);
+      this.worker?.postMessage({ type: "LIVE_SOLVE", token, project } satisfies WorkerRequest);
     });
   }
 
   /** v1.8.0: cancels the live lane (drag-end). */
   cancelLiveSolve(): void {
-    this.worker.postMessage({ type: "CANCEL_SOLVE" } satisfies WorkerRequest);
+    this.worker?.postMessage({ type: "CANCEL_SOLVE" } satisfies WorkerRequest);
     liveTokenCounter += 1;
   }
 
@@ -1050,7 +1124,7 @@ class FeaClient {
         resolve: resolve as (value: unknown) => void,
         reject,
       });
-      this.worker.postMessage({ type: "SOLVE_CASE_RHS", token, weights } satisfies WorkerRequest);
+      this.worker?.postMessage({ type: "SOLVE_CASE_RHS", token, weights } satisfies WorkerRequest);
     });
   }
 
@@ -1106,7 +1180,7 @@ class FeaClient {
         resolve: resolve as (value: unknown) => void,
         reject,
       };
-      this.worker.postMessage({ type: "VALIDATION_SUITE" } satisfies WorkerRequest);
+      this.worker?.postMessage({ type: "VALIDATION_SUITE" } satisfies WorkerRequest);
     });
     validationInFlight = run.finally(() => {
       validationInFlight = null;
@@ -1135,7 +1209,7 @@ class FeaClient {
     for (const [pendingToken, pending] of dynPending) {
       pending.reject({ kind: "superseded", message: "a newer time-history run started" });
       dynPending.delete(pendingToken);
-      this.worker.postMessage({ type: "CANCEL_DYN", token: pendingToken } satisfies WorkerRequest);
+      this.worker?.postMessage({ type: "CANCEL_DYN", token: pendingToken } satisfies WorkerRequest);
     }
     const token = ++dynTokenCounter;
     activeDynToken = token;
@@ -1145,7 +1219,7 @@ class FeaClient {
         resolve,
         reject,
       });
-      this.worker.postMessage({
+      this.worker?.postMessage({
         type: "DYN_TIME_HISTORY",
         token,
         requestJson,
@@ -1156,7 +1230,7 @@ class FeaClient {
   /** M16.13: cancels the in-flight time-history run (idempotent). */
   cancelDynamics(): void {
     if (activeDynToken > 0 && dynPending.has(activeDynToken)) {
-      this.worker.postMessage({
+      this.worker?.postMessage({
         type: "CANCEL_DYN",
         token: activeDynToken,
       } satisfies WorkerRequest);
@@ -1233,6 +1307,61 @@ class FeaClient {
         ? (JSON.parse(r) as CompositeSectionResult)
         : (r as CompositeSectionResult),
     ) as Promise<CompositeSectionResult>;
+  }
+
+  // ---- M19.10/M19.11 — ProjectHandle over the boundary -------------------
+  // The worker owns the handle: parse once, edit through typed reversible
+  // patches (< 2 KB payloads), query small summaries. These methods are
+  // the typed seam the `handlePatch` bridge and the desktop transport use.
+
+  /** Opens the handle (parse once on the Rust side): id + small summary. */
+  handleOpen(
+    projectJson: string,
+  ): Promise<{ handleId: number; summary: HandleSummaryDto }> {
+    return this.engineCall("handle_open", projectJson) as Promise<{
+      handleId: number;
+      summary: HandleSummaryDto;
+    }>;
+  }
+
+  /** Applies one typed reversible patch; the outcome carries the inverse. */
+  handleApplyPatch(handleId: number, patchJson: string): Promise<PatchOutcomeDto> {
+    return this.engineCall("handle_apply_patch", handleId, patchJson) as Promise<PatchOutcomeDto>;
+  }
+
+  /** Applies an exact inverse patch (the undo path — same atomicity). */
+  handleUndo(handleId: number, inverseJson: string): Promise<PatchOutcomeDto> {
+    return this.engineCall("handle_undo", handleId, inverseJson) as Promise<PatchOutcomeDto>;
+  }
+
+  /** The small per-edit summary (counts, model hash, next arena ids). */
+  handleQuerySummary(handleId: number): Promise<HandleSummaryDto> {
+    return this.engineCall("handle_query_summary", handleId) as Promise<HandleSummaryDto>;
+  }
+
+  /** One elementary case solution from the content-addressed cache. */
+  handleQueryCase(handleId: number, caseCode: string): Promise<unknown> {
+    return this.engineCall("handle_query_case", handleId, caseCode);
+  }
+
+  /** Cache counters (M19.12 counter-test evidence over the boundary). */
+  handleQueryStats(handleId: number): Promise<HandleStatsDto> {
+    return this.engineCall("handle_query_stats", handleId) as Promise<HandleStatsDto>;
+  }
+
+  /** The M19.16 result stamp (solver version, pack hashes, model hash). */
+  handleQueryReproStamp(handleId: number): Promise<ReproStampDto> {
+    return this.engineCall("handle_query_repro_stamp", handleId) as Promise<ReproStampDto>;
+  }
+
+  /** Whole-project export (the only large payload — caller-initiated). */
+  handleExportJson(handleId: number): Promise<string> {
+    return this.engineCall("handle_export_json", handleId) as Promise<string>;
+  }
+
+  /** Closes the handle (drops the parsed model + caches). */
+  handleClose(handleId: number): Promise<unknown> {
+    return this.engineCall("handle_close", handleId);
   }
 
   /** v1.8.0/v1.9.0: named engine call over the generic lane.

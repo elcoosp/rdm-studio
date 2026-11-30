@@ -253,12 +253,11 @@ pub fn assemble_static(
     active: Option<&[bool]>,
 ) -> Result<AssembledStatic, SolveError> {
     let all_active;
-    let active: &[bool] = match active {
-        Some(slice) => slice,
-        None => {
-            all_active = vec![true; structure.beams.len()];
-            &all_active
-        }
+    let active: &[bool] = if let Some(slice) = active {
+        slice
+    } else {
+        all_active = vec![true; structure.beams.len()];
+        &all_active
     };
     let elements = build_elements(structure)?;
     // M19.05: one O(1) id→slot index per pass (the support / settlement /
@@ -296,7 +295,8 @@ pub fn assemble_static(
     // the symmetric duplicate keys doubled the map residency on 100 k-DOF
     // models (the `mem_probe static-100k` budget asserts the win). Every
     // consumer below reads the map as "upper triangle + diagonal".
-    let mut stiffness: HashMap<(usize, usize), f64> = HashMap::with_capacity(structure.beams.len().saturating_mul(72) + ndof);
+    let mut stiffness: HashMap<(usize, usize), f64> =
+        HashMap::with_capacity(structure.beams.len().saturating_mul(72) + ndof);
     let mut springs: Vec<(usize, f64)> = Vec::new();
     // v1.7.0: inclined supports — penalty projection along the user axis.
     let mut inclines: Vec<(usize, [f64; 3])> = Vec::new();
@@ -454,7 +454,7 @@ pub fn assemble_static(
 /// `LLᵀ` of the assembled reduced system. Both the full solve path and the
 /// incremental handle path share this step; the symbolic half is returned
 /// so callers can cache it (M19.14 geometry reanalysis).
-fn symbolic_and_llt(
+pub(crate) fn symbolic_and_llt(
     structure: &Structure,
     assembled: &AssembledStatic,
 ) -> Result<(SymbolicLlt<usize>, Llt<usize, f64>), SolveError> {
@@ -512,8 +512,7 @@ fn solve_once(
         let mut solutions = Vec::with_capacity(cases.len());
         for case in cases {
             let rhs = assemble_case_vector(structure, elements, *case)?;
-            let displacements: Vec<f64> =
-                (0..ndof).map(|dof| settlement_at(dof)).collect();
+            let displacements: Vec<f64> = (0..ndof).map(|dof| settlement_at(dof)).collect();
             let mut reactions = vec![0.0f64; ndof];
             // Upper-triangle map (M18.42): each pair contributes both
             // orientation terms exactly once.
@@ -533,7 +532,8 @@ fn solve_once(
                 if !active[b] {
                     continue;
                 }
-                let f_local = beam_case_load_local_indexed(structure, &assembled.index, data, *case)?;
+                let f_local =
+                    beam_case_load_local_indexed(structure, &assembled.index, data, *case)?;
                 let element = build_case_element(data, &f_local)
                     .map_err(|e| SolveError::Load(LoadVectorError::from(e)))?;
                 let mut u_local = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
@@ -631,7 +631,18 @@ fn solve_once(
             }
         }
 
-        solutions.push((*case, case_response(structure, &assembled, active, &displacements, &rhs, *case)?));
+        solutions.push((
+            *case,
+            case_response(
+                structure,
+                &assembled,
+                &assembled.elements,
+                active,
+                &displacements,
+                &rhs,
+                *case,
+            )?,
+        ));
     }
 
     Ok(behavior_check(structure, active, solutions))
@@ -639,11 +650,15 @@ fn solve_once(
 
 /// Post-solve response of one case — reactions (upper-map walk), inclined
 /// penalty forces and local beam end forces. Shared by the full solve
-/// path and the incremental [`StaticFactorization`] path so both produce
-/// bit-comparable results.
-fn case_response(
+/// path, the incremental [`StaticFactorization`] path and the M19.20
+/// pushover engine, so all three produce bit-comparable results.
+/// `elements` is passed explicitly: the M19.20 hinge releases mutate the
+/// working structure between pushover events, and the response must ride
+/// the CURRENT released elements (the factorization keeps the originals).
+pub(crate) fn case_response(
     structure: &Structure,
     assembled: &AssembledStatic,
+    elements: &[crate::loads::BeamElementData],
     active: &[bool],
     displacements: &[f64],
     rhs: &[f64],
@@ -695,7 +710,7 @@ fn case_response(
 
     // Local beam end forces for this case.
     let mut beam_end_forces = vec![0.0f64; ELEMENT_DOFS * structure.beams.len()];
-    for (b, data) in assembled.elements.iter().enumerate() {
+    for (b, data) in elements.iter().enumerate() {
         let f_local = if active[b] {
             beam_case_load_local_indexed(structure, &assembled.index, data, case)?
         } else {
@@ -796,28 +811,28 @@ pub fn refactorize_with_symbolic(
     } else {
         None
     };
-    let (symbolic_fresh, llt) = match reused {
-        Some(llt) => (symbolic.clone(), llt),
-        None => {
-            // The cached pattern does not match the new assembly (the
-            // topology drifted despite the "geometry-only" intent): fall
-            // back to a fresh symbolic factorization — correctness first,
-            // the ordering reuse is a cache, not a contract.
-            let fresh_symbolic = match SymbolicLlt::try_new(reduced_mat.symbolic(), Side::Upper) {
-                Ok(s) => s,
-                Err(e) => {
-                    return Err(SolveError::UnstableMechanism {
-                        message: format!("symbolic factorization failed: {e}"),
-                    });
-                }
-            };
-            match Llt::try_new_with_symbolic(fresh_symbolic.clone(), reduced_mat.as_ref(), Side::Upper) {
-                Ok(llt) => (fresh_symbolic, llt),
-                Err(e) => {
-                    let message =
-                        diagnose_mechanism(structure, &assembled.free, n_free, &e.to_string());
-                    return Err(SolveError::UnstableMechanism { message });
-                }
+    let (symbolic_fresh, llt) = if let Some(llt) = reused {
+        (symbolic.clone(), llt)
+    } else {
+        // The cached pattern does not match the new assembly (the
+        // topology drifted despite the "geometry-only" intent): fall
+        // back to a fresh symbolic factorization — correctness first,
+        // the ordering reuse is a cache, not a contract.
+        let fresh_symbolic = match SymbolicLlt::try_new(reduced_mat.symbolic(), Side::Upper) {
+            Ok(s) => s,
+            Err(e) => {
+                return Err(SolveError::UnstableMechanism {
+                    message: format!("symbolic factorization failed: {e}"),
+                });
+            }
+        };
+        match Llt::try_new_with_symbolic(fresh_symbolic.clone(), reduced_mat.as_ref(), Side::Upper)
+        {
+            Ok(llt) => (fresh_symbolic, llt),
+            Err(e) => {
+                let message =
+                    diagnose_mechanism(structure, &assembled.free, n_free, &e.to_string());
+                return Err(SolveError::UnstableMechanism { message });
             }
         }
     };
@@ -832,6 +847,22 @@ pub fn refactorize_with_symbolic(
 }
 
 impl StaticFactorization {
+    /// The cached assembly (crate-internal seam for the M19.20 pushover
+    /// engine: DOF maps, stiffness map, element data, cases).
+    pub(crate) fn assembled(&self) -> &AssembledStatic {
+        &self.assembled
+    }
+
+    /// Axial-behavior activity mask (all `true` on the pushover path).
+    pub(crate) fn active(&self) -> &[bool] {
+        &self.active
+    }
+
+    /// Global DOF → reduced slot (`usize::MAX` when locked).
+    pub(crate) fn free_index(&self, dof: usize) -> usize {
+        self.assembled.free_index[dof]
+    }
+
     /// The cached symbolic pattern (ordering) — reused by
     /// [`refactorize_with_symbolic`] on geometry-only edits.
     #[must_use]
@@ -867,7 +898,11 @@ impl StaticFactorization {
     /// assembled model, or a solve failure when the model changed
     /// numerically since the factorization (the caller must re-factorize
     /// via [`factorize_static`] / [`refactorize_with_symbolic`]).
-    pub fn solve_case(&self, structure: &Structure, case: LoadCase) -> Result<CaseSolution, SolveError> {
+    pub fn solve_case(
+        &self,
+        structure: &Structure,
+        case: LoadCase,
+    ) -> Result<CaseSolution, SolveError> {
         if !self.assembled.cases.contains(&case) {
             return Err(SolveError::Sparse {
                 message: format!("case {case:?} was not assembled in this factorization"),
@@ -892,11 +927,19 @@ impl StaticFactorization {
         case_response(
             structure,
             &self.assembled,
+            &self.assembled.elements,
             &self.active,
             &displacements,
             &rhs,
             case,
         )
+    }
+
+    /// Crate-internal reduced back-substitution (M19.20): the pushover
+    /// engine applies its Woodbury hinge-condensation stack on top of this
+    /// solve — the factorization itself is never re-factorized per event.
+    pub(crate) fn solve_reduced(&self, rhs: &mut faer::Mat<f64>) {
+        self.llt.solve_in_place(rhs);
     }
 
     fn settlement_at(&self, dof: usize) -> f64 {

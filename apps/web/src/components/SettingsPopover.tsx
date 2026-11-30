@@ -49,7 +49,7 @@ export function SettingsPopover(): React.ReactElement {
       <PopoverTrigger
         aria-label={t`Réglages`}
         title={t`Réglages normatifs`}
-        className="flex h-7 items-center gap-1 rounded-[4px] border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+        className="flex h-7 items-center gap-1 rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       >
         <Settings2 size={14} strokeWidth={1.5} aria-hidden />
         <span className="hidden xl:inline">

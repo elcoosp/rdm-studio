@@ -48,7 +48,7 @@ export function KeycapHint({ label }: { label: string }) {
   return (
     <span
       className={cn(
-        "pointer-events-none absolute -top-1.5 -right-1.5 z-20 rounded-[2px] border border-hairline bg-panel px-1 py-px font-mono text-[9px] text-ink-secondary",
+        "pointer-events-none absolute -top-1.5 -right-1.5 z-20 rounded-xs border border-hairline bg-panel px-1 py-px font-mono text-[9px] text-ink-secondary",
       )}
       data-testid={`keycap-${label.replace(/[^a-zA-Z]/g, "")}`}
     >

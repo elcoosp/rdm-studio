@@ -4,7 +4,7 @@ import { useLingui } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { useNavigate } from "@tanstack/react-router";
 import "driver.js/dist/driver.css";
-import "@/app-tour.css";
+import "@rdm-studio/ui/tour.css";
 import { trackProductEvent } from "@/lib/productTelemetry";
 
 const TOUR_DONE_KEY = "rdm-tour-done";

@@ -73,7 +73,7 @@ test("G7 zero-egress across solve, exports, #k= encrypted share and review", asy
     (await linkOutput.inputValue().catch(() => null)) ?? (await linkOutput.textContent()) ?? "";
   if ((await linkText()).trim() === "") {
     await linkOutput
-      .locator("xpath=ancestor::*[contains(@class,'rounded-[8px')][1]//button")
+      .locator("xpath=ancestor::*[contains(@class,'rounded-lg')][1]//button")
       .first()
       .click();
   }

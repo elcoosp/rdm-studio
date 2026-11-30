@@ -6,6 +6,9 @@
       ],
       "@rdm-studio/ui/*": [
         "../../packages/ui/src/*"
+      ],
+      "@rdm-studio/ui": [
+        "../../packages/ui/src/index.ts"
       ]
     },
     "strict": true,

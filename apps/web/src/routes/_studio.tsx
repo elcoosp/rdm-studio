@@ -232,7 +232,7 @@ function ProjectTitle({ name }: { name: string }) {
       onBlur={() => {
         setEditing(false);
       }}
-      className="font-data h-7 w-44 rounded-[4px] border border-accent-ring bg-panel px-1.5 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring"
+      className="font-data h-7 w-44 rounded-sm border border-accent-ring bg-panel px-1.5 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring"
     />
   );
 }
@@ -367,7 +367,7 @@ function StudioLayout() {
               type="button"
               aria-label="Galerie de projets"
               title="Galerie de projets"
-              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-ink-muted hover:bg-panel-subtle hover:text-accent md:flex"
+              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-panel-subtle hover:text-accent md:flex"
               onClick={() => setGalleryOpen(true)}
             >
               <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
@@ -425,7 +425,7 @@ function StudioLayout() {
           <button
             type="button"
             id="rdm-cmdk"
-            className="font-data relative hidden h-7 shrink-0 items-center rounded-[4px] border border-hairline bg-panel px-2 text-[11px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary md:flex"
+            className="font-data relative hidden h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[11px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary md:flex"
             onClick={() => window.dispatchEvent(new Event("rdm-open-palette"))}
           >
             ⌘K
@@ -442,7 +442,7 @@ function StudioLayout() {
             onClick={() => setValidationOpen(true)}
             aria-label="Validation — 49 benchmarks analytiques"
             title="Validation — 49 benchmarks analytiques"
-            className="flex h-7 shrink-0 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+            className="flex h-7 shrink-0 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
           >
             <BadgeCheck size={14} strokeWidth={1.5} className="text-pass-text" aria-hidden />
             <span className="hidden 2xl:inline font-data">49 / 49</span>
@@ -452,7 +452,7 @@ function StudioLayout() {
               type="button"
               data-testid="feedback-open"
               aria-label="Signaler un bug ou une idée"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-accent"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-accent"
               onClick={() => setFeedbackOpen(true)}
             >
               <MessageSquarePlus size={14} strokeWidth={1.6} aria-hidden />
@@ -462,7 +462,7 @@ function StudioLayout() {
             <button
               type="button"
               aria-label="Visite guidée illustrée"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
               onClick={() => window.dispatchEvent(new Event("rdm-start-tour"))}
             >
               <Compass size={14} strokeWidth={1.6} aria-hidden />

@@ -79,16 +79,16 @@ function FeatureCard({
   return (
     <div
       data-testid="whats-new-card"
-      className="relative flex flex-col gap-2 rounded-[8px] border border-hairline bg-panel p-3"
+      className="relative flex flex-col gap-2 rounded-lg border border-hairline bg-panel p-3"
     >
       <div className="flex items-center gap-2">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-canvas text-accent">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-hairline bg-canvas text-accent">
           <Icon size={16} />
         </span>
-        <span className="rounded-[4px] bg-accent-tint px-1.5 py-0.5 font-data text-[10px] font-medium text-accent">
+        <span className="rounded-sm bg-accent-tint px-1.5 py-0.5 font-data text-[10px] font-medium text-accent">
           {i18n.t(card.step)}
         </span>
-        <span className="ml-auto rounded-[4px] border border-hairline bg-canvas px-1.5 py-0.5 font-data text-[10px] text-ink-secondary">
+        <span className="ml-auto rounded-sm border border-hairline bg-canvas px-1.5 py-0.5 font-data text-[10px] text-ink-secondary">
           {card.standard}
         </span>
       </div>
@@ -246,7 +246,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
   return (
     <DialogRoot open onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogContent
-        className="max-w-[880px] gap-0 overflow-hidden rounded-[8px] border-hairline p-0"
+        className="max-w-[880px] gap-0 overflow-hidden rounded-lg border-hairline p-0"
         style={{ width: "880px", background: "#FFFFFF" }}
         data-testid="whats-new-modal"
       >
@@ -268,7 +268,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
               </span>
             </div>
             <div className="px-3 pb-2">
-              <div className="flex items-center gap-1.5 rounded-[6px] border border-hairline bg-panel px-2 py-1 focus-within:border-accent">
+              <div className="flex items-center gap-1.5 rounded-md border border-hairline bg-panel px-2 py-1 focus-within:border-accent">
                 <Search size={12} className="shrink-0 text-ink-muted" />
                 <input
                   value={query}
@@ -288,7 +288,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                     key={version}
                     type="button"
                     data-testid={`whats-new-version-${version}`}
-                    className={`relative flex w-full flex-col items-start gap-0.5 rounded-[6px] px-3 py-2 text-left transition-colors ${
+                    className={`relative flex w-full flex-col items-start gap-0.5 rounded-md px-3 py-2 text-left transition-colors ${
                       isActive
                         ? "bg-accent-tint text-accent"
                         : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
@@ -308,7 +308,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                       />
                       {version}
                       {isCurrent ? (
-                        <span className="rounded-[4px] bg-accent px-1 py-px text-[9px] font-semibold text-white">
+                        <span className="rounded-sm bg-accent px-1 py-px text-[9px] font-semibold text-white">
                           Actuelle
                         </span>
                       ) : null}
@@ -352,7 +352,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                     target="_blank"
                     rel="noreferrer"
                     data-testid="whats-new-release-pill"
-                    className="font-data mt-1 inline-flex w-fit items-center gap-1 rounded-[4px] border border-hairline bg-canvas px-2 py-0.5 text-[11px] text-ink-secondary hover:border-accent-ring hover:text-accent"
+                    className="font-data mt-1 inline-flex w-fit items-center gap-1 rounded-sm border border-hairline bg-canvas px-2 py-0.5 text-[11px] text-ink-secondary hover:border-accent-ring hover:text-accent"
                   >
                     {meta.version} · {meta.sha}
                     <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden />
@@ -363,7 +363,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                 type="button"
                 aria-label={t`Fermer`}
                 data-testid="whats-new-close"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
                 onClick={onClose}
               >
                 <X size={16} strokeWidth={1.5} aria-hidden />
@@ -396,7 +396,7 @@ export function WhatsNewTrigger({ onOpen }: { onOpen: () => void }) {
       data-testid="whats-new-trigger"
       aria-label={t`Nouveautés de l'atelier`}
       title={t`Nouveautés de l'atelier`}
-      className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-accent"
+      className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-accent"
       onClick={onOpen}
     >
       <Sparkles size={14} strokeWidth={1.5} aria-hidden />

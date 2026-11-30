@@ -254,7 +254,7 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
             {overLimit ? (
               <span
                 data-testid="share-estimate-warning"
-                className="rounded-[2px] border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-700"
+                className="rounded-xs border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-700"
               >
                 {t`Lien trop long pour les navigateurs / messageries — préférez le fichier .rdmshare`}
               </span>
@@ -262,14 +262,14 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
           </div>
 
           {/* Link creation. */}
-          <div className="rounded-[8px] border border-hairline p-3">
+          <div className="rounded-lg border border-hairline p-3">
             <h3 className="mb-2 text-[13px] font-semibold">
               <Trans>Lien chiffré</Trans>
             </h3>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="rounded-[4px] bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+                className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
                 disabled={busy}
                 onClick={createLink}
               >
@@ -278,7 +278,7 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
               {link !== null ? (
                 <button
                   type="button"
-                  className="rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent"
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent"
                   onClick={copyLink}
                 >
                   <Trans>Copier</Trans>
@@ -288,28 +288,28 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
             <textarea
               data-testid="share-link-output"
               readOnly
-              className="font-data mt-2 min-h-12 w-full rounded-[4px] border border-hairline bg-canvas p-2 text-[11px] text-ink-secondary"
+              className="font-data mt-2 min-h-12 w-full rounded-sm border border-hairline bg-canvas p-2 text-[11px] text-ink-secondary"
               placeholder={t`Le lien apparaîtra ici — il contient le modèle chiffré + la vue`}
               value={link ?? ""}
             />
           </div>
 
           {/* .rdmshare file. */}
-          <div className="rounded-[8px] border border-hairline p-3">
+          <div className="rounded-lg border border-hairline p-3">
             <h3 className="mb-2 text-[13px] font-semibold">
               <Trans>Fichier .rdmshare (phrase de passe optionnelle)</Trans>
             </h3>
             <div className="flex flex-wrap items-center gap-2">
               <input
                 type="password"
-                className="font-data h-7 w-48 rounded-[4px] border border-hairline bg-panel px-1.5 text-[12px]"
+                className="font-data h-7 w-48 rounded-sm border border-hairline bg-panel px-1.5 text-[12px]"
                 placeholder={t`Phrase de passe (optionnelle)`}
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}
               />
               <button
                 type="button"
-                className="rounded-[4px] border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
+                className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
                 data-testid="share-file-download"
                 disabled={busy}
                 onClick={() => void downloadFile()}
@@ -318,7 +318,7 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
               </button>
               <button
                 type="button"
-                className="rounded-[4px] border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
+                className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
                 data-testid="share-file-import"
                 disabled={busy}
                 onClick={() => fileInputRef.current?.click()}
@@ -327,7 +327,7 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
               </button>
               <button
                 type="button"
-                className="rounded-[4px] border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent disabled:opacity-50"
+                className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent disabled:opacity-50"
                 disabled={busy}
                 onClick={() => void importLink()}
               >
@@ -346,7 +346,7 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
               />
               <input
                 type="password"
-                className="font-data h-7 w-48 rounded-[4px] border border-hairline bg-panel px-1.5 text-[12px]"
+                className="font-data h-7 w-48 rounded-sm border border-hairline bg-panel px-1.5 text-[12px]"
                 placeholder={t`Phrase de passe à l'ouverture`}
                 value={importPassphrase}
                 onChange={(e) => setImportPassphrase(e.target.value)}
@@ -379,7 +379,7 @@ export function ShareTrigger({ onOpen }: { onOpen: () => void }): ReactElement {
     <button
       type="button"
       data-testid="share-encrypt-open"
-      className="flex h-7 shrink-0 items-center rounded-[4px] border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+      className="flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       onClick={onOpen}
     >
       <Trans>Partager</Trans>

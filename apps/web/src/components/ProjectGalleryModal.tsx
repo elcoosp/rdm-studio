@@ -379,7 +379,7 @@ export function ProjectGalleryModal({
         <div>
           {/* v1.6.0: parametric configurator (moteur Rust rdm-cad). */}
           <div
-            className="rounded-[6px] border border-accent-ring bg-accent-tint/45 p-2.5"
+            className="rounded-md border border-accent-ring bg-accent-tint/45 p-2.5"
             data-testid="parametric-configurator"
           >
             <div className="flex items-center justify-between gap-2">
@@ -389,7 +389,7 @@ export function ProjectGalleryModal({
               <button
                 type="button"
                 data-testid="generate-parametric-btn"
-                className="rounded-[4px] bg-accent px-3 py-1 text-[11px] font-semibold text-white hover:bg-accent/90 disabled:opacity-60"
+                className="rounded-sm bg-accent px-3 py-1 text-[11px] font-semibold text-white hover:bg-accent/90 disabled:opacity-60"
                 disabled={paramBusy}
                 onClick={generateParametric}
               >
@@ -603,7 +603,7 @@ export function ProjectGalleryModal({
                 <button
                   key={tpl.kind}
                   type="button"
-                  className="flex flex-col justify-between rounded-[6px] border border-hairline bg-panel p-2.5 text-left transition-colors hover:border-accent hover:bg-accent-tint/50"
+                  className="flex flex-col justify-between rounded-md border border-hairline bg-panel p-2.5 text-left transition-colors hover:border-accent hover:bg-accent-tint/50"
                   data-testid={`gallery-${tpl.kind}`}
                   onClick={() => {
                     loadProject(preview);
@@ -650,7 +650,7 @@ export function ProjectGalleryModal({
                   key={template.id}
                   type="button"
                   data-testid={`gallery-engineering-${template.id}`}
-                  className="flex flex-col justify-between rounded-[6px] border border-hairline bg-panel p-2.5 text-left transition-colors hover:border-accent hover:bg-accent-tint/50"
+                  className="flex flex-col justify-between rounded-md border border-hairline bg-panel p-2.5 text-left transition-colors hover:border-accent hover:bg-accent-tint/50"
                   onClick={() => {
                     const structure = {
                       nodes: template.nodes,
@@ -730,7 +730,7 @@ export function ProjectGalleryModal({
               );
             })}
           </div>
-          <div className="mt-4 rounded-[6px] border border-hairline bg-canvas/50 p-2.5">
+          <div className="mt-4 rounded-md border border-hairline bg-canvas/50 p-2.5">
             <div className="flex items-center justify-between">
               <h3 className="text-[11px] font-semibold text-ink-secondary">Enregistrés en local</h3>
               {entries.length === 0 ? (
@@ -740,7 +740,7 @@ export function ProjectGalleryModal({
               )}
             </div>
             {entries.length > 0 ? (
-              <ul className="mt-1.5 max-h-36 divide-y divide-hairline overflow-auto rounded-[4px] border border-hairline bg-panel">
+              <ul className="mt-1.5 max-h-36 divide-y divide-hairline overflow-auto rounded-sm border border-hairline bg-panel">
                 {entries.map((e) => (
                   <li key={e.id}>
                     <button
@@ -768,7 +768,7 @@ export function ProjectGalleryModal({
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
           {/* v1.4.0: direct file import (.rdm / CAD). */}
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
             Importer (.rdm, .dxf, .step, .igs)
             <input
               type="file"
@@ -787,7 +787,7 @@ export function ProjectGalleryModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="rounded-[4px] border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+              className="rounded-sm border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
               onClick={() => {
                 void saveToGallery(useProjectStore.getState().project);
                 onClose();
@@ -798,7 +798,7 @@ export function ProjectGalleryModal({
             {/* v1.6.0: header project menu `Exporter (.rdm)` surface. */}
             <button
               type="button"
-              className="rounded-[4px] border border-accent bg-accent-tint/50 px-2.5 py-1.5 text-[12px] font-semibold text-accent transition-colors hover:bg-accent-tint"
+              className="rounded-sm border border-accent bg-accent-tint/50 px-2.5 py-1.5 text-[12px] font-semibold text-accent transition-colors hover:bg-accent-tint"
               data-testid="gallery-export-rdm"
               onClick={() => {
                 downloadText(

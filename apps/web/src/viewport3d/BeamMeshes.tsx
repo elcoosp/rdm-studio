@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { useEffect, useMemo, useState } from "react";
+import { SVG_ACCENT, SVG_ACCENT_SOFT, SVG_DANGER, SVG_GRID, SVG_INK, SVG_LOW, SVG_OK, SVG_SURFACE, SVG_WARN } from "@rdm-studio/ui/viewport";
 import type { ThreeEvent } from "@react-three/fiber";
 import type { BeamData, NodeData } from "@/state/projectStore";
 import { beamProfileLookup, profileOutline, type ProfileDims } from "./ProfileShapes";
@@ -16,11 +17,11 @@ import { beamProfileLookup, profileOutline, type ProfileDims } from "./ProfileSh
  */
 
 export const SPECTRUM_STOPS: [number, [number, number, number]][] = [
-  [0.0, hexToRgb("#1D4ED8")],
-  [0.25, hexToRgb("#06B6D4")],
-  [0.5, hexToRgb("#10b981")],
-  [0.75, hexToRgb("#F59E0B")],
-  [1.0, hexToRgb("#DC2626")],
+  [0.0, hexToRgb(SVG_ACCENT)],
+  [0.25, hexToRgb(SVG_LOW)],
+  [0.5, hexToRgb(SVG_OK)],
+  [0.75, hexToRgb(SVG_WARN)],
+  [1.0, hexToRgb(SVG_DANGER)],
 ];
 
 const LAST_STOP = SPECTRUM_STOPS[SPECTRUM_STOPS.length - 1] ?? [1, [1, 0, 0]];
@@ -36,7 +37,7 @@ export function hexToRgb(hex: string): [number, number, number] {
  * `familyOfDesignation` grouping in `@/components/FamilyPills`.
  */
 export const FAMILY_COLORS: Record<string, string> = {
-  IPE: "#1D4ED8",
+  IPE: SVG_ACCENT,
   HEA: "#0891B2",
   UPN: "#7C3AED",
   CHS: "#059669",
@@ -48,7 +49,7 @@ export const FAMILY_COLORS: Record<string, string> = {
 /** Maps a section designation onto its family colour (hex). */
 export function familyColorOf(designation: string): string {
   const upper = designation.toUpperCase();
-  if (upper.startsWith("IPE")) return FAMILY_COLORS.IPE ?? "#1D4ED8";
+  if (upper.startsWith("IPE")) return FAMILY_COLORS.IPE ?? SVG_ACCENT;
   if (upper.startsWith("HEA") || upper.startsWith("HEB") || upper.startsWith("HEM")) {
     return FAMILY_COLORS.HEA ?? "#0891B2";
   }
@@ -591,8 +592,8 @@ export function BeamMeshes({
       {deletePreview !== null ? (
         <mesh geometry={deletePreview}>
           <meshStandardMaterial
-            color="#DC2626"
-            emissive="#DC2626"
+            color={SVG_DANGER}
+            emissive={SVG_DANGER}
             emissiveIntensity={0.4}
             flatShading
             side={THREE.DoubleSide}
@@ -616,14 +617,14 @@ export function BeamMeshes({
           </mesh>
           <lineSegments>
             <edgesGeometry args={[selectedGeometry, 25]} />
-            <lineBasicMaterial color="#1D4ED8" />
+            <lineBasicMaterial color={SVG_ACCENT} />
           </lineSegments>
         </>
       ) : null}
       {hoveredGeometry !== null ? (
         <lineSegments>
           <edgesGeometry args={[hoveredGeometry, 25]} />
-          <lineBasicMaterial color="#93C5FD" />
+          <lineBasicMaterial color={SVG_ACCENT_SOFT} />
         </lineSegments>
       ) : null}
     </>

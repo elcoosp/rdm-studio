@@ -48,7 +48,7 @@ export function MemberGroupsPanel() {
 
   return (
     <div
-      className="mt-2 rounded-[6px] border border-hairline bg-panel-subtle/35 p-2.5"
+      className="mt-2 rounded-md border border-hairline bg-panel-subtle/35 p-2.5"
       data-testid="member-groups-panel"
     >
       <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
@@ -161,7 +161,7 @@ export function StoreyLevelsPanel() {
 
   return (
     <div
-      className="mt-2 rounded-[6px] border border-hairline bg-panel-subtle/35 p-2.5"
+      className="mt-2 rounded-md border border-hairline bg-panel-subtle/35 p-2.5"
       data-testid="storey-levels-panel"
     >
       <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
@@ -269,7 +269,7 @@ export function CustomMaterialButton({ beamIds }: { beamIds?: number[] }) {
     <>
       <button
         type="button"
-        className="mt-2 w-full rounded-[4px] border border-hairline px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+        className="mt-2 w-full rounded-sm border border-hairline px-2 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
         data-testid="open-custom-material"
         onClick={() => setOpen(true)}
       >

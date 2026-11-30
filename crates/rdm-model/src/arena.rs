@@ -176,7 +176,7 @@ impl<T> Arena<T> {
             return false;
         };
         let last = self.slots.len() - 1;
-        if slot as usize != last {
+        if (slot as usize) < last {
             // Swap the last entry into the hole and re-point its map slot.
             let _ = self.slots.swap_remove(slot as usize);
             let moved_id = self.slots[slot as usize].0;
@@ -266,7 +266,7 @@ mod tests {
         assert_eq!(arena.get(b), None);
         assert_eq!(arena.len(), 2);
         for (id, value) in arena.iter() {
-            assert!(matches!((id, *value), (x, _) if arena.get(x) == Some(&value)));
+            assert!(matches!((id, *value), (x, _) if arena.get(x) == Some(value)));
         }
     }
 

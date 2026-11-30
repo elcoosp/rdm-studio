@@ -7,7 +7,7 @@ export function Kbd({ className, ...props }: JSX.IntrinsicElements["kbd"]) {
   return (
     <kbd
       className={cn(
-        "font-data inline-flex h-5 min-w-5 items-center justify-center rounded-[2px] border border-hairline bg-panel px-1 text-[11px] text-ink-secondary",
+        "font-data inline-flex h-5 min-w-5 items-center justify-center rounded-xs border border-hairline bg-panel px-1 text-[11px] text-ink-secondary",
         className,
       )}
       {...props}

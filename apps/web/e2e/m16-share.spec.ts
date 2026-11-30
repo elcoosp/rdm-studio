@@ -72,7 +72,7 @@ test("M16.7 encrypted share link outputs the #k= URL without the size warning", 
     (await linkOutput.inputValue().catch(() => null)) ?? (await linkOutput.textContent()) ?? "";
   if ((await linkText()).trim() === "") {
     await linkOutput
-      .locator("xpath=ancestor::*[contains(@class,'rounded-[8px')][1]//button")
+      .locator("xpath=ancestor::*[contains(@class,'rounded-lg')][1]//button")
       .first()
       .click();
   }

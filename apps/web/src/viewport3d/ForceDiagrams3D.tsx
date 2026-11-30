@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import * as THREE from "three";
+import { SVG_ACCENT, SVG_ACCENT_SOFT, SVG_DANGER, SVG_GRID, SVG_INK, SVG_LOW, SVG_OK, SVG_SURFACE, SVG_WARN } from "@rdm-studio/ui/viewport";
 import { create } from "zustand";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
@@ -171,8 +172,8 @@ function DiagramRibbons({
       const { axis, dir, length } = memberPlane(a, b);
       const positions: number[] = [];
       const colors: number[] = [];
-      const cobalt = new THREE.Color("#1D4ED8");
-      const crimson = new THREE.Color("#DC2626");
+      const cobalt = new THREE.Color(SVG_ACCENT);
+      const crimson = new THREE.Color(SVG_DANGER);
       const pushTriangle = (
         o1: THREE.Vector3,
         p1: THREE.Vector3,
@@ -283,7 +284,7 @@ function PaletteSwatch({ name }: { name: keyof typeof PALETTES }): ReactElement 
   return (
     <span
       aria-hidden
-      className="inline-block h-2.5 w-7 shrink-0 rounded-[2px] border border-hairline"
+      className="inline-block h-2.5 w-7 shrink-0 rounded-xs border border-hairline"
       style={{ background: "linear-gradient(to right, " + stops.join(", ") + ")" }}
     />
   );
@@ -403,10 +404,10 @@ export function ForceDiagrams3DPanel(): ReactElement {
             return (
               <div
                 key={beam.id}
-                className="flex flex-col justify-between rounded-[6px] border border-hairline bg-panel px-2.5 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                className="flex flex-col justify-between rounded-md border border-hairline bg-panel px-2.5 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-data rounded-[3px] bg-accent-tint px-1.5 py-0.5 text-[10.5px] font-semibold text-accent">
+                  <span className="font-data rounded-sm bg-accent-tint px-1.5 py-0.5 text-[10.5px] font-semibold text-accent">
                     P{beam.id}
                   </span>
                   <span className="font-data truncate text-[10px] text-ink-muted">

@@ -129,11 +129,6 @@ function LegalPage() {
               </p>
               <p>
                 <Trans>
-                  Facturation B2B & TVA. Les tarifs s'entendent en euros hors taxes (HT), majorés de la TVA française applicable ou soumis au mécanisme d'autoliquidation intracommunautaire pour les professionnels assujettis disposant d'un numéro de TVA valide (article L. 221-3 du Code de la consommation).
-                </Trans>
-              </p>
-              <p>
-                <Trans>
                   Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est
                   requise pour calculer : les mises à jour, la documentation et le support sont les
                   seuls services en ligne. L'éditeur s'engage à publier chaque version avec son
@@ -208,7 +203,8 @@ function LegalPage() {
                   Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur
                   à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle
                   calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du
-                  périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications d'Annexe Nationale (EN 1990 à EN 1998) incombant au concepteur. La responsabilité financière cumulée de l'éditeur est strictement plafonnée aux sommes versées au titre de la licence au cours des douze (12) derniers mois.
+                  périmètre normatif, de données d'entrée erronées ou de l'omission des
+                  vérifications incombant au concepteur.
                 </Trans>
               </p>
             </div>

@@ -27,11 +27,12 @@ function isEngineResult(data: unknown): data is EngineResultMessage {
 }
 
 /** Result payload carrying an engine fault (rejected as an Error). */
-function isFaultPayload(value: unknown): value is { error: string } {
+function isFaultPayload(value: unknown): value is { error: string } | { kind: "Fault"; message: string } {
   return (
     typeof value === "object" &&
     value !== null &&
-    typeof (value as { error?: unknown }).error === "string"
+    (typeof (value as { error?: unknown }).error === "string" ||
+      (value as { kind?: string }).kind === "Fault")
   );
 }
 
@@ -93,7 +94,11 @@ export class WasmWorkerTransport implements EngineTransport {
     }
     this.pending.delete(data.callId);
     if (isFaultPayload(data.result)) {
-      pending.reject(new Error(data.result.error));
+      pending.reject(
+        new Error(
+          "error" in data.result ? data.result.error : data.result.message,
+        ),
+      );
       return true;
     }
     pending.resolve(data.result);

@@ -50,7 +50,7 @@ export function StatusBadge({
           exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className={cn(
-            "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[2px] border px-1.5 py-0.5 text-[11px] font-medium leading-none",
+            "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xs border px-1.5 py-0.5 text-[11px] font-medium leading-none",
             mono && "font-data [font-variant-numeric:tabular-nums]",
             TONES[tone],
           )}

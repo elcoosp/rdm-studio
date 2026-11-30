@@ -106,7 +106,7 @@ function SolverFaultCard({ fault, onRerun }: { fault: SolveFault; onRerun: () =>
   const [detailsOpen, setDetailsOpen] = useState(false);
   return (
     <div
-      className="shrink-0 rounded-[5px] border border-fail-border bg-fail-bg px-3 py-1.5"
+      className="shrink-0 rounded-md border border-fail-border bg-fail-bg px-3 py-1.5"
       data-testid="solve-fault"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -131,7 +131,7 @@ function SolverFaultCard({ fault, onRerun }: { fault: SolveFault; onRerun: () =>
             type="button"
             aria-expanded={detailsOpen}
             data-testid="fault-details-toggle"
-            className="rounded-[4px] border border-hairline bg-panel px-2 py-1 text-[11px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
+            className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
             onClick={() => setDetailsOpen((v) => !v)}
           >
             {detailsOpen ? t`Masquer` : t`Détails`}
@@ -140,7 +140,7 @@ function SolverFaultCard({ fault, onRerun }: { fault: SolveFault; onRerun: () =>
             <button
               type="button"
               data-testid="fix-plane-2d"
-              className="rounded-[4px] bg-accent px-2.5 py-1 text-[11.5px] font-semibold text-white hover:bg-accent-strong"
+              className="rounded-sm bg-accent px-2.5 py-1 text-[11.5px] font-semibold text-white hover:bg-accent-strong"
               onClick={() => {
                 updateSettings({ plane_frame_2d: true });
                 toast.success(t`Plan 2D activé — recalcul en cours`, { duration: 3200 });
@@ -153,7 +153,7 @@ function SolverFaultCard({ fault, onRerun }: { fault: SolveFault; onRerun: () =>
             <Link
               to="/supports"
               data-testid="fix-go-supports"
-              className="inline-flex items-center rounded-[4px] bg-accent px-2.5 py-1 text-[11.5px] font-semibold text-white hover:bg-accent-strong"
+              className="inline-flex items-center rounded-sm bg-accent px-2.5 py-1 text-[11.5px] font-semibold text-white hover:bg-accent-strong"
             >
               <Trans>Aller aux Liaisons →</Trans>
             </Link>
@@ -162,7 +162,7 @@ function SolverFaultCard({ fault, onRerun }: { fault: SolveFault; onRerun: () =>
       </div>
       {detailsOpen ? (
         <pre
-          className="font-data mt-1.5 max-h-32 overflow-auto rounded-[4px] border border-hairline bg-panel p-2 text-[10.5px] leading-4 text-ink-secondary"
+          className="font-data mt-1.5 max-h-32 overflow-auto rounded-sm border border-hairline bg-panel p-2 text-[10.5px] leading-4 text-ink-secondary"
           data-testid="fault-details"
         >
           {`${fault.kind}\n${fault.message}`}
@@ -708,7 +708,7 @@ function ResultsPage() {
             <button
               type="button"
               data-testid="lens-coques"
-              className={`rounded-[4px] border border-hairline bg-panel px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] font-medium transition-colors ${
                 lensCoquesOpen
                   ? "bg-accent-tint text-accent ring-1 ring-accent-ring"
                   : "text-ink-secondary hover:border-accent hover:text-accent"
@@ -737,7 +737,7 @@ function ResultsPage() {
         <SolverFaultCard fault={fault} onRerun={run} />
       ) : report === null ? (
         <div
-          className="flex h-[34px] shrink-0 items-center justify-between rounded-[5px] border border-hairline bg-panel-subtle/40 px-3 text-[11.5px] text-ink-muted"
+          className="flex h-[34px] shrink-0 items-center justify-between rounded-md border border-hairline bg-panel-subtle/40 px-3 text-[11.5px] text-ink-muted"
           data-testid="solve-idle-bar"
         >
           <span>
@@ -763,7 +763,7 @@ function ResultsPage() {
           {(report?.inactive_beam_ids ?? []).map((id) => (
             <span
               key={id}
-              className="font-data rounded-[2px] border border-hairline bg-panel px-1.5 py-0.5 text-[10px] text-ink-secondary"
+              className="font-data rounded-xs border border-hairline bg-panel px-1.5 py-0.5 text-[10px] text-ink-secondary"
               data-testid={`inactive-badge-${id}`}
             >
               P{id} · <Trans>Inactif (comprimé)</Trans>
@@ -1029,7 +1029,7 @@ function ResultsPage() {
                   type="button"
                   onClick={() => setRailExpanded((v) => !v)}
                   aria-label={railExpanded ? "Réduire le panneau" : "Agrandir le panneau"}
-                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-[5px] border border-hairline bg-canvas/60 text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-hairline bg-canvas/60 text-ink-secondary transition-colors hover:border-accent hover:text-accent"
                 >
                   {railExpanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
                 </button>
@@ -1041,7 +1041,7 @@ function ResultsPage() {
                   type="button"
                   data-testid="dynamics-lens-open"
                   onClick={() => window.dispatchEvent(new Event("rdm-open-dynamics"))}
-                  className="flex h-7 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                  className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Activity size={12} strokeWidth={1.6} aria-hidden />
                   <span className="truncate">
@@ -1054,7 +1054,7 @@ function ResultsPage() {
                   type="button"
                   data-testid="footing-studio-open"
                   onClick={() => window.dispatchEvent(new Event("rdm-open-footing-studio"))}
-                  className="flex h-7 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                  className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Layers size={12} strokeWidth={1.6} aria-hidden />
                   <span className="truncate">
@@ -1067,7 +1067,7 @@ function ResultsPage() {
                   type="button"
                   data-testid="foundation-table-open"
                   onClick={() => window.dispatchEvent(new Event("rdm-open-foundation-table"))}
-                  className="flex h-7 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                  className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Table2 size={12} strokeWidth={1.6} aria-hidden />
                   <span className="truncate">
@@ -1079,10 +1079,10 @@ function ResultsPage() {
             <div className="min-h-0 flex-1 space-y-2.5 overflow-x-hidden overflow-y-auto p-2.5">
               {railTab === "ec3" ? (
                 <>
-                  <div className="rounded-[6px] border border-hairline bg-canvas/60 p-2.5">
+                  <div className="rounded-md border border-hairline bg-canvas/60 p-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="font-data rounded-[4px] bg-accent-tint px-1.5 py-0.5 text-[11px] font-semibold text-accent">
+                        <span className="font-data rounded-sm bg-accent-tint px-1.5 py-0.5 text-[11px] font-semibold text-accent">
                           P{inspected.beam_id}
                         </span>
                         <span className="truncate text-[12px] font-semibold text-ink-primary">
@@ -1094,25 +1094,25 @@ function ResultsPage() {
                       </StatusBadge>
                     </div>
                     <div className="font-data mt-2 grid grid-cols-4 gap-1 text-center">
-                      <div className="rounded-[4px] border border-hairline bg-panel px-1 py-1">
+                      <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
                         <div className="text-[9.5px] text-ink-muted">Classe</div>
                         <div className="text-[11px] font-semibold text-ink-primary">
                           {inspected.class_index ?? "—"}
                         </div>
                       </div>
-                      <div className="rounded-[4px] border border-hairline bg-panel px-1 py-1">
+                      <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
                         <div className="text-[9.5px] text-ink-muted">χy</div>
                         <div className="text-[11px] font-semibold text-ink-primary">
                           {(inspected.chi_y ?? 1).toFixed(2).replace(".", ",")}
                         </div>
                       </div>
-                      <div className="rounded-[4px] border border-hairline bg-panel px-1 py-1">
+                      <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
                         <div className="text-[9.5px] text-ink-muted">χz</div>
                         <div className="text-[11px] font-semibold text-ink-primary">
                           {(inspected.chi_z ?? 1).toFixed(2).replace(".", ",")}
                         </div>
                       </div>
-                      <div className="rounded-[4px] border border-hairline bg-panel px-1 py-1">
+                      <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
                         <div className="text-[9.5px] text-ink-muted">χLT</div>
                         <div className="text-[11px] font-semibold text-ink-primary">
                           {inspected.chi_lt == null
@@ -1122,30 +1122,30 @@ function ResultsPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="rounded-[6px] border border-hairline bg-canvas/45 p-2">
+                  <div className="rounded-md border border-hairline bg-canvas/45 p-2">
                     <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                       <Trans>Résistances EN 1993-1-1</Trans>
                     </div>
                     <div className="font-data grid grid-cols-3 gap-1.5">
-                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">Npl,Rd</div>
                         <div className="text-[11px] font-medium text-ink-primary">
                           {(inspected.n_pl_rd / 1000).toFixed(1).replace(".", ",")} kN
                         </div>
                       </div>
-                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">Vpl,Rd</div>
                         <div className="text-[11px] font-medium text-ink-primary">
                           {(inspected.v_pl_rd / 1000).toFixed(1).replace(".", ",")} kN
                         </div>
                       </div>
-                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">Mb,Rd</div>
                         <div className="text-[11px] font-medium text-ink-primary">
                           {(inspected.m_rd / 1000).toFixed(1).replace(".", ",")} kN·m
                         </div>
                       </div>
-                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">Mcr</div>
                         <div className="text-[11px] font-medium text-ink-primary">
                           {inspected.m_cr == null
@@ -1153,7 +1153,7 @@ function ResultsPage() {
                             : (inspected.m_cr / 1000).toFixed(1).replace(".", ",") + " kN·m"}
                         </div>
                       </div>
-                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">λLT</div>
                         <div className="text-[11px] font-medium text-ink-primary">
                           {inspected.lambda_lt == null
@@ -1161,7 +1161,7 @@ function ResultsPage() {
                             : inspected.lambda_lt.toFixed(2).replace(".", ",")}
                         </div>
                       </div>
-                      <div className="rounded-[4px] border border-hairline/80 bg-panel px-2 py-1">
+                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">L</div>
                         <div className="text-[11px] font-medium text-ink-primary">
                           {inspected.length.toFixed(2).replace(".", ",")} m
@@ -1169,7 +1169,7 @@ function ResultsPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="rounded-[6px] border border-hairline bg-panel p-2">
+                  <div className="rounded-md border border-hairline bg-panel p-2">
                     <div className="mb-1.5 flex items-center justify-between">
                       <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
                         <Trans>Critères de vérification</Trans>
@@ -1183,7 +1183,7 @@ function ResultsPage() {
                           <div
                             key={name}
                             className={
-                              "flex items-center gap-2 rounded-[4px] px-1.5 py-1 " +
+                              "flex items-center gap-2 rounded-sm px-1.5 py-1 " +
                               (isOver ? "bg-fail-bg/45 ring-1 ring-fail-border" : "bg-canvas/40")
                             }
                           >
@@ -1210,7 +1210,7 @@ function ResultsPage() {
                     </div>
                   </div>
                   {inspected.utilization > 1 ? (
-                    <div className="rounded-[6px] border border-fail-border bg-fail-bg/30 p-2.5">
+                    <div className="rounded-md border border-fail-border bg-fail-bg/30 p-2.5">
                       <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-fail-text">
                         <AlertTriangle size={13} aria-hidden />
                         <Trans>Actions correctives recommandées</Trans>
@@ -1218,7 +1218,7 @@ function ResultsPage() {
                       <div className="flex flex-col gap-1.5">
                         <button
                           type="button"
-                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[5px] bg-accent px-2.5 text-[12px] font-semibold text-white shadow-xs transition-colors hover:bg-accent-strong"
+                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 text-[12px] font-semibold text-white shadow-xs transition-colors hover:bg-accent-strong"
                           data-testid="rail-upgrade"
                           onClick={upgradeOverloaded}
                         >
@@ -1227,7 +1227,7 @@ function ResultsPage() {
                         </button>
                         <button
                           type="button"
-                          className="inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-[5px] border border-hairline bg-panel px-2.5 text-[11.5px] font-medium text-accent transition-colors hover:border-accent hover:bg-accent-tint"
+                          className="inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2.5 text-[11.5px] font-medium text-accent transition-colors hover:border-accent hover:bg-accent-tint"
                           data-testid="mitigate-lateral"
                           onClick={() => {
                             const target = inspected.beam_id;
@@ -1243,7 +1243,7 @@ function ResultsPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-[6px] border border-pass-border bg-pass-bg/35 px-2.5 py-2 text-[11px] font-medium text-pass-text">
+                    <div className="rounded-md border border-pass-border bg-pass-bg/35 px-2.5 py-2 text-[11px] font-medium text-pass-text">
                       <Trans>Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00).</Trans>
                     </div>
                   )}
@@ -1253,7 +1253,7 @@ function ResultsPage() {
                         <button
                           type="button"
                           onClick={() => setOptimizerOpen(true)}
-                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[5px] bg-accent px-2 text-[11.5px] font-semibold text-white transition-colors hover:bg-accent/90"
+                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2 text-[11.5px] font-semibold text-white transition-colors hover:bg-accent/90"
                         >
                           <SlidersHorizontal size={13} strokeWidth={1.6} aria-hidden />
                           <span className="truncate">Optimiseur EC3</span>
@@ -1263,7 +1263,7 @@ function ResultsPage() {
                         <button
                           type="button"
                           onClick={() => setScenarioOpen(true)}
-                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[5px] border border-hairline bg-panel px-2 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
+                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
                         >
                           <ArrowLeftRight size={13} strokeWidth={1.6} aria-hidden />
                           <span className="truncate">Scénarios</span>
@@ -1277,7 +1277,7 @@ function ResultsPage() {
                       <button
                         type="button"
                         onClick={() => setConnectionOpen(true)}
-                        className="mt-1.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[5px] border border-hairline bg-panel px-2.5 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
+                        className="mt-1.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2.5 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
                         data-testid="open-connection-studio"
                       >
                         <Wrench size={13} strokeWidth={1.6} aria-hidden />
@@ -1323,7 +1323,7 @@ function ResultsPage() {
             <div className="border-t border-hairline pt-3">
               <button
                 type="button"
-                className="w-full rounded-[4px] border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
+                className="w-full rounded-sm border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
                 onClick={() => void navigate({ to: "/supports" })}
               >
                 <Trans>← Configurer les liaisons</Trans>
@@ -1436,7 +1436,7 @@ function KpiCard({
 }) {
   return (
     <div
-      className={`flex flex-col justify-between rounded-[6px] border px-3 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${pass === false ? "border-fail-border bg-fail-bg/20" : "border-hairline bg-panel"}`}
+      className={`flex flex-col justify-between rounded-md border px-3 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${pass === false ? "border-fail-border bg-fail-bg/20" : "border-hairline bg-panel"}`}
       data-testid={testId}
     >
       <p className="text-[11px] text-ink-muted">{label}</p>
@@ -2196,7 +2196,7 @@ function SectionCutCard({
           {fibers !== null ? (
             <>
               {/* Top fiber */}
-              <div className="flex items-center gap-2 rounded-[4px] bg-fail-bg border border-fail-border p-2">
+              <div className="flex items-center gap-2 rounded-sm bg-fail-bg border border-fail-border p-2">
                 <span className="w-2 h-2 rounded bg-fail-text shrink-0" aria-hidden />
                 <div className="flex-1 min-w-0">
                   <p className="font-data text-[11px] text-ink-primary">
@@ -2206,7 +2206,7 @@ function SectionCutCard({
                 </div>
               </div>
               {/* Neutral axis */}
-              <div className="flex items-center gap-2 rounded-[4px] bg-pass-bg border border-pass-border p-2">
+              <div className="flex items-center gap-2 rounded-sm bg-pass-bg border border-pass-border p-2">
                 <span className="w-2 h-2 rounded bg-pass-text shrink-0" aria-hidden />
                 <div className="flex-1 min-w-0">
                   <p className="font-data text-[11px] text-ink-primary">
@@ -2216,7 +2216,7 @@ function SectionCutCard({
                 </div>
               </div>
               {/* Bottom fiber */}
-              <div className="flex items-center gap-2 rounded-[4px] bg-accent-tint border border-accent-ring p-2">
+              <div className="flex items-center gap-2 rounded-sm bg-accent-tint border border-accent-ring p-2">
                 <span className="w-2 h-2 rounded bg-accent shrink-0" aria-hidden />
                 <div className="flex-1 min-w-0">
                   <p className="font-data text-[11px] text-ink-primary">

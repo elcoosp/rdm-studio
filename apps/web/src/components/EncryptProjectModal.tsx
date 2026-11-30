@@ -152,7 +152,7 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
               autoComplete="new-password"
             />
             <div className="flex items-center gap-2">
-              <div className="h-1.5 flex-1 overflow-hidden rounded-[4px] bg-hairline">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-sm bg-hairline">
                 <div
                   data-testid="rdmx-strength-meter"
                   className={`h-full ${bandColor[band]} transition-all`}
@@ -188,7 +188,7 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
             ) : null}
           </div>
 
-          <label className="flex items-start gap-2 rounded-[8px] border border-red-300/60 bg-red-500/5 p-3 text-[12px] text-red-700">
+          <label className="flex items-start gap-2 rounded-lg border border-red-300/60 bg-red-500/5 p-3 text-[12px] text-red-700">
             <Checkbox
               data-testid="rdmx-no-recovery"
               checked={acknowledged}

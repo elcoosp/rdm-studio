@@ -183,7 +183,7 @@ function SurfaceMeshBadge({ surface, quality }: SurfaceMeshBadgeProps) {
   return (
     <group data-testid="surface-mesh-badge">
       <Html position={[surface.polygon[0]?.[0] ?? 0, surface.polygon[0]?.[1] ?? 0, 0.5]} center>
-        <div className="font-data pointer-events-none whitespace-nowrap rounded-[4px] border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]">
+        <div className="font-data pointer-events-none whitespace-nowrap rounded-sm border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]">
           <span>quads</span>
           <span>·</span>
           <span>élancement {aspectRatio}</span>

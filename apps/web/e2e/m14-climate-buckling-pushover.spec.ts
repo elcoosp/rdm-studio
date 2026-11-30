@@ -42,6 +42,7 @@ test("M14.1 EN 1991 wind & snow generator produces and injects W/S loads", async
 });
 
 test("M14.2 auto-buckling αcr classifies the frame and applies (ky, kz)", async ({ page }) => {
+  await page.goto("/geometry?template=portique");
   await page.goto("/results");
   await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("rail-tab-advanced").click();
@@ -56,6 +57,7 @@ test("M14.2 auto-buckling αcr classifies the frame and applies (ky, kz)", async
 });
 
 test("M14.3 plastic pushover renders the capacity curve and hinge table", async ({ page }) => {
+  await page.goto("/geometry?template=portique");
   await page.goto("/results");
   await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("rail-tab-advanced").click();

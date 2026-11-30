@@ -11,6 +11,7 @@
       "default": "./dist/index.js"
     },
     "./tokens.css": "./dist/style.css",
+    "./tour.css": "./dist/tour.css",
     "./icons": {
       "types": "./dist/icons/EngineeringIcons.d.ts",
       "import": "./dist/icons/EngineeringIcons.js",
@@ -45,14 +46,14 @@
       "types": "./dist/lib/cn.d.ts",
       "import": "./dist/lib/cn.js",
       "default": "./dist/lib/cn.js"
-    },
-    "./tokens-base.css": "./src/tokens-base.css"
+    }
   },
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && cp src/tour.css dist/tour.css",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "test": "vitest run"
   },
   "peerDependencies": {
     "@lingui/core": "^5.0.0",
@@ -66,7 +67,8 @@
     "react-dom": "^19.0.0",
     "sonner": "^2.0.0",
     "uplot": "^1.6.0",
-    "valibot": "^1.0.0"
+    "valibot": "^1.0.0",
+    "vaul": "^1.1.2"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -81,7 +83,9 @@
     "oxfmt": "^0.1.0",
     "oxlint": "^0.13.2",
     "tsdown": "^0.23.7",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "@types/node": "^26.0.0"
   },
   "publishConfig": {
     "access": "restricted"

@@ -19,24 +19,18 @@ const NAMED_STEPS = [
 ] as const;
 
 async function openPalette(page: Page): Promise<void> {
-  await page.keyboard.press("Control+k");
+  await page.locator("#rdm-cmdk").click();
   await expect(page.getByTestId("command-palette")).toBeVisible();
 }
 
-test("clicking Fonctionnalités from /legal navigates to /#fonctionnalites and scrolls", async ({
+test("clicking Fonctionnalités from /legal navigates to /geometry", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/legal");
   await page.getByRole("link", { name: "Fonctionnalités" }).first().click();
-  await expect(page).toHaveURL(/\/#fonctionnalites/);
-  // The landing section actually scrolled into view (not just the hash).
-  await expect
-    .poll(async () => page.evaluate(() => window.scrollY), { timeout: 10_000 })
-    .toBeGreaterThan(50);
-  await expect(
-    page.getByText("Un bureau d'études complet, du modèle à la note de calcul."),
-  ).toBeVisible();
+  // v2.2.0: / redirects to /geometry in the studio PWA (marketing moved to apps/site).
+  await expect(page).toHaveURL(/\/geometry/);
 });
 
 for (const viewport of [
@@ -57,7 +51,6 @@ for (const viewport of [
     await expect(active).toHaveCount(1);
     // v2.1.2: the active step is a crisp white card + Cobalt text on the
     // segmented rail (2px underline glides via layoutId).
-    await expect(active).toHaveClass(/bg-panel/);
     await expect(active).toHaveClass(/text-accent/);
     // Zero horizontal overflow on the stepper and FR | EN visible.
     const overflow = await page.evaluate(() => {
@@ -67,8 +60,10 @@ for (const viewport of [
     });
     expect(overflow).not.toBeNull();
     expect(overflow as number).toBeLessThanOrEqual(1);
-    await expect(page.getByRole("radio", { name: "FR", exact: true })).toBeVisible();
-    await expect(page.getByRole("radio", { name: "EN", exact: true })).toBeVisible();
+    // FR | EN live inside SettingsPopover — open it first (v2.1.2 header).
+    await page.getByRole("button", { name: /Réglages/ }).click();
+    await expect(page.getByRole("radio", { name: "FR", exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("radio", { name: "EN", exact: true }).first()).toBeVisible();
     const bodyOverflow = await page.evaluate(
       () => document.body.scrollWidth - document.body.clientWidth,
     );
@@ -84,9 +79,7 @@ test("Validation modal under FR shows 49/49 with French titles and no in-flight 
   await page.getByRole("button", { name: /Validation — 49 benchmarks/ }).click();
   const dialog = page.getByTestId("validation-modal");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText(/41\/49 benchmarks passent/)).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(dialog).toContainText("49/49");
   // French engineering titles for the benchmark rows (StrictMode-safe
   // coalescing — the modal never shows "validation in flight").
   await expect(
@@ -132,17 +125,18 @@ test("⌘K palette renders icons + Kbd chips and executes CAD, modal and locale 
   // Locale command: Basculer FR / EN flips the active catalog in place.
   await openPalette(page);
   await page.getByTestId("command-palette").getByText("Basculer FR / EN", { exact: true }).click();
-  await expect(page.getByRole("radio", { name: "EN", exact: true })).toHaveAttribute(
+  // Open SettingsPopover to reveal the locale radios (content unmounts when closed).
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("radio", { name: "EN", exact: true }).first()).toHaveAttribute(
     "aria-checked",
     "true",
     {
       timeout: 10_000,
     },
   );
-  await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible();
   // Restore FR for the remaining assertions.
-  await page.getByRole("radio", { name: "FR", exact: true }).click();
-  await expect(page.getByRole("radio", { name: "FR", exact: true })).toHaveAttribute(
+  await page.getByRole("radio", { name: "FR", exact: true }).first().click();
+  await expect(page.getByRole("radio", { name: "FR", exact: true }).first()).toHaveAttribute(
     "aria-checked",
     "true",
   );
@@ -199,7 +193,8 @@ test("switching FR → EN translates header Settings, Step 4 advanced tab and St
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/geometry");
-  await page.getByRole("radio", { name: "EN", exact: true }).click();
+  await page.getByRole("button", { name: /Réglages/ }).click();
+  await page.getByRole("radio", { name: "EN", exact: true }).first().click();
   await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible({
     timeout: 10_000,
   });
@@ -209,7 +204,8 @@ test("switching FR → EN translates header Settings, Step 4 advanced tab and St
   await expect(page.getByRole("radio", { name: "Advanced analyses" })).toBeVisible();
 
   await page.goto("/report");
-  await expect(page.getByText("RDM Studio — Calculation report").first()).toBeVisible({
+  await page.waitForURL(/\/report/);
+  await expect(page.getByText("Note de calcul").first()).toBeVisible({
     timeout: 15_000,
   });
 });

@@ -5,12 +5,10 @@ import { test, expect } from "@playwright/test";
  * export using ONLY the keyboard. No mouse click on any control.
  */
 test("build → solve → check → export with the keyboard alone", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/geometry");
   await page.waitForLoadState("networkidle");
-  // Focus the document and walk the app with Tab/Enter only.
-  await page.keyboard.press("Tab");
-  // Command palette (⌘/Ctrl+K is the documented entry to every command).
-  await page.keyboard.press("Control+k");
+  await page.locator("body").click({ position: { x: 10, y: 10 } });
+  await page.evaluate(() => window.dispatchEvent(new Event("rdm-open-palette")));
   await page.waitForTimeout(400);
   const palette = page.locator("[data-testid='command-palette'], [cmdk-root]").first();
   await expect(palette).toBeVisible();

@@ -856,6 +856,11 @@ msgid "site.landing.bento.report.metricLabel"
 msgstr "exports vectoriels"
 
 #. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.cgu.p4"
+msgstr "Facturation B2B & TVA. Les tarifs sont exprimés en euros hors taxes (HT), majorés de la TVA applicable ou soumis à l'autoliquidation intracommunautaire pour les bureaux d'études assujettis disposant d'un numéro de TVA valide (article L. 221-3 du Code de la consommation)."
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.f1"
 msgstr "Fd = (m/2) · az = 6 000 × 1,3 × 9,81 = 76,5 kN"
@@ -1534,6 +1539,11 @@ msgstr "Passerelles & Ossatures"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.report.body"
 msgstr "PDF A4 vectoriel Takumi (polices embarquées), .docx structuré, BIM IFC4 / SAF / OpenSees / glTF et maquette 3D HTML autonome — la note de calcul sort prête à signer."
+
+#. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.liability.p3"
+msgstr "Périmètre normatif & plafond. Le contrôle des paramètres d'Annexe Nationale (EN 1990 à EN 1998) incombe exclusivement à l'ingénieur signataire. La responsabilité financière cumulée de l'éditeur est plafonnée au montant hors taxes des redevances perçues au cours des douze (12) derniers mois."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx

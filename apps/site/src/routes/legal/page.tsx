@@ -142,6 +142,12 @@ export default function LegalPage(): React.ReactElement {
               </p>
               <p>
                 <Trans
+                  id="site.legal.cgu.p4"
+                  message="Facturation B2B & TVA. Les tarifs sont exprimés en euros hors taxes (HT), majorés de la TVA applicable ou soumis à l'autoliquidation intracommunautaire pour les bureaux d'études assujettis disposant d'un numéro de TVA valide (article L. 221-3 du Code de la consommation)."
+                />
+              </p>
+              <p>
+                <Trans
                   id="site.legal.cgu.p3"
                   message="Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 49 benchmarks de validation."
                 />
@@ -201,6 +207,12 @@ export default function LegalPage(): React.ReactElement {
                 <Trans
                   id="site.legal.liability.p2"
                   message="Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+                />
+              </p>
+              <p>
+                <Trans
+                  id="site.legal.liability.p3"
+                  message="Périmètre normatif & plafond. Le contrôle des paramètres d'Annexe Nationale (EN 1990 à EN 1998) incombe exclusivement à l'ingénieur signataire. La responsabilité financière cumulée de l'éditeur est plafonnée au montant hors taxes des redevances perçues au cours des douze (12) derniers mois."
                 />
               </p>
             </div>

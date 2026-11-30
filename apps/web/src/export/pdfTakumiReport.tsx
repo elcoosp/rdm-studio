@@ -16,6 +16,7 @@ import type { ModalReport, SolveReport } from "@/wasmBridge/workerClient";
  */
 
 export interface ReportMeta {
+  locale?: string;
   /** Interactive 3D share URL encoded in the QR code. */
   shareUrl: string;
   /** True when solved under the current model (report fresh). */
@@ -256,13 +257,27 @@ export function buildReportHtml(
 		</div>
 	  </div>
 	  ${
-      options?.watermark === true
-        ? '<div style="border-top: 1px solid #E2E8F0; margin-top: 6px; padding-top: 6px; text-align: center; font-size: 9px; color: #94A3B8;">RDM Studio — Édition Open Source</div>'
-        : ""
+      `<div style="border-top: 1px solid #E2E8F0; margin-top: 6px; padding-top: 6px; text-align: center; font-size: 8.5px; color: #526071;">${escape(engineeringDisclaimer(meta.locale))}${options?.watermark === true ? " · RDM Studio — Édition Open Source" : ""}</div>`
     }
 	</div>`;
 
   return { html, images: images.length > 0 ? images : undefined };
+}
+
+function engineeringDisclaimer(locale?: string): string {
+  switch (locale) {
+    case "en":
+      return "Decision-support calculation tool (EN 1990–1998) — Outputs and National Annex parameters must be independently verified and signed off by a qualified structural engineer.";
+    case "de":
+      return "Bemessungshilfsmittel (EN 1990–1998) — Ergebnisse und Nationale Anhänge sind eigenverantwortlich durch einen qualifizierten Tragwerksplaner zu prüfen und freizugeben.";
+    case "es":
+      return "Herramienta de apoyo al cálculo (EN 1990–1998) — Los resultados y parámetros del Anejo Nacional deben ser verificados y visados por un ingeniero estructural cualificado.";
+    case "pt_BR":
+    case "pt-BR":
+      return "Ferramenta de apoio ao dimensionamento (EN 1990–1998) — Resultados e parâmetros do Anexo Nacional devem ser verificados e assinados por engenheiro estrutural habilitado.";
+    default:
+      return "Outil d'aide au dimensionnement (EN 1990–1998) — Résultats et paramètres d'Annexe Nationale à vérifier et viser par un ingénieur structures qualifié sous sa seule responsabilité.";
+  }
 }
 
 function row(label: string, value: string): string {

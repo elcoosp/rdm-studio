@@ -857,6 +857,11 @@ msgid "site.landing.bento.report.metricLabel"
 msgstr "Vektor-Exporte"
 
 #. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.cgu.p4"
+msgstr "B2B-Abrechnung & MwSt. Alle Preise verstehen sich in Euro zuzüglich gesetzlicher Mehrwertsteuer oder unterliegen dem innergemeinschaftlichen Reverse-Charge-Verfahren für Ingenieurbüros mit gültiger USt-IdNr. (Art. L. 221-3 des französischen Verbraucherschutzgesetzes)."
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.f1"
 msgstr "Fd = (m/2) · az = 6 000 × 1,3 × 9,81 = 76,5 kN"
@@ -1535,6 +1540,11 @@ msgstr "Brücken & Rahmentragwerke"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.report.body"
 msgstr "Vektor-A4-PDF über Takumi (eingebettete Schriften), strukturiertes .docx, BIM IFC4 / SAF / OpenSees / glTF und eigenständiges 3D-HTML — prüffähig und unterschriftsreif."
+
+#. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.liability.p3"
+msgstr "Normbereich & Haftungsobergrenze. Die Prüfung der Nationalen Anhänge (EN 1990 bis EN 1998) obliegt ausschließlich dem unterzeichnenden Tragwerksplaner. Die Gesamthaftung des Herausgebers ist auf die in den letzten zwölf (12) Monaten gezahlten Netto-Lizenzgebühren begrenzt."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx

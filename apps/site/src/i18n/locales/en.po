@@ -857,6 +857,11 @@ msgid "site.landing.bento.report.metricLabel"
 msgstr "vector exports"
 
 #. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.cgu.p4"
+msgstr "B2B Billing & VAT. Prices are quoted in euros excluding tax (excl. VAT), plus applicable French VAT or subject to EU intra-Community reverse-charge VAT for VAT-registered engineering firms holding a valid VAT number (Article L. 221-3 of the French Consumer Code)."
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.f1"
 msgstr "Fd = (m/2) · az = 6,000 × 1.3 × 9.81 = 76.5 kN"
@@ -1535,6 +1540,11 @@ msgstr "Bridges & Frames"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.report.body"
 msgstr "Vector A4 PDF via Takumi (embedded fonts), structured .docx, BIM IFC4 / SAF / OpenSees / glTF and standalone 3D HTML — ready to sign and issue."
+
+#. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.liability.p3"
+msgstr "Normative Scope & Liability Cap. Verifying National Annex parameters (EN 1990 through EN 1998) remains the sole responsibility of the signing structural engineer. The publisher's aggregate financial liability is capped at the net license fees paid during the preceding twelve (12) months."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx

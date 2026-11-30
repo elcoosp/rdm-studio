@@ -2118,6 +2118,10 @@ msgstr "Extrude, mirror, rotate, linear-array and merge duplicates directly in t
 msgid "f (Hz)"
 msgstr "f (Hz)"
 
+#: src/routes/_marketing/legal.tsx
+msgid "Facturation B2B & TVA. Les tarifs s'entendent en euros hors taxes (HT), majorés de la TVA française applicable ou soumis au mécanisme d'autoliquidation intracommunautaire pour les professionnels assujettis disposant d'un numéro de TVA valide (article L. 221-3 du Code de la consommation)."
+msgstr "B2B Billing & VAT. Prices are quoted in euros excluding tax (excl. VAT), plus applicable French VAT or subject to EU intra-Community reverse-charge VAT for VAT-registered business customers holding a valid VAT identification number (Article L. 221-3 of the French Consumer Code)."
+
 #: src/components/EncryptProjectModal.tsx
 msgid "Faible"
 msgstr "Weak"
@@ -5086,8 +5090,12 @@ msgid "Vérification complète des assemblages boulonnés : plaque bout de poutr
 msgstr "Full bolted-connection verification: end plate, T-stub, fillet welds and initial stiffness."
 
 #: src/routes/_marketing/legal.tsx
-msgid "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
-msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+msgid "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications d'Annexe Nationale (EN 1990 à EN 1998) incombant au concepteur. La responsabilité financière cumulée de l'éditeur est strictement plafonnée aux sommes versées au titre de la licence au cours des douze (12) derniers mois."
+msgstr "Cross-verification. The 49 embedded analytical benchmarks verify the solver on every release, and every calculation report carries the SHA-256 fingerprint of the analyzed model. The publisher cannot be held liable for use outside the normative scope, erroneous input data, or failure by the designer to verify National Annex parameters (EN 1990 through EN 1998). The publisher's aggregate financial liability is strictly capped at the license fees paid during the preceding twelve (12) months."
+
+#: src/routes/_marketing/legal.tsx
+#~ msgid "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+#~ msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
 
 #: src/routes/_studio/results.tsx
 msgid "Vérification EC3"

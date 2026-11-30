@@ -9,27 +9,37 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: src/emails/ProductDiscoveryEmail.tsx
+#~ msgid "site.email.productDiscovery.question"
+#~ msgstr "One question so we prioritize right: <strong>which Eurocode check or workflow takes you the most time today?</strong>"
+
+#. js-lingui-explicit-id
+#: src/emails/EmailLayout.tsx
+#~ msgid "site.email.footer.unsubscribe"
+#~ msgstr "Don't want these emails? <a href=\"{{unsubscribe}}\" class=\"text-accent underline\">Unsubscribe</a>."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.signature"
 msgstr "— The RDM Studio team"
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.signature"
 msgstr "— The RDM Studio team"
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.signature"
 msgstr "— The RDM Studio team"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.signature"
 msgstr "— The RDM Studio team"
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.step3"
 msgstr "(Optional) Upload your SVG/PNG logo for Firm Branding on all calculation notes"
 
@@ -57,21 +67,6 @@ msgstr "© {year} RDM Studio — runs entirely on your machine."
 #: src/routes/legal/page.tsx
 msgid "site.legal.nav.backHome"
 msgstr "← Back to home"
-
-#. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
-msgid "site.email.starterKit.tip1.title"
-msgstr "⌘K — Command Palette"
-
-#. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
-msgid "site.email.starterKit.tip3.title"
-msgstr "📄 Vector PDF (Takumi)"
-
-#. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
-msgid "site.email.starterKit.tip2.title"
-msgstr "📐 CalcTrace (KaTeX)"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -174,7 +169,7 @@ msgid "site.landing.branding.price"
 msgstr "€29"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.tipsTitle"
 msgstr "3 productivity tips for your first calculations"
 
@@ -224,7 +219,7 @@ msgid "site.landing.branding.b5"
 msgstr "Monthly subscription cancelable in one click · instant activation"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.tip1.desc"
 msgstr "Instant access to all actions (new model, EC3/EC5 checks, PDF export, branding edition)."
 
@@ -254,12 +249,12 @@ msgid "site.landing.bento.naval.metricLabel"
 msgstr "naval & lifting loads"
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.activationTitle"
 msgstr "Activation in 3 steps (offline)"
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.cta"
 msgstr "Activate Firm Branding (€29/month) →"
 
@@ -289,6 +284,11 @@ msgid "site.footer.docs.api"
 msgstr "API & validation"
 
 #. js-lingui-explicit-id
+#: ../../packages/emails/src/_components/EmailLayout.tsx
+msgid "site.email.header.tagline"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.tagline"
 msgstr "Local-first 3D structural engineering studio — Rust/WASM solver, Eurocodes EN 1990 → 1999, zero cloud."
@@ -314,14 +314,14 @@ msgid "site.leadMagnet.currentTool.robot"
 msgstr "Autodesk Robot Structural Analysis"
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
-msgid "site.email.productDiscovery.option5"
-msgstr "Other (just reply to this email)"
-
-#. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.currentTool.other"
 msgstr "Other software"
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
+msgid "site.email.productDiscovery.option5"
+msgstr "Other (just reply to this email)"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -389,27 +389,27 @@ msgid "site.landing.bento.multimaterial.tag.timber"
 msgstr "Timber GL24h"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.closing"
 msgstr "Happy calculating, and feel free to reply if you have a technical question — I read every message."
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.greeting"
 msgstr "Hi,"
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.greeting"
 msgstr "Hi,"
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.greeting"
 msgstr "Hi,"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.greeting"
 msgstr "Hi,"
 
@@ -427,6 +427,11 @@ msgstr "Consulting Firm / Structural Engineer"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.bracedFrame.title"
 msgstr "3-storey braced frame"
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/StarterKitEmail.tsx
+msgid "site.email.starterKit.tip2.title"
+msgstr "📐 CalcTrace (KaTeX)"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -479,12 +484,12 @@ msgid "site.landing.bento.cad.title"
 msgstr "Interactive 3D CAD + EC3 optimizer"
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.whatYouGet"
 msgstr "What the Pro license unlocks: Firm Branding (logo, executive page 1, SHA-256, DOCX export), unlimited models, priority support, and all future Eurocode checks (EC3-1-8 joints, EC7 footings, 2D shells, load takedown)."
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.featuresTitle"
 msgstr "What Firm Branding adds to your note"
 
@@ -519,7 +524,7 @@ msgid "site.calc.naval.faq.combine.a"
 msgstr "Each acceleration component becomes a variable action: the fundamental combination becomes G + az·g + ψ0,1·ay·g (+ ψ0,2·ax·g), with ψ0 taken from marine warranty rules or defined by the engineer, including sign reversals."
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.tip2.desc"
 msgstr "Every result shows the full formula, numerical values, and clickable normative reference — ready for the checker."
 
@@ -539,7 +544,7 @@ msgid "site.hero.slider.label"
 msgstr "Distributed load (kN)"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.steel"
 msgstr "Structural Steel (EC3)"
@@ -575,7 +580,7 @@ msgid "site.legal.liability.title"
 msgstr "Engineer Technical Liability Clause"
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.licenseLabel"
 msgstr "License key (copy-paste)"
 
@@ -590,7 +595,7 @@ msgid "site.calc.naval.s1.body"
 msgstr "12 t cargo package resting on two crossbeams (one cradle = 2 line supports), lifted with dynamic amplification az = 1.3 g and handling roll ay = 0.4 g. Each crossbeam carries half the amplified package weight:"
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.step2"
 msgstr "Paste the key above into the « Pro License » field → Validate"
 
@@ -610,7 +615,7 @@ msgid "site.calc.timber.faq.solver.q"
 msgstr "How does the solver verify timber members?"
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.preheader"
 msgstr "How to produce a checker-ready calculation note (Socotec / Apave) in 2 minutes"
 
@@ -660,12 +665,12 @@ msgid "site.hero.copy.label"
 msgstr "Copy link"
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.option3"
 msgstr "2D Shells & Plates FEM (slabs, walls, cylindrical shells — meshing, combinations)"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.shells"
 msgstr "2D FEM Plates & Shells"
@@ -674,6 +679,11 @@ msgstr "2D FEM Plates & Shells"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.tag.cqc"
 msgstr "CQC / SRSS"
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/StarterKitEmail.tsx
+msgid "site.email.starterKit.tip1.title"
+msgstr "⌘K — Command Palette"
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -686,7 +696,7 @@ msgid "site.calc.naval.s1.body2"
 msgstr "In the studio, these exact forces arise from the body acceleration field (0 ; 0.4 ; 1.3) × g applied to the entire cradle — member self-weight is automatically amplified too."
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.intro"
 msgstr "In consulting firms, the calculation note isn't just a deliverable — it's proof your structure holds up to the checker (Socotec, Apave, Bureau Veritas). RDM Studio just added « Firm Branding » so this note is ready to sign, no Word rework needed."
 
@@ -694,6 +704,11 @@ msgstr "In consulting firms, the calculation note isn't just a deliverable — i
 #: src/routes/legal/page.tsx
 msgid "site.legal.updated"
 msgstr "Last updated: November 2026 — v2.7.0."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
+msgid "site.email.productDiscovery.option4"
+msgstr "Load takedown multi-story → foundations"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -709,6 +724,11 @@ msgstr "Publication director: RDM Studio editorial lead. Static hosting provider
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.roleLabel"
 msgstr "Engineering discipline"
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/StarterKitEmail.tsx
+msgid "site.email.starterKit.roleHint"
+msgstr "You selected « {role} ». Recommended template to start:"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -767,7 +787,7 @@ msgid "site.landing.bento.fem2d.metricLabel"
 msgstr "2D finite elements"
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.feature3"
 msgstr "SHA-256 fingerprint of the .rdm model — full model ↔ note traceability"
 
@@ -822,14 +842,14 @@ msgid "site.landing.hero.explore"
 msgstr "Explore the 15 templates"
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.feature5"
 msgstr "Structured .docx export (native Word styles) — editable by the project lead before signature"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
-msgid "site.email.starterKit.tip3.desc"
-msgstr "Native A4 vector export with embedded fonts (Inter + JetBrains Mono), zero cloud dependency."
+#: ../../packages/emails/src/StarterKitEmail.tsx
+msgid "site.email.starterKit.tip3.title"
+msgstr "📄 Vector PDF (Takumi)"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -947,7 +967,12 @@ msgid "site.calc.naval.f2"
 msgstr "Fy = (m/2) · ay = 6,000 × 0.4 × 9.81 = 23.5 kN (roll / lateral shear)"
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
+msgid "site.email.starterKit.tip3.desc"
+msgstr "Native A4 vector export with embedded fonts (Inter + JetBrains Mono), zero cloud dependency."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.portalCta"
 msgstr "Manage subscription / Invoices / Cancel (1 click) →"
 
@@ -1027,12 +1052,12 @@ msgid "site.calc.naval.s3.body"
 msgstr "IPE 200 (Wpl,y = 220.6 cm³) in S355, Class 1 section in major-axis bending (flange c/t = 10.5 ≤ 33ε, web c/t = 23 ≤ 72ε with ε = √(235/355)):"
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.intro"
 msgstr "I'm one of the founders of RDM Studio. We're building the tool we wish we had when doing portal frames, timber beams, footings — and losing hours on repetitive checks or messy exports."
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.option1"
 msgstr "Joints & connections EC3-1-8 (profile database, bolt groups, welds)"
 
@@ -1047,7 +1072,7 @@ msgid "site.leadMagnet.successTitle"
 msgstr "Eurocode Starter Kit unlocked"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.subject"
 msgstr "Eurocode Starter Kit unlocked: cheat sheet + 5 .rdm models"
 
@@ -1107,7 +1132,7 @@ msgid "site.calc.naval.s3.body2"
 msgstr "Here lateral-torsional buckling is restrained by the cradle longitudinal girders; on an unrestrained crossbeam, χLT (§6.3.2) is checked automatically. In 6082-T6 aluminium, EN 1999-1-1 applies directly."
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.workflow"
 msgstr "The flow: open your model → ⌘K → « Edition & branding » → upload logo → click « Export PDF/DOCX note ». Two minutes. Zero cloud."
 
@@ -1172,7 +1197,7 @@ msgid "site.leadMagnet.currentToolLabel"
 msgstr "Main current software"
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.feature1"
 msgstr "Firm logo in header (SVG/PNG upload, auto-resized)"
 
@@ -1207,7 +1232,7 @@ msgid "site.showcase.mass"
 msgstr "Mass"
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.feature4"
 msgstr "Participating modal masses (EN 1998-1 §4.3.3.3.1) with Σm_x, Σm_y, Σm_z sums"
 
@@ -1342,12 +1367,12 @@ msgid "site.landing.bento.climatePushover.tag.snow"
 msgstr "Snow EN 1991-1-3"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.standards"
 msgstr "Standards covered: EN 1990, EN 1991-1-1/1-3/1-4, EN 1993-1-1/1-8, EN 1995-1-1, EN 1997-1, EN 1998-1"
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.subject"
 msgstr "Checker-ready calculation note (Socotec / Apave) — BET branding demo"
 
@@ -1412,7 +1437,7 @@ msgid "site.faq.free.a"
 msgstr "Yes. The Open Source edition is complete and free forever: 3D & 2D FEM solvers, Eurocodes, 15 engineering templates, and exports — zero account, zero throttling on node or member count, zero data sent to a server. Only the Engineering Firm Branding option (€29/month) customizes your results, A4 PDF notes, and .docx reports with your firm's visual identity."
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.step1"
 msgstr "Open RDM Studio → ⌘K → « Edition & branding »"
 
@@ -1447,7 +1472,7 @@ msgid "site.landing.opensource.edition.cta"
 msgstr "Open 3D studio →"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.openTemplate"
 msgstr "Open the {template} model in Studio →"
 
@@ -1457,12 +1482,12 @@ msgid "site.leadMagnet.openStudioLabel"
 msgstr "Open EC3 Portal Frame in Studio ↗"
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.ps"
 msgstr "P.S. — The free version keeps all EC3/EC5/EC8 checks. Branding (logo, page 1, SHA-256, DOCX) is the only Pro lock. You can test vector PDF export right now in Studio."
 
 #. js-lingui-explicit-id
-#: src/emails/BetSampleNoteEmail.tsx
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.feature2"
 msgstr "Page 1 — Executive summary: η_max (bending), δ_max/SLS, α_cr (LT buckling), f₁ (first mode)"
 
@@ -1517,7 +1542,7 @@ msgid "site.landing.branding.cta"
 msgstr "Customize my deliverables →"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.attachment"
 msgstr "Attachment: rdm-studio-eurocode-starter-kit.json"
 
@@ -1752,6 +1777,11 @@ msgid "site.calc.portal.faq.interaction.q"
 msgstr "When does interaction formula 6.61 or 6.62 apply?"
 
 #. js-lingui-explicit-id
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
+msgid "site.email.productDiscovery.questionBold"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.curve.q"
 msgstr "Which buckling curve applies to a rolled HEA column?"
@@ -1795,7 +1825,7 @@ msgid "site.calc.faq.title"
 msgstr "Frequently asked questions"
 
 #. js-lingui-explicit-id
-#: src/emails/EmailLayout.tsx
+#: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.footer.localFirst"
 msgstr "RDM Studio — Local-first structural engineering. Zero cloud. Your models, your data."
 
@@ -1855,19 +1885,14 @@ msgid "site.leadMagnet.subtitle"
 msgstr "Get our concise design checklists (buckling, LTB, EN 1998-1 spectra, EC7 footings) and load 5 benchmark models straight into RDM Studio."
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.replyCall"
 msgstr "Reply directly to this email — it lands in my personal inbox, not a ticket system. Every reply shapes the next sprint."
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.replyToHint"
 msgstr "Direct reply → {email}"
-
-#. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
-msgid "site.email.productDiscovery.option4"
-msgstr "Load takedown multi-story → foundations"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1938,6 +1963,11 @@ msgid "site.leadMagnet.currentTool.scia"
 msgstr "SCIA Engineer"
 
 #. js-lingui-explicit-id
+#: ../../packages/emails/src/_components/EmailLayout.tsx
+msgid "site.email.footer.unsubscribeCta"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.ec3.body"
 msgstr "Class 1–4 sections, χy / χz / χLT, Nb,Rd, Mc,Rd: every clause expands into a step-by-step KaTeX derivation verifiable by a peer reviewer, with model SHA-256 fingerprint."
@@ -1948,7 +1978,7 @@ msgid "site.legal.nav.aria"
 msgstr "Legal sections"
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.option2"
 msgstr "Footings & piles EC7 (bearing pressures, settlements, ULS/SLS checks)"
 
@@ -1963,7 +1993,7 @@ msgid "site.landing.branding.subtitle"
 msgstr "Deliver client-ready calculation reports under your firm's visual identity."
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.seismic"
 msgstr "Seismic & Footings (EC7/EC8)"
@@ -2032,7 +2062,7 @@ msgid "site.leadMagnet.orgTypeLabel"
 msgstr "Structure / Profile"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.role.timber"
 msgstr "Timber Structures (EC5)"
@@ -2141,19 +2171,19 @@ msgid "site.faq.solver.a"
 msgstr "A 6-DOF 3D Timoshenko beam solver (linear static, second-order P-Δ, Euler buckling, modal f₁..f₆, CQC/SRSS response spectrum, and nonlinear plastic-hinge pushover) paired with a 2D surface finite-element engine: Constrained Delaunay triangulation (CDT) mesher, CST plane stress/strain membrane, and 9-DOF DKT thin-plate bending (< 2% Navier analytical error). Everything is compiled to Rust/WASM and verified against 49 analytical benchmarks."
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.preheader"
 msgstr "One question to guide our roadmap: which Eurocode check takes you the most time?"
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.subject"
 msgstr "A quick question about your daily structural engineering work"
 
 #. js-lingui-explicit-id
-#: src/emails/ProductDiscoveryEmail.tsx
-msgid "site.email.productDiscovery.question"
-msgstr "One question so we prioritize right: <strong>which Eurocode check or workflow takes you the most time today?</strong>"
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
+msgid "site.email.productDiscovery.questionLead"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -2224,7 +2254,7 @@ msgid "site.leadMagnet.error.invalidEmail"
 msgstr "Please enter a valid work email address."
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.intro"
 msgstr "Here's your Eurocode starter pack — the technical cheat sheet (buckling, LT buckling, EN 1998-1 spectrum, EC7 footings) and 5 .rdm models ready to open in RDM Studio."
 
@@ -2234,22 +2264,22 @@ msgid "site.legal.rgpd.p4"
 msgstr "Your GDPR rights (access, rectification, erasure, portability) are exercised directly on your machine: .rdm export for portability, clearing local browser storage for erasure."
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.intro"
 msgstr "Your Pro subscription is active. Here's your Ed25519-signed license key — it works 100% offline, no network calls."
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.preheader"
 msgstr "Your Pro license key RDM-PRO-... + 3-step offline activation guide"
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
+#: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.preheader"
 msgstr "Your Eurocode starter kit + 5 .rdm models — ready to calculate"
 
 #. js-lingui-explicit-id
-#: src/emails/ProLicenseEmail.tsx
+#: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.subject"
 msgstr "Your RDM Studio Pro license is active — Ed25519 key inside"
 
@@ -2259,14 +2289,9 @@ msgid "site.leadMagnet.successBody"
 msgstr "Your 5 reference .rdm templates + Eurocode summary bundle are ready below."
 
 #. js-lingui-explicit-id
-#: src/emails/StarterKitEmail.tsx
-msgid "site.email.starterKit.roleHint"
-msgstr "You selected « {role} ». Recommended template to start:"
-
-#. js-lingui-explicit-id
-#: src/emails/EmailLayout.tsx
-msgid "site.email.footer.unsubscribe"
-msgstr "Don't want these emails? <a href=\"{{unsubscribe}}\" class=\"text-accent underline\">Unsubscribe</a>."
+#: ../../packages/emails/src/_components/EmailLayout.tsx
+msgid "site.email.footer.unsubscribePrompt"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx

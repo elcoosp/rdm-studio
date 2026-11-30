@@ -15,7 +15,8 @@
     "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
     "predev": "pnpm run sync:assets",
     "prebuild": "pnpm run sync:assets",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "email:dev": "pnpm --filter @rdm-studio/emails dev"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -26,12 +27,10 @@
     "@oxide-fw/react": "^0.18.0",
     "@oxide-fw/tailwind": "^0.18.0",
     "@rdm-studio/ui": "workspace:*",
-    "@react-email/components": "1.0.12",
-    "@react-email/render": "2.3.1",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
     "clsx": "2.1.1",
-    "lucide-react": "^1.19.0",
+    "lucide-react": "^1.84.0",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -40,20 +39,22 @@
     "sucrase": "^3.35.1",
     "tailwind-merge": "3.7.0",
     "tailwindcss": "^4.3.5",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "@rdm-studio/emails": "workspace:*"
   },
   "devDependencies": {
     "@lingui/cli": "6.11.0",
     "@lingui/format-po": "6.12.0",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
+    "react-email": "^6.11.17",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24"

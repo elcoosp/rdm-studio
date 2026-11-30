@@ -1,8 +1,8 @@
 import type { APIRoute } from "@oxide-fw/core";
 import { Resend } from "resend";
-import { StarterKitEmail } from "../src/emails/StarterKitEmail";
-import { BetSampleNoteEmail } from "../src/emails/BetSampleNoteEmail";
-import { ProductDiscoveryEmail } from "../src/emails/ProductDiscoveryEmail";
+import { StarterKitEmail, templateHint } from "@rdm-studio/emails/StarterKitEmail";
+import { BetSampleNoteEmail } from "@rdm-studio/emails/BetSampleNoteEmail";
+import { ProductDiscoveryEmail } from "@rdm-studio/emails/ProductDiscoveryEmail";
 import { activateSiteLocale, i18n } from "../src/i18n/i18n";
 import type { SiteLocale } from "../src/lib/i18nRoutes";
 
@@ -231,6 +231,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const { email, role, orgType, currentTool, locale, sourcePath, referrer } = validation.data;
+    activateSiteLocale(locale);
 
     if (!RESEND_API_KEY) {
       return new Response(JSON.stringify({ ok: true, mode: "dry-run" }), {
@@ -262,8 +263,8 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    const starterEmailHtml = await import("@react-email/render").then(({ render }) =>
-      render(StarterKitEmail({ locale, role, studioTemplateUrl: studioTemplateHref("portal-frame", locale) }))
+    const starterEmailHtml = await import("react-email").then(({ render }) =>
+      render(StarterKitEmail({ locale, role, studioTemplateUrl: studioTemplateHref(templateHint(role), locale) }))
     );
 
     await resend.emails.send({
@@ -285,7 +286,7 @@ export const POST: APIRoute = async ({ request }) => {
     const j3 = new Date(Date.now() + 3 * 86400_000).toISOString();
     const j7 = new Date(Date.now() + 7 * 86400_000).toISOString();
 
-    const betSampleHtml = await import("@react-email/render").then(({ render }) =>
+    const betSampleHtml = await import("react-email").then(({ render }) =>
       render(BetSampleNoteEmail({ locale, brandingUrl: brandingHref(locale) }))
     );
 
@@ -300,7 +301,7 @@ export const POST: APIRoute = async ({ request }) => {
       },
     });
 
-    const productDiscoveryHtml = await import("@react-email/render").then(({ render }) =>
+    const productDiscoveryHtml = await import("react-email").then(({ render }) =>
       render(ProductDiscoveryEmail({ locale, replyTo: FOUNDER_NOTIFY_EMAIL || "founder@rdm-studio.app" }))
     );
 

@@ -17,24 +17,11 @@
     "isolatedModules": true,
     "noEmit": true,
     "types": [
-      "node"
-    ],
-    "paths": {
-      "react": [
-        "./node_modules/react"
-      ],
-      "react/*": [
-        "./node_modules/react/*"
-      ],
-      "react-dom": [
-        "./node_modules/react-dom"
-      ],
-      "react-dom/*": [
-        "./node_modules/react-dom/*"
-      ]
-    },
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0"
+      "node",
+      "@types/react",
+      "@types/react-dom",
+      "@react-three/fiber"
+    ]
   },
   "include": [
     "src/**/*.ts",

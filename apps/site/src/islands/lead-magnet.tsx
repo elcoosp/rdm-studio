@@ -169,6 +169,10 @@ const STARTER_BUNDLE = {
 type OrgType = "bet" | "freelance" | "contractor" | "student_research";
 type CurrentTool = "none" | "robot" | "scia" | "advance_design" | "rfem" | "rdm6_excel" | "other";
 
+interface Props {
+  locale?: SiteLocale;
+}
+
 export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactElement {
   activateSiteLocale(locale);
   const [email, setEmail] = useState("");

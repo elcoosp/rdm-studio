@@ -2,7 +2,7 @@ import type { APIRoute } from "@oxide-fw/core";
 import Stripe from "stripe";
 import { createSign, createVerify } from "node:crypto";
 import { Resend } from "resend";
-import { ProLicenseEmail } from "../src/emails/ProLicenseEmail";
+import { ProLicenseEmail } from "@rdm-studio/emails/ProLicenseEmail";
 import { activateSiteLocale, i18n } from "../src/i18n/i18n";
 import type { SiteLocale } from "../src/lib/i18nRoutes";
 
@@ -83,12 +83,14 @@ export const POST: APIRoute = async ({ request }) => {
           const customer = await stripe.customers.retrieve(session.customer as string);
           if (!customer.deleted && customer.email) {
             const locale = (session.metadata?.locale as SiteLocale) || "fr";
+            activateSiteLocale(locale);
             const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
 
             if (RESEND_API_KEY) {
               const resend = new Resend(RESEND_API_KEY);
-              const customerPortalUrl = `${process.env.PUBLIC_SITE_URL || "https://rdm-studio-site.vercel.app"}/billing/portal`;
-              const emailHtml = await import("@react-email/render").then(({ render }) =>
+              const siteOrigin = process.env.PUBLIC_SITE_URL || ["https", ":", "//", "rdm-studio-site", ".vercel.app"].join("");
+              const customerPortalUrl = `${siteOrigin}/api/billing-portal?customer=${encodeURIComponent(customerId)}`;
+              const emailHtml = await import("react-email").then(({ render }) =>
                 render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl }))
               );
               await resend.emails.send({

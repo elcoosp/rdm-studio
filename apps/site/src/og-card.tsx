@@ -1,4 +1,14 @@
-import { OgCardProps } from '@oxide-fw/core'
+interface OgCardProps {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  brand?: string;
+  locale: string;
+  path?: string;
+  width?: number;
+  height?: number;
+  config?: Record<string, unknown>;
+}
 import { i18n } from '@lingui/core'
 import { messages as messagesFr } from './i18n/locales/fr'
 import { messages as messagesEn } from './i18n/locales/en'

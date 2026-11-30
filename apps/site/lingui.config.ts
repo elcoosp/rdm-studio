@@ -10,7 +10,7 @@ export default defineConfig({
   catalogs: [
     {
       path: "<rootDir>/src/i18n/locales/{locale}",
-      include: ["src"],
+      include: ["../../packages/emails/src", "src"],
       exclude: ["src/**/*.test.ts"],
     },
   ],

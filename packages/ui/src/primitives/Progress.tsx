@@ -9,16 +9,20 @@ import { cn } from "../lib/cn";
 export function UtilizationProgress({
   value,
   className,
+  "aria-label": ariaLabel,
 }: {
   /** Utilization ratio η in [0, 1+] — clamped visually to [0, 1]. */
   value: number;
   className?: string;
+  /** Accessible name for the progressbar (WCAG aria-progressbar-name). */
+  "aria-label"?: string;
 }) {
   const clamped = Math.min(1, Math.max(0, value));
   const fill = value <= 0.8 ? "bg-fea-mid" : value <= 1.0 ? "bg-fea-warn" : "bg-fea-max";
   return (
     <ProgressPrimitive.Root
       value={clamped * 100}
+      aria-label={ariaLabel}
       className={cn("h-1 w-full overflow-hidden rounded-[2px] bg-panel-subtle", className)}
     >
       <ProgressPrimitive.Track className="h-1 w-full">

@@ -78,7 +78,7 @@ function SummaryCard({
     <div className="flex flex-col items-center gap-1 p-3 rounded-[6px] border border-hairline bg-panel">
       <span className="font-data text-[11px] text-ink-muted">{label}</span>
       <span
-        className={`font-data text-[22px] font-semibold tabular-nums ${tone === "pass" ? "text-emerald-600" : tone === "fail" ? "text-rose-600" : "text-ink-primary"}`}
+        className={`font-data text-[22px] font-semibold tabular-nums ${tone === "pass" ? "text-emerald-700" : tone === "fail" ? "text-rose-600" : "text-ink-primary"}`}
       >
         {value}
       </span>
@@ -101,7 +101,7 @@ function ToleranceGauge({ pct }: { pct: number }) {
         style={{ width: `${Math.min(clamped / 2, 100)}%` }}
       />
       {isPass && (
-        <span className="absolute right-1 top-1/2 -translate-y-1/2 text-[8px] text-emerald-600 font-bold">
+        <span className="absolute right-1 top-1/2 -translate-y-1/2 text-[8px] text-emerald-800 font-bold">
           OK
         </span>
       )}

@@ -1,0 +1,123 @@
+import type { APIRoute } from "@oxide-fw/core";
+import Stripe from "stripe";
+import { createSign, createVerify } from "node:crypto";
+import { Resend } from "resend";
+import { ProLicenseEmail } from "../src/emails/ProLicenseEmail";
+import { activateSiteLocale, i18n } from "../src/i18n/i18n";
+import type { SiteLocale } from "../src/lib/i18nRoutes";
+
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
+const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
+const LICENSE_PRIVATE_KEY_B64 = process.env.LICENSE_PRIVATE_KEY_B64;
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "RDM Studio <onboarding@rdm-studio.app>";
+
+function signLicense(payload: string): string {
+  if (!LICENSE_PRIVATE_KEY_B64) {
+    throw new Error("LICENSE_PRIVATE_KEY_B64 not configured");
+  }
+  const privateKey = Buffer.from(LICENSE_PRIVATE_KEY_B64, "base64").toString("utf-8");
+  const signer = createSign("ed25519");
+  signer.update(payload);
+  signer.end();
+  const signature = signer.sign({ key: privateKey, format: "der", type: "pkcs8" });
+  return signature.toString("base64");
+}
+
+function verifyLicense(payload: string, signatureB64: string, publicKeyB64: string): boolean {
+  try {
+    const publicKey = Buffer.from(publicKeyB64, "base64").toString("utf-8");
+    const verifier = createVerify("ed25519");
+    verifier.update(payload);
+    verifier.end();
+    const signature = Buffer.from(signatureB64, "base64");
+    return verifier.verify({ key: publicKey, format: "der", type: "spki" }, signature);
+  } catch {
+    return false;
+  }
+}
+
+function generateLicenseKey(email: string, customerId: string, subscriptionId: string): string {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const payload = `RDM-PRO|${email}|${customerId}|${subscriptionId}|${issuedAt}`;
+  const signature = signLicense(payload);
+  return `${payload}.${signature}`;
+}
+
+export const POST: APIRoute = async ({ request }) => {
+  if (!STRIPE_SECRET_KEY || !STRIPE_WEBHOOK_SECRET) {
+    return new Response(JSON.stringify({ ok: false, error: "Stripe not configured" }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const stripe = new Stripe(STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
+  const body = await request.text();
+  const signature = request.headers.get("stripe-signature");
+
+  if (!signature) {
+    return new Response(JSON.stringify({ ok: false, error: "Missing stripe-signature" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(body, signature, STRIPE_WEBHOOK_SECRET);
+  } catch (err) {
+    console.error("Webhook signature verification failed:", err);
+    return new Response(JSON.stringify({ ok: false, error: "Invalid signature" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  try {
+    switch (event.type) {
+      case "checkout.session.completed": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        if (session.mode === "subscription" && session.subscription && session.customer) {
+          const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
+          const customer = await stripe.customers.retrieve(session.customer as string);
+          if (!customer.deleted && customer.email) {
+            const locale = (session.metadata?.locale as SiteLocale) || "fr";
+            const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
+
+            if (RESEND_API_KEY) {
+              const resend = new Resend(RESEND_API_KEY);
+              const customerPortalUrl = `${process.env.PUBLIC_SITE_URL || "https://rdm-studio-site.vercel.app"}/billing/portal`;
+              const emailHtml = await import("@react-email/render").then(({ render }) =>
+                render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl }))
+              );
+              await resend.emails.send({
+                from: RESEND_FROM_EMAIL,
+                to: customer.email,
+                subject: i18n._({ id: "site.email.proLicense.subject", message: "Votre licence RDM Studio Pro est activée — clé Ed25519 inside" }),
+                html: emailHtml,
+              });
+            }
+          }
+        }
+        break;
+      }
+      case "customer.subscription.deleted": {
+        const subscription = event.data.object as Stripe.Subscription;
+        console.log("Subscription cancelled:", subscription.id);
+        break;
+      }
+    }
+  } catch (err) {
+    console.error("Webhook handler error:", err);
+    return new Response(JSON.stringify({ ok: false, error: "Handler error" }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+};

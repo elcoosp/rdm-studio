@@ -14,7 +14,8 @@
     "i18n:compile": "lingui compile --typescript",
     "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
     "predev": "pnpm run sync:assets",
-    "prebuild": "pnpm run sync:assets"
+    "prebuild": "pnpm run sync:assets",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -25,6 +26,8 @@
     "@oxide-fw/react": "^0.18.0",
     "@oxide-fw/tailwind": "^0.18.0",
     "@rdm-studio/ui": "workspace:*",
+    "@react-email/components": "1.0.12",
+    "@react-email/render": "2.3.1",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
     "clsx": "2.1.1",
@@ -32,6 +35,8 @@
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "resend": "6.41.0",
+    "stripe": "23.2.0",
     "sucrase": "^3.35.1",
     "tailwind-merge": "3.7.0",
     "tailwindcss": "^4.3.5",
@@ -44,7 +49,11 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
-    "typescript": "^6.0.3"
+    "@vitejs/plugin-react-swc": "^4.3.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
   },
   "engines": {
     "node": ">=24"

@@ -7,10 +7,6 @@ import { LEAD_MAGNET_ENDPOINT, studioTemplateHref } from "../lib/env";
 import { trackLeadMagnetBundleDownloaded, trackLeadMagnetSubmitted } from "../lib/productTelemetry";
 import type { SiteLocale } from "../lib/i18nRoutes";
 
-interface Props {
-  locale?: SiteLocale;
-}
-
 const makeRdmProject = (
   name: string,
   nodes: { id: number; x: number; y: number; z: number }[],
@@ -140,7 +136,7 @@ const STARTER_BUNDLE = {
           { id: 1, x: 0, y: 0, z: 0 },
           { id: 2, x: 4, y: 0, z: 0 },
         ],
-        [{ id: 1, n1: 1, n2: 2, section_id: "HEA 200", material_id: "S235JR" }],
+        [{ id: 1, n1: 1, n2: 2, section_id: "HEA 200", material_id: "S355JR" }],
         [{ node_id: 1, ux: true, uy: true, uz: true, rx: true, ry: true, rz: true }],
         [{ kind: "Nodal", node_id: 2, case: "Q", fx: 0, fy: 0, fz: -18000, mx: 0, my: 0, mz: 0 }],
       ),
@@ -170,10 +166,15 @@ const STARTER_BUNDLE = {
   ],
 };
 
+type OrgType = "bet" | "freelance" | "contractor" | "student_research";
+type CurrentTool = "none" | "robot" | "scia" | "advance_design" | "rfem" | "rdm6_excel" | "other";
+
 export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactElement {
   activateSiteLocale(locale);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("steel_ec3");
+  const [orgType, setOrgType] = useState<OrgType>("bet");
+  const [currentTool, setCurrentTool] = useState<CurrentTool>("none");
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -216,7 +217,16 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
       void fetch(LEAD_MAGNET_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed, role, locale, source: "rdm-studio-site" }),
+        body: JSON.stringify({
+          email: trimmed,
+          role,
+          orgType,
+          currentTool,
+          locale,
+          sourcePath: window.location.pathname,
+          referrer: document.referrer || "",
+          bundle: STARTER_BUNDLE,
+        }),
         keepalive: true,
       }).catch(() => undefined);
     }
@@ -287,7 +297,7 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
               </div>
               <div>
                 <label htmlFor="lead-magnet-role" className="sr-only">
-                  <Trans id="site.leadMagnet.roleLabel" message="Discipline d’ingénierie" />
+                  <Trans id="site.leadMagnet.roleLabel" message="Discipline d'ingénierie" />
                 </label>
                 <SelectRoot value={role} onValueChange={(v) => { if (v) setRole(v); }}>
                   <SelectTrigger id="lead-magnet-role" data-testid="lead-magnet-role" className="h-9 w-full text-[12.5px]">
@@ -295,10 +305,10 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
                       {role === "steel_ec3"
                         ? i18n._({ id: "site.leadMagnet.role.steel", message: "Charpente métallique (EC3)" })
                         : role === "timber_ec5"
-                          ? i18n._({ id: "site.leadMagnet.role.timber", message: "Structure bois (EC5)" })
-                          : role === "seismic_ec8"
-                            ? i18n._({ id: "site.leadMagnet.role.seismic", message: "Sismique & Fondations (EC7/EC8)" })
-                            : i18n._({ id: "site.leadMagnet.role.shells", message: "Coques & Plaques FEM 2D" })}
+                        ? i18n._({ id: "site.leadMagnet.role.timber", message: "Structure bois (EC5)" })
+                        : role === "seismic_ec8"
+                        ? i18n._({ id: "site.leadMagnet.role.seismic", message: "Sismique & Fondations (EC7/EC8)" })
+                        : i18n._({ id: "site.leadMagnet.role.shells", message: "Coques & Plaques FEM 2D" })}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -313,6 +323,85 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
                     </SelectItem>
                     <SelectItem value="shells_fem">
                       {i18n._({ id: "site.leadMagnet.role.shells", message: "Coques & Plaques FEM 2D" })}
+                    </SelectItem>
+                  </SelectContent>
+                </SelectRoot>
+              </div>
+              <div>
+                <label htmlFor="lead-magnet-org-type" className="sr-only">
+                  <Trans id="site.leadMagnet.orgTypeLabel" message="Structure / Profil" />
+                </label>
+                <SelectRoot value={orgType} onValueChange={(v) => { if (v) setOrgType(v as OrgType); }}>
+                  <SelectTrigger id="lead-magnet-org-type" data-testid="lead-magnet-org-type" className="h-9 w-full text-[12.5px]">
+                    <SelectValue>
+                      {orgType === "bet"
+                        ? i18n._({ id: "site.leadMagnet.orgType.bet", message: "Bureau d'études / Ingénieur conseil" })
+                        : orgType === "freelance"
+                        ? i18n._({ id: "site.leadMagnet.orgType.freelance", message: "Ingénieur indépendant / Freelance" })
+                        : orgType === "contractor"
+                        ? i18n._({ id: "site.leadMagnet.orgType.contractor", message: "Entreprise de charpente / Construction" })
+                        : i18n._({ id: "site.leadMagnet.orgType.student", message: "Étudiant / Enseignement / Recherche" })}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="bet">
+                      {i18n._({ id: "site.leadMagnet.orgType.bet", message: "Bureau d'études / Ingénieur conseil" })}
+                    </SelectItem>
+                    <SelectItem value="freelance">
+                      {i18n._({ id: "site.leadMagnet.orgType.freelance", message: "Ingénieur indépendant / Freelance" })}
+                    </SelectItem>
+                    <SelectItem value="contractor">
+                      {i18n._({ id: "site.leadMagnet.orgType.contractor", message: "Entreprise de charpente / Construction" })}
+                    </SelectItem>
+                    <SelectItem value="student_research">
+                      {i18n._({ id: "site.leadMagnet.orgType.student", message: "Étudiant / Enseignement / Recherche" })}
+                    </SelectItem>
+                  </SelectContent>
+                </SelectRoot>
+              </div>
+              <div>
+                <label htmlFor="lead-magnet-current-tool" className="sr-only">
+                  <Trans id="site.leadMagnet.currentToolLabel" message="Logiciel actuel principal" />
+                </label>
+                <SelectRoot value={currentTool} onValueChange={(v) => { if (v) setCurrentTool(v as CurrentTool); }}>
+                  <SelectTrigger id="lead-magnet-current-tool" data-testid="lead-magnet-current-tool" className="h-9 w-full text-[12.5px]">
+                    <SelectValue>
+                      {currentTool === "none"
+                        ? i18n._({ id: "site.leadMagnet.currentTool.none", message: "Logiciel actuel (optionnel)" })
+                        : currentTool === "robot"
+                        ? i18n._({ id: "site.leadMagnet.currentTool.robot", message: "Autodesk Robot Structural Analysis" })
+                        : currentTool === "scia"
+                        ? i18n._({ id: "site.leadMagnet.currentTool.scia", message: "SCIA Engineer" })
+                        : currentTool === "advance_design"
+                        ? i18n._({ id: "site.leadMagnet.currentTool.advance", message: "Graitec Advance Design" })
+                        : currentTool === "rfem"
+                        ? i18n._({ id: "site.leadMagnet.currentTool.rfem", message: "Dlubal RFEM / RSTAB" })
+                        : currentTool === "rdm6_excel"
+                        ? i18n._({ id: "site.leadMagnet.currentTool.rdm6", message: "RDM6 / RDM7 / Feuilles Excel" })
+                        : i18n._({ id: "site.leadMagnet.currentTool.other", message: "Autre logiciel" })}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">
+                      {i18n._({ id: "site.leadMagnet.currentTool.none", message: "Logiciel actuel (optionnel)" })}
+                    </SelectItem>
+                    <SelectItem value="robot">
+                      {i18n._({ id: "site.leadMagnet.currentTool.robot", message: "Autodesk Robot Structural Analysis" })}
+                    </SelectItem>
+                    <SelectItem value="scia">
+                      {i18n._({ id: "site.leadMagnet.currentTool.scia", message: "SCIA Engineer" })}
+                    </SelectItem>
+                    <SelectItem value="advance_design">
+                      {i18n._({ id: "site.leadMagnet.currentTool.advance", message: "Graitec Advance Design" })}
+                    </SelectItem>
+                    <SelectItem value="rfem">
+                      {i18n._({ id: "site.leadMagnet.currentTool.rfem", message: "Dlubal RFEM / RSTAB" })}
+                    </SelectItem>
+                    <SelectItem value="rdm6_excel">
+                      {i18n._({ id: "site.leadMagnet.currentTool.rdm6", message: "RDM6 / RDM7 / Feuilles Excel" })}
+                    </SelectItem>
+                    <SelectItem value="other">
+                      {i18n._({ id: "site.leadMagnet.currentTool.other", message: "Autre logiciel" })}
                     </SelectItem>
                   </SelectContent>
                 </SelectRoot>
@@ -373,10 +462,10 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
                   </span>
                 </button>
 
-        <a
-        href={studioTemplateHref("portal-frame", locale)}
-        className="flex h-8 items-center justify-center rounded-[4px] bg-accent px-3 text-[12px] font-semibold text-white hover:bg-accent-hover"
-        >
+                <a
+                  href={studioTemplateHref("portal-frame", locale)}
+                  className="flex h-8 items-center justify-center rounded-[4px] bg-accent px-3 text-[12px] font-semibold text-white hover:bg-accent-hover"
+                >
                   <Trans id="site.leadMagnet.openStudioLabel" message="Ouvrir le portique EC3 dans le Studio ↗" />
                 </a>
               </div>

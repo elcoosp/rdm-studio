@@ -8,8 +8,8 @@ use std::hint::black_box;
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 
 use rdm_model::{
-    Beam, GlobalForces, Load, LoadCase, LoadKind, MaterialProperties, Node,
-    SectionProperties, SectionShape, Structure, Support,
+    Beam, GlobalForces, Load, LoadCase, LoadKind, MaterialProperties, Node, SectionProperties,
+    SectionShape, Structure, Support,
 };
 use rdm_shell::{ElasticMaterial, ShellModel};
 use rdm_solver::{

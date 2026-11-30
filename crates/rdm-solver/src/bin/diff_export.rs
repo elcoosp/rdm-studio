@@ -180,10 +180,7 @@ fn write(out: &Path, name: &str, payload: &str) {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let n_cases: usize = args.get(1).and_then(|v| v.parse().ok()).unwrap_or(200);
-    let out = PathBuf::from(
-        args.get(2)
-            .map_or("target/diff-cases", String::as_str),
-    );
+    let out = PathBuf::from(args.get(2).map_or("target/diff-cases", String::as_str));
     fs::create_dir_all(&out).unwrap_or_else(|e| panic!("mkdir {}: {e}", out.display()));
 
     let mut rng = Rng(0x5EED_2026_1129);

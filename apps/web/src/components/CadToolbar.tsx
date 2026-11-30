@@ -36,7 +36,17 @@ import type { CadModel } from "@/modeling/cadTools";
 import { trackProductEvent } from "@/lib/productTelemetry";
 import { SurfaceSlab } from "@/components/icons/EngineeringIcons";
 
-function ToolIcon({ Icon, size, className: _className, "aria-hidden": _ariaHidden }: { Icon: React.ComponentType<{ size?: number }>; size?: number; className?: string; "aria-hidden"?: boolean }) {
+function ToolIcon({
+  Icon,
+  size,
+  className: _className,
+  "aria-hidden": _ariaHidden,
+}: {
+  Icon: React.ComponentType<{ size?: number }>;
+  size?: number;
+  className?: string;
+  "aria-hidden"?: boolean;
+}) {
   return <Icon size={size} />;
 }
 
@@ -251,12 +261,7 @@ export function CadToolbar(): ReactElement {
                 className="cursor-pointer"
                 onSelect={() => runCommand(tool.id)}
               >
-                <ToolIcon
-                  Icon={tool.icon}
-                  size={15}
-                  className="text-ink-muted"
-                  aria-hidden
-                />
+                <ToolIcon Icon={tool.icon} size={15} className="text-ink-muted" aria-hidden />
                 {tool.label}
               </DropdownMenuItem>
             ))}

@@ -21,7 +21,10 @@ const VON_MISES_STOPS: [number, [number, number, number]][] = [
   [1.0, [0.86, 0.15, 0.15]],
 ];
 
-function lerpColor(t: number, stops: [number, [number, number, number]][]): [number, number, number] {
+function lerpColor(
+  t: number,
+  stops: [number, [number, number, number]][],
+): [number, number, number] {
   const clamped = Math.min(1, Math.max(0, t));
   for (let i = 1; i < stops.length; i++) {
     const upper = stops[i];
@@ -160,11 +163,7 @@ export function SurfaceMeshes({
       {wireframe && (
         <group>
           {surfaces.map((surface) => (
-            <SurfaceMeshBadge
-              key={surface.id}
-              surface={surface}
-              quality={surfaceMesh.quality}
-            />
+            <SurfaceMeshBadge key={surface.id} surface={surface} quality={surfaceMesh.quality} />
           ))}
         </group>
       )}
@@ -183,13 +182,8 @@ function SurfaceMeshBadge({ surface, quality }: SurfaceMeshBadgeProps) {
 
   return (
     <group data-testid="surface-mesh-badge">
-      <Html
-        position={[surface.polygon[0]?.[0] ?? 0, surface.polygon[0]?.[1] ?? 0, 0.5]}
-        center
-      >
-        <div
-          className="font-data pointer-events-none whitespace-nowrap rounded-[4px] border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]"
-        >
+      <Html position={[surface.polygon[0]?.[0] ?? 0, surface.polygon[0]?.[1] ?? 0, 0.5]} center>
+        <div className="font-data pointer-events-none whitespace-nowrap rounded-[4px] border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]">
           <span>quads</span>
           <span>·</span>
           <span>élancement {aspectRatio}</span>

@@ -2,5 +2,11 @@
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": ["src/wasm-pkg/**", "src/routeTree.gen.ts", "dist/**", "src/export/vendor/**"]
+  "ignorePatterns": [
+    "src/wasm-pkg/**",
+    "src/routeTree.gen.ts",
+    "dist/**",
+    "src/export/vendor/**",
+    "src/lib/domCaptureEngine.js"
+  ]
 }

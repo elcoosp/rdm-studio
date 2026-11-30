@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import {
   Button,
+  Checkbox,
   DialogContent,
   DialogHeader,
   DialogRoot,
@@ -111,7 +112,10 @@ export function FeedbackModal({ open, onClose }: Props) {
       description: description.trim(),
       createdAt: new Date().toISOString(),
       appVersion: APP_VERSION,
-      route: typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : "/",
+      route:
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : "/",
       viewport:
         typeof window !== "undefined"
           ? { width: window.innerWidth, height: window.innerHeight }
@@ -203,7 +207,12 @@ export function FeedbackModal({ open, onClose }: Props) {
   };
 
   return (
-    <DialogRoot open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+    <DialogRoot
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
       <DialogContent className="max-w-3xl overflow-hidden p-0" data-testid="feedback-modal">
         <DialogHeader className="flex flex-row items-center justify-between border-b border-hairline bg-panel-subtle px-5 py-3.5">
           <div>
@@ -290,7 +299,10 @@ export function FeedbackModal({ open, onClose }: Props) {
 
             <div className="space-y-2.5">
               <div>
-                <label htmlFor="feedback-title" className="mb-1 block text-[11.5px] font-medium text-ink-secondary">
+                <label
+                  htmlFor="feedback-title"
+                  className="mb-1 block text-[11.5px] font-medium text-ink-secondary"
+                >
                   <Trans>Titre court</Trans>
                 </label>
                 <Input
@@ -306,7 +318,10 @@ export function FeedbackModal({ open, onClose }: Props) {
                 />
               </div>
               <div>
-                <label htmlFor="feedback-desc" className="mb-1 block text-[11.5px] font-medium text-ink-secondary">
+                <label
+                  htmlFor="feedback-desc"
+                  className="mb-1 block text-[11.5px] font-medium text-ink-secondary"
+                >
                   <Trans>Description &amp; étapes de reproduction</Trans>
                 </label>
                 <Textarea
@@ -326,11 +341,10 @@ export function FeedbackModal({ open, onClose }: Props) {
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
                 <label className="flex cursor-pointer items-start gap-2 rounded-[4px] border border-hairline bg-panel p-2 text-[11.5px]">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={includeReplay}
-                    onChange={(e) => setIncludeReplay(e.target.checked)}
-                    className="mt-0.5 accent-accent"
+                    onCheckedChange={setIncludeReplay}
+                    className="mt-0.5"
                   />
                   <div>
                     <div className="font-medium text-ink-primary">
@@ -343,15 +357,14 @@ export function FeedbackModal({ open, onClose }: Props) {
                 </label>
 
                 <label className="flex cursor-pointer items-start gap-2 rounded-[4px] border border-hairline bg-panel p-2 text-[11.5px]">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={includeLogs}
-                    onChange={(e) => setIncludeLogs(e.target.checked)}
-                    className="mt-0.5 accent-accent"
+                    onCheckedChange={setIncludeLogs}
+                    className="mt-0.5"
                   />
                   <div>
                     <div className="font-medium text-ink-primary">
-                      <Trans>Logs console &amp; erreurs</Trans>
+                      <Trans>Logs console & erreurs</Trans>
                     </div>
                     <div className="font-data text-[10.5px] text-ink-muted">
                       {snapshot.logs.length} <Trans>entrées capturées</Trans>
@@ -360,11 +373,10 @@ export function FeedbackModal({ open, onClose }: Props) {
                 </label>
 
                 <label className="flex cursor-pointer items-start gap-2 rounded-[4px] border border-hairline bg-panel p-2 text-[11.5px]">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={includeProject}
-                    onChange={(e) => setIncludeProject(e.target.checked)}
-                    className="mt-0.5 accent-accent"
+                    onCheckedChange={setIncludeProject}
+                    className="mt-0.5"
                   />
                   <div>
                     <div className="font-medium text-ink-primary">
@@ -417,20 +429,28 @@ export function FeedbackModal({ open, onClose }: Props) {
               <div className="text-[12px] text-ink-secondary">
                 <Trans>Glissez-déposez un fichier</Trans>{" "}
                 <code className="font-data text-ink-primary">.rdm-bug.json</code>{" "}
-                <Trans>reçu d&apos;un collègue pour rejouer la session et charger son modèle.</Trans>
+                <Trans>
+                  reçu d&apos;un collègue pour rejouer la session et charger son modèle.
+                </Trans>
               </div>
               <input
                 ref={fileInputRef}
 
-      type="file"
-      accept=".json,.rdm-bug.json"
-      className="hidden"
-      onChange={(e) => {
-          const f = e.target.files?.item(0);
-          if (f) void handleLoadReplayFile(f);
-      }}
-      />
-              <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} className="gap-1.5">
+                type="file"
+                accept=".json,.rdm-bug.json"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.item(0);
+                  if (f) void handleLoadReplayFile(f);
+                }}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                className="gap-1.5"
+              >
                 <Upload size={13} aria-hidden />
                 <Trans>Choisir un fichier</Trans>
               </Button>
@@ -440,19 +460,32 @@ export function FeedbackModal({ open, onClose }: Props) {
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-hairline bg-panel-subtle px-3 py-2 text-[12px]">
                   <div>
                     <span className="font-semibold text-ink-primary">{loadedBundle.title}</span>
-                    <span className="font-data ml-1.5 text-[11px] text-ink-muted">(v{loadedBundle.appVersion} · {loadedBundle.route})</span>
+                    <span className="font-data ml-1.5 text-[11px] text-ink-muted">
+                      (v{loadedBundle.appVersion} · {loadedBundle.route})
+                    </span>
                   </div>
                   {loadedBundle.project ? (
-                    <Button type="button" variant="primary" size="sm" onClick={handleRestoreProjectFromBundle} className="gap-1.5">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={handleRestoreProjectFromBundle}
+                      className="gap-1.5"
+                    >
                       <FolderOpen size={13} aria-hidden />
                       <Trans>Charger le modèle dans l&apos;atelier</Trans>
                     </Button>
                   ) : null}
                 </div>
                 {loadedBundle.rrwebEvents && loadedBundle.rrwebEvents.length >= 2 ? (
-                  <div ref={playerHostRef} className="flex justify-center overflow-hidden rounded-[6px] border border-hairline bg-canvas p-2" />
+                  <div
+                    ref={playerHostRef}
+                    className="flex justify-center overflow-hidden rounded-[6px] border border-hairline bg-canvas p-2"
+                  />
                 ) : (
-                  <p className="text-[12px] text-ink-muted"><Trans>Aucune piste vidéo rrweb dans ce fichier.</Trans></p>
+                  <p className="text-[12px] text-ink-muted">
+                    <Trans>Aucune piste vidéo rrweb dans ce fichier.</Trans>
+                  </p>
                 )}
                 {loadedBundle.consoleLogs && loadedBundle.consoleLogs.length > 0 ? (
                   <div className="max-h-32 overflow-auto rounded-[6px] border border-hairline bg-canvas p-2.5 font-data text-[11px]">

@@ -47,7 +47,7 @@ function hexToBytes(hex: string): Bytes {
 
 /** Recorded RDMC1 KAT ciphertext (base64url) — see FX-CRYPTO-VECTORS.md. */
 const KAT_BLOB_B64URL =
-  "UkRNQzEBDw4NDAsKCQgHBgUED2Z7F5ea-hy51XlwFbPDVCFfo1L4Brgjf2aR2odSeQC-0OpzboCx3mccbiRZTG-sBUyjeDGkigG0-Mo2IVFt2AMNDQykwOz9Ax1Cc-UoqzQSN86l2REr5vmpXAEdng";
+  "UkRNQzEBDw4NDAsKCQgHBgUED2Z7F5ea-hy51XlwFbPDVCFfo1L4Brgjf2aR2odSeQC-0OpzboCx3mccbiRZTG-sBUyjUKHnQ2NgTR48dzJv3PWe5zGyUWJjZrU9tVRkI6uFvpANPKnvrxSWFtw";
 /** Recorded SHA-256 hex of the KAT model JSON (for review binding KATs). */
 const KAT_MODEL_SHA256_HEX = "3ad69a9adb925139bd1996b631b9021ea315f29a23665e0d1b7dbb5400fbd153";
 

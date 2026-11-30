@@ -51,7 +51,11 @@ export function startSessionRecorder(): void {
   };
 
   window.addEventListener("error", (ev) => {
-    pushLog("unhandled", [ev.message, ev.filename ? `${ev.filename}:${ev.lineno}:${ev.colno}` : "", ev.error]);
+    pushLog("unhandled", [
+      ev.message,
+      ev.filename ? `${ev.filename}:${ev.lineno}:${ev.colno}` : "",
+      ev.error,
+    ]);
   });
   window.addEventListener("unhandledrejection", (ev) => {
     pushLog("unhandled", ["UnhandledPromiseRejection:", ev.reason]);

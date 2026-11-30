@@ -81,7 +81,13 @@ export function SurfaceDrawGhost(): React.ReactElement | null {
       {/* Polygon fill */}
       {polygonGeometry && allPoints.length >= 3 && (
         <mesh geometry={polygonGeometry}>
-          <meshBasicMaterial color={FILL} side={THREE.DoubleSide} transparent opacity={0.3} depthWrite={false} />
+          <meshBasicMaterial
+            color={FILL}
+            side={THREE.DoubleSide}
+            transparent
+            opacity={0.3}
+            depthWrite={false}
+          />
         </mesh>
       )}
       {/* Vertex markers */}
@@ -97,10 +103,7 @@ export function SurfaceDrawGhost(): React.ReactElement | null {
       ))}
       {/* Live cursor marker */}
       {cursor !== null && (
-        <mesh
-          position={[cursor[0], cursor[1], cursor[2] + 0.01]}
-          data-testid="surface-cursor"
-        >
+        <mesh position={[cursor[0], cursor[1], cursor[2] + 0.01]} data-testid="surface-cursor">
           <circleGeometry args={[0.1, 8]} />
           <meshBasicMaterial color={ACCENT} transparent opacity={0.7} />
         </mesh>
@@ -121,7 +124,11 @@ export function SurfaceDrawGhost(): React.ReactElement | null {
             className="font-data pointer-events-none flex items-center gap-2 whitespace-nowrap rounded-[4px] border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]"
           >
             <span>Sommets: {points.length}</span>
-            {isClosed && <span className="rounded-[2px] bg-pass-bg px-1 font-semibold text-pass-text">Enter pour valider</span>}
+            {isClosed && (
+              <span className="rounded-[2px] bg-pass-bg px-1 font-semibold text-pass-text">
+                Enter pour valider
+              </span>
+            )}
           </div>
         </Html>
       )}

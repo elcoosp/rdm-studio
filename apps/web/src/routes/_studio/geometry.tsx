@@ -288,7 +288,10 @@ function GeometryPage() {
   };
 
   /** Calculate polygon area (m²) using shoelace formula. */
-  const calculateSurfaceArea = (polygon: [number, number, number][], holes: [number, number, number][][]): number => {
+  const calculateSurfaceArea = (
+    polygon: [number, number, number][],
+    holes: [number, number, number][][],
+  ): number => {
     const area = (pts: [number, number, number][]) => {
       let a = 0;
       for (let i = 0; i < pts.length; i++) {
@@ -739,7 +742,9 @@ function GeometryPage() {
           aria-label={t`Charge surfacique`}
         >
           <SurfacePressure size={16} />
-          <span className="hidden sm:inline ml-1"><Trans>Charge surfacique</Trans></span>
+          <span className="hidden sm:inline ml-1">
+            <Trans>Charge surfacique</Trans>
+          </span>
         </button>
       )}
       <div

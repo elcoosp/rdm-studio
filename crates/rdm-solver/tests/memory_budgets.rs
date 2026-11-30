@@ -28,8 +28,10 @@ fn probe_peak_mib(scenario: &str) -> usize {
     let peak = line
         .split_whitespace()
         .find_map(|tok| tok.strip_prefix("peak_heap="))
-        .map(|v| v.trim_end_matches(" MiB"))
-        .unwrap_or_else(|| panic!("unparsable probe line: {line}"));
+        .map_or_else(
+            || panic!("unparsable probe line: {line}"),
+            |v| v.trim_end_matches(" MiB"),
+        );
     peak.parse::<usize>()
         .unwrap_or_else(|e| panic!("unparsable peak in {line}: {e}"))
 }

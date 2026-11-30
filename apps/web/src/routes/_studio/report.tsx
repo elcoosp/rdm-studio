@@ -656,7 +656,8 @@ function useCompositeResults(defs: { name: string }[]): Record<string, Composite
   return results;
 }
 
-const fr3 = (v: number | null | undefined, digits = 3): string => typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
+const fr3 = (v: number | null | undefined, digits = 3): string =>
+  typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
 const EMPTY_CUSTOM_SECTIONS: never[] = [];
 
 /**

@@ -18,8 +18,12 @@ import { ValidationModal } from "@/components/ValidationModal";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { ProjectGalleryModal } from "@/components/ProjectGalleryModal";
 import { WhatsNewModal, WhatsNewTrigger } from "@/components/WhatsNewModal";
-const Fem2dStudioModal = lazy(() => import("@/components/Fem2dStudioModal").then((m) => ({ default: m.Fem2dStudioModal })));
-const ClimaticLoadsModal = lazy(() => import("@/components/ClimaticLoadsModal").then((m) => ({ default: m.ClimaticLoadsModal })));
+const Fem2dStudioModal = lazy(() =>
+  import("@/components/Fem2dStudioModal").then((m) => ({ default: m.Fem2dStudioModal })),
+);
+const ClimaticLoadsModal = lazy(() =>
+  import("@/components/ClimaticLoadsModal").then((m) => ({ default: m.ClimaticLoadsModal })),
+);
 // M16.15–M16.45: dynamics lens, footing studio, foundation table, signed
 // review and encrypted share — shell-level modals (⌘K + header triggers).
 import { DynamicsLensModal } from "@/components/DynamicsLensModal";
@@ -465,17 +469,45 @@ function StudioLayout() {
         </div>
       </header>
       {validationOpen ? <ValidationModal onClose={() => setValidationOpen(false)} /> : null}
-      {feedbackOpen ? <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} /> : null}
-      {whatsNewOpen ? <WhatsNewModal onClose={() => setWhatsNewOpen(false)} /> : null}
-      {fem2dOpen ? <Suspense fallback={null}><Fem2dStudioModal onClose={() => setFem2dOpen(false)} /></Suspense> : null}
-      {climaticOpen ? <Suspense fallback={null}><ClimaticLoadsModal onClose={() => setClimaticOpen(false)} /></Suspense> : null}
-      {dynamicsOpen ? <Suspense fallback={null}><DynamicsLensModal open onClose={() => setDynamicsOpen(false)} /></Suspense> : null}
-      {footingOpen ? <Suspense fallback={null}><FootingStudioModal open onClose={() => setFootingOpen(false)} /></Suspense> : null}
-      {foundationOpen ? (
-        <Suspense fallback={null}><FoundationTablePanel open onClose={() => setFoundationOpen(false)} /></Suspense>
+      {feedbackOpen ? (
+        <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
       ) : null}
-      {reviewOpen ? <Suspense fallback={null}><ReviewPanel open onClose={() => setReviewOpen(false)} /></Suspense> : null}
-      {shareOpen ? <Suspense fallback={null}><ShareSnapshotModal open onClose={() => setShareOpen(false)} /></Suspense> : null}
+      {whatsNewOpen ? <WhatsNewModal onClose={() => setWhatsNewOpen(false)} /> : null}
+      {fem2dOpen ? (
+        <Suspense fallback={null}>
+          <Fem2dStudioModal onClose={() => setFem2dOpen(false)} />
+        </Suspense>
+      ) : null}
+      {climaticOpen ? (
+        <Suspense fallback={null}>
+          <ClimaticLoadsModal onClose={() => setClimaticOpen(false)} />
+        </Suspense>
+      ) : null}
+      {dynamicsOpen ? (
+        <Suspense fallback={null}>
+          <DynamicsLensModal open onClose={() => setDynamicsOpen(false)} />
+        </Suspense>
+      ) : null}
+      {footingOpen ? (
+        <Suspense fallback={null}>
+          <FootingStudioModal open onClose={() => setFootingOpen(false)} />
+        </Suspense>
+      ) : null}
+      {foundationOpen ? (
+        <Suspense fallback={null}>
+          <FoundationTablePanel open onClose={() => setFoundationOpen(false)} />
+        </Suspense>
+      ) : null}
+      {reviewOpen ? (
+        <Suspense fallback={null}>
+          <ReviewPanel open onClose={() => setReviewOpen(false)} />
+        </Suspense>
+      ) : null}
+      {shareOpen ? (
+        <Suspense fallback={null}>
+          <ShareSnapshotModal open onClose={() => setShareOpen(false)} />
+        </Suspense>
+      ) : null}
       {/* Locked workstation shell — on md+ the main region NEVER page-
           scrolls (each route manages its own panes); on phones the stacked
           routes may scroll under the fixed tab bar. */}

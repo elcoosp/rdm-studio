@@ -5,8 +5,8 @@
 //!   [--commit <sha>] [--out <dir>]` (defaults: current `git rev-parse
 //! HEAD`, `docs/validation`).
 
-use std::path::Path;
 use std::fs;
+use std::path::Path;
 use std::path::PathBuf;
 
 use rdm_solver::validation_book::{BookEntry, build_book};

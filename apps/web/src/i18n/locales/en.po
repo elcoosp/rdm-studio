@@ -4498,7 +4498,7 @@ msgstr "Review"
 
 #: src/routes/_studio/report.tsx
 msgid "Revue signée"
-msgstr ""
+msgstr "Signed review"
 
 #: src/components/CommandPalette.tsx
 #: src/components/ReviewPanel.tsx
@@ -4613,7 +4613,7 @@ msgstr "Sélection, Magnétisme & Vue"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Sélectionner un matériau"
-msgstr ""
+msgstr "Select a material"
 
 #: src/releases/userChangelog.ts
 msgid "Sélectionnez un convoi préconfiguré ou saisissez vos essieux ; l'animation déplace le train le long de la travée."
@@ -4653,7 +4653,7 @@ msgstr "Select a member to edit its properties."
 
 #: src/routes/_studio/results.tsx
 msgid "Semelles"
-msgstr ""
+msgstr "Footings"
 
 #. placeholder {0}: ok.length
 #: src/components/FoundationTablePanel.tsx
@@ -4877,7 +4877,7 @@ msgstr "Footing Studio — EN 1997-1 / EC2"
 
 #: src/routes/_studio/results.tsx
 msgid "Studio semelles — EN 1997-1 / EC2 (Alt+F)"
-msgstr ""
+msgstr "Footing Studio — EN 1997-1 / EC2 (Alt+F)"
 
 #: src/components/CommandPalette.tsx
 msgid "Studio semelles (EN 1997-1 / EC2)"
@@ -5050,7 +5050,7 @@ msgstr "Foundation table"
 
 #: src/routes/_studio/results.tsx
 msgid "Tableau fondations — Descente de charges (Alt+B)"
-msgstr ""
+msgstr "Foundation table — Load takedown (Alt+B)"
 
 #: src/releases/userChangelog.ts
 msgid "Tables métrologiques"
@@ -5062,7 +5062,7 @@ msgstr "Tables métrologiques"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Taille de maille (m)"
-msgstr ""
+msgstr "Mesh size (m)"
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Taille estimée du lien"
@@ -5094,7 +5094,7 @@ msgstr "Max utilization"
 
 #: src/components/FeedbackModal.tsx
 msgid "Télécharger .rdm-bug.json"
-msgstr ""
+msgstr "Download .rdm-bug.json"
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Télécharger .rdmshare"
@@ -5114,7 +5114,7 @@ msgstr "Exact telemetry"
 
 #: src/routes/_studio/results.tsx
 msgid "Temporel"
-msgstr ""
+msgstr "Time-history"
 
 #: src/components/ValidationModal.tsx
 msgid "Temps WASM"
@@ -5143,7 +5143,7 @@ msgstr "Thermique & tirants"
 
 #: src/components/FeedbackModal.tsx
 msgid "Ticket GitHub pré-rempli"
-msgstr ""
+msgstr "Pre-filled GitHub issue"
 
 #: src/components/SettingsPopover.tsx
 msgid "Timoshenko"
@@ -5356,7 +5356,7 @@ msgstr "Validated"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Valider"
-msgstr ""
+msgstr "Validate"
 
 #: src/components/M14Panels.tsx
 msgid "Vb (kN)"
@@ -5608,7 +5608,7 @@ msgstr "Δ η"
 #: src/routes/_studio/geometry.tsx
 #: src/routes/_studio/loads.tsx
 msgid "ΣF = {totalForce} kN"
-msgstr ""
+msgstr "ΣF = {totalForce} kN"
 
 #: src/modeling/surfaceMesh.ts
 #~ msgid "ΣF = p·A vérifié à 1e-12"

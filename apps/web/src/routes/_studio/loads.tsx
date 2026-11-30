@@ -105,7 +105,10 @@ function memberLength(nodes: NodeData[], beam: { n1: number; n2: number }): numb
 }
 
 /** Calculate polygon area (m²) using shoelace formula. */
-function calculateSurfaceArea(polygon: [number, number, number][], holes: [number, number, number][][]): number {
+function calculateSurfaceArea(
+  polygon: [number, number, number][],
+  holes: [number, number, number][][],
+): number {
   const area = (pts: [number, number, number][]) => {
     let a = 0;
     for (let i = 0; i < pts.length; i++) {
@@ -899,7 +902,10 @@ function LoadsPage() {
                   <label className="text-xs font-medium text-ink-secondary" htmlFor="load-surface">
                     <Trans>Dalle / Paroi</Trans>
                   </label>
-                  <SelectRoot value={surfaceLoadSurfaceId ? String(surfaceLoadSurfaceId) : ""} onValueChange={(v) => setSurfaceLoadSurfaceId(v ? Number(v) : null)}>
+                  <SelectRoot
+                    value={surfaceLoadSurfaceId ? String(surfaceLoadSurfaceId) : ""}
+                    onValueChange={(v) => setSurfaceLoadSurfaceId(v ? Number(v) : null)}
+                  >
                     <SelectTrigger id="load-surface" className="h-8">
                       <SelectValue placeholder={<Trans>Choisir une surface</Trans>} />
                     </SelectTrigger>
@@ -926,7 +932,10 @@ function LoadsPage() {
                   >
                     <NumberFieldInput className="h-8" />
                   </NumberFieldRoot>
-                  <div data-testid="surface-load-force-result" className="font-data text-[11px] text-ink-muted mt-1">
+                  <div
+                    data-testid="surface-load-force-result"
+                    className="font-data text-[11px] text-ink-muted mt-1"
+                  >
                     {(() => {
                       const surfaces = useProjectStore.getState().project.structure.surfaces ?? [];
                       const surface = surfaces.find((s) => s.id === surfaceLoadSurfaceId);
@@ -943,7 +952,13 @@ function LoadsPage() {
         </div>
         <Button
           className="mt-2 w-full"
-          disabled={tab === "nodal" ? nodes.length === 0 : tab === "surface" ? (useProjectStore.getState().project.structure.surfaces ?? []).length === 0 : beams.length === 0}
+          disabled={
+            tab === "nodal"
+              ? nodes.length === 0
+              : tab === "surface"
+                ? (useProjectStore.getState().project.structure.surfaces ?? []).length === 0
+                : beams.length === 0
+          }
           onClick={add}
           data-testid={tab === "surface" ? "surface-load-apply" : undefined}
         >

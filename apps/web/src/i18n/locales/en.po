@@ -1084,11 +1084,11 @@ msgstr "Displayed combination"
 
 #: src/routes/_studio/report.tsx
 msgid "Combinaison caractéristique non pondérée (1,00G + 1,00Q)"
-msgstr ""
+msgstr "Unfactored characteristic combination (1.00G + 1.00Q)"
 
 #: src/routes/_studio/report.tsx
 msgid "Combinaison fondamentale EN 1990 §6.10 (γG = 1,35 · γQ = 1,50)"
-msgstr ""
+msgstr "EN 1990 §6.10 fundamental combination (γG = 1.35 · γQ = 1.50)"
 
 #: src/components/AdvancedPanels.tsx
 msgid "Combinaison modale"
@@ -2603,7 +2603,7 @@ msgstr "Self-weight is a dedicated case, toggleable and combinable without manua
 
 #: src/components/EncryptProjectModal.tsx
 msgid "Le projet sera chiffré avec Argon2id + XChaCha20-Poly1305 dans un conteneur <0>.rdmx</0>. Tout reste local sur votre machine."
-msgstr ""
+msgstr "The project will be encrypted with Argon2id + XChaCha20-Poly1305 in an <0>.rdmx</0> container. Everything stays local on your machine."
 
 #: src/releases/userChangelog.ts
 msgid "Le repère Z-up et les unités strictes (m, N, Pa) unifient saisie, calcul et rapport sans conversions."
@@ -2893,7 +2893,7 @@ msgstr "Inactive members (buckled / decompressed):"
 
 #: src/components/EncryptProjectModal.tsx
 msgid "Mémoriser ici (cet onglet uniquement, effacée après {IDLE_LOCK_MINUTES} min d'inactivité)"
-msgstr ""
+msgstr "Remember here (this tab only, cleared after {IDLE_LOCK_MINUTES} min of inactivity)"
 
 #: src/components/CommandPalette.tsx
 msgid "Mentions légales"
@@ -3852,7 +3852,7 @@ msgstr "RDM6 / RDM7 (Debard)"
 
 #: src/routes/_studio/report.tsx
 msgid "Réactions d'appuis ELS / non pondérées (kN / kN·m)"
-msgstr ""
+msgstr "SLS / unfactored support reactions (kN / kN·m)"
 
 #: src/routes/_studio/report.tsx
 msgid "Réactions d'appuis ELU (kN / kN·m)"

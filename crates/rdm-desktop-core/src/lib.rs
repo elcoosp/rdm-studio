@@ -15,9 +15,12 @@
 //! - [`recent`]: recent-files list + the OS-keyring seam (M18.14, M18.22).
 //! - [`license`]: offline Ed25519 licence verification (M18.30).
 //! - [`updates`]: signed offline update-manifest verification (M18.24).
+//! - [`crashlog`]: local-only panic hook + sanitized crash diagnostics
+//!   written to `<app_data_dir>/crash-logs/` (M18.38, zero egress).
 
 pub mod capabilities;
 pub mod commands;
+pub mod crashlog;
 pub mod license;
 pub mod recent;
 pub mod save;

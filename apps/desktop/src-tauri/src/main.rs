@@ -63,7 +63,35 @@ impl From<&rdm_api::support::ApiFault> for FaultDto {
     }
 }
 
+/// M18.38: resolves the per-user application data directory the same way
+/// Tauri does (`identifier`-suffixed, no external crate), so the panic
+/// hook can be installed **before** the Tauri builder runs.
+#[cfg(not(target_arch = "wasm32"))]
+fn app_data_dir() -> PathBuf {
+    let base = if cfg!(target_os = "windows") {
+        std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"))
+    } else if cfg!(target_os = "macos") {
+        std::env::var_os("HOME")
+            .map(|home| PathBuf::from(home).join("Library/Application Support"))
+            .unwrap_or_else(|| PathBuf::from("/tmp"))
+    } else {
+        std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .or_else(|| {
+                std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share"))
+            })
+            .unwrap_or_else(|| PathBuf::from("/tmp"))
+    };
+    base.join("fr.rdm-studio.desktop")
+}
+
 fn main() {
+    // M18.38: sanitized local crash logs under `<app_data_dir>/crash-logs/`
+    // — installed before the shell starts so an early panic is captured
+    // too. Local filesystem only; zero network egress (M18.31 contract).
+    rdm_desktop_core::crashlog::install_panic_hook(app_data_dir());
     tauri::Builder::default()
         .manage(EngineState {
             engine: DesktopEngine::new(),

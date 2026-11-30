@@ -1,6 +1,6 @@
 ---
-title: Dynamique, fondations et revues signées
-description: Exécuter des simulations sismiques temporelles Newmark-β (AT2/ESM/CSV), dimensionner les semelles isolées et filantes selon EN 1992-1-1 et EN 1997-1, et échanger des revues signées Ed25519 hors-ligne.
+title: "Dynamique, fondations & revues"
+description: "Analyse dynamique temporelle (Newmark-β), dimensionnement des semelles superficielles EN 1997-1 et revues de projet signées."
 sidebar:
   order: 8
 ---
@@ -27,3 +27,19 @@ Ouvrez la lentille Fondations à l'Étape 4 pour dimensionner les semelles béto
 
 - Liens de projet chiffrés (`.rdmshare` / `#k=…`) : chiffre l'archive `.rdm` dans le navigateur en AES-256-GCM ; la clé de déchiffrement reste dans le fragment d'URL (`#k=…`) et n'est jamais transmise sur le réseau.
 - Notes de revue signées (`.rdmreview`) : les vérificateurs ajoutent des observations horodatées signées par clé Ed25519 et exportent un fichier `.rdmreview` vérifiable intégralement hors-ligne.
+
+## Paramètres canoniques Newmark-β & EN 1997-1
+
+```json
+{
+  "newmark": {
+    "beta": 0.25,
+    "gamma": 0.5,
+    "dt_s": 0.01
+  },
+  "footing_ec7": {
+    "design_approach": "DA2",
+    "gamma_rv": 1.4
+  }
+}
+```

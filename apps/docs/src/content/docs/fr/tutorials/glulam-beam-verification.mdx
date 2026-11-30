@@ -1,6 +1,6 @@
 ---
-title: Poutre lamellé-collé GL24h — EN 1995 Flexion, cisaillement & vibration
-description: Modelez une poutre GL24h 12 m simplement appuyée, lancez la vérification EN 1995-1-1 pour la flexion fm,k, le cisaillement fv,k et la vibration avec coefficient de fluage kdef. Exportez la note de calcul EN 1995.
+title: "Poutre bois GL24h (EN 1995)"
+description: "Vérifiez une poutre en bois lamellé-collé GL24h selon l'EN 1995-1-1 : flexion fm,d, cisaillement fv,d, flèche avec fluage et vibration."
 sidebar:
   order: 4
 ---
@@ -118,3 +118,14 @@ Au **Rapport**, le PDF vectoriel contient :
 - [Portique acier : Workflow EC3 complet](/fr/tutorials/portal-frame-workflow/)
 - [Poutre mixte IPE + Béton : EN 1994 Connexion cisaillement partiel](/fr/tutorials/composite-beam-verification/)
 - [Berceau naval : Vent + Neige + Champs d'accélération](/fr/tutorials/naval-cradle-verification/)
+
+## Paramètres canoniques EN 1995-1-1
+
+```json
+{
+  "template": "glulam-beam",
+  "material": "GL24h",
+  "service_class": 1,
+  "k_def": 0.8
+}
+```

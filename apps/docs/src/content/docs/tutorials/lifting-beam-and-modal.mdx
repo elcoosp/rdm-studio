@@ -1,6 +1,6 @@
 ---
 title: Lifting beam with modal analysis
-description: Model a naval lifting beam, run the modal solver for f₁..f₆ eigenfrequencies, animate the first mode, and read the EC3 lateral-torsional buckling check on the governing flange.
+description: "Design a steel spreader lifting beam with lateral-torsional buckling χLT (EN 1993-1-1) and modal natural frequencies f1..f6."
 sidebar:
   order: 5
 ---
@@ -100,3 +100,13 @@ At **Rapport**, generate the Takumi PDF. The note includes:
 - Model regulated wind and seismic combinations: [Multi-storey wind & seismic](/tutorials/multi-storey-wind-seismic/).
 - Deep-dive into the CalcTrace tree: [EC3 check and optimizer](/guides/ec3-check-and-optimizer/).
 - Benchmark the 49 analytical validation cases: [Validation benchmarks](/reference/validation-benchmarks/).
+
+## Canonical modal preset
+
+```json
+{
+  "template": "lifting-beam",
+  "modal_modes": 6,
+  "dynamic_factor_phi": 1.3
+}
+```

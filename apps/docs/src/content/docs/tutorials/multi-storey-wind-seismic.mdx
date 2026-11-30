@@ -1,6 +1,6 @@
 ---
-title: Multi-storey frame with wind & seismic
-description: Build a 4-storey office frame, apply EN 1991-1-4 wind and EN 1998-1 seismic combinations, run the P-Δ solver, and read the inter-storey drift and EC3 column utilization rates.
+title: "Multi-storey wind & seismic"
+description: "Model a 3-storey braced steel frame under EN 1991-1-4 wind and EN 1998-1 response spectrum (CQC/SRSS) with inter-storey drift checks."
 sidebar:
   order: 6
 ---
@@ -129,3 +129,13 @@ At **Rapport**, the Takumi PDF assembles:
 - Explore the Pareto optimizer on the governing columns: [EC3 check and optimizer](/guides/ec3-check-and-optimizer/).
 - Add fire verification (EC3-1-2) to the same model: [Multi-material checks](/guides/advanced-analyses/).
 - Benchmark the solver against the 49 analytical cases: [Validation benchmarks](/reference/validation-benchmarks/).
+
+## Canonical EN 1998-1 & EN 1991-1-4 preset
+
+```json
+{
+  "template": "braced-frame",
+  "seismic_combination": "CQC",
+  "wind_zone": 2
+}
+```

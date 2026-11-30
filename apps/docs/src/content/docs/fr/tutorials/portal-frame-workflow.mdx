@@ -1,6 +1,6 @@
 ---
-title: Portique acier 18 m — Du gabarit à la note signée
-description: Parcours complet — chargez le gabarit portique 18 m, lancez le solveur Timoshenko, lisez les taux EC3 par barreau et exportez le PDF A4 vectoriel avec branding du bureau d'études et empreinte SHA-256.
+title: "Portique acier 18 m (EN 1993)"
+description: "Parcours complet d'un portique acier de 18 m : gabarit, neige/vent EN 1991, vérification EC3, optimiseur Pareto et note PDF signée."
 sidebar:
   order: 3
 ---
@@ -90,3 +90,14 @@ Générez le PDF, le `.docx` ou copiez les tableaux en TSV.
 - [Berceau naval : Vent + Neige + Champs d'accélération](/fr/tutorials/naval-cradle-verification/)
 - [Poutre bois GL24h : EN 1995 Flexion + Cisaillement + Vibration](/fr/tutorials/glulam-beam-verification/)
 - [Poutre mixte IPE + Béton : EN 1994 Connexion cisaillement partiel](/fr/tutorials/composite-beam-verification/)
+
+## Configuration canonique
+
+```json
+{
+  "template": "portal-frame",
+  "span_m": 18,
+  "column_section": "HEA 200",
+  "rafter_section": "IPE 300"
+}
+```

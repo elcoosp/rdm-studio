@@ -1,6 +1,6 @@
 ---
-title: Naval & lifting transport cradle under (ax, ay, az) × g accelerations
-description: Model a lifting and transport cradle for a 12 t cargo under combined acceleration fields, verify the transverses in S355 steel and aluminium 6082-T6, and export the certified note. Full EN 1990 + EN 1993/1999 workflow.
+title: "Naval cradle (ax,ay,az)·g loads"
+description: "Verify an S355 naval transport and lifting cradle under 3D acceleration fields (ax, ay, az) × g to DNV rules and EN 1993-1-1."
 sidebar:
   order: 2
 ---
@@ -103,3 +103,16 @@ model state.
 - [Advanced analyses](/guides/advanced-analyses/) — modal frequencies and seismic spectra
   for transport dynamics.
 - [Reports and BIM exports](/guides/reports-and-bim-exports/) — deliver the certified note.
+
+## Canonical DNV acceleration preset
+
+```json
+{
+  "template": "naval-cradle",
+  "acceleration_g": {
+    "ax": 0.8,
+    "ay": 0.6,
+    "az": -1.5
+  }
+}
+```

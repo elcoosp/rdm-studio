@@ -1,6 +1,6 @@
 ---
-title: Portique multi-étages vent & sismique
-description: Construire un portique de bureaux 4 étages, appliquer les combinaisons vent EN 1991-1-4 et sismique EN 1998-1, lancer le solveur P-Δ et lire les dévers inter-étages et les taux d'utilisation EC3 des poteaux.
+title: "Portique multi-étages EC1/EC8"
+description: "Modélisez un bâtiment R+2 contreventé sous vent EN 1991-1-4 et spectre sismique EN 1998-1 (CQC/SRSS) avec dérive inter-étages."
 sidebar:
   order: 6
 ---
@@ -129,3 +129,13 @@ Le pic `η = 0,93` sur le poteau interne C3 du rez-de-chaussée est piloté par 
 - Explorer l'optimiseur Pareto sur les poteaux gouvernants : [Vérification EC3 et optimiseur](/fr/guides/ec3-check-and-optimizer/).
 - Ajouter la vérification feu (EC3-1-2) au même modèle : [Vérifications multi-matériaux](/fr/guides/advanced-analyses/).
 - Benchmarker le solveur contre les 49 cas analytiques : [Benchmarks de validation](/fr/reference/validation-benchmarks/).
+
+## Paramètres canoniques EN 1998-1 & EN 1991-1-4
+
+```json
+{
+  "template": "braced-frame",
+  "seismic_combination": "CQC",
+  "wind_zone": 2
+}
+```

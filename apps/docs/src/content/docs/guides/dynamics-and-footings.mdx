@@ -1,6 +1,6 @@
 ---
-title: Dynamics, footings and signed reviews
-description: Run Newmark-β time-history earthquake simulations (AT2/ESM/CSV), size isolated and strip concrete footings to EN 1992-1-1 and EN 1997-1, and exchange Ed25519-signed offline review packages.
+title: "Dynamics, footings & reviews"
+description: "Time-history dynamic integration (Newmark-β), EN 1997-1 shallow pad footing design, and cryptographically signed project reviews."
 sidebar:
   order: 8
 ---
@@ -27,3 +27,19 @@ Open the Fondations lens in Step 4 to size concrete spread footings directly fro
 
 - Encrypted project links (`.rdmshare` / `#k=…`): encrypts the compressed `.rdm` payload in the browser with AES-256-GCM; the decryption key stays in the URL hash fragment (`#k=…`) and never leaves your workstation over HTTP.
 - Signed review notes (`.rdmreview`): reviewers attach timestamped comments signed with an Ed25519 keypair and export a portable `.rdmreview` bundle verifiable completely offline.
+
+## Canonical Newmark-β & EN 1997-1 preset
+
+```json
+{
+  "newmark": {
+    "beta": 0.25,
+    "gamma": 0.5,
+    "dt_s": 0.01
+  },
+  "footing_ec7": {
+    "design_approach": "DA2",
+    "gamma_rv": 1.4
+  }
+}
+```

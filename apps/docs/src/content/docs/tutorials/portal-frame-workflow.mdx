@@ -1,6 +1,6 @@
 ---
-title: Steel Portal Frame — From Template to Signed Note
-description: Complete walkthrough — load the 18 m portal frame template, run the Timoshenko solver, read EC3 verification rates per member, and export a vector PDF A4 with firm branding and SHA-256 fingerprint.
+title: "Steel portal frame (EN 1993)"
+description: "End-to-end 18 m steel portal frame workflow: template, EN 1991 snow/wind, EC3 check, Pareto optimizer, and signed PDF report."
 sidebar:
   order: 3
 ---
@@ -90,3 +90,14 @@ Generate PDF, `.docx`, or copy tables as TSV.
 - [Naval Cradle: Wind + Snow + Acceleration Fields](/tutorials/naval-cradle-verification/)
 - [Timber GL24h Beam: EN 1995 Bending + Shear + Vibration](/tutorials/glulam-beam-verification/)
 - [Composite IPE + Concrete: EN 1994 Partial Shear Connection](/tutorials/composite-beam-verification/)
+
+## Canonical template preset
+
+```json
+{
+  "template": "portal-frame",
+  "span_m": 18,
+  "column_section": "HEA 200",
+  "rafter_section": "IPE 300"
+}
+```

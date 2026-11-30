@@ -45,7 +45,8 @@
       "types": "./dist/lib/cn.d.ts",
       "import": "./dist/lib/cn.js",
       "default": "./dist/lib/cn.js"
-    }
+    },
+    "./tokens-base.css": "./src/tokens-base.css"
   },
   "scripts": {
     "build": "tsdown",

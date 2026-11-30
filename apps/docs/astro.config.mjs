@@ -14,7 +14,7 @@ export default await defineDocsConfig({
   site: docsUrl,
   domain: new URL(docsUrl).hostname,
   github: 'elcoosp/rdm-studio',
-  title: 'RDM Studio Docs',
+  title: 'RDM Studio',
   description:
     'Official documentation of RDM Studio — the local-first 3D structural Eurocode workstation: tutorials, guides, normative reference and solver architecture.',
   logoPath: './src/assets/logo.png',
@@ -48,9 +48,6 @@ export default await defineDocsConfig({
   },
   extraStarlight: {
     logo: { src: './src/assets/logo.png', alt: 'RDM Studio' },
-    components: {
-      ThemeProvider: './src/components/ForceLightTheme.astro',
-    },
     head: [
       process.env.PUBLIC_UMAMI_WEBSITE_ID ? {
         tag: 'script',

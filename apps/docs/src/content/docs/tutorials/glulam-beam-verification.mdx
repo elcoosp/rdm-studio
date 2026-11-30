@@ -1,6 +1,6 @@
 ---
-title: Glulam GL24h Beam — EN 1995 Bending, Shear & Vibration
-description: Model a 12 m simply supported GL24h glulam beam, run EC5 verification for bending fm,k, shear fv,k, and vibration serviceability with creep factor kdef. Export EN 1995 calculation note.
+title: "Glulam GL24h beam (EN 1995)"
+description: "Verify a GL24h glulam timber beam to EN 1995-1-1: bending fm,d, shear fv,d, long-term creep deflection kdef, and floor vibration."
 sidebar:
   order: 4
 ---
@@ -118,3 +118,14 @@ At **Rapport**, the vector PDF includes:
 - [Portal Frame: Steel EC3 Full Workflow](/tutorials/portal-frame-workflow/)
 - [Composite IPE + Concrete: EN 1994 Partial Shear Connection](/tutorials/composite-beam-verification/)
 - [Naval Cradle: Wind + Snow + Acceleration Fields](/tutorials/naval-cradle-verification/)
+
+## Canonical EN 1995-1-1 preset
+
+```json
+{
+  "template": "glulam-beam",
+  "material": "GL24h",
+  "service_class": 1,
+  "k_def": 0.8
+}
+```

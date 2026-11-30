@@ -1,6 +1,6 @@
 ---
-title: Berceau de transport naval & levage sous accélérations (ax, ay, az) × g
-description: Modéliser un berceau de levage et de transport pour un colis de 12 t sous champs d'accélération combinés, vérifier les transverses en S355 puis en aluminium 6082-T6, et exporter la note certifiée. Workflow complet EN 1990 + EN 1993/1999.
+title: "Berceau naval sous (ax,ay,az)·g"
+description: "Vérifiez un berceau de transport et levage naval en S355 sous champ d'accélération 3D (ax, ay, az) × g selon DNV et EN 1993-1-1."
 sidebar:
   order: 2
 ---
@@ -106,3 +106,16 @@ deux matériaux côte à côte ; l'empreinte SHA-256 lie la note à l'état exac
 - [Analyses avancées](/fr/guides/advanced-analyses/) — fréquences modales et spectres
   sismiques pour la dynamique de transport.
 - [Notes de calcul et exports BIM](/fr/guides/reports-and-bim-exports/) — livrer la note certifiée.
+
+## Champ d'accélération 3D canonique
+
+```json
+{
+  "template": "naval-cradle",
+  "acceleration_g": {
+    "ax": 0.8,
+    "ay": 0.6,
+    "az": -1.5
+  }
+}
+```

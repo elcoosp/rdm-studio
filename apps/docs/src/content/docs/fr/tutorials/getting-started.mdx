@@ -1,6 +1,6 @@
 ---
 title: Premier portique 3D en 5 minutes
-description: Parcours complet pour débutants — ouvrir RDM Studio, charger le modèle rapide portique, lancer le solveur, lire les taux EC3 et exporter la note A4. Aucune expérience préalable en éléments finis requise.
+description: "Modélisez, chargez, résolvez et vérifiez votre premier portique métallique 3D selon l'Eurocode 3 en moins de 5 minutes."
 sidebar:
   order: 1
 ---
@@ -89,3 +89,13 @@ résolu. Générez le PDF A4 vectoriel (rendeur Takumi à polices embarquées) o
 - Construire des combinaisons réglementaires : [Charges et combinaisons](/fr/guides/loads-and-combinations/).
 - Approfondir la vérification EC3 et l'optimiseur :
   [Vérification EC3 et optimiseur](/fr/guides/ec3-check-and-optimizer/).
+
+## Gabarit JSON canonique
+
+```json
+{
+  "template": "portal-frame",
+  "national_annex": "FR",
+  "self_weight_enabled": true
+}
+```

@@ -1,6 +1,6 @@
 ---
-title: Poutre de levage avec analyse modale
-description: Modéliser une ber de levage navale, lancer le solveur modal pour les fréquences f₁..f₆, animer le premier mode et lire la vérification EC3 de flambement latéral-torsion sur l'aile gouvernante.
+title: "Poutre de levage & modal"
+description: "Dimensionnez un palonnier de levage en acier avec déversement χLT (EN 1993-1-1) et extraction des fréquences propres modales f1..f6."
 sidebar:
   order: 5
 ---
@@ -100,3 +100,13 @@ Le taux d'utilisation EC3 `η = Med / Mb,Rd` s'affiche en badge. Pour ce modèle
 - Modéliser le vent et le sismique réglementaires : [Multi-étages vent & sismique](/fr/tutorials/multi-storey-wind-seismic/).
 - Approfondir l'arbre CalcTrace : [Vérification EC3 et optimiseur](/fr/guides/ec3-check-and-optimizer/).
 - Parcourir les 49 benchmarks analytiques de validation : [Benchmarks de validation](/fr/reference/validation-benchmarks/).
+
+## Paramètres canoniques modal
+
+```json
+{
+  "template": "lifting-beam",
+  "modal_modes": 6,
+  "dynamic_factor_phi": 1.3
+}
+```

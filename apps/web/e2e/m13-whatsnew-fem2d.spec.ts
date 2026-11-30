@@ -36,7 +36,7 @@ test("M13.1 Nouveautés dialog: timeline, GitHub pill, watermark & spotlight tou
   // Semi-transparent isometric illustration watermark on the hero pane.
   const watermark = page.getByTestId("whats-new-illustration");
   await expect(watermark).toBeAttached();
-  await expect(watermark).toHaveClass(/opacity-15/);
+  await expect(watermark).toHaveClass(/opacity-30/);
   // Back to the current release: `Voir dans l'interface →` on the grouped
   // optimizer card closes the modal, navigates to /results?modal=optim and
   // launches the 2-step driver.js spotlight popover.

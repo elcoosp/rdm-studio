@@ -7,10 +7,10 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const ROUTES: [string, string][] = [
-  ["/", "studio results"],
-  ["/modeling", "modeling"],
+  ["/geometry", "geometry"],
   ["/supports", "supports"],
   ["/loads", "loads"],
+  ["/results", "results"],
 ];
 
 async function scan(page: import("@playwright/test").Page, label: string) {
@@ -41,7 +41,7 @@ test.describe("M17.15 axe-core zero serious/critical", () => {
   test("validation modal", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    const trigger = page.locator('[data-testid="show-validation"], [data-testid="launch-validation"]').first();
+    const trigger = page.getByRole("button", { name: /Validation — 49 benchmarks/i }).first();
     await trigger.click();
     await page.waitForTimeout(600);
     await scan(page, "validation modal");

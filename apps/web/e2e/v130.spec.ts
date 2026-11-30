@@ -91,10 +91,10 @@ test("step 3 quick scenarios write acceleration fields and clear undoably", asyn
   await page.goto("/loads");
   // Poids propre seul 1g -Z writes the field into the loads table.
   await page.getByTestId("scenario-selfweight").click();
-  await expect(page.locator("table tbody")).toContainText("(0 ; 0 ; -1) ×g");
+  await expect(page.locator("table tbody").last()).toContainText("(0 ; 0 ; -1) ×g");
   // Transport scenario replaces it.
   await page.getByTestId("scenario-transport").click();
-  await expect(page.locator("table tbody")).toContainText("(0.8 ; 0 ; -1.5) ×g");
+  await expect(page.locator("table tbody").last()).toContainText("(0.8 ; 0 ; -1.5) ×g");
   // The ΣFz resultant goes negative under 1.5g downward + 0.8g X.
   await expect(page.getByTestId("resultant-summary")).toContainText("ΣFz");
   // Vider les charges + undo restores the field.

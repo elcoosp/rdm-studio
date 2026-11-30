@@ -6,15 +6,11 @@ import { test, expect } from "@playwright/test";
  * docs/perf/baseline-M17.md rows 1/12/13/14.
  */
 test("blank project → first solved portal ≤ 2 s (waiver 3 s on GPU-less CI)", async ({ page }) => {
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
   const t0 = Date.now();
-  const cta = page.locator("[data-testid='hero-cta'], [data-testid='launch-portal']").first();
-  await cta.click();
-  await page.keyboard.press("Control+Enter");
-  // Solved state: the results rail shows a report or the fault card.
+  await page.goto("/geometry?template=portal-frame");
+  await page.goto("/results");
   await page
-    .locator("[data-testid='solve-fault'], [data-testid='results-rail'], .report")
+    .locator("[data-testid='solve-fault'], [data-testid='results-rail'], [data-testid='combination-selector']")
     .first()
     .waitFor({ timeout: 3000 });
   const dt = Date.now() - t0;

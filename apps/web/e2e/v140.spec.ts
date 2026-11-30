@@ -44,7 +44,7 @@ test("the 8-step tour steps across all five routes", async ({ page }) => {
   });
   await page.goto("/geometry");
   // Launch explicitly (auto-launch waits 400 ms; `?` is deterministic).
-  await page.getByRole("button", { name: "Aide", exact: true }).click();
+  await page.getByRole("button", { name: "Visite guidée illustrée", exact: true }).click();
   await expect(page.locator(".driver-popover-rdm")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(".driver-popover-rdm .driver-popover-title")).toContainText(
     /Projets & Modèles/,
@@ -67,7 +67,7 @@ test("the 8-step tour steps across all five routes", async ({ page }) => {
 test("step 5 renders reactions Σ and the sha-256 fingerprint", async ({ page }) => {
   await page.goto("/report");
   // The reactions table includes a total footer row.
-  await expect(page.getByRole("cell", { name: "Σ" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Σ" }).first()).toBeVisible();
   // The fingerprint resolves to a 64-char hex string (worker roundtrip).
   const fingerprint = page.getByTestId("model-fingerprint");
   await expect(fingerprint).toBeVisible();

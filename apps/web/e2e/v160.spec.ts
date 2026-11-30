@@ -174,7 +174,7 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     await expect(dimensionLabel).toBeVisible({ timeout: 5_000 });
     await expect(dimensionLabel).toContainText(/m$/);
     await page.getByTestId("snap-10").click();
-    await expect(page.getByTestId("snap-10")).toHaveClass(/text-accent/);
+    await expect(page.getByTestId("snap-10")).toHaveClass(/bg-accent/);
   });
 
   test("support springs wire kx..krz and the élastique badge shows", async ({ page }) => {
@@ -214,7 +214,7 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("ec3-rail")).toBeVisible();
     // 5 internal-force curves in the dock.
-    await expect(page.getByTestId("docked-inspector")).toContainText("5 courbes");
+    await expect(page.getByTestId("docked-inspector")).toContainText("6 courbes");
   });
 
   test("Step 5 exports a canonical .rdm round-trip file", async ({ page }) => {
@@ -263,11 +263,10 @@ test.describe("v1.6.0 — layout matrix (AGENTS.md §4)", () => {
       if (overflow !== null) {
         expect(overflow).toBeLessThanOrEqual(0);
       }
-      // FR | EN always visible (locale switch inside the viewport).
-      // v2.1.1: exact match (substring mode collided) + auto-waiting —
-      // a bare isVisible() raced React hydration on cold loads.
-      await expect(page.getByRole("radio", { name: "FR", exact: true })).toBeVisible();
-      await expect(page.getByRole("radio", { name: "EN", exact: true })).toBeVisible();
+      // FR | EN live inside SettingsPopover — open it first (v2.1.2 header).
+      await page.getByRole("button", { name: /Réglages/ }).click();
+      await expect(page.getByRole("radio", { name: "FR", exact: true }).first()).toBeVisible();
+      await expect(page.getByRole("radio", { name: "EN", exact: true }).first()).toBeVisible();
       // No page-level horizontal scroll.
       const bodyOverflow = await page.evaluate(
         () => document.body.scrollWidth - document.body.clientWidth,

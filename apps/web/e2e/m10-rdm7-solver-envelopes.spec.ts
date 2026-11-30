@@ -99,7 +99,9 @@ test("load-case manager adds an elementary case and generates combinations", asy
 
 test("beam-theory toggle switches Timoshenko / Bernoulli", async ({ page }) => {
   await page.goto("/results");
-  await page.evaluate(() => window.dispatchEvent(new Event("rdm-open-settings")));
+  // Open SettingsPopover via the Réglages trigger (the rdm-open-settings
+  // event is not reliably delivered in headless).
+  await page.getByRole("button", { name: /Réglages/ }).click();
   const toggle = page.getByTestId("shear-deformation-toggle");
   await expect(toggle).toBeVisible();
   await toggle.getByRole("radio", { name: "Bernoulli" }).click();

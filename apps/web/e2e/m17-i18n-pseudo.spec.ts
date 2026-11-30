@@ -24,7 +24,9 @@ test("pseudo-locale +40%: no horizontal overflow at 390×844 and desktop", async
   await page.waitForLoadState("networkidle");
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.evaluate((infl) => {
+    await page.evaluate(() => {
+      const infl = (s: string) =>
+        "[" + s.split("").map((c) => (c === " " ? "·" : c)).join("") + "]" + s.slice(0, Math.ceil(s.length * 0.4));
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const nodes: Text[] = [];
       while (walker.nextNode()) {
@@ -36,7 +38,7 @@ test("pseudo-locale +40%: no horizontal overflow at 390×844 and desktop", async
         if (!el || el.children.length > 0) continue;
         t.textContent = infl(t.textContent as string);
       }
-    }, PSEUDO);
+        });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

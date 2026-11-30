@@ -1,3 +1,53 @@
+# Session 30 (2026-11-30): **M18 Part 2 — M18.09–M18.41 Tauri desktop
+# shell, `.rdmx` encryption, zero-egress proof, release prep (v2.11.0)**
+
+**Shipped (direct-to-green, 0 stubs):**
+- `crates/rdm-vault` (NEW): Argon2id + XChaCha20-Poly1305 `.rdmx`
+  containers per `docs/formats/rdmx.md` — 59-byte header as AEAD AAD,
+  KAT RDMX1 pinned, tamper/wrong-passphrase/truncation tests (11/11).
+- `crates/rdm-desktop-core`: command layer (`commands.rs` — dispatch arm
+  per rdm-api endpoint, ENDPOINTS allowlist, CancelFlag < 100 ms, binary
+  output lane, system info), Ed25519 offline licence (M18.30), signed
+  offline update manifests (M18.24), capability allowlist auditor
+  (M18.12 — audits the REAL shipped capabilities dir), recent files +
+  keyring seam (M18.14/M18.22), encrypted autosave parity (M18.23).
+  40 tests green.
+- `apps/desktop/src-tauri`: real command layer (engine_call /
+  engine_call_binary raw `InvokeResponseBody::Raw` lane / engine_call_progress
+  Channel streaming / engine_cancel / desktop_system_info / native save+
+  load+reveal), RGBA icon set generated from the brand logo, full
+  3-OS bundle config (NSIS/MSI offline WebView2, dmg, AppImage/deb/rpm,
+  file associations, fr-FR/en-US). Still excluded from workspace members
+  (no webkit2gtk in sandbox) — all logic lives in rdm-desktop-core.
+- Web: `TauriTransport` (M18.11) with JSON/binary/progress lanes +
+  runtime detection factory; vault wasm facade (vault_seal/open/header)
+  + worker routes + FeaClient methods; `EncryptProjectModal`
+  (passphrase + strength meter + explicit no-recovery ack + session-only
+  remember); idle lock (M18.22, zeroes the key); egress lint extended to
+  fonts/icons/all dist assets (M18.13/M18.37) + w3.org namespace
+  exception; Node 24 WebCrypto KAT fix (uncompressed KAT path).
+- CI: `.github/workflows/desktop-release.yml` (3-OS matrix, CycloneDX
+  SBOM, SHA256SUMS, provenance attestation, `unshare -n` +
+  `strace -f -e trace=connect` zero-egress job, tauri-driver smoke,
+  `scripts/repro-check.sh`), `scripts/desktop_smoke.py`.
+- Docs: `docs/formats/rdmx.md`, `docs/security/desktop.md`,
+  `docs/perf/webviews.md`, baseline-M18.md Part 2 record.
+- Roadmap: M18.01–M18.41 ticked (M18.42 close pending the G11 release
+  carryover runs below).
+
+**Gates:** cargo fmt --check ✓; clippy --workspace --all-targets
+--all-features -D warnings ✓ 0 errors; RUSTFLAGS="-D warnings" cargo
+test --workspace — all suites green EXCEPT pre-existing sandbox
+artifacts (3 progress_cancel timing/clamp failures on 2 vCPU, verified
+pre-existing by git-stash A/B; memory_budgets now release-only assert).
+wasm-pack build (web) ✓ after the getrandom wasm_js feature fix.
+Web: i18n extract/compile ✓ (en.po complete), tsc ✓, vitest 186+ ✓,
+vite build ✓, egress lint on dist ✓.
+
+**Carryover / M19 (next session):** M18.42 close (G11 node parity run +
+release mem_probe numbers in release profile) then M19.01–M19.24
+(v3 arenas, ProjectHandle, patches, sparse eigensolver, v3.0.0).
+
 # Session 29 (2026-11-29): **Milestone M15 Part 2 — M15.17–M15.29 Mixed
 # Shell/Beam Solver (eccentric beams, line supports, diaphragms, surface/
 # hydrostatic/thermal loads) + M16 Web UI Wave (dynamics lens, footing

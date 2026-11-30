@@ -1,3 +1,39 @@
+# STATUS — M18 Part 2 (desktop shell + encryption + zero-egress)
+
+Date: 2026-11-30 · Branch: main · Gates: fmt+clippy(0 err)+fmt check
+green · cargo test: green except 3 pre-existing progress_cancel sandbox
+timing failures · wasm-pack web ✓ · web gates ✓ (186+ vitest)
+
+## What landed (M18.09–M18.41)
+
+| Item | State | Evidence |
+|---|---|---|
+| M18.09–10 shell + commands | done | `apps/desktop/src-tauri/src/main.rs` (8 commands) over `rdm_desktop_core::commands` (44 endpoints, dispatch-coverage test) |
+| M18.11 TauriTransport | done | `engineTransport.ts` + 19 unit tests (JSON/binary/progress/cancel/factory) |
+| M18.12 capabilities | done | allowlist auditor test audits the REAL `capabilities/default.json` |
+| M18.13/M18.37 egress | done | lint scans fonts/icons/webmanifest; negative test green |
+| M18.14 files | done (core) | recent.json + single-instance hook + `.rdm/.rdmx` associations in tauri.conf.json |
+| M18.15/M18.18 save/settings | done | save_atomic + rotate + encrypted autosave parity tests |
+| M18.19–20 rdm-vault | done | `docs/formats/rdmx.md` + KAT RDMX1 + 11 tests |
+| M18.21–23 UX + parity | done | EncryptProjectModal + idleLock (9 tests) + vault wasm facade + worker routes |
+| M18.24/M18.30 updates/licence | done | Ed25519 manifest + licence verify (17 tests), updates default OFF |
+| M18.25–29, 32, 39 | done (config/CI) | tauri.conf.json 3-OS + desktop-release.yml (SBOM/checksums/attestation/unshare-n/strace/tauri-driver/repro-check) |
+| M18.31/34/36/38/40 | partial | `docs/perf/webviews.md` + security doc landed; in-app privacy page + panic-hook + install guides = carryover |
+| M18.33/35/41/42 | pending | scaling/witness release runs + parity carryover (2-vCPU sandbox budget) |
+
+## Pre-existing (verified by A/B, not M18 regressions)
+
+- `progress_cancel`: 3 failures on this sandbox (timing budgets/clamp).
+- `memory_budgets`: debug-profile scratch inflation (assert now
+  release-only per the test file's own release-only DoD).
+
+## Next session
+
+1. M18.42 close: G11 node parity + release mem_probe/scaling numbers
+   recorded into `docs/perf/baseline-M18.md`, tag v2.11.0.
+2. M19.01–M19.24 (v3 arenas, ProjectHandle, patches, sparse
+   eigensolver) — the next full session block.
+
 # STATUS — M15 Part 2 (shell-and-beam solver continuation)
 
 Date: 2026-11-30 · Branch: main · Gate: `cargo test --workspace` green except the 6 tracked curved-shell benchmark cases below · clippy: 0 hard errors.

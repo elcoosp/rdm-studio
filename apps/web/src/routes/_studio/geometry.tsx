@@ -679,7 +679,7 @@ function GeometryPage() {
             selectBeam(newBeamId);
           }}
         >
-          {pairAlreadyLinked ? <Trans>Déjà reliés</Trans> : <Trans>Relier N1 → N2</Trans>}
+          {pairAlreadyLinked ? <Trans>Déjà reliés</Trans> : <Trans>Relier les nœuds</Trans>}
         </button>
       </div>
 

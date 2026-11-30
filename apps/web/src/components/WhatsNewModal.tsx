@@ -180,12 +180,23 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
         popoverClass: "driver-popover-rdm",
         showProgress: true,
         allowClose: true,
+        smoothScroll: false,
         overlayOpacity: 0.55,
         nextBtnText: t`Suivant →`,
         prevBtnText: t`Précédent`,
         doneBtnText: t`Terminer`,
         progressText: `Étape {{current}} / {{total}}`,
         steps,
+        onDestroyed: () => {
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+          for (const el of document.querySelectorAll<HTMLElement>("*")) {
+            if (el.scrollTop > 0 && getComputedStyle(el).overflowY === "hidden") {
+              el.scrollTop = 0;
+            }
+          }
+        },
       });
       driverInstance.drive();
     };

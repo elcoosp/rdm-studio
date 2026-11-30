@@ -341,6 +341,17 @@ mod tests {
     }
 
     #[test]
+    fn chs_168_3x8_and_shs_80x80x4_resolve() {
+        let cat = profile_catalog();
+        let chs = cat.properties("CHS 168.3x8").unwrap();
+        assert_abs_diff_eq!(chs.a, 0.004_028_778, epsilon = 1e-9);
+        assert_abs_diff_eq!(chs.it, 2.0 * chs.iy, epsilon = 1e-12);
+        let shs = cat.properties("SHS 80x80x4").unwrap();
+        assert_abs_diff_eq!(shs.a, 0.0012, epsilon = 1e-9);
+        assert_abs_diff_eq!(shs.iy, 1.14e-06, epsilon = 1e-11);
+    }
+
+    #[test]
     fn chs_it_equals_two_iy() {
         let cat = profile_catalog();
         let props = cat.properties("CHS 114.3x6").unwrap();

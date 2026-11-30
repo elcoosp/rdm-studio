@@ -1,6 +1,6 @@
 {
   "milestone": "M0–M16 closed-form suite (49 live entries) — see docs/fixtures and tools/diff for the M15/M16 benchmark families",
-  "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089",
+  "commit": "291411d3d34b1b43420050154527ff605bcbbb1a",
   "entries": [
     {
       "id": "R01",
@@ -14,7 +14,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R02",
@@ -28,7 +28,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R03",
@@ -42,7 +42,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R04",
@@ -56,7 +56,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R05",
@@ -70,7 +70,7 @@
       "tolerance": 0.03,
       "unit": "rad",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R06",
@@ -84,7 +84,7 @@
       "tolerance": 0.03,
       "unit": "N·m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R07",
@@ -98,7 +98,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R08",
@@ -112,7 +112,7 @@
       "tolerance": 0.03,
       "unit": "rad",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R09",
@@ -126,7 +126,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R10",
@@ -140,7 +140,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R11",
@@ -154,7 +154,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R12",
@@ -168,7 +168,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R13",
@@ -182,7 +182,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R14",
@@ -191,12 +191,12 @@
       "inputs_en": "Tension-only member in compression: residual force collapses to zero.",
       "reference": "Debard, « RDM – Flexion », IUT du Havre (https://www.iut.univ-lehavre.fr) — cours en ligne",
       "expected": 0.0,
-      "computed": 0.06139442897928227,
-      "error": 0.06139442897928227,
+      "computed": 0.020464809659760736,
+      "error": 0.020464809659760736,
       "tolerance": 0.03,
       "unit": "N",
-      "passed": false,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "passed": true,
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R15",
@@ -210,7 +210,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R16",
@@ -224,7 +224,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R17",
@@ -238,7 +238,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E01",
@@ -252,7 +252,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E02",
@@ -266,7 +266,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E03",
@@ -280,7 +280,7 @@
       "tolerance": 0.03,
       "unit": "N·m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E04",
@@ -294,7 +294,7 @@
       "tolerance": 0.03,
       "unit": "-",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E05",
@@ -308,7 +308,7 @@
       "tolerance": 0.03,
       "unit": "-",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E06",
@@ -322,7 +322,7 @@
       "tolerance": 0.03,
       "unit": "-",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E07",
@@ -336,7 +336,7 @@
       "tolerance": 0.03,
       "unit": "-",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E08",
@@ -350,7 +350,7 @@
       "tolerance": 0.03,
       "unit": "-",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E09",
@@ -364,7 +364,7 @@
       "tolerance": 0.03,
       "unit": "-",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E10",
@@ -378,7 +378,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "E11",
@@ -392,7 +392,7 @@
       "tolerance": 0.03,
       "unit": "-",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R18",
@@ -406,7 +406,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R19",
@@ -420,7 +420,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R20",
@@ -434,7 +434,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R21",
@@ -448,7 +448,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R22",
@@ -462,7 +462,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R23",
@@ -476,7 +476,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R24",
@@ -490,7 +490,7 @@
       "tolerance": 0.03,
       "unit": "N·m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R25",
@@ -504,7 +504,7 @@
       "tolerance": 0.03,
       "unit": "-",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R26",
@@ -518,7 +518,7 @@
       "tolerance": 0.03,
       "unit": "N·m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R27",
@@ -532,7 +532,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R28",
@@ -546,7 +546,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R29",
@@ -560,7 +560,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "R30",
@@ -574,7 +574,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "RDM6-01",
@@ -588,7 +588,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "RDM6-02",
@@ -602,7 +602,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "RDM6-03",
@@ -616,7 +616,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "RDM6-04",
@@ -630,7 +630,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "RDM6-05",
@@ -644,7 +644,7 @@
       "tolerance": 0.03,
       "unit": "N",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "RDM6-06",
@@ -658,7 +658,7 @@
       "tolerance": 0.03,
       "unit": "N.m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "RDM6-07",
@@ -672,7 +672,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     },
     {
       "id": "RDM6-08",
@@ -686,7 +686,7 @@
       "tolerance": 0.03,
       "unit": "m",
       "passed": true,
-      "commit": "ee2aec4f1191d48a1d9c857abcee7337deea7089"
+      "commit": "291411d3d34b1b43420050154527ff605bcbbb1a"
     }
   ]
 }

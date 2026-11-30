@@ -1819,7 +1819,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-api"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "insta",
@@ -1837,7 +1837,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-cad"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "dxf",
@@ -1851,7 +1851,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-climate"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "rdm-model",
@@ -1862,7 +1862,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-desktop-core"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "ed25519-dalek",
  "hex",
@@ -1880,7 +1880,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-dyn"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "criterion",
@@ -1895,7 +1895,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-eurocode"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "insta",
@@ -1907,7 +1907,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-foundation"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "proptest",
@@ -1919,7 +1919,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-mesh"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "proptest",
@@ -1928,7 +1928,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-model"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "criterion",
@@ -1942,7 +1942,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-shell"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "criterion",
@@ -1956,7 +1956,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-solver"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "criterion",
@@ -1976,7 +1976,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-vault"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "argon2",
  "chacha20poly1305",
@@ -1989,7 +1989,7 @@ dependencies = [
 
 [[package]]
 name = "rdm-wasm"
-version = "2.7.0"
+version = "2.8.0"
 dependencies = [
  "js-sys",
  "rdm-api",

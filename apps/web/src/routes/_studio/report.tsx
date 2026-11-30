@@ -1714,6 +1714,7 @@ function ReportBuilder({
               level.passed ? "vérifié" : "NON VERIFIÉ",
             ]),
           });
+        }
       }
       // M15 Part 2: Coques & dalles — Wood–Armer moments in .docx.
       if (chapter.id === "coques" && enabled.has("coques") && surfaceResult !== null) {

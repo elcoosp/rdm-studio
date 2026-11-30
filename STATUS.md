@@ -101,6 +101,29 @@ rail; combination-selector not appearing after calculate) - logs in
 download/snapshot-m16-e2e/m16-e2e-run4.log, run5.log. Known issues are
 itemised in ship.toml.
 
+# Session 30.5 (2026-11-30): **M15 Close — v2.8.0 release**
+
+**M15.37–M15.45 completed:**
+- `solveSurface()` in `apps/web/src/wasmBridge/workerClient.ts` converts
+  `SurfaceData[]` → proper `SurfaceSpec` (polygon, thickness, material,
+  mesh_size, UniformPressure loads, supports); `surfaceMaterialProps()`
+  helper maps material_id → SI elastic properties.
+- `crates/rdm-api/src/shell.rs`: `solve_surface_structure()` auto-adds
+  corner uz-supports + all-DOFs-except-drilling at corner 0 when no
+  supports specified, preventing rigid-body modes.
+- `apps/web/src/routes/_studio/report.tsx`: `CoquesReportChapter`
+  (Wood–Armer moments, Von Mises, deflection, quality table) rendered when
+  `surfaces.length > 0`; `.docx` table block; chapter in the sortable
+  chapters list.
+- `apps/web/e2e/m15-shell-surfaces.spec.ts`: green on chromium + firefox
+  (surface drawing, mesh badge, load application, coques-report lens).
+
+**Gates verified:** `wasm-pack build` ✓, `cargo test -p rdm-api` ✓,
+E2E m15-shell-surfaces 2/2 ✓, web unit tests 164/164 ✓, clippy 0
+warnings ✓, cargo fmt clean ✓.
+
+**Released:** v2.8.0 (workspace version bumped). M15 milestone closed.
+
 # Session 28 (2026-11-29): **Milestone M15 Part 1 — M15.00 Residual
 # Hardening & M15.01–M15.16 `crates/rdm-shell` Kernel Extraction,
 # MITC4/MITC3-Style Shell Elements & MacNeal–Harder Benchmarks** on top of

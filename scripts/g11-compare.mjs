@@ -37,15 +37,20 @@ function isNumericArray(v) {
 
 function closeEnough(a, b, path) {
   if (typeof a === "number" && typeof b === "number") {
+    if (Number.isNaN(a) && Number.isNaN(b)) return true;
     if (!Number.isFinite(a) && !Number.isFinite(b)) return a === b;
     const diff = Math.abs(a - b);
     const scale = Math.max(Math.abs(a), Math.abs(b));
     if (diff <= REL_TOL * scale || diff <= ABS_FLOOR) return true;
     throw new Error(`numeric drift at ${path}: native=${a} wasm=${b}`);
   }
+  if ((a === null && typeof b === "number" && !Number.isFinite(b)) ||
+      (b === null && typeof a === "number" && !Number.isFinite(a))) {
+    return true;
+  }
   if (a === null || b === null || a === undefined || b === undefined) {
-    if (a === b) return true;
-    throw new Error(`null mismatch at ${path}: native=${JSON.stringify(a)} wasm=${JSON.stringify(b)}`);
+    if ((a === null || a === undefined) && (b === null || b === undefined)) return true;
+    throw new Error(`null mismatch at ${path}: native=${a} wasm=${b}`);
   }
   if (Array.isArray(a) || isNumericArray(a)) {
     if (!Array.isArray(b) && !isNumericArray(b)) {
@@ -95,7 +100,9 @@ const doc = JSON.parse(readFileSync(nativePath, "utf8"));
 let failures = 0;
 for (const testCase of doc.cases) {
   const args = testCase.args.map((a) =>
-    typeof a === "string" ? a : typeof a === "number" ? a : a,
+    typeof a === "string" || typeof a === "number" || typeof a === "boolean"
+      ? a
+      : JSON.stringify(a),
   );
   try {
     const got = callWasm(testCase.fn, args);

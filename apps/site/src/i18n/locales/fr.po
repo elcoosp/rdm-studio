@@ -218,6 +218,11 @@ msgid "site.landing.branding.b5"
 msgstr "Abonnement mensuel résiliable en un clic · activation immédiate"
 
 #. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.landing.branding.checkoutSuccess"
+msgstr "Abonnement Pro confirmé ! Votre clé de licence Ed25519 vient d'être envoyée par e-mail."
+
+#. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.tip1.desc"
 msgstr "Accès instantané à toutes les actions (nouveau modèle, vérifications EC3/EC5, export PDF, édition branding)."
@@ -809,6 +814,11 @@ msgstr "EN 1991-2 LM1"
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.orgType.contractor"
 msgstr "Entreprise de charpente / Construction"
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.cta"
+msgstr "Try free →"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -1546,7 +1556,7 @@ msgid "site.legal.liability.p3"
 msgstr "Périmètre normatif & plafond. Le contrôle des paramètres d'Annexe Nationale (EN 1990 à EN 1998) incombe exclusivement à l'ingénieur signataire. La responsabilité financière cumulée de l'éditeur est plafonnée au montant hors taxes des redevances perçues au cours des douze (12) derniers mois."
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
+#: src/islands/pro-checkout.tsx
 msgid "site.landing.branding.cta"
 msgstr "Personnaliser mes livrables →"
 
@@ -1716,11 +1726,6 @@ msgid "site.landing.bento.solver.body"
 msgstr "Poutres 3D 6 DDL en Rust/WASM (Cholesky creuse faer) : cisaillement Timoshenko, second ordre géométrique P-Δ et flambement linéaire global λcr — résolus localement dans votre navigateur."
 
 #. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.poweredBy"
-msgstr "Powered by RDM Studio"
-
-#. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.emailPlaceholder"
 msgstr "prenom.nom@bureau-etudes.fr"
@@ -1837,6 +1842,11 @@ msgstr "Questions fréquentes"
 #: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.footer.localFirst"
 msgstr "RDM Studio — Local-first structural engineering. Zero cloud. Your models, your data."
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.poweredBy"
+msgstr "Powered by RDM Studio"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -2153,11 +2163,6 @@ msgstr "Treillis Warren 24 m"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.continuousBeam.desc"
 msgstr "Trois travées égales de 6 m, profilé continu IPE 300 sur poteaux. Redistribution des moments, réactions d'appui et flèche ELS L/250 selon EN 1993-1-1."
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.cta"
-msgstr "Try free →"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx

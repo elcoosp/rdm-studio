@@ -39,6 +39,7 @@ export default defineConfig({
       ShowcaseTabs: "src/islands/showcase-tabs.tsx",
       FaqAccordion: "src/islands/faq-accordion.tsx",
       LeadMagnet: "src/islands/lead-magnet.tsx",
+      ProCheckout: "src/islands/pro-checkout.tsx",
       LocaleSelect: "src/islands/locale-select.tsx",
     },
   } as unknown as Parameters<typeof react>[0]),

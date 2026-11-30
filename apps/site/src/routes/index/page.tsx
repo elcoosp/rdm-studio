@@ -714,13 +714,7 @@ export default function LandingPage(): React.ReactElement {
                 </ul>
               </div>
 
-              <a
-                href={studioHref("/geometry")}
-                data-testid="pricing-branding-cta"
-                className="mt-5 flex items-center justify-center rounded-[4px] py-2 border border-accent bg-accent-tint/50 px-4 text-[13px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
-              >
-                <Trans id="site.landing.branding.cta" message="Personnaliser mes livrables →" />
-              </a>
+              <Island component="ProCheckout" chunk="ProCheckout" strategy="load" props={{ locale, fallbackHref: studioHref("/geometry") }} />
             </article>
           </div>
         </MotionReveal>

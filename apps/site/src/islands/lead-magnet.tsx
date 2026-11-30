@@ -1,3 +1,4 @@
+import { getStoredUtms } from "../lib/utm";
 import { useState } from "react";
 import { I18nProvider, Trans } from "@lingui/react";
 import { Check, Download, FileCode2, Lock, Sparkles } from "lucide-react";
@@ -229,6 +230,7 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
           locale,
           sourcePath: window.location.pathname,
           referrer: document.referrer || "",
+          utm: getStoredUtms(),
           bundle: STARTER_BUNDLE,
         }),
         keepalive: true,

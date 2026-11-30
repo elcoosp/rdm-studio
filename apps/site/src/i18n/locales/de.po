@@ -219,6 +219,11 @@ msgid "site.landing.branding.b5"
 msgstr "Monatlich mit einem Klick kündbar · sofortige Aktivierung"
 
 #. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.landing.branding.checkoutSuccess"
+msgstr "Pro-Abonnement bestätigt! Ihr Ed25519-Lizenzschlüssel wurde per E-Mail gesendet."
+
+#. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.tip1.desc"
 msgstr "Sofortzugriff auf alle Aktionen (neues Modell, EC3/EC5-Nachweise, PDF-Export, Branding-Edition)."
@@ -810,6 +815,11 @@ msgstr "EN 1991-2 LM1"
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.orgType.contractor"
 msgstr "Stahlbauunternehmen / Bauausführung"
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.cta"
+msgstr "Kostenlos testen →"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -1547,7 +1557,7 @@ msgid "site.legal.liability.p3"
 msgstr "Normbereich & Haftungsobergrenze. Die Prüfung der Nationalen Anhänge (EN 1990 bis EN 1998) obliegt ausschließlich dem unterzeichnenden Tragwerksplaner. Die Gesamthaftung des Herausgebers ist auf die in den letzten zwölf (12) Monaten gezahlten Netto-Lizenzgebühren begrenzt."
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
+#: src/islands/pro-checkout.tsx
 msgid "site.landing.branding.cta"
 msgstr "Meine Berichte branden →"
 
@@ -1717,11 +1727,6 @@ msgid "site.landing.bento.solver.body"
 msgstr "6-FHG-3D-Timoshenko-Stäbe in Rust/WASM (faer Sparse-Cholesky): Schubverformung, Theorie II. Ordnung P-Δ und globales lineares Beulen/Knicken λcr — lokal im Browser gelöst."
 
 #. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.poweredBy"
-msgstr "Entwickelt von RDM Studio"
-
-#. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.emailPlaceholder"
 msgstr "vorname.nachname@ingenieurbuero.de"
@@ -1838,6 +1843,11 @@ msgstr "Häufig gestellte Fragen"
 #: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.footer.localFirst"
 msgstr "RDM Studio — Local-first Structural Engineering. Zero Cloud. Your models, your data."
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.poweredBy"
+msgstr "Entwickelt von RDM Studio"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -2154,11 +2164,6 @@ msgstr "24-m-Warren-Fachwerkträger"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.continuousBeam.desc"
 msgstr "Drei gleiche Felder à 6 m, durchlaufendes IPE-300-Profil auf Stützen. Momentenumlagerung, Auflagerkräfte und GZG-Durchbiegung L/250 nach EN 1993-1-1."
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.cta"
-msgstr "Kostenlos testen →"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx

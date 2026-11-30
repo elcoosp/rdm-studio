@@ -219,6 +219,11 @@ msgid "site.landing.branding.b5"
 msgstr "Monthly subscription cancelable in one click · instant activation"
 
 #. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.landing.branding.checkoutSuccess"
+msgstr "Pro subscription confirmed! Your Ed25519 license key has been sent to your email."
+
+#. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.tip1.desc"
 msgstr "Instant access to all actions (new model, EC3/EC5 checks, PDF export, branding edition)."
@@ -810,6 +815,11 @@ msgstr "EN 1991-2 LM1"
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.orgType.contractor"
 msgstr "Steel Construction / Contractor"
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.cta"
+msgstr "Try free →"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -1547,7 +1557,7 @@ msgid "site.legal.liability.p3"
 msgstr "Normative Scope & Liability Cap. Verifying National Annex parameters (EN 1990 through EN 1998) remains the sole responsibility of the signing structural engineer. The publisher's aggregate financial liability is capped at the net license fees paid during the preceding twelve (12) months."
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
+#: src/islands/pro-checkout.tsx
 msgid "site.landing.branding.cta"
 msgstr "Customize my deliverables →"
 
@@ -1717,11 +1727,6 @@ msgid "site.landing.bento.solver.body"
 msgstr "6-DOF 3D Timoshenko beams in Rust/WASM (faer sparse Cholesky): shear deformation, second-order P-Δ and global linear buckling λcr — solved locally in your browser."
 
 #. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.poweredBy"
-msgstr "Powered by RDM Studio"
-
-#. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.emailPlaceholder"
 msgstr "name@engineering-firm.com"
@@ -1838,6 +1843,11 @@ msgstr "Frequently asked questions"
 #: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.footer.localFirst"
 msgstr "RDM Studio — Local-first structural engineering. Zero cloud. Your models, your data."
+
+#. js-lingui-explicit-id
+#: src/og-card.tsx
+msgid "site.og.poweredBy"
+msgstr "Powered by RDM Studio"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -2154,11 +2164,6 @@ msgstr "24 m Warren truss"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.continuousBeam.desc"
 msgstr "Three equal 6 m spans, continuous IPE 300 on columns. Moment redistribution, support reactions and SLS deflection L/250 to EN 1993-1-1."
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-msgid "site.og.cta"
-msgstr "Try free →"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx

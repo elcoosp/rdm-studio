@@ -7,6 +7,51 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#. js-lingui-explicit-id
+#: src/components/FeedbackModal.tsx
+#~ msgid "feedback.cancel"
+#~ msgstr "feedback.cancel"
+
+#. js-lingui-explicit-id
+#: src/components/FeedbackModal.tsx
+#~ msgid "feedback.commentLabel"
+#~ msgstr "feedback.commentLabel"
+
+#. js-lingui-explicit-id
+#: src/components/FeedbackModal.tsx
+#~ msgid "feedback.button"
+#~ msgstr "feedback.button"
+
+#. js-lingui-explicit-id
+#: src/components/FeedbackModal.tsx
+#~ msgid "feedback.subtitle"
+#~ msgstr "feedback.subtitle"
+
+#. js-lingui-explicit-id
+#: src/components/FeedbackModal.tsx
+#~ msgid "feedback.sending"
+#~ msgstr "feedback.sending"
+
+#. js-lingui-explicit-id
+#: src/components/FeedbackModal.tsx
+#~ msgid "feedback.send"
+#~ msgstr "feedback.send"
+
+#. js-lingui-explicit-id
+#: src/components/FeedbackModal.tsx
+#~ msgid "feedback.thankYou"
+#~ msgstr "feedback.thankYou"
+
+#. js-lingui-explicit-id
+#: src/components/FeedbackModal.tsx
+#~ msgid "feedback.ratingLabel"
+#~ msgstr "feedback.ratingLabel"
+
+#. js-lingui-explicit-id
+#: src/components/FeedbackModal.tsx
+#~ msgid "feedback.title"
+#~ msgstr "feedback.title"
+
 #: src/components/M14Panels.tsx
 msgid " Mécanisme à λ = {collapseLabel}"
 msgstr " Mécanisme à λ = {collapseLabel}"
@@ -129,6 +174,10 @@ msgstr "<0><1/>Déplacement imposé (Δ)</0>"
 msgid "0 octet cloud"
 msgstr "0 octet cloud"
 
+#: src/components/FeedbackModal.tsx
+msgid "1. Étape suivie… 2. Résultat observé… 3. Résultat attendu…"
+msgstr ""
+
 #: src/routes/_marketing/index.tsx
 msgid "100 % des calculs gratuits — Branding BET à 29 €/mois"
 msgstr "100 % des calculs gratuits — Branding BET à 29 €/mois"
@@ -152,6 +201,10 @@ msgstr "100 % local"
 #: src/routes/_marketing/index.tsx
 msgid "100 % local-first"
 msgstr "100 % local-first"
+
+#: src/components/FeedbackModal.tsx
+msgid "100 % local-first · aucune donnée envoyée sans votre action"
+msgstr ""
 
 #: src/components/OnboardingTour.tsx
 msgid "15 liaisons normalisées, matrice 6 DDL et contrôle d'isostaticité en temps réel — appuis élastiques kx..krz inclus."
@@ -441,11 +494,6 @@ msgstr "Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10
 msgid "Annuler"
 msgstr "Cancelar"
 
-#. js-lingui-explicit-id
-#: src/components/FeedbackModal.tsx
-msgid "feedback.cancel"
-msgstr "feedback.cancel"
-
 #: src/routes/_marketing.tsx
 msgid "API & validation <0>↗</0>"
 msgstr "API & validation <0>↗</0>"
@@ -628,6 +676,10 @@ msgstr "Aucune charge définie — choisissez un scénario d'accélération ou a
 msgid "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 
+#: src/components/FeedbackModal.tsx
+msgid "Aucune piste vidéo rrweb dans ce fichier."
+msgstr ""
+
 #: src/components/M14Panels.tsx
 msgid "Aucune rotule plastique avant λmax — capacité élastique."
 msgstr "Aucune rotule plastique avant λmax — capacité élastique."
@@ -780,6 +832,10 @@ msgstr "Branding du bureau d'études — 29 €/mois"
 #: src/components/LicenseModal.tsx
 msgid "Branding enregistré"
 msgstr "Branding enregistré"
+
+#: src/components/FeedbackModal.tsx
+msgid "Bug / Anomalie"
+msgstr ""
 
 #: src/routes/_marketing/index.tsx
 #~ msgid "Bureau d'Études Pro"
@@ -1020,6 +1076,10 @@ msgstr "Unreadable payload (JSON)."
 msgid "Chargement de KaTeX…"
 msgstr "Chargement de KaTeX…"
 
+#: src/components/FeedbackModal.tsx
+msgid "Charger le modèle dans l'atelier"
+msgstr ""
+
 #: src/routes/_studio/geometry.tsx
 msgid "Charger un modèle type"
 msgstr "Charger un modèle type"
@@ -1067,6 +1127,10 @@ msgstr "Encrypt & create the link"
 #: src/components/OptimizerModal.tsx
 msgid "Choisi"
 msgstr "Choisi"
+
+#: src/components/FeedbackModal.tsx
+msgid "Choisir un fichier"
+msgstr ""
 
 #: src/components/CadImportDialog.tsx
 msgid "Choisir un fichier…"
@@ -1207,19 +1271,9 @@ msgstr "Combinaisons EN 1990"
 msgid "Commandes clavier actives sur la scène 3D"
 msgstr "Commandes clavier actives sur la scène 3D"
 
-#. js-lingui-explicit-id
-#: src/components/FeedbackModal.tsx
-msgid "feedback.commentLabel"
-msgstr "feedback.commentLabel"
-
 #: src/components/ReviewPanel.tsx
 msgid "Commentaire (signé Ed25519, ancré au modèle)…"
 msgstr "Comment (Ed25519-signed, model-anchored)…"
-
-#. js-lingui-explicit-id
-#: src/components/FeedbackModal.tsx
-msgid "feedback.button"
-msgstr "feedback.button"
 
 #: src/components/CadToolbar.tsx
 msgid "Compacter"
@@ -1250,6 +1304,10 @@ msgstr "Comparateur de scénarios"
 #: src/routes/_studio/geometry.tsx
 msgid "Comportement axial"
 msgstr "Comportement axial"
+
+#: src/components/FeedbackModal.tsx
+msgid "Comportement inattendu, erreur calcul ou UI"
+msgstr ""
 
 #: src/viewport3d/ForceDiagrams3D.tsx
 msgid "Composante"
@@ -1597,6 +1655,10 @@ msgstr "Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en �
 msgid "Descente de charges et dimensionnement EC2/EC7 — {0}. Réactions issues du solveur; pressions de calcul EN 1997-1 Annexe D, flexion et poinçonnement EN 1992-1-1."
 msgstr "Descente de charges et dimensionnement EC2/EC7 — {0}. Réactions issues du solveur; pressions de calcul EN 1997-1 Annexe D, flexion et poinçonnement EN 1992-1-1."
 
+#: src/components/FeedbackModal.tsx
+msgid "Description & étapes de reproduction"
+msgstr ""
+
 #: src/components/CadToolbar.tsx
 msgid "Dessin & Transformations"
 msgstr "Dessin & Transformations"
@@ -1731,14 +1793,9 @@ msgstr "Distance au bord (e₂)"
 msgid "Distance d'about (e₁)"
 msgstr "Distance d'about (e₁)"
 
-#. js-lingui-explicit-id
 #: src/components/FeedbackModal.tsx
-msgid "feedback.subtitle"
-msgstr "feedback.subtitle"
-
-#: src/components/FeedbackModal.tsx
-msgid "Dites-nous en plus…"
-msgstr "Dites-nous en plus…"
+#~ msgid "Dites-nous en plus…"
+#~ msgstr "Dites-nous en plus…"
 
 #: src/routes/_marketing.tsx
 msgid "Documentation"
@@ -1943,6 +2000,10 @@ msgstr "Entraxe (m)"
 msgid "Entraxe portiques (m)"
 msgstr "Entraxe portiques (m)"
 
+#: src/components/FeedbackModal.tsx
+msgid "entrées capturées"
+msgstr ""
+
 #: src/routes/_studio/report.tsx
 msgid "Enveloppe Convois Mobiles"
 msgstr "Enveloppe Convois Mobiles"
@@ -1979,19 +2040,9 @@ msgstr "Enveloppes ELU/ENS agrégées et comparateur de scénarios côte à côt
 msgid "Enveloppes EN 1990"
 msgstr "Enveloppes EN 1990"
 
-#. js-lingui-explicit-id
 #: src/components/FeedbackModal.tsx
-msgid "feedback.sending"
-msgstr "feedback.sending"
-
-#. js-lingui-explicit-id
-#: src/components/FeedbackModal.tsx
-msgid "feedback.send"
-msgstr "feedback.send"
-
-#: src/components/FeedbackModal.tsx
-msgid "Envoyer des commentaires"
-msgstr "Envoyer des commentaires"
+#~ msgid "Envoyer des commentaires"
+#~ msgstr "Envoyer des commentaires"
 
 #: src/components/FootingStudioModal.tsx
 msgid "Épaisseur couche (m)"
@@ -2074,9 +2125,21 @@ msgstr "event(s) from an earlier revision"
 msgid "événement(s) lié(s) au modèle"
 msgstr "event(s) bound to the model"
 
+#: src/components/FeedbackModal.tsx
+msgid "événements"
+msgstr ""
+
 #: src/components/ReviewPanel.tsx
 msgid "Événements invalides rejetés (signature)."
 msgstr "Invalid events rejected (signature)."
+
+#: src/components/FeedbackModal.tsx
+msgid "Ex. : Ajouter un export DXF des diagrammes d'efforts"
+msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Ex. : Flèche maximale incorrecte sur console avec charge répartie"
+msgstr ""
 
 #: src/components/ValidationModal.tsx
 msgid "Exécution de la suite de validation…"
@@ -2297,9 +2360,17 @@ msgstr "Fonctionnalités"
 msgid "fonctionne entièrement sur votre poste."
 msgstr "fonctionne entièrement sur votre poste."
 
+#: src/routes/_studio/results.tsx
+msgid "Fondations"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Format .rdm"
 msgstr "Format .rdm"
+
+#: src/components/FeedbackModal.tsx
+msgid "Format de fichier .rdm-bug.json invalide"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Formats BIM & données"
@@ -2451,6 +2522,10 @@ msgstr "Glissez le plan de coupe le long de la barre."
 msgid "Glissez un fichier ici ou cliquez pour parcourir"
 msgstr "Glissez un fichier ici ou cliquez pour parcourir"
 
+#: src/components/FeedbackModal.tsx
+msgid "Glissez-déposez un fichier"
+msgstr ""
+
 #: src/components/ConnectionStudioModal.tsx
 msgid "Gorge de soudure a"
 msgstr "Gorge de soudure a"
@@ -2538,6 +2613,10 @@ msgstr "Hauteur H (m)"
 #~ msgid "Idéal pour un livrable signé ce week-end"
 #~ msgstr ""
 
+#: src/components/FeedbackModal.tsx
+msgid "Idée / Amélioration"
+msgstr ""
+
 #: src/components/CadImportDialog.tsx
 msgid "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
 msgstr "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
@@ -2585,6 +2664,10 @@ msgstr "Import…"
 #: src/releases/userChangelog.ts
 msgid "Importez vos filaires CAO directement dans le navigateur."
 msgstr "Importez vos filaires CAO directement dans le navigateur."
+
+#: src/components/FeedbackModal.tsx
+msgid "Impossible de lire ce fichier JSON"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Imprimer"
@@ -2669,6 +2752,10 @@ msgstr "Pad"
 #: src/releases/userChangelog.ts
 msgid "Itérations Newton-Raphson Kg et frontière de Pareto masse / taux EC3."
 msgstr "Itérations Newton-Raphson Kg et frontière de Pareto masse / taux EC3."
+
+#: src/routes/_studio/report.tsx
+msgid "Journal de revue signé Ed25519 (Alt+M)"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Journal des nouveautés & partage #p="
@@ -2874,6 +2961,10 @@ msgstr "Lente temporal"
 msgid "Lentille temporelle — analyse transitoire (Newmark)"
 msgstr "Time-history lens — transient analysis (Newmark)"
 
+#: src/routes/_studio/results.tsx
+msgid "Lentille temporelle — Newmark-β & EN 1998-1 (Alt+D)"
+msgstr ""
+
 #: src/components/CommandPalette.tsx
 msgid "Lentille temporelle — sollicitation dynamique"
 msgstr "Time-history lens — dynamic excitation"
@@ -2967,6 +3058,7 @@ msgstr "Licence Offline Pro"
 #~ msgstr ""
 
 #: src/components/ShareSnapshotModal.tsx
+#: src/routes/_studio/report.tsx
 msgid "Lien chiffré"
 msgstr "Encrypted link"
 
@@ -3001,6 +3093,14 @@ msgstr "Local-first, RGPD par conception"
 #: src/components/ReviewPanel.tsx
 msgid "Log vérifié"
 msgstr "Log verified"
+
+#: src/components/FeedbackModal.tsx
+msgid "Logs console & erreurs"
+msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Logs console capturés"
+msgstr ""
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "Longueur de soudure"
@@ -3131,11 +3231,6 @@ msgstr "Mentions légales"
 msgid "Mentions légales (LCEN)"
 msgstr "Mentions légales (LCEN)"
 
-#. js-lingui-explicit-id
-#: src/components/FeedbackModal.tsx
-msgid "feedback.thankYou"
-msgstr "feedback.thankYou"
-
 #: src/releases/userChangelog.ts
 msgid "Micro-interactions ressort & Swiss Metrology"
 msgstr "Micro-interactions ressort & Swiss Metrology"
@@ -3170,10 +3265,19 @@ msgstr "Mode {0}"
 msgid "Modèle"
 msgstr "Modèle"
 
+#: src/components/FeedbackModal.tsx
+msgid "Modèle .rdm courant"
+msgstr ""
+
 #: src/components/ProjectGalleryModal.tsx
 #: src/routes/_studio/report.tsx
 msgid "Modèle .rdm exporté"
 msgstr "Modèle .rdm exporté"
+
+#. placeholder {0}: loadedBundle.project.name
+#: src/components/FeedbackModal.tsx
+msgid "Modèle « {0} » chargé dans l'atelier"
+msgstr ""
 
 #: src/components/ProjectGalleryModal.tsx
 msgid "Modèle chargé"
@@ -3406,11 +3510,6 @@ msgstr "Note de calcul vectorielle & BIM"
 msgid "Note de calcul vectorielle Takumi"
 msgstr "Note de calcul vectorielle Takumi"
 
-#. js-lingui-explicit-id
-#: src/components/FeedbackModal.tsx
-msgid "feedback.ratingLabel"
-msgstr "feedback.ratingLabel"
-
 #: src/releases/userChangelog.ts
 msgid "Note vectorielle A4"
 msgstr "Note vectorielle A4"
@@ -3423,6 +3522,10 @@ msgstr "Notes GitHub ↗"
 msgid "Notes vectorielles"
 msgstr "Notes vectorielles"
 
+#: src/components/FeedbackModal.tsx
+msgid "Nouveau retour"
+msgstr ""
+
 #: src/components/WhatsNewModal.tsx
 msgid "Nouveautés"
 msgstr "Nouveautés"
@@ -3431,6 +3534,10 @@ msgstr "Nouveautés"
 #: src/components/WhatsNewModal.tsx
 msgid "Nouveautés de l'atelier"
 msgstr "Nouveautés de l'atelier"
+
+#: src/components/FeedbackModal.tsx
+msgid "Nouvelle norme, raccourci ou ergonomie"
+msgstr ""
 
 #: src/components/CompositeSectionStudio.tsx
 msgid "Nuance d'acier"
@@ -3587,6 +3694,10 @@ msgstr "Open a .rdmshare…"
 msgid "Ouvrir un lien…"
 msgstr "Open a link…"
 
+#: src/components/FeedbackModal.tsx
+msgid "Ouvrir un ticket GitHub pré-rempli"
+msgstr ""
+
 #: src/components/SettingsPopover.tsx
 msgid "P-Δ (second ordre)"
 msgstr "P-Δ (second ordre)"
@@ -3600,6 +3711,10 @@ msgstr "P{0} discrétisée en {segments} tronçons"
 #: src/routes/_studio/geometry.tsx
 #~ msgid "P{0} subdivisée en {segments} tronçons"
 #~ msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Pack diagnostic téléchargé (.rdm-bug.json)"
+msgstr ""
 
 #: src/viewport3d/ForceDiagrams3D.tsx
 msgid "Palette"
@@ -3647,6 +3762,10 @@ msgstr "Partage & impression"
 
 #: src/releases/userChangelog.ts
 msgid "Partage chiffré #k= & Revue signée"
+msgstr ""
+
+#: src/routes/_studio/report.tsx
+msgid "Partage chiffré AES-256-GCM #k= / .rdmshare (Alt+L)"
 msgstr ""
 
 #: src/routes/report.tsx
@@ -3750,6 +3869,10 @@ msgstr "Passphrase (optional)"
 #: src/components/ShareSnapshotModal.tsx
 msgid "Phrase de passe à l'ouverture"
 msgstr "Passphrase to open"
+
+#: src/components/FeedbackModal.tsx
+msgid "Pièces jointes de diagnostic (locales)"
+msgstr ""
 
 #: src/routes/_studio/geometry.tsx
 msgid "Placement des nœuds"
@@ -4217,6 +4340,10 @@ msgstr "Rechercher…"
 #~ msgid "Recommandé"
 #~ msgstr ""
 
+#: src/components/FeedbackModal.tsx
+msgid "reçu d'un collègue pour rejouer la session et charger son modèle."
+msgstr ""
+
 #: src/components/OptimizerModal.tsx
 msgid "Réduire la portée ou ajouter un appui"
 msgstr "Réduire la portée ou ajouter un appui"
@@ -4270,6 +4397,10 @@ msgstr "Relâcher les moments N1/N2"
 #: src/routes/_studio/geometry.tsx
 msgid "Relier N1 → N2"
 msgstr "Relier N1 → N2"
+
+#: src/components/FeedbackModal.tsx
+msgid "Relire un replay"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Remèdes 1-clic"
@@ -4392,6 +4523,10 @@ msgstr "Retrouvez chaque outil CAD depuis la palette de commandes ⌘K."
 #: src/components/ReviewPanel.tsx
 msgid "Revue"
 msgstr "Revisión"
+
+#: src/routes/_studio/report.tsx
+msgid "Revue signée"
+msgstr ""
 
 #: src/components/CommandPalette.tsx
 #: src/components/ReviewPanel.tsx
@@ -4544,6 +4679,10 @@ msgstr "Sélectionnez une poutre et lancez le calcul"
 msgid "Sélectionnez une poutre pour éditer ses caractéristiques."
 msgstr "Sélectionnez une poutre pour éditer ses caractéristiques."
 
+#: src/routes/_studio/results.tsx
+msgid "Semelles"
+msgstr ""
+
 #. placeholder {0}: ok.length
 #: src/components/FoundationTablePanel.tsx
 msgid "Semelles — {0} appuis"
@@ -4561,6 +4700,15 @@ msgstr "Footings designed"
 #~ msgid "Séquence de rotules"
 #~ msgstr ""
 
+#. placeholder {0}: parsed.rrwebEvents?.length ?? 0
+#: src/components/FeedbackModal.tsx
+msgid "Session chargée ({0} événements)"
+msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Session Replay rrweb"
+msgstr ""
+
 #: src/components/ValidationModal.tsx
 msgid "seuil 3 %"
 msgstr "seuil 3 %"
@@ -4572,6 +4720,18 @@ msgstr "Signalement d'un contenu illicite : un courrier électronique de contact
 #: src/components/CommandPalette.tsx
 msgid "Signaler un blocage / Idée"
 msgstr "Signaler un blocage / Idée"
+
+#: src/components/CommandPalette.tsx
+msgid "Signaler un bug / une idée (Replay rrweb)"
+msgstr ""
+
+#: src/routes/_studio.tsx
+msgid "Signaler un bug ou une idée · Replay"
+msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Signaler un bug, proposer une idée & Replay"
+msgstr ""
 
 #: src/components/ReviewPanel.tsx
 msgid "Signature invalide"
@@ -4745,6 +4905,10 @@ msgstr "Footing studio"
 msgid "Studio Semelles — EN 1997-1 / EC2"
 msgstr "Footing Studio — EN 1997-1 / EC2"
 
+#: src/routes/_studio/results.tsx
+msgid "Studio semelles — EN 1997-1 / EC2 (Alt+F)"
+msgstr ""
+
 #: src/components/CommandPalette.tsx
 msgid "Studio semelles (EN 1997-1 / EC2)"
 msgstr "Footing studio (EN 1997-1 / EC2)"
@@ -4880,6 +5044,10 @@ msgstr "Foundation table — load take-down"
 msgid "Tableau fondations"
 msgstr "Foundation table"
 
+#: src/routes/_studio/results.tsx
+msgid "Tableau fondations — Descente de charges (Alt+B)"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Tables métrologiques"
 msgstr "Tables métrologiques"
@@ -4916,6 +5084,10 @@ msgstr "Taux max"
 msgid "Télécharger .rdmshare"
 msgstr "Download .rdmshare"
 
+#: src/components/FeedbackModal.tsx
+msgid "Télécharger le pack .rdm-bug.json"
+msgstr ""
+
 #: src/components/CompositeSectionStudio.tsx
 msgid "Télémétrie en attente du calcul…"
 msgstr "Télémétrie en attente du calcul…"
@@ -4923,6 +5095,10 @@ msgstr "Télémétrie en attente du calcul…"
 #: src/components/CompositeSectionStudio.tsx
 msgid "Télémétrie exacte"
 msgstr "Télémétrie exacte"
+
+#: src/routes/_studio/results.tsx
+msgid "Temporel"
+msgstr ""
 
 #: src/components/ValidationModal.tsx
 msgid "Temps WASM"
@@ -4956,6 +5132,10 @@ msgstr "Timoshenko"
 #: src/routes/_studio/geometry.tsx
 msgid "Tirant"
 msgstr "Tirant"
+
+#: src/components/FeedbackModal.tsx
+msgid "Titre court"
+msgstr ""
 
 #: src/components/ValidationModal.tsx
 msgid "Tolérance"
@@ -5322,11 +5502,6 @@ msgstr "Von Mises crête σvM,max"
 #: src/routes/_marketing/legal.tsx
 msgid "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
 msgstr "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
-
-#. js-lingui-explicit-id
-#: src/components/FeedbackModal.tsx
-msgid "feedback.title"
-msgstr "feedback.title"
 
 #: src/routes/_studio/report.tsx
 msgid "Vue 3D du modèle"

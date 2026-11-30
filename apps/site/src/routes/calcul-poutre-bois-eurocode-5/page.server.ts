@@ -42,7 +42,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/calcul-poutre-bois-eurocode-5`,
-    softwareVersion: "2.7.0",
+    softwareVersion: "2.8.0",
     description:
       "Vérification d'une poutre lamellé-collé GL24h selon EN 1995-1-1 : fm,d avec kmod/γM, cisaillement fv,d, flèches winst/ufin avec kdef — calcul local-first multi-matériaux.",
   };

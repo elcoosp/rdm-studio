@@ -1,6 +1,6 @@
 import type { APIRoute } from "@oxide-fw/core";
 import Stripe from "stripe";
-import { createSign, createVerify } from "node:crypto";
+import { createPrivateKey, createPublicKey, sign as cryptoSign, verify as cryptoVerify } from "node:crypto";
 import { Resend } from "resend";
 import { ProLicenseEmail } from "@rdm-studio/emails/ProLicenseEmail";
 import { activateSiteLocale, i18n } from "../src/i18n/i18n";
@@ -12,32 +12,35 @@ const LICENSE_PRIVATE_KEY_B64 = process.env.LICENSE_PRIVATE_KEY_B64;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "RDM Studio <onboarding@rdm-studio.app>";
 
-function signLicense(payload: string): string {
+function loadPrivateKey() {
   if (!LICENSE_PRIVATE_KEY_B64) {
     throw new Error("LICENSE_PRIVATE_KEY_B64 not configured");
   }
-  const privateKey = Buffer.from(LICENSE_PRIVATE_KEY_B64, "base64").toString("utf-8");
-  const signer = createSign("ed25519");
-  signer.update(payload);
-  signer.end();
-  const signature = signer.sign({ key: privateKey, format: "der", type: "pkcs8" });
-  return signature.toString("base64");
+  const decoded = Buffer.from(LICENSE_PRIVATE_KEY_B64.trim(), "base64").toString("utf-8").trim();
+  if (decoded.startsWith("-----BEGIN")) {
+    return createPrivateKey({ key: decoded, format: "pem" });
+  }
+  return createPrivateKey({ key: Buffer.from(LICENSE_PRIVATE_KEY_B64.trim(), "base64"), format: "der", type: "pkcs8" });
 }
 
-function verifyLicense(payload: string, signatureB64: string, publicKeyB64: string): boolean {
+export function signLicense(payload: string): string {
+  const keyObj = loadPrivateKey();
+  return cryptoSign(null, Buffer.from(payload, "utf-8"), keyObj).toString("base64");
+}
+
+export function verifyLicense(payload: string, signatureB64: string, publicKeyB64: string): boolean {
   try {
-    const publicKey = Buffer.from(publicKeyB64, "base64").toString("utf-8");
-    const verifier = createVerify("ed25519");
-    verifier.update(payload);
-    verifier.end();
-    const signature = Buffer.from(signatureB64, "base64");
-    return verifier.verify({ key: publicKey, format: "der", type: "spki" }, signature);
+    const decoded = Buffer.from(publicKeyB64.trim(), "base64").toString("utf-8").trim();
+    const keyObj = decoded.startsWith("-----BEGIN")
+      ? createPublicKey({ key: decoded, format: "pem" })
+      : createPublicKey({ key: Buffer.from(publicKeyB64.trim(), "base64"), format: "der", type: "spki" });
+    return cryptoVerify(null, Buffer.from(payload, "utf-8"), keyObj, Buffer.from(signatureB64, "base64"));
   } catch {
     return false;
   }
 }
 
-function generateLicenseKey(email: string, customerId: string, subscriptionId: string): string {
+export function generateLicenseKey(email: string, customerId: string, subscriptionId: string): string {
   const issuedAt = Math.floor(Date.now() / 1000);
   const payload = `RDM-PRO|${email}|${customerId}|${subscriptionId}|${issuedAt}`;
   const signature = signLicense(payload);
@@ -82,21 +85,26 @@ export const POST: APIRoute = async ({ request }) => {
           const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
           const customer = await stripe.customers.retrieve(session.customer as string);
           if (!customer.deleted && customer.email) {
-            const locale = (session.metadata?.locale as SiteLocale) || "fr";
+            const rawLoc = session.metadata?.locale;
+            const locale: SiteLocale =
+              rawLoc === "en" || rawLoc === "de" || rawLoc === "es" ? rawLoc : "fr";
             activateSiteLocale(locale);
             const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
 
             if (RESEND_API_KEY) {
               const resend = new Resend(RESEND_API_KEY);
-              const siteOrigin = process.env.PUBLIC_SITE_URL || ["https", ":", "//", "rdm-studio-site", ".vercel.app"].join("");
-              const customerPortalUrl = `${siteOrigin}/api/billing-portal?customer=${encodeURIComponent(customerId)}`;
+              const siteOrigin = process.env.PUBLIC_SITE_URL || "https://vercel.app";
+              const customerPortalUrl = `${siteOrigin}/api/billing-portal?customer=${encodeURIComponent(customer.id)}`;
               const emailHtml = await import("react-email").then(({ render }) =>
-                render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl }))
+                render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl })),
               );
               await resend.emails.send({
                 from: RESEND_FROM_EMAIL,
                 to: customer.email,
-                subject: i18n._({ id: "site.email.proLicense.subject", message: "Votre licence RDM Studio Pro est activée — clé Ed25519 inside" }),
+                subject: i18n._({
+                  id: "site.email.proLicense.subject",
+                  message: "Votre licence RDM Studio Pro est activée — clé Ed25519 inside",
+                }),
                 html: emailHtml,
               });
             }

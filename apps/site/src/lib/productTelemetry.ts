@@ -33,6 +33,7 @@ const SANITIZE_ALLOWLIST: Record<string, string[]> = {
   locale_switched: ["from", "to"],
   lead_magnet_submitted: ["role", "locale"],
   lead_magnet_bundle_downloaded: ["locale"],
+  pro_checkout_started: ["locale", "utm_source"],
 };
 
 function sanitizeTelemetryProps<T extends Record<string, unknown>>(
@@ -58,7 +59,7 @@ function sanitizeTelemetryProps<T extends Record<string, unknown>>(
 
 function shouldTrack(): boolean {
   if (typeof window === "undefined") return false;
-  const id = import.meta.env.VITE_UMAMI_WEBSITE_ID;
+  const id = document.querySelector("script[data-website-id]")?.getAttribute("data-website-id") || import.meta.env.VITE_UMAMI_WEBSITE_ID;
   if (!id || id.trim() === "") return false;
   return window.localStorage.getItem("rdm-telemetry-optout") !== "1";
 }

@@ -84,7 +84,6 @@ export default defineConfig({
     // Custom JSX component for beautiful localized OG cards
     useJsx: true,
     jsxComponent: "src/og-card.tsx",
-    useJsx: true,
     // Additional fonts for JSX component (all weights for Takumi text shaping)
     jsxFontPaths: [
       "public/fonts/inter-latin-400-normal.ttf",

@@ -299,13 +299,13 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             <Trans id="site.footer.legal.notices" message="Mentions légales (LCEN)" />
           </a>
           <a
-            href={`${legal}#rgpd`}
+            href={`${legal}#${sectionHash("privacy")}`}
             className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.footer.legal.privacy" message="Confidentialité RGPD" />
           </a>
           <a
-            href={`${legal}#responsabilite`}
+            href={`${legal}#${sectionHash("liability")}`}
             className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans

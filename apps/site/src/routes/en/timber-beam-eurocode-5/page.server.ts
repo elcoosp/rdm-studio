@@ -40,7 +40,7 @@ export const meta = defineMeta(() => {
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/en/timber-beam-eurocode-5`,
-    softwareVersion: "2.7.0",
+    softwareVersion: "2.8.0",
     description:
       "Check of a GL24h glulam beam per EN 1995-1-1: fm,d with kmod/γM, shear fv,d, instantaneous winst and final ufin deflections with kdef — local-first multi-material calculation.",
   };

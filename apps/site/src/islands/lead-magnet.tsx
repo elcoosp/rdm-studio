@@ -2,7 +2,7 @@ import { getStoredUtms } from "../lib/utm";
 import { useState } from "react";
 import { I18nProvider, Trans } from "@lingui/react";
 import { Check, Download, FileCode2, Lock, Sparkles } from "lucide-react";
-import { SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue } from "@rdm-studio/ui/primitives";
+import { Button, Input, SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue } from "@rdm-studio/ui/primitives";
 import { activateSiteLocale, i18n } from "../i18n/i18n";
 import { LEAD_MAGNET_ENDPOINT, studioTemplateHref } from "../lib/env";
 import { trackLeadMagnetBundleDownloaded, trackLeadMagnetSubmitted } from "../lib/productTelemetry";
@@ -287,7 +287,7 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
                 <label htmlFor="lead-magnet-email" className="sr-only">
                   <Trans id="site.leadMagnet.emailLabel" message="Adresse e-mail professionnelle" />
                 </label>
-                <input
+                <Input
                   id="lead-magnet-email"
                   type="email"
                   required
@@ -298,7 +298,7 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
                     message: "prenom.nom@bureau-etudes.fr",
                   })}
                   data-testid="lead-magnet-email"
-                  className="h-9 w-full rounded-[4px] border border-hairline bg-panel px-3 text-[13px] text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                  className="h-9 w-full bg-panel text-[13px]"
                 />
               </div>
               <div>
@@ -417,13 +417,9 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
                   {error}
                 </p>
               ) : null}
-              <button
-                type="submit"
-                data-testid="lead-magnet-submit"
-                className="flex h-9 w-full items-center justify-center rounded-[4px] bg-accent px-4 text-[13px] font-semibold text-white transition-colors hover:bg-accent-hover"
-              >
+              <Button type="submit" variant="primary" size="md" data-testid="lead-magnet-submit" className="w-full justify-center">
                 <Trans id="site.leadMagnet.cta" message="Télécharger le kit gratuit →" />
-              </button>
+              </Button>
               <div className="flex items-center gap-2.5 pt-0.5 text-[11px] leading-[1.35] text-ink-muted">
                 <Lock size={13} className="shrink-0 text-ink-secondary" aria-hidden />
                 <div className="space-y-0.5">

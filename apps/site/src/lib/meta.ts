@@ -37,11 +37,9 @@ export function buildHeadTags(input: PageMetaInput): Record<string, unknown> {
     { property: "og:type", content: input.ogType ?? "article" },
     { property: "og:site_name", content: "RDM Studio" },
     { property: "og:locale", content: ogLocale(input.locale) },
-    { property: "og:image", content: `${SITE_URL}/illustrations/bento-solver-pdelta.png` },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: input.ogTitle ?? input.title },
     { name: "twitter:description", content: input.ogDescription ?? input.description },
-    { name: "twitter:image", content: `${SITE_URL}/illustrations/bento-solver-pdelta.png` },
     { name: "robots", content: "index, follow, max-image-preview:large" },
   ];
   const link: Array<Record<string, string>> = [

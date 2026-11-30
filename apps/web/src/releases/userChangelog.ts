@@ -14,6 +14,7 @@ import { RELEASE_META } from "./releaseMeta.generated";
 
 /** The five releases surfaced in the `Nouveautés` timeline (newest first). */
 export type ReleaseVersion =
+  | "v2.8.0"
   | "v2.7.0"
   | "v2.6.0"
   | "v2.5.0"
@@ -73,6 +74,100 @@ export interface UserReleaseEntry {
 export const COMMAND_PALETTE_SELECTOR = "#rdm-cmdk";
 
 export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
+  "v2.8.0": {
+    version: "v2.8.0",
+    title: msg`Coques 3D & Wood–Armer, Livre de Validation 49/49 & Coffre .rdmx`,
+    cards: [
+      {
+        icon: "frame",
+        step: msg`Étape 1`,
+        standard: "MITC4 · Wood–Armer",
+        title: msg`Coques 3D, dalles & moments Wood–Armer`,
+        summary: msg`Dessin interactif de dalles et voiles en 3D, lissage Von Mises et chapitre dédié dans la note de calcul.`,
+        stop: {
+          route: "/geometry",
+          selector: '[data-testid="viewport-canvas"]',
+          selector2: '[data-testid="solve-button"]',
+        },
+        tour: [
+          {
+            title: msg`Modélisation de surfaces 3D`,
+            text: msg`Tracez vos dalles et voiles directement sur la scène 3D avec couplage poutres-coques.`,
+          },
+          {
+            title: msg`Contraintes Von Mises & Wood–Armer`,
+            text: msg`Inspectez les isocontours de contraintes et exportez les moments d'armatures dans le rapport.`,
+          },
+        ],
+      },
+      {
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "49/49 · EN 1990–1998",
+        title: msg`Livre de validation 49/49 & diagnostics`,
+        summary: msg`49 cas analytiques et normatifs vérifiés, harnais différentiel FEM et guides de diagnostic bilingues.`,
+        stop: {
+          route: "/results",
+          selector: '[data-testid="results-kpi-strip"]',
+          selector2: '[data-testid="solve-button"]',
+        },
+        tour: [
+          {
+            title: msg`Repères physiques 49/49`,
+            text: msg`Chaque solveur est confronté aux solutions analytiques exactes et aux clauses Eurocode.`,
+          },
+          {
+            title: msg`Diagnostic guidé des mécanismes`,
+            text: msg`Identifiez immédiatement les nœuds instables et les corrections d'appuis recommandées.`,
+          },
+        ],
+      },
+      {
+        icon: "report",
+        step: msg`Étape 5`,
+        standard: "BET · EN 1990",
+        title: msg`Logo BET, synthèse page 1 & réactions ELS`,
+        summary: msg`Personnalisez la page de garde avec le logo de votre bureau d'études et exportez les réactions ELS non pondérées.`,
+        stop: {
+          route: "/report",
+          selector: '[data-testid="report-print-root"]',
+          selector2: '[data-testid="export-pdf-button"]',
+        },
+        tour: [
+          {
+            title: msg`Identité graphique du bureau d'études`,
+            text: msg`Intégrez votre logo et vos signatures ingénieur/vérificateur sur la note de calcul.`,
+          },
+          {
+            title: msg`Synthèse exécutive & descentes de charges`,
+            text: msg`Consultez le résumé page 1 et le tableau des réactions aux appuis non pondérées.`,
+          },
+        ],
+      },
+      {
+        icon: "support",
+        step: msg`Outil`,
+        standard: "Argon2id · XChaCha20",
+        title: msg`Coffre chiffré .rdmx & noyau natif Tauri`,
+        summary: msg`Chiffrement local Argon2id + XChaCha20-Poly1305 avec verrouillage automatique et architecture multi-thread.`,
+        stop: {
+          route: "/geometry",
+          selector: '[data-testid="solve-button"]',
+          selector2: '[data-testid="viewport-canvas"]',
+        },
+        tour: [
+          {
+            title: msg`Coffre-fort local .rdmx`,
+            text: msg`Protégez vos projets par phrase secrète avec effacement automatique de la clé en mémoire.`,
+          },
+          {
+            title: msg`Exécution 100 % locale sans cloud`,
+            text: msg`Aucune donnée ne quitte votre poste : calcul f64, chiffrement et exports restent locaux.`,
+          },
+        ],
+      },
+    ],
+  },
   "v2.7.0": {
     version: "v2.7.0",
     title: msg`Dynamique temporelle Newmark-β, Semelles EC2/EC7, Coques 2D & Partage E2E`,

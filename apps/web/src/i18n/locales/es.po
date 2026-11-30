@@ -38,6 +38,11 @@ msgstr "{0} {1} — appliquer au nœud sélectionné"
 msgid "{0} barreaux · {1}"
 msgstr "{0} barreaux · {1}"
 
+#. placeholder {0}: wa.length / 4
+#: src/routes/_studio/report.tsx
+msgid "{0} élément(s) — Wood–Armer : mxt, myt, mxb, myb par élément."
+msgstr ""
+
 #. placeholder {0}: zs.length
 #: src/components/StudioM12Panels.tsx
 msgid "{0} niveaux détectés depuis les cotes Z des nœuds"
@@ -167,6 +172,10 @@ msgstr "49 / 49"
 #: src/releases/userChangelog.ts
 msgid "49 benchmarks analytiques exécutés localement : chaque solver est vérifié contre la théorie à chaque version."
 msgstr "49 benchmarks analytiques exécutés localement : chaque solver est vérifié contre la théorie à chaque version."
+
+#: src/releases/userChangelog.ts
+msgid "49 cas analytiques et normatifs vérifiés, harnais différentiel FEM et guides de diagnostic bilingues."
+msgstr "49 casos analíticos y normativos verificados, pruebas diferenciales FEM y guías de diagnóstico."
 
 #: src/releases/userChangelog.ts
 msgid "6 DDL verrouillables"
@@ -543,6 +552,10 @@ msgstr "Aucune charge définie — choisissez un scénario d'accélération ou a
 msgid "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 
+#: src/releases/userChangelog.ts
+msgid "Aucune donnée ne quitte votre poste : calcul f64, chiffrement et exports restent locaux."
+msgstr "Ningún dato sale de su equipo: el cálculo f64, el cifrado y las exportaciones son locales."
+
 #: src/components/FeedbackModal.tsx
 msgid "Aucune piste vidéo rrweb dans ce fichier."
 msgstr ""
@@ -873,6 +886,10 @@ msgstr "Chaque membre liste ses ratios (flexion, stabilité, effort tranchant) �
 msgid "Chaque modèle d'ouverture est un vrai projet de bureau d'études : choisissez-le ici, il s'ouvre profilé, appuyé et prêt à calculer dans l'atelier."
 msgstr "Chaque modèle d'ouverture est un vrai projet de bureau d'études : choisissez-le ici, il s'ouvre profilé, appuyé et prêt à calculer dans l'atelier."
 
+#: src/releases/userChangelog.ts
+msgid "Chaque solveur est confronté aux solutions analytiques exactes et aux clauses Eurocode."
+msgstr "Cada solucionador se contrasta con soluciones analíticas exactas y cláusulas del Eurocódigo."
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Charge ponctuelle Fz (kN)"
 msgstr "Charge ponctuelle Fz (kN)"
@@ -940,6 +957,10 @@ msgstr "Chemin de roulement HEA+UPN"
 #: src/releases/userChangelog.ts
 msgid "Chiffrement AES-256 côté client"
 msgstr ""
+
+#: src/releases/userChangelog.ts
+msgid "Chiffrement local Argon2id + XChaCha20-Poly1305 avec verrouillage automatique et architecture multi-thread."
+msgstr "Cifrado local Argon2id + XChaCha20-Poly1305 con bloqueo automático y arquitectura multihilo."
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Chiffrer & créer le lien"
@@ -1064,6 +1085,14 @@ msgstr "Cochez les DDL bloqués par appui. Les rotations libres laissent la flex
 #: src/routes/_studio/loads.tsx
 msgid "Code"
 msgstr "Code"
+
+#: src/releases/userChangelog.ts
+msgid "Coffre chiffré .rdmx & noyau natif Tauri"
+msgstr "Bóveda cifrada .rdmx y núcleo nativo Tauri"
+
+#: src/releases/userChangelog.ts
+msgid "Coffre-fort local .rdmx"
+msgstr "Bóveda local .rdmx"
 
 #: src/components/ModelDataTable.tsx
 msgid "Coller x y z"
@@ -1190,6 +1219,10 @@ msgid "Consultez le 1er mode propre et les déformées modales."
 msgstr "Consultez le 1er mode propre et les déformées modales."
 
 #: src/releases/userChangelog.ts
+msgid "Consultez le résumé page 1 et le tableau des réactions aux appuis non pondérées."
+msgstr "Consulte el resumen de la página 1 y la tabla de reacciones en apoyos sin mayorar."
+
+#: src/releases/userChangelog.ts
 msgid "Conteneur .rdmshare & piste d'audit"
 msgstr ""
 
@@ -1208,6 +1241,10 @@ msgstr "Contrainte plane"
 #: src/components/Fem2dStudioModal.tsx
 msgid "Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM"
 msgstr "Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM"
+
+#: src/releases/userChangelog.ts
+msgid "Contraintes Von Mises & Wood–Armer"
+msgstr "Tensiones Von Mises y Wood–Armer"
 
 #: src/releases/userChangelog.ts
 msgid "Contrats Valibot"
@@ -1272,6 +1309,11 @@ msgstr "Copy for Excel"
 msgid "Copier TSV"
 msgstr "Copy TSV"
 
+#: src/routes/_studio/report.tsx
+msgid "Coques & dalles"
+msgstr "Láminas y losas"
+
+#: src/routes/_studio/report.tsx
 #: src/routes/_studio/results.tsx
 msgid "Coques & dalles — Moments Wood–Armer"
 msgstr ""
@@ -1279,6 +1321,14 @@ msgstr ""
 #: src/releases/userChangelog.ts
 msgid "Coques 2D & efforts de Wood-Armer"
 msgstr ""
+
+#: src/releases/userChangelog.ts
+msgid "Coques 3D & Wood–Armer, Livre de Validation 49/49 & Coffre .rdmx"
+msgstr "Láminas 3D y Wood–Armer, Libro de Validación 49/49 y Bóveda .rdmx"
+
+#: src/releases/userChangelog.ts
+msgid "Coques 3D, dalles & moments Wood–Armer"
+msgstr "Láminas 3D, losas y momentos Wood–Armer"
 
 #: src/components/CompositeSectionStudio.tsx
 msgid "Coupe composée — grille millimétrique"
@@ -1466,6 +1516,10 @@ msgstr ""
 msgid "Dessin & Transformations"
 msgstr "Dessin & Transformations"
 
+#: src/releases/userChangelog.ts
+msgid "Dessin interactif de dalles et voiles en 3D, lissage Von Mises et chapitre dédié dans la note de calcul."
+msgstr "Dibujo interactivo 3D de losas y muros, suavizado Von Mises y capítulo dedicado en la memoria."
+
 #: src/routes/_studio/results.tsx
 msgid "Détails"
 msgstr "Détails"
@@ -1481,6 +1535,10 @@ msgstr "Diagnostic"
 #: src/routes/_studio/results.tsx
 msgid "Diagnostic Eurocode 3"
 msgstr "Diagnostic Eurocode 3"
+
+#: src/releases/userChangelog.ts
+msgid "Diagnostic guidé des mécanismes"
+msgstr "Diagnóstico guiado de mecanismos"
 
 #: src/releases/userChangelog.ts
 msgid "Diagnostic pédagogique"
@@ -1882,6 +1940,10 @@ msgstr ""
 msgid "Ex. : Flèche maximale incorrecte sur console avec charge répartie"
 msgstr ""
 
+#: src/releases/userChangelog.ts
+msgid "Exécution 100 % locale sans cloud"
+msgstr "Ejecución 100 % local sin nube"
+
 #: src/components/ValidationModal.tsx
 msgid "Exécution de la suite de validation…"
 msgstr "Exécution de la suite de validation…"
@@ -2044,6 +2106,10 @@ msgstr "Flambement global λcr"
 #: src/releases/userChangelog.ts
 msgid "Flambement latéral-torsionnel courbe d"
 msgstr "Flambement latéral-torsionnel courbe d"
+
+#: src/routes/_studio/report.tsx
+msgid "Flèche |uz| max"
+msgstr "Flecha máx. |uz|"
 
 #: src/components/ScenarioCompareModal.tsx
 msgid "Flèche max"
@@ -2318,6 +2384,14 @@ msgstr ""
 msgid "Idée / Amélioration"
 msgstr ""
 
+#: src/releases/userChangelog.ts
+msgid "Identifiez immédiatement les nœuds instables et les corrections d'appuis recommandées."
+msgstr "Identifique al instante nudos inestables y correcciones de apoyo recomendadas."
+
+#: src/releases/userChangelog.ts
+msgid "Identité graphique du bureau d'études"
+msgstr "Identidad del estudio de ingeniería"
+
 #: src/components/CadImportDialog.tsx
 msgid "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
 msgstr "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
@@ -2417,6 +2491,10 @@ msgid "Inspectez les contraintes de Von Mises, le facteur Kt et la flèche maxim
 msgstr "Inspectez les contraintes de Von Mises, le facteur Kt et la flèche maximale calculés localement en Rust/WASM."
 
 #: src/releases/userChangelog.ts
+msgid "Inspectez les isocontours de contraintes et exportez les moments d'armatures dans le rapport."
+msgstr "Inspeccione los contornos de tensión y exporte los momentos de armado al informe."
+
+#: src/releases/userChangelog.ts
 msgid "Inspectez χy, χz et χLT dans le diagnostic."
 msgstr "Inspectez χy, χz et χLT dans le diagnostic."
 
@@ -2435,6 +2513,10 @@ msgstr ""
 #: src/releases/userChangelog.ts
 msgid "Intégration temporelle Newmark-β sparse, accélérogrammes synthétiques EN 1998-1 et enveloppes modales CQC/SRSS."
 msgstr ""
+
+#: src/releases/userChangelog.ts
+msgid "Intégrez votre logo et vos signatures ingénieur/vérificateur sur la note de calcul."
+msgstr "Incorpore su logotipo y las firmas de ingeniero y revisor en la memoria de cálculo."
 
 #: src/components/CommandPalette.tsx
 msgid "Inverser la sélection"
@@ -2737,6 +2819,10 @@ msgstr "Limite de drift"
 msgid "Limite de flèche ELS"
 msgstr "Limite de flèche ELS"
 
+#: src/releases/userChangelog.ts
+msgid "Livre de validation 49/49 & diagnostics"
+msgstr "Libro de validación 49/49 y diagnósticos"
+
 #: src/components/MovingLoadPanel.tsx
 msgid "LM1"
 msgstr "LM1"
@@ -2748,6 +2834,10 @@ msgstr "Local-first, RGPD par conception"
 #: src/components/ReviewPanel.tsx
 msgid "Log vérifié"
 msgstr "Log verified"
+
+#: src/releases/userChangelog.ts
+msgid "Logo BET, synthèse page 1 & réactions ELS"
+msgstr "Logo del estudio, resumen pág. 1 y reacciones ELS"
 
 #: src/components/LicenseModal.tsx
 msgid "Logo du bureau d'études"
@@ -3003,6 +3093,10 @@ msgstr "Modèles rapides (1 clic)"
 msgid "Modèles types"
 msgstr "Modèles types"
 
+#: src/releases/userChangelog.ts
+msgid "Modélisation de surfaces 3D"
+msgstr "Modelado de superficies 3D"
+
 #: src/components/DynamicsLensModal.tsx
 msgid "Modes"
 msgstr "Modos"
@@ -3022,6 +3116,10 @@ msgstr "Moment My (kN·m)"
 #: src/routes/_studio/loads.tsx
 msgid "Moments concentrés (Mx, My, Mz en kN·m)"
 msgstr "Moments concentrés (Mx, My, Mz en kN·m)"
+
+#: src/routes/_studio/report.tsx
+msgid "Moments Wood–Armer (premier élément)"
+msgstr "Momentos Wood–Armer (primer elemento)"
 
 #: src/releases/userChangelog.ts
 msgid "Moteur WASM en cache & déversement EC3 courbe d"
@@ -3478,6 +3576,10 @@ msgstr "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .d
 msgid "Personnalisée : composez la matrice 2×3 ci-dessous."
 msgstr "Personnalisée : composez la matrice 2×3 ci-dessous."
 
+#: src/releases/userChangelog.ts
+msgid "Personnalisez la page de garde avec le logo de votre bureau d'études et exportez les réactions ELS non pondérées."
+msgstr "Personalice la portada con el logotipo de su estudio y exporte las reacciones ELS sin mayorar."
+
 #: src/routes/_studio/report.tsx
 msgid "Photographier"
 msgstr ""
@@ -3753,6 +3855,10 @@ msgstr "Projets chiffrés dans IndexedDB, partage par URL compressée, service w
 msgid "Propriétés isotropes persistées dans la table des matériaux du projet (unités SI internes)."
 msgstr "Propriétés isotropes persistées dans la table des matériaux du projet (unités SI internes)."
 
+#: src/releases/userChangelog.ts
+msgid "Protégez vos projets par phrase secrète avec effacement automatique de la clé en mémoire."
+msgstr "Proteja sus proyectos con frase de paso y borrado automático de la clave en memoria."
+
 #: src/routes/_marketing/index.tsx
 msgid "PRS / RHS / CHS"
 msgstr "PRS / RHS / CHS"
@@ -3772,6 +3878,14 @@ msgstr "Pushover plastique (EN 1998-1)"
 #: src/routes/_studio/loads.tsx
 msgid "Q"
 msgstr "Q"
+
+#: src/routes/_studio/report.tsx
+msgid "Qualité — angle min"
+msgstr "Calidad — ángulo mín."
+
+#: src/routes/_studio/report.tsx
+msgid "Qualité — élancement"
+msgstr "Calidad — esbeltez"
 
 #: src/routes/_marketing/index.tsx
 msgid "Quelles normes sont couvertes ?"
@@ -3967,6 +4081,10 @@ msgstr "repères"
 #: src/components/ValidationModal.tsx
 msgid "repères analytiques"
 msgstr "repères analytiques"
+
+#: src/releases/userChangelog.ts
+msgid "Repères physiques 49/49"
+msgstr "Referencias físicas 49/49"
 
 #: src/components/CommandPalette.tsx
 msgid "Répétition linéaire"
@@ -4477,10 +4595,22 @@ msgstr "Sur cette page"
 msgid "surcouche 3D temps réel"
 msgstr "live 3D overlay"
 
+#. placeholder {0}: surfaces[0]?.id
+#. placeholder {1}: surfaces[0]?.thickness
+#. placeholder {2}: surfaces[0]?.material_id
+#. placeholder {3}: area.toFixed(2)
+#: src/routes/_studio/report.tsx
+msgid "Surface {0} — épaisseur {1} m — matériau {2} — aire {3} m²"
+msgstr ""
+
 #. placeholder {0}: s.id
 #: src/routes/_studio/loads.tsx
 msgid "Surface #{0}"
 msgstr ""
+
+#: src/releases/userChangelog.ts
+msgid "Synthèse exécutive & descentes de charges"
+msgstr "Resumen ejecutivo y bajada de cargas"
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Synthétique EN 1998"
@@ -4657,6 +4787,10 @@ msgstr "Traçabilité normative"
 #: src/components/OptimizerModal.tsx
 msgid "Trace de vérification (KaTeX)"
 msgstr "Trace de vérification (KaTeX)"
+
+#: src/releases/userChangelog.ts
+msgid "Tracez vos dalles et voiles directement sur la scène 3D avec couplage poutres-coques."
+msgstr "Trace losas y muros directamente en la escena 3D con acoplamiento viga-lámina."
 
 #: src/releases/userChangelog.ts
 msgid "Trains d'essieux roulants (pont-roulant, LM1), enveloppes min/max et lignes d'influence uz sur poutres continues."
@@ -4938,6 +5072,10 @@ msgstr ""
 msgid "Von Mises crête σvM,max"
 msgstr "Von Mises crête σvM,max"
 
+#: src/routes/_studio/report.tsx
+msgid "Von Mises max (face sup.)"
+msgstr "Von Mises máx. (cara sup.)"
+
 #: src/routes/_marketing/legal.tsx
 msgid "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
 msgstr "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
@@ -5001,6 +5139,10 @@ msgstr "Δ δ"
 #: src/components/ScenarioCompareModal.tsx
 msgid "Δ η"
 msgstr "Δ η"
+
+#: src/routes/_studio/report.tsx
+msgid "ΣF (charge totale)"
+msgstr "ΣF (carga total)"
 
 #. placeholder {0}: surfaceResult?.load_total?.[2]?.toFixed(0) ?? 0
 #. placeholder {1}: surfaceResult?.area?.toFixed(2) ?? 0

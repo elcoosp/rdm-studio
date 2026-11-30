@@ -25,16 +25,15 @@ describe("userChangelog release integrity", () => {
     expect(orderMatch?.[1]).toBe(`v${webPkg.version}`);
   });
 
-  it("uses real mounted data-testid selectors on the latest release tour stops", () => {
+  it("uses only real mounted data-testid selectors across ALL releases and never targets bottom-of-page elements", () => {
     const srcRoot = path.resolve(import.meta.dirname, "..");
     const corpus = collectTsxFiles(srcRoot)
       .map((f) => fs.readFileSync(f, "utf8"))
       .join("\n");
-    const latestBlock = changelogSrc.split(`"v${webPkg.version}":`)[1]?.split(`"v2.7.0":`)[0] ?? "";
-    expect(latestBlock.length).toBeGreaterThan(0);
-    for (const m of latestBlock.matchAll(/\[data-testid="([^"]+)"\]/g)) {
+    for (const m of changelogSrc.matchAll(/\[data-testid="([^"]+)"\]/g)) {
       const id = m[1];
       if (id) {
+        expect(id).not.toBe("model-fingerprint");
         expect(corpus, `Missing data-testid="${id}" in src/**/*.tsx`).toContain(id);
       }
     }

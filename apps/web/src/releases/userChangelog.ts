@@ -887,7 +887,7 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         stop: {
           route: "/report",
           selector: '[data-testid="report-cover"]',
-          selector2: '[data-testid="model-fingerprint"]',
+          selector2: '[data-testid="print-report"]',
         },
         tour: [
           {
@@ -1173,7 +1173,7 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         stop: {
           route: "/geometry",
           selector: '[data-testid="node-placement"]',
-          selector2: '[data-testid="next-supports"]',
+          selector2: '[data-testid="connect-beam"]',
         },
         tour: [
           {

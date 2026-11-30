@@ -12,7 +12,7 @@ use crate::save::{SaveError, save_atomic};
 
 /// Firm branding pre-filled into notes and exports (M18.30: the offline
 /// licence carries it; never any network fetch).
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FirmBranding {
     /// Firm display name on the note header.
     #[serde(default)]

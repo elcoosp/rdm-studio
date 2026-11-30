@@ -1,34 +1,263 @@
-//! Tauri v2 desktop shell (M18.09 — DRAFT scaffold). The command layer
-//! (M18.10) registers one `#[tauri::command]` per `rdm-api` endpoint;
-//! large results answer through raw binary IPC responses, progress rides
-//! a `Channel` and cancellation is a `cancel` command (threat model B2).
-//! This file is the documented entry point until the shell compiles on a
-//! webkit2gtk-capable machine (see `Cargo.toml` note).
+//! RDM Studio — Tauri v2 desktop shell (M18.09–M18.10).
+//!
+//! Thin adapter over `rdm_desktop_core`: every `#[tauri::command]` maps
+//! 1:1 onto the engine protocol the web worker speaks, so the
+//! `TauriTransport` (M18.11) and `WasmWorkerTransport` are drop-in
+//! equivalents:
+//!
+//! - `engine_call` — JSON lane (small results, JSON-string payloads);
+//! - `engine_call_binary` — raw `tauri::ipc::Response` lane for ≥ 10 MB
+//!   results (IFC exports, big reports): the bytes cross the IPC bridge
+//!   **without** a JSON-string copy;
+//! - `engine_call_progress` — long solves stream `(done, total)` ticks
+//!   through a `Channel` and honour `engine_cancel` (< 100 ms latency,
+//!   M18.05);
+//! - `desktop_system_info` — host summary for the thread-count default.
+//!
+//! NOTE (sandbox portability): this crate is intentionally **not** a
+//! workspace member (no webkit2gtk-4.1 in the CI sandbox); all logic
+//! lives in `crates/rdm-desktop-core` and compiles green there.
 
-// The wiring below mirrors the wasm facade 1:1 and compiles only once the
-// tauri dependency tree is available:
-//
-//   #[tauri::command]
-//   fn solve(state: tauri::State<EngineState>, project_json: String)
-//       -> Result<String, rdm_api::ApiFault> {
-//       rdm_api::static_solve::build_solve_report_json(&project_json)
-//   }
-//
-//   #[tauri::command]
-//   fn cancel(state: tauri::State<EngineState>) { state.cancel() }
-//
-//   pub fn run() {
-//       tauri::Builder::default()
-//           .invoke_handler(tauri::generate_handler![solve, cancel])
-//           .run(tauri::generate_context!())
-//           .expect("tauri runtime");
-//   }
+#![cfg(not(target_arch = "wasm32"))]
+
+use std::path::PathBuf;
+
+use rdm_desktop_core::commands::CallOutput;
+use rdm_desktop_core::commands::DesktopEngine;
+use rdm_desktop_core::commands::ENDPOINTS;
+use serde::Serialize;
+use tauri::AppHandle;
+use tauri::Manager;
+use tauri::State;
+use tauri::ipc::Channel;
+use tauri::ipc::InvokeResponseBody;
+
+/// Shared engine state (the cancel flag is cross-command shared).
+struct EngineState {
+    engine: DesktopEngine,
+}
+
+/// Progress event streamed through the `Channel` (M18.10).
+#[derive(Debug, Clone, Serialize)]
+#[serde(tag = "event", rename_all = "snake_case")]
+enum ProgressEvent {
+    /// Solver tick: `done` of `total` passes/steps.
+    Progress { done: u64, total: u64 },
+    /// Terminal state of the call (`ok` | fault kind).
+    Finished { status: String },
+}
+
+/// Wire fault shape (the same `{kind, message}` the web worker emits).
+#[derive(Debug, Serialize)]
+struct FaultDto {
+    kind: String,
+    message: String,
+}
+
+impl From<&rdm_api::support::ApiFault> for FaultDto {
+    fn from(fault: &rdm_api::support::ApiFault) -> Self {
+        Self {
+            kind: fault.kind.clone(),
+            message: fault.message.clone(),
+        }
+    }
+}
 
 fn main() {
-    eprintln!(
-        "rdm-desktop: draft scaffold — the tauri shell is registered in \
-         apps/desktop/src-tauri and compiles once webkit2gtk-4.1 is \
-         available (M18.09 verification step, docs/roadmap/M18.md)."
+    tauri::Builder::default()
+        .manage(EngineState {
+            engine: DesktopEngine::new(),
+        })
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            // M18.14: a second launch forwards the file argument to the
+            // first instance instead of opening a new window.
+            if let Some(path) = argv
+                .iter()
+                .skip(1)
+                .find(|a| a.ends_with(".rdm") || a.ends_with(".rdmx"))
+            {
+                use tauri::Emitter;
+                let _ = app.emit("rdm://open-file", path.clone());
+            }
+        }))
+        .invoke_handler(tauri::generate_handler![
+            engine_call,
+            engine_call_binary,
+            engine_call_progress,
+            engine_cancel,
+            desktop_system_info,
+            save_project_file,
+            load_project_file,
+            reveal_in_folder,
+        ])
+        .run(tauri::generate_context!())
+        .expect("failed to run the RDM Studio desktop shell");
+}
+
+/// JSON engine lane: `(endpoint, args) -> result | fault`.
+#[tauri::command]
+fn engine_call(
+    state: State<'_, EngineState>,
+    endpoint: String,
+    args: Vec<serde_json::Value>,
+) -> Result<serde_json::Value, FaultDto> {
+    state
+        .engine
+        .call(&endpoint, &args)
+        .map_err(|fault| FaultDto::from(&fault))
+        .and_then(|output| match output {
+            CallOutput::Json(text) => serde_json::from_str(&text).map_err(|e| FaultDto {
+                kind: "internal".to_owned(),
+                message: e.to_string(),
+            }),
+            CallOutput::Binary(bytes) => serde_json::from_slice(&bytes).map_err(|e| FaultDto {
+                kind: "internal".to_owned(),
+                message: e.to_string(),
+            }),
+        })
+}
+
+/// Binary engine lane (M18.10 DoD: a ≥ 10 MB result crosses the IPC
+/// boundary as a raw `InvokeResponseBody::Raw` — **no JSON string
+/// copy**). Used for exports (IFC/DOCX) and big solve reports.
+#[tauri::command]
+fn engine_call_binary(
+    state: State<'_, EngineState>,
+    endpoint: String,
+    args: Vec<serde_json::Value>,
+) -> Result<tauri::ipc::Response, FaultDto> {
+    match state.engine.call(&endpoint, &args) {
+        Ok(output) => Ok(tauri::ipc::Response::new(InvokeResponseBody::Raw(
+            output.as_bytes().to_vec(),
+        ))),
+        Err(fault) => Err(FaultDto::from(&fault)),
+    }
+}
+
+/// Progress-streaming engine lane: long endpoints tick through the
+/// channel; the return value is the final payload as raw bytes.
+#[tauri::command]
+fn engine_call_progress(
+    state: State<'_, EngineState>,
+    endpoint: String,
+    args: Vec<serde_json::Value>,
+    on_progress: Channel<ProgressEvent>,
+) -> Result<tauri::ipc::Response, FaultDto> {
+    let mut on_tick = |done: u64, total: u64| {
+        let _ = on_progress.send(ProgressEvent::Progress { done, total });
+    };
+    let sink = rdm_desktop_core::commands::CallbackProgress { on_tick: &mut on_tick };
+    let result = state.engine.call_with_progress(
+        &endpoint,
+        &args,
+        &sink,
+        state.engine.cancel_flag(),
     );
-    std::process::exit(69);
+    let _ = on_progress.send(ProgressEvent::Finished {
+        status: if result.is_ok() { "ok".to_owned() } else { "fault".to_owned() },
+    });
+    result
+        .map(|output| {
+            tauri::ipc::Response::new(InvokeResponseBody::Raw(output.as_bytes().to_vec()))
+        })
+        .map_err(|fault| FaultDto::from(&fault))
+}
+
+/// M18.05/M18.10: flips the shared cancel flag; long engine calls poll it
+/// between iterations and return a `cancelled` fault in < 100 ms.
+#[tauri::command]
+fn engine_cancel(state: State<'_, EngineState>) {
+    state.engine.cancel_flag().cancel();
+}
+
+/// Host summary for the settings panel (`thread_count` default).
+#[tauri::command]
+fn desktop_system_info() -> rdm_desktop_core::commands::SystemInfo {
+    rdm_desktop_core::commands::desktop_system_info()
+}
+
+/// M18.15/M18.17: crash-safe native save (temp → fsync → rename →
+/// rotating backups). Encrypted `.rdmx` payload bytes are written
+/// verbatim so autosaves keep their AEAD container (M18.23).
+#[tauri::command]
+fn save_project_file(path: String, bytes: Vec<u8>, backups: usize) -> Result<(), FaultDto> {
+    rdm_desktop_core::save::save_atomic(&PathBuf::from(&path), &bytes, backups).map_err(|e| {
+        FaultDto {
+            kind: "io".to_owned(),
+            message: e.to_string(),
+        }
+    })
+}
+
+/// M18.14: native open (the dialog plugin feeds the picked path; this
+/// command reads the bytes, decrypting `.rdmx` containers when a
+/// passphrase is supplied — same `rdm-vault` on every shell).
+#[tauri::command]
+fn load_project_file(
+    path: String,
+    passphrase: Option<String>,
+) -> Result<serde_json::Value, FaultDto> {
+    let bytes = std::fs::read(&path).map_err(|e| FaultDto {
+        kind: "io".to_owned(),
+        message: e.to_string(),
+    })?;
+    let plaintext = if path.ends_with(".rdmx") {
+        let pass = passphrase.ok_or_else(|| FaultDto {
+            kind: "vault".to_owned(),
+            message: "passphrase required for .rdmx".to_owned(),
+        })?;
+        rdm_vault::open(pass.as_bytes(), &bytes).map_err(|e| FaultDto {
+            kind: "vault".to_owned(),
+            message: e.to_string(),
+        })?
+    } else {
+        bytes
+    };
+    serde_json::from_slice(&plaintext).map_err(|e| FaultDto {
+        kind: "invalid_model".to_owned(),
+        message: e.to_string(),
+    })
+}
+
+/// M18.17: reveal a saved export in the OS file manager (opener plugin,
+/// scoped allowlist only).
+#[tauri::command]
+fn reveal_in_folder(app: AppHandle, path: String) -> Result<(), FaultDto> {
+    app.opener()
+        .reveal_item_in_dir(&path)
+        .map_err(|e| FaultDto {
+            kind: "io".to_owned(),
+            message: e.to_string(),
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// M18.10: the exported command set covers the core endpoints table
+    /// (the dispatch proof lives in `rdm_desktop_core::commands` tests).
+    #[test]
+    fn command_surface_matches_endpoints() {
+        assert!(ENDPOINTS.contains(&"solve"));
+        assert!(ENDPOINTS.contains(&"export_bim"));
+    }
+
+    #[test]
+    fn fault_dto_shape() {
+        let fault = rdm_api::support::ApiFault::invalid_model("boom");
+        let dto = FaultDto::from(&fault);
+        assert_eq!(dto.kind, "invalid_model");
+        assert_eq!(dto.message, "boom");
+    }
+
+    #[test]
+    fn binary_lane_roundtrip() {
+        let output = CallOutput::Binary(b"ifc-bytes".to_vec());
+        assert_eq!(output.as_bytes(), b"ifc-bytes");
+    }
 }

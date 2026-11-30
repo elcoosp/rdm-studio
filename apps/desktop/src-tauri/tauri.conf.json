@@ -17,20 +17,113 @@
         "height": 900,
         "minWidth": 1024,
         "minHeight": 640,
-        "center": true
+        "center": true,
+        "fileDropEnabled": true
       }
     ],
     "security": {
       "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; script-src 'self'",
-      "capabilities": ["default"],
-      "dangerousRemoteDomainIpcAccess": []
+      "capabilities": [
+        "default"
+      ],
+      "dangerousRemoteDomainIpcAccess": [],
+      "worker-src": "'self'",
+      "object-src": "'none'",
+      "frame-src": "'none'",
+      "assetProtocol": {
+        "enable": false,
+        "scope": []
+      }
     },
-    "dragDropEnabled": true
+    "dragDropEnabled": true,
+    "trayIconIconPath": "icons/32x32.png"
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi", "dmg", "appimage", "deb", "rpm"],
+    "targets": [
+      "nsis",
+      "msi",
+      "dmg",
+      "appimage",
+      "deb",
+      "rpm"
+    ],
     "createUpdaterArtifacts": false,
-    "resources": []
+    "resources": [],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "category": "Science",
+    "publisher": "RDM Studio",
+    "copyright": "© 2026 RDM Studio",
+    "shortDescription": "Calcul de structures Eurocode — local-first, zéro cloud",
+    "longDescription": "Station de calcul de structures (éléments finis, Eurocodes 0/3/8) fonctionnant entièrement hors ligne. Aucune donnée ne quitte votre machine.",
+    "fileAssociations": [
+      {
+        "ext": "rdm",
+        "name": "RDM Studio project",
+        "description": "Projet RDM Studio",
+        "role": "Editor"
+      },
+      {
+        "ext": "rdmx",
+        "name": "RDM Studio encrypted project",
+        "description": "Projet RDM Studio chiffré",
+        "role": "Editor"
+      }
+    ],
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": false
+      },
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0"
+        ]
+      },
+      "rpm": {
+        "depends": [
+          "webkit2gtk-4.1",
+          "gtk3"
+        ]
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "exceptionDomain": ""
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "offlineInstaller"
+      },
+      "nsis": {
+        "installMode": "perMachine",
+        "languages": [
+          "French",
+          "English"
+        ],
+        "displayLanguageSelector": true
+      },
+      "wix": {
+        "language": [
+          "fr-FR",
+          "en-US"
+        ]
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "active": false,
+      "dialog": false,
+      "pubkey": "",
+      "endpoints": []
+    }
   }
 }

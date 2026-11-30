@@ -17,6 +17,9 @@ pub enum SaveError {
     /// Filesystem failure during the temp write / fsync / rename chain.
     #[error("save failed: {0}")]
     Io(#[from] io::Error),
+    /// M18.23: the `.rdmx` seal failed before anything touched the disk.
+    #[error("encrypted autosave failed: {0}")]
+    Vault(String),
 }
 
 /// Writes `bytes` to `target` crash-safely and rotates `backups`
@@ -67,6 +70,40 @@ pub fn save_atomic(target: &Path, bytes: &[u8], backups: usize) -> Result<(), Sa
         let _ = dir_handle.sync_all();
     }
     Ok(())
+}
+
+/// M18.23: crash-safe **encrypted** autosave — the autosave payload is
+/// sealed through `rdm-vault` (light pinned Argon2id parameters so the
+/// periodic timer stays unobtrusive) BEFORE it touches the disk, then
+/// written with the same atomic protocol (temp → fsync → rename →
+/// rotating backups). The backup generations carry the `.rdmx` container
+/// bytes, so a recovered backup opens with the same passphrase prompt as
+/// the live file and every container opens byte-identically on the web
+/// build (`vault_open` in bindings/rdm-wasm uses the same crate).
+///
+/// # Errors
+///
+/// Returns [`SaveError`] on filesystem failure or a vault error surfaced
+/// as [`SaveError::Vault`].
+pub fn save_autosave_encrypted(
+    target: &Path,
+    project_json: &[u8],
+    passphrase: &[u8],
+    backups: usize,
+) -> Result<(), SaveError> {
+    let container = rdm_vault::seal_with_params(
+        passphrase,
+        project_json,
+        rdm_vault::KdfParams {
+            // Autosave budget: ~0.15 s on the reference laptop.
+            memory_kib: 16_384,
+            iterations: 2,
+            parallelism: 1,
+        },
+        true,
+    )
+    .map_err(|e| SaveError::Vault(e.to_string()))?;
+    save_atomic(target, &container, backups)
 }
 
 /// Shifts `.bak-N-1` ← ... ← `.bak-1` ← target (copies, not renames, so a
@@ -200,5 +237,56 @@ mod tests {
         let err = save_atomic(&missing, b"x", 0).expect_err("clean fault");
         assert!(matches!(err, SaveError::MissingDirectory(_)));
         let _ = fs::remove_dir_all(missing.parent().expect("parent").parent().expect("root"));
+    }
+
+    /// M18.23 DoD: an encrypted autosave written on the desktop opens
+    /// with the same rdm-vault contract the web build uses — the sealed
+    /// container is a byte-valid `.rdmx` (magic RDMX) and round-trips.
+    #[test]
+    fn encrypted_autosave_roundtrips_as_rdmx() {
+        use std::fs;
+
+        let dir = unique_dir("rdmx-autosave");
+        fs::create_dir_all(&dir).expect("temp dir");
+        let target = dir.join("projet.rdmx");
+        save_autosave_encrypted(&target, br#"{"version":2,"name":"Parity"}"#, b"phrase", 2)
+            .expect("encrypted autosave");
+        let container = fs::read(&target).expect("read container");
+        assert_eq!(
+            &container[0..4],
+            b"RDMX",
+            "the autosave carries the .rdmx magic"
+        );
+        let plain = rdm_vault::open(b"phrase", &container).expect("web-parity open");
+        assert_eq!(plain, br#"{"version":2,"name":"Parity"}"#);
+        // A second autosave rotates generation 1: the backup keeps the
+        // FIRST container's encrypted bytes (never plaintext).
+        let bak = backup_path(&target, 1);
+        let first_container = fs::read(&target).expect("first container");
+        save_autosave_encrypted(&target, br#"{"version":2,"name":"V2"}"#, b"phrase", 2)
+            .expect("second save");
+        let bak_bytes = fs::read(&bak).expect("read backup");
+        assert_eq!(bak_bytes, first_container, "bak-1 holds the previous .rdmx");
+        let reopened = rdm_vault::open(b"phrase", &bak_bytes).expect("backup opens");
+        assert_eq!(reopened, br#"{"version":2,"name":"Parity"}"#);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// Wrong-passphrase protection survives the autosave path (the
+    /// container on disk never holds the plaintext).
+    #[test]
+    fn encrypted_autosave_fails_closed_on_wrong_passphrase() {
+        use std::fs;
+
+        let dir = unique_dir("rdmx-wrong");
+        fs::create_dir_all(&dir).expect("temp dir");
+        let target = dir.join("projet.rdmx");
+        save_autosave_encrypted(&target, b"{}", b"right", 0).expect("save");
+        let container = fs::read(&target).expect("read");
+        assert!(matches!(
+            rdm_vault::open(b"wrong", &container),
+            Err(rdm_vault::VaultError::Authentication)
+        ));
+        let _ = fs::remove_dir_all(&dir);
     }
 }

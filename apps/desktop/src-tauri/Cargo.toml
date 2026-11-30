@@ -19,9 +19,16 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-single-instance = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
 rdm-api = { path = "../../crates/rdm-api" }
+rdm-desktop-core = { path = "../../crates/rdm-desktop-core" }
+rdm-vault = { path = "../../crates/rdm-vault" }
 
 [lints]
 workspace = true

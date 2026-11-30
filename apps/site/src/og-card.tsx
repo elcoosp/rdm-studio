@@ -119,11 +119,6 @@ export default function OgCard({
             style={{
               width: "112px",
               height: "112px",
-              borderRadius: "18px",
-              backgroundColor: "#FFFFFF",
-              border: "1.5px solid #CBD5E1",
-              padding: "6px",
-              boxSizing: "border-box",
             }}
           />
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>

@@ -78,8 +78,9 @@ export default defineConfig({
       "public/fonts/inter-latin-400-normal.woff2",
       "public/fonts/inter-latin-600-normal.woff2",
       "public/fonts/inter-latin-700-normal.woff2",
+      "public/fonts/jetbrains-mono-latin-400-normal.woff2",
       "public/fonts/jetbrains-mono-latin-600-normal.woff2"
-    ],
+],
     // Custom JSX component for beautiful localized OG cards
     useJsx: true,
     jsxComponent: "src/og-card.tsx",

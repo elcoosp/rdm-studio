@@ -188,6 +188,20 @@ function ResultsPage() {
   const updateSearch = useUpdateSearch();
   const { beamId: selectedBeamId } = useSelectedIds();
   const { cutting, setCutting } = useViewportParams();
+  // M15 Part 2: surface result + Coques lens.
+  const [surfaceResult, setSurfaceResult] = useState<{
+    element_von_mises: number[];
+    wood_armer: number[];
+    quality: [number, number];
+    load_total: [number, number, number];
+    area: number;
+    peak_uz: number;
+    displacements: number[];
+    nodes: number[];
+    quads: number[];
+    tris: number[];
+  } | null>(null);
+  const [lensCoquesOpen, setLensCoquesOpen] = useState(false);
 
   const run = () => {
     setBusy(true);
@@ -220,6 +234,40 @@ function ResultsPage() {
     const timer = setTimeout(() => autoRef.current(), 150);
     return () => clearTimeout(timer);
   }, [modelSignature]);
+
+  // M15 Part 2: auto-solve surfaces when surfaces exist.
+  useEffect(() => {
+    const surfaces = project.structure.surfaces ?? [];
+    if (surfaces.length === 0) {
+      setSurfaceResult(null);
+      return;
+    }
+    let cancelled = false;
+    void feaClient
+      .solveSurface({ surfaces })
+      .then((result) => {
+        if (!cancelled) {
+          setSurfaceResult({
+            element_von_mises: result.element_von_mises,
+            wood_armer: result.wood_armer,
+            quality: result.quality,
+            load_total: result.load_total,
+            area: result.area,
+            peak_uz: result.peak_uz,
+            displacements: result.displacements,
+            nodes: result.nodes,
+            quads: result.quads,
+            tris: result.tris,
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSurfaceResult(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [project.structure.surfaces]);
 
   const combinations = report?.combinations ?? [];
   const viewKey = search.combo ?? "SLS:0";
@@ -655,10 +703,25 @@ function ResultsPage() {
           >
             <Trans>Rapport PDF</Trans>
           </button>
+          {/* M15 Part 2: Coques lens — Wood–Armer moments for surfaces. */}
+          {(project.structure.surfaces ?? []).length > 0 ? (
+            <button
+              type="button"
+              data-testid="lens-coques"
+              className={`rounded-[4px] border border-hairline bg-panel px-2 py-1 text-[11px] font-medium transition-colors ${
+                lensCoquesOpen
+                  ? "bg-accent-tint text-accent ring-1 ring-accent-ring"
+                  : "text-ink-secondary hover:border-accent hover:text-accent"
+              }`}
+              onClick={() => setLensCoquesOpen(!lensCoquesOpen)}
+            >
+              <Trans>Lentille Coques</Trans>
+            </button>
+          ) : null}
           {/* v2.1.2: Calculer as a LoadingButton (locked width, idle →
               pending → success label swap). */}
           <LoadingButton
-            testId="calculate-button"
+            testId="solve-button"
             className="h-8"
             disabled={busy}
             onAction={run}
@@ -762,6 +825,66 @@ function ResultsPage() {
             suffix="Hz"
             testId="kpi-modal"
           />
+        </div>
+      ) : null}
+      {/* M15 Part 2: Coques lens — Wood–Armer moments report. */}
+      {lensCoquesOpen ? (
+        <div
+          data-testid="coques-report"
+          className="shrink-0 rounded-panel border border-hairline bg-panel p-2.5 mb-2"
+        >
+          <h3 className="text-[13px] font-semibold text-ink-secondary mb-1.5">
+            <Trans>Coques &amp; dalles — Moments Wood–Armer</Trans>
+          </h3>
+          <table className="font-data mt-1 w-full text-[11px] [font-variant-numeric:tabular-nums]">
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
+              <tr className="text-left text-[10px] text-ink-muted">
+                <th className="py-0.5"><Trans>Elément</Trans></th>
+                <th className="py-0.5 text-right">Mxt (N·m/m)</th>
+                <th className="py-0.5 text-right">Myt (N·m/m)</th>
+                <th className="py-0.5 text-right">Mxb (N·m/m)</th>
+                <th className="py-0.5 text-right">Myb (N·m/m)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(() => {
+                const wa = surfaceResult?.wood_armer ?? [];
+                const rows: {
+                  el: number;
+                  mxt: number;
+                  myt: number;
+                  mxb: number;
+                  myb: number;
+                }[] = [];
+                for (let e = 0; e < wa.length / 4; e++) {
+                  rows.push({
+                    el: e + 1,
+                    mxt: wa[e * 4] ?? 0,
+                    myt: wa[e * 4 + 1] ?? 0,
+                    mxb: wa[e * 4 + 2] ?? 0,
+                    myb: wa[e * 4 + 3] ?? 0,
+                  });
+                }
+                rows.sort(
+                  (a, b) =>
+                    Math.max(Math.abs(b.mxt), Math.abs(b.myt)) -
+                    Math.max(Math.abs(a.mxt), Math.abs(a.myt)),
+                );
+                return rows.slice(0, 10).map((r) => (
+                  <tr key={r.el} className="border-t border-hairline">
+                    <td className="py-0.5 font-data">E{r.el}</td>
+                    <td className="py-0.5 text-right">{r.mxt.toFixed(0).replace(".", ",")}</td>
+                    <td className="py-0.5 text-right">{r.myt.toFixed(0).replace(".", ",")}</td>
+                    <td className="py-0.5 text-right">{r.mxb.toFixed(0).replace(".", ",")}</td>
+                    <td className="py-0.5 text-right">{r.myb.toFixed(0).replace(".", ",")}</td>
+                  </tr>
+                ));
+              })()}
+            </tbody>
+          </table>
+          <p className="mt-1.5 font-data text-[10px] text-ink-muted">
+            <Trans>ΣF = {surfaceResult?.load_total?.[2]?.toFixed(0) ?? 0} N · A = {surfaceResult?.area?.toFixed(2) ?? 0} m² · peak |uz| = {((surfaceResult?.peak_uz ?? 0) * 1000).toFixed(2)} mm</Trans>
+          </p>
         </div>
       ) : null}
       {/* M12.3 — SLS inter-storey drift of the storey levels. */}

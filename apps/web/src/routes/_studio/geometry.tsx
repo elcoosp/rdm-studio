@@ -126,8 +126,10 @@ function GeometryPage() {
   const [parametricOpen, setParametricOpen] = useState(false);
   // M11.2: the composite Sections Droites studio dialog.
   const [compositeOpen, setCompositeOpen] = useState(false);
-  // M15 Part 2: surface polygon drawing state.
-  const [surfacePoints, setSurfacePoints] = useState<[number, number][]>([]);
+  // M15 Part 2: surface polygon drawing state — driven by the viewport
+  // store ghost (SurfacePickLayer writes points there on canvas click).
+  const surfaceDrawGhost = useViewportStore((s) => s.surfaceDrawGhost);
+  const setSurfaceDrawGhost = useViewportStore((s) => s.setSurfaceDrawGhost);
   const [surfaceThicknessPopoverOpen, setSurfaceThicknessPopoverOpen] = useState(false);
   const [surfaceThickness, setSurfaceThickness] = useState(0.15);
   const [surfaceMeshSize, setSurfaceMeshSize] = useState(0.25);
@@ -163,17 +165,18 @@ function GeometryPage() {
   useEffect(() => {
     if (toolMode !== "surface") return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && surfacePoints.length >= 3) {
+      const points = surfaceDrawGhost?.points ?? [];
+      if (e.key === "Enter" && points.length >= 3) {
         e.preventDefault();
         setSurfaceThicknessPopoverOpen(true);
       }
       if (e.key === "Escape") {
-        setSurfacePoints([]);
+        setSurfaceDrawGhost(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toolMode, surfacePoints.length]);
+  }, [toolMode, surfaceDrawGhost?.points.length, setSurfaceDrawGhost]);
 
   const ipeSections = sections;
   // v2.0.1: FamilyPills filter the profile list directly (by designation
@@ -268,8 +271,9 @@ function GeometryPage() {
 
   /** M15 Part 2: validate surface polygon and create surface. */
   const validateSurface = () => {
-    if (surfacePoints.length < 3) return;
-    const polygon = surfacePoints.map(([x, y]) => [x, y, 0] as [number, number, number]);
+    const points = surfaceDrawGhost?.points ?? [];
+    if (points.length < 3) return;
+    const polygon = points.map(([x, y]) => [x, y, 0] as [number, number, number]);
     addSurface({
       polygon,
       holes: [],
@@ -282,7 +286,7 @@ function GeometryPage() {
     void trackProductEvent("node_placed", {
       n_nodes: project.structure.nodes.length + 1,
     });
-    setSurfacePoints([]);
+    setSurfaceDrawGhost(null);
     setSurfaceThicknessPopoverOpen(false);
     setToolMode("select");
   };
@@ -888,7 +892,7 @@ function GeometryPage() {
           <button
             key={mode}
             type="button"
-            data-testid={`tool-${mode}`}
+            data-testid={mode === "surface" ? "surface-tool" : `tool-${mode}`}
             className={`inline-flex h-6.5 items-center gap-1.5 rounded-[4px] px-2.5 text-[11.5px] font-medium transition-colors ${
               toolMode === mode
                 ? "bg-accent-tint text-accent ring-1 ring-accent-ring"

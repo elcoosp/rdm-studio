@@ -1,0 +1,11 @@
+---
+source: crates/rdm-api/tests/golden.rs
+expression: value
+---
+[
+  0.3375,
+  0.84375,
+  0.84375,
+  0.675,
+  0.3375
+]

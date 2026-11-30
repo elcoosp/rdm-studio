@@ -1,0 +1,50 @@
+---
+source: crates/rdm-api/tests/golden.rs
+expression: value
+---
+[
+  {
+    "children": [],
+    "clause": "EN 1992-1-1 §6.1",
+    "formula_latex": "\\mu = \\frac{M_{Ed}}{b\\,d^{2} f_{cd}} \\le 0.167",
+    "limit": 0.167,
+    "passed": true,
+    "substituted": "MEd = 120000.0 N·m · b = 0.250 m · d = 0.450 m · fcd = 20000000 Pa",
+    "title": "Béton armé — moment résistant réduit",
+    "unit": "-",
+    "value": 0.1185185185
+  },
+  {
+    "children": [],
+    "clause": "EN 1992-1-1 §6.1 (simplifié)",
+    "formula_latex": "A_{s} = \\frac{M_{Ed}}{0.9\\,d\\,f_{yd}}",
+    "limit": null,
+    "passed": true,
+    "substituted": "fyd = 434782609 Pa · z = 0.9·d",
+    "title": "Section d'acier requise",
+    "unit": "m²",
+    "value": 0.0006814814815
+  },
+  {
+    "children": [],
+    "clause": "EN 1992-1-1 §6.2.2 (6.2.a)",
+    "formula_latex": "V_{Rd,c} = 0.12\\,k\\,(100\\rho_l f_{ck})^{1/3} b_w d",
+    "limit": 8.830404934,
+    "passed": false,
+    "substituted": "k = 1.67 · ρl = 0.020 · fck = 30000000 Pa",
+    "title": "Résistance sans armature d'effort tranchant",
+    "unit": "N",
+    "value": 80000.0
+  },
+  {
+    "children": [],
+    "clause": "EN 1992-1-1 §6.2.3 (6.8)",
+    "formula_latex": "V_{Rd,s} = \\frac{A_{sw}}{s} z f_{ywd}",
+    "limit": 202500.0,
+    "passed": true,
+    "substituted": "Asw/s = 1.00e-3 m² · z = 0.405 m",
+    "title": "Étriers — treillis incliné",
+    "unit": "N",
+    "value": 80000.0
+  }
+]

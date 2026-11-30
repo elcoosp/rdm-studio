@@ -1,0 +1,25 @@
+[package]
+name = "rdm-api"
+description = "Pure-Rust engine endpoints shared by the wasm bridge and the Tauri desktop shell (M18.02)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+rdm-cad = { path = "../rdm-cad" }
+rdm-climate = { path = "../rdm-climate" }
+rdm-dyn = { path = "../rdm-dyn" }
+rdm-foundation = { path = "../rdm-foundation" }
+rdm-model = { path = "../rdm-model" }
+rdm-eurocode = { path = "../rdm-eurocode" }
+rdm-solver = { path = "../rdm-solver" }
+rdm-shell = { path = "../rdm-shell" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+approx = { workspace = true }
+insta = { workspace = true }
+
+[lints]
+workspace = true

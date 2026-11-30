@@ -1,0 +1,5 @@
+---
+source: crates/rdm-api/tests/golden.rs
+expression: value
+---
+"de7184018cde2bcbfc096a0bcc34f73cdcae1d6d035a553a618336263826aafc"

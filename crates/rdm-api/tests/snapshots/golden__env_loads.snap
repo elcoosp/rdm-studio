@@ -1,0 +1,21 @@
+---
+source: crates/rdm-api/tests/golden.rs
+expression: value
+---
+[
+  {
+    "a_end": null,
+    "a_start": null,
+    "beam_id": 1.0,
+    "case": "Variable",
+    "direction": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -1.0
+    },
+    "kind": "Trapezoid",
+    "local_axes": null,
+    "q_end": 18000.0,
+    "q_start": 18000.0
+  }
+]

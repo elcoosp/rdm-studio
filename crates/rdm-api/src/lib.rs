@@ -1,0 +1,61 @@
+//! Pure-Rust engine API of RDM Studio (M18.02, ADR `docs/adr/0004-desktop.md`).
+//!
+//! Every endpoint that used to live as inline logic in
+//! `bindings/rdm-wasm/src/lib.rs` is extracted here, one module per domain
+//! (`static_solve`, `modal`, `buckling`, `seismic`, `climate`, `pushover`,
+//! `shell`, `dynamics`, `footing`, `export`, `bim`, plus the catalog,
+//! normative checks and the stateful session). Both shells — the wasm
+//! bridge (`bindings/rdm-wasm`, thin `#[wasm_bindgen]` wrappers) and the
+//! Tauri v2 desktop command layer (M18.10) — call the exact same typed
+//! functions, so the golden JSON contracts (M18.03 insta snapshots, G11
+//! cross-target harness) pin one implementation.
+//!
+//! Error contract: every endpoint returns [`ApiResult`] — [`ApiFault`]
+//! carries the machine `kind` (`invalid_model`, `Cad`, `Fem2d`,
+//! `Parametric`, `surface`, ...) and the pedagogical message, byte-for-byte
+//! the payload the wasm bridge serialized before the extraction.
+
+pub mod bim;
+pub mod buckling;
+pub mod catalog;
+pub mod checks;
+pub mod climate;
+pub mod dynamics;
+pub mod export;
+pub mod footing;
+pub mod golden;
+pub mod modal;
+pub mod pushover;
+pub mod seismic;
+pub mod session;
+pub mod shell;
+pub mod static_solve;
+pub mod support;
+
+pub use support::{ApiFault, ApiResult, MAX_CAD_BYTES};
+
+use rdm_solver::SolveError;
+
+impl From<&SolveError> for ApiFault {
+    fn from(err: &SolveError) -> Self {
+        Self {
+            kind: err.fault_kind().to_owned(),
+            message: err.to_string(),
+        }
+    }
+}
+
+impl From<SolveError> for ApiFault {
+    fn from(err: SolveError) -> Self {
+        Self::from(&err)
+    }
+}
+
+impl From<rdm_solver::LoadVectorError> for ApiFault {
+    fn from(err: rdm_solver::LoadVectorError) -> Self {
+        Self {
+            kind: err.fault_kind().to_owned(),
+            message: err.to_string(),
+        }
+    }
+}

@@ -1,0 +1,28 @@
+---
+source: crates/rdm-api/tests/golden.rs
+expression: value
+---
+[
+  {
+    "children": [],
+    "clause": "EN 1993-1-1 §6.3.3 (6.61)",
+    "formula_latex": "\\frac{N_{Ed}}{N_{b,Rd}} + k_{yy}\\frac{M_{y,Ed}}{M_{c,Rd}} + k_{zy}\\frac{M_{z,Ed}}{M_{c,Rd,z}} \\le 1",
+    "limit": 1.0,
+    "passed": true,
+    "substituted": "|NEd| = 0.0 N · Nb,Rd,y = 615295.0 N · MyEd = 0.0 N·m · McRd = 51841.0 N·m · MzEd = 0.0 N·m · McRd,z = 6690.4 N·m",
+    "title": "Interaxion N + My + Mz — flambement en plan",
+    "unit": "-",
+    "value": 0.00000000000000004736860197
+  },
+  {
+    "children": [],
+    "clause": "EN 1993-1-1 §6.3.3 (6.62)",
+    "formula_latex": "\\frac{N_{Ed}}{N_{b,Rd,z}} + k_{LT}\\frac{M_{y,Ed}}{M_{b,Rd}} + k_{zz}\\frac{M_{z,Ed}}{M_{c,Rd,z}} \\le 1",
+    "limit": 1.0,
+    "passed": true,
+    "substituted": "|NEd| = 0.0 N · Nb,Rd,z = 152824.1 N · Mb,Rd = 27689.2 N·m · kLT = 0.900",
+    "title": "Interaxion N + My + Mz — déversement hors plan",
+    "unit": "-",
+    "value": 0.00000000000000008868582362
+  }
+]

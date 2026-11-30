@@ -1,0 +1,109 @@
+---
+source: crates/rdm-api/tests/golden.rs
+expression: value
+---
+{
+  "d0": 0.022,
+  "e1": 0.05,
+  "e2": 0.04,
+  "fb_rd": 0.0,
+  "ft_rd": 98784.0,
+  "fv_rd": 78400.0,
+  "fw_rd": 289444.935,
+  "governing": "Pression diamétrale",
+  "grade": "8.8",
+  "m_ed": 0.0,
+  "n_bolts": 6.0,
+  "n_ed": 0.0,
+  "p1": 0.08,
+  "p2": 0.09,
+  "plate_t": 0.012,
+  "size": "M20",
+  "steel_grade": "S355",
+  "topology": "fin_plate",
+  "topology_label": "Éclisse / Attache d'âme",
+  "trace": [
+    {
+      "children": [],
+      "clause": "EN 1993-1-8 Table 3.4 (§3.6)",
+      "formula_latex": "F_{v,Ed} / F_{v,Rd} \\le 1.0",
+      "limit": 1.0,
+      "passed": true,
+      "substituted": "n = 6 · F_{v,Ed} = 120000.0 N / F_{v,Rd} = 78400.0 N",
+      "title": "Cisaillement des boulons",
+      "unit": "—",
+      "value": 0.2551020408
+    },
+    {
+      "children": [],
+      "clause": "EN 1993-1-8 Table 3.4 (§3.5.2)",
+      "formula_latex": "F_{b,Rd} = k_1 \\alpha_b f_u d t / \\gamma_{M2}",
+      "limit": 1.0,
+      "passed": false,
+      "substituted": "α_b = min(e1/3d0, fu/fub) · k1 = min(2.8 e2/3d0 − 1.7, 2.5) · t = 12.0 mm",
+      "title": "Pression diamétrale",
+      "unit": "—",
+      "value": 20000000000000.0
+    },
+    {
+      "children": [],
+      "clause": "EN 1993-1-8 Table 3.4 (§3.6.1)",
+      "formula_latex": "F_{t,Ed} / F_{t,Rd} \\le 1.0",
+      "limit": 1.0,
+      "passed": true,
+      "substituted": "F_{t,Ed} = 0.0 N / F_{t,Rd} = 98784.0 N (k2 = 0,63)",
+      "title": "Tension des boulons",
+      "unit": "—",
+      "value": 0.0
+    },
+    {
+      "children": [],
+      "clause": "EN 1993-1-8 Table 3.4 (§3.7)",
+      "formula_latex": "\\frac{F_{v,Ed}}{F_{v,Rd}} + \\frac{F_{t,Ed}}{1.4 F_{t,Rd}} \\le 1.0",
+      "limit": 1.0,
+      "passed": true,
+      "substituted": "0.255 + 0.000 = 0.255",
+      "title": "Interaction cisaillement + tension",
+      "unit": "—",
+      "value": 0.2551020408
+    },
+    {
+      "children": [],
+      "clause": "EN 1993-1-8 §3.10.2",
+      "formula_latex": "V_{eff,1,Rd} = 0.6 f_u A_{nt} / \\gamma_{M2}",
+      "limit": 1.0,
+      "passed": false,
+      "substituted": "A_nv = 1860 mm² · A_nt = 216 mm²",
+      "title": "Arrachement en bloc",
+      "unit": "—",
+      "value": 2.462568952
+    },
+    {
+      "children": [],
+      "clause": "EN 1993-1-8 §4.5.3.2 (4.1)",
+      "formula_latex": "\\sqrt{\\sigma_{\\perp}^2 + 3\\tau_{\\perp}^2 + 3\\tau_{\\parallel}^2} \\le f_u/(\\beta_w \\gamma_{M2})",
+      "limit": 1.0,
+      "passed": true,
+      "substituted": "σ⊥ = 0.0 MPa · τ∥ = 100.0 MPa · βw = 0.9 · a = 4.0 mm",
+      "title": "Soudure d'angle — méthode directionnelle",
+      "unit": "—",
+      "value": 0.4145866295
+    },
+    {
+      "children": [],
+      "clause": "EN 1993-1-8 §4 (4.3)",
+      "formula_latex": "F_{w,Rd} = f_{v,w,Rd} \\cdot a \\cdot L",
+      "limit": 289444.935,
+      "passed": true,
+      "substituted": "f_{v,w,Rd} = 241.2 MPa · L = 300 mm",
+      "title": "Résistance de la soudure",
+      "unit": "N",
+      "value": 0.0
+    }
+  ],
+  "utilization": 20000000000000.0,
+  "v_ed": 120000.0,
+  "v_eff_rd": 48729.6,
+  "weld_length": 0.3,
+  "weld_throat_a": 0.004
+}

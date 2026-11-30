@@ -1,0 +1,49 @@
+---
+source: crates/rdm-api/tests/golden.rs
+expression: value
+---
+{
+  "collapse_lambda": null,
+  "hinges": [
+    {
+      "beam_id": 1.0,
+      "demand": 1.0,
+      "demand_my": 0.003468308885,
+      "demand_mz": 0.9945786115,
+      "demand_n": 0.001953079624,
+      "end": "start",
+      "lambda": 1.000508632,
+      "node_id": 1.0
+    },
+    {
+      "beam_id": 3.0,
+      "demand": 1.0,
+      "demand_my": 0.000697581198,
+      "demand_mz": 1.02179605,
+      "demand_n": 0.000002655655315,
+      "end": "end",
+      "lambda": 1.000508632,
+      "node_id": 4.0
+    }
+  ],
+  "horizontal_axis": "y",
+  "monitored_node": 3.0,
+  "n_pattern_loads": 2.0,
+  "points": [
+    {
+      "base_shear_n": 2001.017264,
+      "displacement_m": 0.002854111202,
+      "lambda": 1.000508632
+    },
+    {
+      "base_shear_n": 2001.017264,
+      "displacement_m": 0.1027017762,
+      "lambda": 1.000508632
+    },
+    {
+      "base_shear_n": 3840.0,
+      "displacement_m": 144672582600000.0,
+      "lambda": 2.5
+    }
+  ]
+}

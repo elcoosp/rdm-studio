@@ -3,7 +3,13 @@ import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, SegmentedControl, SliderDetents, StatusBadge } from "@rdm-studio/ui/interior";
-import { SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  SelectContent,
+  SelectItem,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@/components/ui/dialog";
 import uPlot from "uplot";
@@ -138,13 +144,13 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
       ]);
       if (cancelled) return;
       if (catalog !== null) {
-        setAreas(new Map(catalog.sectionDims.filter((d) => d.a > 0).map((d) => [d.designation, d.a])));
+        setAreas(
+          new Map(catalog.sectionDims.filter((d) => d.a > 0).map((d) => [d.designation, d.a])),
+        );
       }
       if (modalReport !== null && Array.isArray(modalReport.modes)) {
         setModes(
-          modalReport.modes
-            .slice(0, 6)
-            .map((m) => ({ f: m.frequency_hz, shape: m.displacements })),
+          modalReport.modes.slice(0, 6).map((m) => ({ f: m.frequency_hz, shape: m.displacements })),
         );
       } else {
         setModes([]);
@@ -167,7 +173,9 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
           label: `${t`Synthétique EN 1998`} · ${ground} · ag=${fr(ag, 2)} m/s² (#${seed})`,
           dt: dto.record.dt,
           accel: dto.record.accelerations.map((a) => a * unitScale(dto.record.unit)),
-          pga: Math.max(...dto.record.accelerations.map((a) => Math.abs(a))) * unitScale(dto.record.unit),
+          pga:
+            Math.max(...dto.record.accelerations.map((a) => Math.abs(a))) *
+            unitScale(dto.record.unit),
           arias: 0,
           acceptance: dto.acceptance,
         };
@@ -346,8 +354,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
       }
     }
     // Static reference: the Acceleration elementary case at the probe DOF.
-    const accCase =
-      lastReport?.cases.find((c) => c.code.toLowerCase().startsWith("acc")) ?? null;
+    const accCase = lastReport?.cases.find((c) => c.code.toLowerCase().startsWith("acc")) ?? null;
     const staticRef = accCase !== null ? (accCase.displacements[refDof] ?? 0) : null;
     // Envelope band of the PHYSICAL probe history (exact min/max).
     const disp = out.displacement;
@@ -366,7 +373,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
     if (result === null || basis === null) return null;
     const m = basis.nModesUsed;
     const ndof = basis.normShapes[0]?.length ?? 0;
-      return (step: number): number[] => {
+    return (step: number): number[] => {
       const out = Array.from<number>({ length: ndof }).fill(0);
       for (let i = 0; i < m; i++) {
         const q = result.probe_displacement[step * m + i] ?? 0;
@@ -400,7 +407,12 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
     const disp = fieldAt(peakStep);
     let maxDefl = 1e-12;
     for (let d = 0; d < disp.length; d += 6) {
-      maxDefl = Math.max(maxDefl, Math.abs(disp[d]!), Math.abs(disp[d + 1]!), Math.abs(disp[d + 2]!));
+      maxDefl = Math.max(
+        maxDefl,
+        Math.abs(disp[d]!),
+        Math.abs(disp[d + 1]!),
+        Math.abs(disp[d + 2]!),
+      );
     }
     const modelExtent = project.structure.nodes.reduce(
       (mx, n) => Math.max(mx, Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)),
@@ -414,7 +426,11 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
   useEffect(() => {
     if (result === null || deformScale === null || fieldAt === null || !open) return;
     const store = useStageStore.getState();
-    if (savedOptionsRef.current === null && store.slotKey !== null && store.optionsGetter !== null) {
+    if (
+      savedOptionsRef.current === null &&
+      store.slotKey !== null &&
+      store.optionsGetter !== null
+    ) {
       savedOptionsRef.current = { key: store.slotKey, getter: store.optionsGetter };
     }
     const key = useStageStore.getState().slotKey;
@@ -498,7 +514,12 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
       legend: { show: false },
       axes: [
         { label: "t (s)", font: "10px Inter, sans-serif", labelFont: "10px Inter, sans-serif" },
-        { label: "a_g (m/s²)", size: 44, font: "10px Inter, sans-serif", labelFont: "10px Inter, sans-serif" },
+        {
+          label: "a_g (m/s²)",
+          size: 44,
+          font: "10px Inter, sans-serif",
+          labelFont: "10px Inter, sans-serif",
+        },
       ],
       series: [{ label: "t" }, { label: "a_g", stroke: "#DC2626", width: 1.25 }],
     };
@@ -535,7 +556,10 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
     const hist = probeHistories.histories[
       probeKind === "absolute" ? "absolute" : probeKind
     ] as Float64Array;
-    const series: uPlot.Options["series"] = [{ label: "t" }, { label: labels[probeKind], stroke: "#1D4ED8", width: 1.5 }];
+    const series: uPlot.Options["series"] = [
+      { label: "t" },
+      { label: labels[probeKind], stroke: "#1D4ED8", width: 1.5 },
+    ];
     const data: [Float64Array, Float64Array, ...Float64Array[]] = [
       Float64Array.from({ length: rows }, (_, i) => i * (result?.dt ?? 0)),
       Float64Array.from(hist, (v) => v * gain[probeKind]),
@@ -559,7 +583,12 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
       legend: { show: false },
       axes: [
         { label: "t (s)", font: "10px Inter, sans-serif", labelFont: "10px Inter, sans-serif" },
-        { label: labels[probeKind], size: 44, font: "10px Inter, sans-serif", labelFont: "10px Inter, sans-serif" },
+        {
+          label: labels[probeKind],
+          size: 44,
+          font: "10px Inter, sans-serif",
+          labelFont: "10px Inter, sans-serif",
+        },
       ],
       series,
     };
@@ -575,8 +604,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
   // ── M16.16: member checks on peaks (see module doc) ────────────────────
   const peakChecks = useMemo(() => {
     if (result === null || basis === null || fieldAt === null || lastReport === null) return null;
-    const accCase =
-      lastReport.cases.find((c) => c.code.toLowerCase().startsWith("acc")) ?? null;
+    const accCase = lastReport.cases.find((c) => c.code.toLowerCase().startsWith("acc")) ?? null;
     const uls = lastReport.combinations.find((c) => c.kind === "ULS") ?? null;
     if (accCase === null || uls === null) return null;
     const nNodes = project.structure.nodes.length;
@@ -619,7 +647,15 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
     });
     perBeam.sort((a, b) => b.ratio - a.ratio);
     const governing = perBeam[0] ?? null;
-    return { sStar, tStar, tStarS: tStar * result.dt, kAcc, perBeam, governing, pass: governing !== null && governing.ratio <= 1 };
+    return {
+      sStar,
+      tStar,
+      tStarS: tStar * result.dt,
+      kAcc,
+      perBeam,
+      governing,
+      pass: governing !== null && governing.ratio <= 1,
+    };
   }, [result, basis, fieldAt, lastReport, project]);
 
   const progressPct =
@@ -630,7 +666,9 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
   const tsv = useMemo(() => {
     if (peakChecks === null) return "";
     const lines = [
-      ["Barre", "N* (kN)", "M* (kNm)", "V* (kN)", "N*/Npl", "M*/MRd", "V*/Vpl", "η", "Statut"].join("\t"),
+      ["Barre", "N* (kN)", "M* (kNm)", "V* (kN)", "N*/Npl", "M*/MRd", "V*/Vpl", "η", "Statut"].join(
+        "\t",
+      ),
       ...peakChecks.perBeam
         .slice(0, 12)
         .map((b) =>
@@ -671,7 +709,11 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 label={t`Sol (EN 1998)`}
                 value={ground}
                 onValueChange={(next) => setGround(next as (typeof GROUND_TYPES)[number])}
-                options={GROUND_TYPES.map((g) => ({ value: g, label: g, testId: `dynamics-ground-${g}` }))}
+                options={GROUND_TYPES.map((g) => ({
+                  value: g,
+                  label: g,
+                  testId: `dynamics-ground-${g}`,
+                }))}
               />
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>ag (m/s²)</span>
@@ -758,7 +800,10 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
               <p className="text-[11px] text-red-600">{recordError}</p>
             ) : null}
             {activeRecord !== null && activeRecord.acceptance !== null ? (
-              <div className="rounded-[8px] border border-hairline p-2" data-testid="dynamics-acceptance">
+              <div
+                className="rounded-[8px] border border-hairline p-2"
+                data-testid="dynamics-acceptance"
+              >
                 <div className="mb-1 flex items-center justify-between">
                   <p className="text-xs font-semibold">
                     <Trans>Rapport d'acceptation EN 1998-1 §3.2.3.1.2</Trans>
@@ -791,7 +836,11 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 label={t`Direction`}
                 value={direction}
                 onValueChange={(next) => setDirection(next as (typeof DIRECTIONS)[number])}
-                options={DIRECTIONS.map((d) => ({ value: d, label: d, testId: `dynamics-dir-${d}` }))}
+                options={DIRECTIONS.map((d) => ({
+                  value: d,
+                  label: d,
+                  testId: `dynamics-dir-${d}`,
+                }))}
               />
               <label className="flex items-center justify-between gap-1 text-[12px] text-ink-secondary">
                 <span>
@@ -803,7 +852,9 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                   value={nModes}
                   min={1}
                   max={6}
-                  onChange={(e) => setNModes(Math.max(1, Math.min(6, Math.round(Number(e.target.value) || 1))))}
+                  onChange={(e) =>
+                    setNModes(Math.max(1, Math.min(6, Math.round(Number(e.target.value) || 1))))
+                  }
                 />
               </label>
               <label className="flex items-center justify-between gap-1 text-[12px] text-ink-secondary">
@@ -825,8 +876,8 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
               </p>
             ) : (
               <p className="font-data text-[11px] text-ink-muted">
-                f₁ = {fr(basis.omega[0]! / (2 * Math.PI), 2)} Hz · ι₁ = {fr(basis.incidence[0]!, 1)} ·{" "}
-                {basis.nModesUsed} DOF modaux
+                f₁ = {fr(basis.omega[0]! / (2 * Math.PI), 2)} Hz · ι₁ = {fr(basis.incidence[0]!, 1)}{" "}
+                · {basis.nModesUsed} DOF modaux
               </p>
             )}
 
@@ -839,7 +890,11 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 disabled={!canSolve}
                 onClick={solve}
               >
-                {solving ? <Trans>Intégration en cours…</Trans> : <Trans>Lancer le solve temporel</Trans>}
+                {solving ? (
+                  <Trans>Intégration en cours…</Trans>
+                ) : (
+                  <Trans>Lancer le solve temporel</Trans>
+                )}
               </button>
               {solving ? (
                 <button
@@ -864,9 +919,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 </p>
               </div>
             ) : null}
-            {solveError !== null ? (
-              <p className="text-[11px] text-red-600">{solveError}</p>
-            ) : null}
+            {solveError !== null ? <p className="text-[11px] text-red-600">{solveError}</p> : null}
 
             {/* Playback. */}
             {result !== null ? (
@@ -938,14 +991,18 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
             {peakChecks === null ? (
               <p className="text-[12px] text-ink-muted">
                 <Trans>
-                  Lancez un solve : le cas Accélération sert de motif spatial, mis à l'échelle par le
-                  pic de la réponse transitoire.
+                  Lancez un solve : le cas Accélération sert de motif spatial, mis à l'échelle par
+                  le pic de la réponse transitoire.
                 </Trans>
               </p>
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge tone={peakChecks.pass ? "pass" : "fail"} mono testId="dynamics-peak-status">
+                  <StatusBadge
+                    tone={peakChecks.pass ? "pass" : "fail"}
+                    mono
+                    testId="dynamics-peak-status"
+                  >
                     {`η_max = ${fr(peakChecks.governing?.ratio ?? 0, 2)} · ${
                       peakChecks.pass ? t`Conforme au pic` : t`Dépassement au pic`
                     }`}

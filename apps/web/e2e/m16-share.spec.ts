@@ -43,9 +43,7 @@ test("M16.7 encrypted share link outputs the #k= URL without the size warning", 
   const linkOutput = page.getByTestId("share-link-output");
   await expect(linkOutput).toBeVisible({ timeout: 20_000 });
   const linkText = async (): Promise<string> =>
-    (await linkOutput.inputValue().catch(() => null)) ??
-    (await linkOutput.textContent()) ??
-    "";
+    (await linkOutput.inputValue().catch(() => null)) ?? (await linkOutput.textContent()) ?? "";
   if ((await linkText()).trim() === "") {
     await linkOutput
       .locator("xpath=ancestor::*[contains(@class,'rounded-[8px')][1]//button")
@@ -58,9 +56,7 @@ test("M16.7 encrypted share link outputs the #k= URL without the size warning", 
   await expect(page.getByTestId("share-estimate-warning")).toHaveCount(0);
 });
 
-test("M16.8 .rdmshare download carries the RDMS1 container and re-imports", async ({
-  page,
-}) => {
+test("M16.8 .rdmshare download carries the RDMS1 container and re-imports", async ({ page }) => {
   await openReportWithSmallModel(page);
   await page.getByTestId("share-encrypt-open").click();
   await expect(page.getByTestId("share-link-output")).toBeVisible({
@@ -90,9 +86,7 @@ test("M16.8 .rdmshare download carries the RDMS1 container and re-imports", asyn
   });
 });
 
-test("M16.9 review round-trip signs one comment with a verify badge", async ({
-  page,
-}) => {
+test("M16.9 review round-trip signs one comment with a verify badge", async ({ page }) => {
   await openReportWithSmallModel(page);
 
   await page.getByTestId("review-open").click();

@@ -164,7 +164,10 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
     setBusy(true);
     setError(null);
     try {
-      const bytes: Bytes = await packRdmShare(JSON.stringify(payload()), passphrase.length > 0 ? passphrase : undefined);
+      const bytes: Bytes = await packRdmShare(
+        JSON.stringify(payload()),
+        passphrase.length > 0 ? passphrase : undefined,
+      );
       const blob = new Blob([bytes as unknown as BlobPart], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -185,7 +188,10 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
     setError(null);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer()) as Bytes;
-      const json = await unpackRdmShare(bytes, importPassphrase.length > 0 ? importPassphrase : undefined);
+      const json = await unpackRdmShare(
+        bytes,
+        importPassphrase.length > 0 ? importPassphrase : undefined,
+      );
       restorePayload(json, file.name);
     } catch (e) {
       setError(String(e));
@@ -233,8 +239,9 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
           <p className="text-[12px] text-ink-secondary">
             <Trans>
-              Le modèle ET la vue exacte (caméra, sélection, calques) partent chiffrés en AES-256-GCM —
-              la clé vit dans le fragment d'URL, jamais sur un serveur (0-bytes-cloud).
+              Le modèle ET la vue exacte (caméra, sélection, calques) partent chiffrés en
+              AES-256-GCM — la clé vit dans le fragment d'URL, jamais sur un serveur
+              (0-bytes-cloud).
             </Trans>
           </p>
 

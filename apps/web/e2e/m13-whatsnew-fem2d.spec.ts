@@ -60,9 +60,7 @@ test("M13.1 Nouveautés dialog: timeline, GitHub pill, watermark & spotlight tou
   await expect(page.getByTestId("whats-new-dot")).toHaveCount(0);
 });
 
-test("M13.3 2D FEM studio: Kirsch perforated plate fringe + Kt telemetry", async ({
-  page,
-}) => {
+test("M13.3 2D FEM studio: Kirsch perforated plate fringe + Kt telemetry", async ({ page }) => {
   await page.goto("/geometry");
   const trigger = page.getByTestId("open-fem2d-studio");
   await expect(trigger).toBeVisible({ timeout: 20_000 });
@@ -90,9 +88,7 @@ test("M13.3 2D FEM studio: Kirsch perforated plate fringe + Kt telemetry", async
   await expect(page.getByTestId("fem2d-legend-tiers").locator("span")).toHaveCount(5);
 });
 
-test("M13.3 2D FEM studio: simply-supported slab bending preset (w, m_x)", async ({
-  page,
-}) => {
+test("M13.3 2D FEM studio: simply-supported slab bending preset (w, m_x)", async ({ page }) => {
   await page.goto("/geometry");
   await page.getByTestId("open-fem2d-studio").click();
   const studio = page.getByTestId("fem2d-studio");

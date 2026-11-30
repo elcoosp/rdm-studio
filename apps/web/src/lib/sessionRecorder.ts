@@ -62,7 +62,7 @@ export function startSessionRecorder(): void {
       checkoutEveryNth: 200,
       maskAllInputs: false,
       recordCanvas: false,
-      emit(event, isCheckout) {
+      emit(event: SessionEvent, isCheckout?: boolean) {
         if (isCheckout) {
           previousCheckout = currentCheckout;
           currentCheckout = [];

@@ -22,9 +22,7 @@ test("M14.0 #p= hash-fragment deep link hydrates the studio", async ({ page }) =
   await expect(page.getByTestId("project-title")).toBeVisible({ timeout: 20_000 });
 });
 
-test("M14.1 EN 1991 wind & snow generator produces and injects W/S loads", async ({
-  page,
-}) => {
+test("M14.1 EN 1991 wind & snow generator produces and injects W/S loads", async ({ page }) => {
   await page.goto("/loads");
   await expect(page.getByTestId("case-tabs")).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("open-climatic-loads").click();
@@ -37,16 +35,13 @@ test("M14.1 EN 1991 wind & snow generator produces and injects W/S loads", async
   // Live EN 1991-1-3 preview: s = μ1·Ce·Ct·sk = 0.8·650 = 520 Pa = 0,52 kN/m².
   await expect(modal.getByTestId("climatic-s")).toContainText("0,52");
   // Generated line loads preview table (walls D/E + roof zones + snow).
-  await expect(modal.getByTestId("climatic-loads-table").locator("tbody tr").first())
-    .toBeVisible();
+  await expect(modal.getByTestId("climatic-loads-table").locator("tbody tr").first()).toBeVisible();
   // 1-click injection replaces the previous climatic loads.
   await page.getByTestId("climatic-inject").click();
   await expect(page.getByTestId("climatic-loads-modal")).toHaveCount(0);
 });
 
-test("M14.2 auto-buckling αcr classifies the frame and applies (ky, kz)", async ({
-  page,
-}) => {
+test("M14.2 auto-buckling αcr classifies the frame and applies (ky, kz)", async ({ page }) => {
   await page.goto("/results");
   await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("rail-tab-advanced").click();
@@ -60,9 +55,7 @@ test("M14.2 auto-buckling αcr classifies the frame and applies (ky, kz)", async
   await page.getByTestId("auto-buckling-btn").click();
 });
 
-test("M14.3 plastic pushover renders the capacity curve and hinge table", async ({
-  page,
-}) => {
+test("M14.3 plastic pushover renders the capacity curve and hinge table", async ({ page }) => {
   await page.goto("/results");
   await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("rail-tab-advanced").click();

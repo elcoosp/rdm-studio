@@ -24,8 +24,7 @@ import {
 // ── FX-CRYPTO-VECTORS (deterministic KAT inputs) ─────────────────────────
 
 /** Fixed 256-bit key (hex) — the KAT master key. */
-const KAT_KEY_HEX =
-  "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
+const KAT_KEY_HEX = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
 /** Fixed 96-bit IV (hex). */
 const KAT_IV_HEX = "0f0e0d0c0b0a090807060504";
 /** Fixed model JSON under test. */
@@ -53,7 +52,9 @@ const KAT_BLOB_B64URL =
 const KAT_MODEL_SHA256_HEX = "3ad69a9adb925139bd1996b631b9021ea315f29a23665e0d1b7dbb5400fbd153";
 
 async function sha256Hex(text: string): Promise<string> {
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+  const digest = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)),
+  );
   return [...digest].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
@@ -61,12 +62,6 @@ function flipOneByte(bytes: Bytes, index: number): Bytes {
   const copy = new Uint8Array(bytes);
   copy[index] = (copy[index] as number) ^ 0x01;
   return copy;
-}
-
-function flipOneChar(text: string, index: number): string {
-  const chars = [...text];
-  chars[index] = chars[index] === "A" ? "B" : "A";
-  return chars.join("");
 }
 
 describe("cryptoShare (M16.37 AES-256-GCM link crypto)", () => {
@@ -145,7 +140,10 @@ describe("FX-CRYPTO-VECTORS (deterministic known-answer vectors)", () => {
 describe("cryptoShare (M16.38 compression and size)", () => {
   it("100 models round-trip through the encrypted+compressed container", async () => {
     for (let i = 0; i < 100; i++) {
-      const model = JSON.stringify({ name: `M${i}`, loads: Array.from({ length: i % 7 }, (_, j) => j) });
+      const model = JSON.stringify({
+        name: `M${i}`,
+        loads: Array.from({ length: i % 7 }, (_, j) => j),
+      });
       const { blob, keyB64 } = await encryptJson(model);
       expect(await decryptJson(blob, keyB64)).toBe(model);
     }

@@ -4,7 +4,7 @@ import { FlexuralBuckling } from "@rdm-studio/ui/icons";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { ResultsFullSearchSchema } from "@/schemas/searchParams.schema";
 import { useSelectedIds, useUpdateSearch, useViewportParams } from "@/hooks/useStudioQuery";
@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { computeModelMassKg, nextHeavierProfile } from "@/lib/resultsMath";
+import { guideForFault, guideText } from "@/lib/errorCatalogue";
 import { NumberFlowValue } from "@rdm-studio/ui/interior";
 import {
   LoadCombination,
@@ -98,6 +99,9 @@ const SLS_LIMITS = [
  */
 function SolverFaultCard({ fault, onRerun }: { fault: SolveFault; onRerun: () => void }) {
   const updateSettings = useProjectStore((s) => s.updateSettings);
+  const { i18n } = useLingui();
+  const guide = guideForFault(fault.kind, i18n.locale);
+  const guideCopy = guideText(guide, i18n.locale);
   const outOfPlane = /\b(?:Uy|Rx|Rz)\b|out-of-plane|plane frame|hors plan/i.test(fault.message);
   const [detailsOpen, setDetailsOpen] = useState(false);
   return (
@@ -114,12 +118,12 @@ function SolverFaultCard({ fault, onRerun }: { fault: SolveFault; onRerun: () =>
             aria-hidden
           />
           <span className="text-[12px] font-semibold text-fail-text">
-            <Trans>Mécanisme détecté</Trans>
+            {outOfPlane ? <Trans>Mécanisme détecté</Trans> : guideCopy.title}
           </span>
           <span className="hidden truncate text-[11.5px] text-fail-text/85 lg:inline">
             {outOfPlane
               ? t`DDL hors plan (Uy, Rx, Rz) libres — activez le mode Plan 2D.`
-              : t`Modèle insuffisamment appuyé — vérifiez les liaisons avant de recalculer.`}
+              : guideCopy.action}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">

@@ -93,17 +93,13 @@ test.beforeEach(async ({ page }) => {
   await solvePortique(page);
 });
 
-test("M16.1 dynamics lens solves a synthesized record and completes progress", async ({
-  page,
-}) => {
+test("M16.1 dynamics lens solves a synthesized record and completes progress", async ({ page }) => {
   test.setTimeout(140_000);
   const progress = await setupDynamicsLens(page);
   await waitForDynamicsComplete(progress);
 });
 
-test("M16.2 playback scrubber, envelope overlay and probe plot render", async ({
-  page,
-}) => {
+test("M16.2 playback scrubber, envelope overlay and probe plot render", async ({ page }) => {
   test.setTimeout(140_000);
   const progress = await setupDynamicsLens(page);
   await waitForDynamicsComplete(progress);
@@ -136,10 +132,7 @@ test("M16.2 playback scrubber, envelope overlay and probe plot render", async ({
   const hasInk = await probePlot.evaluate((el) => {
     const svgNodes = el.querySelectorAll("svg *").length;
     const canvases = Array.from(el.querySelectorAll("canvas"));
-    return (
-      svgNodes > 0 ||
-      canvases.some((c) => c.width > 0 && c.height > 0)
-    );
+    return svgNodes > 0 || canvases.some((c) => c.width > 0 && c.height > 0);
   });
   expect(hasInk).toBe(true);
 });

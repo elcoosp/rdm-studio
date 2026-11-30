@@ -143,10 +143,7 @@ export async function encryptRdmc1(
  * closed: any tampered byte, wrong key or truncated container throws
  * before a single plaintext byte is produced (GCM authentication).
  */
-export async function decryptRdmc1(
-  container: Bytes,
-  keyBytes: Bytes,
-): Promise<Bytes> {
+export async function decryptRdmc1(container: Bytes, keyBytes: Bytes): Promise<Bytes> {
   const magic = new TextEncoder().encode(RDMC_MAGIC);
   if (container.length < magic.length + 1 + IV_BYTES + 16) {
     throw new Error("RDMC1: container too short");
@@ -162,9 +159,7 @@ export async function decryptRdmc1(
   const key = await aesKey(keyBytes, "decrypt");
   let body: Bytes;
   try {
-    body = new Uint8Array(
-      await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext),
-    );
+    body = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext));
   } catch {
     throw new Error("RDMC1: authentication failed (tampered blob or wrong key)");
   }
@@ -271,11 +266,15 @@ export async function packRdmShare(model: string, passphrase?: string): Promise<
     ? await deriveFileKey(passphrase as string, salt)
     : randomBytes(KEY_BYTES);
   const compressed = await deflateRaw(textEncoder.encode(model));
-  const flags = (protectedByPassphrase ? FLAG_PASSPHRASE : 0) |
-    (compressed === null ? 0 : FLAG_COMPRESSED);
+  const flags =
+    (protectedByPassphrase ? FLAG_PASSPHRASE : 0) | (compressed === null ? 0 : FLAG_COMPRESSED);
   const key = await aesKey(keyBytes, "encrypt");
   const ciphertext = new Uint8Array(
-    await crypto.subtle.encrypt({ name: "AES-GCM", iv: ivBytes }, key, compressed ?? textEncoder.encode(model)),
+    await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: ivBytes },
+      key,
+      compressed ?? textEncoder.encode(model),
+    ),
   );
   const header = new TextEncoder().encode(RDMS_MAGIC);
   const keyBlock: Bytes = protectedByPassphrase ? new Uint8Array(0) : keyBytes;
@@ -339,9 +338,7 @@ export async function unpackRdmShare(bytes: Bytes, passphrase?: string): Promise
   const key = await aesKey(keyBytes, "decrypt");
   let body: Bytes;
   try {
-    body = new Uint8Array(
-      await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext),
-    );
+    body = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext));
   } catch {
     throw new Error("RDMS1: authentication failed (wrong passphrase or tampered file)");
   }

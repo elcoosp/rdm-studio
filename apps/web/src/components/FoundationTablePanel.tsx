@@ -48,7 +48,15 @@ function extractRows(
   cases: { code: string; reactions: number[] }[],
 ): SupportRow[] {
   return supports.map((support, slot) => {
-    const row: SupportRow = { nodeId: support.node_id, nG: null, nQ: null, vx: null, vy: null, my: null, mz: null };
+    const row: SupportRow = {
+      nodeId: support.node_id,
+      nG: null,
+      nQ: null,
+      vx: null,
+      vy: null,
+      my: null,
+      mz: null,
+    };
     for (const c of cases) {
       const base = slot * 6;
       const fz = (c.reactions[base + 2] ?? 0) / 1000;
@@ -76,10 +84,7 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
   const [progress, setProgress] = useState(0);
 
   const rows = useMemo(
-    () =>
-      lastReport !== null
-        ? extractRows(project.structure.supports, lastReport.cases)
-        : [],
+    () => (lastReport !== null ? extractRows(project.structure.supports, lastReport.cases) : []),
     [lastReport, project.structure.supports],
   );
 
@@ -155,15 +160,18 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
       // Feed the M16.35 report chapter (registered in routes/_studio/report.tsx).
       recordFootingSession({
         label: t`Semelles — ${ok.length} appuis`,
-        designs: (ok as { nodeId: number; design: FootingDesignDto }[]).map(
-          (r) => ({ ...r.design }),
-        ),
+        designs: (ok as { nodeId: number; design: FootingDesignDto }[]).map((r) => ({
+          ...r.design,
+        })),
       });
     }
   };
 
   const summary = useMemo(() => {
-    const ok = batch.filter((r) => r.design !== null) as { nodeId: number; design: FootingDesignDto }[];
+    const ok = batch.filter((r) => r.design !== null) as {
+      nodeId: number;
+      design: FootingDesignDto;
+    }[];
     const volume = ok.reduce((s, r) => s + r.design.volume_m3, 0);
     const steel = ok.reduce((s, r) => s + r.design.steel_mass_kg, 0);
     const eta = ok.reduce((m, r) => Math.max(m, ...r.design.utilisations.map((u) => u.ratio)), 0);
@@ -172,7 +180,19 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
 
   const tsv = useMemo(() => {
     const lines = [
-      ["Appui", "NG (kN)", "NQ (kN)", "Vx (kN)", "Vy (kN)", "My (kN·m)", "Mz (kN·m)", "η", "Volume (m³)", "Acier (kg)", "Statut"].join("\t"),
+      [
+        "Appui",
+        "NG (kN)",
+        "NQ (kN)",
+        "Vx (kN)",
+        "Vy (kN)",
+        "My (kN·m)",
+        "Mz (kN·m)",
+        "η",
+        "Volume (m³)",
+        "Acier (kg)",
+        "Statut",
+      ].join("\t"),
       ...rows.map((row) => {
         const b = batch.find((x) => x.nodeId === row.nodeId);
         return [
@@ -275,10 +295,14 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
                         {eta !== null ? fr(eta, 2) : "—"}
                       </td>
                       <td className="py-1 pr-2">
-                        {b?.design !== null && b !== undefined ? `${fr(b.design.volume_m3, 2)} m³` : "—"}
+                        {b?.design !== null && b !== undefined
+                          ? `${fr(b.design.volume_m3, 2)} m³`
+                          : "—"}
                       </td>
                       <td className="py-1 pr-2">
-                        {b?.design !== null && b !== undefined ? `${fr(b.design.steel_mass_kg, 1)} kg` : "—"}
+                        {b?.design !== null && b !== undefined
+                          ? `${fr(b.design.steel_mass_kg, 1)} kg`
+                          : "—"}
                       </td>
                       <td className="py-1 pr-2">
                         {b === undefined ? (
@@ -324,8 +348,9 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
           ) : null}
           <p className="mt-2 text-[10px] text-ink-muted">
             <Trans>
-              Pré-dimensionnement documenté : B = L = √(N_max / 250 kPa) borné à [1 ; 4] m, h = 0,5 m,
-              C25/30, sol φ' = 25° — le moteur revérifie tout (portance, flexion, poinçonnement, ELS).
+              Pré-dimensionnement documenté : B = L = √(N_max / 250 kPa) borné à [1 ; 4] m, h = 0,5
+              m, C25/30, sol φ' = 25° — le moteur revérifie tout (portance, flexion, poinçonnement,
+              ELS).
             </Trans>
           </p>
         </div>

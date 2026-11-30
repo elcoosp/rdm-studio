@@ -103,9 +103,7 @@ test("M16.3 footing studio renders plan + section SVGs and a numeric utilisation
   await expect(pill).toContainText(/\d/);
 });
 
-test("M16.4 copy TSV writes a tab-separated payload to the clipboard", async ({
-  page,
-}) => {
+test("M16.4 copy TSV writes a tab-separated payload to the clipboard", async ({ page }) => {
   test.setTimeout(40_000);
   await openFootingStudioReady(page);
   await stubClipboard(page);
@@ -114,17 +112,13 @@ test("M16.4 copy TSV writes a tab-separated payload to the clipboard", async ({
   // studio ships the house CopyButton labelled «Copier TSV» (FootingStudioModal).
   await page.getByRole("button", { name: /Copier TSV/ }).click();
 
-  const tsv = await page.evaluate(
-    () => (window as unknown as { __m16Tsv?: string }).__m16Tsv,
-  );
+  const tsv = await page.evaluate(() => (window as unknown as { __m16Tsv?: string }).__m16Tsv);
   expect(tsv, "copy-TSV must write the clipboard payload").toBeTruthy();
   expect(tsv!).toContain("\t"); // TSV = tab-separated
   expect(tsv!).toMatch(/\d/); // carries the design numbers
 });
 
-test("M16.5 foundation table batch-designs ≥2 supports and shows the summary", async ({
-  page,
-}) => {
+test("M16.5 foundation table batch-designs ≥2 supports and shows the summary", async ({ page }) => {
   test.setTimeout(60_000);
   await openFootingStudioReady(page);
   await runFoundationBatchDesign(page);

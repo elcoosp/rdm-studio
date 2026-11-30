@@ -3,7 +3,13 @@ import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, SegmentedControl, StatusBadge } from "@rdm-studio/ui/interior";
-import { SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  SelectContent,
+  SelectItem,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@/components/ui/dialog";
 import { useProjectStore } from "@/state/projectStore";
 import { useSelectedIds } from "@/hooks/useStudioQuery";
@@ -35,7 +41,8 @@ const CONCRETES = ["C20_25", "C25_30", "C30_37", "C35_45", "C40_50", "C45_55", "
 const EXPOSURES = ["X0", "Xc1", "Xc2", "Xc3", "Xc4", "Xd1", "Xd2"] as const;
 
 /** French decimal comma formatting (house display convention). */
-const fr = (v: number | undefined | null, digits = 2): string => typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
+const fr = (v: number | undefined | null, digits = 2): string =>
+  typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
 
 /** One dimensioned arrow line (SVG markers defined once per drawing). */
 function DimLine({
@@ -153,10 +160,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
     }
     const options = {
       name: `S-${selected}`,
-      kind:
-        kind === "Pad"
-          ? { Pad: { b: bM, l: lM } }
-          : { Strip: { width_b: bM } },
+      kind: kind === "Pad" ? { Pad: { b: bM, l: lM } } : { Strip: { width_b: bM } },
       footing_height_m: hM,
       column_b_m: colB,
       column_l_m: colL,
@@ -245,8 +249,16 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
           u.clause,
         ].join("\t"),
       ),
-      ["", "", "Utilisation max", fr(Math.max(...design.utilisations.map((u) => u.ratio), 0) * 100, 1), ""].join("\t"),
-      ["Volume (m³)", fr(design.volume_m3, 2), "Acier (kg)", fr(design.steel_mass_kg, 1), ""].join("\t"),
+      [
+        "",
+        "",
+        "Utilisation max",
+        fr(Math.max(...design.utilisations.map((u) => u.ratio), 0) * 100, 1),
+        "",
+      ].join("\t"),
+      ["Volume (m³)", fr(design.volume_m3, 2), "Acier (kg)", fr(design.steel_mass_kg, 1), ""].join(
+        "\t",
+      ),
     ];
     return lines.join("\n");
   }, [design]);
@@ -273,7 +285,12 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
               data-testid="footing-plan-svg"
               className="rounded-panel border border-hairline bg-canvas p-2"
             >
-              <svg viewBox="0 0 420 260" className="h-auto w-full" role="img" aria-label={t`Plan de la semelle`}>
+              <svg
+                viewBox="0 0 420 260"
+                className="h-auto w-full"
+                role="img"
+                aria-label={t`Plan de la semelle`}
+              >
                 {(() => {
                   const w = drawing.b * drawing.planScale;
                   const h = drawing.l * drawing.planScale;
@@ -288,23 +305,57 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                   const spacingL = flexL?.bars.spacing_mm ?? 150;
                   const spacingB = flexB?.bars.spacing_mm ?? 150;
                   const barsAlongL: number[] = [];
-                  for (let y = y0 + 8; y < y0 + h - 4; y += Math.max(6, (spacingL / 1000) * drawing.planScale)) {
+                  for (
+                    let y = y0 + 8;
+                    y < y0 + h - 4;
+                    y += Math.max(6, (spacingL / 1000) * drawing.planScale)
+                  ) {
                     barsAlongL.push(y);
                   }
                   const barsAlongB: number[] = [];
-                  for (let x = x0 + 8; x < x0 + w - 4; x += Math.max(6, (spacingB / 1000) * drawing.planScale)) {
+                  for (
+                    let x = x0 + 8;
+                    x < x0 + w - 4;
+                    x += Math.max(6, (spacingB / 1000) * drawing.planScale)
+                  ) {
                     barsAlongB.push(x);
                   }
                   return (
                     <>
                       {/* Footing outline. */}
-                      <rect x={x0} y={y0} width={w} height={h} fill="#EFF6FF" stroke="#0F172A" strokeWidth={1.5} />
+                      <rect
+                        x={x0}
+                        y={y0}
+                        width={w}
+                        height={h}
+                        fill="#EFF6FF"
+                        stroke="#0F172A"
+                        strokeWidth={1.5}
+                      />
                       {/* Bottom rebar mesh (two layers of ticks). */}
                       {barsAlongL.map((y, i) => (
-                        <line key={`rl${i}`} x1={x0 + 3} y1={y} x2={x0 + w - 3} y2={y} stroke="#1D4ED8" strokeWidth={0.9} opacity={0.85} />
+                        <line
+                          key={`rl${i}`}
+                          x1={x0 + 3}
+                          y1={y}
+                          x2={x0 + w - 3}
+                          y2={y}
+                          stroke="#1D4ED8"
+                          strokeWidth={0.9}
+                          opacity={0.85}
+                        />
                       ))}
                       {barsAlongB.map((x, i) => (
-                        <line key={`rb${i}`} x1={x} y1={y0 + 3} x2={x} y2={y0 + h - 3} stroke="#DC2626" strokeWidth={0.9} opacity={0.7} />
+                        <line
+                          key={`rb${i}`}
+                          x1={x}
+                          y1={y0 + 3}
+                          x2={x}
+                          y2={y0 + h - 3}
+                          stroke="#DC2626"
+                          strokeWidth={0.9}
+                          opacity={0.7}
+                        />
                       ))}
                       {/* Column footprint (dashed). */}
                       <rect
@@ -318,15 +369,43 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                         strokeDasharray="4 2"
                       />
                       {/* Dimension lines. */}
-                      <DimLine x1={x0} y1={y0 - 14} x2={x0 + w} y2={y0 - 14} label={`B = ${fr(drawing.b, 2)} m`} labelDx={-14} labelDy={-4} />
-                      <DimLine x1={x0 + w + 14} y1={y0} x2={x0 + w + 14} y2={y0 + h} label={`L = ${fr(drawing.l, 2)} m`} labelDx={4} labelDy={18} />
-                      <text x={x0 + 4} y={y0 + h - 4} className="font-data" fontSize={9} fill="#1D4ED8">
+                      <DimLine
+                        x1={x0}
+                        y1={y0 - 14}
+                        x2={x0 + w}
+                        y2={y0 - 14}
+                        label={`B = ${fr(drawing.b, 2)} m`}
+                        labelDx={-14}
+                        labelDy={-4}
+                      />
+                      <DimLine
+                        x1={x0 + w + 14}
+                        y1={y0}
+                        x2={x0 + w + 14}
+                        y2={y0 + h}
+                        label={`L = ${fr(drawing.l, 2)} m`}
+                        labelDx={4}
+                        labelDy={18}
+                      />
+                      <text
+                        x={x0 + 4}
+                        y={y0 + h - 4}
+                        className="font-data"
+                        fontSize={9}
+                        fill="#1D4ED8"
+                      >
                         {design !== null
                           ? `${flexL?.bars.name ?? "HA"} · e ≈ ${fr(spacingL, 0)} mm`
                           : t`Maillage inférieur — lancez le calcul`}
                       </text>
                       <defs>
-                        <marker id="footDimDot" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5">
+                        <marker
+                          id="footDimDot"
+                          markerWidth="5"
+                          markerHeight="5"
+                          refX="2.5"
+                          refY="2.5"
+                        >
                           <circle cx="2.5" cy="2.5" r="1.2" fill="#475569" />
                         </marker>
                       </defs>
@@ -339,19 +418,31 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
               data-testid="footing-section-svg"
               className="mt-3 rounded-panel border border-hairline bg-canvas p-2"
             >
-              <svg viewBox="0 0 420 220" className="h-auto w-full" role="img" aria-label={t`Coupe de la semelle`}>
+              <svg
+                viewBox="0 0 420 220"
+                className="h-auto w-full"
+                role="img"
+                aria-label={t`Coupe de la semelle`}
+              >
                 {(() => {
-                  const scale = Math.min(300 / Math.max(drawing.b, 0.2), 90 / Math.max(drawing.h, 0.1));
+                  const scale = Math.min(
+                    300 / Math.max(drawing.b, 0.2),
+                    90 / Math.max(drawing.h, 0.1),
+                  );
                   const w = drawing.b * scale;
                   const h = drawing.h * scale;
                   const x0 = 210 - w / 2;
                   const y0 = 150 - h / 2;
                   const cb = Math.min(colB * scale, w * 0.9);
                   const cover = ((design?.cnom_mm ?? 40) / 1000) * scale;
-                  const phi = (design?.flexure[0]?.bars.diameter_mm ?? 12) / 1000 * scale;
-                  const spacing = (design?.flexure[0]?.bars.spacing_mm ?? 150) / 1000 * scale;
+                  const phi = ((design?.flexure[0]?.bars.diameter_mm ?? 12) / 1000) * scale;
+                  const spacing = ((design?.flexure[0]?.bars.spacing_mm ?? 150) / 1000) * scale;
                   const barsX: number[] = [];
-                  for (let x = x0 + cover + phi; x < x0 + w - cover - phi / 2; x += Math.max(7, spacing)) {
+                  for (
+                    let x = x0 + cover + phi;
+                    x < x0 + w - cover - phi / 2;
+                    x += Math.max(7, spacing)
+                  ) {
                     barsX.push(x);
                   }
                   return (
@@ -368,14 +459,44 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                           strokeWidth={0.8}
                         />
                       ))}
-                      <line x1={x0 - 30} y1={y0 + h + 28} x2={x0 + w + 30} y2={y0 + h + 28} stroke="#94A3B8" strokeWidth={1} />
+                      <line
+                        x1={x0 - 30}
+                        y1={y0 + h + 28}
+                        x2={x0 + w + 30}
+                        y2={y0 + h + 28}
+                        stroke="#94A3B8"
+                        strokeWidth={1}
+                      />
                       {/* Footing slab. */}
-                      <rect x={x0} y={y0} width={w} height={h} fill="#EFF6FF" stroke="#0F172A" strokeWidth={1.5} />
+                      <rect
+                        x={x0}
+                        y={y0}
+                        width={w}
+                        height={h}
+                        fill="#EFF6FF"
+                        stroke="#0F172A"
+                        strokeWidth={1.5}
+                      />
                       {/* Column stub. */}
-                      <rect x={210 - cb / 2} y={y0 - 40} width={cb} height={40} fill="#FFFFFF" stroke="#475569" strokeWidth={1.2} />
+                      <rect
+                        x={210 - cb / 2}
+                        y={y0 - 40}
+                        width={cb}
+                        height={40}
+                        fill="#FFFFFF"
+                        stroke="#475569"
+                        strokeWidth={1.2}
+                      />
                       {/* Bottom bars. */}
                       {barsX.map((x, i) => (
-                        <circle key={`b${i}`} cx={x} cy={y0 + h - cover - phi} r={Math.max(1.6, phi)} fill="#1D4ED8" stroke="none" />
+                        <circle
+                          key={`b${i}`}
+                          cx={x}
+                          cy={y0 + h - cover - phi}
+                          r={Math.max(1.6, phi)}
+                          fill="#1D4ED8"
+                          stroke="none"
+                        />
                       ))}
                       <line
                         x1={x0 + cover}
@@ -387,8 +508,24 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                         opacity={0.6}
                       />
                       {/* Dimensions. */}
-                      <DimLine x1={x0} y1={y0 - 50} x2={x0 + w} y2={y0 - 50} label={`B = ${fr(drawing.b, 2)} m`} labelDx={-14} labelDy={-4} />
-                      <DimLine x1={x0 + w + 16} y1={y0} x2={x0 + w + 16} y2={y0 + h} label={`h = ${fr(drawing.h * 100, 0)} cm`} labelDx={4} labelDy={12} />
+                      <DimLine
+                        x1={x0}
+                        y1={y0 - 50}
+                        x2={x0 + w}
+                        y2={y0 - 50}
+                        label={`B = ${fr(drawing.b, 2)} m`}
+                        labelDx={-14}
+                        labelDy={-4}
+                      />
+                      <DimLine
+                        x1={x0 + w + 16}
+                        y1={y0}
+                        x2={x0 + w + 16}
+                        y2={y0 + h}
+                        label={`h = ${fr(drawing.h * 100, 0)} cm`}
+                        labelDx={4}
+                        labelDy={12}
+                      />
                       <text x={x0 + 4} y={y0 - 6} className="font-data" fontSize={9} fill="#475569">
                         {design !== null
                           ? `${design.flexure[0]?.bars.name ?? "HA"} · cnom = ${fr(design.cnom_mm, 0)} mm`
@@ -404,7 +541,8 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <div className="rounded-panel border border-hairline bg-panel px-2 py-1.5">
                   <p className="text-[10px] text-ink-muted">B × L × h</p>
                   <p className="text-ink-primary">
-                    {fr(design.dims_m[0], 2)} × {fr(design.dims_m[1], 2)} × {fr(design.dims_m[2], 2)} m
+                    {fr(design.dims_m[0], 2)} × {fr(design.dims_m[1], 2)} ×{" "}
+                    {fr(design.dims_m[2], 2)} m
                   </p>
                 </div>
                 <div className="rounded-panel border border-hairline bg-panel px-2 py-1.5">
@@ -424,7 +562,9 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                     <Trans>Tassement</Trans>
                   </p>
                   <p className="text-ink-primary">
-                    {design.sls.settlement_mm !== null ? `${fr(design.sls.settlement_mm, 1)} mm` : "—"}
+                    {design.sls.settlement_mm !== null
+                      ? `${fr(design.sls.settlement_mm, 1)} mm`
+                      : "—"}
                   </p>
                 </div>
               </div>
@@ -697,9 +837,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
               </label>
             </div>
 
-            {error !== null ? (
-              <p className="mt-3 text-[12px] text-red-600">{error}</p>
-            ) : null}
+            {error !== null ? <p className="mt-3 text-[12px] text-red-600">{error}</p> : null}
             {busy && design === null ? (
               <p className="mt-3 text-[12px] text-ink-muted">
                 <Trans>Dimensionnement en cours…</Trans>
@@ -737,7 +875,9 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                   {pills.map((u) => (
                     <div key={u.check} className="flex items-center gap-2">
                       <dt className="w-56 shrink-0 text-[11px] text-ink-secondary">
-                        <span className="font-data block truncate text-[10px] text-ink-muted">{u.clause}</span>
+                        <span className="font-data block truncate text-[10px] text-ink-muted">
+                          {u.clause}
+                        </span>
                         {u.check}
                       </dt>
                       <div className="h-1.5 flex-1 rounded bg-panel-subtle" role="presentation">
@@ -745,7 +885,8 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                           className="h-1.5 rounded"
                           style={{
                             width: `${Math.min(100, u.ratio * 100).toFixed(0)}%`,
-                            background: u.ratio > 1 ? "#DC2626" : u.ratio > 0.8 ? "#F59E0B" : "#10B981",
+                            background:
+                              u.ratio > 1 ? "#DC2626" : u.ratio > 0.8 ? "#F59E0B" : "#10B981",
                           }}
                         />
                       </div>
@@ -763,13 +904,15 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 ) : null}
                 {design.flexure.map((f) => (
                   <p key={f.direction} className="font-data mt-1 text-[10px] text-ink-muted">
-                    {f.direction}: M_Ed = {fr(f.m_ed_knm_m, 1)} kN·m/m · {f.bars.name} ({fr(f.bars.as_prov_mm2, 0)}{" "}
-                    mm²/m) · MRd = {fr(f.m_rd_knm_m, 1)} kN·m/m
+                    {f.direction}: M_Ed = {fr(f.m_ed_knm_m, 1)} kN·m/m · {f.bars.name} (
+                    {fr(f.bars.as_prov_mm2, 0)} mm²/m) · MRd = {fr(f.m_rd_knm_m, 1)} kN·m/m
                   </p>
                 ))}
                 <div className="mt-2">
                   <StatusBadge
-                    tone={Math.max(...design.utilisations.map((u) => u.ratio), 0) <= 1 ? "pass" : "fail"}
+                    tone={
+                      Math.max(...design.utilisations.map((u) => u.ratio), 0) <= 1 ? "pass" : "fail"
+                    }
                     mono
                     testId="footing-max-utilisation"
                   >

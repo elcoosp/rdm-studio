@@ -181,7 +181,10 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
           }
         }
         if (accepted > 0) {
-          const merged = mergeEvents(memoryLog, (parsed.events as ReviewEvent[]).filter((e) => verifyEvent(e).ok));
+          const merged = mergeEvents(
+            memoryLog,
+            (parsed.events as ReviewEvent[]).filter((e) => verifyEvent(e).ok),
+          );
           memoryLog.length = 0;
           memoryLog.push(...merged);
           notifyLog();
@@ -300,8 +303,8 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
             {comments.length === 0 ? (
               <p className="text-[12px] text-ink-muted">
                 <Trans>
-                  Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire
-                  est signé (Ed25519) et lié à l'empreinte du modèle.
+                  Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le
+                  commentaire est signé (Ed25519) et lié à l'empreinte du modèle.
                 </Trans>
               </p>
             ) : null}
@@ -358,7 +361,11 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
             })}
           </div>
           <div className="mt-2">
-            <StatusBadge tone={binding !== null && binding.ok ? "pass" : "warn"} mono testId="review-binding">
+            <StatusBadge
+              tone={binding !== null && binding.ok ? "pass" : "warn"}
+              mono
+              testId="review-binding"
+            >
               {binding === null
                 ? t`Empreinte en cours…`
                 : binding.ok

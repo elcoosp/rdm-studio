@@ -77,11 +77,99 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
     version: "v2.7.0",
     title: msg`Dynamique temporelle Newmark-β, Semelles EC2/EC7, Coques 2D & Partage E2E`,
     cards: [
-      { icon: "play", step: msg`Étape 4`, standard: "EN 1998-1 · Newmark-β", title: msg`Lentille dynamique & synthèse sismique`, summary: msg`Intégration temporelle Newmark-β sparse, accélérogrammes synthétiques EN 1998-1 et enveloppes modales CQC/SRSS.`, stop: { route: "/results", clickSelector: "[data-testid=\"dynamics-lens-open\"]", selector: "[data-testid=\"dynamics-record-select\"]", selector2: "[data-testid=\"dynamics-solve-start\"]" }, tour: [{ title: msg`Accélérogrammes & spectres EN 1998-1`, text: msg`Générez un signal synthétique conforme au spectre cible ou importez un enregistrement.` }, { title: msg`Intégration temporelle & enveloppes`, text: msg`Lancez le solveur Newmark-β local et inspectez les pics nodaux.` }] },
-      { icon: "support", step: msg`Étape 4`, standard: "EN 1992-1-1 · EN 1997-1", title: msg`Studio Semelles & Fondation par lots`, summary: msg`Dimensionnement géotechnique et béton armé avec plans SVG et chapitre rapport.`, stop: { route: "/results", clickSelector: "[data-testid=\"footing-studio-open\"]", selector: "[data-testid=\"footing-support-select\"]", selector2: "[data-testid=\"footing-clause-readout\"]" }, tour: [{ title: msg`Portance EC7 & poinçonnement EC2`, text: msg`Contrôlez la capacité portante au sol et le cisaillement de poinçonnement.` }, { title: msg`Plans de ferraillage & export rapport`, text: msg`Visualisez le ferraillage et intégrez le tableau au rapport.` }] },
-      { icon: "frame", step: msg`Étape 1`, standard: "FEM 2D · MITC4 / DKT", title: msg`Solveur Coques & Modèles mixtes poutres-coques`, summary: msg`Mailleur triangulaire CDT, éléments coques MITC4/DKT et couplage avec ossatures 3D.`, stop: { route: "/geometry", event: "rdm-open-fem2d-studio", selector: "[data-testid=\"fem2d-studio\"]", selector2: "[data-testid=\"fem2d-viewport\"]" }, tour: [{ title: msg`Coques 2D & efforts de Wood-Armer`, text: msg`Résolvez plaques et voiles en double précision f64 dans le worker WASM.` }, { title: msg`Cartographie des contraintes`, text: msg`Analysez les moments fléchissants et contraintes de Von Mises en local.` }] },
-      { icon: "report", step: msg`Étape 5`, standard: "AES-256-GCM · Ed25519", title: msg`Partage chiffré #k= & Revue signée`, summary: msg`Liens chiffrés de bout en bout, conteneur .rdmshare et commentaires signés Ed25519.`, stop: { route: "/report", clickSelector: "[data-testid=\"share-encrypt-open\"]", selector: "[data-testid=\"share-link-output\"]", selector2: "[data-testid=\"share-file-download\"]" }, tour: [{ title: msg`Chiffrement AES-256 côté client`, text: msg`La clé reste dans le fragment d'URL #k= sans transmission serveur.` }, { title: msg`Conteneur .rdmshare & piste d'audit`, text: msg`Exportez une archive autonome ou signez les commentaires par clé Ed25519.` }] }
-    ]
+      {
+        icon: "play",
+        step: msg`Étape 4`,
+        standard: "EN 1998-1 · Newmark-β",
+        title: msg`Lentille dynamique & synthèse sismique`,
+        summary: msg`Intégration temporelle Newmark-β sparse, accélérogrammes synthétiques EN 1998-1 et enveloppes modales CQC/SRSS.`,
+        stop: {
+          route: "/results",
+          clickSelector: '[data-testid="dynamics-lens-open"]',
+          selector: '[data-testid="dynamics-record-select"]',
+          selector2: '[data-testid="dynamics-solve-start"]',
+        },
+        tour: [
+          {
+            title: msg`Accélérogrammes & spectres EN 1998-1`,
+            text: msg`Générez un signal synthétique conforme au spectre cible ou importez un enregistrement.`,
+          },
+          {
+            title: msg`Intégration temporelle & enveloppes`,
+            text: msg`Lancez le solveur Newmark-β local et inspectez les pics nodaux.`,
+          },
+        ],
+      },
+      {
+        icon: "support",
+        step: msg`Étape 4`,
+        standard: "EN 1992-1-1 · EN 1997-1",
+        title: msg`Studio Semelles & Fondation par lots`,
+        summary: msg`Dimensionnement géotechnique et béton armé avec plans SVG et chapitre rapport.`,
+        stop: {
+          route: "/results",
+          clickSelector: '[data-testid="footing-studio-open"]',
+          selector: '[data-testid="footing-support-select"]',
+          selector2: '[data-testid="footing-clause-readout"]',
+        },
+        tour: [
+          {
+            title: msg`Portance EC7 & poinçonnement EC2`,
+            text: msg`Contrôlez la capacité portante au sol et le cisaillement de poinçonnement.`,
+          },
+          {
+            title: msg`Plans de ferraillage & export rapport`,
+            text: msg`Visualisez le ferraillage et intégrez le tableau au rapport.`,
+          },
+        ],
+      },
+      {
+        icon: "frame",
+        step: msg`Étape 1`,
+        standard: "FEM 2D · MITC4 / DKT",
+        title: msg`Solveur Coques & Modèles mixtes poutres-coques`,
+        summary: msg`Mailleur triangulaire CDT, éléments coques MITC4/DKT et couplage avec ossatures 3D.`,
+        stop: {
+          route: "/geometry",
+          event: "rdm-open-fem2d-studio",
+          selector: '[data-testid="fem2d-studio"]',
+          selector2: '[data-testid="fem2d-viewport"]',
+        },
+        tour: [
+          {
+            title: msg`Coques 2D & efforts de Wood-Armer`,
+            text: msg`Résolvez plaques et voiles en double précision f64 dans le worker WASM.`,
+          },
+          {
+            title: msg`Cartographie des contraintes`,
+            text: msg`Analysez les moments fléchissants et contraintes de Von Mises en local.`,
+          },
+        ],
+      },
+      {
+        icon: "report",
+        step: msg`Étape 5`,
+        standard: "AES-256-GCM · Ed25519",
+        title: msg`Partage chiffré #k= & Revue signée`,
+        summary: msg`Liens chiffrés de bout en bout, conteneur .rdmshare et commentaires signés Ed25519.`,
+        stop: {
+          route: "/report",
+          clickSelector: '[data-testid="share-encrypt-open"]',
+          selector: '[data-testid="share-link-output"]',
+          selector2: '[data-testid="share-file-download"]',
+        },
+        tour: [
+          {
+            title: msg`Chiffrement AES-256 côté client`,
+            text: msg`La clé reste dans le fragment d'URL #k= sans transmission serveur.`,
+          },
+          {
+            title: msg`Conteneur .rdmshare & piste d'audit`,
+            text: msg`Exportez une archive autonome ou signez les commentaires par clé Ed25519.`,
+          },
+        ],
+      },
+    ],
   },
   "v2.6.0": {
     version: "v2.6.0",

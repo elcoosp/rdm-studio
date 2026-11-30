@@ -1,0 +1,49 @@
+import { test, expect } from "@playwright/test";
+
+/**
+ * M17.15 — axe-core audit: every route and every modal must report zero
+ * serious/critical violations (WCAG A/AA impact filter). G6 chromium lane.
+ */
+import AxeBuilder from "@axe-core/playwright";
+
+const ROUTES: [string, string][] = [
+  ["/", "studio results"],
+  ["/modeling", "modeling"],
+  ["/supports", "supports"],
+  ["/loads", "loads"],
+];
+
+async function scan(page: import("@playwright/test").Page, label: string) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const serious = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical",
+  );
+  if (serious.length > 0) {
+    console.error(
+      `[axe] ${label}:`,
+      serious.map((v) => `${v.id}(${v.nodes.length})`).join(", "),
+    );
+  }
+  expect(serious, `axe serious/critical on ${label}`).toEqual([]);
+}
+
+test.describe("M17.15 axe-core zero serious/critical", () => {
+  for (const [route, label] of ROUTES) {
+    test(`route ${route}`, async ({ page }) => {
+      await page.goto(route);
+      await page.waitForLoadState("networkidle");
+      await scan(page, label);
+    });
+  }
+
+  test("validation modal", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const trigger = page.locator('[data-testid="show-validation"], [data-testid="launch-validation"]').first();
+    await trigger.click();
+    await page.waitForTimeout(600);
+    await scan(page, "validation modal");
+  });
+});

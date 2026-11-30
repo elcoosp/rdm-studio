@@ -1,0 +1,42 @@
+{
+  "rdm-solver/budget/static/static-100-nodes-native": {
+    "mean_ns": 3771000.0,
+    "budget_ms": null
+  },
+  "rdm-solver/budget/static/static-1000-nodes-native": {
+    "mean_ns": 80920000.0,
+    "budget_ms": 150.0
+  },
+  "rdm-solver/budget/static/static-10000-nodes-native": {
+    "mean_ns": 3871760000.0,
+    "budget_ms": 2000.0
+  },
+  "rdm-solver/budget/buckling/alpha-cr-600-dof": {
+    "mean_ns": 60020000.0,
+    "budget_ms": null
+  },
+  "rdm-solver/budget/pushover/pushover-100-members-200-hinges": {
+    "mean_ns": 149510000.0,
+    "budget_ms": 1000.0
+  },
+  "rdm-shell/budget/shell-20k-dof-native": {
+    "mean_ns": 158770000.0,
+    "budget_ms": 400.0
+  },
+  "rdm-dyn/budget/time-history-1000dof-4000steps": {
+    "mean_ns": 409420000.0,
+    "budget_ms": 2000.0
+  },
+  "rdm-model/budget/json-boundary/parse-10k-members": {
+    "mean_ns": 13911000.0,
+    "budget_ms": null
+  },
+  "rdm-model/budget/json-boundary/serialize-10k-members": {
+    "mean_ns": 13000000.0,
+    "budget_ms": null
+  },
+  "rdm-model/budget/json-boundary/value-tree-10k-members": {
+    "mean_ns": 34000000.0,
+    "budget_ms": null
+  }
+}

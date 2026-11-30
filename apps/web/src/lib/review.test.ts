@@ -48,7 +48,12 @@ function commentEvent(
   return signEvent({ ...base, ...overrides }, authorKey.secretKey);
 }
 
-function tombstoneEvent(authorKey: Author, targetId: string, id?: string, modelHash = MODEL_HASH): ReviewEvent {
+function tombstoneEvent(
+  authorKey: Author,
+  targetId: string,
+  id?: string,
+  modelHash = MODEL_HASH,
+): ReviewEvent {
   return signEvent(
     {
       kind: "tombstone",
@@ -89,9 +94,9 @@ describe("review signatures (M16.41)", () => {
     const key = author();
     const event = commentEvent(key);
     expect(verifyEvent({ ...event, ts: event.ts + 1 } as ReviewEvent).ok).toBe(false);
-    expect(
-      verifyEvent({ ...event, anchor: { kind: "camera", ref: "12" } } as ReviewEvent).ok,
-    ).toBe(false);
+    expect(verifyEvent({ ...event, anchor: { kind: "camera", ref: "12" } } as ReviewEvent).ok).toBe(
+      false,
+    );
   });
 
   it("rejects a tampered signature and a swapped author key", () => {

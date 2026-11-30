@@ -144,7 +144,10 @@ function canonicalEventWithSig(event: ReviewEvent): string {
  * Signs an event: returns the same event with `sig` set to the base64url
  * Ed25519 signature of its canonical payload (M16.41).
  */
-export function signEvent<T extends UnsignedReviewEvent>(event: T, secretKey: Uint8Array): T & { sig: string } {
+export function signEvent<T extends UnsignedReviewEvent>(
+  event: T,
+  secretKey: Uint8Array,
+): T & { sig: string } {
   const message = textEncoder.encode(canonicalEventPayload(event));
   return { ...event, sig: toBase64Url(ed25519.sign(message, secretKey)) };
 }
@@ -188,10 +191,7 @@ export function mergeEvents(a: readonly ReviewEvent[], b: readonly ReviewEvent[]
   const byId = new Map<string, ReviewEvent>();
   for (const event of [...a, ...b]) {
     const previous = byId.get(event.id);
-    if (
-      previous === undefined ||
-      canonicalEventWithSig(event) < canonicalEventWithSig(previous)
-    ) {
+    if (previous === undefined || canonicalEventWithSig(event) < canonicalEventWithSig(previous)) {
       byId.set(event.id, event);
     }
   }

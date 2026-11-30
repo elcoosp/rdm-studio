@@ -13,7 +13,8 @@ function attachEgressGuard(page: import("@playwright/test").Page) {
   const external: string[] = [];
   let appOrigin = "";
   const checkUrl = (raw: string) => {
-    if (!raw || raw.startsWith("data:") || raw.startsWith("blob:") || raw.startsWith("about:")) return;
+    if (!raw || raw.startsWith("data:") || raw.startsWith("blob:") || raw.startsWith("about:"))
+      return;
     try {
       const u = new URL(raw);
       if (!appOrigin) appOrigin = u.origin;
@@ -28,7 +29,12 @@ function attachEgressGuard(page: import("@playwright/test").Page) {
       await page.route("**/*", async (route) => {
         const url = route.request().url();
         checkUrl(url);
-        if (appOrigin && !url.startsWith(appOrigin) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+        if (
+          appOrigin &&
+          !url.startsWith(appOrigin) &&
+          !url.startsWith("data:") &&
+          !url.startsWith("blob:")
+        ) {
           await route.abort("blockedbyclient");
           return;
         }
@@ -66,7 +72,10 @@ test("G7 zero-egress across solve, exports, #k= encrypted share and review", asy
   const linkText = async () =>
     (await linkOutput.inputValue().catch(() => null)) ?? (await linkOutput.textContent()) ?? "";
   if ((await linkText()).trim() === "") {
-    await linkOutput.locator("xpath=ancestor::*[contains(@class,'rounded-[8px')][1]//button").first().click();
+    await linkOutput
+      .locator("xpath=ancestor::*[contains(@class,'rounded-[8px')][1]//button")
+      .first()
+      .click();
   }
   await expect.poll(linkText, { timeout: 20_000, intervals: [250] }).toMatch(/#k=/);
 

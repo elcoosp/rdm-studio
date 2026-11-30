@@ -28,6 +28,7 @@ import {
   feaClient,
   getLastModalReport,
   getLastReport,
+  type SurfaceResult,
   useLastModalReport,
   useLastReport,
 } from "@/wasmBridge/workerClient";
@@ -404,6 +405,11 @@ function ReportPage() {
           {/* M16.35: Semelles/Fondations chapter whenever a footing session
               (studio design or foundation-table batch) was recorded. */}
           <FootingReportChapter />
+          {/* M15 Part 2: Coques & dalles — Wood–Armer moments for surfaces,
+              rendered whenever the project defines at least one surface. */}
+          {(project.structure.surfaces ?? []).length > 0 ? (
+            <CoquesReportChapter surfaces={project.structure.surfaces ?? []} />
+          ) : null}
           {/* M12.5: advanced analyses chapters render whenever present. */}
           <ConnectionReportChapter />
           <MovingReportChapter />
@@ -859,6 +865,139 @@ function DriftReportChapter(): React.ReactElement | null {
           ))}
         </tbody>
       </table>
+    </section>
+  );
+}
+
+/**
+ * M15 Part 2: «Coques & dalles» chapter — Wood–Armer moments, Von Mises
+ * stress and deflection telemetry for every surface (slab / wall), rendered
+ * whenever the project defines at least one surface.
+ */
+function CoquesReportChapter({
+  surfaces,
+}: {
+  surfaces: { id: number; thickness: number; material_id: string }[];
+}): React.ReactElement | null {
+  const [surfaceResult, setSurfaceResult] = useState<SurfaceResult | null>(null);
+  const [surfaceError, setSurfaceError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (surfaces.length === 0) {
+      setSurfaceResult(null);
+      return;
+    }
+    const s = surfaces[0];
+    let cancelled = false;
+    void feaClient
+      .solveSurface({
+        surfaces,
+        contour_quantity: "von_mises_top",
+      })
+      .then((result) => {
+        if (!cancelled) setSurfaceResult(result);
+      })
+      .catch((err) => {
+        if (!cancelled) setSurfaceError(String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [surfaces]);
+
+  if (surfaceError !== null) {
+    return (
+      <section className="mt-4" data-testid="report-coques-chapter">
+        <h3 className="text-[15px] font-semibold">
+          <Trans>Coques &amp; dalles — Moments Wood–Armer</Trans>
+        </h3>
+        <p className="mt-0.5 text-[12px] text-ink-secondary">
+          <Trans>Impossible de calculer la surface : {surfaceError}</Trans>
+        </p>
+      </section>
+    );
+  }
+
+  if (surfaceResult === null) {
+    return null;
+  }
+
+  const wa = surfaceResult.wood_armer ?? [];
+  const area = surfaceResult.area;
+  const sigmaTop = (surfaceResult.element_von_mises.length > 0
+    ? Math.max(...surfaceResult.element_von_mises, 1e-12)
+    : 1e-12) / 1e6;
+  const peakUzMm = surfaceResult.peak_uz * 1000;
+
+  return (
+    <section className="mt-4" data-testid="report-coques-chapter">
+      <h3 className="text-[15px] font-semibold">
+        <Trans>Coques &amp; dalles — Moments Wood–Armer</Trans>
+      </h3>
+      <p className="mt-0.5 text-[12px] text-ink-secondary">
+        <Trans>
+          Surface {surfaces[0]?.id} — épaisseur {surfaces[0]?.thickness} m — matériau{" "}
+          {surfaces[0]?.material_id} — aire {area.toFixed(2)} m²
+        </Trans>
+      </p>
+      <table className="font-data mt-2 w-full text-[11px] [font-variant-numeric:tabular-nums]">
+        <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
+          <tr className="text-left text-[10px] text-ink-muted">
+            <th className="py-1 font-medium"><Trans>Grandeur</Trans></th>
+            <th className="py-1 font-medium text-right">Valeur</th>
+            <th className="py-1 font-medium text-right">Unité</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-t border-hairline">
+            <td className="py-1 text-ink-primary">
+              <Trans>Von Mises max (face sup.)</Trans>
+            </td>
+            <td className="py-1 text-right">{sigmaTop.toFixed(1)}</td>
+            <td className="py-1 text-right">MPa</td>
+          </tr>
+          <tr className="border-t border-hairline">
+            <td className="py-1 text-ink-primary"><Trans>Flèche |uz| max</Trans></td>
+            <td className="py-1 text-right">{peakUzMm.toFixed(2)}</td>
+            <td className="py-1 text-right">mm</td>
+          </tr>
+          <tr className="border-t border-hairline">
+            <td className="py-1 text-ink-primary">
+              <Trans>ΣF (charge totale)</Trans>
+            </td>
+            <td className="py-1 text-right">{surfaceResult.load_total[2].toFixed(0)}</td>
+            <td className="py-1 text-right">N</td>
+          </tr>
+          <tr className="border-t border-hairline">
+            <td className="py-1 text-ink-primary">
+              <Trans>Qualité — élancement</Trans>
+            </td>
+            <td className="py-1 text-right">{surfaceResult.quality[0].toFixed(1)}</td>
+            <td className="py-1 text-right">—</td>
+          </tr>
+          <tr className="border-t border-hairline">
+            <td className="py-1 text-ink-primary">
+              <Trans>Qualité — angle min</Trans>
+            </td>
+            <td className="py-1 text-right">{surfaceResult.quality[1].toFixed(1)}</td>
+            <td className="py-1 text-right">deg</td>
+          </tr>
+          {wa.length > 0 && (
+            <tr className="border-t border-hairline">
+              <td className="py-1 text-ink-primary">
+                <Trans>Moments Wood–Armer (premier élément)</Trans>
+              </td>
+              <td className="py-1 text-right">{wa[0]?.toFixed(0) ?? 0}</td>
+              <td className="py-1 text-right">N·m/m</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+      {wa.length > 0 && (
+        <div className="mt-2 text-[10px] text-ink-muted">
+          <Trans>{wa.length / 4} élément(s) — Wood–Armer : mxt, myt, mxb, myb par élément.</Trans>
+        </div>
+      )}
     </section>
   );
 }
@@ -1389,6 +1528,27 @@ function ReportBuilder({
   // registry, drift fetched live for the storey levels).
   const { connection: sessionConnection, moving: sessionMoving } = useSessionChecks();
   const driftReport = useStoreyDrift(300);
+  // M15 Part 2: surface result for the Coques chapter in HTML/PDF + .docx.
+  const [surfaceResult, setSurfaceResult] = useState<SurfaceResult | null>(null);
+  useEffect(() => {
+    const surfaces = project.structure.surfaces ?? [];
+    if (surfaces.length === 0) {
+      setSurfaceResult(null);
+      return;
+    }
+    let cancelled = false;
+    void feaClient
+      .solveSurface({ surfaces, contour_quantity: "von_mises_top" })
+      .then((result) => {
+        if (!cancelled) setSurfaceResult(result);
+      })
+      .catch(() => {
+        if (!cancelled) setSurfaceResult(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [project.structure.surfaces]);
   // v2.1.0: the cover metadata pre-fills from the local-first license
   // store (Offline Pro firm branding — LicenseModal keeps it in sync).
   const licenseFirm = useLicenseStore((s) => s.firmName);
@@ -1399,15 +1559,23 @@ function ReportBuilder({
   const [checker, setChecker] = useState(licenseChecker);
   const [revision, setRevision] = useState("1.0");
   const [language, setLanguage] = useState<"fr" | "en">("fr");
-  const [chapters, setChapters] = useState([
-    { id: "hypotheses", label: t`Hypothèses de calcul`, on: true },
-    { id: "model", label: t`Modèle & sections`, on: true },
-    { id: "loads", label: t`Chargements EN 1991`, on: true },
-    { id: "combinations", label: t`Combinaisons EN 1990`, on: true },
-    { id: "results", label: t`Résultats & enveloppes`, on: true },
-    { id: "checks", label: t`Vérifications EC3 / EC2 / EC5 / EC9`, on: true },
-    { id: "disclaimer", label: t`Clause d'ingénieur`, on: true },
-  ]);
+  const [chapters, setChapters] = useState(
+    (): { id: string; label: string; on: boolean }[] => {
+      const base = [
+        { id: "hypotheses", label: t`Hypothèses de calcul`, on: true },
+        { id: "model", label: t`Modèle & sections`, on: true },
+        { id: "loads", label: t`Chargements EN 1991`, on: true },
+        { id: "combinations", label: t`Combinaisons EN 1990`, on: true },
+        { id: "results", label: t`Résultats & enveloppes`, on: true },
+        { id: "checks", label: t`Vérifications EC3 / EC2 / EC5 / EC9`, on: true },
+        { id: "disclaimer", label: t`Clause d'ingénieur`, on: true },
+      ];
+      if ((project.structure.surfaces ?? []).length > 0) {
+        base.splice(5, 0, { id: "coques", label: t`Coques & dalles`, on: true });
+      }
+      return base;
+    },
+  );
   const [fingerprint, setFingerprint] = useState<string | null>(null);
 
   useEffect(() => {

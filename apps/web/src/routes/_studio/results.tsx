@@ -919,7 +919,9 @@ function ResultsPage() {
                   className="flex h-7 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Activity size={12} strokeWidth={1.6} aria-hidden />
-                  <span className="truncate"><Trans>Temporel</Trans></span>
+                  <span className="truncate">
+                    <Trans>Temporel</Trans>
+                  </span>
                 </button>
               </Tooltip>
               <Tooltip label={t`Studio semelles — EN 1997-1 / EC2 (Alt+F)`} side="bottom">
@@ -930,7 +932,9 @@ function ResultsPage() {
                   className="flex h-7 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Layers size={12} strokeWidth={1.6} aria-hidden />
-                  <span className="truncate"><Trans>Semelles</Trans></span>
+                  <span className="truncate">
+                    <Trans>Semelles</Trans>
+                  </span>
                 </button>
               </Tooltip>
               <Tooltip label={t`Tableau fondations — Descente de charges (Alt+B)`} side="bottom">
@@ -941,7 +945,9 @@ function ResultsPage() {
                   className="flex h-7 items-center justify-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Table2 size={12} strokeWidth={1.6} aria-hidden />
-                  <span className="truncate"><Trans>Fondations</Trans></span>
+                  <span className="truncate">
+                    <Trans>Fondations</Trans>
+                  </span>
                 </button>
               </Tooltip>
             </div>

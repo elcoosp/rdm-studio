@@ -12,6 +12,7 @@ members = [
     "crates/rdm-cad",
     "crates/rdm-api",
     "crates/rdm-desktop-core",
+    "crates/rdm-vault",
     "bindings/rdm-wasm",
 ]
 

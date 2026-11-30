@@ -20,13 +20,18 @@ deflate-raw compressed payload) | IV (12 bytes) | AES-256-GCM ciphertext
 
 * Key (32 bytes hex): `000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f`
 * IV (12 bytes hex): `0f0e0d0c0b0a090807060504`
-* Container length: 112 bytes (5 + 1 + 12 + 78 compressed + 16 tag)
+* Container length: 106 bytes (5 + 1 + 12 + 72 uncompressed + 16 tag)
 * Container base64url (recorded ciphertext — the encryption is
-  deterministic for this fixed key/IV and the deflate-raw compression of
-  the fixed payload):
+  deterministic for this fixed key/IV over the RAW payload; **flags byte
+  0, uncompressed**). Node 24 fix (M18): deflate-raw output is
+  platform-dependent (Node's zlib picks different encodings than browser
+  `CompressionStream`), so the byte-pinned KAT bypasses compression via
+  `encryptRdmc1(..., compress = false)`; AES-GCM over the identical
+  plaintext is byte-identical on every platform. Compression stays covered
+  by a platform-independent roundtrip test in `cryptoShare.test.ts`:
 
 ```
-UkRNQzEBDw4NDAsKCQgHBgUED2Z7F5ea-hy51XlwFbPDVCFfo1L4Brgjf2aR2odSeQC-0OpzboCx3mccbiRZTG-sBUyjeDGkigG0-Mo2IVFt2AMNDQykwOz9Ax1Cc-UoqzQSN86l2REr5vmpXAEdng
+UkRNQzEADw4NDAsKCQgHBgUE3xLfPTayjZTJj94qTOjsIQ2ltg2ge91GOCbKmkEoinF_qKokCXNKogLNDtejIAp8NTrFfUrHfNHEIWqNUR4hqIgFaysZe5CDeTlBl2oYWJOpEHe06A9r2zzudLMrdLlgJcbTQBN0UulQKPTGp8iKUgLN
 ```
 
 * Decrypting this blob with `decryptJson(blob, keyB64url(key))` returns the

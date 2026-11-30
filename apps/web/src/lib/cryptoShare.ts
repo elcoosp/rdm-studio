@@ -116,13 +116,20 @@ async function inflateRaw(bytes: Bytes): Promise<Bytes> {
  * Encrypts an arbitrary payload into the `RDMC1` container. Exported for
  * the deterministic known-answer vectors (FX-CRYPTO-VECTORS): tests pin
  * the key and the IV instead of drawing them at random.
+ *
+ * `compress = false` forces the raw-store path (flags bit0 clear) — the
+ * KAT seam: deflate-raw output is platform-dependent (Node's zlib vs
+ * Chrome's CompressionStream choose different encodings), so a byte-pinned
+ * known-answer vector must bypass it. AES-GCM over the identical plaintext
+ * is byte-identical on every platform.
  */
 export async function encryptRdmc1(
   payload: Bytes,
   keyBytes: Bytes,
   ivBytes: Bytes,
+  compress = true,
 ): Promise<Bytes> {
-  const compressed = await deflateRaw(payload);
+  const compressed = compress ? await deflateRaw(payload) : null;
   const flags = compressed === null ? 0 : FLAG_COMPRESSED;
   const body: Bytes = compressed ?? payload;
   const key = await aesKey(keyBytes, "encrypt");

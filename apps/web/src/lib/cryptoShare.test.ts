@@ -45,9 +45,13 @@ function hexToBytes(hex: string): Bytes {
   return out;
 }
 
-/** Recorded RDMC1 KAT ciphertext (base64url) — see FX-CRYPTO-VECTORS.md. */
+/** Recorded RDMC1 KAT ciphertext (base64url) — see FX-CRYPTO-VECTORS.md.
+ *  Node 24 fix: the vector pins the UNCOMPRESSED path (flags byte 0) —
+ *  deflate-raw output is platform-dependent (Node zlib vs browser
+ *  CompressionStream), so the byte-recorded KAT bypasses compression;
+ *  AES-GCM over the identical plaintext stays byte-identical everywhere. */
 const KAT_BLOB_B64URL =
-  "UkRNQzEBDw4NDAsKCQgHBgUED2Z7F5ea-hy51XlwFbPDVCFfo1L4Brgjf2aR2odSeQC-0OpzboCx3mccbiRZTG-sBUyjUKHnQ2NgTR48dzJv3PWe5zGyUWJjZrU9tVRkI6uFvpANPKnvrxSWFtw";
+  "UkRNQzEADw4NDAsKCQgHBgUE3xLfPTayjZTJj94qTOjsIQ2ltg2ge91GOCbKmkEoinF_qKokCXNKogLNDtejIAp8NTrFfUrHfNHEIWqNUR4hqIgFaysZe5CDeTlBl2oYWJOpEHe06A9r2zzudLMrdLlgJcbTQBN0UulQKPTGp8iKUgLN";
 /** Recorded SHA-256 hex of the KAT model JSON (for review binding KATs). */
 const KAT_MODEL_SHA256_HEX = "3ad69a9adb925139bd1996b631b9021ea315f29a23665e0d1b7dbb5400fbd153";
 
@@ -112,11 +116,31 @@ describe("FX-CRYPTO-VECTORS (deterministic known-answer vectors)", () => {
       new TextEncoder().encode(KAT_MODEL),
       hexToBytes(KAT_KEY_HEX),
       hexToBytes(KAT_IV_HEX),
+      // Node 24 fix: pin the UNCOMPRESSED path — deflate-raw is
+      // platform-dependent, the byte-recorded KAT bypasses it.
+      false,
     );
     expect(toBase64Url(container)).toBe(KAT_BLOB_B64URL);
+    // The pinned vector is a raw-store container (flags byte 0).
+    expect(fromBase64Url(KAT_BLOB_B64URL)[5]).toBe(0);
     // The same container decrypts back to the model under the same key.
     const plaintext = await decryptRdmc1(container, hexToBytes(KAT_KEY_HEX));
     expect(new TextDecoder().decode(plaintext)).toBe(KAT_MODEL);
+  });
+
+  it("compressed containers round-trip (platform-independent assertion)", async () => {
+    const container = await encryptRdmc1(
+      new TextEncoder().encode(KAT_MODEL.repeat(4)),
+      hexToBytes(KAT_KEY_HEX),
+      hexToBytes(KAT_IV_HEX),
+    );
+    const raw = fromBase64Url(toBase64Url(container));
+    if (typeof CompressionStream !== "undefined") {
+      // When the platform compresses, the flags byte announces deflate-raw.
+      expect(raw[5] & 0b01).toBe(0b01);
+    }
+    const plaintext = await decryptRdmc1(container, hexToBytes(KAT_KEY_HEX));
+    expect(new TextDecoder().decode(plaintext)).toBe(KAT_MODEL.repeat(4));
   });
 
   it("KAT decryption of the recorded blob matches the model", async () => {

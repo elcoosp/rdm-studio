@@ -10,6 +10,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 rdm-api = { path = "../../crates/rdm-api" }
+rdm-vault = { path = "../../crates/rdm-vault" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde-wasm-bindgen = { workspace = true }

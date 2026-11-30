@@ -34,22 +34,8 @@ export const TemplateSlug = v.picklist([
   "offshore-skid",
   "glulam-beam",
   "composite-beam",
-  "poutre-isostatique",
-  "poutre-continue-3-travees",
-  "portique-simple",
-  "portique-2-versants",
-  "treillis-warren-24",
-  "treillis-pratt",
-  "treillis-howe",
-  "potence-encastree",
-  "ossature-r2",
-  "auvent-porte-a-faux",
-  "passerelle-pietonne",
-  "poutre-gl24h",
-  "warren",
-  "portique",
-  "potence",
-  "travees",
+  "simply-supported-beam",
+  "continuous-beam-3-spans",
 ]);
 
 export type TemplateSlug = v.InferOutput<typeof TemplateSlug>;
@@ -106,7 +92,7 @@ export type StudioBaseSearch = v.InferOutput<typeof StudioBaseSearchSchema>;
 /** Step 1 route-specific keys: family filter, dock tab, dock visibility. */
 export const GeometrySearchSchema = v.object({
   family: v.fallback(
-    v.optional(v.picklist(["Tous", "IPE", "HEA", "UPN", "CHS", "RHS", "L", "Perso"])),
+    v.optional(v.picklist(["all", "IPE", "HEA", "UPN", "CHS", "RHS", "L", "custom"])),
     undefined,
   ),
   tab: v.fallback(v.optional(v.picklist(["nodes", "beams"])), undefined),

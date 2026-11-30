@@ -29,14 +29,14 @@ describe("studio search params (v2.1.0 URL-first)", () => {
     expect(parsed.template).toBe("warren-truss");
   });
   it("accepts the naval & lifting flagship slugs and legacy aliases", () => {
-    for (const template of ["naval-cradle", "lifting-beam", "workshop-jib", "warren", "portique"]) {
+    for (const template of ["naval-cradle", "lifting-beam", "workshop-jib", "warren-truss", "portal-frame"]) {
       expect(v.parse(StudioBaseSearchSchema, { template }).template).toBe(template);
     }
   });
   it("accepts engineering template ids", () => {
-    expect(v.parse(StudioBaseSearchSchema, { template: "treillis-warren-24" }).template).toBe(
-      "treillis-warren-24",
-    );
+    for (const template of ["simply-supported-beam", "continuous-beam-3-spans", "glulam-beam", "composite-beam"]) {
+      expect(v.parse(StudioBaseSearchSchema, { template }).template).toBe(template);
+    }
   });
   it("accepts an empty query (all optional)", () => {
     expect(v.parse(StudioBaseSearchSchema, {})).toEqual({});
@@ -58,8 +58,8 @@ describe("studio search params (v2.1.0 URL-first)", () => {
     expect(parsed.beam).toBeUndefined();
   });
   it("parses the route-specific geometry keys", () => {
-    const parsed = v.parse(GeometryFullSearchSchema, { family: "IPE", tab: "beams", dock: 1 });
-    expect(parsed.family).toBe("IPE");
+    const parsed = v.parse(GeometryFullSearchSchema, { family: "custom", tab: "beams", dock: 1 });
+    expect(parsed.family).toBe("custom");
     expect(parsed.tab).toBe("beams");
     expect(parsed.dock).toBe(1);
   });

@@ -473,6 +473,8 @@ const ENGLISH_TEMPLATE_SLUGS: Record<string, string> = {
   "pedestrian-bridge": "passerelle-pietonne",
   "glulam-beam": "poutre-gl24h",
   "offshore-skid": "naval-cradle",
+  "simply-supported-beam": "poutre-isostatique",
+  "continuous-beam-3-spans": "poutre-continue-3-travees",
 };
 
 /**

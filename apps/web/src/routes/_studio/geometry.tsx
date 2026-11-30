@@ -181,13 +181,13 @@ function GeometryPage() {
   const ipeSections = sections;
   // v2.0.1: FamilyPills filter the profile list directly (by designation
   // family) inside the left inspector, above the profile Combobox.
-  const family = (search.family ?? "Tous") as FamilyName;
+  const family = (search.family ?? "all") as FamilyName;
   const updateSearch = useUpdateSearch();
   const setFamily = (next: FamilyName) => {
-    updateSearch((prev) => ({ ...prev, family: next === "Tous" ? undefined : next }));
+    updateSearch((prev) => ({ ...prev, family: next === "all" ? undefined : next }));
   };
   const familySections =
-    family === "Tous"
+    family === "all"
       ? ipeSections
       : ipeSections.filter((s) => familyOfDesignation(s.designation) === family);
   const selectedBeam = project.structure.beams.find((b) => b.id === beamId) ?? null;

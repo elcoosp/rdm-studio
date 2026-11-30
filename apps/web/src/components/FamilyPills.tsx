@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 
 /** Section family filter pills (v1.8.0 Step 1): Tous | IPE | HEA | UPN | CHS | RHS | L | Perso. */
-export const FAMILY_NAMES = ["Tous", "IPE", "HEA", "UPN", "CHS", "RHS", "L", "Perso"] as const;
+export const FAMILY_NAMES = ["all", "IPE", "HEA", "UPN", "CHS", "RHS", "L", "custom"] as const;
 
 /** One section family name (v2.0.1: exported for the inspector filter). */
 export type FamilyName = (typeof FAMILY_NAMES)[number];
@@ -28,7 +28,7 @@ export function familyOfDesignation(designation: string): FamilyName {
   if (upper.startsWith("L ") || upper.startsWith("INL") || upper.startsWith("ANG")) {
     return "L";
   }
-  return "Perso";
+  return "custom";
 }
 
 export function FamilyPills({
@@ -40,7 +40,7 @@ export function FamilyPills({
   onPick: (family: (typeof FAMILY_NAMES)[number]) => void;
   active?: (typeof FAMILY_NAMES)[number];
 }): ReactElement {
-  const [internalActive, setActive] = useState<(typeof FAMILY_NAMES)[number]>("Tous");
+  const [internalActive, setActive] = useState<(typeof FAMILY_NAMES)[number]>("all");
   const active = controlledActive ?? internalActive;
   return (
     <div className="mb-3 flex flex-wrap gap-1" role="group" aria-label={t`Familles de sections`}>
@@ -59,9 +59,9 @@ export function FamilyPills({
               : "bg-panel-subtle text-ink-secondary hover:text-accent"
           }`}
         >
-          {family === "Tous" ? (
+          {family === "all" ? (
             <Trans>Tous</Trans>
-          ) : family === "Perso" ? (
+          ) : family === "custom" ? (
             <Trans>Perso</Trans>
           ) : (
             family

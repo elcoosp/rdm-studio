@@ -203,26 +203,20 @@ fn main() {
 
         let static_payload = format!(
             "{{\"displacements\": [{}], \"reactions\": [{}]}}\n",
-            solved
-                .cases
-                .first()
-                .map(|(_, c)| c
-                    .displacements
+            solved.cases.first().map_or_else(String::new, |(_, c)| {
+                c.displacements
                     .iter()
                     .map(ToString::to_string)
                     .collect::<Vec<_>>()
-                    .join(", "))
-                .unwrap_or_default(),
-            solved
-                .cases
-                .first()
-                .map(|(_, c)| c
-                    .reactions
+                    .join(", ")
+            }),
+            solved.cases.first().map_or_else(String::new, |(_, c)| {
+                c.reactions
                     .iter()
                     .map(ToString::to_string)
                     .collect::<Vec<_>>()
-                    .join(", "))
-                .unwrap_or_default(),
+                    .join(", ")
+            }),
         );
         let freqs: Vec<String> = modal
             .modes

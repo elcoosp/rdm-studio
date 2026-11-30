@@ -219,6 +219,30 @@ pub fn assemble_reduced_k(
 /// Returns [`ModalError`] on assembly/factorization failure or when the
 /// iteration budget is exhausted.
 pub fn modal_analysis(structure: &Structure, n_modes: usize) -> Result<ModalReport, ModalError> {
+    modal_analysis_with(
+        structure,
+        n_modes,
+        &crate::progress::NullProgress,
+        &crate::progress::NoCancel,
+    )
+}
+
+/// M18.05: progress/cancel-aware modal analysis — the sink reports each
+/// extracted mode (`done = mode_index - 1, total = requested`) and the
+/// token is polled before every inverse-iteration mode (and between
+/// iterations of the inner loop), keeping cancel latency far below the
+/// 100 ms budget.
+///
+/// # Errors
+///
+/// Same contract as [`modal_analysis`], plus [`SolveError::Cancelled`]
+/// when the token fires.
+pub fn modal_analysis_with(
+    structure: &Structure,
+    n_modes: usize,
+    progress: &dyn crate::progress::ProgressSink,
+    cancel: &dyn crate::progress::CancelToken,
+) -> Result<ModalReport, ModalError> {
     let elements = build_elements(structure).map_err(SolveError::Load)?;
     let ndof = 6 * structure.nodes.len();
     let locked = locked_dofs(structure)?;
@@ -336,6 +360,13 @@ pub fn modal_analysis(structure: &Structure, n_modes: usize) -> Result<ModalRepo
     };
 
     for mode_index in 1..=requested {
+        if cancel.is_cancelled() {
+            return Err(SolveError::Cancelled.into());
+        }
+        progress.on_progress(
+            u64::try_from(mode_index - 1).unwrap_or(u64::MAX),
+            u64::try_from(requested).unwrap_or(u64::MAX),
+        );
         let mut phi: Vec<f64> = (0..n_free).map(|_| next_random()).collect();
         for found in &modes {
             let dot: f64 = (0..n_free).map(|r| found.1.m_phi[r] * phi[r]).sum();

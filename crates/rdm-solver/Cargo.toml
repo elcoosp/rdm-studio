@@ -17,6 +17,17 @@ nalgebra = { workspace = true }
 glam = { workspace = true }
 thiserror = { workspace = true }
 
+# M18.04 (ADR 0004): native builds unlock faer's rayon-backed parallel
+# factorization/solve. The wasm32 build never sees this dependency block,
+# so the bridge stays single-threaded and its binary is unchanged (the
+# size is asserted before/after in the M18.04 session record).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+faer = { version = "0.24.4", default-features = false, features = [
+    "std",
+    "sparse-linalg",
+    "rayon",
+] }
+
 [dev-dependencies]
 approx = { workspace = true }
 proptest = { workspace = true }
@@ -25,6 +36,10 @@ criterion = { workspace = true }
 
 [[bench]]
 name = "budgets"
+harness = false
+
+[[bench]]
+name = "native_scaling"
 harness = false
 
 [lints]

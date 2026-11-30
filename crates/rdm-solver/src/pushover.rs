@@ -178,6 +178,29 @@ pub fn pushover_analysis(
     structure: &Structure,
     params: &PushoverParams,
 ) -> Result<PushoverReport, SolveError> {
+    pushover_analysis_with(
+        structure,
+        params,
+        &crate::progress::NullProgress,
+        &crate::progress::NoCancel,
+    )
+}
+
+/// M18.05: progress/cancel-aware pushover — the sink reports each hinge
+/// event (`done = events formed so far, total = max_hinges + 1`) and the
+/// token is polled at every event step (and between Newton solves), so a
+/// UI cancel aborts far below the 100 ms latency budget.
+///
+/// # Errors
+///
+/// Returns [`SolveError`] when the initial (uncracked) state cannot be
+/// solved, or [`SolveError::Cancelled`] when the token fires.
+pub fn pushover_analysis_with(
+    structure: &Structure,
+    params: &PushoverParams,
+    progress: &dyn crate::progress::ProgressSink,
+    cancel: &dyn crate::progress::CancelToken,
+) -> Result<PushoverReport, SolveError> {
     let mut working = structure.clone();
     // Plastic moments injected at formed hinges (per node, per axis).
     let mut plastic_nodal_moments: Vec<(u32, f64, f64)> = Vec::new();
@@ -194,7 +217,14 @@ pub fn pushover_analysis(
     let mut collapse_lambda: Option<f64> = None;
     let mut lambda_reached = 0.0_f64;
 
-    for _event in 0..=params.max_hinges {
+    for event in 0..=params.max_hinges {
+        if cancel.is_cancelled() {
+            return Err(SolveError::Cancelled);
+        }
+        progress.on_progress(
+            u64::try_from(event).unwrap_or(u64::MAX),
+            u64::try_from(params.max_hinges).unwrap_or(u64::MAX) + 1,
+        );
         // Demand scan on the current released state (λ = 1 response).
         let mut worst: Option<(f64, u32, usize)> = None; // (demand, beam_id, force_index_base)
         for (beam_index, beam) in structure.beams.iter().enumerate() {

@@ -179,6 +179,28 @@ pub fn buckling_analysis(
     structure: &Structure,
     n_modes: usize,
 ) -> Result<BucklingReport, BucklingError> {
+    buckling_analysis_with(
+        structure,
+        n_modes,
+        &crate::progress::NullProgress,
+        &crate::progress::NoCancel,
+    )
+}
+
+/// M18.05: progress/cancel-aware linear buckling — the sink reports each
+/// extracted mode (`done = mode_index - 1, total = requested`) and the
+/// token is polled before every mode extraction.
+///
+/// # Errors
+///
+/// Same contract as [`buckling_analysis`]; a fired cancel token surfaces
+/// as [`BucklingError::Cancelled`].
+pub fn buckling_analysis_with(
+    structure: &Structure,
+    n_modes: usize,
+    progress: &dyn crate::progress::ProgressSink,
+    cancel: &dyn crate::progress::CancelToken,
+) -> Result<BucklingReport, BucklingError> {
     let (k, g, free) = assemble_geometric(structure)?;
     let n_free = free.len();
     if n_free == 0 {
@@ -205,6 +227,13 @@ pub fn buckling_analysis(
         (rng_state.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11) as f64 / (1u64 << 53) as f64 - 0.5
     };
     for mode_index in 1..=requested {
+        if cancel.is_cancelled() {
+            return Err(BucklingError::Cancelled);
+        }
+        progress.on_progress(
+            u64::try_from(mode_index - 1).unwrap_or(u64::MAX),
+            u64::try_from(requested).unwrap_or(u64::MAX),
+        );
         let mut phi: Vec<f64> = (0..n_free).map(|_| next_random()).collect();
         // Deflate against the found modes.
         for found in &modes {

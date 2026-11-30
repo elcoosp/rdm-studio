@@ -107,6 +107,7 @@ impl crate::static_sparse::SolveError {
             Self::UnstableMechanism { .. } => "mechanism",
             Self::Load(_) => "load",
             Self::Sparse { .. } => "sparse",
+            Self::Cancelled => "cancelled",
         }
     }
 }
@@ -139,6 +140,7 @@ impl crate::static_sparse::BucklingError {
         match self {
             Self::Assembly(_) => "sparse",
             Self::Load(_) => "load",
+            Self::Cancelled => "cancelled",
         }
     }
 }

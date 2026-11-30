@@ -39,7 +39,18 @@ static A: Counting = Counting;
 /// 22×22×21 lattice = 10 164 nodes / 29 084 members — the §3 "10 k-node
 /// static" witness.
 fn grid_frame_10k() -> rdm_model::Structure {
-    let (nx, ny, nz) = (22_usize, 22_usize, 21_usize);
+    grid_frame(22, 22, 21)
+}
+
+/// 27×22×28 lattice = 16 632 nodes / ≈48 000 members ≈ **99 792 DOF** —
+/// the M18.08 "100 k-DOF native" witness (no 4 GiB wasm32 ceiling).
+fn grid_frame_100k() -> rdm_model::Structure {
+    grid_frame(27, 22, 28)
+}
+
+/// `nx × ny × nz` lattice frame, bottom plane pinned (6 DOF), unit
+/// vertical loads on the top plane (the budgets.rs grid_frame pattern).
+fn grid_frame(nx: usize, ny: usize, nz: usize) -> rdm_model::Structure {
     let mut s = rdm_model::Structure::default();
     s.sections.insert(
         "S".to_owned(),
@@ -132,9 +143,7 @@ fn rss_peak_kib() -> Option<usize> {
 
 fn report(name: &str) {
     let peak = PEAK.load(Ordering::Relaxed);
-    let rss = rss_peak_kib()
-        .map(|kib| format!(" rss_hwm={} MiB", kib / 1024))
-        .unwrap_or_default();
+    let rss = rss_peak_kib().map_or_else(String::new, |kib| format!(" rss_hwm={} MiB", kib / 1024));
     println!(
         "SCENARIO {name} peak_heap={} MiB{rss}",
         peak / (1024 * 1024)
@@ -154,6 +163,22 @@ fn main() {
                 solved.is_ok()
             );
             report("static-10k");
+        }
+        "static-100k" => {
+            let started = std::time::Instant::now();
+            let structure = grid_frame_100k();
+            let nodes = structure.nodes.len();
+            let beams = structure.beams.len();
+            let solved = rdm_solver::static_sparse::solve_model(&structure);
+            println!(
+                "nodes={} beams={} dofs={} solved_ok={} build+solve_ms={}",
+                nodes,
+                beams,
+                6 * nodes,
+                solved.is_ok(),
+                started.elapsed().as_millis()
+            );
+            report("static-100k");
         }
         "alpha-cr" => {
             // Dense αcr path is capped at 600 DOF (§3): a 100-node grid.
@@ -246,7 +271,7 @@ fn main() {
             report("shell-20k");
         }
         _ => {
-            eprintln!("usage: mem_probe <static-10k|alpha-cr|shell-20k>");
+            eprintln!("usage: mem_probe <static-10k|static-100k|alpha-cr|shell-20k>");
             std::process::exit(2);
         }
     }

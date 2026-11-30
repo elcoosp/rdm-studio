@@ -80,6 +80,10 @@ pub enum SolveError {
         /// Underlying faer message.
         message: String,
     },
+    /// M18.05: the caller cancelled the solve through a
+    /// [`crate::progress::CancelToken`] poll point.
+    #[error("solve cancelled")]
+    Cancelled,
 }
 
 /// Solves every present elementary case of the structure.
@@ -91,7 +95,28 @@ pub enum SolveError {
 ///
 /// Returns [`SolveError`] on assembly, factorization or solve failure.
 pub fn solve_model(structure: &Structure) -> Result<SolvedModel, SolveError> {
-    solve_model_with_diagnostics(structure).map(|(model, _)| model)
+    solve_model_with_progress(
+        structure,
+        &crate::progress::NullProgress,
+        &crate::progress::NoCancel,
+    )
+}
+
+/// M18.05: progress/cancel-aware static solve — the sink reports each
+/// outer behavior-iteration pass (`done = pass, total = 12`) and the
+/// token is polled between passes (a cancel aborts with
+/// [`SolveError::Cancelled`]).
+///
+/// # Errors
+///
+/// Returns [`SolveError`] on assembly/factorization failure, or
+/// [`SolveError::Cancelled`] when the token fires.
+pub fn solve_model_with_progress(
+    structure: &Structure,
+    progress: &dyn crate::progress::ProgressSink,
+    cancel: &dyn crate::progress::CancelToken,
+) -> Result<SolvedModel, SolveError> {
+    solve_model_with_diagnostics_progress(structure, progress, cancel).map(|(model, _)| model)
 }
 
 /// v2.0.0: `solve_model` plus the last P-Δ pass report when the
@@ -103,13 +128,34 @@ pub fn solve_model(structure: &Structure) -> Result<SolvedModel, SolveError> {
 pub fn solve_model_with_diagnostics(
     structure: &Structure,
 ) -> Result<(SolvedModel, Option<crate::p_delta::PDeltaReport>), SolveError> {
+    solve_model_with_diagnostics_progress(
+        structure,
+        &crate::progress::NullProgress,
+        &crate::progress::NoCancel,
+    )
+}
+
+/// Progress/cancel-aware core of [`solve_model_with_diagnostics`].
+///
+/// # Errors
+///
+/// Same contract as [`solve_model_with_diagnostics`], plus cancellation.
+pub fn solve_model_with_diagnostics_progress(
+    structure: &Structure,
+    progress: &dyn crate::progress::ProgressSink,
+    cancel: &dyn crate::progress::CancelToken,
+) -> Result<(SolvedModel, Option<crate::p_delta::PDeltaReport>), SolveError> {
     // v1.7.0: tension-only / compression-only members require an outer
     // iteration — deactivate misbehaving members and re-assemble.
     // Every member starts ACTIVE; the behavior iteration deactivates the
     // ones whose axial force violates their tension/compression-only rule.
     let mut active: Vec<bool> = vec![true; structure.beams.len()];
     let mut p_delta_report: Option<crate::p_delta::PDeltaReport> = None;
-    for _iteration in 0..12 {
+    for iteration in 0..12u64 {
+        if cancel.is_cancelled() {
+            return Err(SolveError::Cancelled);
+        }
+        progress.on_progress(iteration, 12);
         let (cases, deactivated) = solve_once(structure, &active, &mut p_delta_report)?;
         if deactivated.is_empty() {
             return Ok((
@@ -651,6 +697,10 @@ pub enum BucklingError {
     /// Load-vector failure during the axial map build.
     #[error("buckling load error: {0}")]
     Load(#[from] LoadVectorError),
+    /// M18.05: the caller cancelled the extraction through a
+    /// [`crate::progress::CancelToken`] poll point.
+    #[error("buckling analysis cancelled")]
+    Cancelled,
 }
 
 /// Axial forces of every member under the Permanent case

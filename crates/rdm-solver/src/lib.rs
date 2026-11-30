@@ -16,6 +16,7 @@ pub mod loads;
 pub mod modal;
 pub mod moving_loads;
 pub mod p_delta;
+pub mod progress;
 pub mod pushover;
 pub mod results;
 pub mod section_cut;
@@ -27,7 +28,7 @@ pub mod validation_book;
 
 pub use buckling::{
     BucklingMode, BucklingReport, ColumnBucklingLengths, SwayClass, buckling_analysis,
-    column_buckling_lengths, geometric_stiffness_local,
+    buckling_analysis_with, column_buckling_lengths, geometric_stiffness_local,
 };
 pub use drift::{LevelDrift, StoreyDriftReport, interstorey_drift};
 pub use envelopes::{BeamEnvelope, compute_envelopes};
@@ -40,14 +41,19 @@ pub use loads::{
     BeamElementData, LoadVectorError, assemble_case_vector, beam_case_load_local,
     build_case_element, build_elements, scatter_element_load,
 };
-pub use modal::{ModalError, ModalReport, ModeShape, modal_analysis};
+pub use modal::{ModalError, ModalReport, ModeShape, modal_analysis, modal_analysis_with};
 pub use moving_loads::{
     AxleTrain, Lm1Loads, ResponseKind, TrainEnvelope, influence_line, lm1_deck_loads,
     tandem_envelope, train_envelope,
 };
 pub use p_delta::{PDeltaReport, p_delta_solve};
+pub use progress::{
+    AtomicCancel, CancelAfterReports, CancelToken, CountingSink, NoCancel, NullProgress,
+    ProgressSink, SharedCancel,
+};
 pub use pushover::{
     PushoverHingeEvent, PushoverParams, PushoverPoint, PushoverReport, pushover_analysis,
+    pushover_analysis_with,
 };
 pub use results::{SpanLoads, beam_deflection_at, midspan_deflection_metric, span_loads_local};
 pub use section_cut::{
@@ -57,8 +63,11 @@ pub use seismic::{
     GroundType, ModalResponse, SpectrumType, combine_cqc, combine_srss, cumulative_mass_ratio,
     damping_correction, elastic_spectrum, elastic_spectrum_with_damping, spectrum_parameters,
 };
-pub use static_sparse::{BucklingError, permanent_axial_forces};
-pub use static_sparse::{CaseSolution, SolveError, SolvedModel, solve_model, superimpose};
+pub use static_sparse::{
+    BucklingError, CaseSolution, SolveError, SolvedModel, permanent_axial_forces, solve_model,
+    solve_model_with_diagnostics, solve_model_with_diagnostics_progress, solve_model_with_progress,
+    superimpose,
+};
 pub use stiffness::{LocalFrame, beam_local_frame, local_stiffness_matrix};
 pub use validation::{BenchResult, run_validation_suite};
 

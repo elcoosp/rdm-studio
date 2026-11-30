@@ -137,5 +137,5 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
    - Attach `docs/releases/notes/vX.Y.Z.md` directly as the GitHub Release body via `--notes-file` and re-sync with `gh release edit` if refined.
 6. **Sync & Author the `Nouveautés` Changelog Entry (M13.1 Single Source of Truth):**
    - Run `pnpm --dir packages/brand-studio sync` so the illustration watermark and generated release metadata are refreshed automatically.
-   - Add `"vX.Y.Z"` at the top of the `ReleaseVersion` union type and as the first entry in `USER_CHANGELOG` inside `apps/web/src/releases/userChangelog.ts`.
+   - Inside `apps/web/src/releases/userChangelog.ts`, update **all 4 places**: add `"vX.Y.Z"` at the top of `ReleaseVersion`, add the `"vX.Y.Z"` entry first in `USER_CHANGELOG`, prepend `"vX.Y.Z"` to `RELEASE_ORDER`, and bump `APP_VERSION` to `"X.Y.Z"`.
    - Run `pnpm --filter web i18n:extract`, **translate every newly extracted `userChangelog.ts` `msgstr ""` entry in `apps/web/src/i18n/locales/{en,de,es,pt_BR}.po`**, and run `pnpm --filter web i18n:compile` so all 5 locales ship complete `Nouveautés` translations.

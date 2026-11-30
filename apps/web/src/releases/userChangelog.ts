@@ -1196,6 +1196,7 @@ export function releaseMetaFor(version: ReleaseVersion) {
 
 /** Ordered newest-first version list driving the sidebar timeline. */
 export const RELEASE_ORDER: readonly ReleaseVersion[] = [
+  "v2.8.0",
   "v2.7.0",
   "v2.6.0",
   "v2.5.0",
@@ -1219,4 +1220,4 @@ export const RELEASE_ORDER: readonly ReleaseVersion[] = [
 
 /** Workspace version (from the newest catalog entry), used for the
  * `localStorage["rdm-whats-new-seen"]` pulse contract. */
-export const APP_VERSION: string = "2.7.0";
+export const APP_VERSION: string = "2.8.0";

@@ -41,6 +41,12 @@ const LABELS: Record<string, { kicker: string; pill1: string; pill2: string; pil
 
 function sanitizeGlyphs(text: string): string {
   return text
+    .replace(/&amp;/g, "&")
+    .replace(/&#x27;|&#39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
     .replace(/P-Δ/g, "P-Delta")
     .replace(/Δ/g, "Delta")
     .replace(/≤/g, "<=")

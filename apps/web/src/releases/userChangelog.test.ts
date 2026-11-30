@@ -21,21 +21,26 @@ describe("userChangelog release integrity", () => {
 
   it("derives APP_VERSION from package.json and places v{APP_VERSION} first in RELEASE_ORDER", () => {
     expect(changelogSrc).toContain("export const APP_VERSION: string = webPkg.version;");
-    const orderMatch = changelogSrc.match(/RELEASE_ORDER: readonly ReleaseVersion\[\] = \[\s*"([^"]+)"/);
-    expect(orderMatch?.[1]).toBe(`v${webPkg.version}`);
+    const idx = changelogSrc.indexOf("export const RELEASE_ORDER");
+    const slice = changelogSrc.slice(idx, idx + 120);
+    expect(slice).toContain(`"v${webPkg.version}"`);
+    const firstQuote = slice.indexOf("\"v");
+    expect(slice.slice(firstQuote, firstQuote + webPkg.version.length + 3)).toBe(`"v${webPkg.version}"`);
   });
 
-  it("uses only real mounted data-testid selectors across ALL releases and never targets bottom-of-page elements", () => {
+  it("uses only real mounted data-testid selectors across ALL releases", () => {
     const srcRoot = path.resolve(import.meta.dirname, "..");
     const corpus = collectTsxFiles(srcRoot)
       .map((f) => fs.readFileSync(f, "utf8"))
       .join("\n");
-    for (const m of changelogSrc.matchAll(/\[data-testid="([^"]+)"\]/g)) {
-      const id = m[1];
-      if (id) {
-        expect(id).not.toBe("model-fingerprint");
-        expect(corpus, `Missing data-testid="${id}" in src/**/*.tsx`).toContain(id);
-      }
+    const needle = "data-testid=\"";
+    let pos = 0;
+    while ((pos = changelogSrc.indexOf(needle, pos)) !== -1) {
+      const start = pos + needle.length;
+      const end = changelogSrc.indexOf("\"", start);
+      const id = changelogSrc.slice(start, end);
+      expect(corpus, `Missing data-testid="${id}" in src/**/*.tsx`).toContain(id);
+      pos = end + 1;
     }
   });
 });

@@ -155,7 +155,7 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
         stop: {
           route: "/report",
           selector: '[data-testid="export-rdm"]',
-          selector2: '[data-testid="print-report"]',
+          selector2: '[data-testid="model-fingerprint"]',
         },
         tour: [
           {

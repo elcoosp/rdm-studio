@@ -176,6 +176,46 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
             ]
           : []),
       ];
+      const resetLockedScroll = (): void => {
+        if (window.scrollX !== 0 || window.scrollY !== 0) {
+          window.scrollTo(0, 0);
+        }
+        if (document.documentElement.scrollTop !== 0) {
+          document.documentElement.scrollTop = 0;
+        }
+        if (document.body.scrollTop !== 0) {
+          document.body.scrollTop = 0;
+        }
+        for (const el of document.querySelectorAll<HTMLElement>("*")) {
+          if (el.scrollTop !== 0 || el.scrollLeft !== 0) {
+            const style = getComputedStyle(el);
+            if (style.overflowY === "hidden" || style.overflowY === "clip") {
+              el.scrollTop = 0;
+            }
+            if (style.overflowX === "hidden" || style.overflowX === "clip") {
+              el.scrollLeft = 0;
+            }
+          }
+        }
+      };
+      const onCaptureScroll = (ev: Event): void => {
+        const target = ev.target;
+        if (target === document || target === document.documentElement || target === document.body) {
+          resetLockedScroll();
+          return;
+        }
+        if (target instanceof HTMLElement) {
+          const style = getComputedStyle(target);
+          if (style.overflowY === "hidden" || style.overflowY === "clip") {
+            target.scrollTop = 0;
+          }
+          if (style.overflowX === "hidden" || style.overflowX === "clip") {
+            target.scrollLeft = 0;
+          }
+        }
+      };
+      document.addEventListener("scroll", onCaptureScroll, true);
+
       const driverInstance = driver({
         popoverClass: "driver-popover-rdm",
         showProgress: true,
@@ -187,15 +227,15 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
         doneBtnText: t`Terminer`,
         progressText: `Étape {{current}} / {{total}}`,
         steps,
+        onHighlightStarted: () => {
+          requestAnimationFrame(resetLockedScroll);
+        },
+        onHighlighted: () => {
+          resetLockedScroll();
+        },
         onDestroyed: () => {
-          window.scrollTo(0, 0);
-          document.documentElement.scrollTop = 0;
-          document.body.scrollTop = 0;
-          for (const el of document.querySelectorAll<HTMLElement>("*")) {
-            if (el.scrollTop > 0 && getComputedStyle(el).overflowY === "hidden") {
-              el.scrollTop = 0;
-            }
-          }
+          document.removeEventListener("scroll", onCaptureScroll, true);
+          resetLockedScroll();
         },
       });
       driverInstance.drive();

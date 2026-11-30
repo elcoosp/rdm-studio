@@ -336,32 +336,32 @@ fn membrane_b_at(kernel: &MembraneQ4Kernel, xi: f64, eta: f64) -> MembraneB {
     }
 }
 
-    /// EAS-7 incompatible mode matrix `M` (3 strain rows × 7 mode columns)
-    /// evaluated at `(ξ, η)`. All seven modes are active at the 2×2 Gauss
-    /// points, unlike centroid integration where the linear modes vanish.
-    ///
-    /// - `M1 = (1-ξ²)`   → εxx   (circumferential membrane bubble)
-    /// - `M2 = (1-η²)`   → εyy   (circumferential membrane bubble)
-    /// - `M3 = ξ·η`      → εxx   (membrane–shear coupling)
-    /// - `M4 = ξ·η`      → εyy   (membrane–shear coupling)
-    /// - `M5 = ξ·η`      → γxy   (constant/linear shear)
-    /// - `M6 = (1-ξ²)·η → γxy   (linear shear)
-    /// - `M7 = ξ·(1-η²) → γxy   (linear shear)
-    #[must_use]
-    fn eas_mode_matrix(xi: f64, eta: f64) -> [[f64; 7]; 3] {
-        let mut m = [[0.0_f64; 7]; 3];
-        let one_minus_xi2 = 1.0 - xi * xi;
-        let one_minus_eta2 = 1.0 - eta * eta;
-        let xi_eta = xi * eta;
-        m[0][0] = one_minus_xi2;
-        m[1][1] = one_minus_eta2;
-        m[0][2] = xi_eta;
-        m[1][3] = xi_eta;
-        m[2][4] = xi_eta;
-        m[2][5] = one_minus_xi2 * eta;
-        m[2][6] = xi * one_minus_eta2;
-        m
-    }
+/// EAS-7 incompatible mode matrix `M` (3 strain rows × 7 mode columns)
+/// evaluated at `(ξ, η)`. All seven modes are active at the 2×2 Gauss
+/// points, unlike centroid integration where the linear modes vanish.
+///
+/// - `M1 = (1-ξ²)`   → εxx   (circumferential membrane bubble)
+/// - `M2 = (1-η²)`   → εyy   (circumferential membrane bubble)
+/// - `M3 = ξ·η`      → εxx   (membrane–shear coupling)
+/// - `M4 = ξ·η`      → εyy   (membrane–shear coupling)
+/// - `M5 = ξ·η`      → γxy   (constant/linear shear)
+/// - `M6 = (1-ξ²)·η → γxy   (linear shear)
+/// - `M7 = ξ·(1-η²) → γxy   (linear shear)
+#[must_use]
+fn eas_mode_matrix(xi: f64, eta: f64) -> [[f64; 7]; 3] {
+    let mut m = [[0.0_f64; 7]; 3];
+    let one_minus_xi2 = 1.0 - xi * xi;
+    let one_minus_eta2 = 1.0 - eta * eta;
+    let xi_eta = xi * eta;
+    m[0][0] = one_minus_xi2;
+    m[1][1] = one_minus_eta2;
+    m[0][2] = xi_eta;
+    m[1][3] = xi_eta;
+    m[2][4] = xi_eta;
+    m[2][5] = one_minus_xi2 * eta;
+    m[2][6] = xi * one_minus_eta2;
+    m
+}
 
 impl ElementKernel<12> for MembraneQ4Kernel {
     type Stress = MembraneStress;
@@ -466,7 +466,10 @@ impl ElementKernel<12> for MembraneQ4Kernel {
 
         // Stabilise K_αα and invert (7×7, Gaussian elimination with partial
         // pivoting). The Schur complement K_cond = K_uu − EAS_SCALE·K_uα·K_αα⁻¹·K_uαᵀ.
-        let k_aa_trace = (0..N_EAS).map(|i| k_aa[i][i]).fold(0.0_f64, f64::max).max(1.0);
+        let k_aa_trace = (0..N_EAS)
+            .map(|i| k_aa[i][i])
+            .fold(0.0_f64, f64::max)
+            .max(1.0);
         let stab = 1e-12 * k_aa_trace;
         let mut a = [[0.0_f64; N_EAS * 2]; N_EAS];
         for i in 0..N_EAS {

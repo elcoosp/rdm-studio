@@ -170,7 +170,12 @@ fn bench_20k_dof_shell() {
         for j in 0..(n - 1) {
             model
                 .add_quad24(
-                    [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)],
+                    [
+                        node(i, j),
+                        node(i + 1, j),
+                        node(i + 1, j + 1),
+                        node(i, j + 1),
+                    ],
                     steel,
                     0.02,
                     [1.0, 0.0, 0.0],

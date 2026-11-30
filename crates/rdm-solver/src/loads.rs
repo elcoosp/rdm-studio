@@ -94,6 +94,10 @@ pub struct BeamElementData {
 ///
 /// Returns [`LoadVectorError`] when geometry or property lookups fail.
 pub fn build_elements(structure: &Structure) -> Result<Vec<BeamElementData>, LoadVectorError> {
+    // M19.05: one O(n) index pass replaces the O(n²) per-beam-end linear
+    // scans (`Structure::dof_offset` / `Structure::node` walked the whole
+    // node vector for every beam).
+    let index = rdm_model::StructureIndex::build(structure);
     let mut out = Vec::with_capacity(structure.beams.len());
     for beam in &structure.beams {
         let section = structure
@@ -104,14 +108,14 @@ pub fn build_elements(structure: &Structure) -> Result<Vec<BeamElementData>, Loa
             .materials
             .get(&beam.material_id)
             .ok_or(LoadVectorError::UnknownProperty(beam.id))?;
-        let p1 = structure
-            .node(beam.n1)
+        let p1 = index
+            .node(structure, beam.n1)
             .map(|n| DVec3::new(n.x, n.y, n.z))
-            .map_err(|_| LoadVectorError::UnknownProperty(beam.id))?;
-        let p2 = structure
-            .node(beam.n2)
+            .ok_or(LoadVectorError::UnknownProperty(beam.id))?;
+        let p2 = index
+            .node(structure, beam.n2)
             .map(|n| DVec3::new(n.x, n.y, n.z))
-            .map_err(|_| LoadVectorError::UnknownProperty(beam.id))?;
+            .ok_or(LoadVectorError::UnknownProperty(beam.id))?;
         let frame = beam_local_frame(p1, p2, beam.roll_angle_rad)
             .map_err(|_| LoadVectorError::UnknownProperty(beam.id))?;
         let rotation = rotation_matrix(&frame);
@@ -148,10 +152,10 @@ pub fn build_elements(structure: &Structure) -> Result<Vec<BeamElementData>, Loa
         let mut released = [false; ELEMENT_DOFS];
         released[..6].copy_from_slice(&beam.releases_start);
         released[6..].copy_from_slice(&beam.releases_end);
-        let n1_base = structure
+        let n1_base = index
             .dof_offset(beam.n1)
             .map_err(|_| LoadVectorError::UnknownProperty(beam.id))?;
-        let n2_base = structure
+        let n2_base = index
             .dof_offset(beam.n2)
             .map_err(|_| LoadVectorError::UnknownProperty(beam.id))?;
         let local_to_global: [usize; ELEMENT_DOFS] = core::array::from_fn(|i| {
@@ -188,13 +192,15 @@ pub fn assemble_case_vector(
 ) -> Result<Vec<f64>, LoadVectorError> {
     let ndof = 6 * structure.nodes.len();
     let mut rhs = vec![0.0f64; ndof];
+    // M19.05: O(1) nodal DOF resolution (one index pass, no per-load scan).
+    let index = rdm_model::StructureIndex::build(structure);
 
     for load in &structure.loads {
         if load.case != case {
             continue;
         }
         if let LoadKind::Nodal { node_id, forces } = load.kind {
-            let base = structure
+            let base = index
                 .dof_offset(node_id)
                 .map_err(|_| LoadVectorError::UnknownBeam(node_id))?;
             rhs[base] += forces.fx;
@@ -207,7 +213,7 @@ pub fn assemble_case_vector(
     }
 
     for data in elements {
-        let f_local = beam_case_load_local(structure, data, case)?;
+        let f_local = beam_case_load_local_indexed(structure, &index, data, case)?;
         let element = build_case_element(data, &f_local)?;
         scatter_element_load(data, &element, &mut rhs);
     }
@@ -297,11 +303,28 @@ pub fn beam_case_load_local(
     data: &BeamElementData,
     case: LoadCase,
 ) -> Result<SMatrix<f64, ELEMENT_DOFS, 1>, LoadVectorError> {
+    // Compatibility wrapper: the hot paths (per beam × per case) use
+    // [`beam_case_load_local_indexed`] with a shared [`StructureIndex`].
+    let index = rdm_model::StructureIndex::build(structure);
+    beam_case_load_local_indexed(structure, &index, data, case)
+}
+
+/// Indexed variant of [`beam_case_load_local`] (M19.05): the beam id →
+/// slot resolution is O(1) through a caller-owned index instead of a
+/// linear scan per call.
+///
+/// # Errors
+///
+/// Returns [`LoadVectorError`] when the beam references unknown entities.
+pub fn beam_case_load_local_indexed(
+    structure: &Structure,
+    index: &rdm_model::StructureIndex,
+    data: &BeamElementData,
+    case: LoadCase,
+) -> Result<SMatrix<f64, ELEMENT_DOFS, 1>, LoadVectorError> {
     let l = data.frame.length;
-    let beam = structure
-        .beams
-        .iter()
-        .find(|b| b.id == data.beam_id)
+    let beam = index
+        .beam(structure, data.beam_id)
         .ok_or(LoadVectorError::UnknownBeam(data.beam_id))?;
     let mut f_local = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
 

@@ -8,6 +8,7 @@
 
 pub mod buckling;
 pub mod drift;
+pub mod eigen_sparse;
 pub mod envelopes;
 pub mod error_catalogue;
 pub mod fem2d;
@@ -22,6 +23,9 @@ pub mod results;
 pub mod section_cut;
 pub mod seismic;
 pub mod static_sparse;
+
+/// Cached symbolic `LLᵀ` ordering re-exported for the handle layer (M19.14).
+pub use faer::sparse::linalg::solvers::SymbolicLlt;
 pub mod stiffness;
 pub mod validation;
 pub mod validation_book;

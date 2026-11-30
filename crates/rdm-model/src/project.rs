@@ -1,17 +1,18 @@
 //! The `.rdm` project file: canonical JSON + SHA-256 fingerprint.
 //!
-//! **v1.7.0 — schema v2.** The field set of the model grows with custom
-//! elementary load cases (`category`, `ψ0/ψ1/ψ2`, per-case self-weight),
-//! member groups, storey levels and solver/standard `settings`. The Rust
-//! structs are the single source of truth;
-//! `apps/web/public/schema/rdm-v2.schema.json` mirrors them for editor
-//! tooling.
+//! **v3.0.0 — schema v3 (M19.03/M19.04).** The canonical model now rides
+//! the monotonic id arenas of `crate::arena`: every entity family carries
+//! a `next_ids` counter (never-reused ids), and the schema grows the
+//! `hinges` (member plastic hinges) and `stages` (construction stages)
+//! families plus the resolved `hinge` id arena. The Rust structs are the
+//! single source of truth; `docs/formats/rdm-v3.schema.json` mirrors them
+//! for editor tooling.
 //!
-//! Loading is version-tolerant: a v1 payload parses into the same structs
-//! (all v2 fields are `#[serde(default)]`) and
-//! [`ProjectFile::load_json`] runs the automatic v1 → v2 migration
-//! (bump the version, synthesize the five canonical load-case
-//! definitions, keep every other default).
+//! Loading is version-tolerant: a v1 or v2 payload parses into the same
+//! structs (all v2/v3 fields are `#[serde(default)]`) and
+//! [`ProjectFile::load_json`] runs the automatic migration chain
+//! v1 → v2 (`migrate_to_v2`) → v3 (`migrate_to_v3`), keeping every
+//! historical step (load-case definitions, groups, levels) untouched.
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -19,7 +20,116 @@ use sha2::{Digest, Sha256};
 use crate::Structure;
 
 /// Current `.rdm` format version.
-pub const PROJECT_FORMAT_VERSION: u32 = 2;
+pub const PROJECT_FORMAT_VERSION: u32 = 3;
+
+/// M19.02/M19.03: monotonic, never-reused id counters per entity family
+/// (schema v3 `structure.next_ids`). The edit layer allocates new ids
+/// through these counters; the undo of a deletion restores the recorded
+/// id instead of re-allocating, so an id can never be reissued.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NextIds {
+    /// Next node id (monotonic, never reused).
+    #[serde(default = "default_first_id")]
+    pub node: u32,
+    /// Next member id (monotonic, never reused).
+    #[serde(default = "default_first_id")]
+    pub member: u32,
+    /// Next surface id (monotonic, never reused).
+    #[serde(default = "default_first_id")]
+    pub surface: u32,
+    /// Next elementary load id (monotonic, never reused).
+    #[serde(default = "default_first_id")]
+    pub load: u32,
+    /// Next member hinge id (monotonic, never reused).
+    #[serde(default = "default_first_id")]
+    pub hinge: u32,
+    /// Next construction stage id (monotonic, never reused).
+    #[serde(default = "default_first_id")]
+    pub stage: u32,
+}
+
+fn default_first_id() -> u32 {
+    1
+}
+
+impl Default for NextIds {
+    fn default() -> Self {
+        Self {
+            node: 1,
+            member: 1,
+            surface: 1,
+            load: 1,
+            hinge: 1,
+            stage: 1,
+        }
+    }
+}
+
+impl NextIds {
+    /// Raises every counter past the ids already present in the model
+    /// (the v2→v3 migration: an imported legacy payload must never
+    /// re-issue an existing id).
+    pub fn observe_structure(&mut self, structure: &Structure) {
+        let Self {
+            node,
+            member,
+            surface,
+            load,
+            hinge,
+            stage,
+        } = self;
+        for n in &structure.nodes {
+            if n.id >= *node {
+                *node = n.id.saturating_add(1);
+            }
+        }
+        for beam in &structure.beams {
+            if beam.id >= *member {
+                *member = beam.id.saturating_add(1);
+            }
+        }
+        for surf in &structure.surfaces {
+            if surf.id >= *surface {
+                *surface = surf.id.saturating_add(1);
+            }
+        }
+        for h in &structure.hinges {
+            if h.id >= *hinge {
+                *hinge = h.id.saturating_add(1);
+            }
+        }
+        for s in &structure.stages {
+            if s.id >= *stage {
+                *stage = s.id.saturating_add(1);
+            }
+        }
+        for surface_load in &structure.surface_loads {
+            if surface_load.id >= *load {
+                *load = surface_load.id.saturating_add(1);
+            }
+        }
+        // Elementary loads have no persisted id (v2 legacy layout); their
+        // arena identity is allocated by the handle on first edit.
+        *load = (*load).max(structure.loads.len() as u32 + 1);
+    }
+}
+
+/// Construction stage (schema v3, empty default): a named activation set
+/// of members/nodes for staged-construction analysis (consumed by the
+/// solver from M20+; the schema field is part of the v3 commitment).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Stage {
+    /// Stable stage id.
+    pub id: u32,
+    /// Display name (`Phase 1 — noyau`, ...).
+    pub name: String,
+    /// Members activated in this stage.
+    #[serde(default)]
+    pub member_ids: Vec<u32>,
+    /// Nodes activated in this stage.
+    #[serde(default)]
+    pub node_ids: Vec<u32>,
+}
 
 /// National Annex selector carried by the model settings (v1.7.0); the
 /// normative factors live in `rdm-eurocode`.
@@ -201,10 +311,10 @@ pub struct Level {
     pub name: Option<String>,
 }
 
-/// Canonical on-disk representation of a project (`.rdm`, schema v2).
+/// Canonical on-disk representation of a project (`.rdm`, schema v3).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProjectFile {
-    /// Format version, currently 2.
+    /// Format version, currently 3.
     pub version: u32,
     /// Human-facing project name.
     pub name: String,
@@ -213,7 +323,7 @@ pub struct ProjectFile {
 }
 
 impl ProjectFile {
-    /// Creates a v2 project from a model and a display name.
+    /// Creates a v3 project from a model and a display name.
     pub fn new(name: impl Into<String>, structure: Structure) -> Self {
         Self {
             version: PROJECT_FORMAT_VERSION,
@@ -240,14 +350,15 @@ impl ProjectFile {
         serde_json::from_slice(bytes)
     }
 
-    /// Parses a project and migrates it to schema v2 (v1 → v2 on load).
+    /// Parses a project and migrates it to schema v3 (v1 → v2 → v3 on
+    /// load, every historical step preserved).
     ///
     /// # Errors
     ///
     /// Returns the underlying [`serde_json::Error`] on malformed payloads.
     pub fn load_json(bytes: &[u8]) -> Result<Self, serde_json::Error> {
         let mut project: Self = serde_json::from_slice(bytes)?;
-        migrate_to_v2(&mut project);
+        migrate_to_v3(&mut project);
         Ok(project)
     }
 
@@ -292,6 +403,19 @@ pub fn migrate_to_v2(project: &mut ProjectFile) {
         }
         project.structure.groups = groups;
     }
+    project.version = PROJECT_FORMAT_VERSION;
+}
+
+/// Automatic migration to schema v3 (M19.04): runs the v1 → v2 pass
+/// first, then seeds the monotonic id arenas from the imported ids
+/// (a legacy payload must never re-issue an existing id) and defaults the
+/// new `hinges` / `stages` families to empty. Idempotent on already-v3
+/// payloads.
+pub fn migrate_to_v3(project: &mut ProjectFile) {
+    migrate_to_v2(project);
+    let mut next_ids = project.structure.next_ids;
+    next_ids.observe_structure(&project.structure);
+    project.structure.next_ids = next_ids;
     project.version = PROJECT_FORMAT_VERSION;
 }
 
@@ -379,7 +503,7 @@ mod tests {
             }
         }"#;
         let migrated = ProjectFile::load_json(v1.as_bytes()).expect("migrate");
-        assert_eq!(migrated.version, 2);
+        assert_eq!(migrated.version, 3);
         assert_eq!(migrated.name, "Legacy");
         assert_eq!(migrated.structure.load_cases.len(), 5);
         assert!(migrated.structure.settings.shear_deformation);
@@ -390,10 +514,59 @@ mod tests {
         // The default grouping clusters members by section designation.
         assert_eq!(migrated.structure.groups.len(), 1);
         assert_eq!(migrated.structure.groups[0].beam_ids, vec![1]);
-        // The migration is idempotent on an already-v2 payload.
+        // M19.04: the arenas are seeded past the imported ids and the new
+        // v3 families default to empty.
+        assert_eq!(migrated.structure.next_ids.node, 3);
+        assert_eq!(migrated.structure.next_ids.member, 2);
+        assert!(migrated.structure.hinges.is_empty());
+        assert!(migrated.structure.stages.is_empty());
+        // The migration is idempotent on an already-v3 payload.
         let bytes = migrated.to_canonical_json().expect("serialize");
         let again = ProjectFile::load_json(&bytes).expect("reload");
         assert_eq!(again, migrated);
+    }
+
+    #[test]
+    fn v2_payload_migrates_to_v3_keeping_every_step() {
+        // A schema-v2 payload: no `next_ids`, no `hinges`, no `stages`.
+        let v2 = r#"{
+            "version": 2,
+            "name": "Historique",
+            "structure": {
+                "nodes": [{"id": 4, "x": 0.0, "y": 0.0, "z": 0.0},
+                          {"id": 9, "x": 4.0, "y": 0.0, "z": 0.0}],
+                "beams": [{"id": 12, "n1": 4, "n2": 9,
+                           "section_id": "IPE 200", "material_id": "S235JR"}],
+                "supports": [],
+                "loads": [],
+                "sections": {},
+                "materials": {},
+                "self_weight_enabled": true,
+                "settings": {"shear_deformation": false},
+                "load_cases": [
+                    {"id": 1, "code": "G", "category": "Permanent",
+                     "psi0": 1.0, "psi1": 1.0, "psi2": 1.0, "include_self_weight": true},
+                    {"id": 7, "code": "Neige 2", "category": "Snow",
+                     "psi0": 0.5, "psi1": 0.2, "psi2": 0.0, "include_self_weight": false}
+                ],
+                "groups": [{"id": 3, "name": "Poutres", "beam_ids": [12]}],
+                "levels": [{"id": 2, "elevation": 3.25, "name": "R+1"}]
+            }
+        }"#;
+        let migrated = ProjectFile::load_json(v2.as_bytes()).expect("migrate v2");
+        assert_eq!(migrated.version, 3);
+        // Every historical step survives the migration untouched.
+        assert_eq!(migrated.structure.load_cases.len(), 2);
+        assert_eq!(migrated.structure.load_cases[1].code, "Neige 2");
+        assert_eq!(migrated.structure.groups[0].name, "Poutres");
+        assert_eq!(migrated.structure.levels[0].name.as_deref(), Some("R+1"));
+        assert!(!migrated.structure.settings.shear_deformation);
+        // The id arenas are seeded past the highest imported ids.
+        assert_eq!(migrated.structure.next_ids.node, 10);
+        assert_eq!(migrated.structure.next_ids.member, 13);
+        // Golden solve parity of migrated models (1e-12) is asserted in
+        // `crates/rdm-api/src/golden.rs` (M19.04), which depends on both
+        // the model and the solver.
     }
 
     #[test]

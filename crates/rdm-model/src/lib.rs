@@ -16,17 +16,25 @@
 //! - `validator` module: pre-solve validation with pedagogical diagnostics
 //! - `project` module: the `.rdm` canonical JSON file + SHA-256 fingerprint
 
+pub mod arena;
 pub mod boundary;
+pub mod canonical_hash;
 pub mod composite;
 pub mod geometry;
+pub mod hinge;
+pub mod index;
 pub mod loads;
 pub mod project;
 pub mod surface;
 pub mod validator;
 
+pub use arena::{Arena, IdAllocator, LoadId, MemberId, NodeId, SurfaceId};
 pub use boundary::Support;
+pub use canonical_hash::canonical_model_hash;
 pub use composite::{CompositeElement, CompositeElementKind, CompositeSectionDef, SteelGrade};
 pub use geometry::{Beam, MemberBehavior, Node, SectionProperties, SectionShape};
+pub use hinge::{HingeKind, MemberHinge};
+pub use index::StructureIndex;
 pub use loads::{Direction, GlobalForces, Load, LoadCase, LoadKind};
 pub use project::{
     CaseCategory, CombinationMethod, Level, LoadCaseDef, MemberGroup, ModelSettings, NationalAnnex,
@@ -111,6 +119,19 @@ pub struct Structure {
     /// stiffness).
     #[serde(default)]
     pub line_supports: Vec<LineSupport>,
+    /// M19.03 (schema v3): monotonic id arenas — the next never-reused id
+    /// per entity family (nodes, members, surfaces, loads, hinges,
+    /// stages). Seeded from the payload on load; the edit layer
+    /// (`ProjectHandle`) allocates through it.
+    #[serde(default)]
+    pub next_ids: project::NextIds,
+    /// M19.03 (schema v3): member plastic hinges (empty default — carried
+    /// by the schema, consumed by the pushover hinge condensation).
+    #[serde(default)]
+    pub hinges: Vec<hinge::MemberHinge>,
+    /// M19.03 (schema v3): construction stages (empty default).
+    #[serde(default)]
+    pub stages: Vec<project::Stage>,
 }
 
 impl Default for Structure {
@@ -131,6 +152,9 @@ impl Default for Structure {
             surfaces: Vec::new(),
             surface_loads: Vec::new(),
             line_supports: Vec::new(),
+            next_ids: project::NextIds::default(),
+            hinges: Vec::new(),
+            stages: Vec::new(),
         }
     }
 }

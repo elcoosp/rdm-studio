@@ -1840,6 +1840,7 @@ version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "insta",
+ "proptest",
  "rdm-cad",
  "rdm-climate",
  "rdm-dyn",
@@ -1850,6 +1851,8 @@ dependencies = [
  "rdm-solver",
  "serde",
  "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1949,6 +1952,7 @@ version = "2.8.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "criterion",
+ "hashbrown",
  "proptest",
  "rdm-cad",
  "serde",
@@ -2011,6 +2015,7 @@ version = "2.8.0"
 dependencies = [
  "js-sys",
  "rdm-api",
+ "rdm-model",
  "rdm-vault",
  "serde",
  "serde-wasm-bindgen",

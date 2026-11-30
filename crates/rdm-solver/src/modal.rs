@@ -171,6 +171,36 @@ fn locked_dofs(structure: &Structure) -> Result<Vec<bool>, SolveError> {
 pub fn assemble_reduced_k(
     structure: &Structure,
 ) -> Result<(nalgebra::DMatrix<f64>, Vec<usize>), SolveError> {
+    let (k_map, free) = assemble_reduced_maps(structure)?;
+    let ndof = 6 * structure.nodes.len();
+    let n_free = free.len();
+    let mut free_index = vec![usize::MAX; ndof];
+    for (slot, &dof) in free.iter().enumerate() {
+        free_index[dof] = slot;
+    }
+    let mut k_reduced = DMatrix::<f64>::zeros(n_free, n_free);
+    // The map holds the FULL symmetric pattern: one add per entry fills
+    // both orientations (a mirror add would double the off-diagonals).
+    for ((i, j), v) in &k_map {
+        let (fi, fj) = (free_index[*i], free_index[*j]);
+        if fi == usize::MAX || fj == usize::MAX {
+            continue;
+        }
+        k_reduced[(fi, fj)] += v;
+    }
+    Ok((k_reduced, free))
+}
+
+/// Sparse map form of [`assemble_reduced_k`] (M19.19): the buckling /
+/// modal sparse paths consume the map directly instead of re-walking a
+/// dense matrix.
+///
+/// # Errors
+///
+/// Returns [`SolveError`] when a member references unknown entities.
+pub fn assemble_reduced_maps(
+    structure: &Structure,
+) -> Result<(std::collections::BTreeMap<(usize, usize), f64>, Vec<usize>), SolveError> {
     let elements = build_elements(structure).map_err(SolveError::Load)?;
     let ndof = 6 * structure.nodes.len();
     let locked = locked_dofs(structure)?;
@@ -179,7 +209,6 @@ pub fn assemble_reduced_k(
     for (slot, &dof) in free.iter().enumerate() {
         free_index[dof] = slot;
     }
-    let n_free = free.len();
     let mut k_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
     for data in &elements {
         let element = build_case_element(data, &crate::static_sparse::zero_load())
@@ -201,15 +230,7 @@ pub fn assemble_reduced_k(
             }
         }
     }
-    let mut k_reduced = DMatrix::<f64>::zeros(n_free, n_free);
-    for (&(i, j), &v) in &k_map {
-        if locked[i] || locked[j] {
-            continue;
-        }
-        let (fi, fj) = (free_index[i], free_index[j]);
-        k_reduced[(fi, fj)] += v;
-    }
-    Ok((k_reduced, free))
+    Ok((k_map, free))
 }
 
 /// Runs the modal eigen-analysis for the `n_modes` lowest frequencies.
@@ -244,6 +265,8 @@ pub fn modal_analysis_with(
     cancel: &dyn crate::progress::CancelToken,
 ) -> Result<ModalReport, ModalError> {
     let elements = build_elements(structure).map_err(SolveError::Load)?;
+    // M19.05: O(1) id→slot resolution (the per-beam `.find` was O(n²)).
+    let index = rdm_model::StructureIndex::build(structure);
     let ndof = 6 * structure.nodes.len();
     let locked = locked_dofs(structure)?;
     let free: Vec<usize> = (0..ndof).filter(|&d| !locked[d]).collect();
@@ -264,10 +287,8 @@ pub fn modal_analysis_with(
     // the effective modal mass ratios.
     let mut total_mass = 0.0_f64;
     for data in &elements {
-        let beam = structure
-            .beams
-            .iter()
-            .find(|b| b.id == data.beam_id)
+        let beam = index
+            .beam(structure, data.beam_id)
             .ok_or(SolveError::Sparse {
                 message: format!("beam {} vanished during modal assembly", data.beam_id),
             })?;
@@ -311,7 +332,7 @@ pub fn modal_analysis_with(
     }
     // Massless elastic springs contribute stiffness only.
     for support in &structure.supports {
-        let base = structure
+        let base = index
             .dof_offset(support.node_id)
             .map_err(|_| SolveError::Sparse {
                 message: format!("support references missing node {}", support.node_id),
@@ -322,6 +343,40 @@ pub fn modal_analysis_with(
                 *k_map.entry((base + i, base + i)).or_insert(0.0) += k;
             }
         }
+    }
+
+    // M19.19: above the dense cap the modal analysis rides the sparse
+    // shift-invert Lanczos (M19.17) + Sturm certificate (M19.18); the
+    // dense path below stays for cross-checks in tests.
+    if n_free > crate::eigen_sparse::SPARSE_EIGEN_DOF_THRESHOLD {
+        // The sparse operator works on REDUCED indices: fold the global
+        // maps through `free_index` (locked entries dropped).
+        let mut k_reduced_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+        let mut m_reduced_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+        for (&(i, j), &v) in &k_map {
+            let (fi, fj) = (free_index[i], free_index[j]);
+            if fi == usize::MAX || fj == usize::MAX {
+                continue;
+            }
+            *k_reduced_map.entry((fi, fj)).or_insert(0.0) += v;
+        }
+        for (&(i, j), &v) in &m_map {
+            let (fi, fj) = (free_index[i], free_index[j]);
+            if fi == usize::MAX || fj == usize::MAX {
+                continue;
+            }
+            *m_reduced_map.entry((fi, fj)).or_insert(0.0) += v;
+        }
+        return crate::eigen_sparse::modal_sparse_report(
+            &k_reduced_map,
+            &m_reduced_map,
+            &free,
+            ndof,
+            total_mass,
+            n_modes,
+            progress,
+            cancel,
+        );
     }
 
     let mut k_reduced = vec![0.0f64; n_free * n_free];

@@ -27,12 +27,13 @@ use nalgebra::SMatrix;
 use rdm_model::{LoadCase, Structure};
 
 use crate::loads::{
-    LoadVectorError, assemble_case_vector, beam_case_load_local, build_case_element, build_elements,
+    LoadVectorError, assemble_case_vector, beam_case_load_local_indexed, build_case_element,
+    build_elements,
 };
 use crate::stiffness::ELEMENT_DOFS;
 
 /// Solution of one elementary load case.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct CaseSolution {
     /// Global displacements `[6n]`, DOF order `[Ux,Uy,Uz,Rx,Ry,Rz]` per node.
     pub displacements: Vec<f64>,
@@ -201,13 +202,79 @@ pub fn solve_model_with_diagnostics_progress(
 /// violated — tension-only in compression / compression-only in tension)`.
 pub type SolvePass = (Vec<(LoadCase, CaseSolution)>, Vec<u32>);
 
-/// One full assembly + factorization + solve pass.
-fn solve_once(
+/// Assembled reduced static system — the single source of truth shared by
+/// the full `solve_model` path and the incremental `ProjectHandle`
+/// reanalysis path (M19.13 load-only / M19.14 geometry re-solves reuse the
+/// factorization built on exactly this assembly).
+pub struct AssembledStatic {
+    /// Resolved element data (one entry per beam, same order).
+    pub(crate) elements: Vec<crate::loads::BeamElementData>,
+    /// Elementary cases present in the model, canonical order.
+    pub(crate) cases: Vec<LoadCase>,
+    /// Total DOF count (`6 × n_nodes`).
+    pub(crate) ndof: usize,
+    /// Locked-DOF flags per global DOF.
+    pub(crate) locked: Vec<bool>,
+    /// Free (solved) DOFs in ascending global order.
+    pub(crate) free: Vec<usize>,
+    /// Global DOF → reduced slot (`usize::MAX` when locked).
+    pub(crate) free_index: Vec<usize>,
+    /// Upper-triangle stiffness map (M18.42 storage).
+    pub(crate) stiffness_upper: HashMap<(usize, usize), f64>,
+    /// Reduced upper-triangle triplets for the sparse factorization.
+    pub(crate) triplets: Vec<Triplet<usize, usize, f64>>,
+    /// Inclined-support penalty projections `(base DOF, unit direction)`.
+    pub(crate) inclines: Vec<(usize, [f64; 3])>,
+    /// Inclined-support penalty magnitude.
+    pub(crate) penalty: f64,
+    /// Settlement RHS coupling `(locked DOF, free slot, K value)` —
+    /// precomputed once instead of re-walking the map per case (M19.13).
+    pub(crate) settle_coupling: Vec<(usize, usize, f64)>,
+    /// Whether any support carries a prescribed settlement.
+    pub(crate) has_settlements: bool,
+    /// Prescribed settlement per node (zeros when unsupported).
+    pub(crate) settlements: Vec<[f64; 6]>,
+    /// O(1) id→slot index over the assembled structure.
+    pub(crate) index: rdm_model::StructureIndex,
+}
+
+/// Assembles the reduced static system of `structure` (M19.05: O(1)
+/// id→slot resolution; M18.42: upper-triangle stiffness storage).
+///
+/// `active` selects the tension/compression-only members that contribute
+/// full stiffness (`None` = every member active — the incremental path).
+///
+/// # Errors
+///
+/// Returns [`SolveError`] when a beam, support or load references an
+/// unknown entity.
+pub fn assemble_static(
     structure: &Structure,
-    active: &[bool],
-    p_delta_report: &mut Option<crate::p_delta::PDeltaReport>,
-) -> Result<SolvePass, SolveError> {
+    active: Option<&[bool]>,
+) -> Result<AssembledStatic, SolveError> {
+    let all_active;
+    let active: &[bool] = match active {
+        Some(slice) => slice,
+        None => {
+            all_active = vec![true; structure.beams.len()];
+            &all_active
+        }
+    };
     let elements = build_elements(structure)?;
+    // M19.05: one O(1) id→slot index per pass (the support / settlement /
+    // beam lookups below used to scan the whole node or beam vector).
+    let index = rdm_model::StructureIndex::build(structure);
+    // Prescribed settlements precomputed per node (the per-DOF support
+    // scan was O(n·m) on large models).
+    let settlements: Vec<[f64; 6]> = structure
+        .nodes
+        .iter()
+        .map(|node| {
+            index
+                .support_of_node(structure, node.id)
+                .map_or([0.0; 6], |support| support.settlement)
+        })
+        .collect();
     let ndof = 6 * structure.nodes.len();
 
     let mut cases: Vec<LoadCase> = vec![LoadCase::Permanent];
@@ -224,13 +291,17 @@ fn solve_once(
         }
     }
 
-    // --- Assemble the global stiffness (full symmetric triplet map) -------
+    // --- Assemble the global stiffness (upper-triangle triplet map) -------
+    // M18.42: only the upper triangle `(min(i, j), max(i, j))` is stored —
+    // the symmetric duplicate keys doubled the map residency on 100 k-DOF
+    // models (the `mem_probe static-100k` budget asserts the win). Every
+    // consumer below reads the map as "upper triangle + diagonal".
     let mut stiffness: HashMap<(usize, usize), f64> = HashMap::with_capacity(structure.beams.len().saturating_mul(72) + ndof);
     let mut springs: Vec<(usize, f64)> = Vec::new();
     // v1.7.0: inclined supports — penalty projection along the user axis.
     let mut inclines: Vec<(usize, [f64; 3])> = Vec::new();
     for support in &structure.supports {
-        let base = structure
+        let base = index
             .dof_offset(support.node_id)
             .map_err(|_| SolveError::Sparse {
                 message: format!("support references missing node {}", support.node_id),
@@ -256,7 +327,9 @@ fn solve_once(
         if v == 0.0 {
             return;
         }
-        *map.entry((i, j)).or_insert(0.0) += v;
+        // M18.42 upper-triangle storage: fold `(j, i)` into `(i, j)`.
+        let key = if i <= j { (i, j) } else { (j, i) };
+        *map.entry(key).or_insert(0.0) += v;
     };
 
     for (index, data) in elements.iter().enumerate() {
@@ -277,7 +350,11 @@ fn solve_once(
         for i in 0..element.n_retained {
             let li = element.retained_local_dof[i];
             let gi = data.local_to_global[li];
-            for j in 0..element.n_retained {
+            for j in i..element.n_retained {
+                // M18.42: the condensed block is symmetric, so only the
+                // upper triangle is scattered once — the folded map key
+                // must not receive both orientations (that would double
+                // every off-diagonal).
                 let lj = element.retained_local_dof[j];
                 let gj = data.local_to_global[lj];
                 assemble(gi, gj, scale * k_global[(li, lj)], &mut stiffness);
@@ -299,7 +376,8 @@ fn solve_once(
     };
     for (base, n) in &inclines {
         for i in 0..3 {
-            for j in 0..3 {
+            for j in i..3 {
+                // Upper triangle only (symmetric penalty projection).
                 assemble(base + i, base + j, penalty * n[i] * n[j], &mut stiffness);
             }
         }
@@ -323,9 +401,9 @@ fn solve_once(
 
     let mut reduced: Vec<Triplet<usize, usize, f64>> = Vec::new();
     for (&(i, j), &v) in &stiffness {
-        // The map holds both (i, j) and (j, i); keep the upper-triangle form
-        // once so off-diagonals are not counted twice.
-        if i > j || locked[i] || locked[j] {
+        // The map holds upper-triangle entries only (M18.42): skip the
+        // off-reduced entries once so off-diagonals are not counted twice.
+        if locked[i] || locked[j] {
             continue;
         }
         let (fi, fj) = (free_index[i], free_index[j]);
@@ -336,27 +414,115 @@ fn solve_once(
         }
     }
 
-    let n_free = free.len();
+    // Settlement RHS coupling precomputed once (M19.13: the incremental
+    // factorization path reuses it instead of re-walking the map per case).
+    let has_settlements = settlements.iter().any(|s| s.iter().any(|&v| v != 0.0));
+    let mut settle_coupling: Vec<(usize, usize, f64)> = Vec::new();
+    if has_settlements {
+        for (&(i, j), &v) in &stiffness {
+            if i == j {
+                continue;
+            }
+            if locked[j] && !locked[i] {
+                settle_coupling.push((j, free_index[i], v));
+            }
+            if locked[i] && !locked[j] {
+                settle_coupling.push((i, free_index[j], v));
+            }
+        }
+    }
+
+    Ok(AssembledStatic {
+        elements,
+        cases,
+        ndof,
+        locked,
+        free,
+        free_index,
+        stiffness_upper: stiffness,
+        triplets: reduced,
+        inclines,
+        penalty,
+        settle_coupling,
+        has_settlements,
+        settlements,
+        index,
+    })
+}
+
+/// Computes the symbolic pattern (fill-reducing ordering) and the numeric
+/// `LLᵀ` of the assembled reduced system. Both the full solve path and the
+/// incremental handle path share this step; the symbolic half is returned
+/// so callers can cache it (M19.14 geometry reanalysis).
+fn symbolic_and_llt(
+    structure: &Structure,
+    assembled: &AssembledStatic,
+) -> Result<(SymbolicLlt<usize>, Llt<usize, f64>), SolveError> {
+    let n_free = assembled.free.len();
+    let reduced_mat =
+        SparseColMat::<usize, f64>::try_new_from_triplets(n_free, n_free, &assembled.triplets)
+            .map_err(|e| SolveError::Sparse {
+                message: e.to_string(),
+            })?;
+    let symbolic = match SymbolicLlt::try_new(reduced_mat.symbolic(), Side::Upper) {
+        Ok(symbolic) => symbolic,
+        Err(e) => {
+            return Err(SolveError::UnstableMechanism {
+                message: format!("symbolic factorization failed: {e}"),
+            });
+        }
+    };
+    match Llt::try_new_with_symbolic(symbolic.clone(), reduced_mat.as_ref(), Side::Upper) {
+        Ok(llt) => Ok((symbolic, llt)),
+        Err(e) => {
+            // v1.7.0: diagnose the mechanism — name the offending nodes.
+            let message = diagnose_mechanism(structure, &assembled.free, n_free, &e.to_string());
+            Err(SolveError::UnstableMechanism { message })
+        }
+    }
+}
+
+/// One full assembly + factorization + solve pass.
+fn solve_once(
+    structure: &Structure,
+    active: &[bool],
+    p_delta_report: &mut Option<crate::p_delta::PDeltaReport>,
+) -> Result<SolvePass, SolveError> {
+    let assembled = assemble_static(structure, Some(active))?;
+    let cases = &assembled.cases;
+    let elements = &assembled.elements;
+    let stiffness = &assembled.stiffness_upper;
+    let locked = &assembled.locked;
+    let free = &assembled.free;
+    let free_index = &assembled.free_index;
+    let ndof = assembled.ndof;
+    let settlement_at = |dof: usize| -> f64 {
+        let node_slot = dof / 6;
+        let local = dof % 6;
+        assembled
+            .settlements
+            .get(node_slot)
+            .map_or(0.0, |s| s[local])
+    };
+    let n_free = assembled.free.len();
     #[cfg(test)]
     if n_free == 0 {
         // Fully restrained model: every DOF is known (settled); solve the
         // reactions directly without factorization.
         let mut solutions = Vec::with_capacity(cases.len());
-        for case in &cases {
-            let rhs = assemble_case_vector(structure, &elements, *case)?;
+        for case in cases {
+            let rhs = assemble_case_vector(structure, elements, *case)?;
             let displacements: Vec<f64> =
-                (0..ndof).map(|dof| settlement_of(structure, dof)).collect();
+                (0..ndof).map(|dof| settlement_at(dof)).collect();
             let mut reactions = vec![0.0f64; ndof];
-            for (&(i, j), &v) in &stiffness {
+            // Upper-triangle map (M18.42): each pair contributes both
+            // orientation terms exactly once.
+            for (&(i, j), &v) in stiffness {
                 if i == j {
                     reactions[i] += v * displacements[i];
                 } else {
-                    if locked[i] {
-                        reactions[i] += v * displacements[j];
-                    }
-                    if locked[j] {
-                        reactions[j] += v * displacements[i];
-                    }
+                    reactions[i] += v * displacements[j];
+                    reactions[j] += v * displacements[i];
                 }
             }
             for (i, r) in reactions.iter_mut().enumerate() {
@@ -367,7 +533,7 @@ fn solve_once(
                 if !active[b] {
                     continue;
                 }
-                let f_local = beam_case_load_local(structure, data, *case)?;
+                let f_local = beam_case_load_local_indexed(structure, &assembled.index, data, *case)?;
                 let element = build_case_element(data, &f_local)
                     .map_err(|e| SolveError::Load(LoadVectorError::from(e)))?;
                 let mut u_local = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
@@ -390,62 +556,30 @@ fn solve_once(
         }
         return Ok(behavior_check(structure, active, solutions));
     }
-    let llt = {
-        let reduced_mat =
-            SparseColMat::<usize, f64>::try_new_from_triplets(n_free, n_free, &reduced).map_err(
-
-                |e| SolveError::Sparse {
-                    message: e.to_string(),
-                },
-            )?;
-        drop(reduced);
-        let symbolic = match SymbolicLlt::try_new(reduced_mat.symbolic(), Side::Upper) {
-            Ok(symbolic) => symbolic,
-            Err(e) => {
-                return Err(SolveError::UnstableMechanism {
-                    message: format!("symbolic factorization failed: {e}"),
-                });
-            }
-        };
-        match Llt::try_new_with_symbolic(symbolic, reduced_mat.as_ref(), Side::Upper) {
-            Ok(llt) => llt,
-            Err(e) => {
-                // v1.7.0: diagnose the mechanism — name the offending nodes.
-                let message = diagnose_mechanism(structure, &free, n_free, &e.to_string());
-                return Err(SolveError::UnstableMechanism { message });
-            }
-        }
-    };
+    let (_symbolic, llt) = symbolic_and_llt(structure, &assembled)?;
 
     // v1.7.0: prescribed support settlements — known-DOF contributions
-    // move to the RHS: K_ff·u_f = F_f − K_fl·u_l.
-    let settlement_rhs = |displacements: &[f64]| -> Vec<f64> {
-        let mut adj = vec![0.0f64; ndof];
-        for (&(i, j), &v) in &stiffness {
-            if i == j || !locked[i] {
-                continue;
-            }
-            let s = settlement_of(structure, j);
-            if s != 0.0 {
-                adj[i] += v * s;
-            }
-            if !locked[j] {
-                let s = settlement_of(structure, i);
+    // move to the RHS: K_ff·u_f = F_f − K_fl·u_l. The coupling is
+    // precomputed in the assembly (M19.13) instead of re-walking the map
+    // per case.
+    let settlement_rhs = |adj: &mut Vec<f64>| {
+        adj.fill(0.0);
+        if assembled.has_settlements {
+            for &(locked_dof, free_slot, v) in &assembled.settle_coupling {
+                let s = settlement_at(locked_dof);
                 if s != 0.0 {
-                    adj[j] += v * s;
+                    adj[assembled.free[free_slot]] += v * s;
                 }
             }
         }
-        let _ = displacements;
-        adj
     };
-    let settlement_at = |dof: usize| -> f64 { settlement_of(structure, dof) };
 
     // --- Solve each case --------------------------------------------------
     let mut solutions = Vec::with_capacity(cases.len());
-    for case in &cases {
-        let rhs = assemble_case_vector(structure, &elements, *case)?;
-        let settle = settlement_rhs(&rhs);
+    for case in cases {
+        let rhs = assemble_case_vector(structure, elements, *case)?;
+        let mut settle = vec![0.0f64; ndof];
+        settlement_rhs(&mut settle);
         let mut reduced_rhs = faer::Mat::<f64>::zeros(n_free, 1);
         for (slot, &dof) in free.iter().enumerate() {
             reduced_rhs[(slot, 0)] = rhs[dof] - settle[dof];
@@ -468,8 +602,8 @@ fn solve_once(
         if structure.settings.p_delta && !free.is_empty() {
             // Upper-triangle map → dense symmetric Ke on the free DOFs.
             let mut ke_dense = nalgebra::DMatrix::<f64>::zeros(n_free, n_free);
-            for (&(i, j), &v) in &stiffness {
-                if i > j || locked[i] || locked[j] {
+            for (&(i, j), &v) in stiffness {
+                if locked[i] || locked[j] {
                     continue;
                 }
                 let (fi, fj) = (free_index[i], free_index[j]);
@@ -497,85 +631,300 @@ fn solve_once(
             }
         }
 
-        // Reactions on constrained DOFs: R = K u − F. The map holds both
-        // (i, j) and (j, i); walk the upper triangle once so each row term
-        // is accumulated exactly once.
-        let mut reactions = vec![0.0f64; ndof];
-        for (&(i, j), &v) in &stiffness {
-            if i >= j {
-                continue;
-            }
-            if locked[i] {
-                reactions[i] += v * displacements[j];
-            }
-            if locked[j] {
-                reactions[j] += v * displacements[i];
-            }
-        }
-        // Diagonal drops for locked DOFs: R_i = K_ii·u_i (prescribed motion).
-        for dof in 0..ndof {
-            if !locked[dof] {
-                continue;
-            }
-            if let Some(v) = stiffness.get(&(dof, dof)) {
-                reactions[dof] += v * displacements[dof];
-            }
-        }
-        for (i, r) in reactions.iter_mut().enumerate().take(ndof) {
-            if locked[i] {
-                *r -= rhs[i];
-            } else {
-                *r = 0.0;
-            }
-        }
-        // v1.7.0: inclined support reactions = penalty force along n.
-        for (base, n) in &inclines {
-            let mut delta = 0.0;
-            for (i, &component) in n.iter().enumerate() {
-                delta += component * displacements[base + i];
-            }
-            for (i, &component) in n.iter().enumerate() {
-                reactions[base + i] += penalty * delta * component;
-            }
-        }
-
-        // Local beam end forces for this case.
-        let mut beam_end_forces = vec![0.0f64; ELEMENT_DOFS * structure.beams.len()];
-        for (b, data) in elements.iter().enumerate() {
-            let f_local = if active[b] {
-                beam_case_load_local(structure, data, *case)?
-            } else {
-                // Deactivated members carry no span load contribution.
-                zero_load()
-            };
-            let element = build_case_element(data, &f_local)
-                .map_err(|e| SolveError::Load(LoadVectorError::from(e)))?;
-            let mut u_global = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
-            for (local_dof, &gdof) in data.local_to_global.iter().enumerate() {
-                u_global[(local_dof, 0)] = displacements[gdof];
-            }
-            let u_local = data.rotation * u_global;
-            let mut f_end = element.end_forces(&u_local);
-            if !active[b] {
-                // Deactivated members keep only their residual force.
-                f_end *= 1.0e-6;
-            }
-            for (dof, value) in f_end.iter().enumerate() {
-                beam_end_forces[ELEMENT_DOFS * b + dof] = *value;
-            }
-        }
-
-        solutions.push((
-            *case,
-            CaseSolution {
-                displacements,
-                reactions,
-                beam_end_forces,
-            },
-        ));
+        solutions.push((*case, case_response(structure, &assembled, active, &displacements, &rhs, *case)?));
     }
 
     Ok(behavior_check(structure, active, solutions))
+}
+
+/// Post-solve response of one case — reactions (upper-map walk), inclined
+/// penalty forces and local beam end forces. Shared by the full solve
+/// path and the incremental [`StaticFactorization`] path so both produce
+/// bit-comparable results.
+fn case_response(
+    structure: &Structure,
+    assembled: &AssembledStatic,
+    active: &[bool],
+    displacements: &[f64],
+    rhs: &[f64],
+    case: LoadCase,
+) -> Result<CaseSolution, SolveError> {
+    let ndof = assembled.ndof;
+    let stiffness = &assembled.stiffness_upper;
+    let locked = &assembled.locked;
+    // Reactions on constrained DOFs: R = K u − F. The upper-triangle map
+    // (M18.42) visits each pair once; both orientation terms are applied.
+    let mut reactions = vec![0.0f64; ndof];
+    for (&(i, j), &v) in stiffness {
+        if i >= j {
+            continue;
+        }
+        if locked[i] {
+            reactions[i] += v * displacements[j];
+        }
+        if locked[j] {
+            reactions[j] += v * displacements[i];
+        }
+    }
+    // Diagonal drops for locked DOFs: R_i = K_ii·u_i (prescribed motion).
+    for dof in 0..ndof {
+        if !locked[dof] {
+            continue;
+        }
+        if let Some(v) = stiffness.get(&(dof, dof)) {
+            reactions[dof] += v * displacements[dof];
+        }
+    }
+    for (i, r) in reactions.iter_mut().enumerate().take(ndof) {
+        if locked[i] {
+            *r -= rhs[i];
+        } else {
+            *r = 0.0;
+        }
+    }
+    // v1.7.0: inclined support reactions = penalty force along n.
+    for (base, n) in &assembled.inclines {
+        let mut delta = 0.0;
+        for (i, &component) in n.iter().enumerate() {
+            delta += component * displacements[base + i];
+        }
+        for (i, &component) in n.iter().enumerate() {
+            reactions[base + i] += assembled.penalty * delta * component;
+        }
+    }
+
+    // Local beam end forces for this case.
+    let mut beam_end_forces = vec![0.0f64; ELEMENT_DOFS * structure.beams.len()];
+    for (b, data) in assembled.elements.iter().enumerate() {
+        let f_local = if active[b] {
+            beam_case_load_local_indexed(structure, &assembled.index, data, case)?
+        } else {
+            // Deactivated members carry no span load contribution.
+            zero_load()
+        };
+        let element = build_case_element(data, &f_local)
+            .map_err(|e| SolveError::Load(LoadVectorError::from(e)))?;
+        let mut u_global = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
+        for (local_dof, &gdof) in data.local_to_global.iter().enumerate() {
+            u_global[(local_dof, 0)] = displacements[gdof];
+        }
+        let u_local = data.rotation * u_global;
+        let mut f_end = element.end_forces(&u_local);
+        if !active[b] {
+            // Deactivated members keep only their residual force.
+            f_end *= 1.0e-6;
+        }
+        for (dof, value) in f_end.iter().enumerate() {
+            beam_end_forces[ELEMENT_DOFS * b + dof] = *value;
+        }
+    }
+
+    Ok(CaseSolution {
+        displacements: displacements.to_vec(),
+        reactions,
+        beam_end_forces,
+    })
+}
+
+/// Cached reusable factorization of one linear model (M19.13 / M19.14):
+/// the `ProjectHandle` keeps it alive so a **load-only** edit re-solves
+/// by back-substitution alone (no re-assembly of K, no re-factorization)
+/// and a **geometry-only** edit re-factorizes over the cached symbolic
+/// pattern (the fill-reducing ordering is reused when the topology is
+/// unchanged).
+///
+/// Scope: first-order linear statics. Models with `settings.p_delta` or
+/// tension/compression-only members need the behavior iteration and go
+/// through [`solve_model`] instead (the handle falls back automatically).
+pub struct StaticFactorization {
+    assembled: AssembledStatic,
+    llt: Llt<usize, f64>,
+    symbolic: SymbolicLlt<usize>,
+    /// Fill count of the factorized matrix — the pattern-compatibility
+    /// pre-check of the M19.14 ordering reuse.
+    symbolic_nnz: usize,
+    active: Vec<bool>,
+}
+
+/// Factorizes a model once for repeated per-case re-solves (M19.13).
+///
+/// # Errors
+///
+/// Returns [`SolveError`] on assembly/factorization failure (mechanisms
+/// diagnosed like [`solve_model`]).
+pub fn factorize_static(structure: &Structure) -> Result<StaticFactorization, SolveError> {
+    let assembled = assemble_static(structure, None)?;
+    let (symbolic, llt) = symbolic_and_llt(structure, &assembled)?;
+    let symbolic_nnz = assembled.triplets.len();
+    let active = vec![true; structure.beams.len()];
+    Ok(StaticFactorization {
+        assembled,
+        llt,
+        symbolic,
+        symbolic_nnz,
+        active,
+    })
+}
+
+/// Re-factorizes a **topology-unchanged** model over a cached symbolic
+/// pattern (M19.14): the fill-reducing ordering is reused, only the
+/// numeric values are recomputed — the node-move reanalysis path.
+///
+/// # Errors
+///
+/// Returns [`SolveError`] when the symbolic pattern does not match the
+/// new assembly (topology changed) or the numeric factorization fails.
+pub fn refactorize_with_symbolic(
+    structure: &Structure,
+    symbolic: &SymbolicLlt<usize>,
+    expected_nnz: usize,
+) -> Result<StaticFactorization, SolveError> {
+    let assembled = assemble_static(structure, None)?;
+    let n_free = assembled.free.len();
+    let reduced_mat =
+        SparseColMat::<usize, f64>::try_new_from_triplets(n_free, n_free, &assembled.triplets)
+            .map_err(|e| SolveError::Sparse {
+                message: e.to_string(),
+            })?;
+    // Pre-check the cached pattern against the new nnz: faer's
+    // try_new_with_symbolic panics on a mismatched pattern, so the
+    // fallback below must be decided BEFORE the call (M19.14: the
+    // ordering reuse is a cache, not a contract).
+    let pattern_matches = expected_nnz == reduced_mat.compute_nnz();
+    let reused = if pattern_matches {
+        Llt::try_new_with_symbolic(symbolic.clone(), reduced_mat.as_ref(), Side::Upper).ok()
+    } else {
+        None
+    };
+    let (symbolic_fresh, llt) = match reused {
+        Some(llt) => (symbolic.clone(), llt),
+        None => {
+            // The cached pattern does not match the new assembly (the
+            // topology drifted despite the "geometry-only" intent): fall
+            // back to a fresh symbolic factorization — correctness first,
+            // the ordering reuse is a cache, not a contract.
+            let fresh_symbolic = match SymbolicLlt::try_new(reduced_mat.symbolic(), Side::Upper) {
+                Ok(s) => s,
+                Err(e) => {
+                    return Err(SolveError::UnstableMechanism {
+                        message: format!("symbolic factorization failed: {e}"),
+                    });
+                }
+            };
+            match Llt::try_new_with_symbolic(fresh_symbolic.clone(), reduced_mat.as_ref(), Side::Upper) {
+                Ok(llt) => (fresh_symbolic, llt),
+                Err(e) => {
+                    let message =
+                        diagnose_mechanism(structure, &assembled.free, n_free, &e.to_string());
+                    return Err(SolveError::UnstableMechanism { message });
+                }
+            }
+        }
+    };
+    let active = vec![true; structure.beams.len()];
+    Ok(StaticFactorization {
+        assembled,
+        llt,
+        symbolic: symbolic_fresh,
+        symbolic_nnz: reduced_mat.compute_nnz(),
+        active,
+    })
+}
+
+impl StaticFactorization {
+    /// The cached symbolic pattern (ordering) — reused by
+    /// [`refactorize_with_symbolic`] on geometry-only edits.
+    #[must_use]
+    pub const fn symbolic(&self) -> &SymbolicLlt<usize> {
+        &self.symbolic
+    }
+
+    /// Fill count captured with the cached pattern (pattern-drift check).
+    #[must_use]
+    pub const fn symbolic_nnz(&self) -> usize {
+        self.symbolic_nnz
+    }
+
+    /// Number of free (solved) DOFs.
+    #[must_use]
+    pub const fn n_free(&self) -> usize {
+        self.assembled.free.len()
+    }
+
+    /// Elementary cases assembled with the factorization.
+    #[must_use]
+    pub fn cases(&self) -> &[LoadCase] {
+        &self.assembled.cases
+    }
+
+    /// Re-solves ONE elementary case by back-substitution only (M19.13:
+    /// a load edit at 10 k nodes reuses the cached `LLᵀ` — no K re-assembly,
+    /// no re-factorization).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SolveError::Sparse`] when the case is not part of the
+    /// assembled model, or a solve failure when the model changed
+    /// numerically since the factorization (the caller must re-factorize
+    /// via [`factorize_static`] / [`refactorize_with_symbolic`]).
+    pub fn solve_case(&self, structure: &Structure, case: LoadCase) -> Result<CaseSolution, SolveError> {
+        if !self.assembled.cases.contains(&case) {
+            return Err(SolveError::Sparse {
+                message: format!("case {case:?} was not assembled in this factorization"),
+            });
+        }
+        let rhs = assemble_case_vector(structure, &self.assembled.elements, case)?;
+        let mut reduced_rhs = faer::Mat::<f64>::zeros(self.assembled.free.len(), 1);
+        for (slot, &dof) in self.assembled.free.iter().enumerate() {
+            reduced_rhs[(slot, 0)] = rhs[dof] - self.settle_adjustment(dof);
+        }
+        self.llt.solve_in_place(&mut reduced_rhs);
+
+        let mut displacements = vec![0.0f64; self.assembled.ndof];
+        for (slot, &dof) in self.assembled.free.iter().enumerate() {
+            displacements[dof] = reduced_rhs[(slot, 0)];
+        }
+        for dof in 0..self.assembled.ndof {
+            if self.assembled.locked[dof] {
+                displacements[dof] = self.settlement_at(dof);
+            }
+        }
+        case_response(
+            structure,
+            &self.assembled,
+            &self.active,
+            &displacements,
+            &rhs,
+            case,
+        )
+    }
+
+    fn settlement_at(&self, dof: usize) -> f64 {
+        let node_slot = dof / 6;
+        let local = dof % 6;
+        self.assembled
+            .settlements
+            .get(node_slot)
+            .map_or(0.0, |s| s[local])
+    }
+
+    fn settle_adjustment(&self, dof: usize) -> f64 {
+        // The settlement contribution of the coupling entries landing on
+        // reduced slot `dof`; zero when no support settles.
+        if !self.assembled.has_settlements {
+            return 0.0;
+        }
+        let mut total = 0.0;
+        for &(locked_dof, free_slot, v) in &self.assembled.settle_coupling {
+            if self.assembled.free[free_slot] == dof {
+                let s = self.settlement_at(locked_dof);
+                if s != 0.0 {
+                    total += v * s;
+                }
+            }
+        }
+        total
+    }
 }
 
 /// v1.7.0: tension-only / compression-only convergence check over the
@@ -611,21 +960,6 @@ fn case_axial(solutions: &[(LoadCase, CaseSolution)], beam_index: usize) -> Opti
     let base = 12 * beam_index;
     let n1 = solution.beam_end_forces.get(base)?;
     Some(-*n1)
-}
-
-/// Prescribed settlement of one global DOF (0 when the node has no support).
-fn settlement_of(structure: &Structure, dof: usize) -> f64 {
-    let node_index = dof / 6;
-    let local = dof % 6;
-    let Some(node) = structure.nodes.get(node_index) else {
-        return 0.0;
-    };
-    for support in &structure.supports {
-        if support.node_id == node.id {
-            return support.settlement[local];
-        }
-    }
-    0.0
 }
 
 /// v1.7.0: mechanism diagnosis — names the offending nodes / DOFs by

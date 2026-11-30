@@ -130,6 +130,9 @@ pub fn import_cad_structure(
         surfaces: Vec::new(),
         surface_loads: Vec::new(),
         line_supports: Vec::new(),
+        next_ids: rdm_model::project::NextIds::default(),
+        hinges: Vec::new(),
+        stages: Vec::new(),
         self_weight_enabled: true,
     };
     let project = rdm_model::ProjectFile {

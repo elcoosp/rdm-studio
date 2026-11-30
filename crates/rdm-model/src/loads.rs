@@ -32,6 +32,20 @@ impl LoadCase {
             Self::Acceleration => "Acc",
         }
     }
+
+    /// M19.10: parses the elementary case wire code (`G`, `Q`, `W`, `S`,
+    /// `Acc`); case-insensitive.
+    #[must_use]
+    pub fn from_code(code: &str) -> Option<Self> {
+        match code.trim().to_ascii_uppercase().as_str() {
+            "G" => Some(Self::Permanent),
+            "Q" => Some(Self::Variable),
+            "W" => Some(Self::Wind),
+            "S" => Some(Self::Snow),
+            "ACC" => Some(Self::Acceleration),
+            _ => None,
+        }
+    }
 }
 
 /// A single concentrated action expressed in **global** coordinates.

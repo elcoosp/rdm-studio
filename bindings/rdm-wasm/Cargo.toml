@@ -9,6 +9,7 @@ authors.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+rdm-model = { path = "../../crates/rdm-model" }
 rdm-api = { path = "../../crates/rdm-api" }
 rdm-vault = { path = "../../crates/rdm-vault" }
 serde = { workspace = true }

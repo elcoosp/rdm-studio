@@ -16,6 +16,7 @@
 pub mod buffers;
 pub mod dynamics;
 pub mod footings;
+pub mod handle_api;
 pub mod surface_api;
 pub mod vault_api;
 

@@ -112,8 +112,9 @@ pub fn refine_with_geometric(
         let axials = axial_from_displacements(structure, &full);
 
         // 2. Kg(N) on the same reduced layout.
-        let (_ke, kg, _free) = assemble_geometric_with_axials(structure, &axials)
+        let matrices = assemble_geometric_with_axials(structure, &axials)
             .map_err(|e| PDeltaError::Diverged(e.to_string()))?;
+        let kg = matrices.g;
         if kg.nrows() != n_free {
             return Err(PDeltaError::Diverged(
                 "reduced layout mismatch between K_e and K_g".to_owned(),

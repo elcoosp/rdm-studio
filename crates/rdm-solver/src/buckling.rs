@@ -106,7 +106,20 @@ pub fn geometric_stiffness_local(
 /// Returns [`BucklingError::Assembly`] when the model cannot be built or
 /// the axial map cannot be recovered.
 /// Reduced matrices of the buckling pencil: `(K_e, K_g, free DOFs)`.
-pub type BucklingMatrices = (DMatrix<f64>, DMatrix<f64>, Vec<usize>);
+/// Assembled buckling matrices: the dense reduced pair (dense path and
+/// P-Δ) plus the sparse maps the M19.19 Lanczos path consumes.
+pub struct BucklingMatrices {
+    /// Elastic stiffness on the free DOFs (dense, symmetric).
+    pub k: DMatrix<f64>,
+    /// Geometric stiffness `Kg(N)` on the free DOFs (dense, symmetric).
+    pub g: DMatrix<f64>,
+    /// Free DOFs (ascending global order).
+    pub free: Vec<usize>,
+    /// Sparse elastic-stiffness map (full symmetric pattern).
+    pub k_map: BTreeMap<(usize, usize), f64>,
+    /// Sparse geometric-stiffness map (full symmetric pattern).
+    pub g_map: BTreeMap<(usize, usize), f64>,
+}
 
 /// Assembles the reduced geometric stiffness for the current first-order
 /// axial force distribution (Permanent case).
@@ -134,10 +147,10 @@ pub fn assemble_geometric_with_axials(
 ) -> Result<BucklingMatrices, BucklingError> {
     let elements = build_elements(structure).map_err(BucklingError::from)?;
     let ndof = 6 * structure.nodes.len();
-    // Reuse the modal K assembly for the elastic part.
-    let modal = crate::modal::assemble_reduced_k(structure)
+    // Reuse the modal K assembly for the elastic part (map form — the
+    // dense matrix is materialized from it for the dense path).
+    let (k_map, free) = crate::modal::assemble_reduced_maps(structure)
         .map_err(|e| BucklingError::Assembly(e.to_string()))?;
-    let (k_reduced, free) = modal;
     let mut free_index = vec![usize::MAX; ndof];
     for (slot, &dof) in free.iter().enumerate() {
         free_index[dof] = slot;
@@ -166,7 +179,28 @@ pub fn assemble_geometric_with_axials(
             g_reduced[(*j, *i)] += v;
         }
     }
-    Ok((k_reduced, g_reduced, free))
+    // Materialize the dense elastic pair from the same map (M19.19: the
+    // sparse Lanczos path consumes `k_map` directly).
+    let mut free_index = vec![usize::MAX; ndof];
+    for (slot, &dof) in free.iter().enumerate() {
+        free_index[dof] = slot;
+    }
+    let mut k_reduced = DMatrix::zeros(n_free, n_free);
+    // Full symmetric map: one add per entry (no mirror).
+    for ((i, j), v) in &k_map {
+        let (fi, fj) = (free_index[*i], free_index[*j]);
+        if fi == usize::MAX || fj == usize::MAX {
+            continue;
+        }
+        k_reduced[(fi, fj)] += v;
+    }
+    Ok(BucklingMatrices {
+        k: k_reduced,
+        g: g_reduced,
+        free,
+        k_map,
+        g_map,
+    })
 }
 
 /// Runs the linear buckling analysis for the `n_modes` smallest load
@@ -201,12 +235,40 @@ pub fn buckling_analysis_with(
     progress: &dyn crate::progress::ProgressSink,
     cancel: &dyn crate::progress::CancelToken,
 ) -> Result<BucklingReport, BucklingError> {
-    let (k, g, free) = assemble_geometric(structure)?;
+    let matrices = assemble_geometric(structure)?;
+    let (k, g, free) = (matrices.k, matrices.g, matrices.free.clone());
     let n_free = free.len();
     if n_free == 0 {
         return Err(BucklingError::Assembly(
             "no free degrees of freedom".to_owned(),
         ));
+    }
+    // M19.19: above the dense cap the buckling analysis rides the sparse
+    // shift-invert Lanczos (M19.17) + Sturm certificate (M19.18).
+    if n_free > crate::eigen_sparse::SPARSE_EIGEN_DOF_THRESHOLD {
+        // Fold the global-index elastic map down to reduced indices (the
+        // geometric map `g_map` is already reduced — see the assembly).
+        let ndof = 6 * structure.nodes.len();
+        let mut free_index = vec![usize::MAX; ndof];
+        for (slot, &dof) in matrices.free.iter().enumerate() {
+            free_index[dof] = slot;
+        }
+        let mut k_reduced_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+        for (&(i, j), &v) in &matrices.k_map {
+            let (fi, fj) = (free_index[i], free_index[j]);
+            if fi == usize::MAX || fj == usize::MAX {
+                continue;
+            }
+            *k_reduced_map.entry((fi, fj)).or_insert(0.0) += v;
+        }
+        return crate::eigen_sparse::buckling_sparse_report(
+            &k_reduced_map,
+            &matrices.g_map,
+            &matrices.free,
+            n_modes,
+            progress,
+            cancel,
+        );
     }
     // Generalized symmetric-definite pencil: smallest λ of K φ = −λ G φ.
     // Inverse iteration on A = K⁻¹(−G), eigenvalues λ = 1/μ.

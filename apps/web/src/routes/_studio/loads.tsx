@@ -443,7 +443,7 @@ function LoadsPage() {
                   render={
                     <button
                       type="button"
-                      aria-label={_(c.title)}
+                      aria-label={`${_(c.label)} — ${_(c.title)}`}
                       className="relative flex min-h-8 items-center rounded px-2.5 text-[13px] data-[active=true]:text-accent"
                       data-active={caseId === c.id}
                       onClick={() => setCaseId(c.id)}

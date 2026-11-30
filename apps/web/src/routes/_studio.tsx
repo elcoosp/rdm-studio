@@ -392,7 +392,6 @@ function StudioLayout() {
               <Link
                 key={step.path}
                 to={step.path}
-                aria-label={`Étape ${step.stepOrder}`}
                 aria-current={active ? "page" : undefined}
                 title={step.label}
                 className={`relative flex shrink-0 items-center gap-1.5 px-1 text-[13px] transition-colors ${
@@ -533,7 +532,6 @@ function StudioLayout() {
               <Link
                 key={step.path}
                 to={step.path}
-                aria-label={`Étape ${step.stepOrder}`}
                 className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] ${active ? "text-accent" : "text-ink-secondary"}`}
               >
                 {step.icon !== undefined ? <step.icon size={20} /> : null}

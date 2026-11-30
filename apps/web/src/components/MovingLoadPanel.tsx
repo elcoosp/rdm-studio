@@ -461,7 +461,8 @@ export function MovingLoadPanel() {
 
           {/* Governing moving-load envelope. */}
           {envelope !== null ? (
-            <dl
+            <>
+<dl
               className="font-data mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] [font-variant-numeric:tabular-nums] sm:grid-cols-4"
               data-testid="moving-envelope"
             >
@@ -481,13 +482,14 @@ export function MovingLoadPanel() {
                 <dt className="text-[10px] text-ink-muted">Rz max</dt>
                 <dd className="whitespace-nowrap">{fr(envelope.rz_max / 1000, 1)} kN</dd>
               </div>
-              <div className="col-span-2 text-[10px] text-ink-muted">
-                {`Convoi ${fr(envelope.train_total_n / 1000, 0)} kN · position governante x = ${fr(
+              </dl>
+            <p className="mt-1 text-[10px] text-ink-muted">
+              {`Convoi ${fr(envelope.train_total_n / 1000, 0)} kN · position governante x = ${fr(
                   envelope.governing_ratio,
                   2,
                 )} L · uz max = ${fr(envelope.uz_max * 1000, 2)} mm`}
-              </div>
-            </dl>
+            </p>
+            </>
           ) : null}
         </>
       ) : (

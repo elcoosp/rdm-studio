@@ -221,7 +221,6 @@ export function CadToolbar(): ReactElement {
             <button
               key={tool.id}
               type="button"
-              aria-label={tool.label}
               onClick={() => runCommand(tool.id)}
               data-testid={tool.id === "surface" ? "cad-surface-tool" : undefined}
               className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[5px] px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary active:bg-accent-tint active:text-accent"
@@ -245,7 +244,6 @@ export function CadToolbar(): ReactElement {
         <DropdownMenuRoot>
           <DropdownMenuTrigger
             className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[5px] px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
-            aria-label={t`Outils secondaires`}
           >
             <Trans>Plus</Trans>
             <ChevronDown size={13} strokeWidth={1.6} className="text-ink-muted" aria-hidden />

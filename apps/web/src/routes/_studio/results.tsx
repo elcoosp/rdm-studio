@@ -1002,8 +1002,6 @@ function ResultsPage() {
           >
             <div
               className="flex shrink-0 items-center gap-1.5 border-b border-hairline p-1.5"
-              role="tablist"
-              aria-label="Diagnostic"
             >
               <SegmentedControl
                 className="min-w-0 flex-1"
@@ -1178,7 +1176,7 @@ function ResultsPage() {
                       </span>
                       <span className="font-data text-[10px] text-ink-muted">η = Ed / Rd</span>
                     </div>
-                    <dl className="space-y-1.5">
+                    <div className="space-y-1.5">
                       {(inspected.checks ?? []).map(([name, ratio]) => {
                         const isOver = ratio > 1;
                         return (
@@ -1189,27 +1187,27 @@ function ResultsPage() {
                               (isOver ? "bg-fail-bg/45 ring-1 ring-fail-border" : "bg-canvas/40")
                             }
                           >
-                            <dt
+                            <span
                               className={
                                 "font-data w-24 shrink-0 truncate text-[11px] " +
                                 (isOver ? "font-semibold text-fail-text" : "text-ink-secondary")
                               }
                             >
                               {name}
-                            </dt>
-                            <UtilizationProgress value={ratio} className="flex-1" />
-                            <dd
+                            </span>
+                            <UtilizationProgress value={ratio} aria-label={name} className="flex-1" />
+                            <span
                               className={
                                 "font-data w-14 shrink-0 text-right text-[11px] [font-variant-numeric:tabular-nums] " +
                                 (isOver ? "font-semibold text-fail-text" : "text-ink-primary")
                               }
                             >
                               {(ratio * 100).toFixed(1).replace(".", ",")} %
-                            </dd>
+                            </span>
                           </div>
                         );
                       })}
-                    </dl>
+                    </div>
                   </div>
                   {inspected.utilization > 1 ? (
                     <div className="rounded-[6px] border border-fail-border bg-fail-bg/30 p-2.5">

@@ -75,10 +75,13 @@ export default defineConfig({
     background: "#F8FAFC",
     foreground: "#0F172A",
     fontPaths: [
-      "public/fonts/inter-latin-700-normal.ttf",
-      "public/fonts/jetbrains-mono-latin-600-normal.ttf"
+      "public/fonts/inter-latin-400-normal.woff2",
+      "public/fonts/inter-latin-600-normal.woff2",
+      "public/fonts/inter-latin-700-normal.woff2",
+      "public/fonts/jetbrains-mono-latin-600-normal.woff2"
     ],
     // Custom JSX component for beautiful localized OG cards
+    useJsx: true,
     jsxComponent: "src/og-card.tsx",
     useJsx: true,
     // Additional fonts for JSX component (all weights for Takumi text shaping)

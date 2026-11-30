@@ -11,6 +11,7 @@
 import { msg } from "@lingui/core/macro";
 import type { MessageDescriptor } from "@lingui/core";
 import { RELEASE_META } from "./releaseMeta.generated";
+import webPkg from "../../package.json" with { type: "json" };
 
 /** The five releases surfaced in the `Nouveautés` timeline (newest first). */
 export type ReleaseVersion =
@@ -1220,4 +1221,4 @@ export const RELEASE_ORDER: readonly ReleaseVersion[] = [
 
 /** Workspace version (from the newest catalog entry), used for the
  * `localStorage["rdm-whats-new-seen"]` pulse contract. */
-export const APP_VERSION: string = "2.8.0";
+export const APP_VERSION: string = webPkg.version;

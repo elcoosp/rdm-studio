@@ -82,6 +82,7 @@ export const Route = createFileRoute("/_studio")({
   beforeLoad: async ({ search, location }) => {
     const { p, template, ...rest } = search as StudioBaseSearch;
     if (template !== undefined) {
+      didInitialRehydrate = true;
       useProjectStore.getState().loadProject(quickStartProject(template as QuickStartKind));
       throw redirect({ to: location.pathname, search: { ...rest }, replace: true });
     }
@@ -97,6 +98,7 @@ export const Route = createFileRoute("/_studio")({
       } else {
         console.warn("deep link rejected:", parsed.error);
       }
+      didInitialRehydrate = true;
       stripSharedPayload(window.location.hash, window.location.search);
       throw redirect({ to: location.pathname, search: { ...rest }, replace: true });
     }
@@ -107,6 +109,7 @@ export const Route = createFileRoute("/_studio")({
       } else {
         console.warn("deep link rejected:", parsed.error);
       }
+      didInitialRehydrate = true;
       throw redirect({ to: location.pathname, search: { ...rest }, replace: true });
     }
     if (!didInitialRehydrate) {

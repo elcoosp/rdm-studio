@@ -128,11 +128,7 @@ export function SurfaceContourLegend({
       </div>
       <div className="h-1 mt-1.5 flex gap-0.5">
         {SPECTRUM_STOPS.map((color, i) => (
-          <div
-            key={i}
-            className="h-2 flex-1 rounded"
-            style={{ background: color }}
-          />
+          <div key={i} className="h-2 flex-1 rounded" style={{ background: color }} />
         ))}
       </div>
       <div className="flex justify-between text-[9px] text-ink-muted mt-0.5">

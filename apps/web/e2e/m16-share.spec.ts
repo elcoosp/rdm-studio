@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
+test.setTimeout(60_000);
 
 /**
  * M16.37–M16.39 / M16.41–M16.43 — E2E-encrypted snapshot links,
@@ -29,7 +30,7 @@ async function openReportWithSmallModel(page: Page): Promise<void> {
   let lastError: Error | null = null;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      await page.goto("/report?template=portique-simple", { timeout: 30_000 });
+      await page.goto("/report?template=portique-simple", { waitUntil: "domcontentloaded", timeout: 30_000 });
       await expect(page.getByText("Portique simple").first()).toBeVisible({
         timeout: 15_000,
       });

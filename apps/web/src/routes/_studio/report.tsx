@@ -910,9 +910,10 @@ function CoquesReportChapter({
 
   const wa = surfaceResult.wood_armer ?? [];
   const area = surfaceResult.area;
-  const sigmaTop = (surfaceResult.element_von_mises.length > 0
-    ? Math.max(...surfaceResult.element_von_mises, 1e-12)
-    : 1e-12) / 1e6;
+  const sigmaTop =
+    (surfaceResult.element_von_mises.length > 0
+      ? Math.max(...surfaceResult.element_von_mises, 1e-12)
+      : 1e-12) / 1e6;
   const peakUzMm = surfaceResult.peak_uz * 1000;
 
   return (
@@ -929,7 +930,9 @@ function CoquesReportChapter({
       <table className="font-data mt-2 w-full text-[11px] [font-variant-numeric:tabular-nums]">
         <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
           <tr className="text-left text-[10px] text-ink-muted">
-            <th className="py-1 font-medium"><Trans>Grandeur</Trans></th>
+            <th className="py-1 font-medium">
+              <Trans>Grandeur</Trans>
+            </th>
             <th className="py-1 font-medium text-right">Valeur</th>
             <th className="py-1 font-medium text-right">Unité</th>
           </tr>
@@ -943,7 +946,9 @@ function CoquesReportChapter({
             <td className="py-1 text-right">MPa</td>
           </tr>
           <tr className="border-t border-hairline">
-            <td className="py-1 text-ink-primary"><Trans>Flèche |uz| max</Trans></td>
+            <td className="py-1 text-ink-primary">
+              <Trans>Flèche |uz| max</Trans>
+            </td>
             <td className="py-1 text-right">{peakUzMm.toFixed(2)}</td>
             <td className="py-1 text-right">mm</td>
           </tr>
@@ -1279,12 +1284,30 @@ function ReportTables() {
       ["Q", 1],
     ],
   );
-  const slsTotalRx = slsReactionRows.reduce((m, r) => m + Number((r[1] ?? "0").replace(",", ".")), 0);
-  const slsTotalRy = slsReactionRows.reduce((m, r) => m + Number((r[2] ?? "0").replace(",", ".")), 0);
-  const slsTotalRz = slsReactionRows.reduce((m, r) => m + Number((r[3] ?? "0").replace(",", ".")), 0);
-  const slsTotalMx = slsReactionRows.reduce((m, r) => m + Number((r[4] ?? "0").replace(",", ".")), 0);
-  const slsTotalMy = slsReactionRows.reduce((m, r) => m + Number((r[5] ?? "0").replace(",", ".")), 0);
-  const slsTotalMz = slsReactionRows.reduce((m, r) => m + Number((r[6] ?? "0").replace(",", ".")), 0);
+  const slsTotalRx = slsReactionRows.reduce(
+    (m, r) => m + Number((r[1] ?? "0").replace(",", ".")),
+    0,
+  );
+  const slsTotalRy = slsReactionRows.reduce(
+    (m, r) => m + Number((r[2] ?? "0").replace(",", ".")),
+    0,
+  );
+  const slsTotalRz = slsReactionRows.reduce(
+    (m, r) => m + Number((r[3] ?? "0").replace(",", ".")),
+    0,
+  );
+  const slsTotalMx = slsReactionRows.reduce(
+    (m, r) => m + Number((r[4] ?? "0").replace(",", ".")),
+    0,
+  );
+  const slsTotalMy = slsReactionRows.reduce(
+    (m, r) => m + Number((r[5] ?? "0").replace(",", ".")),
+    0,
+  );
+  const slsTotalMz = slsReactionRows.reduce(
+    (m, r) => m + Number((r[6] ?? "0").replace(",", ".")),
+    0,
+  );
   const reactionRows = buildReactionRows(
     uls?.multipliers ?? [
       ["G", 1.35],
@@ -1401,7 +1424,15 @@ function ReportTables() {
         },
         {
           title: t`Efforts internes 3D`,
-          headers: [t`Poutre`, "N (kN)", "Vy (kN)", "Vz (kN)", "Mx (kN·m)", "My (kN·m)", "Mz (kN·m)"],
+          headers: [
+            t`Poutre`,
+            "N (kN)",
+            "Vy (kN)",
+            "Vz (kN)",
+            "Mx (kN·m)",
+            "My (kN·m)",
+            "Mz (kN·m)",
+          ],
           rows: ulsForceRows,
         },
         {
@@ -1545,23 +1576,21 @@ function ReportBuilder({
   const [checker, setChecker] = useState(licenseChecker);
   const [revision, setRevision] = useState("1.0");
   const [language, setLanguage] = useState<"fr" | "en">("fr");
-  const [chapters, setChapters] = useState(
-    (): { id: string; label: string; on: boolean }[] => {
-      const base = [
-        { id: "hypotheses", label: t`Hypothèses de calcul`, on: true },
-        { id: "model", label: t`Modèle & sections`, on: true },
-        { id: "loads", label: t`Chargements EN 1991`, on: true },
-        { id: "combinations", label: t`Combinaisons EN 1990`, on: true },
-        { id: "results", label: t`Résultats & enveloppes`, on: true },
-        { id: "checks", label: t`Vérifications EC3 / EC2 / EC5 / EC9`, on: true },
-        { id: "disclaimer", label: t`Clause d'ingénieur`, on: true },
-      ];
-      if ((project.structure.surfaces ?? []).length > 0) {
-        base.splice(5, 0, { id: "coques", label: t`Coques & dalles`, on: true });
-      }
-      return base;
-    },
-  );
+  const [chapters, setChapters] = useState((): { id: string; label: string; on: boolean }[] => {
+    const base = [
+      { id: "hypotheses", label: t`Hypothèses de calcul`, on: true },
+      { id: "model", label: t`Modèle & sections`, on: true },
+      { id: "loads", label: t`Chargements EN 1991`, on: true },
+      { id: "combinations", label: t`Combinaisons EN 1990`, on: true },
+      { id: "results", label: t`Résultats & enveloppes`, on: true },
+      { id: "checks", label: t`Vérifications EC3 / EC2 / EC5 / EC9`, on: true },
+      { id: "disclaimer", label: t`Clause d'ingénieur`, on: true },
+    ];
+    if ((project.structure.surfaces ?? []).length > 0) {
+      base.splice(5, 0, { id: "coques", label: t`Coques & dalles`, on: true });
+    }
+    return base;
+  });
   const [fingerprint, setFingerprint] = useState<string | null>(null);
 
   useEffect(() => {
@@ -1665,14 +1694,16 @@ function ReportBuilder({
                 ? "Natural frequencies & effective modal masses (EN 1998-1)"
                 : "Fréquences propres & masses modales effectives (EN 1998-1)",
             header: ["Mode", "f (Hz)", "T (s)", "Mx (%)", "My (%)", "Mz (%)"],
-            rows: modalSnap.modes.slice(0, 6).map((m) => [
-              `Mode ${m.mode_index}`,
-              m.frequency_hz.toFixed(2).replace(".", ","),
-              (1 / Math.max(m.frequency_hz, 1e-9)).toFixed(2).replace(".", ","),
-              ((m.effective_mass_ratios?.at(0) ?? 0) * 100).toFixed(1).replace(".", ","),
-              ((m.effective_mass_ratios?.at(1) ?? 0) * 100).toFixed(1).replace(".", ","),
-              ((m.effective_mass_ratios?.at(2) ?? 0) * 100).toFixed(1).replace(".", ","),
-            ]),
+            rows: modalSnap.modes
+              .slice(0, 6)
+              .map((m) => [
+                `Mode ${m.mode_index}`,
+                m.frequency_hz.toFixed(2).replace(".", ","),
+                (1 / Math.max(m.frequency_hz, 1e-9)).toFixed(2).replace(".", ","),
+                ((m.effective_mass_ratios?.at(0) ?? 0) * 100).toFixed(1).replace(".", ","),
+                ((m.effective_mass_ratios?.at(1) ?? 0) * 100).toFixed(1).replace(".", ","),
+                ((m.effective_mass_ratios?.at(2) ?? 0) * 100).toFixed(1).replace(".", ","),
+              ]),
           });
         }
         out.push({
@@ -1749,40 +1780,23 @@ function ReportBuilder({
           rows: [
             [
               "Von Mises max (face sup.)",
-              (
-                (Math.max(...surfaceResult.element_von_mises, 1e-12) / 1e6).toFixed(1).replace(
-                  ".",
-                  ",",
-                )
-              ),
+              (Math.max(...surfaceResult.element_von_mises, 1e-12) / 1e6)
+                .toFixed(1)
+                .replace(".", ","),
               "MPa",
             ],
-            [
-              "Flèche |uz| max",
-              (surfaceResult.peak_uz * 1000).toFixed(2).replace(".", ","),
-              "mm",
-            ],
-            [
-              "ΣF (charge totale)",
-              surfaceResult.load_total[2].toFixed(0).replace(".", ","),
-              "N",
-            ],
-            [
-              "Qualité — élancement",
-              surfaceResult.quality[0].toFixed(1).replace(".", ","),
-              "—",
-            ],
-            [
-              "Qualité — angle min",
-              surfaceResult.quality[1].toFixed(1).replace(".", ","),
-              "deg",
-            ],
+            ["Flèche |uz| max", (surfaceResult.peak_uz * 1000).toFixed(2).replace(".", ","), "mm"],
+            ["ΣF (charge totale)", surfaceResult.load_total[2].toFixed(0).replace(".", ","), "N"],
+            ["Qualité — élancement", surfaceResult.quality[0].toFixed(1).replace(".", ","), "—"],
+            ["Qualité — angle min", surfaceResult.quality[1].toFixed(1).replace(".", ","), "deg"],
             ...(wa.length > 0
-              ? [[
-                  "Moment Wood–Armer mxt (él. 1)",
-                  wa[0]?.toFixed(0).replace(".", ",") ?? "0",
-                  "N·m/m",
-                ]]
+              ? [
+                  [
+                    "Moment Wood–Armer mxt (él. 1)",
+                    wa[0]?.toFixed(0).replace(".", ",") ?? "0",
+                    "N·m/m",
+                  ],
+                ]
               : []),
           ],
         });

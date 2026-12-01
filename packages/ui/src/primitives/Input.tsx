@@ -18,6 +18,8 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   unit?: string;
   /** Leading adornment (icon / prefix). */
   leadingAdornment?: ReactNode;
+  /** Optional class override for the outer flex container (e.g. `w-12 shrink-0`). */
+  wrapperClassName?: string;
 }
 
 /** Text input (DESIGN.md §6): hairline border, mono data font, canonical
@@ -25,14 +27,14 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
  * leading adornment so the 28 hand-styled call sites collapse onto it. */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   function Input(
-    { className, size = "md", mono = true, unit, leadingAdornment, ...props },
+    { className, wrapperClassName, size = "md", mono = true, unit, leadingAdornment, ...props },
     ref,
   ) {
     return (
       <div
         className={cn(
-          "relative inline-flex w-full items-center",
-          className,
+          "relative inline-flex w-full min-w-0 items-center",
+          wrapperClassName,
         )}
       >
         {leadingAdornment !== undefined && (
@@ -47,7 +49,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           data-mono={mono || undefined}
           className={cn(
-            "h-8 w-full rounded-sm border border-hairline bg-panel text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring disabled:opacity-40",
+            "w-full min-w-0 rounded-sm border border-hairline bg-panel text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring disabled:opacity-40",
             inputSizes[size],
             mono && "font-data tabular-nums",
             leadingAdornment !== undefined && "pl-7",

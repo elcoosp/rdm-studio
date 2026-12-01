@@ -57,6 +57,18 @@ import init, {
   handle_query_repro_stamp,
   handle_export_json,
   handle_close,
+  note_generate_docx,
+  note_generate_pdf,
+  note_g9_audit,
+  note_layout_json,
+  note_revision_diff,
+  note_visa_keypair,
+  note_visa_sign_bytes,
+  note_visa_verify_bytes,
+  note_verify_bytes,
+  trace_graph_json,
+  trace_member_graph,
+  trace_why_chain,
 } from "../wasm-pkg/rdm_wasm.js";
 
 /**
@@ -209,8 +221,29 @@ export interface EngineCallRequest {
     | "handle_query_stats"
     | "handle_query_repro_stamp"
     | "handle_export_json"
-    | "handle_close";
+    | "handle_close"
+    // M20 — calculation graph & BET-grade note de calcul (the small JSON
+    // endpoints; the multi-hundred-kB .docx/PDF bytes ride NOTE_COMMAND).
+    | "trace_graph_json"
+    | "trace_member_graph"
+    | "trace_why_chain"
+    | "note_layout_json"
+    | "note_visa_keypair"
+    | "note_visa_sign_bytes"
+    | "note_visa_verify_bytes"
+    | "note_verify_bytes"
+    | "note_revision_diff"
+    | "note_g9_audit";
   args: unknown[];
+}
+
+/** M20.12–M20.30: renders the BET note (.docx / PDF/A bytes). The result
+ * posts back as `NOTE_BYTES_RESULT` with the `ArrayBuffer` TRANSFERRED
+ * (zero structured-clone copy — the same contract as `RENDER_PDF`). */
+export interface NoteCommandRequest {
+  type: "NOTE_COMMAND";
+  command: "note_generate_docx" | "note_generate_pdf";
+  requestJson: string;
 }
 
 export interface GenerateParametricRequest {
@@ -262,7 +295,8 @@ export type WorkerRequest =
   | ModelIssuesRequest
   | GenerateParametricRequest
   | DynTimeHistoryRequest
-  | CancelDynRequest;
+  | CancelDynRequest
+  | NoteCommandRequest;
 
 /**
  * takumi-pdf state (ARCHITECTURE.md section 6: PDF generation runs in the
@@ -588,9 +622,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "vault_seal":
           // M18.23: .rdmx encryption — same rdm-vault containers as the
           // desktop shell (byte-identical files on both transports).
-          result = Array.from(
-            vault_seal(args[0] as string, args[1] as string) as Uint8Array,
-          );
+          result = Array.from(vault_seal(args[0] as string, args[1] as string) as Uint8Array);
           break;
         case "vault_seal_with_params":
           // Autosave path: lighter pinned Argon2id parameters (M18.23).
@@ -641,6 +673,63 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "handle_close":
           handle_close(args[0] as number);
           result = { closed: true };
+          break;
+        // M20 — calculation graph & BET note endpoints (JSON lane).
+        case "trace_graph_json":
+          result = unwrapWasm(trace_graph_json(serializeProjectForWasm(args[0])));
+          break;
+        case "trace_member_graph":
+          result = unwrapWasm(
+            trace_member_graph(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0),
+          );
+          break;
+        case "trace_why_chain":
+          result = unwrapWasm(
+            trace_why_chain(
+              typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
+              args[1] as string,
+            ),
+          );
+          break;
+        case "note_visa_keypair":
+          result = unwrapWasm(note_visa_keypair(args[0] as string));
+          break;
+        case "note_layout_json":
+          result = unwrapWasm(note_layout_json(args[0] as string));
+          break;
+        case "note_visa_sign_bytes":
+          result = unwrapWasm(
+            note_visa_sign_bytes(
+              typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
+              args[1] instanceof Uint8Array ? args[1] : new Uint8Array(args[1] as number[]),
+              args[2] as string,
+            ),
+          );
+          break;
+        case "note_visa_verify_bytes":
+          result = note_visa_verify_bytes(
+            typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
+            args[1] instanceof Uint8Array ? args[1] : new Uint8Array(args[1] as number[]),
+          );
+          break;
+        case "note_verify_bytes":
+          result = note_verify_bytes(
+            args[0] instanceof Uint8Array ? args[0] : new Uint8Array(args[0] as number[]),
+            serializeProjectForWasm(args[1]),
+          );
+          break;
+        case "note_revision_diff":
+          result = unwrapWasm(
+            note_revision_diff(
+              typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
+              typeof args[1] === "string" ? args[1] : JSON.stringify(args[1]),
+            ),
+          );
+          break;
+        case "note_g9_audit":
+          result = unwrapWasm(
+            note_g9_audit(typeof args[0] === "string" ? args[0] : JSON.stringify(args[0])),
+          );
           break;
         default:
           result = { kind: "Fault", message: "unrouted engine call" };
@@ -772,6 +861,27 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   if (request.type === "CANCEL_DYN") {
     // M16.13: idempotent — the next poll of the job returns `cancelled`.
     dynJobs.get(request.token)?.cancel();
+    return;
+  }
+  if (request.type === "NOTE_COMMAND") {
+    // M20.12–M20.30: BET note rendering (.docx / PDF/A bytes). The WASM
+    // export returns a fresh JS-owned Uint8Array whose buffer transfers
+    // by ownership — the main thread receives it without a clone copy.
+    try {
+      const bytes =
+        request.command === "note_generate_docx"
+          ? note_generate_docx(request.requestJson)
+          : note_generate_pdf(request.requestJson);
+      self.postMessage({ type: "NOTE_BYTES_RESULT", command: request.command, bytes }, [
+        bytes.buffer,
+      ]);
+    } catch (error) {
+      self.postMessage({
+        type: "NOTE_COMMAND_FAULT",
+        command: request.command,
+        fault: { kind: "note", message: String(error) },
+      });
+    }
     return;
   }
   if (request.type === "DYN_TIME_HISTORY") {

@@ -636,6 +636,12 @@ importers:
         specifier: ^1.1.2
         version: 1.1.2(patch_hash=91698bccd76b9b84132860ff4169041fd199d3998039f402911f615e66fe4e6a)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@react-three/drei':
+        specifier: 10.7.9
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(@types/three@0.187.0)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@react-three/fiber':
+        specifier: 9.8.2
+        version: 9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
       '@tsdown/css':
         specifier: ^0.23.7
         version: 0.23.7(jiti@2.7.0)(postcss@8.5.34)(tsdown@0.23.7)(tsx@4.23.15)(yaml@2.9.1)

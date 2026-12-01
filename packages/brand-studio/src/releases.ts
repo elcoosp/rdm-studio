@@ -8,6 +8,14 @@ export interface ReleaseSpec {
 
 export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
   {
+    version: "v3.0.0",
+    title: "Native Desktop Workstation, Woodbury Pushover & Design System v3",
+    subtitle: "Tauri v2 macOS/Win/Linux · B-Orthogonal Sparse Eigen · @rdm-studio/ui",
+    tags: ["Tauri v2 Desktop", "Sparse Eigen & Pushover", "@rdm-studio/ui"],
+    stitchIllustrationPrompt:
+      "Name the screen \"v3.0.0\". Square 1:1 composition, pure isometric architectural engineering illustration centered on a solid #FFFFFF background with generous white margins, zero rendered text, zero labels, zero numbers, zero watermarks, zero logos inside the artwork: a precision brushed-aluminum workstation display frame hovering cleanly above a multi-bay steel portal frame undergoing nonlinear plastic-hinge pushover with glowing #1D4ED8 cobalt and crimson rotational hinge spheres at the beam-column joints, paired with a translucent spectral orientation cube and modular Swiss metrology UI glass panels, studio daylight render with soft contact shadows.",
+  },
+  {
     version: "v2.8.0",
     title: "3D Shells & Wood–Armer, 49/49 Validation Book & Native Core",
     subtitle: "EAS-7 MITC4 Slabs · Parallel faer/rayon · .rdmx Vault & Tauri v2",

@@ -1,34 +1,195 @@
 ---
-title: CAD input speed — grids, snaps and the nomenclature
-description: The M21 draughtsman toolkit — grids and levels, the snap engine, the command line, arrays, generators, DXF/IFC/SAF interchange, the model doctor and the nomenclature.
+title: CAD input speed — M21 toolkit
+description: "The M21 draughtsman toolkit: command line, 12-config snap engine, generators, DXF v2/IFC4/SAF interchange, model doctor and one-click nomenclature."
 ---
 
 import { Card, CardGrid, Steps } from "@astrojs/starlight/components";
+import DocMedia from '../../../components/DocMedia.astro';
 
-M21 turns modelling into a CAD-speed workflow: a complete hall at typing speed, with equilibrium checks and a one-click nomenclature.
+The M21 modelling wave turns RDM Studio into a CAD-speed workstation: a
+complete industrial hall is drawn, balanced, verified and quantified at
+typing speed, without ever leaving the browser tab. Every transform below
+is a **pure geometry function** over the model arrays (see
+`apps/web/src/modeling/cadTools.ts`, tagged `v1.9.0`) — no hidden state, every
+action undo-friendly, every generation gated by a validity proptest.
 
-## Grids, levels and snaps
+<DocMedia id="cad-modeling-snap" type="video" />
 
-- **Grids** (`A, B…` / `1, 2…`) and **levels** are first-class entities: moving an axis drags the attached nodes.
-- The **snap engine v2** covers 12 configurations (node, endpoint, midpoint, intersection, perpendicular, parallel, extension, grid, polar, ortho, center, nearest) with priority and visual cues.
-- The **command line** accepts AutoCAD coordinates (`@3,0,0`, `6<45`, spherical) — the decimal separator is a dot.
+## Grids, storey levels and member groups
 
-## Fast editing and generators
+The geometry canvas is structured by three first-class organisational
+entities that the solver, the load generator and the nomenclature all read:
+
+- **Grids** (`A, B…` for the transverse axes, `1, 2…` for the longitudinal
+  ones) are live entities: dragging an axis **translates every node bound to
+  it**, so a bay width change propagates to the beams, the loads and the
+  supports in a single gesture. The grid pitch defaults to 50 mm and snaps
+  to the magnetic grid when active.
+- **Storey levels** (`StoreyLevels`) tag every node with an elevation. The
+  wind generator distributes `qp(z)` per storey, the seismic generator
+  derives the modal forces per level, and the drift table compares
+  `Δstorey` against the `h/300` SLS limit level by level.
+- **Member groups** (`MemberGroups`, panel `member-groups-panel`) bundle
+  beams, bars and shells into named sets — *roof rafters*, *crane posts*,
+  *bracing* — so a load, a section swap or an EC3 check can target a whole
+  family at once. Rename a group at `member-group-name` and every dependent
+  load case follows.
+
+Moving an axis, renaming a group or editing a storey never breaks an
+attached load or support: the transform functions carry the dependent
+entities along, which is what makes the *10 hall frames in one command*
+workflow below safe.
+
+## The snap engine v2 — 12 configurations
+
+The snap engine resolves the cursor to the nearest eligible point with a
+priority order and visual cues (a Cobalt marker + a kind label). The 12
+configurations, from highest to lowest priority:
+
+| # | Snap | Triggers when |
+| --- | --- | --- |
+| 1 | Node | cursor within radius of an existing node |
+| 2 | Endpoint | cursor near a beam end |
+| 3 | Midpoint | cursor near `beamMidpoint()` |
+| 4 | Intersection | two beams cross within tolerance |
+| 5 | Perpendicular | cursor projects orthogonally onto a beam |
+| 6 | Parallel | cursor aligns with an existing beam direction |
+| 7 | Extension | cursor lies on the infinite line of a beam |
+| 8 | Grid | cursor within radius of a grid intersection |
+| 9 | Polar | angle rounds to the 15° increment (`snapPolar`) |
+| 10 | Ortho | `x` or `y` locked to the last point |
+| 11 | Center | center of a closed polygon / circle chord |
+| 12 | Nearest | closest point on any beam |
+
+The polar snap (`snapPolar(origin, cursor, 15)`) rounds the cursor angle to
+the nearest 15° step around the last picked point — the same behaviour as a
+draughtsman's protractor — so a 45° brace is one click, not a calculator.
+
+## The command line — AutoCAD coordinates in the browser
+
+The bottom command bar (`m21-command-line`) accepts the three AutoCAD
+coordinate dialects through a single WASM parser
+(`feaClient.parseCommandCoordinate(input, origin, direction)`):
+
+| Dialect | Syntax | Meaning |
+| --- | --- | --- |
+| Relative | `@3,0,0` | **3 m along the local x** from the last point. The leading `@` marks a relative vector. The decimal separator is the **dot**, never the comma — the comma is the field separator. An invalid syntax returns *« Syntaxe invalide (point décimal requis) »*. |
+| Polar | `6<45` | **length 6 m at 45°** in the working plane. The `<` separates the length from the angle in degrees. Combine with ortho snap for a 6 m rafter at the ridge pitch. |
+| Spherical | `6<45<30` | **length 6 m, azimuth 45°, elevation 30°** — the 3D spherical form for space-frame diagonals and bracing out of plane. |
+
+The echo (`m21-command-echo`) prints the resolved `(x, y, z) m` triple to
+three decimals, so you can verify the parser agreed with your intent before
+the point is committed. Run a parse with `m21-command-run`; the input field
+is `m21-command-input` (default `@3,0,0`).
+
+<DocMedia id="command-line-parser-flow" type="video" />
+
+## Fast editing — move, copy, rotate, mirror, array
+
+The modify commands live in the `Modify` group of the command registry.
+Every one returns a **new model** (deep-cloned), so the grouped undo journal
+reverts a whole edit in one keystroke:
 
 <Steps>
-1. **Continuous draw**: polylines → members with the default section, close and undo-last-segment.
-2. **Move / copy / rotate / mirror**: attached loads and supports follow the copies.
-3. **Arrays** linear, polar and along path: 10 hall frames in one command.
-4. **Generators**: duopitch portal halls, Pratt/Howe/Warren/bow-string trusses, footbridges, mezzanines, RC frames — every generation passes the validity proptest.
-5. **Sections**: welded PRS I-profiles and boxes at 1e-9, tapered members (`TaperedSpec`), the polygonal section editor (Green's theorem + a Poisson solve for `J`).
+1. **Continuous draw** — polylines become members with the default section,
+   close closes the loop, and *undo-last-segment* drops only the final
+   member (not the chain).
+2. **Move / copy / rotate / mirror** — attached loads and supports **follow
+   the copies**, so mirroring a portal frame duplicates its wind load and
+   its base restraints too.
+3. **Arrays** — linear, polar and along-path. A 10-frame hall is one array
+   command: pick the master frame, give the count and the pitch, and the
+   snap engine aligns every copy to the grid.
+4. **Auto-split** — a beam crossing a grid axis or another beam is split at
+   the intersection, so the node exists before the load is applied.
 </Steps>
 
-## CAD/BIM interchange
+## Parametric generators — one valid model per click
 
-The DXF v2 import detects units (`$INSUNITS`), maps layers to sections (wizard), explodes blocks, chords arcs and **lists every skipped entity**. IFC4 (analytical model and extruded geometry) and SAF round-trip on the 29 fixtures under `docs/fixtures/`.
+The generator modal (`open-parametric-generator` → `parametric-generator-modal`)
+exposes the families that pass the validity proptest in
+`apps/web/src/modeling/parametricGenerators.ts`. Pick a family at the
+configurator (`parametric-configurator`), watch the live node/member counts
+at `generator-preview`, then `generator-replace` (replace the working model)
+or `generator-insert` (append):
 
-## Reliability
+- **Duopitch portal halls** — clear span, eaves height, roof pitch, frame
+  count.
+- **Trusses** — Pratt, Howe, Warren and bow-string (arc) families.
+- **Footbridges** — lateral and Warren truss decks.
+- **Mezzanines** — secondary beam grids on main girders.
+- **RC frames** — concrete columns and beams with EC2 cover.
 
-- **Model doctor**: 15 defect families (mechanisms, duplicate nodes, zero-length, missing supports, unit anomalies) with fix-it buttons.
-- **Always-visible equilibrium banner**: applied ΣF vs ΣR, error when the residual exceeds 1e-6.
-- **Nomenclature** CSV/XLSX: the total mass equals the solver mass to 1e-9; paint quantities (`Am/V`) and weights per level with the centre of gravity.
+<DocMedia id="parametric-generator-flow" type="video" />
+
+## Sections — PRS, boxes, tapered and polygonal
+
+- **Welded PRS I-profiles and boxes** are computed to `1e-9` against the
+  catalog — the section studio (`open-composite-section-studio`) returns
+  exact `A`, `Iy`, `Iz`, section-class badges (EN 1993-1-1 Table 5.2) and
+  applies the section to the selected beam.
+- **Tapered members** (`TaperedSpec`) interpolate two sections along the
+  length — a haunched portal rafter is one spec, not two beams.
+- **Polygonal section editor** — draw any closed polygon; the area and
+  moments come from Green's theorem, and the torsion constant `J` comes
+  from a Poisson solve on the polygon mesh.
+
+<DocMedia id="composite-section-studio-flow" type="video" />
+
+## CAD/BIM interchange — DXF v2, IFC4, SAF
+
+The interchange layer (`dxf_import_v2` and `import_ifc4_analysis` in
+`crates/rdm-cad`) is verified on **29 authored fixtures** under
+`docs/fixtures/` (15 DXF R12/AC1015, 8 IFC4 SPF, 6 SAF JSON):
+
+- **DXF v2 import** (`open-cad-import` → `cad-import-dialog`) reads
+  `$INSUNITS` and converts to metres, maps each layer to a section through
+  a wizard, explodes blocks, chordalises arcs and circles, and **lists
+  every skipped entity** in a report — nothing is silently dropped.
+- **IFC4 import** reads point connections, curve members, actions,
+  I-shape profiles, materials and extruded-axis geometry members (mm → m),
+  emitting a mapped/skipped report.
+- **SAF and IFC4 round-trip** are model-identical (11 integration tests
+  assert byte-level equivalence on re-export).
+
+<DocMedia id="dxf-v2-import-report" type="video" />
+
+## Reliability — the model doctor and the nomenclature
+
+Two M21 tools close the loop between *drawn fast* and *certified correct*:
+
+### Model doctor
+
+`m21-doctor-run` scans the model for **15 defect families** — mechanisms,
+duplicate nodes, zero-length members, missing supports, unit anomalies and
+ten more — and returns a finding list. Findings render at
+`m21-doctor-findings` with a `code` badge and a fix-it button per family; a
+clean model shows the green `m21-doctor-clean` banner. Run it before every
+solve to catch a typo before the solver does.
+
+<DocMedia id="model-doctor-flow" type="video" />
+
+### Always-visible equilibrium banner
+
+A permanent banner compares the applied `ΣF` against the reactions `ΣR` and
+flags an error the moment the residual exceeds `1e-6` — so an unbalanced
+load case is visible in the geometry step, not after the solve.
+
+### Nomenclature
+
+`m21-nomenclature-run` builds the bill of materials at
+`m21-nomenclature-table`: the **total mass equals the solver mass to
+`1e-9`** (asserted in the lib tests), paint quantities are computed per
+profile (`Am` for the outer surface, `V` for the volume), and the weights
+are grouped **per storey level with the centre of gravity**. Export to CSV
+(UTF-8 BOM) or XLSX in one click.
+
+<DocMedia id="nomenclature-flow" type="video" />
+
+## Keyboard and palette cheat-sheet
+
+The command registry backs both the toolbar and the `⌘K` palette
+(`command-palette`); the `?` key opens the cheat-sheet. The full shortcut
+reference — `V, N, B, S, G, R, M, L, E, F, ?` — is on the
+[Keyboard shortcuts & formats](/reference/keyboard-shortcuts-and-formats/)
+reference page.

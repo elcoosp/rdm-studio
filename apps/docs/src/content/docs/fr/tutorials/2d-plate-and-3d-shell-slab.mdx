@@ -13,13 +13,17 @@ Ce tutoriel couvre les deux moteurs de surface de RDM Studio : le **solveur coqu
 ## Partie A — Plancher béton 3D (coques MITC4)
 
 1. Chargez le modèle **Portique industriel**, activez l'outil **Surface** et tracez une travée entre deux portiques.
+
 2. Assignez une dalle `C30/37` de `200 mm` (`E = 31,5 GPa`, `ν = 0,2`) avec une maille de `0,5 m` ; le mailleur pose des quadrilatères MITC4 (coques 4 nœuds avec le traitement du blocage en cisaillement) et triangule les bordures résiduelles.
+
 3. Appliquez `4,5 kN/m²` en surfacique (`Q`) plus `1,5 kN/m²` de finitions (`G`), puis **Calculer**.
+
 4. Ouvrez la vue **Coques & dalles** de l'étape 4 : la lecture de ferraillage convertit les moments de coque en moments de conception **Wood–Armer**
 
    $`m_{x,t} = m_x + |m_{xy}|,\qquad m_{y,t} = m_y + |m_{xy}|`$
 
    (et la paire inférieure `b` en signe opposé), la méthode standard de décomposition de `(m_x, m_y, m_xy)` en besoins d'armatures supérieurs/inférieurs par direction.
+
 5. Flèches maximales et cartes de von Mises suivent la même machinerie d'enveloppes que les barres — la dalle participe automatiquement au P-Δ 3D et à la masse sismique.
 
 <DocMedia id="report-docx-export-flow" type="video" />

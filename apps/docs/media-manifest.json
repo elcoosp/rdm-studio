@@ -1379,6 +1379,163 @@
           }
         ]
       }
+    },
+    {
+      "id": "command-line-parser-flow",
+      "type": "video",
+      "alt": "M21 CAD command line parsing @3,0,0 relative, 6<45 polar and 6<45<30 spherical coordinates into resolved (x,y,z) metre echoes",
+      "caption": "Ligne de commande CAO M21: @3,0,0 relatif, 6<45 polaire et 6<45<30 sphérique — l'analyseur WASM renvoie le (x,y,z) résolu à 3 décimales.",
+      "fallback": "/illustrations/bento-parametric.png",
+      "capture": {
+        "route": "/geometry?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"m21-studio-panels\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"m21-command-line\"]",
+            "badge": "01 · COMMAND LINE",
+            "label": "AutoCAD-style command bar (decimal dot required)",
+            "ms": 800
+          },
+          {
+            "action": "type",
+            "selector": "[data-testid=\"m21-command-input\"]",
+            "value": "@3,0,0",
+            "badge": "02 · @ RELATIVE",
+            "label": "Relative vector 3 m along local x",
+            "ms": 700
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"m21-command-run\"]",
+            "badge": "03 · PARSE",
+            "label": "Run the WASM coordinate parser",
+            "ms": 850
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"m21-command-echo\"]",
+            "badge": "04 · (x, y, z) m",
+            "label": "Resolved coordinate echoed to 3 decimals",
+            "ms": 900
+          }
+        ]
+      }
+    },
+    {
+      "id": "dxf-v2-import-report",
+      "type": "video",
+      "alt": "DXF v2 import dialog detecting $INSUNITS, mapping layers to sections, exploding blocks, chordalising arcs and listing every skipped entity",
+      "caption": "Import DXF v2: détection $INSUNITS → mètres, mapping calques→profilés, décomposition des blocs, chordalisation des arcs et rapport entité-par-entité.",
+      "fallback": "/illustrations/tour-cad-import.png",
+      "capture": {
+        "route": "/geometry",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"persistent-stage\"]",
+        "steps": [
+          {
+            "action": "click",
+            "selector": "[data-testid=\"open-cad-import\"]",
+            "badge": "01 · DXF v2",
+            "label": "Open the DXF / IFC / SAF import dialog",
+            "ms": 850
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"cad-import-dialog\"]",
+            "badge": "02 · UNITS & LAYERS",
+            "label": "$INSUNITS → metres, layer → section wizard",
+            "ms": 900
+          },
+          {
+            "action": "pause",
+            "ms": 700
+          }
+        ]
+      }
+    },
+    {
+      "id": "model-doctor-flow",
+      "type": "video",
+      "alt": "Model doctor scanning the portal frame for 15 defect families and listing findings with fix-it buttons or the clean banner",
+      "caption": "Docteur du modèle: 15 familles de défauts (mécanismes, nœuds doublons, zéro-longueur, appuis manquants), boutons de correction et verdict propre.",
+      "fallback": "/illustrations/bento-parametric.png",
+      "capture": {
+        "route": "/geometry?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"m21-studio-panels\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"m21-doctor\"]",
+            "badge": "01 · DOCTOR",
+            "label": "Open the model doctor panel",
+            "ms": 750
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"m21-doctor-run\"]",
+            "badge": "02 · SCAN",
+            "label": "Scan 15 defect families in one click",
+            "ms": 950
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"m21-doctor-findings\"]",
+            "badge": "03 · FINDINGS",
+            "label": "Defect list with code badges & fix-it buttons",
+            "ms": 900
+          }
+        ]
+      }
+    },
+    {
+      "id": "nomenclature-flow",
+      "type": "video",
+      "alt": "Nomenclature bill of materials with total mass matching the solver to 1e-9, paint Am/V quantities and weights per storey level with centre of gravity",
+      "caption": "Nomenclature: masse totale = masse solveur à 1e-9, peinture Am/V par profil et poids par niveau avec centre de gravité, export CSV/XLSX.",
+      "fallback": "/illustrations/bento-parametric.png",
+      "capture": {
+        "route": "/geometry?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"m21-studio-panels\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"m21-nomenclature\"]",
+            "badge": "01 · BOM",
+            "label": "Open the nomenclature panel",
+            "ms": 750
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"m21-nomenclature-run\"]",
+            "badge": "02 · COMPUTE",
+            "label": "Build the bill of materials in one click",
+            "ms": 950
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"m21-nomenclature-table\"]",
+            "badge": "03 · MASS = SOLVER",
+            "label": "Total mass = solver mass to 1e-9, weights per level + CoG",
+            "ms": 900
+          }
+        ]
+      }
     }
   ]
 }

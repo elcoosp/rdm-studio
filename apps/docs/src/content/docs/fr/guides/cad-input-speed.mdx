@@ -1,57 +1,207 @@
 ---
-title: Vitesse de saisie CAO — grilles, accrochages et nomenclature
-description: Les outils M21 du dessinateur — grilles et niveaux, moteur d'accrochage, ligne de commande, arrays, générateurs, échange DXF/IFC/SAF, docteur du modèle et nomenclature.
+title: Saisie CAO — boîte à outils M21
+description: "Outils M21 du dessinateur : ligne de commande, accrochages 12 configurations, générateurs, échange DXF v2/IFC4/SAF, docteur du modèle et nomenclature."
 ---
 
 import { Card, CardGrid, Steps } from "@astrojs/starlight/components";
+import DocMedia from '../../../../components/DocMedia.astro';
 
-La vague M21 transforme la saisie : le bureau d'études modélise un hall
-complet à la vitesse d'un outil CAO, avec des vérifications d'équilibre
-et une nomenclature exportable en un clic.
+La vague de modélisation M21 transforme RDM Studio en un atelier à la
+vitesse CAO : un hall industriel complet est dessiné, équilibré, vérifié et
+quantifié à la vitesse de la frappe, sans quitter l'onglet du navigateur.
+Chaque transformation ci-dessous est une **fonction géométrique pure** sur
+les tableaux du modèle (voir `apps/web/src/modeling/cadTools.ts`, tag
+`v1.9.0`) — aucun état caché, chaque action annulable, chaque génération
+gérée par un proptest de validité.
 
-## Grilles, niveaux et accrochages
+<DocMedia id="cad-modeling-snap" type="video" />
 
-- **Grilles** (`A, B…` / `1, 2…`) et **niveaux** sont des entités de
-  première classe : déplacer un axe entraîne les nœuds attachés.
-- Le **moteur d'accrochage v2** couvre 12 configurations (nœud,
-  extrémité, milieu, intersection, perpendiculaire, parallèle,
-  extension, grille, polaire, ortho, centre, plus proche) avec priorité
-  et repères visuels.
-- La **ligne de commande** accepte les coordonnées AutoCAD
-  (`@3,0,0`, `6<45`, sphériques) — le séparateur décimal est le point.
+## Grilles, niveaux d'étages et groupes d'éléments
 
-## Édition rapide et générateurs
+Le canevas géométrique est structuré par trois entités organisationnelles de
+première classe, lues par le solveur, le générateur de charges et la
+nomenclature :
+
+- **Grilles** (`A, B…` pour les axes transversaux, `1, 2…` pour les
+  longitudinaux) : ce sont des entités vivantes. Déplacer un axe
+  **translate tous les nœuds qui lui sont liés**, donc un changement de
+  portée se propage aux poutres, aux charges et aux appuis en un seul geste.
+  Le pas de grille est de 50 mm par défaut et s'accroche à la grille
+  magnétique lorsqu'elle est active.
+- **Niveaux d'étages** (`StoreyLevels`) étiquettent chaque nœud avec une
+  cote. Le générateur de vent répartit `qp(z)` par niveau, le générateur
+  sismique déduit les forces modales par étage, et le tableau des déformées
+  compare `Δétage` à la limite ELS `h/300` niveau par niveau.
+- **Groupes d'éléments** (`MemberGroups`, panneau `member-groups-panel`) :
+  ils regroupent poutres, barres et coques en jeux nommés — *pannes*,
+  *poteaux de pont roulant*, *contreventement* — pour qu'une charge, un
+  changement de profil ou une vérification EC3 puisse cibler toute une
+  famille d'un coup. Renommez un groupe au champ `member-group-name` et
+  chaque cas de charge dépendant suit.
+
+Déplacer un axe, renommer un groupe ou modifier un niveau ne casse jamais
+une charge ou un appui attaché : les fonctions de transformation transportent
+les entités dépendantes, ce qui rend sûr le workflow *10 portiques en une
+commande* décrit plus bas.
+
+## Le moteur d'accrochage v2 — 12 configurations
+
+Le moteur d'accrochage ramène le curseur au point éligible le plus proche
+selon un ordre de priorité et des repères visuels (un marqueur Cobalt + un
+libellé de type). Les 12 configurations, par priorité décroissante :
+
+| # | Accrochage | Se déclenche quand |
+| --- | --- | --- |
+| 1 | Nœud | curseur dans le rayon d'un nœud existant |
+| 2 | Extrémité | curseur près d'une extrémité de poutre |
+| 3 | Milieu | curseur près de `beamMidpoint()` |
+| 4 | Intersection | deux poutres se croisent à la tolérance |
+| 5 | Perpendiculaire | projection orthogonale du curseur sur une poutre |
+| 6 | Parallèle | curseur aligné avec la direction d'une poutre |
+| 7 | Extension | curseur sur la droite infinie d'une poutre |
+| 8 | Grille | curseur dans le rayon d'une intersection de grille |
+| 9 | Polaire | angle arrondi à l'incrément de 15° (`snapPolar`) |
+| 10 | Ortho | `x` ou `y` verrouillé sur le dernier point |
+| 11 | Centre | centre d'un polygone fermé / d'une corde de cercle |
+| 12 | Plus proche | point le plus proche sur une poutre |
+
+L'accrochage polaire (`snapPolar(origin, cursor, 15)`) arrondit l'angle du
+curseur au pas de 15° autour du dernier point — comme un rapporteur de
+dessinateur — donc une contreventement à 45° se pose en un clic, sans
+calculatrice.
+
+## La ligne de commande — coordonnées AutoCAD dans le navigateur
+
+La barre de commande basse (`m21-command-line`) accepte les trois dialectes
+de coordonnées AutoCAD via un analyseur WASM unique
+(`feaClient.parseCommandCoordinate(input, origin, direction)`) :
+
+| Dialecte | Syntaxe | Signification |
+| --- | --- | --- |
+| Relatif | `@3,0,0` | **3 m le long du x local** depuis le dernier point. Le `@` en préfixe marque un vecteur relatif. Le séparateur décimal est le **point**, jamais la virgule — la virgule est le séparateur de champs. Une syntaxe invalide renvoie *« Syntaxe invalide (point décimal requis) »*. |
+| Polaire | `6<45` | **longueur 6 m à 45°** dans le plan de travail. Le `<` sépare la longueur de l'angle en degrés. Combinez avec l'accrochage ortho pour une panne de 6 m à la pente du faîtage. |
+| Sphérique | `6<45<30` | **longueur 6 m, azimut 45°, élévation 30°** — la forme sphérique 3D pour les diagonales de treillis spatial et les contreventements hors-plan. |
+
+L'écho (`m21-command-echo`) affiche le triplet `(x, y, z) m` résolu à trois
+décimales, pour vérifier que l'analyseur a bien compris votre intention
+avant de valider le point. Lancez une analyse avec `m21-command-run` ; le
+champ de saisie est `m21-command-input` (défaut `@3,0,0`).
+
+<DocMedia id="command-line-parser-flow" type="video" />
+
+## Édition rapide — déplacer, copier, pivoter, symétrie, array
+
+Les commandes de modification vivent dans le groupe `Modify` du registre.
+Chacune renvoie un **nouveau modèle** (cloné en profondeur), donc le journal
+d'annulation groupé revient sur toute l'édition en une seule frappe :
 
 <Steps>
-1. **Tracé continu** : polylignes → membres avec profil par défaut,
-   fermeture et « dernière segmentation » annulable.
-2. **Déplacer / copier / pivoter / symétrie** : les charges et appuis
-   attachés suivent les copies.
-3. **Arrays** linéaires, polaires et le long d'un chemin : 10 portiques
-   d'un hall en une commande.
-4. **Générateurs** : halls à cadre duopente, treillis Pratt/Howe/Warner/
-   arc, passerelles, mezzanines, cadres béton — chaque génération passe
-   le proptest de validité.
-5. **Sections** : profilés PRS soudés et caissons à 1e-9 près, membres
-   définissants (`TaperedSpec`), éditeur de sections polygonales
-   (théorème de Green + solve de Poisson pour `J`).
+1. **Tracé continu** — les polylignes deviennent des membres avec le profil
+   par défaut, la fermeture clôt la boucle, et *annuler-dernier-segment* ne
+   retire que le membre final (pas la chaîne).
+2. **Déplacer / copier / pivoter / symétrie** — les charges et appuis
+   attachés **suivent les copies**, donc la symétrie d'un portique duplique
+   aussi sa charge de vent et ses appuis de base.
+3. **Arrays** — linéaire, polaire et le long d'un chemin. Un hall à 10
+   portiques est une seule commande d'array : choisissez le portique
+   maître, donnez le compte et le pas, et le moteur d'accrochage aligne
+   chaque copie sur la grille.
+4. **Auto-découpe** — une poutre croisant un axe de grille ou une autre
+   poutre est découpée à l'intersection, donc le nœud existe avant que la
+   charge ne soit appliquée.
 </Steps>
 
-## Échange CAD/BIM
+## Générateurs paramétriques — un modèle valide par clic
 
-L'import DXF v2 détecte les unités (`$INSUNITS`), mappe les calques vers
-les profilés (assistant), décompose les blocs, chordalise les arcs et
-**liste chaque entité ignorée**. IFC4 (modèle analytique et géométrie
-extrudée) et SAF font l'aller-retour sur les 29 éprouvettes de
-`docs/fixtures/`.
+La fenêtre des générateurs (`open-parametric-generator` →
+`parametric-generator-modal`) expose les familles qui passent le proptest
+de validité dans `apps/web/src/modeling/parametricGenerators.ts`. Choisissez
+une famille au configurateur (`parametric-configurator`), observez les
+comptes de nœuds/membres en direct au `generator-preview`, puis
+`generator-replace` (remplacer le modèle courant) ou `generator-insert`
+(ajouter) :
 
-## Fiabilité
+- **Halls à cadre duopente** — portée libre, hauteur d'égout, pente du
+  versant, nombre de portiques.
+- **Treillis** — familles Pratt, Howe, Warren et arc (bow-string).
+- **Passerelles** — tabliers en treillis latéral et Warren.
+- **Mezzanines** — grilles de poutres secondaires sur poutres maîtresses.
+- **Cadres béton** — poteaux et poutres BA avec enrobage EC2.
 
-- **Docteur du modèle** : 15 familles de défauts (mécanismes, nœuds
-  doublons, zéro-longueur, appuis manquants, anomalies d'unités) avec
-  boutons de correction.
-- **Bandeau d'équilibre permanent** : ΣF appliqué vs ΣR, erreur si le
-  résidu dépasse 1e-6.
-- **Nomenclature** CSV/XLSX : la masse totale égale la masse solveur à
-  1e-9 près ; quantités de peinture (`Am/V`) et poids par niveau avec
-  centre de gravité.
+<DocMedia id="parametric-generator-flow" type="video" />
+
+## Sections — PRS, caissons, variables et polygonales
+
+- **Profils PRS soudés et caissons** calculés à `1e-9` contre le catalogue —
+  l'atelier de sections (`open-composite-section-studio`) renvoie `A`,
+  `Iy`, `Iz` exacts, les badges de classe de section (EN 1993-1-1 Tableau
+  5.2) et applique la section à la poutre sélectionnée.
+- **Membres variables** (`TaperedSpec`) : ils interpolent deux sections le
+  long de la longueur — une sablière de portique à jarret est une seule
+  spécification, pas deux poutres.
+- **Éditeur de sections polygonales** : dessinez un polygone fermé
+  quelconque ; l'aire et les moments viennent du théorème de Green, et la
+  constante de torsion `J` vient d'une résolution de Poisson sur le
+  maillage du polygone.
+
+<DocMedia id="composite-section-studio-flow" type="video" />
+
+## Échange CAO/BIM — DXF v2, IFC4, SAF
+
+La couche d'échange (`dxf_import_v2` et `import_ifc4_analysis` dans
+`crates/rdm-cad`) est vérifiée sur **29 éprouvettes** sous `docs/fixtures/`
+(15 DXF R12/AC1015, 8 IFC4 SPF, 6 SAF JSON) :
+
+- **Import DXF v2** (`open-cad-import` → `cad-import-dialog`) : il lit
+  `$INSUNITS` et convertit en mètres, mappe chaque calque vers un profil via
+  un assistant, décompose les blocs, chordalise les arcs et les cercles, et
+  **liste chaque entité ignorée** dans un rapport — rien n'est silencieusement
+  abandonné.
+- **Import IFC4** : il lit les connexions ponctuelles, les membres courbes,
+  les actions, les profilés en I, les matériaux et les membres à géométrie
+  extrudée suivant l'axe (mm → m), et émet un rapport mappé/ignoré.
+- **Aller-retour SAF et IFC4** : ils sont identiques au modèle près (11
+  tests d'intégration assertent l'équivalence au niveau de l'octet à la
+  ré-export).
+
+<DocMedia id="dxf-v2-import-report" type="video" />
+
+## Fiabilité — le docteur du modèle et la nomenclature
+
+Deux outils M21 ferment la boucle entre *dessiné vite* et *certifié juste* :
+
+### Docteur du modèle
+
+`m21-doctor-run` scanne le modèle à la recherche de **15 familles de
+défauts** — mécanismes, nœuds doublons, membres de zéro-longueur, appuis
+manquants, anomalies d'unités et dix autres — et renvoie une liste de
+constats. Les constats s'affichent au `m21-doctor-findings` avec un badge
+`code` et un bouton de correction par famille ; un modèle propre affiche le
+bandeau vert `m21-doctor-clean`. Lancez-le avant chaque résolution pour
+attraper une coquille avant le solveur.
+
+<DocMedia id="model-doctor-flow" type="video" />
+
+### Bandeau d'équilibre permanent
+
+Un bandeau permanent compare les `ΣF` appliquées aux réactions `ΣR` et
+signale une erreur dès que le résidu dépasse `1e-6` — donc un cas de charge
+déséquilibré est visible à l'étape géométrie, pas après la résolution.
+
+### Nomenclature
+
+`m21-nomenclature-run` construit le métré au `m21-nomenclature-table` : la
+**masse totale égale la masse solveur à `1e-9`** (assertée dans les tests
+lib), les quantités de peinture sont calculées par profil (`Am` pour la
+surface extérieure, `V` pour le volume), et les poids sont groupés **par
+niveau d'étage avec le centre de gravité**. Export CSV (UTF-8 BOM) ou XLSX
+en un clic.
+
+<DocMedia id="nomenclature-flow" type="video" />
+
+## Aide-mémoire clavier et palette
+
+Le registre de commandes alimente à la fois la barre d'outils et la palette
+`⌘K` (`command-palette`) ; la touche `?` ouvre l'aide-mémoire. La référence
+complète des raccourcis — `V, N, B, S, G, R, M, L, E, F, ?` — se trouve sur
+la page [Raccourcis clavier & formats](/fr/reference/keyboard-shortcuts-and-formats/).

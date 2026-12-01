@@ -13,12 +13,15 @@ Ce tutoriel couvre les deux boucles de conception « membre à membre » de RDM 
 ## Étape 1 — L'assemblage boulonné (EN 1993-1-8)
 
 1. Chargez le modèle **Portique industriel** de la galerie et ouvrez **Assemblages (EC3-1-8)** depuis l'inspecteur de l'étape 1 (`open-connection-studio`).
+
 2. Choisissez une **platine d'extrémité** étendue avec 4 rangées de boulons `M20 8.8` (`f_ub = 800 MPa`, `A_s = 245 mm²`).
+
 3. Le studio résout l'assemblage en direct : le cisaillement du groupe de boulons évalue
 
    $`F_{v,Rd} = n \cdot 0{,}6\,A\,f_{ub} / \gamma_{M2}`$
 
    selon EN 1993-1-8 §3.6 (Tableau 3.4, `γ_M2 = 1,25`), tandis que la **soudure d'angle** à gorge réduite utilise `F_{w,Rd} = f_u / (\sqrt{3}\,\beta_w\,\gamma_{M2}) \cdot a \cdot L`.
+
 4. Dépliez les lignes **CalcTrace** pour lire chaque valeur substituée — la trace est le même arbre de `CalcTraceNode` que la coque desktop et le rapport `.docx` embarquent : une vérification validée ici est reproductible dans la note exportée.
 
 <DocMedia id="connection-check-flow" type="video" />
@@ -30,6 +33,7 @@ La méthode des composants construit la rigidité initiale `S_{j,ini} = E \cdot 
 ## Étape 3 — Section composée soudée personnalisée
 
 1. Ouvrez **Studio sections composées** (`open-composite-section-studio`) sur n'importe quelle barre sélectionnée.
+
 2. Partez du preset `PRS 300`, puis modifiez ou ajoutez des platines soudées, des profilés laminés et des tubes CHS/RHS. Chaque édition relance le moteur exact :
 
    | Grandeur | Calcul moteur |

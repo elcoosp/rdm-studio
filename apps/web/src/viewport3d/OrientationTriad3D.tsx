@@ -17,6 +17,7 @@ export interface TriadControlsLike {
     targetZ: number,
     transition: boolean,
   ): Promise<boolean>;
+  rotate?(azimuthAngle: number, polarAngle: number, enableTransition: boolean): Promise<void>;
 }
 
 interface AxisSpec {
@@ -210,6 +211,9 @@ export function OrientationTriad3D({
           else if (preset === "top-xy") snapToAxis(new THREE.Vector3(0, 0, 1));
           else if (preset === "face-xz") snapToAxis(new THREE.Vector3(0, 1, 0));
           else if (preset === "side-yz") snapToAxis(new THREE.Vector3(1, 0, 0));
+        }}
+        onOrbitDelta={(dAzimuth, dPolar) => {
+          void controlsRef.current?.rotate?.(dAzimuth, dPolar, false);
         }}
         testId="spectral-view-cube"
       />

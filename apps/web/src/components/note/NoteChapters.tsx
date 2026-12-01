@@ -198,8 +198,8 @@ export function NoteChaptersPanel(): ReactElement {
             value={newTextChapter}
             onValueChange={(next) => setNewTextChapter(next ?? "")}
           >
-            <SelectTrigger className="h-7 w-40 text-[11px]" aria-label={t`Chapitre du bloc`}>
-              <SelectValue />
+            <SelectTrigger className="h-7 w-full text-[11px]" aria-label={t`Chapitre du bloc`}>
+              <SelectValue>{titleOf(newTextChapter)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {layout.map((chapter) => (

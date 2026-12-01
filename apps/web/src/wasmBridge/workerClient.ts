@@ -514,6 +514,14 @@ export interface ReproStampDto {
 
 export type EngineFn =
   | "build_combinations_v2_json"
+  | "model_doctor_findings"
+  | "nomenclature_rows"
+  | "paint_schedule_rows"
+  | "weights_by_level_payload"
+  | "parse_command_coordinate"
+  | "suggest_layer_sections"
+  | "shortcut_conflicts"
+  | "import_dxf_v2_report"
   | "member_calc_trace"
   | "compute_envelopes_json"
   | "custom_section_preview"
@@ -1369,6 +1377,55 @@ class FeaClient {
   /** v2.0.2: legacy v1 `.rdm` migration through the worker. */
   migrateProjectJson(projectJson: string): Promise<string> {
     return this.engineCall("migrate_project_json", projectJson) as Promise<string>;
+  }
+
+  /** M21.32: model-doctor findings over the current project. */
+  modelDoctorFindings(projectJson: string): Promise<unknown> {
+    return this.engineCall("model_doctor_findings", projectJson) as Promise<unknown>;
+  }
+
+  /** M21.35: nomenclature rows + mass parity payload. */
+  nomenclatureRows(projectJson: string): Promise<unknown> {
+    return this.engineCall("nomenclature_rows", projectJson) as Promise<unknown>;
+  }
+
+  /** M21.36: paint / fire-protection schedule rows. */
+  paintScheduleRows(projectJson: string): Promise<unknown> {
+    return this.engineCall("paint_schedule_rows", projectJson) as Promise<unknown>;
+  }
+
+  /** M21.37: weights by level + centre of gravity. */
+  weightsByLevel(projectJson: string): Promise<unknown> {
+    return this.engineCall("weights_by_level_payload", projectJson) as Promise<unknown>;
+  }
+
+  /** M21.03: command-line coordinate parse (`@3,0,0`, `6<45`). */
+  parseCommandCoordinate(
+    input: string,
+    base: number[],
+    dir: number[],
+  ): Promise<unknown> {
+    return this.engineCall(
+      "parse_command_coordinate",
+      input,
+      base,
+      dir,
+    ) as Promise<unknown>;
+  }
+
+  /** M21.29: shortcut conflict detection over the bindings map. */
+  shortcutConflicts(bindings: unknown): Promise<unknown> {
+    return this.engineCall("shortcut_conflicts", bindings) as Promise<unknown>;
+  }
+
+  /** M21.21: DXF v2 import report (units, layers, skipped entities). */
+  importDxfV2Report(bytes: Uint8Array): Promise<unknown> {
+    return this.engineCall("import_dxf_v2_report", bytes) as Promise<unknown>;
+  }
+
+  /** M21.21: layer → section mapping suggestions. */
+  suggestLayerSections(layers: string[]): Promise<unknown> {
+    return this.engineCall("suggest_layer_sections", layers) as Promise<unknown>;
   }
 
   /**

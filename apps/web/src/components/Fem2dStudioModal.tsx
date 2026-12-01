@@ -13,9 +13,9 @@ import { t } from "@lingui/core/macro";
 import { X } from "lucide-react";
 import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
-import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
+import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "@rdm-studio/ui/primitives";
+import { Switch } from "@rdm-studio/ui/primitives";
+import { Input } from "@rdm-studio/ui/primitives";
 import { feaClient, type Fem2dResult } from "../wasmBridge/workerClient";
 
 // --- domain model (UI units: mm / MPa / kN — spec crosses as SI) ------------

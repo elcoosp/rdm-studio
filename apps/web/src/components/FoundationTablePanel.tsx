@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, StatusBadge } from "@rdm-studio/ui/interior";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import { useProjectStore } from "@/state/projectStore";
 import { useLastReport, feaClient } from "@/wasmBridge/workerClient";
 import type { FootingDesignDto } from "@/wasmBridge/workerClient";

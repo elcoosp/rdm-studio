@@ -1,0 +1,17 @@
+[package]
+name = "rdm-trace"
+description = "Calculation Graph IR (M20.01): deterministic traceable nodes (Input, Formula, Clause, Value, Check, SourceRef) behind every note number"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+approx = { workspace = true }
+
+[lints]
+workspace = true

@@ -668,6 +668,10 @@ msgstr "Annuler"
 msgid "API & validation <0>↗</0>"
 msgstr "API & validation <0>↗</0>"
 
+#: src/releases/userChangelog.ts
+msgid "Application Desktop native & barre unifiée"
+msgstr "Application Desktop native & barre unifiée"
+
 #: src/routes/_studio/geometry.tsx
 msgid "Appliquer"
 msgstr "Appliquer"
@@ -776,6 +780,10 @@ msgstr "Assemblages EC3-1-8, convois EN 1991-2 & BIM bidirectionnel"
 #: src/releases/userChangelog.ts
 msgid "Assemblez des profilés en sections droites composées : inerties ramenées, centre de gravité et résistance combinée."
 msgstr "Assemblez des profilés en sections droites composées : inerties ramenées, centre de gravité et résistance combinée."
+
+#: src/releases/userChangelog.ts
+msgid "Atelier"
+msgstr "Atelier"
 
 #: src/releases/userChangelog.ts
 msgid "Atelier 5 étapes"
@@ -971,6 +979,10 @@ msgstr "barre"
 #: src/components/DynamicsLensModal.tsx
 msgid "Barre"
 msgstr "Barre"
+
+#: src/releases/userChangelog.ts
+msgid "Barre de titre intégrée et raccourcis clavier unifiés sur poste de travail."
+msgstr "Barre de titre intégrée et raccourcis clavier unifiés sur poste de travail."
 
 #: src/routes/_studio/geometry.tsx
 msgid "Barre de treillis (articuler N1/N2)"
@@ -1278,6 +1290,10 @@ msgid "Chaque carte de nouveauté ouvre directement l'outil correspondant avec m
 msgstr "Chaque carte de nouveauté ouvre directement l'outil correspondant avec mise en évidence pas à pas."
 
 #: src/releases/userChangelog.ts
+msgid "Chaque dialogue, champ numérique et barre d'onglets partage une architecture unique dans @rdm-studio/ui."
+msgstr "Chaque dialogue, champ numérique et barre d'onglets partage une architecture unique dans @rdm-studio/ui."
+
+#: src/releases/userChangelog.ts
 msgid "Chaque échec de calcul devient un diagnostic pédagogique : cause, membre en cause et remède 1-clic."
 msgstr "Chaque échec de calcul devient un diagnostic pédagogique : cause, membre en cause et remède 1-clic."
 
@@ -1531,8 +1547,12 @@ msgid "cliquez le plan de grille pour poser un nœud (accrochage magnétique)"
 msgstr "cliquez le plan de grille pour poser un nœud (accrochage magnétique)"
 
 #: src/releases/userChangelog.ts
-msgid "Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule, clause et pack normatif."
-msgstr "Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule, clause et pack normatif."
+msgid "Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule MathML, clause et pack normatif."
+msgstr "Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule MathML, clause et pack normatif."
+
+#: src/releases/userChangelog.ts
+#~ msgid "Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule, clause et pack normatif."
+#~ msgstr "Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule, clause et pack normatif."
 
 #: src/viewport3d/ViewportCanvas.tsx
 msgid "Cliquez une poutre pour la supprimer — Échap pour quitter"
@@ -2037,6 +2057,14 @@ msgstr "Descente de charges et dimensionnement EC2/EC7 — {0}. Réactions issue
 msgid "Description & étapes de reproduction"
 msgstr "Description & étapes de reproduction"
 
+#: src/releases/userChangelog.ts
+msgid "Design System @rdm-studio/ui & scène 3D unifiée"
+msgstr "Design System @rdm-studio/ui & scène 3D unifiée"
+
+#: src/releases/userChangelog.ts
+msgid "Desktop"
+msgstr "Desktop"
+
 #: src/components/CadToolbar.tsx
 msgid "Dessin & Transformations"
 msgstr "Dessin & Transformations"
@@ -2398,6 +2426,10 @@ msgid "Enveloppe ELU (Min/Max)"
 msgstr "Enveloppe ELU (Min/Max)"
 
 #: src/releases/userChangelog.ts
+msgid "Enveloppe Tauri v2 avec barre de titre unifiée, ouverture native du dossier d'export et sauvegarde sans crash."
+msgstr "Enveloppe Tauri v2 avec barre de titre unifiée, ouverture native du dossier d'export et sauvegarde sans crash."
+
+#: src/releases/userChangelog.ts
 msgid "Enveloppes & comparateur"
 msgstr "Enveloppes & comparateur"
 
@@ -2432,6 +2464,10 @@ msgstr "Épaisseur platine"
 #: src/components/Fem2dStudioModal.tsx
 msgid "Épaisseur t (mm)"
 msgstr "Épaisseur t (mm)"
+
+#: src/releases/userChangelog.ts
+msgid "Ergonomie native macOS & Windows"
+msgstr "Ergonomie native macOS & Windows"
 
 #: src/releases/userChangelog.ts
 msgid "Erreurs explicites"
@@ -2508,6 +2544,10 @@ msgstr "Exécution 100 % locale sans cloud"
 #: src/components/ValidationModal.tsx
 msgid "Exécution de la suite de validation…"
 msgstr "Exécution de la suite de validation…"
+
+#: src/releases/userChangelog.ts
+msgid "Exécution locale 100 % hors-ligne"
+msgstr "Exécution locale 100 % hors-ligne"
 
 #: src/components/ValidationModal.tsx
 msgid "exemples RDM – Flexion §6"
@@ -2964,8 +3004,12 @@ msgid "Grandeur sondée"
 msgstr "Grandeur sondée"
 
 #: src/releases/userChangelog.ts
-msgid "Graphe de calcul traçable, Note BET PDF/A & Visa Ed25519"
-msgstr "Graphe de calcul traçable, Note BET PDF/A & Visa Ed25519"
+msgid "Graphe de calcul traçable, Note BET PDF/A & Application Desktop v3"
+msgstr "Graphe de calcul traçable, Note BET PDF/A & Application Desktop v3"
+
+#: src/releases/userChangelog.ts
+#~ msgid "Graphe de calcul traçable, Note BET PDF/A & Visa Ed25519"
+#~ msgstr "Graphe de calcul traçable, Note BET PDF/A & Visa Ed25519"
 
 #: src/components/LicenseModal.tsx
 msgid "Gratuit — illimité"
@@ -3355,6 +3399,10 @@ msgstr "Le calcul de structures 3D aux Eurocodes, entièrement sur votre poste."
 #: src/releases/userChangelog.ts
 msgid "Le couvert, les diagrammes et le sceau SHA-256 s'impriment en vectoriel pur."
 msgstr "Le couvert, les diagrammes et le sceau SHA-256 s'impriment en vectoriel pur."
+
+#: src/releases/userChangelog.ts
+msgid "Le cube d'orientation et le cadran XYZ restent ancrés dans la vue caméra à toutes les résolutions."
+msgstr "Le cube d'orientation et le cadran XYZ restent ancrés dans la vue caméra à toutes les résolutions."
 
 #: src/releases/userChangelog.ts
 msgid "Le diagramme interactif montre la contrainte normale sur la hauteur de la section composée."
@@ -3765,6 +3813,10 @@ msgstr "MOA (maître d'ouvrage)"
 msgid "Modal f₁..f₆"
 msgstr "Modal f₁..f₆"
 
+#: src/releases/userChangelog.ts
+msgid "Modales flottantes portalisées, contrôles segmentés adaptatifs, cube d'orientation 3D recalibré et tokens sémantiques."
+msgstr "Modales flottantes portalisées, contrôles segmentés adaptatifs, cube d'orientation 3D recalibré et tokens sémantiques."
+
 #: src/components/AdvancedPanels.tsx
 #: src/routes/_studio/report.tsx
 msgid "Mode"
@@ -3908,6 +3960,10 @@ msgstr "Nappe (m)"
 #: src/routes/_marketing/index.tsx
 msgid "Naval, levage & dynamique"
 msgstr "Naval, levage & dynamique"
+
+#: src/releases/userChangelog.ts
+msgid "Navigation 3D fluide"
+msgstr "Navigation 3D fluide"
 
 #: src/components/ClimaticLoadsModal.tsx
 msgid "Neige — EN 1991-1-3"
@@ -4700,6 +4756,10 @@ msgstr "Preuve automatisée"
 msgid "Preuves techniques"
 msgstr "Preuves techniques"
 
+#: src/releases/userChangelog.ts
+msgid "Primitives partagées Swiss Metrology"
+msgstr "Primitives partagées Swiss Metrology"
+
 #: src/components/OnboardingTour.tsx
 msgid "Productivité clavier ⌘K"
 msgstr "Productivité clavier ⌘K"
@@ -5402,6 +5462,10 @@ msgstr "Solveur P-Δ tangent & optimiseur Pareto"
 #: src/routes/_marketing/index.tsx
 msgid "solveur par pas de temps"
 msgstr "solveur par pas de temps"
+
+#: src/releases/userChangelog.ts
+msgid "Solveur Rust natif multi-cœurs et export direct vers votre système de fichiers sans cloud."
+msgstr "Solveur Rust natif multi-cœurs et export direct vers votre système de fichiers sans cloud."
 
 #: src/releases/userChangelog.ts
 msgid "Solveur tangent P-Δ réel & optimiseur Pareto EC3"

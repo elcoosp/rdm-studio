@@ -61,7 +61,7 @@ test("step 2 exposes the grouped RDM 7 library and clear-all", async ({ page }) 
   }
   // The grouped library opens with its 12 presets + custom note
   // (v2.1.2: the disclosure is an ExpandablePanel — click its trigger).
-  await page.locator('[data-testid={TEST_IDS.rdm7Library}] button').first().click();
+  await page.locator(`[data-testid="${TEST_IDS.rdm7Library}"] button`).first().click();
   for (const key of [
     "simple-xy",
     "simple-xz",

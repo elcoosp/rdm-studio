@@ -203,9 +203,6 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
       onOpenChange={(next) => (next ? undefined : onClose())}
       title={t`Revue signée du modèle`}
       size="md"
-      headerExtra={
-        <span className="font-data ml-2 text-[12px] text-ink-muted">M16.43</span>
-      }
     >
       <div className="flex flex-col">
           {/* Anchor + model binding status. */}

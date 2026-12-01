@@ -104,7 +104,7 @@ function ChainNode({
         <>
           {katex !== null ? (
             <div
-              className="mt-1 overflow-x-auto"
+              className="mt-1 overflow-x-auto overflow-y-hidden py-1"
               dangerouslySetInnerHTML={{
                 __html: katex.renderToString(node.latex, {
                   throwOnError: false,

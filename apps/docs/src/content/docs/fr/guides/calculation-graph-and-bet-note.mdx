@@ -1,0 +1,50 @@
+---
+title: Graphe de calcul et note de calcul BET
+description: Tracer chaque nombre, explorer la chaîne « Pourquoi ? », exporter des notes BET (.docx / PDF/A) avec visa vérificateur Ed25519.
+---
+
+# Graphe de calcul et note de calcul BET (v3.1)
+
+Chaque nombre affiché par RDM Studio — un taux de travail η, une réaction d'appui, une masse d'acier — se résout vers un nœud d'un **graphe de calcul déterministe**. Cette page documente le modèle de graphe, l'explorateur « Pourquoi ? », l'atelier *note de calcul* BET, les indices de révision et la vérification du visa Ed25519.
+
+## Le graphe de calcul (traçabilité G9)
+
+La crate `rdm-trace` modélise les nombres d'une note en un graphe de cinq types de nœuds : **Input** (donnée du modèle ou d'un pack), **Formula** (un AST partagé rendu en MathML dans l'UI, OMML dans le `.docx`, texte dans le PDF), **Clause** (référence Eurocode avec son pack source), **Value** (grandeur intermédiaire et son unité) et **Check** (η contre une limite). Les identifiants sont adressés par contenu (`sha256(kind‖key‖payload)` tronqué à 32 caractères hexadécimaux) : le même modèle produit toujours le même graphe, sur toutes les machines.
+
+L'**audit G9** (`note_g9_audit`) parcourt chaque tableau de la note rendue et vérifie que chaque cellule numérique porte un identifiant de trace présent dans le graphe. Un nombre saisi à la main hors bloc texte libre est une violation ; les blocs de texte libre sont exclus par construction et portent un marqueur visible. L'atelier de l'étape 5 exécute cet audit côté client avant chaque export et bloque le téléchargement tant que des violations existent.
+
+## L'explorateur « Pourquoi ? »
+
+Sur la page **Résultats** (rail de diagnostic EC3) et la page **Rapport** (tableaux EC3 / ELU), chaque taux de vérification est un contrôle focalisable — cliquez dessus, ou naviguez au <kbd>Tab</kbd> puis validez avec <kbd>Entrée</kbd>, pour ouvrir le tiroir « Pourquoi ? ». Le tiroir appelle `trace_why_chain` et rend la chaîne transitive complète du nombre :
+
+1. la **vérification** elle-même (η, limite, badge de verdict),
+2. la **formule** en MathML (KaTeX) avec les valeurs substituées,
+3. chaque **donnée d'entrée** et **grandeur** intermédiaire avec son unité,
+4. la référence de **clause** avec son pack source et sa version,
+5. un badge **brouillon** quand le pack source est marqué *brouillon*.
+
+<kbd>Échap</kbd> ferme le tiroir. Le graphe vient du moteur (`trace_member_graph` pour un membre, `trace_graph_json` pour le graphe fusionné de la note) — l'interface ne recalcule jamais la physique.
+
+## L'atelier note de calcul BET (étape 5)
+
+Le rail du rapport héberge le panneau *Note de calcul BET* avec quatre onglets :
+
+| Onglet | Contenu |
+| --- | --- |
+| **Cartouche** | Projet, MOA, MOE, BET, rédacteur, vérificateur, indice, date d'édition, référence, adresse. Les champs vides se pré-remplissent depuis le profil/licence local (hors-ligne, zéro cloud). |
+| **Chapitres** | Le registre BET français de 13 chapitres (généralités → normes → matériaux → description → actions → combinaisons → modèle → résultats → vérifications ELU/ELS → assemblages → fondations → conclusions → annexe trace) avec réordonnancement clavier/glisser, formats d'impression par chapitre (A4/A3, portrait/paysage — résolus par le moteur), quatre métiers de départ (*charpente*, *levage*, *naval*, *génie civil*), le contrôle synthèse/complète de l'annexe trace et les blocs de texte libre marqués. |
+| **Révisions** | Figer les indices (A, B, C… — chaque indice fige l'empreinte SHA-256 canonique du modèle) et comparer deux indices : le moteur liste les données modifiées, les évolutions de η au-delà de 1 %, la masse et les réactions dans le *tableau des évolutions* automatique. |
+| **Export & visa** | Le garde G9, le téléchargement `.docx` natif (styles, champ TOC, pied de page x/y avec empreinte du modèle, équations OMML, tableaux à en-tête répété) et PDF/A-2b, la signature du visa vérificateur Ed25519 sur les octets rendus exacts, et le contrôle **Vérifier la note** par glisser-déposer. |
+
+## Indices de révision et diff
+
+Le bouton **Figer l'indice** photographie le modèle courant (données scalaires, carte des η, masse, réactions) sous la prochaine lettre d'indice et enregistre son empreinte de modèle. Comparer deux indices exécute `note_revision_diff`, qui liste exactement ce qui a changé : les données (ordre des clés), chaque évolution de η dont la variation relative dépasse 1 %, la masse totale et les réactions par appui.
+
+## Visa Ed25519 et vérification de note
+
+Le visa vérificateur est une signature Ed25519 locale portant l'identité de la note — référence, indice, empreinte du modèle et SHA-256 des octets rendus — dérivée d'une graine de 32 octets générée par le crypto du navigateur. La zone **Vérifier la note** recalcule l'empreinte du document contre le projet ouvert et re-vérifie la signature :
+
+- une note intacte et correspondante affiche *Note vérifiée* ;
+- un octet modifié (toute retouche post-signature) affiche **VISA INVALIDE** et une empreinte différente.
+
+Tout s'exécute localement dans le navigateur (ou le shell desktop via les commandes `note_*` identiques) — aucune note, clé ou modèle ne quitte la machine.

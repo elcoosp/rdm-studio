@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M13.09 + M16.45 — Gate G7 zero-egress network audit.
@@ -51,23 +52,23 @@ test("G7 zero-egress across solve, exports, #k= encrypted share and review", asy
   await guard.install();
 
   await page.goto("/results");
-  await expect(page.getByTestId("kpi-strip")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId(TEST_IDS.kpiStrip)).toBeVisible({ timeout: 30_000 });
 
   await page.goto("/report");
-  await expect(page.getByTestId("export-csv")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId(TEST_IDS.exportCsv)).toBeVisible({ timeout: 20_000 });
 
   // CSV + 3D HTML + PDF exports stay 100% local
   const csvDl = page.waitForEvent("download", { timeout: 30_000 });
-  await page.getByTestId("export-csv").click();
+  await page.getByTestId(TEST_IDS.exportCsv).click();
   await csvDl;
 
   const htmlDl = page.waitForEvent("download", { timeout: 30_000 });
-  await page.getByTestId("export-html-btn").click();
+  await page.getByTestId(TEST_IDS.exportHtmlBtn).click();
   await htmlDl;
 
   // M16.45: #k= encrypted share link + .rdmshare export
-  await page.getByTestId("share-encrypt-open").click();
-  const linkOutput = page.getByTestId("share-link-output");
+  await page.getByTestId(TEST_IDS.shareEncryptOpen).click();
+  const linkOutput = page.getByTestId(TEST_IDS.shareLinkOutput);
   await expect(linkOutput).toBeVisible({ timeout: 20_000 });
   const linkText = async () =>
     (await linkOutput.inputValue().catch(() => null)) ?? (await linkOutput.textContent()) ?? "";
@@ -80,13 +81,13 @@ test("G7 zero-egress across solve, exports, #k= encrypted share and review", asy
   await expect.poll(linkText, { timeout: 20_000, intervals: [250] }).toMatch(/#k=/);
 
   const shareDl = page.waitForEvent("download", { timeout: 30_000 });
-  await page.getByTestId("share-file-download").click();
+  await page.getByTestId(TEST_IDS.shareFileDownload).click();
   await shareDl;
 
   await page.keyboard.press("Escape");
 
   // Ed25519 review drawer open + sign comment
-  const reviewBtn = page.getByTestId("review-open");
+  const reviewBtn = page.getByTestId(TEST_IDS.reviewOpen);
   if (await reviewBtn.isVisible({ timeout: 3_000 }).catch(() => false)) {
     await reviewBtn.click();
     await page.keyboard.press("Escape");

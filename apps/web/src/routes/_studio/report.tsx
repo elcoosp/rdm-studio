@@ -62,6 +62,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { trackProductEvent } from "@/lib/productTelemetry";
+// M20 — "Why?" trace explorer + BET-grade note de calcul studio.
+import { WhyDrawerHost, openWhyDrawer } from "@/components/trace/WhyDrawer";
+import { BetNoteStudio } from "@/components/note/BetNoteStudio";
 
 export const Route = createFileRoute("/_studio/report")({
   staticData: {
@@ -614,8 +617,14 @@ function ReportPage() {
           </div>
 
           <ReportBuilder registerDocxExport={(fn) => (docxExportRef.current = fn)} />
+          {/* M20.12–M20.30 — the BET-grade note de calcul studio (cartouche,
+              trade presets, chapter registry, revision indices, G9 gate,
+              .docx / PDF/A exports, Ed25519 visa, verify-note dropzone). */}
+          <BetNoteStudio />
         </aside>
       </div>
+      {/* M20.10 — the "Why?" trace explorer host (report tables η cells). */}
+      <WhyDrawerHost />
     </div>
   );
 }
@@ -1231,7 +1240,7 @@ function ReportTables() {
     const byCode = new Map(
       (report?.cases ?? []).map((c) => [c.code, c.beam_end_forces as number[] | undefined]),
     );
-    const f = new Array<number>(12).fill(0);
+    const f: number[] = Array.from({ length: 12 }, () => 0);
     const base = beamIdx * 12;
     for (const [code, factor] of multipliers) {
       const forces = byCode.get(code);
@@ -1463,6 +1472,31 @@ function ReportTables() {
             t`Statut`,
           ],
           rows: ec3Rows,
+          // M20.10 — every η row opens the full traceability chain.
+          actions: (_row: string[], i: number) => {
+            const beam = uls?.beams[i];
+            if (beam === undefined) {
+              return null;
+            }
+            return (
+              <button
+                type="button"
+                data-testid={`why-report-${beam.beam_id}`}
+                title={t`Pourquoi ? — chaîne de traçabilité complète`}
+                className="font-data text-[10px] text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                onClick={() =>
+                  openWhyDrawer({
+                    beamIndex: project.structure.beams.findIndex((b) => b.id === beam.beam_id),
+                    beamId: beam.beam_id,
+                    checkName: beam.governing_check,
+                    ratio: beam.utilization,
+                  })
+                }
+              >
+                {t`Pourquoi ?`}
+              </button>
+            );
+          },
         },
         {
           title: t`Déplacements extrêmes ELS`,
@@ -1479,10 +1513,36 @@ function ReportTables() {
           title: t`Vérification ELU`,
           headers: [t`Poutre`, t`Profil`, "η", t`Statut`],
           rows: ulsRows,
+          // M20.10 — the ELU η per member resolves through the graph.
+          actions: (_row: string[], i: number) => {
+            const beam = uls?.beams[i];
+            if (beam === undefined) {
+              return null;
+            }
+            return (
+              <button
+                type="button"
+                data-testid={`why-elu-${beam.beam_id}`}
+                title={t`Pourquoi ? — chaîne de traçabilité complète`}
+                className="font-data text-[10px] text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                onClick={() =>
+                  openWhyDrawer({
+                    beamIndex: project.structure.beams.findIndex((b) => b.id === beam.beam_id),
+                    beamId: beam.beam_id,
+                    checkName: beam.governing_check,
+                    ratio: beam.utilization,
+                  })
+                }
+              >
+                {t`Pourquoi ?`}
+              </button>
+            );
+          },
         },
         { title: t`Flèches ELS (mm)`, headers: [t`Poutre`, "δ mid"], rows: slsRows },
       ].map((table) => {
         const tsv = [table.headers.join("\t"), ...table.rows.map((r) => r.join("\t"))].join("\n");
+        const actions = "actions" in table ? table.actions : undefined;
         return (
           <div key={table.title}>
             <div className="flex items-center justify-between">
@@ -1510,6 +1570,7 @@ function ReportTables() {
                       {h}
                     </th>
                   ))}
+                  {actions !== undefined ? <th className="py-0.5" aria-hidden /> : null}
                 </tr>
               </thead>
               <tbody className="font-data [font-variant-numeric:tabular-nums]">
@@ -1520,6 +1581,9 @@ function ReportTables() {
                         {cell}
                       </td>
                     ))}
+                    {actions !== undefined ? (
+                      <td className="py-0.5 pl-2">{actions(row, i)}</td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>

@@ -22,23 +22,23 @@ test.describe("v1.6.0 — persistent 3D stage", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/geometry");
     await expect(page.getByTestId(TEST_IDS.persistentStage)).toBeVisible();
-    await expect(page.locator('[data-testid={TEST_IDS.persistentStage}] canvas')).toHaveCount(1);
+    await expect(page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`)).toHaveCount(1);
 
     // Tag the canvas DOM node, then walk Steps 2→4: the SAME node must
     // serve every step (the stage never unmounts → orbit/zoom survive).
     await page.evaluate(() => {
-      const canvas = document.querySelector('[data-testid={TEST_IDS.persistentStage}] canvas');
+      const canvas = document.querySelector(`[data-testid="${TEST_IDS.persistentStage}"] canvas`);
       if (canvas !== null) {
         (canvas as HTMLCanvasElement & { __rdmId?: number }).__rdmId = 4242;
       }
     });
     for (const label of STEP_LINKS.slice(1)) {
       await gotoStep(page, label);
-      await expect(page.locator('[data-testid={TEST_IDS.persistentStage}] canvas')).toHaveCount(1);
+      await expect(page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`)).toHaveCount(1);
       const sameNode = await page.evaluate(
         () =>
           (
-            document.querySelector('[data-testid={TEST_IDS.persistentStage}] canvas') as
+            document.querySelector(`[data-testid="${TEST_IDS.persistentStage}"] canvas`) as
               | (HTMLCanvasElement & { __rdmId?: number })
               | null
           )?.__rdmId === 4242,
@@ -72,7 +72,7 @@ test.describe("v1.6.0 — security audit", () => {
     await page.goto("/geometry");
     const before = await page.evaluate(
       () =>
-        document.querySelectorAll('[data-testid={TEST_IDS.dataDock}] [data-testid={TEST_IDS.dockTabNodes}]')
+        document.querySelectorAll(`[data-testid="${TEST_IDS.dataDock}"] [data-testid="${TEST_IDS.dockTabNodes}"]`)
           .length,
     );
     void before;
@@ -141,7 +141,7 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     await page.goto("/geometry");
     // Select the first beam row.
     await page.getByTestId(TEST_IDS.dockTabBeams).click();
-    await page.locator('[data-testid={TEST_IDS.dataDock}] table tbody tr').first().click();
+    await page.locator(`[data-testid="${TEST_IDS.dataDock}"] table tbody tr`).first().click();
     await page.getByTestId(TEST_IDS.subdivideBeam).click();
     await expect(page.getByText(/discrétisée en 4 tronçons/)).toBeVisible();
     await expect(page.getByText(/Poutres \(5\)/)).toBeVisible();
@@ -151,12 +151,12 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/geometry");
     await page.getByTestId(TEST_IDS.dockTabBeams).click();
-    await page.locator('[data-testid={TEST_IDS.dataDock}] table tbody tr').first().click();
+    await page.locator(`[data-testid="${TEST_IDS.dataDock}"] table tbody tr`).first().click();
     await page.getByTestId(TEST_IDS.toggleTruss).click();
     // Articulated: all six release checkboxes of N1 become checked.
     const checked = await page.evaluate(() => {
       const boxes = document.querySelectorAll(
-        'section input[type="checkbox"][checked], [data-testid={TEST_IDS.inspectorSheet}] input[type="checkbox"]',
+        `section input[type="checkbox"][checked], [data-testid="${TEST_IDS.inspectorSheet}"] input[type="checkbox"]`,
       );
       return Array.from(boxes).filter((b) => (b as HTMLInputElement).checked).length;
     });
@@ -190,8 +190,8 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     await expect(page.getByTestId(TEST_IDS.supportRow1)).toContainText("Ux");
     // v2.1.2: the élastique section is an ExpandablePanel — click its
     // trigger button (the <summary> element is gone).
-    await page.locator('[data-testid={TEST_IDS.springSection}] button').first().click();
-    await expect(page.locator('[data-testid={TEST_IDS.springFields1}]')).toBeVisible();
+    await page.locator(`[data-testid="${TEST_IDS.springSection}"] button`).first().click();
+    await expect(page.locator(`[data-testid="${TEST_IDS.springFields1}"]`)).toBeVisible();
     await page.getByTestId(TEST_IDS.applySprings1).click();
     await expect(page.getByTestId(TEST_IDS.supportRow1)).toContainText("élastique");
     await expect(page.getByTestId(TEST_IDS.supportRow1)).toContainText("×");
@@ -291,7 +291,7 @@ test.describe("v1.6.0 — layout matrix (AGENTS.md §4)", () => {
     await expect(page.getByRole("button", { name: "Fermer", exact: true })).toHaveCount(0);
     // No white void: the drawer content fills its snapped slice.
     const voidCheck = await page.evaluate(() => {
-      const content = document.querySelector('[data-testid={TEST_IDS.inspectorSheet}]');
+      const content = document.querySelector(`[data-testid="${TEST_IDS.inspectorSheet}"]`);
       if (content === null) return null;
       const rect = content.getBoundingClientRect();
       return rect.height;

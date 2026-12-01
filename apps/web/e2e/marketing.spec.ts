@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * v2.1.0 commercial layer E2E (G6): the legal surface at `/legal` and the
@@ -13,19 +14,19 @@ test("the studio header Réglages popover opens over the 3D stage", async ({ pag
   // v2.1.2: the portal SettingsPopover is reliably clickable above the
   // persistent 3D stage (519229b audit fix).
   await page.getByRole("button", { name: /Réglages/ }).click();
-  await expect(page.getByTestId("settings-popover")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.settingsPopover)).toBeVisible();
   await expect(page.getByText("Annexe nationale")).toBeVisible();
-  await expect(page.getByTestId("settings-p-delta").getByRole("switch")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.settingsPDelta).getByRole("switch")).toBeVisible();
   await page.keyboard.press("Escape");
 });
 
 test("licence badge opens the Open Source & firm branding modal", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 900 });
   await page.goto("/legal");
-  await expect(page.getByTestId("license-badge")).toContainText("Open Source");
-  await page.getByTestId("license-badge").click();
-  await expect(page.getByTestId("license-modal")).toBeVisible();
-  await expect(page.getByTestId("license-edition")).toContainText("0 €");
+  await expect(page.getByTestId(TEST_IDS.licenseBadge)).toContainText("Open Source");
+  await page.getByTestId(TEST_IDS.licenseBadge).click();
+  await expect(page.getByTestId(TEST_IDS.licenseModal)).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.licenseEdition)).toContainText("0 €");
 });
 
 test("legal page covers LCEN, CGU/CGV, RGPD and the responsibility clause", async ({ page }) => {
@@ -41,7 +42,7 @@ test("legal page covers LCEN, CGU/CGV, RGPD and the responsibility clause", asyn
   ).toBeVisible();
   // The header hands documentation off to the Starlight package (NOT
   // bundled inside the PWA) — an external link to the docs host.
-  await expect(page.getByTestId("docs-link")).toHaveAttribute(
+  await expect(page.getByTestId(TEST_IDS.docsLink)).toHaveAttribute(
     "href",
     "https://rdm-studio-docs.vercel.app/",
   );

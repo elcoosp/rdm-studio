@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M7 (ARCHITECTURE.md section 18): mobile responsive — bottom sheet,
@@ -21,7 +22,7 @@ async function closeSheet(
   } else {
     await dragSheetClosed(page);
   }
-  await expect(page.getByTestId("inspector-sheet")).toBeHidden({ timeout: 5_000 });
+  await expect(page.getByTestId(TEST_IDS.inspectorSheet)).toBeHidden({ timeout: 5_000 });
 }
 
 test.describe("iPhone 13 viewport", () => {
@@ -32,18 +33,18 @@ test.describe("iPhone 13 viewport", () => {
     browserName,
   }) => {
     await page.goto("/geometry");
-    await expect(page.getByTestId("viewport-canvas")).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.viewportCanvas)).toBeVisible();
     // v2.0.1: the drawer is closed by default — the handle click opens it.
-    await page.getByTestId("inspector-sheet-handle").click();
-    await expect(page.getByTestId("sheet-close")).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByTestId("sheet-drag-handle")).toBeVisible();
+    await page.getByTestId(TEST_IDS.inspectorSheetHandle).click();
+    await expect(page.getByTestId(TEST_IDS.sheetClose)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId(TEST_IDS.sheetDragHandle)).toBeVisible();
 
     await closeSheet(page, browserName);
 
     // 44px touch targets across the 5-step workflow.
     await page.getByRole("link", { name: "Étape 3" }).click();
     // v2.0.2: the drawer closes on route change — the handle reopens it.
-    await page.getByTestId("inspector-sheet-handle").click();
+    await page.getByTestId(TEST_IDS.inspectorSheetHandle).click();
     await expect(
       page.getByRole("heading", { name: "Charges et combinaisons EN 1990" }),
     ).toBeVisible({ timeout: 10_000 });
@@ -51,7 +52,7 @@ test.describe("iPhone 13 viewport", () => {
     // touch stepper.
     await closeSheet(page, browserName);
     await page.locator('nav[aria-label="workflow mobile"] a').first().click();
-    await expect(page.getByTestId("viewport-canvas")).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.viewportCanvas)).toBeVisible();
   });
 
   test("100dvh shell does not overflow the visual viewport", async ({ page }) => {
@@ -72,9 +73,9 @@ test.describe("iPad Mini viewport", () => {
   // zero drawer chrome, never the phone bottom sheet.
   test("renders the docked left inspector with no drawer chrome", async ({ page }) => {
     await page.goto("/geometry");
-    await expect(page.getByTestId("inspector-sheet")).toBeVisible();
-    await expect(page.getByTestId("sheet-drag-handle")).toHaveCount(0);
-    await expect(page.getByTestId("viewport-canvas")).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.inspectorSheet)).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.sheetDragHandle)).toHaveCount(0);
+    await expect(page.getByTestId(TEST_IDS.viewportCanvas)).toBeVisible();
     await page.getByRole("link", { name: "Étape 5" }).click();
     await expect(page.getByRole("heading", { name: /Note de calcul/ })).toBeVisible();
   });

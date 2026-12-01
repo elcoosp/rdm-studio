@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M9 — RDM7 CAD Power Tools E2E (G6): 1-click topological cleanup
@@ -12,7 +13,7 @@ import { expect, test, type Page } from "@playwright/test";
 async function openStudio(page: Page, url: string): Promise<void> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url);
-  await expect(page.getByTestId("geometry-stage-slot")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.geometryStageSlot)).toBeVisible();
 }
 
 /** Counts shown in the drawer tab pills, e.g. "Nœuds (11)". */
@@ -35,7 +36,7 @@ test.describe("M9 — CAD power tools", () => {
     await page.getByLabel("Placement X (m)").fill("6");
     await page.getByLabel("Placement Y (m)").fill("0");
     await page.getByLabel("Placement Z (m)").fill("0");
-    await page.getByTestId("add-node").click();
+    await page.getByTestId(TEST_IDS.addNode).click();
     // Relier N5 → N2 creates an unsplit T-junction topology (Base UI
     // Combobox: fill filters on the RAW id, options render "N{id} · (x…)").
     const n1Input = page.getByLabel("N1", { exact: true });
@@ -46,11 +47,11 @@ test.describe("M9 — CAD power tools", () => {
     await n2Input.click();
     await n2Input.fill("5");
     await page.getByRole("option", { name: "N5" }).first().click();
-    await page.getByTestId("connect-beam").click();
+    await page.getByTestId(TEST_IDS.connectBeam).click();
     expect(await dockCount(page, "beams")).toBe(4);
 
     // 1-click Compacter: cuts the host at N5 and reports the stats.
-    await page.getByTestId("compact-model").click();
+    await page.getByTestId(TEST_IDS.compactModel).click();
     await expect(page.getByText(/Modèle compacté/)).toBeVisible();
     await expect(page.getByText(/1 poutre\(s\) découpée\(s\)/)).toBeVisible();
     // The first split child duplicates the drawn N2→N5 member (same
@@ -63,13 +64,13 @@ test.describe("M9 — CAD power tools", () => {
 
   test("Discrétiser (N tronçons) subdivides the selected member with presets", async ({ page }) => {
     await openStudio(page, "/geometry?template=continuous-beam");
-    await page.getByTestId("dock-tab-beams").click();
-    await page.locator('[data-testid="data-dock"] table tbody tr').first().click();
+    await page.getByTestId(TEST_IDS.dockTabBeams).click();
+    await page.locator('[data-testid={TEST_IDS.dataDock}] table tbody tr').first().click();
     await expect(page).toHaveURL(/beam=1/);
 
     // Quick preset 8 + confirm: beam B1 (4 m) becomes 8 collinear tronçons.
-    await page.getByTestId("subdivide-preset-8").click();
-    await page.getByTestId("subdivide-beam").click();
+    await page.getByTestId(TEST_IDS.subdividePreset8).click();
+    await page.getByTestId(TEST_IDS.subdivideBeam).click();
     await expect(page.getByText(/discrétisée en 8 tronçons/)).toBeVisible();
     expect(await dockCount(page, "nodes")).toBe(11); // 4 + 7 interior
     expect(await dockCount(page, "beams")).toBe(10); // 3 − 1 + 8 children
@@ -77,27 +78,27 @@ test.describe("M9 — CAD power tools", () => {
 
   test("Parametric library generates a portal frame (replace project)", async ({ page }) => {
     await openStudio(page, "/geometry");
-    await page.getByTestId("open-parametric-generator").click();
-    await expect(page.getByTestId("parametric-generator-modal")).toBeVisible();
-    await expect(page.getByTestId("generator-preview")).toBeVisible();
+    await page.getByTestId(TEST_IDS.openParametricGenerator).click();
+    await expect(page.getByTestId(TEST_IDS.parametricGeneratorModal)).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.generatorPreview)).toBeVisible();
 
-    await page.getByTestId("generator-replace").click();
-    await expect(page.getByTestId("parametric-generator-modal")).not.toBeVisible();
+    await page.getByTestId(TEST_IDS.generatorReplace).click();
+    await expect(page.getByTestId(TEST_IDS.parametricGeneratorModal)).not.toBeVisible();
     // Default portique: 2 columns + 1 apex = 5 nodes, 4 members, 2 bases.
     expect(await dockCount(page, "nodes")).toBe(5);
     expect(await dockCount(page, "beams")).toBe(4);
-    await page.getByTestId("dock-tab-nodes").click();
+    await page.getByTestId(TEST_IDS.dockTabNodes).click();
     // Encastrement support badges on both base nodes (N1 and N3).
-    await expect(page.getByTestId("node-support-1")).toContainText("Encastrement");
-    await expect(page.getByTestId("node-support-3")).toContainText("Encastrement");
+    await expect(page.getByTestId(TEST_IDS.nodeSupport1)).toContainText("Encastrement");
+    await expect(page.getByTestId(TEST_IDS.nodeSupport3)).toContainText("Encastrement");
   });
 
   test("Parametric library generates a Pratt truss with live preview", async ({ page }) => {
     await openStudio(page, "/geometry");
-    await page.getByTestId("open-parametric-generator").click();
-    await page.getByTestId("generator-type-truss").click();
-    await expect(page.getByTestId("generator-preview")).toContainText("nœuds");
-    await page.getByTestId("generator-replace").click();
+    await page.getByTestId(TEST_IDS.openParametricGenerator).click();
+    await page.getByTestId(TEST_IDS.generatorTypeTruss).click();
+    await expect(page.getByTestId(TEST_IDS.generatorPreview)).toContainText("nœuds");
+    await page.getByTestId(TEST_IDS.generatorReplace).click();
     // Pratt 24 m / 8 panels: 2 × 9 chord nodes, 33 members.
     expect(await dockCount(page, "nodes")).toBe(18);
     expect(await dockCount(page, "beams")).toBe(33);
@@ -110,33 +111,33 @@ test.describe("M9 — CAD power tools", () => {
   }) => {
     await openStudio(page, "/geometry?template=continuous-beam");
     // Table → 3D: clicking a beam row writes the URL selection contract.
-    await page.getByTestId("dock-tab-beams").click();
-    await page.locator('[data-testid="data-dock"] table tbody tr').nth(1).click();
+    await page.getByTestId(TEST_IDS.dockTabBeams).click();
+    await page.locator('[data-testid={TEST_IDS.dataDock}] table tbody tr').nth(1).click();
     await expect(page).toHaveURL(/beam=2/);
-    await expect(page.getByTestId("beam-id-2")).toBeVisible();
-    await expect(page.getByTestId("beam-length-2")).toContainText("4,00");
+    await expect(page.getByTestId(TEST_IDS.beamId2)).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.beamLength2)).toContainText("4,00");
 
     // 3D → table: a ?beam= deep link highlights the matching row.
     await openStudio(page, "/geometry?template=continuous-beam&beam=3");
-    await page.getByTestId("dock-tab-beams").click();
-    await expect(page.getByTestId("beam-id-3").locator("xpath=ancestor::tr")).toHaveClass(
+    await page.getByTestId(TEST_IDS.dockTabBeams).click();
+    await expect(page.getByTestId(TEST_IDS.beamId3).locator("xpath=ancestor::tr")).toHaveClass(
       /bg-accent-tint/,
     );
 
     // Nodes tab: support badge, inline coordinate editor, delete row.
     // N1 of the 3-span template is a partial clamp (Tx..Rx locked for the
     // collinear torsion guardrail — Ry/Rz free) → "Partiel" badge.
-    await page.getByTestId("dock-tab-nodes").click();
-    await expect(page.getByTestId("node-id-1")).toContainText("N1");
-    await expect(page.getByTestId("node-support-1")).toContainText("Partiel");
+    await page.getByTestId(TEST_IDS.dockTabNodes).click();
+    await expect(page.getByTestId(TEST_IDS.nodeId1)).toContainText("N1");
+    await expect(page.getByTestId(TEST_IDS.nodeSupport1)).toContainText("Partiel");
     await expect(page.getByLabel("Nœud 2 · coordonnée x")).toHaveValue(/4/);
   });
 
   test("Spreadsheet paste batch-creates nodes from tab-separated rows", async ({ page }) => {
     await openStudio(page, "/geometry?template=continuous-beam");
-    await page.getByTestId("nodes-paste-target").focus();
+    await page.getByTestId(TEST_IDS.nodesPasteTarget).focus();
     await page.evaluate(() => {
-      const target = document.querySelector('[data-testid="nodes-paste-target"]');
+      const target = document.querySelector('[data-testid={TEST_IDS.nodesPasteTarget}]');
       if (target === null) {
         throw new Error("paste target missing");
       }
@@ -154,8 +155,8 @@ test.describe("M9 — CAD power tools", () => {
 
   test("Auto-Split on Draw toggle rides the beam tool row", async ({ page }) => {
     await openStudio(page, "/geometry?template=continuous-beam");
-    await page.getByTestId("tool-beam").click();
-    await expect(page.getByTestId("auto-split-toggle")).toBeVisible();
-    await expect(page.getByTestId("auto-split-toggle")).toContainText("Auto-découpe");
+    await page.getByTestId(TEST_IDS.toolBeam).click();
+    await expect(page.getByTestId(TEST_IDS.autoSplitToggle)).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.autoSplitToggle)).toContainText("Auto-découpe");
   });
 });

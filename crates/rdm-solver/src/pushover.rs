@@ -1259,8 +1259,10 @@ mod tests {
             },
         });
         s.self_weight_enabled = false;
-        let mut params = PushoverParams::default();
-        params.max_hinges = 12;
+        let params = PushoverParams {
+            max_hinges: 12,
+            ..Default::default()
+        };
         let reference = {
             // Force the reference path by making the engine ineligible is
             // impossible on a clean model — instead re-run the event loop

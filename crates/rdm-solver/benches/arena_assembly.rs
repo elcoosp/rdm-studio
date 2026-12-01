@@ -107,6 +107,7 @@ fn grid_frame(nx: usize, ny: usize, nz: usize) -> Structure {
 /// The PRE-M19.05 lookup cost: a linear node scan per beam end (the
 /// loop body mirrors what `Structure::dof_offset` / `Structure::node`
 /// used to do for every beam of `build_elements`).
+#[allow(dead_code)]
 fn legacy_element_build(structure: &Structure) -> usize {
     let mut checksum = 0usize;
     for beam in &structure.beams {

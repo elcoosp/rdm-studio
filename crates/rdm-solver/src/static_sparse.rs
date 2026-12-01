@@ -512,7 +512,7 @@ fn solve_once(
         let mut solutions = Vec::with_capacity(cases.len());
         for case in cases {
             let rhs = assemble_case_vector(structure, elements, *case)?;
-            let displacements: Vec<f64> = (0..ndof).map(|dof| settlement_at(dof)).collect();
+            let displacements: Vec<f64> = (0..ndof).map(&settlement_at).collect();
             let mut reactions = vec![0.0f64; ndof];
             // Upper-triangle map (M18.42): each pair contributes both
             // orientation terms exactly once.

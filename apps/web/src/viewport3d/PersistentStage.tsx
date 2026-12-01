@@ -640,7 +640,7 @@ export function PersistentStage(): ReactElement {
           <div
             ref={wrapRef}
             data-testid="persistent-stage"
-            className="fixed z-10 overflow-hidden"
+            className="fixed z-10 flex flex-col overflow-hidden"
             style={{ visibility: "hidden" }}
           />
         }

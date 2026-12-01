@@ -57,7 +57,7 @@ export function BetNoteStudio(): ReactElement {
     >
       <h3 className="mb-1 flex items-center gap-1.5 text-sm font-bold">
         <NotebookPen size={16} strokeWidth={1.5} className="text-accent" aria-hidden />
-        <Trans>Note de calcul BET (v3.1)</Trans>
+        <Trans>Note de calcul BET</Trans>
       </h3>
       <p className="mb-2 text-[11px] text-ink-muted">
         <Trans>

@@ -332,11 +332,6 @@ export function OrientationTriad3D({
           </g>
         </svg>
       </div>
-      {hoveredId !== null ? (
-        <p className="font-data mt-1 rounded border border-hairline bg-panel/95 px-1.5 py-0.5 text-[10px] font-medium text-ink-primary shadow-xs">
-          {hoveredId === "iso" ? "Vue 3D Iso" : `Axe ${hoveredAxis?.label ?? ""}`}
-        </p>
-      ) : null}
     </div>
   );
 }

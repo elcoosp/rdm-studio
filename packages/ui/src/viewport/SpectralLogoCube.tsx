@@ -224,6 +224,7 @@ export function SpectralLogoCube({
   activeViewRef.current = activeView;
   const onOrbitDeltaRef = useRef(onOrbitDelta);
   onOrbitDeltaRef.current = onOrbitDelta;
+  const viewcubeSpinRef = useRef<((dx: number, dy: number, active: boolean) => void) | null>(null);
   const px = size ?? (mode === "viewcube" ? 74 : 96);
 
   useEffect(() => {
@@ -410,6 +411,12 @@ export function SpectralLogoCube({
       q1.setFromAxisAngle(Y, dx);
       q2.setFromAxisAngle(X, dy);
       userQ.premultiply(q1).premultiply(q2);
+    };
+    viewcubeSpinRef.current = (dx: number, dy: number, active: boolean) => {
+      dragging = active;
+      if (active) {
+        spin(dx, dy);
+      }
     };
 
     const onDown = (e: PointerEvent) => {
@@ -624,6 +631,7 @@ const loop = () => {
       dragStart.ly = e.clientY;
       if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) >= 4) {
         dragStart.moved = true;
+        viewcubeSpinRef.current?.(dx * 0.014, dy * 0.014, true);
         onOrbitDeltaRef.current?.(-dx * 0.012, -dy * 0.012);
       }
     };
@@ -632,6 +640,7 @@ const loop = () => {
       if (!dragStart) return;
       const { moved, preset } = dragStart;
       dragStart = null;
+      viewcubeSpinRef.current?.(0, 0, false);
       if (!moved) {
         selectFace(preset);
       }

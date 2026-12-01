@@ -420,8 +420,8 @@ export function SpectralLogoCube({
     };
     const onMove = (e: PointerEvent) => {
       if (!dragging || mode !== "hero") return;
-      vx = (e.clientX - lx) * 0.01;
 
+vx = (e.clientX - lx) * 0.01;
 vy = (e.clientY - ly) * 0.01;
 lx = e.clientX;
 ly = e.clientY;
@@ -580,13 +580,12 @@ return () => {
   renderer.dispose();
   if (el.parentNode === host) host.removeChild(el);
 };
-}, new Array<unknown>(mode, syncQuaternionRef, onSelectView) as DependencyList);
+}, Object.values({ mode, syncQuaternionRef, onSelectView }) as DependencyList);
 if (mode === "viewcube") {
   return createElement(
     "div",
     {
-      className:
-      "mb-1.5 flex flex-col items-center rounded-lg border border-hairline bg-panel/92 p-1 shadow-md backdrop-blur",
+      className: "mb-1.5 flex flex-col items-center select-none",
       "data-testid": testId,
       title: title ?? "Cube 3D RDM Studio — cliquer une face (Iso / XY / XZ / YZ)",
     },
@@ -595,7 +594,8 @@ if (mode === "viewcube") {
       {
         ref: hostRef,
         style: { width: px, height: px },
-        className: "relative overflow-hidden select-none",
+        className:
+        "relative overflow-visible select-none drop-shadow-[0_4px_10px_rgba(15,23,42,0.14)]",
       },
       createElement("img", {
           src: fallbackSrc,
@@ -608,7 +608,8 @@ if (mode === "viewcube") {
     createElement(
       "div",
       {
-        className: "mt-0.5 grid grid-cols-4 gap-0.5 border-t border-hairline pt-1",
+        className:
+        "mt-0.5 flex items-center gap-0.5 rounded-full border border-hairline bg-panel/92 px-1 py-0.5 shadow-xs backdrop-blur",
       },
       ...VIEW_BUTTONS.map((entry) => {
           const preset = entry.at(0) as SpectralCubeViewPreset;
@@ -625,7 +626,7 @@ if (mode === "viewcube") {
               "aria-pressed": active,
               onClick: () => onSelectView?.(preset),
               className:
-              "font-data rounded-xs px-1 py-0.5 text-[9px] font-semibold transition-colors " +
+              "font-data rounded-full px-1.5 py-0.5 text-[9px] font-semibold transition-colors " +
               (active
                 ? "bg-accent text-white"
                 : "text-ink-secondary hover:bg-accent-tint hover:text-accent"),

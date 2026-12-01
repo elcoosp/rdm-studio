@@ -1,4 +1,3 @@
-import { record } from "./domCaptureEngine.js";
 export type SessionEvent = { type: number; data: unknown; timestamp: number; delay?: number };
 
 export interface DiagnosticLogEntry {
@@ -61,24 +60,26 @@ export function startSessionRecorder(): void {
     pushLog("unhandled", ["UnhandledPromiseRejection:", ev.reason]);
   });
 
-  try {
-    record({
-      checkoutEveryNth: 200,
-      maskAllInputs: false,
-      recordCanvas: false,
-      emit(event: SessionEvent, isCheckout?: boolean) {
-        if (isCheckout) {
-          previousCheckout = currentCheckout;
-          currentCheckout = [];
-        }
-        currentCheckout.push(event);
-        const merged = [...previousCheckout, ...currentCheckout];
-        events = merged.length > MAX_EVENTS ? merged.slice(merged.length - MAX_EVENTS) : merged;
-      },
+  void import("rrweb")
+    .then(({ record }) => {
+      record({
+        checkoutEveryNth: 200,
+        maskAllInputs: false,
+        recordCanvas: false,
+        emit(event: SessionEvent, isCheckout?: boolean) {
+          if (isCheckout) {
+            previousCheckout = currentCheckout;
+            currentCheckout = [];
+          }
+          currentCheckout.push(event);
+          const merged = [...previousCheckout, ...currentCheckout];
+          events = merged.length > MAX_EVENTS ? merged.slice(merged.length - MAX_EVENTS) : merged;
+        },
+      });
+    })
+    .catch(() => {
+      /* gracefully ignore when blocked by browser privacy shields */
     });
-  } catch {
-    /* ignore environments without MutationObserver */
-  }
 }
 
 export function getSessionSnapshot(): {

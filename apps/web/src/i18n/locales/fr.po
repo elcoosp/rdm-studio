@@ -4034,8 +4034,8 @@ msgid "Note de calcul BET"
 msgstr "Note de calcul BET"
 
 #: src/components/note/BetNoteStudio.tsx
-msgid "Note de calcul BET (v3.1)"
-msgstr "Note de calcul BET (v3.1)"
+#~ msgid "Note de calcul BET (v3.1)"
+#~ msgstr "Note de calcul BET (v3.1)"
 
 #: src/releases/userChangelog.ts
 msgid "Note de calcul BET, indices de révision & visa"

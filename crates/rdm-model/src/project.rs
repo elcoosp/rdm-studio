@@ -518,8 +518,8 @@ mod tests {
         // v3 families default to empty.
         assert_eq!(migrated.structure.next_ids.node, 3);
         assert_eq!(migrated.structure.next_ids.member, 2);
-        assert!(migrated.structure.hinges.is_empty());
-        assert!(migrated.structure.stages.is_empty());
+        assert_eq!(migrated.structure.hinges.len(), 0);
+        assert_eq!(migrated.structure.stages.len(), 0);
         // The migration is idempotent on an already-v3 payload.
         let bytes = migrated.to_canonical_json().expect("serialize");
         let again = ProjectFile::load_json(&bytes).expect("reload");

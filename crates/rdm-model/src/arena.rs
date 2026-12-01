@@ -281,7 +281,7 @@ mod tests {
             for (op, raw) in ops {
                 match op {
                     0..=1 => {
-                        let id = arena.insert(raw as u64);
+                        let id = arena.insert(u64::from(raw));
                         prop_assert!(id > last_allocated, "ids must strictly increase");
                         last_allocated = id;
                         prop_assert!(seen.insert(id), "id {id} was reused");

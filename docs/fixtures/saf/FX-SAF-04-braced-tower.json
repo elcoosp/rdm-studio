@@ -1,0 +1,98 @@
+{
+ "model": {
+  "nodes": [
+   {
+    "id": 1,
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   {
+    "id": 2,
+    "x": 4.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   {
+    "id": 3,
+    "x": 0.0,
+    "y": 0.0,
+    "z": 8.0
+   },
+   {
+    "id": 4,
+    "x": 4.0,
+    "y": 0.0,
+    "z": 8.0
+   }
+  ],
+  "beams": [
+   {
+    "id": 1,
+    "node_start": 1,
+    "node_end": 3,
+    "section": "HEA 200",
+    "material": "S235JR",
+    "behavior": "Standard"
+   },
+   {
+    "id": 2,
+    "node_start": 2,
+    "node_end": 4,
+    "section": "HEA 200",
+    "material": "S235JR",
+    "behavior": "Standard"
+   },
+   {
+    "id": 3,
+    "node_start": 3,
+    "node_end": 4,
+    "section": "IPE 140",
+    "material": "S235JR",
+    "behavior": "Standard"
+   },
+   {
+    "id": 4,
+    "node_start": 1,
+    "node_end": 4,
+    "section": "IPE 140",
+    "material": "S235JR",
+    "behavior": "TensionOnly"
+   }
+  ],
+  "supports": [
+   {
+    "node": 1,
+    "locked": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "node": 2,
+    "locked": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   }
+  ],
+  "loads": [
+   {
+    "case": "W",
+    "kind": "Nodal",
+    "node": 4,
+    "fx": 8000.0
+   }
+  ]
+ },
+ "name": "FX-SAF-04-braced-tower",
+ "version": "1.1"
+}

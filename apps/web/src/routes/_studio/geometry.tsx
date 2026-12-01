@@ -962,31 +962,37 @@ function GeometryPage() {
                 <label className="block text-[11px] font-medium text-ink-secondary mb-1">
                   <Trans>Épaisseur (m)</Trans>
                 </label>
-                <input
-                  data-testid="surface-thickness-input"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  max="10"
+                <NumberFieldRoot
                   value={surfaceThickness}
-                  onChange={(e) => setSurfaceThickness(Number(e.target.value))}
-                  className="font-data w-full h-8 rounded-sm border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
-                />
+                  min={0.01}
+                  max={10}
+                  step={0.01}
+                  onValueChange={(v) => setSurfaceThickness(v ?? 0)}
+                >
+                  <NumberFieldInput
+                    data-testid="surface-thickness-input"
+                    aria-label={t`Épaisseur (m)`}
+                    className="bg-canvas"
+                  />
+                </NumberFieldRoot>
               </div>
               <div>
                 <label className="block text-[11px] font-medium text-ink-secondary mb-1">
                   <Trans>Taille de maille (m)</Trans>
                 </label>
-                <input
-                  data-testid="surface-mesh-size-input"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  max="5"
+                <NumberFieldRoot
                   value={surfaceMeshSize}
-                  onChange={(e) => setSurfaceMeshSize(Number(e.target.value))}
-                  className="font-data w-full h-8 rounded-sm border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
-                />
+                  min={0.01}
+                  max={5}
+                  step={0.01}
+                  onValueChange={(v) => setSurfaceMeshSize(v ?? 0)}
+                >
+                  <NumberFieldInput
+                    data-testid="surface-mesh-size-input"
+                    aria-label={t`Taille de maille (m)`}
+                    className="bg-canvas"
+                  />
+                </NumberFieldRoot>
               </div>
               <div>
                 <label className="block text-[11px] font-medium text-ink-secondary mb-1">
@@ -1059,16 +1065,19 @@ function GeometryPage() {
                 <label className="block text-[11px] font-medium text-ink-secondary mb-1">
                   <Trans>Pression (kN/m²)</Trans>
                 </label>
-                <input
-                  data-testid="surface-load-pressure-input"
-                  type="number"
-                  step="1"
-                  min="0"
-                  max="1000"
+                <NumberFieldRoot
                   value={surfaceLoadPressure}
-                  onChange={(e) => setSurfaceLoadPressure(Number(e.target.value))}
-                  className="font-data w-full h-8 rounded-sm border border-hairline bg-canvas px-2 text-[12px] text-ink-primary"
-                />
+                  min={0}
+                  max={1000}
+                  step={1}
+                  onValueChange={(v) => setSurfaceLoadPressure(v ?? 0)}
+                >
+                  <NumberFieldInput
+                    data-testid="surface-load-pressure-input"
+                    aria-label={t`Pression (kN/m²)`}
+                    className="bg-canvas"
+                  />
+                </NumberFieldRoot>
               </div>
               <div className="font-data text-[11px] text-ink-muted mt-1">
                 {(() => {
@@ -1533,7 +1542,7 @@ export function SectionDiagram({ dims }: { dims: SectionDims }) {
       data-testid="section-diagram"
     >
       <svg viewBox={`0 0 ${vbW} ${vbH}`} className="h-24 w-full" role="img" aria-label="Coupe 2D">
-        <g stroke="#1D4ED8" fill="#EFF6FF" strokeWidth="1">
+        <g stroke="var(--color-accent)" fill="var(--color-accent-tint)" strokeWidth="1">
           {isChs ? (
             <>
               <circle cx={cx} cy={cy} r={(h / 2) * scale} />
@@ -1541,7 +1550,7 @@ export function SectionDiagram({ dims }: { dims: SectionDims }) {
                 cx={cx}
                 cy={cy}
                 r={Math.max((h / 2) * scale - tf * scale, 2)}
-                fill="#F8FAFC"
+                fill="var(--color-canvas)"
               />
             </>
           ) : dims.shape === "RectangularHollow" ? (
@@ -1557,7 +1566,7 @@ export function SectionDiagram({ dims }: { dims: SectionDims }) {
                 y={cy - (h * scale) / 2 + tf * scale}
                 width={Math.max(b * scale - 2 * tw * scale, 2)}
                 height={Math.max(h * scale - 2 * tf * scale, 2)}
-                fill="#F8FAFC"
+                fill="var(--color-canvas)"
               />
             </>
           ) : dims.shape === "Channel" ? (
@@ -1574,7 +1583,7 @@ export function SectionDiagram({ dims }: { dims: SectionDims }) {
           )}
         </g>
         {/* Metric annotations (mm, JetBrains Mono, tabular). */}
-        <g stroke="#475569" strokeWidth="0.75" fill="#475569" fontSize="8">
+        <g stroke="var(--color-ink-secondary)" strokeWidth="0.75" fill="var(--color-ink-secondary)" fontSize="8">
           <line
             x1={cx + (b * scale) / 2 + 4}
             y1={cy - (h * scale) / 2}

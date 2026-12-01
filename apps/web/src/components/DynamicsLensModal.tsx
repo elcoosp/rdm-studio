@@ -10,6 +10,9 @@ import {
   StudioModal,
 } from "@rdm-studio/ui/interior";
 import {
+  Input,
+  NumberFieldInput,
+  NumberFieldRoot,
   SelectContent,
   SelectItem,
   SelectRoot,
@@ -723,28 +726,32 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
               />
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>ag (m/s²)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={ag}
                   min={0.1}
                   max={10}
                   step={0.05}
-                  onChange={(e) => setAg(Number(e.target.value) || 1)}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setAg(v);
+                  }}
+                >
+                  <NumberFieldInput aria-label="ag (m/s²)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>
                   <Trans>Graine</Trans>
                 </span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-24 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={seed}
                   min={1}
                   step={1}
-                  onChange={(e) => setSeed(Math.max(1, Math.round(Number(e.target.value) || 1)))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setSeed(Math.max(1, Math.round(v)));
+                  }}
+                >
+                  <NumberFieldInput aria-label="Graine" className="h-7 w-24 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
             </div>
             <div className="flex gap-2">
@@ -764,7 +771,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
               >
                 <Trans>Importer un accélérogramme…</Trans>
               </button>
-              <input
+              <Input
                 ref={fileInputRef}
                 type="file"
                 accept=".csv,.at2,.esm,.txt,text/*"
@@ -852,28 +859,31 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 <span>
                   <Trans>Modes</Trans>
                 </span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-12 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={nModes}
                   min={1}
                   max={6}
-                  onChange={(e) =>
-                    setNModes(Math.max(1, Math.min(6, Math.round(Number(e.target.value) || 1))))
-                  }
-                />
+                  step={1}
+                  onValueChange={(v) => {
+                    if (v !== null) setNModes(Math.max(1, Math.min(6, Math.round(v))));
+                  }}
+                >
+                  <NumberFieldInput aria-label="Modes" className="h-7 w-12 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-1 text-[12px] text-ink-secondary">
                 <span>ζ (%)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-12 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={zeta}
                   min={0}
                   max={30}
                   step={0.5}
-                  onChange={(e) => setZeta(Math.max(0, Math.min(30, Number(e.target.value) || 0)))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setZeta(Math.max(0, Math.min(30, v)));
+                  }}
+                >
+                  <NumberFieldInput aria-label="ζ (%)" className="h-7 w-12 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
             </div>
             {basis === null ? (

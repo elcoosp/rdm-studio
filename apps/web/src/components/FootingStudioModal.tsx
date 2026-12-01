@@ -4,6 +4,8 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, SegmentedControl, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import {
+  NumberFieldInput,
+  NumberFieldRoot,
   SelectContent,
   SelectItem,
   SelectRoot,
@@ -68,7 +70,7 @@ function DimLine({
         y1={y1}
         x2={x2}
         y2={y2}
-        stroke="#475569"
+        stroke="var(--color-ink-secondary)"
         strokeWidth={1}
         markerStart="url(#footDimDot)"
         markerEnd="url(#footDimDot)"
@@ -78,7 +80,7 @@ function DimLine({
         y={(y1 + y2) / 2 + labelDy}
         className="font-data"
         fontSize={10}
-        fill="#475569"
+        fill="var(--color-ink-secondary)"
       >
         {label}
       </text>
@@ -328,8 +330,8 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                         y={y0}
                         width={w}
                         height={h}
-                        fill="#EFF6FF"
-                        stroke="#0F172A"
+                        fill="var(--color-accent-tint)"
+                        stroke="var(--color-ink-primary)"
                         strokeWidth={1.5}
                       />
                       {/* Bottom rebar mesh (two layers of ticks). */}
@@ -340,7 +342,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                           y1={y}
                           x2={x0 + w - 3}
                           y2={y}
-                          stroke="#1D4ED8"
+                          stroke="var(--color-accent)"
                           strokeWidth={0.9}
                           opacity={0.85}
                         />
@@ -352,7 +354,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                           y1={y0 + 3}
                           x2={x}
                           y2={y0 + h - 3}
-                          stroke="#DC2626"
+                          stroke="var(--color-svg-danger)"
                           strokeWidth={0.9}
                           opacity={0.7}
                         />
@@ -363,8 +365,8 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                         y={130 - cl / 2}
                         width={cb}
                         height={cl}
-                        fill="#FFFFFF"
-                        stroke="#0F172A"
+                        fill="var(--color-panel)"
+                        stroke="var(--color-ink-primary)"
                         strokeWidth={1.2}
                         strokeDasharray="4 2"
                       />
@@ -392,7 +394,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                         y={y0 + h - 4}
                         className="font-data"
                         fontSize={9}
-                        fill="#1D4ED8"
+                        fill="var(--color-accent)"
                       >
                         {design !== null
                           ? `${flexL?.bars.name ?? "HA"} · e ≈ ${fr(spacingL, 0)} mm`
@@ -406,7 +408,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                           refX="2.5"
                           refY="2.5"
                         >
-                          <circle cx="2.5" cy="2.5" r="1.2" fill="#475569" />
+                          <circle cx="2.5" cy="2.5" r="1.2" fill="var(--color-ink-secondary)" />
                         </marker>
                       </defs>
                     </>
@@ -473,8 +475,8 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                         y={y0}
                         width={w}
                         height={h}
-                        fill="#EFF6FF"
-                        stroke="#0F172A"
+                        fill="var(--color-accent-tint)"
+                        stroke="var(--color-ink-primary)"
                         strokeWidth={1.5}
                       />
                       {/* Column stub. */}
@@ -483,8 +485,8 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                         y={y0 - 40}
                         width={cb}
                         height={40}
-                        fill="#FFFFFF"
-                        stroke="#475569"
+                        fill="var(--color-panel)"
+                        stroke="var(--color-ink-secondary)"
                         strokeWidth={1.2}
                       />
                       {/* Bottom bars. */}
@@ -494,7 +496,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                           cx={x}
                           cy={y0 + h - cover - phi}
                           r={Math.max(1.6, phi)}
-                          fill="#1D4ED8"
+                          fill="var(--color-accent)"
                           stroke="none"
                         />
                       ))}
@@ -503,7 +505,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                         y1={y0 + h - cover - phi}
                         x2={x0 + w - cover}
                         y2={y0 + h - cover - phi}
-                        stroke="#1D4ED8"
+                        stroke="var(--color-accent)"
                         strokeWidth={1}
                         opacity={0.6}
                       />
@@ -526,7 +528,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                         labelDx={4}
                         labelDy={12}
                       />
-                      <text x={x0 + 4} y={y0 - 6} className="font-data" fontSize={9} fill="#475569">
+                      <text x={x0 + 4} y={y0 - 6} className="font-data" fontSize={9} fill="var(--color-ink-secondary)">
                         {design !== null
                           ? `${design.flexure[0]?.bars.name ?? "HA"} · cnom = ${fr(design.cnom_mm, 0)} mm`
                           : t`Armatures — lancez le calcul`}
@@ -602,37 +604,43 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
             <div className="mt-2 grid grid-cols-2 gap-2">
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>B (m)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={bM}
                   min={0.5}
                   step={0.1}
-                  onChange={(e) => setBM(Math.max(0.5, Number(e.target.value) || 1))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setBM(Math.max(0.5, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="B (m)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>L (m)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={lM}
                   min={0.5}
                   step={0.1}
                   disabled={kind === "Strip"}
-                  onChange={(e) => setLM(Math.max(0.5, Number(e.target.value) || 1))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setLM(Math.max(0.5, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="L (m)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>h (m)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={hM}
                   min={0.2}
                   step={0.05}
-                  onChange={(e) => setHM(Math.max(0.2, Number(e.target.value) || 0.4))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setHM(Math.max(0.2, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="h (m)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>
@@ -653,27 +661,31 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 <span>
                   <Trans>Poteau B</Trans>
                 </span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={colB}
                   min={0.15}
                   step={0.05}
-                  onChange={(e) => setColB(Math.max(0.15, Number(e.target.value) || 0.4))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setColB(Math.max(0.15, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="Poteau B" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>
                   <Trans>Poteau L</Trans>
                 </span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={colL}
                   min={0.15}
                   step={0.05}
-                  onChange={(e) => setColL(Math.max(0.15, Number(e.target.value) || 0.4))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setColL(Math.max(0.15, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="Poteau L" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>
@@ -699,15 +711,17 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>fyk (MPa)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={fyk}
                   min={400}
                   max={600}
                   step={50}
-                  onChange={(e) => setFyk(Math.max(400, Number(e.target.value) || 500))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setFyk(Math.max(400, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="fyk (MPa)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>
@@ -733,107 +747,125 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>ψ₂</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={psi2}
                   min={0}
                   max={1}
                   step={0.1}
-                  onChange={(e) => setPsi2(Math.max(0, Math.min(1, Number(e.target.value) || 0)))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setPsi2(Math.max(0, Math.min(1, v)));
+                  }}
+                >
+                  <NumberFieldInput aria-label="ψ₂" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>D (m)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={foundationDepth}
                   min={0.5}
                   step={0.1}
-                  onChange={(e) => setFoundationDepth(Math.max(0.5, Number(e.target.value) || 1))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setFoundationDepth(Math.max(0.5, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="D (m)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>φ' (°)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={soilPhi}
                   min={0}
                   step={1}
-                  onChange={(e) => setSoilPhi(Math.max(0, Number(e.target.value) || 0))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setSoilPhi(Math.max(0, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="φ' (°)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>γ (kN/m³)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={soilGamma}
                   min={10}
                   step={0.5}
-                  onChange={(e) => setSoilGamma(Math.max(10, Number(e.target.value) || 18))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setSoilGamma(Math.max(10, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="γ (kN/m³)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>γ_sat (kN/m³)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={soilGammaSat}
                   min={10}
                   step={0.5}
-                  onChange={(e) => setSoilGammaSat(Math.max(10, Number(e.target.value) || 20))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setSoilGammaSat(Math.max(10, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="γ_sat (kN/m³)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>c' (kPa)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={soilC}
                   min={0}
                   step={1}
-                  onChange={(e) => setSoilC(Math.max(0, Number(e.target.value) || 0))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setSoilC(Math.max(0, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="c' (kPa)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>
                   <Trans>Épaisseur couche (m)</Trans>
                 </span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={soilThickness}
                   min={1}
                   step={0.5}
-                  onChange={(e) => setSoilThickness(Math.max(1, Number(e.target.value) || 6))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setSoilThickness(Math.max(1, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="Épaisseur couche (m)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>
                   <Trans>Nappe (m)</Trans>
                 </span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={waterDepth}
                   min={0}
                   step={0.5}
-                  onChange={(e) => setWaterDepth(Math.max(0, Number(e.target.value) || 0))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setWaterDepth(Math.max(0, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="Nappe (m)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
               <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
                 <span>Es (MPa)</span>
-                <input
-                  type="number"
-                  className="font-data h-7 w-20 rounded-sm border border-hairline bg-panel px-1 text-right text-[12px]"
+                <NumberFieldRoot
                   value={es}
                   min={1}
                   step={1}
-                  onChange={(e) => setEs(Math.max(1, Number(e.target.value) || 20))}
-                />
+                  onValueChange={(v) => {
+                    if (v !== null) setEs(Math.max(1, v));
+                  }}
+                >
+                  <NumberFieldInput aria-label="Es (MPa)" className="h-7 w-20 px-1 text-right" />
+                </NumberFieldRoot>
               </label>
             </div>
 
@@ -886,7 +918,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                           style={{
                             width: `${Math.min(100, u.ratio * 100).toFixed(0)}%`,
                             background:
-                              u.ratio > 1 ? "#DC2626" : u.ratio > 0.8 ? "#F59E0B" : "#10B981",
+                              u.ratio > 1 ? "var(--color-svg-danger)" : u.ratio > 0.8 ? "var(--color-svg-warn)" : "var(--color-svg-ok)",
                           }}
                         />
                       </div>

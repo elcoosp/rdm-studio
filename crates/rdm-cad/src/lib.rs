@@ -6,18 +6,42 @@
 //! become member segments; `LWPOLYLINE` / `POLYLINE` vertices become
 //! consecutive segments.
 
+pub mod annotations;
 pub mod bim_interop;
+pub mod bulk_edit;
+pub mod command_input;
+pub mod custom_section;
+pub mod doctor;
+pub mod dxf_export;
+pub mod dxf_import_v2;
 pub mod dxf_importer;
+pub mod edit_ops;
+pub mod generators;
+pub mod geom;
+pub mod grids;
+pub mod layers;
+pub mod modify;
 pub mod parametric;
+pub mod polygon_math;
+pub mod schedules;
+pub mod secondary;
 pub mod sections;
+pub mod selection;
+pub mod snap;
 pub mod step_importer;
+pub mod studio_tools;
+pub mod tapered;
 pub mod topology_cleaner;
+pub mod undo;
+pub mod views;
+pub mod welded_sections;
 
 pub use bim_interop::{
     export_gltf, export_ifc4_structural, export_opensees_tcl, export_saf_json, export_solver_json,
     import_ifc4_structural, import_saf_json,
 };
 pub use dxf_importer::{import_dxf, RawSegment};
+pub use edit_ops::EditError;
 pub use parametric::{generate_structure, ParametricError, ParametricParams, ParametricTemplate};
 pub use sections::{
     compute_composite_section, CompositeSectionError, CompositeSectionResult, ElementOutline,

@@ -176,10 +176,13 @@ export function WhyDrawer({
     });
     void (async () => {
       try {
-        const memberGraph =
-          target.beamIndex !== null
+        let memberGraph =
+          target.beamIndex !== null && target.beamIndex >= 0
             ? await feaClient.traceMemberGraph(project, target.beamIndex)
             : await feaClient.traceGraph(project);
+        if (memberGraph.roots.length === 0) {
+          memberGraph = await feaClient.traceGraph(project);
+        }
         if (cancelled) return;
         setGraph(memberGraph);
         // Resolve the clicked check: exact label match first, then η
@@ -230,7 +233,7 @@ export function WhyDrawer({
       }
       subtitle={t`Traçabilité complète du nombre cliqué (graphe de calcul)`}
       icon={<FileSearch size={16} strokeWidth={1.5} aria-hidden />}
-      normBadge="M20.10"
+      normBadge="EN 1993-1-1"
       size="sm"
       testId="why-drawer"
     >

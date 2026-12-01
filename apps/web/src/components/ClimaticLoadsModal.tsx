@@ -20,8 +20,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
+} from "@rdm-studio/ui/primitives";
+import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import { toast } from "sonner";
 import { useProjectStore, type LoadData } from "@/state/projectStore";
 import { feaClient, type ClimateReport } from "@/wasmBridge/workerClient";

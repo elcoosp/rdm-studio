@@ -23,10 +23,10 @@ import {
   DropdownMenuRoot,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Kbd } from "@/components/ui/kbd";
-import { Input } from "@/components/ui/input";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@/components/ui/dialog";
+} from "@rdm-studio/ui/primitives";
+import { Kbd } from "@rdm-studio/ui/primitives";
+import { Input } from "@rdm-studio/ui/primitives";
+import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import { useProjectStore } from "@/state/projectStore";
 import { useSelectedIds } from "@/hooks/useStudioQuery";
 import { useViewportStore } from "@/state/viewportStore";

@@ -4,16 +4,16 @@ import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { ProfileIpe } from "@rdm-studio/ui/icons";
 import { CopyButton, SegmentedControl, SliderDetents, StatusBadge } from "@rdm-studio/ui/interior";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@/components/ui/dialog";
+import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import {
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxRoot,
-} from "@/components/ui/combobox";
-import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
-import { Input } from "@/components/ui/input";
+} from "@rdm-studio/ui/primitives";
+import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
+import { Input } from "@rdm-studio/ui/primitives";
 import { feaClient, type CompositeSectionResult } from "@/wasmBridge/workerClient";
 import {
   useProjectStore,

@@ -65,7 +65,7 @@ test.describe("M9 — CAD power tools", () => {
   test("Discrétiser (N tronçons) subdivides the selected member with presets", async ({ page }) => {
     await openStudio(page, "/geometry?template=continuous-beam");
     await page.getByTestId(TEST_IDS.dockTabBeams).click();
-    await page.locator('[data-testid={TEST_IDS.dataDock}] table tbody tr').first().click();
+    await page.locator(`[data-testid="${TEST_IDS.dataDock}"] table tbody tr`).first().click();
     await expect(page).toHaveURL(/beam=1/);
 
     // Quick preset 8 + confirm: beam B1 (4 m) becomes 8 collinear tronçons.
@@ -112,7 +112,7 @@ test.describe("M9 — CAD power tools", () => {
     await openStudio(page, "/geometry?template=continuous-beam");
     // Table → 3D: clicking a beam row writes the URL selection contract.
     await page.getByTestId(TEST_IDS.dockTabBeams).click();
-    await page.locator('[data-testid={TEST_IDS.dataDock}] table tbody tr').nth(1).click();
+    await page.locator(`[data-testid="${TEST_IDS.dataDock}"] table tbody tr`).nth(1).click();
     await expect(page).toHaveURL(/beam=2/);
     await expect(page.getByTestId(TEST_IDS.beamId2)).toBeVisible();
     await expect(page.getByTestId(TEST_IDS.beamLength2)).toContainText("4,00");
@@ -137,7 +137,7 @@ test.describe("M9 — CAD power tools", () => {
     await openStudio(page, "/geometry?template=continuous-beam");
     await page.getByTestId(TEST_IDS.nodesPasteTarget).focus();
     await page.evaluate(() => {
-      const target = document.querySelector('[data-testid={TEST_IDS.nodesPasteTarget}]');
+      const target = document.querySelector(`[data-testid="${TEST_IDS.nodesPasteTarget}"]`);
       if (target === null) {
         throw new Error("paste target missing");
       }

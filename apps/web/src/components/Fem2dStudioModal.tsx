@@ -40,7 +40,7 @@ const MATERIALS: Record<string, { e: number; nu: number }> = {
 };
 
 /** The 5-tier thermal spectrum (cobalt → cyan → emerald → amber → crimson). */
-const FRINGE_TIERS = ["#1D4ED8", "#0891B2", "#10B981", "#F59E0B", "#DC2626"];
+const FRINGE_TIERS = ["var(--color-accent)", "#0891B2", "var(--color-svg-ok)", "var(--color-svg-warn)", "var(--color-svg-danger)"];
 
 interface PresetDef {
   id: string;
@@ -164,7 +164,7 @@ function fieldsFor(theory: Theory): { value: string; label: string; slot: number
 /** Fringe tier color for a normalized value in [0, 1]. */
 function tierColor(v: number): string {
   const clamped = Math.min(1, Math.max(0, v));
-  return FRINGE_TIERS[Math.min(FRINGE_TIERS.length - 1, Math.floor(clamped * 5))] ?? "#10B981";
+  return FRINGE_TIERS[Math.min(FRINGE_TIERS.length - 1, Math.floor(clamped * 5))] ?? "var(--color-svg-ok)";
 }
 
 interface Fem2dSpecPayload {
@@ -627,7 +627,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
                         const dx = Math.cos(theta) * len;
                         const dy = -Math.sin(theta) * len;
                         return (
-                          <g key={n} stroke="#0F172A" strokeWidth={5} opacity={0.7}>
+                          <g key={n} stroke="var(--color-ink-primary)" strokeWidth={5} opacity={0.7}>
                             <line
                               x1={c[0] * 1e3 - dx}
                               y1={c[1] * 1e3 - dy}

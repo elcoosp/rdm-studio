@@ -176,12 +176,23 @@ export function WhyDrawer({
     });
     void (async () => {
       try {
-        let memberGraph =
+        const normalizeGraph = (raw: unknown): GraphDto => {
+          const parsed = (typeof raw === "string" ? JSON.parse(raw) : raw) as GraphDto & {
+            nodes: Record<string, TraceNodeDto> | Map<string, TraceNodeDto>;
+          };
+          const nodesRecord =
+            parsed.nodes instanceof Map
+              ? Object.fromEntries(parsed.nodes.entries())
+              : parsed.nodes;
+          return { ...parsed, nodes: nodesRecord };
+        };
+        let memberGraph = normalizeGraph(
           target.beamIndex !== null && target.beamIndex >= 0
             ? await feaClient.traceMemberGraph(project, target.beamIndex)
-            : await feaClient.traceGraph(project);
+            : await feaClient.traceGraph(project),
+        );
         if (memberGraph.roots.length === 0) {
-          memberGraph = await feaClient.traceGraph(project);
+          memberGraph = normalizeGraph(await feaClient.traceGraph(project));
         }
         if (cancelled) return;
         setGraph(memberGraph);

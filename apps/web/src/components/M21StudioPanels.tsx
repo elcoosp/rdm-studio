@@ -1,7 +1,8 @@
 import { Trans } from "@lingui/react/macro";
-import { useLingui } from "@lingui/react";
+import { t } from "@lingui/core/macro";
 import type { ReactElement } from "react";
 import { useMemo, useState } from "react";
+import { Button, Input } from "@rdm-studio/ui/primitives";
 import { feaClient } from "../wasmBridge/workerClient";
 
 /**
@@ -12,8 +13,7 @@ import { feaClient } from "../wasmBridge/workerClient";
  * stays transport-blind. testIds follow the S4 contract
  * (`testIds: m21.*`).
  */
-export function M21StudioPanels(): React.ReactElement {
-  const { i18n } = useLingui();
+export function M21StudioPanels(): ReactElement {
   const [doctor, setDoctor] = useState<DoctorFinding[] | null>(null);
   const [nomenclature, setNomenclature] = useState<NomenclaturePayload | null>(
     null,
@@ -49,17 +49,20 @@ export function M21StudioPanels(): React.ReactElement {
   const runCommand = async (): Promise<void> => {
     setBusy(true);
     try {
+      const zero: [number, number, number] = [0.0, 0.0, 0.0];
+      const unitX: [number, number, number] = [1.0, 0.0, 0.0];
       const resolved = (await feaClient.parseCommandCoordinate(
         commandInput,
-        [0, 0, 0],
-        [1, 0, 0],
+        zero,
+        unitX,
       )) as number[];
-      setCommandEcho(
-        i18n.t(`Point résolu : (${resolved[0]?.toFixed(3)}, ${resolved[1]?.toFixed(3)}, ${resolved[2]?.toFixed(3)}) m`),
-      );
+      const x = resolved[0]?.toFixed(3) ?? "0.000";
+      const y = resolved[1]?.toFixed(3) ?? "0.000";
+      const z = resolved[2]?.toFixed(3) ?? "0.000";
+      setCommandEcho(t`Point résolu : (${x}, ${y}, ${z}) m`);
     } catch {
       setCommandEcho(
-        i18n.t("Saisie invalide — le séparateur décimal est le point."),
+        t`Saisie invalide — le séparateur décimal est le point.`,
       );
     } finally {
       setBusy(false);
@@ -67,16 +70,28 @@ export function M21StudioPanels(): React.ReactElement {
   };
 
   const doctorCount = useMemo(() => doctor?.length ?? 0, [doctor]);
+  const hasProject = Boolean(currentProjectJson());
 
   return (
-    <section data-testid="m21-studio-panels" aria-label="M21">
-      <div data-testid="m21-command-line">
-        <label htmlFor="m21-command-input">
+    <section
+      data-testid="m21-studio-panels"
+      aria-label="M21"
+      className="flex flex-wrap items-center gap-2 border-b border-hairline bg-panel px-3 py-1.5 text-[12px]"
+    >
+      <div
+        data-testid="m21-command-line"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        <label
+          htmlFor="m21-command-input"
+          className="text-[11px] font-medium text-ink-secondary"
+        >
           <Trans>Ligne de commande</Trans>
         </label>
-        <input
+        <Input
           id="m21-command-input"
           data-testid="m21-command-input"
+          className="font-data h-7 w-28 px-2 text-[12px]"
           value={commandInput}
           onChange={(event) => {
             setCommandInput(event.target.value);
@@ -87,8 +102,10 @@ export function M21StudioPanels(): React.ReactElement {
             }
           }}
         />
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="sm"
           data-testid="m21-command-run"
           disabled={busy}
           onClick={() => {
@@ -96,60 +113,91 @@ export function M21StudioPanels(): React.ReactElement {
           }}
         >
           <Trans>Exécuter</Trans>
-        </button>
-        <output data-testid="m21-command-echo">{commandEcho}</output>
+        </Button>
+        {commandEcho ? (
+          <output
+            data-testid="m21-command-echo"
+            className="font-data text-[11px] text-ink-secondary"
+          >
+            {commandEcho}
+          </output>
+        ) : (
+          <output data-testid="m21-command-echo" className="sr-only" />
+        )}
       </div>
 
-      <div data-testid="m21-doctor">
-        <button
+      <span className="h-4 w-px bg-hairline" aria-hidden />
+
+      <div data-testid="m21-doctor" className="flex flex-wrap items-center gap-1.5">
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           data-testid="m21-doctor-run"
-          disabled={busy || !currentProjectJson()}
+          disabled={busy || !hasProject}
           onClick={() => {
             void runDoctor(currentProjectJson());
           }}
         >
           <Trans>Docteur du modèle</Trans>
-        </button>
-        {doctor !== null && (
-          <ul data-testid="m21-doctor-findings">
+        </Button>
+        {doctor !== null && doctorCount > 0 && (
+          <ul
+            data-testid="m21-doctor-findings"
+            className="flex flex-wrap items-center gap-1.5 text-[11px] text-fail-text"
+          >
             {doctor.slice(0, 8).map((finding) => (
-              <li key={finding.code} data-finding-code={finding.code}>
+              <li
+                key={finding.code}
+                data-finding-code={finding.code}
+                className="rounded-xs border border-fail-border bg-fail-bg px-1.5 py-0.5"
+              >
                 {finding.message}
               </li>
             ))}
           </ul>
         )}
         {doctor !== null && doctorCount === 0 && (
-          <p data-testid="m21-doctor-clean">
+          <p
+            data-testid="m21-doctor-clean"
+            className="rounded-xs border border-pass-border bg-pass-bg px-1.5 py-0.5 text-[11px] font-medium text-pass-text"
+          >
             <Trans>Aucun défaut détecté.</Trans>
           </p>
         )}
       </div>
 
-      <div data-testid="m21-nomenclature">
-        <button
+      <div
+        data-testid="m21-nomenclature"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           data-testid="m21-nomenclature-run"
-          disabled={busy || !currentProjectJson()}
+          disabled={busy || !hasProject}
           onClick={() => {
             void runNomenclature(currentProjectJson());
           }}
         >
           <Trans>Nomenclature</Trans>
-        </button>
+        </Button>
         {nomenclature !== null && (
-          <table data-testid="m21-nomenclature-table">
-            <caption>
+          <table
+            data-testid="m21-nomenclature-table"
+            className="font-data border border-hairline bg-canvas text-[11px] text-ink-primary"
+          >
+            <caption className="px-1.5 py-0.5 text-left text-[11px] font-medium text-ink-secondary">
               <Trans>Masse totale nomenclature</Trans>
               : {nomenclature.total_mass_kg.toFixed(1)} kg
             </caption>
             <tbody>
               {nomenclature.rows.slice(0, 10).map((row) => (
-                <tr key={row.section_id}>
-                  <td>{row.section_id}</td>
-                  <td>{row.count}</td>
-                  <td>{row.mass_kg.toFixed(1)} kg</td>
+                <tr key={row.section_id} className="border-t border-hairline">
+                  <td className="px-1.5 py-0.5">{row.section_id}</td>
+                  <td className="px-1.5 py-0.5">{row.count}</td>
+                  <td className="px-1.5 py-0.5">{row.mass_kg.toFixed(1)} kg</td>
                 </tr>
               ))}
             </tbody>

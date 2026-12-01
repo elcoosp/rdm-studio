@@ -100,7 +100,7 @@ pub fn actions_graph(project_json: &str) -> ApiResult<Graph> {
     // Load cases present in the model (the combination builder input).
     let cases: Vec<String> = project["structure"]["loads"]
         .as_array()
-        .map(|loads| {
+        .map_or_default(|loads| {
             let mut cases: Vec<String> = loads
                 .iter()
                 .filter_map(|load| load["case"].as_str())
@@ -109,8 +109,7 @@ pub fn actions_graph(project_json: &str) -> ApiResult<Graph> {
             cases.sort();
             cases.dedup();
             cases
-        })
-        .unwrap_or_default();
+        });
     let gamma_clause = builder.clause(
         "EN 1990 §6.4.3 (6.10)",
         "Combinaisons d'actions fondamentales",
@@ -505,15 +504,78 @@ pub fn g9_audit_request(
 ) -> Result<Vec<rdm_note::g9::G9Violation>, rdm_note::NoteError> {
     let request: serde_json::Value = serde_json::from_str(request_json)
         .map_err(|e| rdm_note::NoteError::Serialization(e.to_string()))?;
+    let document = note_document_from_request(request_json)?;
+    let graph = request_note_graph(&request)?;
+    Ok(rdm_note::g9::audit_note(&document, &graph))
+}
+
+/// The G9-complete graph of one note request: the merged calculation
+/// graph PLUS the solver-output nodes the note prints (support reactions
+/// `N{id}/{combo}/{component}`, steel mass `inputs/mass`, conclusions
+/// `conclusions/eta-max`) — keyed EXACTLY as the tables render them, so
+/// every traced cell of the rendered note resolves (M20.09/M20.24/M20.25).
+fn request_note_graph(
+    request: &serde_json::Value,
+) -> Result<rdm_trace::Graph, rdm_note::NoteError> {
     let project_json = request["project"]
         .as_str()
         .ok_or_else(|| rdm_note::NoteError::Serialization("missing project".to_owned()))?;
-    let document = note_document_from_request(request_json)?;
-    let graph =
+    let graph_json =
         full_note_graph(project_json).map_err(|e| rdm_note::NoteError::Serialization(e.message))?;
-    let graph: rdm_trace::Graph = serde_json::from_str(&graph)
+    let mut graph: rdm_trace::Graph = serde_json::from_str(&graph_json)
         .map_err(|e| rdm_note::NoteError::Serialization(e.to_string()))?;
-    Ok(rdm_note::g9::audit_note(&document, &graph))
+    if let Some(reactions) = request["reactions"].as_object() {
+        for (key, value) in reactions {
+            let Some(value) = value.as_f64() else {
+                continue;
+            };
+            let id = key.clone();
+            graph
+                .nodes
+                .entry(id.clone())
+                .or_insert_with(|| rdm_trace::Node::Value {
+                    id,
+                    key: key.clone(),
+                    label: format!("Réaction {key}"),
+                    value,
+                    unit: "N".to_owned(),
+                    origin: None,
+                });
+        }
+    }
+    if let Some(mass) = request["mass_kg"].as_f64()
+        && mass > 0.0
+    {
+        graph
+            .nodes
+            .entry("inputs/mass".to_owned())
+            .or_insert_with(|| rdm_trace::Node::Value {
+                id: "inputs/mass".to_owned(),
+                key: "inputs/mass".to_owned(),
+                label: "Masse de la structure (catalogue)".to_owned(),
+                value: mass,
+                unit: "kg".to_owned(),
+                origin: None,
+            });
+    }
+    // The conclusions η-max cell (M20.25): the worst graph-root η.
+    let max_eta = graph
+        .roots
+        .iter()
+        .filter_map(|root| graph.get(root).and_then(rdm_trace::Node::eta))
+        .fold(0.0_f64, f64::max);
+    graph
+        .nodes
+        .entry("conclusions/eta-max".to_owned())
+        .or_insert_with(|| rdm_trace::Node::Value {
+            id: "conclusions/eta-max".to_owned(),
+            key: "conclusions/eta-max".to_owned(),
+            label: "Taux de travail maximal".to_owned(),
+            value: max_eta,
+            unit: "-".to_owned(),
+            origin: None,
+        });
+    Ok(graph)
 }
 
 /// Builds the [`rdm_note::model::NoteDocument`] from the request JSON
@@ -531,13 +593,7 @@ pub fn note_document_from_request(
     use rdm_note::note::{NoteInputs, VerdictRow, build_note};
     let request: serde_json::Value = serde_json::from_str(request_json)
         .map_err(|e| rdm_note::NoteError::Serialization(e.to_string()))?;
-    let project_json = request["project"]
-        .as_str()
-        .ok_or_else(|| rdm_note::NoteError::Serialization("missing project".to_owned()))?;
-    let graph =
-        full_note_graph(project_json).map_err(|e| rdm_note::NoteError::Serialization(e.message))?;
-    let graph: rdm_trace::Graph = serde_json::from_str(&graph)
-        .map_err(|e| rdm_note::NoteError::Serialization(e.to_string()))?;
+    let graph = request_note_graph(&request)?;
     let locale = match request["locale"].as_str().unwrap_or("fr") {
         "en" => NoteLocale::En,
         _ => NoteLocale::Fr,
@@ -553,7 +609,8 @@ pub fn note_document_from_request(
         packs: Vec::new(),
         mass_kg: request["mass_kg"].as_f64().unwrap_or(0.0),
         free_texts: serde_json::from_value(request["free_texts"].clone()).unwrap_or_default(),
-        figures: Vec::new(),
+        figures: serde_json::from_value(request["figures"].clone()).unwrap_or_default(),
+        annex_full: request["annex_full"].as_bool().unwrap_or(false),
     };
     // Verdicts fall back to the graph roots when the request carries none.
     if inputs.verdicts.is_empty() {
@@ -685,5 +742,43 @@ mod tests {
             }
         }
         assert_ne!(graph.roots.len(), 0);
+    }
+
+    /// M20.09/M20.24/M20.25 — a complete note request (reactions, mass,
+    /// graph verdicts) audits G9-GREEN: every traced cell of the rendered
+    /// note resolves to a node of `request_note_graph`.
+    #[test]
+    fn note_request_from_the_app_audits_g9_green() {
+        let project = beam_project();
+        let request = serde_json::json!({
+            "project": project,
+            "locale": "fr",
+            "indice": "B",
+            "cartouche": {
+                "projet": "Halle de stockage",
+                "bet": "BET Structures & Métal",
+                "verificateur": "A. Diallo",
+                "reference": "BET-2026-0142-NA",
+            },
+            "reactions": {
+                "N1/ELU/Rz": 42_000.0,
+                "N1/ELS/Rz": 30_500.0,
+            },
+            "mass_kg": 1234.5,
+            "annex_full": true,
+            "packs": [
+                { "pack": "EN 1993-1-1", "version": "2005", "draft": false },
+                { "pack": "NF EN 1991-1-3/NA", "version": "NA 2014", "draft": true },
+            ],
+        });
+        let violations = g9_audit_request(&request.to_string()).expect("audit runs");
+        assert!(
+            violations.is_empty(),
+            "the app-shaped note must be fully traceable: {violations:?}"
+        );
+        // Both engines render a real document from the same request.
+        let docx = render_note_bytes(&request.to_string(), NoteFormat::Docx).expect("docx");
+        let pdf = render_note_bytes(&request.to_string(), NoteFormat::Pdf).expect("pdf");
+        assert!(docx.len() > 512 && pdf.len() > 512);
     }
 }

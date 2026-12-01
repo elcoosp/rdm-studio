@@ -1,0 +1,20 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('RDM Studio M21 fixture: exporter-shaped round-trip file'),'2;1');
+FILE_NAME('FX-IFC-08-exporter-shape.ifc','2026-12-01T09:00:00',('RDM Studio'),
+('rdm-studio'),'RDM Studio M21','RDM Studio','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCPROJECT('GUID-1',$,'Hall 24',$,$,$,$,$,$);
+#3=IFCSITE('GUID-3',#1,'Hall 24','Site',$,$,$,$,$,0.,$,$,$,$,$);
+#4=IFCBUILDING('GUID-4',#3,'Hall 24','Building',$,$,$,$,$,$,$);
+#5=IFCBUILDINGSTOREY('GUID-5',#4,'Hall 24','Storey 0',$,$,$,$,$,0.,$,$);
+#10=IFCCARTESIANPOINT((0.0000,0.0000,0.0000));
+#11=IFCBUILDINGELEMENTPROXY('GUID-N1',#5,'N1',$,$,$,$,#10,$);
+#12=IFCCARTESIANPOINT((24000.0000,0.0000,0.0000));
+#13=IFCBUILDINGELEMENTPROXY('GUID-N2',#5,'N2',$,$,$,$,#12,$);
+#30=IFCBEAM('GUID-B1',#5,'B1',$,'IPE 200 | S235JR',$,$,#10,#12,$);
+#40=IFCANNOTATION('GUID-L1',#5,'Load G 1',$,$,$,$);
+ENDSEC;
+END-ISO-10303-21;

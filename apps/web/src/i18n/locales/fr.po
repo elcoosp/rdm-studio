@@ -16,6 +16,7 @@ msgstr "_-Z5u4"
 msgid " Mécanisme à λ = {collapseLabel}"
 msgstr " Mécanisme à λ = {collapseLabel}"
 
+#: src/components/note/NoteExportPanel.tsx
 #: src/routes/_studio/report.tsx
 msgid ".docx téléchargé"
 msgstr ".docx téléchargé"
@@ -76,6 +77,11 @@ msgstr "{0} nœuds · {1} poutres ajoutés"
 #: src/routes/_studio/loads.tsx
 msgid "{0} travées · {1} sous-cas générés (damier EN 1990)"
 msgstr "{0} travées · {1} sous-cas générés (damier EN 1990)"
+
+#. placeholder {0}: g9.length
+#: src/components/note/NoteExportPanel.tsx
+msgid "{0} violation(s) G9 — export bloqué :"
+msgstr "{0} violation(s) G9 — export bloqué :"
 
 #: src/routes/_studio/results.tsx
 msgid "← Configurer les liaisons"
@@ -528,6 +534,10 @@ msgstr "Activer l'outil de dalle et voile 3D"
 msgid "Activer Plan 2D & recalculer"
 msgstr "Activer Plan 2D & recalculer"
 
+#: src/components/note/BetNoteStudio.tsx
+msgid "Adresse / contact"
+msgstr "Adresse / contact"
+
 #: src/components/StudioM12Panels.tsx
 msgid "affecter la sélection"
 msgstr "affecter la sélection"
@@ -543,6 +553,10 @@ msgstr "Ajouter"
 #: src/routes/_studio/loads.tsx
 msgid "Ajouter la charge"
 msgstr "Ajouter la charge"
+
+#: src/components/note/NoteChapters.tsx
+msgid "Ajouter le bloc"
+msgstr "Ajouter le bloc"
 
 #: src/routes/_studio/loads.tsx
 msgid "Ajouter le cas"
@@ -627,6 +641,18 @@ msgstr "Annexe nationale"
 #: src/components/OnboardingTour.tsx
 msgid "Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 49 / 49 benchmarks analytiques vérifie le solveur."
 msgstr "Annexe nationale (FR / BE / DE / UK / EN), méthode EN 1990 6.10 ou 6.10a/b, cisaillement Timoshenko, P-Δ second ordre — et la suite de validation 49 / 49 benchmarks analytiques vérifie le solveur."
+
+#: src/components/note/NoteChapters.tsx
+msgid "Annexe traçabilité"
+msgstr "Annexe traçabilité"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Annexe trace complète — chaque chaîne est imprimée (A3 paysage)."
+msgstr "Annexe trace complète — chaque chaîne est imprimée (A3 paysage)."
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Annexe trace synthèse — racines du graphe uniquement."
+msgstr "Annexe trace synthèse — racines du graphe uniquement."
 
 #: src/components/CadImportDialog.tsx
 #: src/components/CadToolbar.tsx
@@ -719,6 +745,10 @@ msgstr "Appuis de bord (Sud · Est · Nord · Ouest)"
 msgid "Appuis RDM 7 préconfigurés (encastrement, glissant-z…) éditables en un clic depuis la bibliothèque."
 msgstr "Appuis RDM 7 préconfigurés (encastrement, glissant-z…) éditables en un clic depuis la bibliothèque."
 
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Après"
+msgstr "Après"
+
 #: src/components/FootingStudioModal.tsx
 msgid "Armatures — lancez le calcul"
 msgstr "Armatures — lancez le calcul"
@@ -787,6 +817,10 @@ msgstr "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout l
 msgid "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire est signé (Ed25519) et lié à l'empreinte du modèle."
 msgstr "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire est signé (Ed25519) et lié à l'empreinte du modèle."
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Aucun document rendu"
+msgstr "Aucun document rendu"
+
 #: src/components/StudioM12Panels.tsx
 msgid "Aucun groupe — sélectionnez plusieurs barres (Maj+clic) puis créez un groupe nommé."
 msgstr "Aucun groupe — sélectionnez plusieurs barres (Maj+clic) puis créez un groupe nommé."
@@ -816,6 +850,10 @@ msgstr "Aucun SDK d'analytics, aucun rapport de crash automatique"
 msgid "Aucun serveur de licence : la clé est vérifiée hors ligne dans le navigateur."
 msgstr "Aucun serveur de licence : la clé est vérifiée hors ligne dans le navigateur."
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Aucun visa incorporé — vérifiez le fichier signé (.visa.json)."
+msgstr "Aucun visa incorporé — vérifiez le fichier signé (.visa.json)."
+
 #: src/routes/_studio/loads.tsx
 msgid "Aucune charge définie — choisissez un scénario d'accélération ou ajoutez une charge."
 msgstr "Aucune charge définie — choisissez un scénario d'accélération ou ajoutez une charge."
@@ -835,6 +873,10 @@ msgstr "Aucune donnée ne quitte cette machine — <0>en savoir plus</0>"
 #: src/releases/userChangelog.ts
 msgid "Aucune donnée ne quitte votre poste : calcul f64, chiffrement et exports restent locaux."
 msgstr "Aucune donnée ne quitte votre poste : calcul f64, chiffrement et exports restent locaux."
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Aucune évolution entre ces deux indices."
+msgstr "Aucune évolution entre ces deux indices."
 
 #: src/components/FeedbackModal.tsx
 msgid "Aucune piste vidéo rrweb dans ce fichier."
@@ -868,10 +910,35 @@ msgstr "Aucune travée continue détectée (barres alignées X + appuis Uz)"
 msgid "Aucune URL distante dans les JS/WASM/HTML/polices/icônes livrées"
 msgstr "Aucune URL distante dans les JS/WASM/HTML/polices/icônes livrées"
 
+#: src/releases/userChangelog.ts
+msgid "Aucune valeur non tracée ne peut être exportée dans la note de calcul."
+msgstr "Aucune valeur non tracée ne peut être exportée dans la note de calcul."
+
+#: src/components/trace/WhyDrawer.tsx
+msgid "Aucune vérification tracée pour cette sélection."
+msgstr "Aucune vérification tracée pour cette sélection."
+
+#: src/releases/userChangelog.ts
+msgid "Audit de traçabilité G9"
+msgstr "Audit de traçabilité G9"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Audit G9 — traçabilité des nombres"
+msgstr "Audit G9 — traçabilité des nombres"
+
 #: src/routes/_marketing/privacy.tsx
 msgid "Audit statique des livrables"
 msgstr "Audit statique des livrables"
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Audit terminé"
+msgstr "Audit terminé"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Audit…"
+msgstr "Audit…"
+
+#: src/components/note/NoteRevisionsPanel.tsx
 #: src/routes/_studio/report.tsx
 msgid "Auteur"
 msgstr "Auteur"
@@ -888,6 +955,10 @@ msgstr "Auto-flambement EC3 (α_cr)"
 #: src/releases/userChangelog.ts
 msgid "Auto-flambement α_cr & Pushover plastique"
 msgstr "Auto-flambement α_cr & Pushover plastique"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Avant"
+msgstr "Avant"
 
 #: src/i18n/directorCatalog.ts
 msgid "Badges de classe de section (Tableau 5.2)"
@@ -941,6 +1012,10 @@ msgstr "benchmarks passent"
 msgid "Bernoulli"
 msgstr "Bernoulli"
 
+#: src/components/note/BetNoteStudio.tsx
+msgid "BET"
+msgstr "BET"
+
 #: src/components/FootingStudioModal.tsx
 msgid "Béton"
 msgstr "Béton"
@@ -974,6 +1049,10 @@ msgstr "Bibliothèque RDM 7 (12 appuis groupés)"
 msgid "BIM bidirectionnel"
 msgstr "BIM bidirectionnel"
 
+#: src/components/note/NoteChapters.tsx
+msgid "Blocs de texte libre (hors traçabilité, marqués dans la note)"
+msgstr "Blocs de texte libre (hors traçabilité, marqués dans la note)"
+
 #: src/routes/_studio/supports.tsx
 msgid "Bloquez d'abord un DDL : le déplacement imposé s'applique aux DDL verrouillés."
 msgstr "Bloquez d'abord un DDL : le déplacement imposé s'applique aux DDL verrouillés."
@@ -993,6 +1072,10 @@ msgstr "Branding du bureau d'études — 29 €/mois"
 #: src/components/LicenseModal.tsx
 msgid "Branding enregistré"
 msgstr "Branding enregistré"
+
+#: src/components/trace/WhyDrawer.tsx
+msgid "brouillon"
+msgstr "brouillon"
 
 #: src/components/FeedbackModal.tsx
 msgid "Bug / Anomalie"
@@ -1098,6 +1181,18 @@ msgstr "Cartographie des contraintes"
 msgid "Cartographie Von Mises & flèches"
 msgstr "Cartographie Von Mises & flèches"
 
+#: src/components/note/BetNoteStudio.tsx
+msgid "Cartouche"
+msgstr "Cartouche"
+
+#: src/releases/userChangelog.ts
+msgid "Cartouche firme, chapitres métiers, diff automatique entre indices, export DOCX/PDF/A et signature Ed25519."
+msgstr "Cartouche firme, chapitres métiers, diff automatique entre indices, export DOCX/PDF/A et signature Ed25519."
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Cartouche, indices de révision, visa vérificateur et traçabilité G9 — chaque nombre du document résout vers le graphe de calcul."
+msgstr "Cartouche, indices de révision, visa vérificateur et traçabilité G9 — chaque nombre du document résout vers le graphe de calcul."
+
 #: src/routes/_studio/loads.tsx
 msgid "Cas"
 msgstr "Cas"
@@ -1138,6 +1233,10 @@ msgstr "Certificat de Validation Analytique"
 msgid "CGU & CGV"
 msgstr "CGU & CGV"
 
+#: src/releases/userChangelog.ts
+msgid "Chaîne de justification complète"
+msgstr "Chaîne de justification complète"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Champ de charge (kN ou MPa)"
 msgstr "Champ de charge (kN ou MPa)"
@@ -1157,6 +1256,14 @@ msgstr "Champs d'accélération 3D roulis / tangage / levage, analyse modale f�
 #: src/components/OptimizerModal.tsx
 msgid "Changer de profil (+2 tailles)"
 msgstr "Changer de profil (+2 tailles)"
+
+#: src/components/note/NoteChapters.tsx
+msgid "Chapitre du bloc"
+msgstr "Chapitre du bloc"
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Chapitres"
+msgstr "Chapitres"
 
 #: src/releases/userChangelog.ts
 msgid "Chaque appui expose ses 6 degrés de liberté et ses raideurs de ressort optionnelles."
@@ -1198,6 +1305,10 @@ msgstr "Chaque modèle d'ouverture est un vrai projet de bureau d'études : choi
 msgid "Chaque solveur est confronté aux solutions analytiques exactes et aux clauses Eurocode."
 msgstr "Chaque solveur est confronté aux solutions analytiques exactes et aux clauses Eurocode."
 
+#: src/releases/userChangelog.ts
+msgid "Chaque vérification Eurocode relie la valeur affichée aux hypothèses, formules et clauses d'origine."
+msgstr "Chaque vérification Eurocode relie la valeur affichée aux hypothèses, formules et clauses d'origine."
+
 #: src/i18n/directorCatalog.ts
 msgid "Charge de neige s = μ1·Ce·Ct·sk"
 msgstr "Charge de neige s = μ1·Ce·Ct·sk"
@@ -1225,6 +1336,10 @@ msgstr "Charge utile illisible (JSON)."
 #: src/components/CalcTraceTree.tsx
 msgid "Chargement de KaTeX…"
 msgstr "Chargement de KaTeX…"
+
+#: src/components/note/NoteChapters.tsx
+msgid "Chargement du registre…"
+msgstr "Chargement du registre…"
 
 #: src/routes/_studio/report.tsx
 msgid "Chargements EN 1991"
@@ -1386,13 +1501,26 @@ msgstr "clause d'ingénieur incluse."
 msgid "Clause de Responsabilité Technique Ingénieur"
 msgstr "Clause de Responsabilité Technique Ingénieur"
 
+#: src/components/trace/WhyDrawer.tsx
+msgid "Clause normative"
+msgstr "Clause normative"
+
 #: src/components/ValidationModal.tsx
 msgid "clauses EN 1993-1-1"
 msgstr "clauses EN 1993-1-1"
 
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Clé"
+msgstr "Clé"
+
 #: src/releases/userChangelog.ts
 msgid "Clé de licence locale, empreinte machine et branding personnalisé de la note de calcul."
 msgstr "Clé de licence locale, empreinte machine et branding personnalisé de la note de calcul."
+
+#. placeholder {0}: visa.public_key_hex.slice(0, 12)
+#: src/components/note/NoteExportPanel.tsx
+msgid "Clé publique {0}…"
+msgstr "Clé publique {0}…"
 
 #: src/routes/_studio/geometry.tsx
 msgid "cliquez deux nœuds pour relier (N départ cyan)"
@@ -1401,6 +1529,10 @@ msgstr "cliquez deux nœuds pour relier (N départ cyan)"
 #: src/routes/_studio/geometry.tsx
 msgid "cliquez le plan de grille pour poser un nœud (accrochage magnétique)"
 msgstr "cliquez le plan de grille pour poser un nœud (accrochage magnétique)"
+
+#: src/releases/userChangelog.ts
+msgid "Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule, clause et pack normatif."
+msgstr "Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule, clause et pack normatif."
 
 #: src/viewport3d/ViewportCanvas.tsx
 msgid "Cliquez une poutre pour la supprimer — Échap pour quitter"
@@ -1484,6 +1616,14 @@ msgstr "Compacter le modèle"
 #: src/releases/userChangelog.ts
 msgid "Comparateur de scénarios"
 msgstr "Comparateur de scénarios"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Comparer"
+msgstr "Comparer"
+
+#: src/components/note/NoteChapters.tsx
+msgid "Complète (chaînes)"
+msgstr "Complète (chaînes)"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Comportement axial"
@@ -1779,13 +1919,22 @@ msgstr "Dalle / Paroi"
 msgid "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm."
 msgstr "Dans IndexedDB, sur votre poste uniquement. Aucune base de données distante, aucun compte obligatoire. Le partage se fait par une URL contenant le modèle compressé (lz-string) revalidé par Valibot à la relecture, ou par fichier .rdm."
 
+#: src/components/note/NoteRevisionsPanel.tsx
 #: src/components/ValidationModal.tsx
 msgid "Date"
 msgstr "Date"
 
+#: src/components/note/BetNoteStudio.tsx
+msgid "Date d'édition"
+msgstr "Date d'édition"
+
 #: src/routes/_studio/results.tsx
 msgid "DDL hors plan (Uy, Rx, Rz) libres — activez le mode Plan 2D."
 msgstr "DDL hors plan (Uy, Rx, Rz) libres — activez le mode Plan 2D."
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "De"
+msgstr "De"
 
 #: src/releases/userChangelog.ts
 msgid "Découvrez chaque nouveauté avec ses visites guidées et partagez vos modèles via fragment d'URL #p= sans envoi serveur."
@@ -1874,6 +2023,10 @@ msgstr "Dernière mise à jour : novembre 2026 — v2.1.0."
 #: src/components/ValidationModal.tsx
 msgid "Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en échec."
 msgstr "Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en échec."
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Des nombres non tracés bloquent la note (onglet Export)."
+msgstr "Des nombres non tracés bloquent la note (onglet Export)."
 
 #. placeholder {0}: session.label
 #: src/export/footingReportChapter.tsx
@@ -2020,6 +2173,10 @@ msgstr "Documentation <0>↗</0>"
 msgid "Documents"
 msgstr "Documents"
 
+#: src/components/trace/WhyDrawer.tsx
+msgid "Donnée d'entrée"
+msgstr "Donnée d'entrée"
+
 #: src/routes/_marketing/legal.tsx
 msgid "Données traitées localement : le projet courant (géométrie, profilés, charges, résultats), vos préférences d'affichage (perspective, calques, accrochage — conservées dans l'URL), votre préférence de langue et, si vous les saisissez, les métadonnées de branding de la couverture de rapport. Effacer les données du navigateur efface définitivement l'ensemble — aucune copie existe ailleurs."
 msgstr "Données traitées localement : le projet courant (géométrie, profilés, charges, résultats), vos préférences d'affichage (perspective, calques, accrochage — conservées dans l'URL), votre préférence de langue et, si vous les saisissez, les métadonnées de branding de la couverture de rapport. Effacer les données du navigateur efface définitivement l'ensemble — aucune copie existe ailleurs."
@@ -2056,6 +2213,10 @@ msgstr "EC3 complet + CalcTrace traçable"
 msgid "ÉCHEC"
 msgstr "ÉCHEC"
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Échec de vérification"
+msgstr "Échec de vérification"
+
 #: src/releases/userChangelog.ts
 msgid "Échelle & lecture"
 msgstr "Échelle & lecture"
@@ -2081,6 +2242,10 @@ msgstr "Écosystème documentaire"
 #: src/releases/userChangelog.ts
 msgid "Édition & branding"
 msgstr "Édition & branding"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Édition initiale"
+msgstr "Édition initiale"
 
 #: src/components/LicenseModal.tsx
 #: src/routes/_marketing/index.tsx
@@ -2140,9 +2305,25 @@ msgstr "Élévation de l'assemblage"
 msgid "Élévation Z (m)"
 msgstr "Élévation Z (m)"
 
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Empreinte"
+msgstr "Empreinte"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "EMPREINTE DIFFÉRENTE — le document ne correspond pas au projet ouvert."
+msgstr "EMPREINTE DIFFÉRENTE — le document ne correspond pas au projet ouvert."
+
 #: src/routes/_studio/report.tsx
 msgid "Empreinte du modèle (SHA-256) :"
 msgstr "Empreinte du modèle (SHA-256) :"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Empreinte du modèle correspondante."
+msgstr "Empreinte du modèle correspondante."
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Empreinte du modèle enregistrée pour le tableau des évolutions."
+msgstr "Empreinte du modèle enregistrée pour le tableau des évolutions."
 
 #: src/components/ReviewPanel.tsx
 msgid "Empreinte en cours…"
@@ -2167,6 +2348,10 @@ msgstr "EN 1990 → 1999"
 #: src/routes/_marketing/index.tsx
 msgid "EN 1991-2 LM1"
 msgstr "EN 1991-2 LM1"
+
+#: src/components/note/NoteChapters.tsx
+msgid "en tête"
+msgstr "en tête"
 
 #: src/viewport3d/PersistentStage.tsx
 msgid "Encastrer le nœud"
@@ -2329,8 +2514,24 @@ msgid "exemples RDM – Flexion §6"
 msgstr "exemples RDM – Flexion §6"
 
 #: src/releases/userChangelog.ts
+msgid "Explorateur « Pourquoi ? » & graphe de calcul"
+msgstr "Explorateur « Pourquoi ? » & graphe de calcul"
+
+#: src/releases/userChangelog.ts
 msgid "Export .docx"
 msgstr "Export .docx"
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Export & visa"
+msgstr "Export & visa"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Export bloqué — audit G9"
+msgstr "Export bloqué — audit G9"
+
+#: src/releases/userChangelog.ts
+msgid "Export DOCX/PDF/A & vérification d'intégrité"
+msgstr "Export DOCX/PDF/A & vérification d'intégrité"
 
 #: src/releases/userChangelog.ts
 msgid "Export IFC4 structurel"
@@ -2371,6 +2572,10 @@ msgstr "Exporter IFC4"
 #: src/components/ValidationModal.tsx
 msgid "Exporter TSV"
 msgstr "Exporter TSV"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Exportez d'abord la note (.docx ou PDF) pour signer le visa."
+msgstr "Exportez d'abord la note (.docx ou PDF) pour signer le visa."
 
 #: src/releases/userChangelog.ts
 msgid "Exportez la structure en IFC4, puis réimportez-la : nœuds, coordonnées, connectivité, profilés et matériaux voyagent."
@@ -2422,11 +2627,6 @@ msgid "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 msgstr "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 
 #: src/components/CadToolbar.tsx
-#: src/components/Fem2dStudioModal.tsx
-#: src/components/LicenseModal.tsx
-#: src/components/OptimizerModal.tsx
-#: src/components/ScenarioCompareModal.tsx
-#: src/components/ValidationModal.tsx
 #: src/components/WhatsNewModal.tsx
 msgid "Fermer"
 msgstr "Fermer"
@@ -2446,6 +2646,19 @@ msgstr "Fichier canonique réimportable à l'identique (round-trip Valibot)."
 #: src/components/ReviewPanel.tsx
 msgid "Fichier invalide — log d'événements attendu."
 msgstr "Fichier invalide — log d'événements attendu."
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Figeage…"
+msgstr "Figeage…"
+
+#. placeholder {0}: nextIndice(ledger)
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Figer l'indice {0}"
+msgstr "Figer l'indice {0}"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Figer un indice de révision (A, B, C…)"
+msgstr "Figer un indice de révision (A, B, C…)"
 
 #: src/components/CadImportDialog.tsx
 msgid "Filaire CAO"
@@ -2539,6 +2752,10 @@ msgstr "Formats BIM & données"
 msgid "Formulaire de charge"
 msgstr "Formulaire de charge"
 
+#: src/components/trace/WhyDrawer.tsx
+msgid "Formule"
+msgstr "Formule"
+
 #: src/i18n/directorCatalog.ts
 msgid "Formules détaillées EN 1993-1-1 §6.61 / §6.62"
 msgstr "Formules détaillées EN 1993-1-1 §6.61 / §6.62"
@@ -2566,6 +2783,14 @@ msgstr "Fusionner doublons"
 #: src/routes/_studio/loads.tsx
 msgid "G"
 msgstr "G"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "G9 vert — chaque nombre de la note résout vers le graphe."
+msgstr "G9 vert — chaque nombre de la note résout vers le graphe."
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "G9 vert — tous les nombres sont tracés."
+msgstr "G9 vert — tous les nombres sont tracés."
 
 #: src/components/ProjectGalleryModal.tsx
 msgid "Gabarit"
@@ -2648,6 +2873,7 @@ msgstr "Génération des travées alternées impossible"
 msgid "Génération impossible : {0}"
 msgstr "Génération impossible : {0}"
 
+#: src/components/note/NoteExportPanel.tsx
 #: src/components/ProjectGalleryModal.tsx
 #: src/routes/_studio/report.tsx
 msgid "Génération…"
@@ -2709,6 +2935,10 @@ msgstr "Glissez le plan de coupe le long de la barre."
 msgid "Glissez un fichier ici ou cliquez pour parcourir"
 msgstr "Glissez un fichier ici ou cliquez pour parcourir"
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Glissez une note (.docx / PDF) ici pour la vérifier"
+msgstr "Glissez une note (.docx / PDF) ici pour la vérifier"
+
 #: src/components/FeedbackModal.tsx
 msgid "Glissez-déposez un fichier"
 msgstr "Glissez-déposez un fichier"
@@ -2725,6 +2955,7 @@ msgstr "Gousset de treillis"
 msgid "Graine"
 msgstr "Graine"
 
+#: src/components/trace/WhyDrawer.tsx
 #: src/routes/_studio/report.tsx
 msgid "Grandeur"
 msgstr "Grandeur"
@@ -2732,6 +2963,10 @@ msgstr "Grandeur"
 #: src/components/DynamicsLensModal.tsx
 msgid "Grandeur sondée"
 msgstr "Grandeur sondée"
+
+#: src/releases/userChangelog.ts
+msgid "Graphe de calcul traçable, Note BET PDF/A & Visa Ed25519"
+msgstr "Graphe de calcul traçable, Note BET PDF/A & Visa Ed25519"
 
 #: src/components/LicenseModal.tsx
 msgid "Gratuit — illimité"
@@ -2864,6 +3099,30 @@ msgstr "Inactif (comprimé)"
 #: src/routes/_studio/report.tsx
 msgid "Inclure {0}"
 msgstr "Inclure {0}"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Indice"
+msgstr "Indice"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Indice {indice} figé"
+msgstr "Indice {indice} figé"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Indice d'arrivée"
+msgstr "Indice d'arrivée"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Indice de départ"
+msgstr "Indice de départ"
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Indice de révision"
+msgstr "Indice de révision"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Indice figé"
+msgstr "Indice figé"
 
 #: src/routes/_marketing/legal.tsx
 msgid "Informations légales & confidentialité"
@@ -3022,6 +3281,10 @@ msgstr "La politique de sécurité du contenu de la web app n'autorise aucune de
 msgid "La trace EN 1993-1-8 détaille chaque composante (bride en T, cisaillement, soudures) avec sa formule et son ratio."
 msgstr "La trace EN 1993-1-8 détaille chaque composante (bride en T, cisaillement, soudures) avec sa formule et son ratio."
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Lancer l'audit G9"
+msgstr "Lancer l'audit G9"
+
 #: src/routes/_studio/loads.tsx
 msgid "Lancer le calcul 3D & Eurocode 3 →"
 msgstr "Lancer le calcul 3D & Eurocode 3 →"
@@ -3061,6 +3324,10 @@ msgstr "Lancez un solve : le cas Accélération sert de motif spatial, mis à l'
 #: src/components/SettingsPopover.tsx
 msgid "Langue de l'interface"
 msgstr "Langue de l'interface"
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Langue de la note"
+msgstr "Langue de la note"
 
 #: src/routes/_studio/report.tsx
 msgid "Langue de sortie"
@@ -3463,6 +3730,10 @@ msgstr "Mentions légales"
 msgid "Mentions légales (LCEN)"
 msgstr "Mentions légales (LCEN)"
 
+#: src/components/note/NoteChapters.tsx
+msgid "Métier de départ (ordre et chapitres issus du moteur)"
+msgstr "Métier de départ (ordre et chapitres issus du moteur)"
+
 #: src/releases/userChangelog.ts
 msgid "Micro-interactions ressort & Swiss Metrology"
 msgstr "Micro-interactions ressort & Swiss Metrology"
@@ -3482,6 +3753,10 @@ msgstr "Miroir z"
 #: src/routes/_marketing/privacy.tsx
 msgid "Mises à jour hors ligne"
 msgstr "Mises à jour hors ligne"
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "MOA (maître d'ouvrage)"
+msgstr "MOA (maître d'ouvrage)"
 
 #: src/routes/_marketing/index.tsx
 msgid "Modal f₁..f₆"
@@ -3579,6 +3854,10 @@ msgstr "Modes"
 msgid "Modes propres f1..f6"
 msgstr "Modes propres f1..f6"
 
+#: src/components/note/BetNoteStudio.tsx
+msgid "MOE (maître d'œuvre)"
+msgstr "MOE (maître d'œuvre)"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Moment crête m_max"
 msgstr "Moment crête m_max"
@@ -3654,6 +3933,10 @@ msgstr "Nœud"
 msgid "Nœud sélectionné"
 msgstr "Nœud sélectionné"
 
+#: src/components/trace/WhyDrawer.tsx
+msgid "nœuds"
+msgstr "nœuds"
+
 #: src/routes/_studio/report.tsx
 msgid "Nœuds"
 msgstr "Nœuds"
@@ -3727,6 +4010,10 @@ msgstr "Norme"
 msgid "Normes"
 msgstr "Normes"
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Note .docx"
+msgstr "Note .docx"
+
 #: src/routes/_studio/report.tsx
 msgid "Note de calcul"
 msgstr "Note de calcul"
@@ -3738,6 +4025,18 @@ msgstr "Note de calcul A4 & Exports"
 #: src/releases/userChangelog.ts
 msgid "Note de calcul A4 vectorielle (polices embarquées), export .docx Word et maquette 3D HTML autonome."
 msgstr "Note de calcul A4 vectorielle (polices embarquées), export .docx Word et maquette 3D HTML autonome."
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Note de calcul BET"
+msgstr "Note de calcul BET"
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Note de calcul BET (v3.1)"
+msgstr "Note de calcul BET (v3.1)"
+
+#: src/releases/userChangelog.ts
+msgid "Note de calcul BET, indices de révision & visa"
+msgstr "Note de calcul BET, indices de révision & visa"
 
 #: src/components/CommandPalette.tsx
 msgid "Note de calcul PDF / A4"
@@ -3755,9 +4054,21 @@ msgstr "Note de calcul vectorielle Takumi"
 msgid "Note détaillée de résistance Mj,Rd et rigidité Sj,ini"
 msgstr "Note détaillée de résistance Mj,Rd et rigidité Sj,ini"
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Note PDF/A"
+msgstr "Note PDF/A"
+
+#: src/releases/userChangelog.ts
+msgid "Note structurée aux conventions BET"
+msgstr "Note structurée aux conventions BET"
+
 #: src/releases/userChangelog.ts
 msgid "Note vectorielle A4"
 msgstr "Note vectorielle A4"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Note vérifiée"
+msgstr "Note vérifiée"
 
 #: src/components/WhatsNewModal.tsx
 msgid "Notes GitHub ↗"
@@ -3795,6 +4106,18 @@ msgstr "Nuance d'acier"
 #: src/components/Fem2dStudioModal.tsx
 msgid "Ø trou (mm, 0 = sans)"
 msgstr "Ø trou (mm, 0 = sans)"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Objet de la modification"
+msgstr "Objet de la modification"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Objet de la modification (ex. « section P3 renforcée »)"
+msgstr "Objet de la modification (ex. « section P3 renforcée »)"
+
+#: src/components/note/NoteChapters.tsx
+msgid "Observation, réserve, hypothèse complémentaire…"
+msgstr "Observation, réserve, hypothèse complémentaire…"
 
 #: src/components/CalcTraceTree.tsx
 #: src/components/ValidationModal.tsx
@@ -4012,6 +4335,10 @@ msgstr "par pas de solve"
 msgid "Paramétrez la région de vent/neige, la catégorie de terrain et la pente de toiture pour projeter les charges sur les barres."
 msgstr "Paramétrez la région de vent/neige, la catégorie de terrain et la pente de toiture pour projeter les charges sur les barres."
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Parcourir…"
+msgstr "Parcourir…"
+
 #: src/components/OptimizerModal.tsx
 msgid "Pareto (masse, taux)"
 msgstr "Pareto (masse, taux)"
@@ -4081,6 +4408,7 @@ msgstr "PDF A4 vectoriel Takumi (polices embarquées), .docx structuré, BIM IFC
 msgid "PDF Takumi"
 msgstr "PDF Takumi"
 
+#: src/components/note/NoteExportPanel.tsx
 #: src/routes/_studio/report.tsx
 msgid "PDF téléchargé"
 msgstr "PDF téléchargé"
@@ -4088,6 +4416,10 @@ msgstr "PDF téléchargé"
 #: src/components/OnboardingTour.tsx
 msgid "PDF vectoriel Takumi, .docx structuré, CSV Excel, maquette 3D HTML autonome, BIM IFC4 / SAF et empreinte SHA-256."
 msgstr "PDF vectoriel Takumi, .docx structuré, CSV Excel, maquette 3D HTML autonome, BIM IFC4 / SAF et empreinte SHA-256."
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "PDF/A téléchargé"
+msgstr "PDF/A téléchargé"
 
 #: src/routes/_studio/report.tsx
 msgid "Périmètre normatif"
@@ -4268,6 +4600,16 @@ msgstr "Poteaux, Traverses, Diagonales…"
 msgid "pour toujours — 100 % des calculs sans bridage"
 msgstr "pour toujours — 100 % des calculs sans bridage"
 
+#: src/components/trace/WhyDrawer.tsx
+#: src/routes/_studio/report.tsx
+msgid "Pourquoi ?"
+msgstr "Pourquoi ?"
+
+#: src/routes/_studio/report.tsx
+#: src/routes/_studio/results.tsx
+msgid "Pourquoi ? — chaîne de traçabilité complète"
+msgstr "Pourquoi ? — chaîne de traçabilité complète"
+
 #: src/components/OptimizerModal.tsx
 msgid "Pourquoi ça échoue ? — 3 remèdes 1-clic"
 msgstr "Pourquoi ça échoue ? — 3 remèdes 1-clic"
@@ -4367,6 +4709,10 @@ msgstr "Produit"
 msgid "Profil"
 msgstr "Profil"
 
+#: src/components/note/BetNoteStudio.tsx
+msgid "Profil BET pré-rempli depuis la licence (hors-ligne, zéro cloud)."
+msgstr "Profil BET pré-rempli depuis la licence (hors-ligne, zéro cloud)."
+
 #: src/components/CompositeSectionStudio.tsx
 #: src/routes/_studio/geometry.tsx
 msgid "Profilé"
@@ -4387,6 +4733,10 @@ msgstr "Profilés"
 #: src/routes/_studio/report.tsx
 msgid "Profils utilisés"
 msgstr "Profils utilisés"
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Projet"
+msgstr "Projet"
 
 #: src/components/ProjectGalleryModal.tsx
 msgid "Projets"
@@ -4560,9 +4910,21 @@ msgstr "Rechercher…"
 msgid "reçu d'un collègue pour rejouer la session et charger son modèle."
 msgstr "reçu d'un collègue pour rejouer la session et charger son modèle."
 
+#: src/components/note/BetNoteStudio.tsx
+msgid "Rédacteur"
+msgstr "Rédacteur"
+
 #: src/components/OptimizerModal.tsx
 msgid "Réduire la portée ou ajouter un appui"
 msgstr "Réduire la portée ou ajouter un appui"
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Référence"
+msgstr "Référence"
+
+#: src/components/note/NoteChapters.tsx
+msgid "Registre des chapitres (glisser pour réordonner)"
+msgstr "Registre des chapitres (glisser pour réordonner)"
 
 #: src/components/SettingsPopover.tsx
 msgid "Réglages"
@@ -4635,6 +4997,10 @@ msgstr "Renseignez les raideurs kx…krz : les appuis deviennent des ressorts r�
 msgid "Réordonner {0}"
 msgstr "Réordonner {0}"
 
+#: src/components/note/NoteChapters.tsx
+msgid "Réordonner {label}"
+msgstr "Réordonner {label}"
+
 #: src/viewport3d/PersistentStage.tsx
 msgid "Repère Z-up"
 msgstr "Repère Z-up"
@@ -4671,6 +5037,10 @@ msgstr "Réponse combinée ({0})"
 #: src/routes/_studio/results.tsx
 msgid "Résistances EN 1993-1-1"
 msgstr "Résistances EN 1993-1-1"
+
+#: src/components/trace/WhyDrawer.tsx
+msgid "Résolution du graphe de calcul…"
+msgstr "Résolution du graphe de calcul…"
 
 #: src/releases/userChangelog.ts
 msgid "Résolvez plaques et voiles en double précision f64 dans le worker WASM."
@@ -4729,6 +5099,10 @@ msgstr "Retrouvez chaque outil CAD depuis la palette de commandes ⌘K."
 msgid "Révision"
 msgstr "Révision"
 
+#: src/components/note/BetNoteStudio.tsx
+msgid "Révisions"
+msgstr "Révisions"
+
 #: src/components/ReviewPanel.tsx
 msgid "Revue"
 msgstr "Revue"
@@ -4779,6 +5153,10 @@ msgstr "Second ordre P-Δ & multi-matériaux (EC2, EC5, EC9)"
 #: src/components/CompositeSectionStudio.tsx
 msgid "Section « {0} » appliquée à {1} barre(s)"
 msgstr "Section « {0} » appliquée à {1} barre(s)"
+
+#: src/components/note/BetNoteStudio.tsx
+msgid "Section note de calcul"
+msgstr "Section note de calcul"
 
 #: src/routes/_marketing/index.tsx
 msgid "Sections classes 1–4, χy / χz / χLT, Nb,Rd, Mc,Rd : chaque clause s'ouvre en formule KaTeX pas-à-pas, vérifiable par le contresignateur, avec empreinte SHA-256 du modèle."
@@ -4843,6 +5221,10 @@ msgstr "Sélectionner un matériau"
 #: src/releases/userChangelog.ts
 msgid "Sélectionnez un convoi préconfiguré ou saisissez vos essieux ; l'animation déplace le train le long de la travée."
 msgstr "Sélectionnez un convoi préconfiguré ou saisissez vos essieux ; l'animation déplace le train le long de la travée."
+
+#: src/releases/userChangelog.ts
+msgid "Sélectionnez un modèle métier, gelez les indices de révision et comparez automatiquement les évolutions."
+msgstr "Sélectionnez un modèle métier, gelez les indices de révision et comparez automatiquement les évolutions."
 
 #: src/routes/_studio/supports.tsx
 msgid "Sélectionnez un nœud dans la vue 3D pour éditer ses ressorts."
@@ -4934,6 +5316,10 @@ msgstr "Signaler un bug, proposer une idée & Replay"
 msgid "Signature invalide"
 msgstr "Signature invalide"
 
+#: src/components/note/NoteExportPanel.tsx
+msgid "Signature…"
+msgstr "Signature…"
+
 #: src/components/ReviewPanel.tsx
 msgid "Signé · modèle antérieur"
 msgstr "Signé · modèle antérieur"
@@ -4949,6 +5335,14 @@ msgstr "Signé par"
 #: src/components/ReviewPanel.tsx
 msgid "Signer & publier"
 msgstr "Signer & publier"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Signer le visa du vérificateur"
+msgstr "Signer le visa du vérificateur"
+
+#: src/releases/userChangelog.ts
+msgid "Signez le visa vérificateur par clé Ed25519 et contrôlez l'empreinte du modèle à tout moment."
+msgstr "Signez le visa vérificateur par clé Ed25519 et contrôlez l'empreinte du modèle à tout moment."
 
 #: src/components/AdvancedPanels.tsx
 msgid "Sismique EN 1998-1"
@@ -5152,6 +5546,10 @@ msgstr "Supprimer l'élément"
 msgid "Supprimer la charge"
 msgstr "Supprimer la charge"
 
+#: src/components/note/NoteChapters.tsx
+msgid "Supprimer le bloc"
+msgstr "Supprimer le bloc"
+
 #: src/components/StudioM12Panels.tsx
 msgid "Supprimer le groupe"
 msgstr "Supprimer le groupe"
@@ -5190,6 +5588,10 @@ msgstr "Surface {0} — épaisseur {1} m — matériau {2} — aire {3} m²"
 msgid "Surface #{0}"
 msgstr "Surface #{0}"
 
+#: src/components/note/NoteChapters.tsx
+msgid "Synthèse"
+msgstr "Synthèse"
+
 #: src/releases/userChangelog.ts
 msgid "Synthèse exécutive & descentes de charges"
 msgstr "Synthèse exécutive & descentes de charges"
@@ -5209,6 +5611,10 @@ msgstr "T (s)"
 #: src/routes/_studio/report.tsx
 msgid "Table copiée pour Excel (TSV)"
 msgstr "Table copiée pour Excel (TSV)"
+
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Tableau des évolutions (diff moteur entre deux indices)"
+msgstr "Tableau des évolutions (diff moteur entre deux indices)"
 
 #: src/components/CommandPalette.tsx
 #: src/components/FoundationTablePanel.tsx
@@ -5300,6 +5706,10 @@ msgstr "Terrain"
 msgid "Test"
 msgstr "Test"
 
+#: src/components/note/NoteChapters.tsx
+msgid "Texte du bloc libre"
+msgstr "Texte du bloc libre"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Théorie"
 msgstr "Théorie"
@@ -5378,6 +5788,10 @@ msgstr "Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00)."
 msgid "Traçabilité"
 msgstr "Traçabilité"
 
+#: src/components/trace/WhyDrawer.tsx
+msgid "Traçabilité complète du nombre cliqué (graphe de calcul)"
+msgstr "Traçabilité complète du nombre cliqué (graphe de calcul)"
+
 #: src/releases/userChangelog.ts
 msgid "Traçabilité normative"
 msgstr "Traçabilité normative"
@@ -5433,6 +5847,7 @@ msgid "TSV"
 msgstr "TSV"
 
 #: src/components/FootingStudioModal.tsx
+#: src/components/note/NoteRevisionsPanel.tsx
 #: src/routes/_studio/loads.tsx
 msgid "Type"
 msgstr "Type"
@@ -5547,6 +5962,11 @@ msgstr "Vente. Les commandes d'abonnement mensuel Branding Bureau d'Études sont
 msgid "Vérificateur"
 msgstr "Vérificateur"
 
+#: src/components/note/BetNoteStudio.tsx
+msgid "Vérificateur (visa)"
+msgstr "Vérificateur (visa)"
+
+#: src/components/trace/WhyDrawer.tsx
 #: src/export/footingReportChapter.tsx
 #: src/routes/_studio/report.tsx
 msgid "Vérification"
@@ -5632,6 +6052,10 @@ msgstr "Vérifier le taux de travail actuel IPE 300"
 msgid "Verrouillage Ux..Rz, charges linéiques trapézoïdales et sceau SHA-256."
 msgstr "Verrouillage Ux..Rz, charges linéiques trapézoïdales et sceau SHA-256."
 
+#: src/components/note/NoteRevisionsPanel.tsx
+msgid "Vers"
+msgstr "Vers"
+
 #: src/components/ValidationModal.tsx
 msgid "Version"
 msgstr "Version"
@@ -5643,6 +6067,28 @@ msgstr "Vidées"
 #: src/routes/_studio/loads.tsx
 msgid "Vider les charges"
 msgstr "Vider les charges"
+
+#. placeholder {0}: visa.payload.checker
+#. placeholder {1}: visa.payload.date
+#: src/components/note/NoteExportPanel.tsx
+msgid "Visa Ed25519 valide ({0}, {1})."
+msgstr "Visa Ed25519 valide ({0}, {1})."
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "VISA INVALIDE — le document a été modifié après signature."
+msgstr "VISA INVALIDE — le document a été modifié après signature."
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Visa signé"
+msgstr "Visa signé"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Visa signé (Ed25519)"
+msgstr "Visa signé (Ed25519)"
+
+#: src/components/note/NoteExportPanel.tsx
+msgid "Visa vérificateur (Ed25519 local)"
+msgstr "Visa vérificateur (Ed25519 local)"
 
 #: src/routes/_studio.tsx
 msgid "Visite guidée illustrée"

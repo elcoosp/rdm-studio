@@ -18,7 +18,11 @@
         "minWidth": 1024,
         "minHeight": 640,
         "center": true,
-        "dragDropEnabled": true
+        "dragDropEnabled": true,
+        "theme": "Light",
+        "backgroundColor": "#FFFFFF",
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
       }
     ],
     "security": {

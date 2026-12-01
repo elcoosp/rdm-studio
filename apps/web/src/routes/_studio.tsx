@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import {
   createFileRoute,
   Link,
@@ -375,6 +376,7 @@ function StudioLayout() {
   // `stageVisible` in its staticData (report → false).
   const stageVisible = matches.at(-1)?.staticData.stageVisible === true;
   void stageVisible;
+  const isTauriDesktop = isTauri();
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden">
@@ -383,7 +385,10 @@ function StudioLayout() {
           zone shrinks via min-w-0 / truncate, and the uniform h-7 (28px)
           controls sit between grouped vertical hairlines. Zero overflow
           verified at 1440×900, 860×900 and 390×844. */}
-      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel pl-3 pr-2 sm:gap-3 sm:pl-4 sm:pr-3">
+      <header
+        data-tauri-drag-region={isTauriDesktop ? "" : undefined}
+        className={`flex h-12 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel pr-2 sm:gap-3 sm:pr-3 ${isTauriDesktop ? "pl-[78px] sm:pl-[82px]" : "pl-3 sm:pl-4"}`}
+      >
         {/* Left zone: brand + inline project title + gallery trigger. */}
         <div className="flex min-w-0 shrink items-center gap-1">
           <Link

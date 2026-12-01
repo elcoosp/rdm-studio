@@ -7,14 +7,13 @@ const UPDATE_POLL_INTERVAL_MS = 10 * 60_000;
 
 /**
  * PWA update prompt (ARCHITECTURE.md section 5 & 8.7):
- * - Registers `/sw.js` via `workbox-window`.
- * - Because Workbox uses `skipWaiting: true` + `clientsClaim: true`, a new
- *   deployment activates cleanly in the background so the next normal reload
- *   (F5 / Cmd+R) serves the new build immediately without a hard reload.
- * - Distinguishes an actual SW update (`hadControllerRef.current === true`)
- *   from a first-time install so active CAD sessions are never interrupted
- *   mid-task; instead, a non-intrusive toast offers an immediate reload.
- * - Re-checks `wb.update()` when the tab becomes visible or regains network.
+ * - Registers `/sw.js` via `workbox-window` with `registerType: "prompt"`
+ *   (no premature `skipWaiting: true` in `sw.js`, so active CAD sessions are
+ *   never disrupted mid-task).
+ * - Watches both `workbox-window`'s `waiting` event AND the underlying
+ *   `ServiceWorkerRegistration` (`reg.waiting` + `updatefound`) so updates
+ *   discovered >60 s after page load (`isExternal` in workbox-window) also
+ *   surface the non-intrusive reload prompt reliably.
  */
 export function UpdatePrompt() {
   const [needRefresh, setNeedRefresh] = useState(false);
@@ -28,12 +27,15 @@ export function UpdatePrompt() {
       return;
     }
 
+    let disposed = false;
     hadControllerRef.current = navigator.serviceWorker.controller !== null;
     const wb = new Workbox("/sw.js");
     wbRef.current = wb;
 
     const markUpdateAvailable = () => {
-      setNeedRefresh(true);
+      if (!disposed) {
+        setNeedRefresh(true);
+      }
     };
 
     wb.addEventListener("waiting", markUpdateAvailable);
@@ -48,13 +50,36 @@ export function UpdatePrompt() {
       hadControllerRef.current = true;
     });
 
+    const attachRegistrationWatcher = (reg: ServiceWorkerRegistration | undefined) => {
+      if (!reg || disposed) return;
+      if (reg.waiting && navigator.serviceWorker.controller !== null) {
+        markUpdateAvailable();
+      }
+      const onUpdateFound = () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", () => {
+          if (
+            installing.state === "installed" &&
+            navigator.serviceWorker.controller !== null
+          ) {
+            markUpdateAvailable();
+          }
+        });
+      };
+      reg.addEventListener("updatefound", onUpdateFound);
+    };
+
     const checkForUpdate = (force = false) => {
       const now = Date.now();
       if (!force && now - lastCheckAtRef.current < UPDATE_CHECK_MIN_INTERVAL_MS) {
         return;
       }
       lastCheckAtRef.current = now;
-      void wb.update().catch(() => undefined);
+      void wb
+        .update()
+        .catch(() => navigator.serviceWorker.getRegistration().then((reg) => reg?.update()))
+        .catch(() => undefined);
     };
 
     const onVisibilityChange = () => {
@@ -65,13 +90,14 @@ export function UpdatePrompt() {
     const onOnline = () => checkForUpdate(true);
 
     lastCheckAtRef.current = Date.now();
-    void wb.register();
+    void wb.register().then((reg) => attachRegistrationWatcher(reg)).catch(() => undefined);
 
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("online", onOnline);
     const intervalId = window.setInterval(() => checkForUpdate(true), UPDATE_POLL_INTERVAL_MS);
 
     return () => {
+      disposed = true;
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("online", onOnline);
       window.clearInterval(intervalId);
@@ -99,6 +125,7 @@ export function UpdatePrompt() {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg?.waiting) {
             wbRef.current?.messageSkipWaiting();
+            reg.waiting.postMessage({ type: "SKIP_WAITING" });
             return;
           }
           window.location.reload();

@@ -233,10 +233,9 @@ pub fn install_panic_hook(app_data_dir: PathBuf) {
                 None => "opaque panic payload".to_owned(),
             },
         };
-        let location = info.location().map_or_else(
-            || "unknown".to_owned(),
-            |loc| loc.to_string(),
-        );
+        let location = info
+            .location()
+            .map_or_else(|| "unknown".to_owned(), std::string::ToString::to_string);
         let thread = std::thread::current();
         let thread_name = thread.name().unwrap_or("unnamed").to_owned();
         let backtrace: Vec<String> = std::backtrace::Backtrace::force_capture()

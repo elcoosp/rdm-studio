@@ -9,7 +9,7 @@ use rdm_solver::Fem2dSpec;
 fn kirsch_spec() -> Fem2dSpec {
     let ring: Vec<[f64; 2]> = (0..48)
         .map(|k| {
-            let th = (2.0 * std::f64::consts::PI * k as f64) / 48.0;
+            let th = (2.0 * std::f64::consts::PI * f64::from(k)) / 48.0;
             [0.05 * th.cos(), 0.05 * th.sin()]
         })
         .collect();

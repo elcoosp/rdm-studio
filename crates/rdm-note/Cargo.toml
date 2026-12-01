@@ -1,0 +1,26 @@
+[package]
+name = "rdm-note"
+description = "BET-grade Note de calcul engine (M20): chapter registry, cartouche, revision indices, Ed25519 visa, DOCX v2 + PDF/A-2b v2 writers, G9 traceability audit"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+rdm-trace = { path = "../rdm-trace" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+# M20.16: local Ed25519 checker visa. No RNG at signing time (RFC 8032 is
+# deterministic); seeds come from the caller (OS / web-crypto entropy), so
+# the crate stays wasm-compatible without getrandom.
+ed25519-dalek = { version = "2.1.5", default-features = false, features = ["fast", "std"] }
+# M20.19/20: PNG figures are decoded (inflate + unfilter) and re-embedded
+# as FlateDecode XObjects; the PDF writer stays dependency-light.
+flate2 = { version = "1.1.2", default-features = false, features = ["rust_backend"] }
+
+[dev-dependencies]
+approx = { workspace = true }
+
+[lints]
+workspace = true

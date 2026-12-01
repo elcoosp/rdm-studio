@@ -99,7 +99,7 @@ test("structured .docx export carries native Word tables (PK zip magic)", async 
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await page.evaluate(() => {
     const btn = document.querySelector("button[data-testid='export-docx-btn']");
-    btn?.click();
+    (btn as HTMLElement | null)?.click();
   });
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.docx$/);
@@ -137,7 +137,7 @@ test("standalone offline 3D HTML embeds the composite geometry (0 bytes cloud)",
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await page.evaluate(() => {
     const btn = document.querySelector("button[data-testid='export-html-btn']");
-    btn?.click();
+    (btn as HTMLElement | null)?.click();
   });
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/-rapport-3d\.html$/);

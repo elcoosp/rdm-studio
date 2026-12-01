@@ -92,7 +92,7 @@ test("industrial portal frame: wind + snow + P-Δ + EC3 optimizer apply + ⌘Z u
         const match = etaText.match(/(\d+(?:[.,]\d+)?)\s*%/);
         return match === null
           ? Number(etaText.replace(",", "."))
-          : Number(match[1].replace(",", "."));
+          : Number((match[1] ?? "0").replace(",", "."));
       },
       { timeout: 20_000 },
     )

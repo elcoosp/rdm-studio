@@ -54,8 +54,10 @@ export interface TriadDomHandles {
  */
 export function TriadCameraSync({
   triadRef,
+  syncQuatRef,
 }: {
   triadRef: RefObject<TriadDomHandles | null>;
+  syncQuatRef?: RefObject<THREE.Quaternion | null>;
 }): null {
   const camera = useThree((s) => s.camera);
   const invQuat = useRef(new THREE.Quaternion());
@@ -63,6 +65,9 @@ export function TriadCameraSync({
   const tmp = useRef(new THREE.Vector3());
 
   useFrame(() => {
+    if (syncQuatRef?.current !== null && syncQuatRef?.current !== undefined) {
+      syncQuatRef.current.copy(camera.quaternion);
+    }
     const handles = triadRef.current;
     if (handles === null) return;
     invQuat.current.copy(camera.quaternion).invert();
@@ -125,6 +130,7 @@ export function OrientationTriad3D({
   controlsRef,
   runtimeRef,
   triadRef,
+  syncQuatRef: externalSyncQuatRef,
   cameraPreset,
   onSelectPreset,
 }: {
@@ -133,12 +139,14 @@ export function OrientationTriad3D({
   controlsRef: RefObject<TriadControlsLike | null>;
   runtimeRef: RefObject<ViewportRuntime | null>;
   triadRef: RefObject<TriadDomHandles | null>;
+  syncQuatRef?: RefObject<THREE.Quaternion | null>;
   cameraPreset?: CameraPreset;
   onSelectPreset?: (preset: CameraPreset) => void;
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const rootOverlayRef = useRef<HTMLDivElement | null>(null);
-  const syncQuatRef = useRef<THREE.Quaternion | null>(new THREE.Quaternion());
+  const internalSyncQuatRef = useRef<THREE.Quaternion | null>(new THREE.Quaternion());
+  const syncQuatRef = externalSyncQuatRef ?? internalSyncQuatRef;
   const handlesRef = useRef<TriadDomHandles>({
     groups: {},
     lines: {},

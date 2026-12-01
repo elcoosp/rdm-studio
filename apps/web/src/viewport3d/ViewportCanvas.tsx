@@ -328,6 +328,7 @@ export function ViewportCanvas({
   const { view: cameraPreset, setView: setCameraPreset } = useViewportParams();
   const controlsRef = useRef<CameraControlsImpl | null>(null);
   const triadRef = useRef<TriadDomHandles | null>(null);
+  const syncQuatRef = useRef<THREE.Quaternion | null>(new THREE.Quaternion());
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const runtimeRef = useRef<ViewportRuntime | null>(null);
   const [runtimeReady, setRuntimeReady] = useState(0);
@@ -371,7 +372,8 @@ export function ViewportCanvas({
 
   return (
     <div
-      className={`relative h-full min-h-0 w-full ${deleteMode ? "cursor-crosshair" : ""}`}
+      ref={stageContainerRef}
+      className={`relative h-full min-h-0 w-full overflow-hidden ${deleteMode ? "cursor-crosshair" : ""}`}
       data-testid={testId}
     >
       <ViewportErrorBoundary>
@@ -421,7 +423,6 @@ export function ViewportCanvas({
             fadeStrength={1}
             infiniteGrid
           />
-          {children}
           {/* Critically damped orbit/zoom/pan (§8.2, smoothTime 0.25).
               v2.4.0: polar + azimuth fully unlocked (no gimbal clamp) and
               dolly-to-cursor so the zoom homes on the pointer. */}
@@ -436,13 +437,14 @@ export function ViewportCanvas({
             maxAzimuthAngle={Infinity}
             dollyToCursor
           />
+          {children}
           {/* v2.4.0: cursor-anchored orbit pivot (right-click / wheel). */}
           <PivotToCursor controlsRef={controlsRef} />
           {/* v1.3.0 defect 5: bottom-right so the top-right view-preset
               bar (3D Iso | Dessus XY | Face XZ | Côté YZ) stays clear. */}
           {/* v2.4.0: 72px margins keep the gizmo clear of the bottom-right
               status bar and the left-side legends (fea/profile). */}
-          <TriadCameraSync triadRef={triadRef} />
+          <TriadCameraSync triadRef={triadRef} syncQuatRef={syncQuatRef} />
         </Canvas>
         {createPortal(
           <OrientationTriad3D
@@ -451,6 +453,7 @@ export function ViewportCanvas({
           controlsRef={controlsRef}
           runtimeRef={runtimeRef}
           triadRef={triadRef}
+          syncQuatRef={syncQuatRef}
           cameraPreset={cameraPreset}
           onSelectPreset={setCameraPreset}
         />,

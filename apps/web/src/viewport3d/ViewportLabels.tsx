@@ -1,6 +1,5 @@
-import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
-import * as THREE from "three";
+import { Html } from "@react-three/drei";
+import { useEffect, useMemo, useState } from "react";
 import { useSearch } from "@tanstack/react-router";
 import { useViewportParams } from "@/hooks/useStudioQuery";
 import { feaClient, useLastReport, type BeamEnvelopeDto } from "@/wasmBridge/workerClient";
@@ -34,57 +33,30 @@ const TONE: Record<BadgeKind, string> = {
 };
 
 function ProjectedBadges({ items }: { items: BadgeItem[] }) {
-  const { camera, size, gl } = useThree();
-  const elRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
-  const projVec = useMemo(() => new THREE.Vector3(), []);
-
-  useEffect(() => {
-    const host = gl.domElement.parentElement;
-    if (host === null || items.length === 0) {
-      elRefs.current.clear();
-      return;
-    }
-    const layer = document.createElement("div");
-    layer.dataset.testid = "viewport-labels";
-    layer.className = "pointer-events-none absolute inset-0 z-20 overflow-hidden select-none";
-    const nextMap = new Map<string, HTMLSpanElement>();
-    for (const item of items) {
-      const span = document.createElement("span");
-      span.className = `font-data absolute left-0 top-0 inline-block whitespace-nowrap rounded-xs border px-1.5 py-0.5 text-[10px] leading-none [font-variant-numeric:tabular-nums] ${TONE[item.kind]}`;
-      span.style.boxShadow = "0 1px 4px rgba(15, 23, 42, 0.10)";
-      span.style.willChange = "transform";
-      span.textContent = item.text;
-      if (item.testId !== undefined) {
-        span.dataset.testid = item.testId;
-      }
-      layer.appendChild(span);
-      nextMap.set(item.key, span);
-    }
-    elRefs.current = nextMap;
-    host.appendChild(layer);
-    return () => {
-      elRefs.current.clear();
-      layer.remove();
-    };
-  }, [gl, items]);
-
-  useFrame(() => {
-    for (const item of items) {
-      const el = elRefs.current.get(item.key);
-      if (el === undefined) continue;
-      projVec.fromArray(item.position).project(camera);
-      if (projVec.z > 1) {
-        el.style.display = "none";
-        continue;
-      }
-      const x = (projVec.x * 0.5 + 0.5) * size.width;
-      const y = (-projVec.y * 0.5 + 0.5) * size.height;
-      el.style.display = "inline-block";
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-    }
-  });
-
-  return null;
+  if (items.length === 0) {
+    return null;
+  }
+  return (
+    <group data-testid="viewport-labels">
+      {items.map((item) => (
+        <Html
+          key={item.key}
+          position={item.position}
+          center
+          zIndexRange={[25, 15]}
+          style={{ pointerEvents: "none", userSelect: "none" }}
+        >
+          <span
+            className={`font-data inline-block whitespace-nowrap rounded-xs border px-1.5 py-0.5 text-[10px] leading-none [font-variant-numeric:tabular-nums] ${TONE[item.kind]}`}
+            style={{ boxShadow: "0 1px 4px rgba(15, 23, 42, 0.10)" }}
+            data-testid={item.testId}
+          >
+            {item.text}
+          </span>
+        </Html>
+      ))}
+    </group>
+  );
 }
 
 export function ViewportLabels({

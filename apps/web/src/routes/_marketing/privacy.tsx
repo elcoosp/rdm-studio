@@ -122,23 +122,23 @@ function PrivacyPage() {
               <Trans>
                 <strong>Fichiers locaux uniquement :</strong> les projets <code>.rdm</code>, les
                 conteneurs chiffrés <code>.rdmx</code>, les revues <code>.rdmreview</code> et les
-                instantanés de partage <code>.rdmshare</code> sont écrits et lus par vous, sur
-                votre poste.
+                instantanés de partage <code>.rdmshare</code> sont écrits et lus par vous, sur votre
+                poste.
               </Trans>
             </li>
             <li>
               <Trans>
                 <strong>Journalisation de crash locale :</strong> en cas d'incident, un rapport
                 sanitisé est écrit dans le dossier de données de l'application (
-                <code>crash-logs/</code>) ; il n'est <strong>jamais</strong> envoyé
-                automatiquement — c'est vous qui décidez de le joindre à un ticket.
+                <code>crash-logs/</code>) ; il n'est <strong>jamais</strong> envoyé automatiquement
+                — c'est vous qui décidez de le joindre à un ticket.
               </Trans>
             </li>
             <li>
               <Trans>
                 <strong>Mises à jour manuelles :</strong> l'application de bureau vérifie un
-                manifeste signé <em>que vous importez</em>. Aucun client HTTP ne sonde un serveur
-                de mise à jour.
+                manifeste signé <em>que vous importez</em>. Aucun client HTTP ne sonde un serveur de
+                mise à jour.
               </Trans>
             </li>
           </ul>
@@ -150,9 +150,9 @@ function PrivacyPage() {
             <Trans>
               La politique de sécurité du contenu de la web app n'autorise aucune destination{" "}
               <code>connect-src</code> distante ; celle de l'application de bureau (Tauri) est une
-              allowlist stricte sans origine externe. Toutes les polices et icônes sont
-              embarquées dans le bundle (aucune CDN), et le service worker ne met en cache que les
-              ressources locales de l'origine propre.
+              allowlist stricte sans origine externe. Toutes les polices et icônes sont embarquées
+              dans le bundle (aucune CDN), et le service worker ne met en cache que les ressources
+              locales de l'origine propre.
             </Trans>
           </p>
 
@@ -168,24 +168,23 @@ function PrivacyPage() {
             <li>
               <Trans>
                 <strong>Pare-feu :</strong> bloquez en sortie tous les domaines pour les postes
-                exécutant RDM Studio — l'application fonctionne à l'identique hors ligne. Un
-                poste <em>jamais connecté</em> installe et exécute l'application sans aucune
-                erreur réseau.
+                exécutant RDM Studio — l'application fonctionne à l'identique hors ligne. Un poste{" "}
+                <em>jamais connecté</em> installe et exécute l'application sans aucune erreur
+                réseau.
               </Trans>
             </li>
             <li>
               <Trans>
-                <strong>Capture de paquets :</strong> lancez <code>tcpdump -i any 'tcp or udp'</code>{" "}
-                (ou Wireshark) pendant une session complète — modélisation, calcul, rapport,
-                export, chiffrement : aucune trame à destination d'une adresse hors de la machine
-                (hors résolution mDNS locale du poste).
+                <strong>Capture de paquets :</strong> lancez{" "}
+                <code>tcpdump -i any 'tcp or udp'</code> (ou Wireshark) pendant une session complète
+                — modélisation, calcul, rapport, export, chiffrement : aucune trame à destination
+                d'une adresse hors de la machine (hors résolution mDNS locale du poste).
               </Trans>
             </li>
             <li>
               <Trans>
                 <strong>Sandbox réseau :</strong> exécutez le binaire de bureau dans un namespace
-                sans réseau :{" "}
-                <code>unshare -n ./rdm-studio</code> puis{" "}
+                sans réseau : <code>unshare -n ./rdm-studio</code> puis{" "}
                 <code>strace -f -e trace=connect -o /tmp/rdm.strace</code> — le journal attendu ne
                 contient <strong>aucun</strong> appel <code>connect()</code>. C'est exactement le
                 job CI <code>desktop-zero-egress</code> exécuté à chaque release.
@@ -206,8 +205,7 @@ function PrivacyPage() {
           </h2>
           <p className="mt-3 text-[14px] leading-relaxed text-ink-secondary">
             <Trans>
-              Chaque garantie ci-dessus est couverte par une vérification automatisée du
-              dépôt :
+              Chaque garantie ci-dessus est couverte par une vérification automatisée du dépôt :
             </Trans>
           </p>
           <div className="mt-4 overflow-x-auto">

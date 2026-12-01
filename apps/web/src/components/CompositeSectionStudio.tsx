@@ -321,261 +321,261 @@ export function CompositeSectionStudio({
       size="xl"
     >
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.15fr_1fr] lg:overflow-hidden">
-          {/* Left column — interactive metrological SVG canvas. */}
-          <div className="border-hairline p-3 lg:border-r lg:overflow-y-auto">
-            <CompositeCanvas
-              result={result}
-              error={engineError}
-              stressNkN={stressNkN}
-              stressMykNm={stressMykNm}
-            />
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium text-ink-secondary">
-                  <Trans>Effort normal N (kN)</Trans>
-                </span>
-                <NumberFieldRoot
-                  value={stressNkN}
-                  step={5}
-                  onValueChange={(v) => {
-                    if (v !== null) setStressNkN(v);
-                  }}
-                >
-                  <NumberFieldInput
-                    className="font-data h-8 w-full"
-                    aria-label="N kN"
-                    data-testid="composite-stress-n"
-                  />
-                </NumberFieldRoot>
-              </label>
-              <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium text-ink-secondary">
-                  <Trans>Moment My (kN·m)</Trans>
-                </span>
-                <NumberFieldRoot
-                  value={stressMykNm}
-                  step={5}
-                  onValueChange={(v) => {
-                    if (v !== null) setStressMykNm(v);
-                  }}
-                >
-                  <NumberFieldInput
-                    className="font-data h-8 w-full"
-                    aria-label="My kNm"
-                    data-testid="composite-stress-my"
-                  />
-                </NumberFieldRoot>
-              </label>
-            </div>
-            <SliderDetents
-              value={stressMykNm}
-              onValueChange={setStressMykNm}
-              min={-100}
-              max={100}
-              step={5}
-              detents={[-100, -50, 0, 50, 100]}
-              label={t`Diagramme de contrainte My`}
-              className="mt-2"
-              formatValue={(v) => `${fr(v, 0)} kN·m`}
-            />
-          </div>
-
-          {/* Right column — builder & telemetry. */}
-          <div className="flex min-h-0 flex-col gap-2.5 overflow-y-auto p-3">
-            {/* 1-click presets. */}
-            <div>
-              <p className="mb-1.5 text-[11px] font-medium text-ink-secondary">
-                <Trans>Gabarits (1 clic)</Trans>
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {PRESETS.map((preset) => (
-                  <button
-                    key={preset.slug}
-                    type="button"
-                    data-testid={`composite-preset-${preset.slug}`}
-                    className={`rounded-sm border px-2 py-1 text-[12px] font-medium transition-colors ${
-                      def.name === preset.build().name
-                        ? "border-accent bg-accent-tint text-accent"
-                        : "border-hairline bg-panel text-ink-secondary hover:border-accent hover:text-accent"
-                    }`}
-                    onClick={() => {
-                      const next = preset.build();
-                      setDef(next);
-                      setSelectedElement(0);
-                    }}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Section name + steel grade. */}
-            <div className="grid grid-cols-[110px_1fr] items-center gap-x-2 gap-y-2">
-              <label className="text-xs font-medium text-ink-secondary" htmlFor="composite-name">
-                <Trans>Nom de la section</Trans>
-              </label>
-              <Input
-                id="composite-name"
-                value={def.name}
-                onChange={(e) => setDef((prev) => ({ ...prev, name: e.currentTarget.value }))}
-                className="font-data h-8"
-                data-testid="composite-name"
-              />
-              <span className="text-xs font-medium text-ink-secondary">
-                <Trans>Acier</Trans>
+        {/* Left column — interactive metrological SVG canvas. */}
+        <div className="border-hairline p-3 lg:border-r lg:overflow-y-auto">
+          <CompositeCanvas
+            result={result}
+            error={engineError}
+            stressNkN={stressNkN}
+            stressMykNm={stressMykNm}
+          />
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <label className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium text-ink-secondary">
+                <Trans>Effort normal N (kN)</Trans>
               </span>
-              <SegmentedControl
-                testId="composite-grade"
-                label={t`Nuance d'acier`}
-                size="sm"
-                value={def.grade}
-                onValueChange={(next) => {
-                  setDef((prev) => ({
-                    ...prev,
-                    grade: next as CompositeSectionDefData["grade"],
-                  }));
+              <NumberFieldRoot
+                value={stressNkN}
+                step={5}
+                onValueChange={(v) => {
+                  if (v !== null) setStressNkN(v);
                 }}
-                options={GRADES.map((grade) => ({ value: grade, label: grade }))}
-              />
-            </div>
-
-            {/* Sub-element list. */}
-            <div>
-              <p className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-ink-secondary">
-                <Trans>Éléments constitutifs</Trans>
-                <span className="font-data text-[10px] text-ink-muted">
-                  {def.elements.length} élément(s)
-                </span>
-              </p>
-              <div className="space-y-1.5">
-                {def.elements.map((el, index) => (
-                  <div
-                    key={index}
-                    className={`rounded-md border p-2 ${
-                      selectedElement === index
-                        ? "border-accent bg-accent-tint/40"
-                        : "border-hairline bg-panel"
-                    }`}
-                    data-testid={`composite-element-${index}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        className="font-data min-w-0 flex-1 truncate text-left text-[12px] font-medium text-ink-primary"
-                        onClick={() => setSelectedElement(index)}
-                      >
-                        {elementLabel(el)}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={t`Miroir y`}
-                        aria-pressed={el.mirror_y}
-                        className={`rounded border px-1.5 py-0.5 font-data text-[10px] ${
-                          el.mirror_y
-                            ? "border-accent bg-accent-tint text-accent"
-                            : "border-hairline text-ink-secondary"
-                        }`}
-                        onClick={() => patchElement(index, { mirror_y: !el.mirror_y })}
-                      >
-                        miroir y
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={t`Miroir z`}
-                        aria-pressed={el.mirror_z}
-                        className={`rounded border px-1.5 py-0.5 font-data text-[10px] ${
-                          el.mirror_z
-                            ? "border-accent bg-accent-tint text-accent"
-                            : "border-hairline text-ink-secondary"
-                        }`}
-                        onClick={() => patchElement(index, { mirror_z: !el.mirror_z })}
-                      >
-                        miroir z
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={t`Supprimer l'élément`}
-                        data-testid={`composite-remove-${index}`}
-                        className="rounded border border-hairline px-1.5 py-0.5 text-[10px] text-ink-secondary hover:border-red-500 hover:text-red-500"
-                        onClick={() => removeElement(index)}
-                      >
-                        ×
-                      </button>
-                    </div>
-                    {selectedElement === index ? (
-                      <ElementEditor
-                        index={index}
-                        el={el}
-                        designations={designations}
-                        patchElement={patchElement}
-                        patchElementKind={patchElementKind}
-                      />
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  data-testid="composite-add-plate"
-                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
-                  onClick={() => addElement({ kind: "plate", length: 0.2, thickness: 0.01 })}
-                >
-                  + <Trans>Platine</Trans>
-                </button>
-                <button
-                  type="button"
-                  data-testid="composite-add-profile"
-                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
-                  onClick={() => addElement({ kind: "profile", designation: "IPE 200" })}
-                >
-                  + <Trans>Profilé</Trans>
-                </button>
-                <button
-                  type="button"
-                  data-testid="composite-add-chs"
-                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
-                  onClick={() => addElement({ kind: "chs", diameter: 0.1143, thickness: 0.006 })}
-                >
-                  + CHS
-                </button>
-                <button
-                  type="button"
-                  data-testid="composite-add-rhs"
-                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
-                  onClick={() =>
-                    addElement({ kind: "rhs", height: 0.2, width: 0.1, thickness: 0.008 })
-                  }
-                >
-                  + RHS
-                </button>
-              </div>
-            </div>
-
-            {/* Telemetry readout. */}
-            <CompositeTelemetry result={result} error={engineError} tsv={tsv} />
-
-            {/* Apply to the active beam(s) — triggers the WASM re-solve. */}
-            <button
-              type="button"
-              data-testid="apply-composite-section"
-              className="w-full rounded-sm bg-accent px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-40"
-              disabled={activeBeamIds.length === 0 || result === null}
-              onClick={apply}
-            >
-              {activeBeamIds.length > 0
-                ? t`Appliquer à la barre sélectionnée (${activeBeamIds.length})`
-                : t`Sélectionnez une barre pour appliquer`}
-            </button>
-            {customSections.length > 0 ? (
-              <p className="font-data text-[10px] text-ink-muted">
-                {customSections.length} section(s) personnalisée(s) dans le modèle —{" "}
-                {customSections.map((d) => d.name).join(", ")}
-              </p>
-            ) : null}
+              >
+                <NumberFieldInput
+                  className="font-data h-8 w-full"
+                  aria-label="N kN"
+                  data-testid="composite-stress-n"
+                />
+              </NumberFieldRoot>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium text-ink-secondary">
+                <Trans>Moment My (kN·m)</Trans>
+              </span>
+              <NumberFieldRoot
+                value={stressMykNm}
+                step={5}
+                onValueChange={(v) => {
+                  if (v !== null) setStressMykNm(v);
+                }}
+              >
+                <NumberFieldInput
+                  className="font-data h-8 w-full"
+                  aria-label="My kNm"
+                  data-testid="composite-stress-my"
+                />
+              </NumberFieldRoot>
+            </label>
           </div>
+          <SliderDetents
+            value={stressMykNm}
+            onValueChange={setStressMykNm}
+            min={-100}
+            max={100}
+            step={5}
+            detents={[-100, -50, 0, 50, 100]}
+            label={t`Diagramme de contrainte My`}
+            className="mt-2"
+            formatValue={(v) => `${fr(v, 0)} kN·m`}
+          />
         </div>
+
+        {/* Right column — builder & telemetry. */}
+        <div className="flex min-h-0 flex-col gap-2.5 overflow-y-auto p-3">
+          {/* 1-click presets. */}
+          <div>
+            <p className="mb-1.5 text-[11px] font-medium text-ink-secondary">
+              <Trans>Gabarits (1 clic)</Trans>
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {PRESETS.map((preset) => (
+                <button
+                  key={preset.slug}
+                  type="button"
+                  data-testid={`composite-preset-${preset.slug}`}
+                  className={`rounded-sm border px-2 py-1 text-[12px] font-medium transition-colors ${
+                    def.name === preset.build().name
+                      ? "border-accent bg-accent-tint text-accent"
+                      : "border-hairline bg-panel text-ink-secondary hover:border-accent hover:text-accent"
+                  }`}
+                  onClick={() => {
+                    const next = preset.build();
+                    setDef(next);
+                    setSelectedElement(0);
+                  }}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Section name + steel grade. */}
+          <div className="grid grid-cols-[110px_1fr] items-center gap-x-2 gap-y-2">
+            <label className="text-xs font-medium text-ink-secondary" htmlFor="composite-name">
+              <Trans>Nom de la section</Trans>
+            </label>
+            <Input
+              id="composite-name"
+              value={def.name}
+              onChange={(e) => setDef((prev) => ({ ...prev, name: e.currentTarget.value }))}
+              className="font-data h-8"
+              data-testid="composite-name"
+            />
+            <span className="text-xs font-medium text-ink-secondary">
+              <Trans>Acier</Trans>
+            </span>
+            <SegmentedControl
+              testId="composite-grade"
+              label={t`Nuance d'acier`}
+              size="sm"
+              value={def.grade}
+              onValueChange={(next) => {
+                setDef((prev) => ({
+                  ...prev,
+                  grade: next as CompositeSectionDefData["grade"],
+                }));
+              }}
+              options={GRADES.map((grade) => ({ value: grade, label: grade }))}
+            />
+          </div>
+
+          {/* Sub-element list. */}
+          <div>
+            <p className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-ink-secondary">
+              <Trans>Éléments constitutifs</Trans>
+              <span className="font-data text-[10px] text-ink-muted">
+                {def.elements.length} élément(s)
+              </span>
+            </p>
+            <div className="space-y-1.5">
+              {def.elements.map((el, index) => (
+                <div
+                  key={index}
+                  className={`rounded-md border p-2 ${
+                    selectedElement === index
+                      ? "border-accent bg-accent-tint/40"
+                      : "border-hairline bg-panel"
+                  }`}
+                  data-testid={`composite-element-${index}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      className="font-data min-w-0 flex-1 truncate text-left text-[12px] font-medium text-ink-primary"
+                      onClick={() => setSelectedElement(index)}
+                    >
+                      {elementLabel(el)}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t`Miroir y`}
+                      aria-pressed={el.mirror_y}
+                      className={`rounded border px-1.5 py-0.5 font-data text-[10px] ${
+                        el.mirror_y
+                          ? "border-accent bg-accent-tint text-accent"
+                          : "border-hairline text-ink-secondary"
+                      }`}
+                      onClick={() => patchElement(index, { mirror_y: !el.mirror_y })}
+                    >
+                      miroir y
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t`Miroir z`}
+                      aria-pressed={el.mirror_z}
+                      className={`rounded border px-1.5 py-0.5 font-data text-[10px] ${
+                        el.mirror_z
+                          ? "border-accent bg-accent-tint text-accent"
+                          : "border-hairline text-ink-secondary"
+                      }`}
+                      onClick={() => patchElement(index, { mirror_z: !el.mirror_z })}
+                    >
+                      miroir z
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t`Supprimer l'élément`}
+                      data-testid={`composite-remove-${index}`}
+                      className="rounded border border-hairline px-1.5 py-0.5 text-[10px] text-ink-secondary hover:border-red-500 hover:text-red-500"
+                      onClick={() => removeElement(index)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                  {selectedElement === index ? (
+                    <ElementEditor
+                      index={index}
+                      el={el}
+                      designations={designations}
+                      patchElement={patchElement}
+                      patchElementKind={patchElementKind}
+                    />
+                  ) : null}
+                </div>
+              ))}
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                data-testid="composite-add-plate"
+                className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
+                onClick={() => addElement({ kind: "plate", length: 0.2, thickness: 0.01 })}
+              >
+                + <Trans>Platine</Trans>
+              </button>
+              <button
+                type="button"
+                data-testid="composite-add-profile"
+                className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
+                onClick={() => addElement({ kind: "profile", designation: "IPE 200" })}
+              >
+                + <Trans>Profilé</Trans>
+              </button>
+              <button
+                type="button"
+                data-testid="composite-add-chs"
+                className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
+                onClick={() => addElement({ kind: "chs", diameter: 0.1143, thickness: 0.006 })}
+              >
+                + CHS
+              </button>
+              <button
+                type="button"
+                data-testid="composite-add-rhs"
+                className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[12px] text-ink-secondary hover:border-accent hover:text-accent"
+                onClick={() =>
+                  addElement({ kind: "rhs", height: 0.2, width: 0.1, thickness: 0.008 })
+                }
+              >
+                + RHS
+              </button>
+            </div>
+          </div>
+
+          {/* Telemetry readout. */}
+          <CompositeTelemetry result={result} error={engineError} tsv={tsv} />
+
+          {/* Apply to the active beam(s) — triggers the WASM re-solve. */}
+          <button
+            type="button"
+            data-testid="apply-composite-section"
+            className="w-full rounded-sm bg-accent px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-40"
+            disabled={activeBeamIds.length === 0 || result === null}
+            onClick={apply}
+          >
+            {activeBeamIds.length > 0
+              ? t`Appliquer à la barre sélectionnée (${activeBeamIds.length})`
+              : t`Sélectionnez une barre pour appliquer`}
+          </button>
+          {customSections.length > 0 ? (
+            <p className="font-data text-[10px] text-ink-muted">
+              {customSections.length} section(s) personnalisée(s) dans le modèle —{" "}
+              {customSections.map((d) => d.name).join(", ")}
+            </p>
+          ) : null}
+        </div>
+      </div>
     </StudioModal>
   );
 }
@@ -843,7 +843,12 @@ function CompositeCanvas({
           {gridLines}
         </g>
         {/* Sub-element outlines (exact engine vectors, fillets included). */}
-        <g stroke="var(--color-accent)" fill="var(--color-accent-tint)" strokeWidth="1" strokeLinejoin="round">
+        <g
+          stroke="var(--color-accent)"
+          fill="var(--color-accent-tint)"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        >
           {result.elements.map((element) =>
             element.paths.map((path, pathIndex) => (
               <polygon
@@ -889,7 +894,13 @@ function CompositeCanvas({
           <line x1={centY - 7} y1={centZ} x2={centY + 7} y2={centZ} />
           <line x1={centY} y1={centZ - 7} x2={centY} y2={centZ + 7} />
         </g>
-        <text x={centY + 9} y={centZ - 6} fontSize="9" fill="var(--color-ink-primary)" className="font-data">
+        <text
+          x={centY + 9}
+          y={centZ - 6}
+          fontSize="9"
+          fill="var(--color-ink-primary)"
+          className="font-data"
+        >
           G({fr(result.y_g * 1000, 1)} ; {fr(result.z_g * 1000, 1)})
         </text>
         {/* Live normal-stress diagram sigma(z) beside the section. */}
@@ -912,7 +923,13 @@ function CompositeCanvas({
             ]
               .map(([x, y]) => `${x},${y}`)
               .join(" ")}
-            fill={sigmaTop * sigmaBot <= 0 ? "var(--color-accent)" : sigmaTop < 0 ? "var(--color-accent)" : "var(--color-svg-danger)"}
+            fill={
+              sigmaTop * sigmaBot <= 0
+                ? "var(--color-accent)"
+                : sigmaTop < 0
+                  ? "var(--color-accent)"
+                  : "var(--color-svg-danger)"
+            }
             fillOpacity="0.28"
             stroke="var(--color-accent)"
             strokeWidth="0.8"

@@ -773,12 +773,13 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "note_g9_audit": {
           const rawReq = typeof args[0] === "string" ? JSON.parse(args[0]) : args[0];
           if (rawReq && typeof rawReq === "object" && "project" in rawReq) {
-            rawReq.project = serializeProjectForWasm(typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project);
+            rawReq.project = serializeProjectForWasm(
+              typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project,
+            );
           }
           result = unwrapWasm(note_g9_audit(JSON.stringify(rawReq)));
           break;
         }
-          break;
         default:
           result = { kind: "Fault", message: "unrouted engine call" };
       }
@@ -918,7 +919,9 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     try {
       const rawReq = JSON.parse(request.requestJson);
       if (rawReq && typeof rawReq === "object" && "project" in rawReq) {
-        rawReq.project = serializeProjectForWasm(typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project);
+        rawReq.project = serializeProjectForWasm(
+          typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project,
+        );
       }
       const normJson = JSON.stringify(rawReq);
       const bytes =

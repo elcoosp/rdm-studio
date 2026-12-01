@@ -357,7 +357,14 @@ export function MovingLoadPanel() {
                 stroke="var(--color-ink-secondary)"
                 strokeWidth={1.2}
               />
-              <line x1={241} y1={42.2} x2={251} y2={42.2} stroke="var(--color-ink-secondary)" strokeWidth={1.2} />
+              <line
+                x1={241}
+                y1={42.2}
+                x2={251}
+                y2={42.2}
+                stroke="var(--color-ink-secondary)"
+                strokeWidth={1.2}
+              />
 
               {(() => {
                 const span = Math.max(influence?.span_m ?? 6, 0.1);
@@ -399,8 +406,18 @@ export function MovingLoadPanel() {
                       const x = xs[i] ?? 14;
                       return (
                         <g key={i}>
-                          <line x1={x} y1={10} x2={x} y2={26} stroke="var(--color-svg-danger)" strokeWidth={1.6} />
-                          <polygon points={`${x - 3},25 ${x + 3},25 ${x},30`} fill="var(--color-svg-danger)" />
+                          <line
+                            x1={x}
+                            y1={10}
+                            x2={x}
+                            y2={26}
+                            stroke="var(--color-svg-danger)"
+                            strokeWidth={1.6}
+                          />
+                          <polygon
+                            points={`${x - 3},25 ${x + 3},25 ${x},30`}
+                            fill="var(--color-svg-danger)"
+                          />
                           <circle cx={x} cy={30.8} r={2} fill="var(--color-ink-primary)" />
                           <text
                             x={x}
@@ -462,33 +479,33 @@ export function MovingLoadPanel() {
           {/* Governing moving-load envelope. */}
           {envelope !== null ? (
             <>
-<dl
-              className="font-data mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] [font-variant-numeric:tabular-nums] sm:grid-cols-4"
-              data-testid="moving-envelope"
-            >
-              <div>
-                <dt className="text-[10px] text-ink-muted">M max</dt>
-                <dd className="whitespace-nowrap">{fr(envelope.my_max / 1000, 1)} kN·m</dd>
-              </div>
-              <div>
-                <dt className="text-[10px] text-ink-muted">M min</dt>
-                <dd className="whitespace-nowrap">{fr(envelope.my_min / 1000, 1)} kN·m</dd>
-              </div>
-              <div>
-                <dt className="text-[10px] text-ink-muted">V max</dt>
-                <dd className="whitespace-nowrap">{fr(envelope.vz_max / 1000, 1)} kN</dd>
-              </div>
-              <div>
-                <dt className="text-[10px] text-ink-muted">Rz max</dt>
-                <dd className="whitespace-nowrap">{fr(envelope.rz_max / 1000, 1)} kN</dd>
-              </div>
+              <dl
+                className="font-data mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] [font-variant-numeric:tabular-nums] sm:grid-cols-4"
+                data-testid="moving-envelope"
+              >
+                <div>
+                  <dt className="text-[10px] text-ink-muted">M max</dt>
+                  <dd className="whitespace-nowrap">{fr(envelope.my_max / 1000, 1)} kN·m</dd>
+                </div>
+                <div>
+                  <dt className="text-[10px] text-ink-muted">M min</dt>
+                  <dd className="whitespace-nowrap">{fr(envelope.my_min / 1000, 1)} kN·m</dd>
+                </div>
+                <div>
+                  <dt className="text-[10px] text-ink-muted">V max</dt>
+                  <dd className="whitespace-nowrap">{fr(envelope.vz_max / 1000, 1)} kN</dd>
+                </div>
+                <div>
+                  <dt className="text-[10px] text-ink-muted">Rz max</dt>
+                  <dd className="whitespace-nowrap">{fr(envelope.rz_max / 1000, 1)} kN</dd>
+                </div>
               </dl>
-            <p className="mt-1 text-[10px] text-ink-muted">
-              {`Convoi ${fr(envelope.train_total_n / 1000, 0)} kN · position governante x = ${fr(
+              <p className="mt-1 text-[10px] text-ink-muted">
+                {`Convoi ${fr(envelope.train_total_n / 1000, 0)} kN · position governante x = ${fr(
                   envelope.governing_ratio,
                   2,
                 )} L · uz max = ${fr(envelope.uz_max * 1000, 2)} mm`}
-            </p>
+              </p>
             </>
           ) : null}
         </>

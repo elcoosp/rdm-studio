@@ -1559,7 +1559,12 @@ export function SectionDiagram({ dims }: { dims: SectionDims }) {
           )}
         </g>
         {/* Metric annotations (mm, JetBrains Mono, tabular). */}
-        <g stroke="var(--color-ink-secondary)" strokeWidth="0.75" fill="var(--color-ink-secondary)" fontSize="8">
+        <g
+          stroke="var(--color-ink-secondary)"
+          strokeWidth="0.75"
+          fill="var(--color-ink-secondary)"
+          fontSize="8"
+        >
           <line
             x1={cx + (b * scale) / 2 + 4}
             y1={cy - (h * scale) / 2}

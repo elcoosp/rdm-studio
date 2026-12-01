@@ -62,9 +62,12 @@ export function scheduleIdleLock(): void {
   if (idleTimer !== null) {
     clearTimeout(idleTimer);
   }
-  idleTimer = setTimeout(() => {
-    lockNow();
-  }, IDLE_LOCK_MINUTES * 60 * 1000);
+  idleTimer = setTimeout(
+    () => {
+      lockNow();
+    },
+    IDLE_LOCK_MINUTES * 60 * 1000,
+  );
 }
 
 /** Fires the idle lock immediately: zeroes the key and notifies the UI

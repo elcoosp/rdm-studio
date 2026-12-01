@@ -525,10 +525,7 @@ function LandingPage() {
                 t`EN 1990 / 1991 / 1992 / 1993 / 1995 / 1998 / 1999`,
                 t`100 % hors-ligne & zéro cloud`,
               ].map((badge) => (
-                <li
-                  key={badge}
-                  className="rounded-xs border border-hairline bg-canvas px-2 py-1"
-                >
+                <li key={badge} className="rounded-xs border border-hairline bg-canvas px-2 py-1">
                   {badge}
                 </li>
               ))}

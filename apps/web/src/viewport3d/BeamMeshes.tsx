@@ -1,6 +1,13 @@
 import * as THREE from "three";
 import { useEffect, useMemo, useState } from "react";
-import { SVG_ACCENT, SVG_ACCENT_SOFT, SVG_DANGER, SVG_GRID, SVG_INK, SVG_LOW, SVG_OK, SVG_SURFACE, SVG_WARN } from "@rdm-studio/ui/viewport";
+import {
+  SVG_ACCENT,
+  SVG_ACCENT_SOFT,
+  SVG_DANGER,
+  SVG_LOW,
+  SVG_OK,
+  SVG_WARN,
+} from "@rdm-studio/ui/viewport";
 import type { ThreeEvent } from "@react-three/fiber";
 import type { BeamData, NodeData } from "@/state/projectStore";
 import { beamProfileLookup, profileOutline, type ProfileDims } from "./ProfileShapes";

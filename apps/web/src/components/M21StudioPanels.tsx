@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { Badge, Button, TooltipContent, TooltipProvider, TooltipRoot, TooltipTrigger } from "@rdm-studio/ui/primitives";
+import { Badge, Button, TooltipProvider } from "@rdm-studio/ui/primitives";
 import { CornerDownLeft, ListChecks, Stethoscope, Terminal, X } from "lucide-react";
 import type { ReactElement } from "react";
 import { useMemo, useRef, useState } from "react";
@@ -27,7 +27,9 @@ export function M21StudioPanels(): ReactElement {
   const runDoctor = async (): Promise<void> => {
     setBusy(true);
     try {
-      const findings = (await feaClient.modelDoctorFindings(resolveProjectJson())) as DoctorFinding[];
+      const findings = (await feaClient.modelDoctorFindings(
+        resolveProjectJson(),
+      )) as DoctorFinding[];
       setDoctor(findings);
       setDoctorOpen(true);
       setNomenclatureOpen(false);
@@ -39,7 +41,9 @@ export function M21StudioPanels(): ReactElement {
   const runNomenclature = async (): Promise<void> => {
     setBusy(true);
     try {
-      const payload = (await feaClient.nomenclatureRows(resolveProjectJson())) as NomenclaturePayload;
+      const payload = (await feaClient.nomenclatureRows(
+        resolveProjectJson(),
+      )) as NomenclaturePayload;
       setNomenclature(payload);
       setNomenclatureOpen(true);
       setDoctorOpen(false);
@@ -51,7 +55,11 @@ export function M21StudioPanels(): ReactElement {
   const runCommand = async (): Promise<void> => {
     setBusy(true);
     try {
-      const resolved = (await feaClient.parseCommandCoordinate(commandInput, [0, 0, 0], [1, 0, 0])) as number[];
+      const resolved = (await feaClient.parseCommandCoordinate(
+        commandInput,
+        [0, 0, 0],
+        [1, 0, 0],
+      )) as number[];
       const x = resolved[0]?.toFixed(3) ?? "0.000";
       const y = resolved[1]?.toFixed(3) ?? "0.000";
       const z = resolved[2]?.toFixed(3) ?? "0.000";
@@ -75,53 +83,103 @@ export function M21StudioPanels(): ReactElement {
       className="pointer-events-none absolute inset-x-2 bottom-8 z-30 flex flex-col items-center gap-2 sm:inset-x-3"
     >
       {doctorOpen && doctor !== null && (
-        <div role="region" aria-label={t`Docteur du modèle`} className="pointer-events-auto w-full max-w-lg rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md">
+        <div
+          role="region"
+          aria-label={t`Docteur du modèle`}
+          className="pointer-events-auto w-full max-w-lg rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+        >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
               <Stethoscope size={14} className="text-accent" aria-hidden />
-              <span><Trans>Docteur du modèle</Trans></span>
-              <Badge variant={doctorCount === 0 ? "pass" : "fail"} className="font-data text-[10px]">{doctorCount}</Badge>
+              <span>
+                <Trans>Docteur du modèle</Trans>
+              </span>
+              <Badge
+                variant={doctorCount === 0 ? "pass" : "fail"}
+                className="font-data text-[10px]"
+              >
+                {doctorCount}
+              </Badge>
             </div>
-            <button type="button" onClick={() => setDoctorOpen(false)} aria-label={t`Fermer`} className="rounded p-0.5 text-ink-muted hover:bg-panel-subtle hover:text-ink-primary">
+            <button
+              type="button"
+              onClick={() => setDoctorOpen(false)}
+              aria-label={t`Fermer`}
+              className="rounded p-0.5 text-ink-muted hover:bg-panel-subtle hover:text-ink-primary"
+            >
               <X size={14} />
             </button>
           </div>
           {doctorCount > 0 ? (
-            <ul data-testid="m21-doctor-findings" className="max-h-40 space-y-1 overflow-y-auto text-[11.5px] text-fail-text">
+            <ul
+              data-testid="m21-doctor-findings"
+              className="max-h-40 space-y-1 overflow-y-auto text-[11.5px] text-fail-text"
+            >
               {doctor.slice(0, 8).map((f) => (
-                <li key={f.code} data-finding-code={f.code} className="flex items-start justify-between gap-2 rounded border border-fail-border bg-fail-bg px-2 py-1">
+                <li
+                  key={f.code}
+                  data-finding-code={f.code}
+                  className="flex items-start justify-between gap-2 rounded border border-fail-border bg-fail-bg px-2 py-1"
+                >
                   <span>{f.message}</span>
                   <span className="font-data shrink-0 text-[10px] opacity-80">{f.code}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p data-testid="m21-doctor-clean" className="rounded border border-pass-border bg-pass-bg px-2.5 py-1.5 text-[11.5px] font-medium text-pass-text">
+            <p
+              data-testid="m21-doctor-clean"
+              className="rounded border border-pass-border bg-pass-bg px-2.5 py-1.5 text-[11.5px] font-medium text-pass-text"
+            >
               <Trans>Aucun défaut topologique détecté.</Trans>
             </p>
           )}
         </div>
       )}
       {nomenclatureOpen && nomenclature !== null && (
-        <div role="region" aria-label={t`Nomenclature`} className="pointer-events-auto w-full max-w-md rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md">
+        <div
+          role="region"
+          aria-label={t`Nomenclature`}
+          className="pointer-events-auto w-full max-w-md rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+        >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
               <ListChecks size={14} className="text-accent" aria-hidden />
-              <span className="hidden sm:inline"><Trans>Nomenclature</Trans></span>
-              <span className="font-data rounded bg-canvas px-1.5 py-0.5 text-[11px] font-medium text-ink-secondary">{nomenclature.total_mass_kg.toFixed(1)} kg</span>
+              <span className="hidden sm:inline">
+                <Trans>Nomenclature</Trans>
+              </span>
+              <span className="font-data rounded bg-canvas px-1.5 py-0.5 text-[11px] font-medium text-ink-secondary">
+                {nomenclature.total_mass_kg.toFixed(1)} kg
+              </span>
             </div>
-            <button type="button" onClick={() => setNomenclatureOpen(false)} aria-label={t`Fermer`} className="rounded p-0.5 text-ink-muted hover:bg-panel-subtle hover:text-ink-primary">
+            <button
+              type="button"
+              onClick={() => setNomenclatureOpen(false)}
+              aria-label={t`Fermer`}
+              className="rounded p-0.5 text-ink-muted hover:bg-panel-subtle hover:text-ink-primary"
+            >
               <X size={14} />
             </button>
           </div>
           <div className="max-h-44 overflow-y-auto rounded border border-hairline bg-canvas">
-            <table data-testid="m21-nomenclature-table" className="font-data w-full text-left text-[11.5px] tabular-nums text-ink-primary">
-              <caption className="sr-only"><Trans>Masse totale nomenclature</Trans>: {nomenclature.total_mass_kg.toFixed(1)} kg</caption>
+            <table
+              data-testid="m21-nomenclature-table"
+              className="font-data w-full text-left text-[11.5px] tabular-nums text-ink-primary"
+            >
+              <caption className="sr-only">
+                <Trans>Masse totale nomenclature</Trans>: {nomenclature.total_mass_kg.toFixed(1)} kg
+              </caption>
               <thead className="border-b border-hairline bg-panel-subtle text-[10.5px] uppercase tracking-wider text-ink-muted">
                 <tr>
-                  <th className="px-2 py-1 font-medium"><Trans>Profil</Trans></th>
-                  <th className="px-2 py-1 text-right font-medium"><Trans>Qté</Trans></th>
-                  <th className="px-2 py-1 text-right font-medium"><Trans>Masse</Trans></th>
+                  <th className="px-2 py-1 font-medium">
+                    <Trans>Profil</Trans>
+                  </th>
+                  <th className="px-2 py-1 text-right font-medium">
+                    <Trans>Qté</Trans>
+                  </th>
+                  <th className="px-2 py-1 text-right font-medium">
+                    <Trans>Masse</Trans>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
@@ -129,7 +187,9 @@ export function M21StudioPanels(): ReactElement {
                   <tr key={row.section_id} className="hover:bg-panel/60">
                     <td className="px-2 py-1 font-medium">{row.section_id}</td>
                     <td className="px-2 py-1 text-right text-ink-secondary">{row.count}</td>
-                    <td className="px-2 py-1 text-right font-semibold">{row.mass_kg.toFixed(1)} kg</td>
+                    <td className="px-2 py-1 text-right font-semibold">
+                      {row.mass_kg.toFixed(1)} kg
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -139,56 +199,109 @@ export function M21StudioPanels(): ReactElement {
       )}
 
       <TooltipProvider>
-      <div className="pointer-events-auto inline-flex h-8 max-w-full items-center gap-1 rounded-lg border border-hairline bg-panel/95 px-1.5 shadow-[0_6px_20px_rgba(15,23,42,0.12)] backdrop-blur-md sm:h-9 sm:gap-1.5 sm:px-2">
-        <div data-testid="m21-command-line" className="flex items-center gap-1">
-          <button type="button" onClick={() => inputRef.current?.focus()} aria-label={t`Ligne de commande`} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-panel-subtle hover:text-accent">
-            <Terminal size={13} aria-hidden />
-          </button>
-          <input
-            ref={inputRef}
-            id="m21-command-input"
-            data-testid="m21-command-input"
-            aria-label={t`Ligne de commande`}
-            placeholder="@3,0,0 · 6<45"
-            className="font-data h-6 w-16 bg-transparent px-1 text-[11.5px] text-ink-primary placeholder:text-ink-muted focus:outline-none sm:w-28 sm:text-[12px] lg:w-36"
-            value={commandInput}
-            onChange={(e) => setCommandInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") void runCommand();
-              if (e.key === "Escape") { setDoctorOpen(false); setNomenclatureOpen(false); e.currentTarget.blur(); }
-            }}
-          />
-          <Button type="button" variant="primary" size="xs" data-testid="m21-command-run" disabled={busy} aria-label={t`Exécuter la commande`} className="h-6 px-2 text-[11px]" onClick={() => void runCommand()}>
-            <CornerDownLeft size={12} aria-hidden />
-          </Button>
-          {commandEcho ? (
-            <output data-testid="m21-command-echo" className="font-data hidden max-w-44 truncate rounded bg-canvas px-1.5 py-0.5 text-[11px] text-ink-secondary lg:inline">{commandEcho}</output>
-          ) : (
-            <output data-testid="m21-command-echo" className="sr-only" />
-          )}
-        </div>
-
-        <div data-testid="m21-doctor" className="flex items-center">
-          <button type="button" data-testid="m21-doctor-run" disabled={busy || !hasProject} onClick={() => void runDoctor()} className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45 sm:px-2">
-            <Stethoscope size={13} className="text-ink-muted" aria-hidden />
-            <span className="hidden sm:inline"><Trans>Docteur</Trans></span>
-            {doctor !== null && (
-              <span className={`font-data ml-0.5 rounded-full px-1.5 text-[10px] font-semibold ${doctorCount === 0 ? "bg-pass-bg text-pass-text" : "bg-fail-bg text-fail-text"}`}>{doctorCount}</span>
+        <div className="pointer-events-auto inline-flex h-8 max-w-full items-center gap-1 rounded-lg border border-hairline bg-panel/95 px-1.5 shadow-[0_6px_20px_rgba(15,23,42,0.12)] backdrop-blur-md sm:h-9 sm:gap-1.5 sm:px-2">
+          <div data-testid="m21-command-line" className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => inputRef.current?.focus()}
+              aria-label={t`Ligne de commande`}
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-panel-subtle hover:text-accent"
+            >
+              <Terminal size={13} aria-hidden />
+            </button>
+            <input
+              ref={inputRef}
+              id="m21-command-input"
+              data-testid="m21-command-input"
+              aria-label={t`Ligne de commande`}
+              placeholder="@3,0,0 · 6<45"
+              className="font-data h-6 w-16 bg-transparent px-1 text-[11.5px] text-ink-primary placeholder:text-ink-muted focus:outline-none sm:w-28 sm:text-[12px] lg:w-36"
+              value={commandInput}
+              onChange={(e) => setCommandInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void runCommand();
+                if (e.key === "Escape") {
+                  setDoctorOpen(false);
+                  setNomenclatureOpen(false);
+                  e.currentTarget.blur();
+                }
+              }}
+            />
+            <Button
+              type="button"
+              variant="primary"
+              size="xs"
+              data-testid="m21-command-run"
+              disabled={busy}
+              aria-label={t`Exécuter la commande`}
+              className="h-6 px-2 text-[11px]"
+              onClick={() => void runCommand()}
+            >
+              <CornerDownLeft size={12} aria-hidden />
+            </Button>
+            {commandEcho ? (
+              <output
+                data-testid="m21-command-echo"
+                className="font-data hidden max-w-44 truncate rounded bg-canvas px-1.5 py-0.5 text-[11px] text-ink-secondary lg:inline"
+              >
+                {commandEcho}
+              </output>
+            ) : (
+              <output data-testid="m21-command-echo" className="sr-only" />
             )}
-          </button>
-        </div>
+          </div>
 
-        <div data-testid="m21-nomenclature" className="flex items-center">
-          <button type="button" data-testid="m21-nomenclature-run" disabled={busy || !hasProject} onClick={() => void runNomenclature()} className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45 sm:px-2">
-            <ListChecks size={13} className="text-ink-muted" aria-hidden />
-            <span><Trans>Nomenclature</Trans></span>
-          </button>
+          <div data-testid="m21-doctor" className="flex items-center">
+            <button
+              type="button"
+              data-testid="m21-doctor-run"
+              disabled={busy || !hasProject}
+              onClick={() => void runDoctor()}
+              className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45 sm:px-2"
+            >
+              <Stethoscope size={13} className="text-ink-muted" aria-hidden />
+              <span className="hidden sm:inline">
+                <Trans>Docteur</Trans>
+              </span>
+              {doctor !== null && (
+                <span
+                  className={`font-data ml-0.5 rounded-full px-1.5 text-[10px] font-semibold ${doctorCount === 0 ? "bg-pass-bg text-pass-text" : "bg-fail-bg text-fail-text"}`}
+                >
+                  {doctorCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          <div data-testid="m21-nomenclature" className="flex items-center">
+            <button
+              type="button"
+              data-testid="m21-nomenclature-run"
+              disabled={busy || !hasProject}
+              onClick={() => void runNomenclature()}
+              className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45 sm:px-2"
+            >
+              <ListChecks size={13} className="text-ink-muted" aria-hidden />
+              <span>
+                <Trans>Nomenclature</Trans>
+              </span>
+            </button>
+          </div>
         </div>
-      </div>
       </TooltipProvider>
     </section>
   );
 }
 
-interface DoctorFinding { code: string; message: string; subjects: number[]; severity: "Blocking" | "Warning"; fixable: boolean; }
-interface NomenclaturePayload { rows: { section_id: string; count: number; mass_kg: number }[]; total_mass_kg: number; solver_source_mass_kg: number; }
+interface DoctorFinding {
+  code: string;
+  message: string;
+  subjects: number[];
+  severity: "Blocking" | "Warning";
+  fixable: boolean;
+}
+interface NomenclaturePayload {
+  rows: { section_id: string; count: number; mass_kg: number }[];
+  total_mass_kg: number;
+  solver_source_mass_kg: number;
+}

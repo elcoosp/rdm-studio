@@ -308,96 +308,96 @@ export function CustomMaterialButton({ beamIds }: { beamIds?: number[] }) {
         }
       >
         <div className="grid grid-cols-[120px_1fr_24px] items-center gap-x-2 gap-y-2">
-            <label className="text-[12px] text-ink-secondary" htmlFor="cm-name">
-              <Trans>Nom</Trans>
-            </label>
-            <Input
-              id="cm-name"
-              value={name}
-              onChange={(e) => setName(e.currentTarget.value)}
-              placeholder="S355-J2H, Alu 6060…"
-              className="h-8 text-[12px]"
-              data-testid="custom-material-name"
+          <label className="text-[12px] text-ink-secondary" htmlFor="cm-name">
+            <Trans>Nom</Trans>
+          </label>
+          <Input
+            id="cm-name"
+            value={name}
+            onChange={(e) => setName(e.currentTarget.value)}
+            placeholder="S355-J2H, Alu 6060…"
+            className="h-8 text-[12px]"
+            data-testid="custom-material-name"
+          />
+          <span />
+          <label className="text-[12px] text-ink-secondary" htmlFor="cm-e">
+            E
+          </label>
+          <NumberFieldRoot
+            id="cm-e"
+            value={eGpa}
+            min={1}
+            step={1}
+            onValueChange={(v) => {
+              if (v !== null) setEGpa(v);
+            }}
+          >
+            <NumberFieldInput
+              className="font-data h-8 text-right text-[12px]"
+              inputMode="decimal"
+              data-testid="custom-material-e"
             />
-            <span />
-            <label className="text-[12px] text-ink-secondary" htmlFor="cm-e">
-              E
-            </label>
-            <NumberFieldRoot
-              id="cm-e"
-              value={eGpa}
-              min={1}
-              step={1}
-              onValueChange={(v) => {
-                if (v !== null) setEGpa(v);
-              }}
-            >
-              <NumberFieldInput
-                className="font-data h-8 text-right text-[12px]"
-                inputMode="decimal"
-                data-testid="custom-material-e"
-              />
-            </NumberFieldRoot>
-            <span className="text-[11px] text-ink-muted">GPa</span>
-            <label className="text-[12px] text-ink-secondary" htmlFor="cm-nu">
-              ν
-            </label>
-            <NumberFieldRoot
-              id="cm-nu"
-              value={nu}
-              min={0}
-              max={0.49}
-              step={0.01}
-              onValueChange={(v) => {
-                if (v !== null) setNu(v);
-              }}
-            >
-              <NumberFieldInput
-                className="font-data h-8 text-right text-[12px]"
-                inputMode="decimal"
-              />
-            </NumberFieldRoot>
-            <span className="text-[11px] text-ink-muted">—</span>
-            <label className="text-[12px] text-ink-secondary" htmlFor="cm-rho">
-              ρ
-            </label>
-            <NumberFieldRoot
-              id="cm-rho"
-              value={rho}
-              min={100}
-              step={50}
-              onValueChange={(v) => {
-                if (v !== null) setRho(v);
-              }}
-            >
-              <NumberFieldInput
-                className="font-data h-8 text-right text-[12px]"
-                inputMode="decimal"
-              />
-            </NumberFieldRoot>
-            <span className="text-[11px] text-ink-muted">kg/m³</span>
-            <label className="text-[12px] text-ink-secondary" htmlFor="cm-fy">
-              fy
-            </label>
-            <NumberFieldRoot
-              id="cm-fy"
-              value={fyMpa}
-              min={1}
-              step={5}
-              onValueChange={(v) => {
-                if (v !== null) setFyMpa(v);
-              }}
-            >
-              <NumberFieldInput
-                className="font-data h-8 text-right text-[12px]"
-                inputMode="decimal"
-              />
-            </NumberFieldRoot>
-            <span className="text-[11px] text-ink-muted">MPa</span>
-          </div>
-          <p className="font-data mt-2 text-[11px] text-ink-muted">
-            {`G = ${gGpa.toFixed(1).replace(".", ",")} GPa · fu ≈ ${fuMpa} MPa (1,35·fy)`}
-          </p>
+          </NumberFieldRoot>
+          <span className="text-[11px] text-ink-muted">GPa</span>
+          <label className="text-[12px] text-ink-secondary" htmlFor="cm-nu">
+            ν
+          </label>
+          <NumberFieldRoot
+            id="cm-nu"
+            value={nu}
+            min={0}
+            max={0.49}
+            step={0.01}
+            onValueChange={(v) => {
+              if (v !== null) setNu(v);
+            }}
+          >
+            <NumberFieldInput
+              className="font-data h-8 text-right text-[12px]"
+              inputMode="decimal"
+            />
+          </NumberFieldRoot>
+          <span className="text-[11px] text-ink-muted">—</span>
+          <label className="text-[12px] text-ink-secondary" htmlFor="cm-rho">
+            ρ
+          </label>
+          <NumberFieldRoot
+            id="cm-rho"
+            value={rho}
+            min={100}
+            step={50}
+            onValueChange={(v) => {
+              if (v !== null) setRho(v);
+            }}
+          >
+            <NumberFieldInput
+              className="font-data h-8 text-right text-[12px]"
+              inputMode="decimal"
+            />
+          </NumberFieldRoot>
+          <span className="text-[11px] text-ink-muted">kg/m³</span>
+          <label className="text-[12px] text-ink-secondary" htmlFor="cm-fy">
+            fy
+          </label>
+          <NumberFieldRoot
+            id="cm-fy"
+            value={fyMpa}
+            min={1}
+            step={5}
+            onValueChange={(v) => {
+              if (v !== null) setFyMpa(v);
+            }}
+          >
+            <NumberFieldInput
+              className="font-data h-8 text-right text-[12px]"
+              inputMode="decimal"
+            />
+          </NumberFieldRoot>
+          <span className="text-[11px] text-ink-muted">MPa</span>
+        </div>
+        <p className="font-data mt-2 text-[11px] text-ink-muted">
+          {`G = ${gGpa.toFixed(1).replace(".", ",")} GPa · fu ≈ ${fuMpa} MPa (1,35·fy)`}
+        </p>
       </StudioModal>
     </>
   );

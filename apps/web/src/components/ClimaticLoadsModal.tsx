@@ -124,252 +124,243 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
       }
     >
       <div className="grid gap-4 md:grid-cols-2">
-          {/* EN 1991-1-4 wind column */}
-          <section className="rounded-lg border border-hairline p-3">
-            <h3 className="mb-2 text-[13px] font-semibold">
-              <Trans>Vent — EN 1991-1-4</Trans>
-            </h3>
-            <label className="mb-2 flex items-center justify-between gap-2 text-xs">
-              <span>
-                <Trans>Vb,map (m/s)</Trans>
-              </span>
-              <NumberFieldRoot
-                value={vbMap}
-                min={15}
-                max={45}
-                step={1}
-                onValueChange={(v) => {
-                  if (v !== null) setVbMap(v);
-                }}
-              >
-                <NumberFieldInput
-                  aria-label="vb,map"
-                  className="font-data h-7 w-20 px-1.5 text-[12px]"
-                />
-              </NumberFieldRoot>
-            </label>
-            <label className="mb-2 flex items-center justify-between gap-2 text-xs">
-              <span>
-                <Trans>Catégorie de terrain</Trans>
-              </span>
-              <SelectRoot value={terrain} onValueChange={(v) => setTerrain(String(v))}>
-                <SelectTrigger aria-label={t`Terrain`} className="h-7 w-auto gap-1 text-[12px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TERRAINS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </SelectRoot>
-            </label>
-            <label className="mb-2 flex items-center justify-between gap-2 text-xs">
-              <span>
-                <Trans>Entraxe portiques (m)</Trans>
-              </span>
-              <NumberFieldRoot
-                value={spacing}
-                min={1}
-                max={12}
-                step={0.5}
-                onValueChange={(v) => {
-                  if (v !== null) setSpacing(v);
-                }}
-              >
-                <NumberFieldInput
-                  aria-label="entraxe"
-                  className="font-data h-7 w-20 px-1.5 text-[12px]"
-                />
-              </NumberFieldRoot>
-            </label>
-            <div className="mt-1 flex items-center gap-2 text-xs">
-              <span>
-                <Trans>Direction du vent</Trans>
-              </span>
-              <SegmentedControl
-                size="sm"
-                label={t`Direction`}
-                value={windDir}
-                onValueChange={(v) => setWindDir(v === "Y" ? "Y" : "X")}
-                options={[
-                  { value: "X", label: "X", testId: "wind-dir-x" },
-                  { value: "Y", label: "Y", testId: "wind-dir-y" },
-                ]}
-              />
-            </div>
-            {report !== null ? (
-              <dl
-                className="font-data mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]"
-                data-testid="climatic-wind-summary"
-              >
-                <dt className="text-ink-muted">qb</dt>
-                <dd className="text-right">{fmt(report.wind.qb / 1000)} kN/m²</dd>
-                <dt className="text-ink-muted">qp(z)</dt>
-                <dd className="text-right" data-testid="climatic-qp">
-                  {fmt(report.wind.qp / 1000)} kN/m²
-                </dd>
-                <dt className="text-ink-muted">cr(z)</dt>
-                <dd className="text-right">{fmt(report.wind.cr)}</dd>
-                <dt className="text-ink-muted">Iv(z)</dt>
-                <dd className="text-right">{fmt(report.wind.iv)}</dd>
-                <dt className="text-ink-muted">cpe,D</dt>
-                <dd className="text-right">{fmt(report.walls.d)}</dd>
-                <dt className="text-ink-muted">cpe,E</dt>
-                <dd className="text-right">{fmt(report.walls.e)}</dd>
-              </dl>
-            ) : null}
-          </section>
-          {/* EN 1991-1-3 snow column */}
-          <section className="rounded-lg border border-hairline p-3">
-            <h3 className="mb-2 text-[13px] font-semibold">
-              <Trans>Neige — EN 1991-1-3</Trans>
-            </h3>
-            <label className="mb-2 flex items-center justify-between gap-2 text-xs">
-              <span>
-                <Trans>Zone de neige</Trans>
-              </span>
-              <SelectRoot value={zone} onValueChange={(v) => setZone(String(v))}>
-                <SelectTrigger aria-label={t`Zone`} className="h-7 w-auto gap-1 text-[12px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ZONES.map((z) => (
-                    <SelectItem key={z} value={z}>
-                      {z}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </SelectRoot>
-            </label>
-            <label className="mb-2 flex items-center justify-between gap-2 text-xs">
-              <span>
-                <Trans>sk explicite (kN/m²)</Trans>
-              </span>
-              <NumberFieldRoot
-                value={skKpa}
-                min={0}
-                max={10}
-                step={0.05}
-                onValueChange={(v) => {
-                  if (v !== null) setSkKpa(v);
-                }}
-              >
-                <NumberFieldInput
-                  aria-label="sk"
-                  className="font-data h-7 w-20 px-1.5 text-[12px]"
-                />
-              </NumberFieldRoot>
-            </label>
-            <label className="mb-2 flex items-center justify-between gap-2 text-xs">
-              <span>Ce</span>
-              <NumberFieldRoot
-                value={ce}
-                min={0.8}
-                max={1.2}
-                step={0.05}
-                onValueChange={(v) => {
-                  if (v !== null) setCe(v);
-                }}
-              >
-                <NumberFieldInput
-                  aria-label="Ce"
-                  className="font-data h-7 w-20 px-1.5 text-[12px]"
-                />
-              </NumberFieldRoot>
-            </label>
-            <label className="mb-2 flex items-center justify-between gap-2 text-xs">
-              <span>Ct</span>
-              <NumberFieldRoot
-                value={ct}
-                min={0.8}
-                max={1.2}
-                step={0.05}
-                onValueChange={(v) => {
-                  if (v !== null) setCt(v);
-                }}
-              >
-                <NumberFieldInput
-                  aria-label="Ct"
-                  className="font-data h-7 w-20 px-1.5 text-[12px]"
-                />
-              </NumberFieldRoot>
-            </label>
-            <label className="flex items-center justify-between gap-2 text-xs">
-              <span>
-                <Trans>Arrangement</Trans>
-              </span>
-              <SelectRoot value={arrangement} onValueChange={(v) => setArrangement(String(v))}>
-                <SelectTrigger aria-label={t`Arrangement`} className="h-7 w-auto gap-1 text-[12px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ARRANGEMENTS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </SelectRoot>
-            </label>
-            {report !== null ? (
-              <dl
-                className="font-data mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]"
-                data-testid="climatic-snow-summary"
-              >
-                <dt className="text-ink-muted">sk</dt>
-                <dd className="text-right">{fmt(report.snow.sk / 1000)} kN/m²</dd>
-                <dt className="text-ink-muted">s = μ·Ce·Ct·sk</dt>
-                <dd className="text-right" data-testid="climatic-s">
-                  {fmt(report.snow.s / 1000)} kN/m²
-                </dd>
-                <dt className="text-ink-muted">μ1(α)</dt>
-                <dd className="text-right">{fmt(report.snow.mu1)}</dd>
-                <dt className="text-ink-muted">μ2(α)</dt>
-                <dd className="text-right">{fmt(report.snow.mu2)}</dd>
-                <dt className="text-ink-muted">α</dt>
-                <dd className="text-right">{fmt(report.snow.alpha_deg, 1)}°</dd>
-                <dt className="text-ink-muted">
-                  <Trans>Membres chargés</Trans>
-                </dt>
-                <dd className="text-right">
-                  {report.n_columns} + {report.n_roof_members}
-                </dd>
-              </dl>
-            ) : null}
-          </section>
-        </div>
-        {/* Generated line loads preview */}
-        <section className="mt-3 rounded-lg border border-hairline p-3">
+        {/* EN 1991-1-4 wind column */}
+        <section className="rounded-lg border border-hairline p-3">
           <h3 className="mb-2 text-[13px] font-semibold">
-            <Trans>Charges réparties générées (kN/m)</Trans>
+            <Trans>Vent — EN 1991-1-4</Trans>
           </h3>
-          <div className="max-h-40 overflow-y-auto">
-            <table className="w-full font-data text-[11px]" data-testid="climatic-loads-table">
-              <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-                <tr>
-                  <th className="py-0.5 pr-2">Cas</th>
-                  <th className="py-0.5 pr-2">
-                    <Trans>Membre</Trans>
-                  </th>
-                  <th className="py-0.5 pr-2">Zone</th>
-                  <th className="py-0.5 pr-2 text-right">w</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(report?.loads_preview ?? []).map((p, i) => (
-                  <tr key={i} className="border-t border-hairline">
-                    <td className="py-0.5 pr-2">{p.case}</td>
-                    <td className="py-0.5 pr-2">P{p.beam_id}</td>
-                    <td className="py-0.5 pr-2">{p.label}</td>
-                    <td className="py-0.5 pr-2 text-right">{fmt(Math.abs(p.w) / 1000)}</td>
-                  </tr>
+          <label className="mb-2 flex items-center justify-between gap-2 text-xs">
+            <span>
+              <Trans>Vb,map (m/s)</Trans>
+            </span>
+            <NumberFieldRoot
+              value={vbMap}
+              min={15}
+              max={45}
+              step={1}
+              onValueChange={(v) => {
+                if (v !== null) setVbMap(v);
+              }}
+            >
+              <NumberFieldInput
+                aria-label="vb,map"
+                className="font-data h-7 w-20 px-1.5 text-[12px]"
+              />
+            </NumberFieldRoot>
+          </label>
+          <label className="mb-2 flex items-center justify-between gap-2 text-xs">
+            <span>
+              <Trans>Catégorie de terrain</Trans>
+            </span>
+            <SelectRoot value={terrain} onValueChange={(v) => setTerrain(String(v))}>
+              <SelectTrigger aria-label={t`Terrain`} className="h-7 w-auto gap-1 text-[12px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TERRAINS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
                 ))}
-              </tbody>
-            </table>
+              </SelectContent>
+            </SelectRoot>
+          </label>
+          <label className="mb-2 flex items-center justify-between gap-2 text-xs">
+            <span>
+              <Trans>Entraxe portiques (m)</Trans>
+            </span>
+            <NumberFieldRoot
+              value={spacing}
+              min={1}
+              max={12}
+              step={0.5}
+              onValueChange={(v) => {
+                if (v !== null) setSpacing(v);
+              }}
+            >
+              <NumberFieldInput
+                aria-label="entraxe"
+                className="font-data h-7 w-20 px-1.5 text-[12px]"
+              />
+            </NumberFieldRoot>
+          </label>
+          <div className="mt-1 flex items-center gap-2 text-xs">
+            <span>
+              <Trans>Direction du vent</Trans>
+            </span>
+            <SegmentedControl
+              size="sm"
+              label={t`Direction`}
+              value={windDir}
+              onValueChange={(v) => setWindDir(v === "Y" ? "Y" : "X")}
+              options={[
+                { value: "X", label: "X", testId: "wind-dir-x" },
+                { value: "Y", label: "Y", testId: "wind-dir-y" },
+              ]}
+            />
           </div>
+          {report !== null ? (
+            <dl
+              className="font-data mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]"
+              data-testid="climatic-wind-summary"
+            >
+              <dt className="text-ink-muted">qb</dt>
+              <dd className="text-right">{fmt(report.wind.qb / 1000)} kN/m²</dd>
+              <dt className="text-ink-muted">qp(z)</dt>
+              <dd className="text-right" data-testid="climatic-qp">
+                {fmt(report.wind.qp / 1000)} kN/m²
+              </dd>
+              <dt className="text-ink-muted">cr(z)</dt>
+              <dd className="text-right">{fmt(report.wind.cr)}</dd>
+              <dt className="text-ink-muted">Iv(z)</dt>
+              <dd className="text-right">{fmt(report.wind.iv)}</dd>
+              <dt className="text-ink-muted">cpe,D</dt>
+              <dd className="text-right">{fmt(report.walls.d)}</dd>
+              <dt className="text-ink-muted">cpe,E</dt>
+              <dd className="text-right">{fmt(report.walls.e)}</dd>
+            </dl>
+          ) : null}
         </section>
+        {/* EN 1991-1-3 snow column */}
+        <section className="rounded-lg border border-hairline p-3">
+          <h3 className="mb-2 text-[13px] font-semibold">
+            <Trans>Neige — EN 1991-1-3</Trans>
+          </h3>
+          <label className="mb-2 flex items-center justify-between gap-2 text-xs">
+            <span>
+              <Trans>Zone de neige</Trans>
+            </span>
+            <SelectRoot value={zone} onValueChange={(v) => setZone(String(v))}>
+              <SelectTrigger aria-label={t`Zone`} className="h-7 w-auto gap-1 text-[12px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {ZONES.map((z) => (
+                  <SelectItem key={z} value={z}>
+                    {z}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </SelectRoot>
+          </label>
+          <label className="mb-2 flex items-center justify-between gap-2 text-xs">
+            <span>
+              <Trans>sk explicite (kN/m²)</Trans>
+            </span>
+            <NumberFieldRoot
+              value={skKpa}
+              min={0}
+              max={10}
+              step={0.05}
+              onValueChange={(v) => {
+                if (v !== null) setSkKpa(v);
+              }}
+            >
+              <NumberFieldInput aria-label="sk" className="font-data h-7 w-20 px-1.5 text-[12px]" />
+            </NumberFieldRoot>
+          </label>
+          <label className="mb-2 flex items-center justify-between gap-2 text-xs">
+            <span>Ce</span>
+            <NumberFieldRoot
+              value={ce}
+              min={0.8}
+              max={1.2}
+              step={0.05}
+              onValueChange={(v) => {
+                if (v !== null) setCe(v);
+              }}
+            >
+              <NumberFieldInput aria-label="Ce" className="font-data h-7 w-20 px-1.5 text-[12px]" />
+            </NumberFieldRoot>
+          </label>
+          <label className="mb-2 flex items-center justify-between gap-2 text-xs">
+            <span>Ct</span>
+            <NumberFieldRoot
+              value={ct}
+              min={0.8}
+              max={1.2}
+              step={0.05}
+              onValueChange={(v) => {
+                if (v !== null) setCt(v);
+              }}
+            >
+              <NumberFieldInput aria-label="Ct" className="font-data h-7 w-20 px-1.5 text-[12px]" />
+            </NumberFieldRoot>
+          </label>
+          <label className="flex items-center justify-between gap-2 text-xs">
+            <span>
+              <Trans>Arrangement</Trans>
+            </span>
+            <SelectRoot value={arrangement} onValueChange={(v) => setArrangement(String(v))}>
+              <SelectTrigger aria-label={t`Arrangement`} className="h-7 w-auto gap-1 text-[12px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {ARRANGEMENTS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </SelectRoot>
+          </label>
+          {report !== null ? (
+            <dl
+              className="font-data mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]"
+              data-testid="climatic-snow-summary"
+            >
+              <dt className="text-ink-muted">sk</dt>
+              <dd className="text-right">{fmt(report.snow.sk / 1000)} kN/m²</dd>
+              <dt className="text-ink-muted">s = μ·Ce·Ct·sk</dt>
+              <dd className="text-right" data-testid="climatic-s">
+                {fmt(report.snow.s / 1000)} kN/m²
+              </dd>
+              <dt className="text-ink-muted">μ1(α)</dt>
+              <dd className="text-right">{fmt(report.snow.mu1)}</dd>
+              <dt className="text-ink-muted">μ2(α)</dt>
+              <dd className="text-right">{fmt(report.snow.mu2)}</dd>
+              <dt className="text-ink-muted">α</dt>
+              <dd className="text-right">{fmt(report.snow.alpha_deg, 1)}°</dd>
+              <dt className="text-ink-muted">
+                <Trans>Membres chargés</Trans>
+              </dt>
+              <dd className="text-right">
+                {report.n_columns} + {report.n_roof_members}
+              </dd>
+            </dl>
+          ) : null}
+        </section>
+      </div>
+      {/* Generated line loads preview */}
+      <section className="mt-3 rounded-lg border border-hairline p-3">
+        <h3 className="mb-2 text-[13px] font-semibold">
+          <Trans>Charges réparties générées (kN/m)</Trans>
+        </h3>
+        <div className="max-h-40 overflow-y-auto">
+          <table className="w-full font-data text-[11px]" data-testid="climatic-loads-table">
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
+              <tr>
+                <th className="py-0.5 pr-2">Cas</th>
+                <th className="py-0.5 pr-2">
+                  <Trans>Membre</Trans>
+                </th>
+                <th className="py-0.5 pr-2">Zone</th>
+                <th className="py-0.5 pr-2 text-right">w</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(report?.loads_preview ?? []).map((p, i) => (
+                <tr key={i} className="border-t border-hairline">
+                  <td className="py-0.5 pr-2">{p.case}</td>
+                  <td className="py-0.5 pr-2">P{p.beam_id}</td>
+                  <td className="py-0.5 pr-2">{p.label}</td>
+                  <td className="py-0.5 pr-2 text-right">{fmt(Math.abs(p.w) / 1000)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </StudioModal>
   );
 }

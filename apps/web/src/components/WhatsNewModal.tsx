@@ -201,7 +201,11 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
       };
       const onCaptureScroll = (ev: Event): void => {
         const target = ev.target;
-        if (target === document || target === document.documentElement || target === document.body) {
+        if (
+          target === document ||
+          target === document.documentElement ||
+          target === document.body
+        ) {
           resetLockedScroll();
           return;
         }
@@ -258,112 +262,111 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
       testId="whats-new-modal"
     >
       <div className="flex h-[540px] max-h-[calc(90dvh-64px)] flex-col md:flex-row">
-          {/* Left sidebar: version timeline + GitHub notes footer. */}
-          <aside
-            data-testid="whats-new-timeline"
-            className="flex w-full shrink-0 flex-col border-b border-hairline bg-panel-subtle/70 md:w-[220px] md:border-b-0 md:border-r"
+        {/* Left sidebar: version timeline + GitHub notes footer. */}
+        <aside
+          data-testid="whats-new-timeline"
+          className="flex w-full shrink-0 flex-col border-b border-hairline bg-panel-subtle/70 md:w-[220px] md:border-b-0 md:border-r"
+        >
+          <div className="border-b border-hairline p-3">
+            <Input
+              size="sm"
+              mono={false}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t`Rechercher…`}
+              aria-label={t`Rechercher dans les nouveautés`}
+              leadingAdornment={<Search size={13} />}
+            />
+          </div>
+          <div className="relative min-h-0 flex-1 overflow-y-auto px-2 py-1">
+            {RELEASE_ORDER.map((version, index) => {
+              const isActive = version === active;
+              const meta = releaseMetaFor(version);
+              const isCurrent = version === currentVersion;
+              return (
+                <button
+                  key={version}
+                  type="button"
+                  data-testid={`whats-new-version-${version}`}
+                  className={`relative flex w-full flex-col items-start gap-0.5 rounded-md px-3 py-2 text-left transition-colors ${
+                    isActive
+                      ? "bg-accent-tint text-accent"
+                      : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+                  }`}
+                  onClick={() => setActive(version)}
+                >
+                  {index < RELEASE_ORDER.length - 1 ? (
+                    <span
+                      className="absolute left-[15px] top-6 h-[calc(100%-8px)] w-px bg-border-subtle"
+                      aria-hidden
+                    />
+                  ) : null}
+                  <span className="flex items-center gap-1.5 font-data text-[12px] font-medium">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-accent" : "bg-ink-muted"}`}
+                      aria-hidden
+                    />
+                    {version}
+                    {isCurrent ? (
+                      <span className="rounded-sm bg-accent px-1 py-px text-[9px] font-semibold text-white">
+                        Actuelle
+                      </span>
+                    ) : null}
+                  </span>
+                  {meta !== null ? (
+                    <span className="pl-3 font-data text-[10px] text-ink-muted">{meta.date}</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+          <a
+            href="https://github.com/elcoosp/rdm-studio/releases"
+            target="_blank"
+            rel="noreferrer"
+            data-testid="whats-new-github"
+            className="flex items-center gap-1.5 border-t border-hairline px-4 py-3 text-[12px] text-ink-secondary hover:text-accent"
           >
-            <div className="border-b border-hairline p-3">
-              <Input
-                size="sm"
-                mono={false}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t`Rechercher…`}
-                aria-label={t`Rechercher dans les nouveautés`}
-                leadingAdornment={<Search size={13} />}
-              />
-            </div>
-            <div className="relative min-h-0 flex-1 overflow-y-auto px-2 py-1">
-              {RELEASE_ORDER.map((version, index) => {
-                const isActive = version === active;
-                const meta = releaseMetaFor(version);
-                const isCurrent = version === currentVersion;
-                return (
-                  <button
-                    key={version}
-                    type="button"
-                    data-testid={`whats-new-version-${version}`}
-                    className={`relative flex w-full flex-col items-start gap-0.5 rounded-md px-3 py-2 text-left transition-colors ${
-                      isActive
-                        ? "bg-accent-tint text-accent"
-                        : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
-                    }`}
-                    onClick={() => setActive(version)}
-                  >
-                    {index < RELEASE_ORDER.length - 1 ? (
-                      <span
-                        className="absolute left-[15px] top-6 h-[calc(100%-8px)] w-px bg-border-subtle"
-                        aria-hidden
-                      />
-                    ) : null}
-                    <span className="flex items-center gap-1.5 font-data text-[12px] font-medium">
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-accent" : "bg-ink-muted"}`}
-                        aria-hidden
-                      />
-                      {version}
-                      {isCurrent ? (
-                        <span className="rounded-sm bg-accent px-1 py-px text-[9px] font-semibold text-white">
-                          Actuelle
-                        </span>
-                      ) : null}
-                    </span>
-                    {meta !== null ? (
-                      <span className="pl-3 font-data text-[10px] text-ink-muted">{meta.date}</span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-            <a
-              href="https://github.com/elcoosp/rdm-studio/releases"
-              target="_blank"
-              rel="noreferrer"
-              data-testid="whats-new-github"
-              className="flex items-center gap-1.5 border-t border-hairline px-4 py-3 text-[12px] text-ink-secondary hover:text-accent"
-            >
-              <Trans>Notes GitHub ↗</Trans>
-            </a>
-          </aside>
-          {/* Right pane: version hero + 2×2 feature cards. */}
-          <div className="relative min-w-0 flex-1 overflow-y-auto">
-            {meta?.illustrationPath !== null && meta?.illustrationPath !== undefined ? (
-              <img
-                src={meta.illustrationPath}
-                alt=""
-                aria-hidden
-                data-testid="whats-new-illustration"
-                className="pointer-events-none absolute bottom-2 right-3 z-0 h-36 w-44 object-contain opacity-30"
-              />
-            ) : null}
-            <div className="flex items-start justify-between gap-2 px-5 pb-1 pt-4">
-              <div className="min-w-0">
-                <h2 className="truncate text-[15px] font-semibold text-ink-primary">
-                  {i18n.t(entry.title)}
-                </h2>
-                {meta !== null ? (
-                  <a
-                    href={meta.githubReleaseUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    data-testid="whats-new-release-pill"
-                    className="font-data mt-1 inline-flex w-fit items-center gap-1 rounded-sm border border-hairline bg-canvas px-2 py-0.5 text-[11px] text-ink-secondary hover:border-accent-ring hover:text-accent"
-                  >
-                    {meta.version} · {meta.sha}
-                    <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden />
-                  </a>
-                ) : null}
-              </div>
-
-            </div>
-            <div className="grid grid-cols-1 gap-3 px-4 pb-5 pt-2 sm:grid-cols-2 sm:px-5">
-              {(hits !== null ? hits.map((h) => h.c) : entry.cards).map((card) => (
-                <FeatureCard key={card.standard} card={card} onOpen={openInInterface} />
-              ))}
+            <Trans>Notes GitHub ↗</Trans>
+          </a>
+        </aside>
+        {/* Right pane: version hero + 2×2 feature cards. */}
+        <div className="relative min-w-0 flex-1 overflow-y-auto">
+          {meta?.illustrationPath !== null && meta?.illustrationPath !== undefined ? (
+            <img
+              src={meta.illustrationPath}
+              alt=""
+              aria-hidden
+              data-testid="whats-new-illustration"
+              className="pointer-events-none absolute bottom-2 right-3 z-0 h-36 w-44 object-contain opacity-30"
+            />
+          ) : null}
+          <div className="flex items-start justify-between gap-2 px-5 pb-1 pt-4">
+            <div className="min-w-0">
+              <h2 className="truncate text-[15px] font-semibold text-ink-primary">
+                {i18n.t(entry.title)}
+              </h2>
+              {meta !== null ? (
+                <a
+                  href={meta.githubReleaseUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-testid="whats-new-release-pill"
+                  className="font-data mt-1 inline-flex w-fit items-center gap-1 rounded-sm border border-hairline bg-canvas px-2 py-0.5 text-[11px] text-ink-secondary hover:border-accent-ring hover:text-accent"
+                >
+                  {meta.version} · {meta.sha}
+                  <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden />
+                </a>
+              ) : null}
             </div>
           </div>
+          <div className="grid grid-cols-1 gap-3 px-4 pb-5 pt-2 sm:grid-cols-2 sm:px-5">
+            {(hits !== null ? hits.map((h) => h.c) : entry.cards).map((card) => (
+              <FeatureCard key={card.standard} card={card} onOpen={openInInterface} />
+            ))}
+          </div>
         </div>
+      </div>
     </StudioModal>
   );
 }

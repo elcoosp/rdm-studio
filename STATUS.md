@@ -1,3 +1,59 @@
+# Session 36 (2026-12-01): **docs & bilingual media overhaul — M21
+# capture scenarios, workflow #1 guide, docs gate to zero warnings**
+
+**Scope:** code-grounded documentation & bilingual (FR/EN) media overhaul for
+`apps/docs` (and `docs/`) per `AGENTS.md`, `ARCHITECTURE.md`, `DESIGN.md`.
+`HEAD` synced to `origin/main` (`5cddb26 chore: ux improvements`).
+
+**Shipped (direct-to-green):**
+- **Workflow #1 guide deepened (FR + EN):** `apps/docs/src/content/docs/
+  {,fr/}guides/cad-input-speed.mdx` rewritten from a 34-line summary into a
+  comprehensive, code-grounded guide covering grids & storey levels
+  (`StoreyLevels`) + member groups (`MemberGroups` / `member-groups-panel`),
+  the 12-configuration snap engine v2 (`cadTools.ts` v1.9.0, `snapPolar` 15°),
+  the AutoCAD-style command line (`m21-command-line`, `@3,0,0` / `6<45` /
+  `6<45<30`, decimal-dot contract via `parseCommandCoordinate`), fast editing
+  (move/copy/rotate/mirror/array/auto-split), the parametric generators
+  (`open-parametric-generator`, Pratt/Howe/Warren/bow-string/duopitch/
+  footbridge/mezzanine/RC-frame, proptest-gated), sections (PRS/boxes 1e-9,
+  `TaperedSpec`, polygonal editor Green+Poisson `J`), DXF v2 / IFC4 / SAF
+  interchange (29 fixtures, `$INSUNITS`→m, layer wizard, skipped-entity
+  report), the model doctor (`m21-doctor-run`, 15 defect families) and the
+  nomenclature (`m21-nomenclature-run`, mass=solver 1e-9, paint `Am/V`,
+  weights per level + CoG). Every testid verified against the mounted UI.
+- **4 new M21 capture scenarios** appended to `apps/docs/media-manifest.json`
+  (items 62–66): `command-line-parser-flow`, `dxf-v2-import-report`,
+  `model-doctor-flow`, `nomenclature-flow` — each a `video` with deterministic
+  Playwright `steps` (goto/wait/highlight/click/type/pause) targeting only
+  verified `data-testid`s, wired into the guide via `<DocMedia />` slots.
+  Manifest grew 60 → 66 items; all 66 resolve through `DocMedia.astro`.
+- **Docs gate to zero warnings:** cleared every build/typecheck/lint warning
+  the overhaul touched — shortened 4 over-long titles (cad-input-speed FR/EN,
+  calculation-graph FR/EN) and auto-fixed 18 pre-existing `MD076` blank-line
+  lints across 6 tutorial files (rumdl fmt). No `ARCHITECTURE.md` / `DESIGN.md`
+  edits (per task constraint).
+
+**Gates (this sandbox):** `pnpm --filter docs build` → 78 pages, 0 errors,
+0 warnings; `pnpm --filter docs typecheck` (astro check) → 0/0/0; `pnpm
+--filter docs lint` (rumdl) → no issues in 68 files; `media-manifest.json`
+valid (66 items, 4 new present); `@rdm-studio/ui` built (`tsdown`) so
+`tokens-base.css` resolves. `pnpm install` green (pnpm 12.18 via corepack).
+
+**Blocked in this sandbox (honest):** the live bilingual video capture
+(`pnpm --filter docs capture:media` → `apps/docs/scripts/capture-media.ts`
+driving Playwright + ffmpeg against the running app) and the Rust/WASM gates
+**G0** (`cargo fmt`/`clippy`), **G1** (`cargo test --workspace`), **G2**
+(`wasm-pack build`) and **G6** (`pnpm --filter web test:e2e`) could not run:
+the workspace ships no pre-built WASM and `cargo`/`wasm-pack` were absent
+(rustup + `cargo install --git …/ship` installed this session, but the full
+`crates/` workspace build is disk-bound per Session 35 and exceeds the
+sandbox turn budget). The `fr/` + `en/` video assets remain Git-LFS pointers;
+the 4 new video slots render their Stitch `fallback` until capture runs.
+**Next (M22.01 / CI):** build WASM once, run `capture:media --locale=all`
+to materialize all 66 media slots for both locales, then run G0–G6 on CI.
+
+---
+
 # Session 35 (2026-12-01): **M21 close (v3.2.0 in flight) — fixtures,
 # interchange round-trips, engine tail, web wiring, full gates**
 

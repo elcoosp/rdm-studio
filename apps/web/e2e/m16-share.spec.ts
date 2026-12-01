@@ -31,7 +31,10 @@ async function openReportWithSmallModel(page: Page): Promise<void> {
   let lastError: Error | null = null;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      await page.goto("/report?template=portal-frame", { waitUntil: "domcontentloaded", timeout: 30_000 });
+      await page.goto("/report?template=portal-frame", {
+        waitUntil: "domcontentloaded",
+        timeout: 30_000,
+      });
       await expect(page.getByText("Portique 18 m").first()).toBeVisible({
         timeout: 15_000,
       });

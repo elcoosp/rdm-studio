@@ -1,15 +1,9 @@
 {
   "compilerOptions": {
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@rdm-studio/ui/*": [
-        "../../packages/ui/src/*"
-      ],
-      "@rdm-studio/ui": [
-        "../../packages/ui/src/index.ts"
-      ]
+      "@/*": ["./src/*"],
+      "@rdm-studio/ui/*": ["../../packages/ui/src/*"],
+      "@rdm-studio/ui": ["../../packages/ui/src/index.ts"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -17,27 +11,11 @@
     "jsx": "react-jsx",
     "target": "ES2022",
     "module": "ESNext",
-    "lib": [
-      "ES2023",
-      "DOM",
-      "DOM.Iterable",
-      "WebWorker"
-    ],
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker"],
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": [
-      "vite/client",
-      "@types/react",
-      "@types/react-dom",
-      "@react-three/fiber"
-    ]
+    "types": ["vite/client", "@types/react", "@types/react-dom", "@react-three/fiber"]
   },
-  "include": [
-    "src",
-    "vite.config.ts",
-    "lingui.config.ts",
-    "vitest.config.ts",
-    "e2e"
-  ]
+  "include": ["src", "vite.config.ts", "lingui.config.ts", "vitest.config.ts", "e2e"]
 }

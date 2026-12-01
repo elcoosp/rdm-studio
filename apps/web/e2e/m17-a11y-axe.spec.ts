@@ -21,10 +21,7 @@ async function scan(page: import("@playwright/test").Page, label: string) {
     (v) => v.impact === "serious" || v.impact === "critical",
   );
   if (serious.length > 0) {
-    console.error(
-      `[axe] ${label}:`,
-      serious.map((v) => `${v.id}(${v.nodes.length})`).join(", "),
-    );
+    console.error(`[axe] ${label}:`, serious.map((v) => `${v.id}(${v.nodes.length})`).join(", "));
   }
   expect(serious, `axe serious/critical on ${label}`).toEqual([]);
 }

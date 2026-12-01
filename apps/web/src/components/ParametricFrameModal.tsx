@@ -344,319 +344,317 @@ export function ParametricFrameModal({
       }
     >
       <SegmentedControl
-          label="Type d'ossature"
-          testId="generator-type"
-          value={kind}
-          onValueChange={(next) => setKind(next as GeneratorKind)}
-          options={[
-            { value: "portal", label: "Portique", testId: "generator-type-portal" },
-            { value: "truss", label: "Treillis", testId: "generator-type-truss" },
-            { value: "polonceau", label: "Ferme retroussée", testId: "generator-type-polonceau" },
-            { value: "tower", label: "Pylône 3D", testId: "generator-type-tower" },
-          ]}
-        />
+        label="Type d'ossature"
+        testId="generator-type"
+        value={kind}
+        onValueChange={(next) => setKind(next as GeneratorKind)}
+        options={[
+          { value: "portal", label: "Portique", testId: "generator-type-portal" },
+          { value: "truss", label: "Treillis", testId: "generator-type-truss" },
+          { value: "polonceau", label: "Ferme retroussée", testId: "generator-type-polonceau" },
+          { value: "tower", label: "Pylône 3D", testId: "generator-type-tower" },
+        ]}
+      />
 
-        <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
-          <div className="flex w-full min-w-0 flex-col gap-2.5 lg:w-[340px] lg:shrink-0">
-            {kind === "portal" ? (
-              <>
-                <div className="grid grid-cols-2 gap-2">
-                  <ParamNumberField
-                    label="Portée L (m)"
-                    value={portal.span}
-                    onValue={(v) => setPortal({ ...portal, span: v })}
-                    min={1}
-                  />
-                  <ParamNumberField
-                    label="Hauteur faîtage H2 (m)"
-                    value={portal.ridgeHeight}
-                    onValue={(v) => setPortal({ ...portal, ridgeHeight: v })}
-                    min={1}
-                  />
-                  <ParamNumberField
-                    label="Hauteur sablière H1 (m)"
-                    value={portal.eaveHeight}
-                    onValue={(v) => setPortal({ ...portal, eaveHeight: v })}
-                    min={1}
-                  />
-                  <ParamNumberField
-                    label="Travées N"
-                    value={portal.bays}
-                    onValue={(v) => setPortal({ ...portal, bays: v })}
-                    step={1}
-                    min={1}
-                    max={12}
-                  />
-                  <ParamNumberField
-                    label="Portiques N (3D)"
-                    value={portal.frames}
-                    onValue={(v) => setPortal({ ...portal, frames: v })}
-                    step={1}
-                    min={1}
-                    max={12}
-                  />
-                  <ParamNumberField
-                    label="Entraxe Ly (m)"
-                    value={portal.frameSpacing}
-                    onValue={(v) => setPortal({ ...portal, frameSpacing: v })}
-                    min={1}
-                  />
-                </div>
-                <SegmentedControl
-                  label="Traverse"
-                  value={portal.rafterProfile}
-                  onValueChange={(next) =>
-                    setPortal({ ...portal, rafterProfile: next as "broken" | "mono" })
-                  }
-                  options={[
-                    { value: "broken", label: "À traverse brisée" },
-                    { value: "mono", label: "Monopente" },
-                  ]}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
+        <div className="flex w-full min-w-0 flex-col gap-2.5 lg:w-[340px] lg:shrink-0">
+          {kind === "portal" ? (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <ParamNumberField
+                  label="Portée L (m)"
+                  value={portal.span}
+                  onValue={(v) => setPortal({ ...portal, span: v })}
+                  min={1}
                 />
-                <SegmentedControl
-                  label="Pieds de poteaux"
-                  value={portal.baseSupport}
-                  onValueChange={(next) =>
-                    setPortal({ ...portal, baseSupport: next as "fixed" | "pinned" })
-                  }
-                  options={[
-                    { value: "fixed", label: "Encastrement" },
-                    { value: "pinned", label: "Rotule" },
-                  ]}
+                <ParamNumberField
+                  label="Hauteur faîtage H2 (m)"
+                  value={portal.ridgeHeight}
+                  onValue={(v) => setPortal({ ...portal, ridgeHeight: v })}
+                  min={1}
                 />
-                <div className="grid grid-cols-2 gap-2">
-                  <SectionPicker
-                    label="Poteaux (HEA)"
-                    family="HEA"
-                    value={portal.columnSection}
-                    catalog={catalog}
-                    onValue={(v) => setPortal({ ...portal, columnSection: v })}
-                  />
-                  <SectionPicker
-                    label="Traverse (IPE)"
-                    family="IPE"
-                    value={portal.rafterSection}
-                    catalog={catalog}
-                    onValue={(v) => setPortal({ ...portal, rafterSection: v })}
-                  />
-                </div>
-              </>
-            ) : null}
-
-            {kind === "truss" ? (
-              <>
-                <SegmentedControl
-                  label="Type de treillis"
-                  value={truss.type}
-                  onValueChange={(next) =>
-                    setTruss({ ...truss, type: next as TrussParams["type"] })
-                  }
-                  options={[
-                    { value: "pratt", label: "Pratt" },
-                    { value: "howe", label: "Howe" },
-                    { value: "warren", label: "Warren" },
-                  ]}
+                <ParamNumberField
+                  label="Hauteur sablière H1 (m)"
+                  value={portal.eaveHeight}
+                  onValue={(v) => setPortal({ ...portal, eaveHeight: v })}
+                  min={1}
                 />
-                <div className="grid grid-cols-2 gap-2">
-                  <ParamNumberField
-                    label="Portée L (m)"
-                    value={truss.span}
-                    onValue={(v) => setTruss({ ...truss, span: v })}
-                    min={2}
-                  />
-                  <ParamNumberField
-                    label="Hauteur au faîte Hc (m)"
-                    value={truss.ridgeHeight}
-                    onValue={(v) => setTruss({ ...truss, ridgeHeight: v })}
-                    min={0.5}
-                  />
-                  <ParamNumberField
-                    label="Hauteur aux appuis H0 (m)"
-                    value={truss.endHeight}
-                    onValue={(v) => setTruss({ ...truss, endHeight: v })}
-                    min={0}
-                  />
-                  <ParamNumberField
-                    label="Panels N"
-                    value={truss.panels}
-                    onValue={(v) => setTruss({ ...truss, panels: v })}
-                    step={1}
-                    min={2}
-                    max={50}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <SectionPicker
-                    label="Membrures"
-                    family="IPE"
-                    value={truss.chordSection}
-                    catalog={catalog}
-                    onValue={(v) => setTruss({ ...truss, chordSection: v })}
-                  />
-                  <SectionPicker
-                    label="Diagonales"
-                    family="IPE"
-                    value={truss.webSection}
-                    catalog={catalog}
-                    onValue={(v) => setTruss({ ...truss, webSection: v })}
-                  />
-                </div>
-                <label className="flex items-center gap-2 text-[12px] text-ink-secondary">
-                  <Checkbox
-                    checked={truss.pinDiagonals}
-                    onCheckedChange={(checked) =>
-                      setTruss({ ...truss, pinDiagonals: checked === true })
-                    }
-                    aria-label="Articuler les diagonales"
-                  />
-                  {t`Articuler les diagonales (barres de treillis)`}
-                </label>
-              </>
-            ) : null}
-
-            {kind === "polonceau" ? (
-              <>
-                <div className="grid grid-cols-2 gap-2">
-                  <ParamNumberField
-                    label="Portée L (m)"
-                    value={polonceau.span}
-                    onValue={(v) => setPolonceau({ ...polonceau, span: v })}
-                    min={2}
-                  />
-                  <ParamNumberField
-                    label="Flèche de ferme H2 (m)"
-                    value={polonceau.riseHeight}
-                    onValue={(v) => setPolonceau({ ...polonceau, riseHeight: v })}
-                    min={0.5}
-                  />
-                  <ParamNumberField
-                    label="Hauteur poteaux H1 (m)"
-                    value={polonceau.columnHeight}
-                    onValue={(v) => setPolonceau({ ...polonceau, columnHeight: v })}
-                    min={1}
-                  />
-                  <ParamNumberField
-                    label="Subdivisions N"
-                    value={polonceau.panels}
-                    onValue={(v) => setPolonceau({ ...polonceau, panels: v })}
-                    step={1}
-                    min={2}
-                    max={50}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <SectionPicker
-                    label="Poteaux (HEA)"
-                    family="HEA"
-                    value={polonceau.columnSection}
-                    catalog={catalog}
-                    onValue={(v) => setPolonceau({ ...polonceau, columnSection: v })}
-                  />
-                  <SectionPicker
-                    label="Entrait retroussé"
-                    family="IPE"
-                    value={polonceau.tieSection}
-                    catalog={catalog}
-                    onValue={(v) => setPolonceau({ ...polonceau, tieSection: v })}
-                  />
-                </div>
-              </>
-            ) : null}
-
-            {kind === "tower" ? (
-              <>
-                <div className="grid grid-cols-2 gap-2">
-                  <ParamNumberField
-                    label="Hauteur H (m)"
-                    value={tower.height}
-                    onValue={(v) => setTower({ ...tower, height: v })}
-                    min={2}
-                  />
-                  <ParamNumberField
-                    label="Tronçons N"
-                    value={tower.tiers}
-                    onValue={(v) => setTower({ ...tower, tiers: v })}
-                    step={1}
-                    min={2}
-                    max={30}
-                  />
-                  <ParamNumberField
-                    label="Base Lx (m)"
-                    value={tower.baseWidthX}
-                    onValue={(v) => setTower({ ...tower, baseWidthX: v })}
-                    min={0.5}
-                  />
-                  <ParamNumberField
-                    label="Base Ly (m)"
-                    value={tower.baseWidthY}
-                    onValue={(v) => setTower({ ...tower, baseWidthY: v })}
-                    min={0.5}
-                  />
-                  <ParamNumberField
-                    label="Tête Lx (m)"
-                    value={tower.topWidthX}
-                    onValue={(v) => setTower({ ...tower, topWidthX: v })}
-                    min={0.2}
-                  />
-                  <ParamNumberField
-                    label="Tête Ly (m)"
-                    value={tower.topWidthY}
-                    onValue={(v) => setTower({ ...tower, topWidthY: v })}
-                    min={0.2}
-                  />
-                </div>
-                <SegmentedControl
-                  label="Contreventement"
-                  value={tower.bracing}
-                  onValueChange={(next) => setTower({ ...tower, bracing: next as "X" | "K" })}
-                  options={[
-                    { value: "X", label: "Croix de Saint-André" },
-                    { value: "K", label: "En K" },
-                  ]}
+                <ParamNumberField
+                  label="Travées N"
+                  value={portal.bays}
+                  onValue={(v) => setPortal({ ...portal, bays: v })}
+                  step={1}
+                  min={1}
+                  max={12}
                 />
-                <div className="grid grid-cols-2 gap-2">
-                  <SectionPicker
-                    label="Montants"
-                    family="HEA"
-                    value={tower.legSection}
-                    catalog={catalog}
-                    onValue={(v) => setTower({ ...tower, legSection: v })}
-                  />
-                  <SectionPicker
-                    label="Treillis"
-                    family="IPE"
-                    value={tower.webSection}
-                    catalog={catalog}
-                    onValue={(v) => setTower({ ...tower, webSection: v })}
-                  />
-                </div>
-              </>
-            ) : null}
-
-            <div className="grid grid-cols-3 gap-2 border-t border-hairline pt-2">
-              <ParamNumberField
-                label="x₀ (m)"
-                value={origin.x}
-                onValue={(v) => setOrigin({ ...origin, x: v })}
-                step={0.5}
+                <ParamNumberField
+                  label="Portiques N (3D)"
+                  value={portal.frames}
+                  onValue={(v) => setPortal({ ...portal, frames: v })}
+                  step={1}
+                  min={1}
+                  max={12}
+                />
+                <ParamNumberField
+                  label="Entraxe Ly (m)"
+                  value={portal.frameSpacing}
+                  onValue={(v) => setPortal({ ...portal, frameSpacing: v })}
+                  min={1}
+                />
+              </div>
+              <SegmentedControl
+                label="Traverse"
+                value={portal.rafterProfile}
+                onValueChange={(next) =>
+                  setPortal({ ...portal, rafterProfile: next as "broken" | "mono" })
+                }
+                options={[
+                  { value: "broken", label: "À traverse brisée" },
+                  { value: "mono", label: "Monopente" },
+                ]}
               />
-              <ParamNumberField
-                label="y₀ (m)"
-                value={origin.y}
-                onValue={(v) => setOrigin({ ...origin, y: v })}
-                step={0.5}
+              <SegmentedControl
+                label="Pieds de poteaux"
+                value={portal.baseSupport}
+                onValueChange={(next) =>
+                  setPortal({ ...portal, baseSupport: next as "fixed" | "pinned" })
+                }
+                options={[
+                  { value: "fixed", label: "Encastrement" },
+                  { value: "pinned", label: "Rotule" },
+                ]}
               />
-              <ParamNumberField
-                label="z₀ (m)"
-                value={origin.z}
-                onValue={(v) => setOrigin({ ...origin, z: v })}
-                step={0.5}
+              <div className="grid grid-cols-2 gap-2">
+                <SectionPicker
+                  label="Poteaux (HEA)"
+                  family="HEA"
+                  value={portal.columnSection}
+                  catalog={catalog}
+                  onValue={(v) => setPortal({ ...portal, columnSection: v })}
+                />
+                <SectionPicker
+                  label="Traverse (IPE)"
+                  family="IPE"
+                  value={portal.rafterSection}
+                  catalog={catalog}
+                  onValue={(v) => setPortal({ ...portal, rafterSection: v })}
+                />
+              </div>
+            </>
+          ) : null}
+
+          {kind === "truss" ? (
+            <>
+              <SegmentedControl
+                label="Type de treillis"
+                value={truss.type}
+                onValueChange={(next) => setTruss({ ...truss, type: next as TrussParams["type"] })}
+                options={[
+                  { value: "pratt", label: "Pratt" },
+                  { value: "howe", label: "Howe" },
+                  { value: "warren", label: "Warren" },
+                ]}
               />
-            </div>
+              <div className="grid grid-cols-2 gap-2">
+                <ParamNumberField
+                  label="Portée L (m)"
+                  value={truss.span}
+                  onValue={(v) => setTruss({ ...truss, span: v })}
+                  min={2}
+                />
+                <ParamNumberField
+                  label="Hauteur au faîte Hc (m)"
+                  value={truss.ridgeHeight}
+                  onValue={(v) => setTruss({ ...truss, ridgeHeight: v })}
+                  min={0.5}
+                />
+                <ParamNumberField
+                  label="Hauteur aux appuis H0 (m)"
+                  value={truss.endHeight}
+                  onValue={(v) => setTruss({ ...truss, endHeight: v })}
+                  min={0}
+                />
+                <ParamNumberField
+                  label="Panels N"
+                  value={truss.panels}
+                  onValue={(v) => setTruss({ ...truss, panels: v })}
+                  step={1}
+                  min={2}
+                  max={50}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <SectionPicker
+                  label="Membrures"
+                  family="IPE"
+                  value={truss.chordSection}
+                  catalog={catalog}
+                  onValue={(v) => setTruss({ ...truss, chordSection: v })}
+                />
+                <SectionPicker
+                  label="Diagonales"
+                  family="IPE"
+                  value={truss.webSection}
+                  catalog={catalog}
+                  onValue={(v) => setTruss({ ...truss, webSection: v })}
+                />
+              </div>
+              <label className="flex items-center gap-2 text-[12px] text-ink-secondary">
+                <Checkbox
+                  checked={truss.pinDiagonals}
+                  onCheckedChange={(checked) =>
+                    setTruss({ ...truss, pinDiagonals: checked === true })
+                  }
+                  aria-label="Articuler les diagonales"
+                />
+                {t`Articuler les diagonales (barres de treillis)`}
+              </label>
+            </>
+          ) : null}
+
+          {kind === "polonceau" ? (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <ParamNumberField
+                  label="Portée L (m)"
+                  value={polonceau.span}
+                  onValue={(v) => setPolonceau({ ...polonceau, span: v })}
+                  min={2}
+                />
+                <ParamNumberField
+                  label="Flèche de ferme H2 (m)"
+                  value={polonceau.riseHeight}
+                  onValue={(v) => setPolonceau({ ...polonceau, riseHeight: v })}
+                  min={0.5}
+                />
+                <ParamNumberField
+                  label="Hauteur poteaux H1 (m)"
+                  value={polonceau.columnHeight}
+                  onValue={(v) => setPolonceau({ ...polonceau, columnHeight: v })}
+                  min={1}
+                />
+                <ParamNumberField
+                  label="Subdivisions N"
+                  value={polonceau.panels}
+                  onValue={(v) => setPolonceau({ ...polonceau, panels: v })}
+                  step={1}
+                  min={2}
+                  max={50}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <SectionPicker
+                  label="Poteaux (HEA)"
+                  family="HEA"
+                  value={polonceau.columnSection}
+                  catalog={catalog}
+                  onValue={(v) => setPolonceau({ ...polonceau, columnSection: v })}
+                />
+                <SectionPicker
+                  label="Entrait retroussé"
+                  family="IPE"
+                  value={polonceau.tieSection}
+                  catalog={catalog}
+                  onValue={(v) => setPolonceau({ ...polonceau, tieSection: v })}
+                />
+              </div>
+            </>
+          ) : null}
+
+          {kind === "tower" ? (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <ParamNumberField
+                  label="Hauteur H (m)"
+                  value={tower.height}
+                  onValue={(v) => setTower({ ...tower, height: v })}
+                  min={2}
+                />
+                <ParamNumberField
+                  label="Tronçons N"
+                  value={tower.tiers}
+                  onValue={(v) => setTower({ ...tower, tiers: v })}
+                  step={1}
+                  min={2}
+                  max={30}
+                />
+                <ParamNumberField
+                  label="Base Lx (m)"
+                  value={tower.baseWidthX}
+                  onValue={(v) => setTower({ ...tower, baseWidthX: v })}
+                  min={0.5}
+                />
+                <ParamNumberField
+                  label="Base Ly (m)"
+                  value={tower.baseWidthY}
+                  onValue={(v) => setTower({ ...tower, baseWidthY: v })}
+                  min={0.5}
+                />
+                <ParamNumberField
+                  label="Tête Lx (m)"
+                  value={tower.topWidthX}
+                  onValue={(v) => setTower({ ...tower, topWidthX: v })}
+                  min={0.2}
+                />
+                <ParamNumberField
+                  label="Tête Ly (m)"
+                  value={tower.topWidthY}
+                  onValue={(v) => setTower({ ...tower, topWidthY: v })}
+                  min={0.2}
+                />
+              </div>
+              <SegmentedControl
+                label="Contreventement"
+                value={tower.bracing}
+                onValueChange={(next) => setTower({ ...tower, bracing: next as "X" | "K" })}
+                options={[
+                  { value: "X", label: "Croix de Saint-André" },
+                  { value: "K", label: "En K" },
+                ]}
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <SectionPicker
+                  label="Montants"
+                  family="HEA"
+                  value={tower.legSection}
+                  catalog={catalog}
+                  onValue={(v) => setTower({ ...tower, legSection: v })}
+                />
+                <SectionPicker
+                  label="Treillis"
+                  family="IPE"
+                  value={tower.webSection}
+                  catalog={catalog}
+                  onValue={(v) => setTower({ ...tower, webSection: v })}
+                />
+              </div>
+            </>
+          ) : null}
+
+          <div className="grid grid-cols-3 gap-2 border-t border-hairline pt-2">
+            <ParamNumberField
+              label="x₀ (m)"
+              value={origin.x}
+              onValue={(v) => setOrigin({ ...origin, x: v })}
+              step={0.5}
+            />
+            <ParamNumberField
+              label="y₀ (m)"
+              value={origin.y}
+              onValue={(v) => setOrigin({ ...origin, y: v })}
+              step={0.5}
+            />
+            <ParamNumberField
+              label="z₀ (m)"
+              value={origin.z}
+              onValue={(v) => setOrigin({ ...origin, z: v })}
+              step={0.5}
+            />
           </div>
-
-          <WireframePreview params={params} />
         </div>
+
+        <WireframePreview params={params} />
+      </div>
     </StudioModal>
   );
 }

@@ -80,7 +80,14 @@ export const useLicenseStore = create<LicenseState>()(
         set({ tier: "pro", licenseKey: `${LICENSE_PREFIX}DEMO` });
       },
       resetToFree: () =>
-        set({ tier: "free", licenseKey: null, firmName: "", engineerName: "", checkerName: "", firmLogoDataUrl: null }),
+        set({
+          tier: "free",
+          licenseKey: null,
+          firmName: "",
+          engineerName: "",
+          checkerName: "",
+          firmLogoDataUrl: null,
+        }),
     }),
     { name: "rdm-license" },
   ),

@@ -22,7 +22,11 @@ test("build → solve → check → export with the keyboard alone", async ({ pa
   await page.waitForTimeout(2500);
   // The results rail must be reachable and focused by keyboard.
   await page.keyboard.press("Tab");
-  await expect(page.locator(`[data-testid="${TEST_IDS.solveFault}"], [data-testid="${TEST_IDS.resultsRail}"], body`)).toBeVisible();
+  await expect(
+    page.locator(
+      `[data-testid="${TEST_IDS.solveFault}"], [data-testid="${TEST_IDS.resultsRail}"], body`,
+    ),
+  ).toBeVisible();
   // Export: open the command palette again and run the report/export command.
   await page.keyboard.press("Control+k");
   await page.keyboard.type("rapport");

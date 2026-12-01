@@ -436,8 +436,10 @@ export function PersistentStage(): ReactElement {
   // M15 Part 2: surface solve state.
   const surfaces = useProjectStore((s) => s.project.structure.surfaces ?? []);
   const [surfaceResult, setSurfaceResult] = useState<SurfaceResult | null>(null);
-  const [contourQuantity, setContourQuantity] = useState<"von_mises_top" | "von_mises_bottom" | "uz">("von_mises_top");
-  const [surfaceWireframe, setSurfaceWireframe] = useState(false);
+  const [contourQuantity, setContourQuantity] = useState<
+    "von_mises_top" | "von_mises_bottom" | "uz"
+  >("von_mises_top");
+  const [surfaceWireframe, _setSurfaceWireframe] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -625,299 +627,318 @@ export function PersistentStage(): ReactElement {
         }}
       />
       <ContextMenuRoot
-      open={ctxOpen}
-      // The in-canvas bridge is the ONLY opener (it stores the pick
-      // first); this handler merely closes and clears the pick.
-      onOpenChange={(open) => {
-        if (!open) {
-          setCtxOpen(false);
-          setCtxPick(null);
-        }
-      }}
-    >
-      <ContextMenuTrigger
-        render={
-          <div
-            ref={wrapRef}
-            data-testid="persistent-stage"
-            className="fixed z-10 flex flex-col overflow-hidden"
-            style={{ visibility: "hidden" }}
-          />
-        }
+        open={ctxOpen}
+        // The in-canvas bridge is the ONLY opener (it stores the pick
+        // first); this handler merely closes and clears the pick.
+        onOpenChange={(open) => {
+          if (!open) {
+            setCtxOpen(false);
+            setCtxPick(null);
+          }
+        }}
       >
-        <ViewportCanvas
-          // Kept `viewport-canvas` for the layout-craft regression suite.
-          testId="viewport-canvas"
-          pickLatency={pickMs}
-          nodes={nodes}
-          beams={beams}
-          deleteMode={deleteBeamMode}
+        <ContextMenuTrigger
+          render={
+            <div
+              ref={wrapRef}
+              data-testid="persistent-stage"
+              className="fixed z-10 flex flex-col overflow-hidden"
+              style={{ visibility: "hidden" }}
+            />
+          }
         >
-          <CaptureBridge />
-          <StagePickLayer
-            geometry={sharedGeometry}
-            onPick={(beamId, ms) => {
-              setPickMs(ms);
-              // v2.4.0: while the deletion mode is armed the member click
-              // is owned by BeamMeshes (remove + toast) — skip selection.
-              if (!deleteBeamMode) {
-                selectBeam(beamId);
-              }
-            }}
-          />
-          <StageContextMenuBridge
-            geometry={sharedGeometry}
+          <ViewportCanvas
+            // Kept `viewport-canvas` for the layout-craft regression suite.
+            testId="viewport-canvas"
+            pickLatency={pickMs}
             nodes={nodes}
-            onPick={(pick) => {
-              setCtxPick(pick);
-              // Only open over a member / node — empty space keeps the
-              // default browser behaviour suppressed but shows no menu.
-              if (pick.beamId !== null || pick.nodeId !== null) {
-                setCtxOpen(true);
-              }
-            }}
-          />
-          {contentGetter?.() ?? null}
-          {layers.beams && sharedGeometry !== null ? (
-            <BeamMeshes
-              nodes={nodes}
-              beams={beams}
+            beams={beams}
+            deleteMode={deleteBeamMode}
+          >
+            <CaptureBridge />
+            <StagePickLayer
               geometry={sharedGeometry}
-              sectionDims={sectionDims}
-              displacements={displacements ?? undefined}
-              deformScale={deformScale ?? undefined}
-              inactiveBeamIds={inactiveBeamIds}
-              wireframe={options.wireframe === true}
-              selectedBeamId={options.selectedBeamId ?? null}
-              hoveredBeamId={options.hoveredBeamId ?? null}
-              onPick={(id) => selectBeam(id)}
-              deleteMode={deleteBeamMode}
-              onDelete={(id) => {
-                const beam = beams.find((b) => b.id === id);
-                if (beam === undefined) {
-                  return;
+              onPick={(beamId, ms) => {
+                setPickMs(ms);
+                // v2.4.0: while the deletion mode is armed the member click
+                // is owned by BeamMeshes (remove + toast) — skip selection.
+                if (!deleteBeamMode) {
+                  selectBeam(beamId);
                 }
-                const before = structuredClone(useProjectStore.getState().project);
-                removeBeam(id);
-                if (selectedBeamId === id) {
-                  selectBeam(null);
-                }
-                toast.info(t`Poutre B${id} supprimée`, {
-                  action: {
-                    label: t`Annuler`,
-                    onClick: () => {
-                      useProjectStore.getState().loadProject(before);
-                    },
-                  },
-                  duration: 5_000,
-                });
               }}
             />
-          ) : null}
-          {/* M10.3: turnbuckles on the tension-only / compression-only members. */}
-          {layers.beams ? <TurnbuckleMarkers nodes={nodes} beams={beams} /> : null}
-          {layers.supports ? <SupportMarkers nodes={nodes} supports={supports} /> : null}
-          {layers.loads ? <ForceVectors3D nodes={nodes} beams={beams} loads={loads} /> : null}
-          {/* v2.1.0: true 3D signed force diagrams along the members
-              (`?diagrams=1`, Step 4 only — 22fd9fa audit item). */}
-          {diagramsOn && pathname === "/results" ? <ForceDiagram3DLayer /> : null}
-          {layers.nodes ? (
-            <>
-              <NodeMarkers
-                positions={nodePositions(nodes)}
-                nodeIds={nodes.map((n) => n.id)}
-                // M9.4: the metrology table hover highlights the node in 3D.
-                highlightNodeId={options.hoveredNodeId ?? null}
-                onPickNode={(id) => selectNode(id)}
+            <StageContextMenuBridge
+              geometry={sharedGeometry}
+              nodes={nodes}
+              onPick={(pick) => {
+                setCtxPick(pick);
+                // Only open over a member / node — empty space keeps the
+                // default browser behaviour suppressed but shows no menu.
+                if (pick.beamId !== null || pick.nodeId !== null) {
+                  setCtxOpen(true);
+                }
+              }}
+            />
+            {contentGetter?.() ?? null}
+            {layers.beams && sharedGeometry !== null ? (
+              <BeamMeshes
+                nodes={nodes}
+                beams={beams}
+                geometry={sharedGeometry}
+                sectionDims={sectionDims}
+                displacements={displacements ?? undefined}
+                deformScale={deformScale ?? undefined}
+                inactiveBeamIds={inactiveBeamIds}
+                wireframe={options.wireframe === true}
+                selectedBeamId={options.selectedBeamId ?? null}
+                hoveredBeamId={options.hoveredBeamId ?? null}
+                onPick={(id) => selectBeam(id)}
+                deleteMode={deleteBeamMode}
+                onDelete={(id) => {
+                  const beam = beams.find((b) => b.id === id);
+                  if (beam === undefined) {
+                    return;
+                  }
+                  const before = structuredClone(useProjectStore.getState().project);
+                  removeBeam(id);
+                  if (selectedBeamId === id) {
+                    selectBeam(null);
+                  }
+                  toast.info(t`Poutre B${id} supprimée`, {
+                    action: {
+                      label: t`Annuler`,
+                      onClick: () => {
+                        useProjectStore.getState().loadProject(before);
+                      },
+                    },
+                    duration: 5_000,
+                  });
+                }}
               />
-              <ModelTools nodes={nodes} />
-              <DrawGhost />
-              <SurfaceDrawGhost />
-              {surfaces.length > 0 ? (
-                <SurfaceMeshes
-                  surfaces={surfaces}
-                  surfaceResult={surfaceResult}
-                  contourQuantity={contourQuantity}
-                  contourScale={1}
-                  wireframe={surfaceWireframe}
+            ) : null}
+            {/* M10.3: turnbuckles on the tension-only / compression-only members. */}
+            {layers.beams ? <TurnbuckleMarkers nodes={nodes} beams={beams} /> : null}
+            {layers.supports ? <SupportMarkers nodes={nodes} supports={supports} /> : null}
+            {layers.loads ? <ForceVectors3D nodes={nodes} beams={beams} loads={loads} /> : null}
+            {/* v2.1.0: true 3D signed force diagrams along the members
+              (`?diagrams=1`, Step 4 only — 22fd9fa audit item). */}
+            {diagramsOn && pathname === "/results" ? <ForceDiagram3DLayer /> : null}
+            {layers.nodes ? (
+              <>
+                <NodeMarkers
+                  positions={nodePositions(nodes)}
+                  nodeIds={nodes.map((n) => n.id)}
+                  // M9.4: the metrology table hover highlights the node in 3D.
+                  highlightNodeId={options.hoveredNodeId ?? null}
+                  onPickNode={(id) => selectNode(id)}
                 />
-              ) : null}
+                <ModelTools nodes={nodes} />
+                <DrawGhost />
+                <SurfaceDrawGhost />
+                {surfaces.length > 0 ? (
+                  <SurfaceMeshes
+                    surfaces={surfaces}
+                    surfaceResult={surfaceResult}
+                    contourQuantity={contourQuantity}
+                    contourScale={1}
+                    wireframe={surfaceWireframe}
+                  />
+                ) : null}
+              </>
+            ) : null}
+            <ViewportLabels nodes={nodes} beams={beams} pathname={pathname} />
+            <DimensionLines nodes={nodes} beams={beams} pathname={pathname} />
+            {pathname === "/results" && cutting !== null ? (
+              <CuttingPlane beamId={cutting.beamId} ratio={cutting.ratio} />
+            ) : null}
+          </ViewportCanvas>
+          {/* M15 Part 2: surface contour legend — Von Mises top/bottom + uz switcher. */}
+          {surfaces.length > 0 ? (
+            <SurfaceContourLegend
+              surfaces={surfaces}
+              surfaceResult={surfaceResult}
+              contourQuantity={contourQuantity}
+              setContourQuantity={setContourQuantity}
+            />
+          ) : null}
+          {/* M15 Part 2: DOM fallback surface mesh badge (visible without WebGL). */}
+          {surfaces.length > 0 && (
+            <div
+              data-testid="surface-mesh-badge"
+              className="fixed bottom-10 left-2 z-30 rounded-sm border border-accent-ring bg-panel/95 px-3 py-1 font-data text-[11px] text-ink-primary shadow-lg"
+            >
+              <span>quads</span>
+              <span> · </span>
+              <span>élancement —</span>
+              <span> · </span>
+              <span>min ∠ —°</span>
+            </div>
+          )}
+          {/* v2.1.2: 24px bottom metrological status bar — Z-up convention,
+            live magnetic grid step, current selection and the [F] hint. */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex h-6.5 items-center justify-between gap-2 border-t border-hairline bg-panel/90 px-3 font-data text-[10.5px] text-ink-secondary backdrop-blur"
+            data-testid="stage-status-bar"
+          >
+            <span className="shrink-0 whitespace-nowrap text-ink-muted">
+              {t`Repère Z-up`} · {t`Grille`} {Math.round(snapStep * 1000)} mm
+            </span>
+            <span
+              className={`inline-flex min-w-0 items-center gap-1.5 truncate font-medium ${
+                selectedBeam !== null || selectedNode !== null
+                  ? "text-ink-primary"
+                  : "text-ink-muted"
+              }`}
+            >
+              {selectedBeam !== null ? (
+                <>
+                  {(() => {
+                    const sec = selectedBeam.section_id.toUpperCase();
+                    if (sec.startsWith("IPE"))
+                      return <ProfileIpe size={14} className="shrink-0 text-accent" />;
+                    if (sec.startsWith("HE"))
+                      return <ProfileHea size={14} className="shrink-0 text-accent" />;
+                    if (sec.startsWith("UP") || sec.startsWith("UPE"))
+                      return <ProfileUpn size={14} className="shrink-0 text-accent" />;
+                    if (sec.startsWith("CHS") || sec.startsWith("RO"))
+                      return <ProfileChs size={14} className="shrink-0 text-accent" />;
+                    if (sec.startsWith("RHS") || sec.startsWith("SHS"))
+                      return <ProfileRhs size={14} className="shrink-0 text-accent" />;
+                    if (sec.startsWith("L"))
+                      return <ProfileAngle size={14} className="shrink-0 text-accent" />;
+                    return <BeamSegment size={14} className="shrink-0 text-accent" />;
+                  })()}
+                  <span className="truncate">
+                    {t`Sélection`} : P{selectedBeam.id} ({selectedBeam.section_id})
+                  </span>
+                </>
+              ) : selectedNode !== null ? (
+                <>
+                  <NodePin size={14} className="shrink-0 text-accent" />
+                  {selectedNodeSupport !== null && selectedNodeSupport.locked_dofs.some(Boolean) ? (
+                    selectedNodeSupport.locked_dofs.slice(3, 6).some(Boolean) ? (
+                      <SupportFixed size={14} className="shrink-0 text-accent" />
+                    ) : selectedNodeSupport.locked_dofs.slice(0, 3).filter(Boolean).length >= 2 ? (
+                      <SupportPinned size={14} className="shrink-0 text-accent" />
+                    ) : (
+                      <SupportRoller size={14} className="shrink-0 text-accent" />
+                    )
+                  ) : null}
+                  <span className="truncate">
+                    {t`Sélection`} : N{selectedNode.id} (
+                    {selectedNode.x.toFixed(2).replace(".", ",")} ;{" "}
+                    {selectedNode.y.toFixed(2).replace(".", ",")} ;{" "}
+                    {selectedNode.z.toFixed(2).replace(".", ",")} m)
+                  </span>
+                </>
+              ) : (
+                t`Sélection : aucune`
+              )}
+            </span>
+            <div
+              data-testid="viewport-hint"
+              className="hidden shrink-0 whitespace-nowrap items-center gap-2 text-[10.5px] text-ink-muted xl:inline-flex"
+            >
+              <span className="inline-flex items-center gap-1">
+                <Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Clic G</Kbd>
+                <span>Sélection</span>
+              </span>
+              <span className="text-hairline">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Clic D</Kbd>
+                <span>Orbite</span>
+              </span>
+              <span className="text-hairline">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Maj</Kbd>+
+                <Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Glisser</Kbd>
+                <span>Pan</span>
+              </span>
+              <span className="text-hairline">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Suppr</Kbd>
+                <span>Effacer</span>
+              </span>
+              <span className="text-hairline">·</span>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 text-ink-muted">
+              <Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">F</Kbd>
+              <span>{t`Cadrer`}</span>
+            </span>
+          </div>
+        </ContextMenuTrigger>
+        {/* v2.1.2: Base UI right-click context menu on 3D beams/nodes —
+          portal-rendered above the WebGL stage. */}
+        <ContextMenuContent data-testid="stage-context-menu">
+          {ctxBeam !== null || ctxNodeId !== null ? (
+            <>
+              <ContextMenuItem
+                disabled={ctxBeamId === null}
+                onSelect={() => {
+                  if (ctxBeamId === null) return;
+                  selectBeam(ctxBeamId);
+                  void navigate({ to: "/results" });
+                  setCtxOpen(false);
+                }}
+              >
+                {t`Inspecter sur Étape 4`}
+              </ContextMenuItem>
+              <ContextMenuItem
+                disabled={ctxBeamId === null}
+                onSelect={() => {
+                  if (ctxBeamId === null) return;
+                  const beam = beams.find((b) => b.id === ctxBeamId);
+                  if (beam === undefined) return;
+                  const isTruss =
+                    beam.releases_start.slice(1).every(Boolean) &&
+                    beam.releases_end.slice(1).every(Boolean);
+                  const next = isTruss
+                    ? [false, false, false, false, false, false]
+                    : [false, true, true, true, true, true];
+                  updateBeam(ctxBeamId, { releases_start: next, releases_end: next });
+                  setCtxOpen(false);
+                }}
+              >
+                {t`Articuler N1/N2`}
+              </ContextMenuItem>
+              <ContextMenuItem
+                disabled={ctxBeamId === null}
+                onSelect={() => {
+                  if (ctxBeamId === null) return;
+                  subdivideBeam(ctxBeamId, 4);
+                  setCtxOpen(false);
+                }}
+              >
+                {t`Subdiviser en 4 tronçons`}
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem
+                disabled={ctxNodeId === null}
+                onSelect={() => {
+                  if (ctxNodeId === null) return;
+                  setSupport(ctxNodeId, [true, true, true, true, true, true]);
+                  setCtxOpen(false);
+                }}
+              >
+                {t`Encastrer le nœud`}
+              </ContextMenuItem>
+              <ContextMenuItem
+                disabled={ctxBeamId === null && ctxNodeId === null}
+                onSelect={() => {
+                  if (ctxBeamId !== null) {
+                    removeBeam(ctxBeamId);
+                  } else if (ctxNodeId !== null) {
+                    removeNode(ctxNodeId);
+                  }
+                  setCtxOpen(false);
+                }}
+              >
+                {t`Supprimer`}
+              </ContextMenuItem>
             </>
           ) : null}
-          <ViewportLabels nodes={nodes} beams={beams} pathname={pathname} />
-          <DimensionLines nodes={nodes} beams={beams} pathname={pathname} />
-          {pathname === "/results" && cutting !== null ? (
-            <CuttingPlane beamId={cutting.beamId} ratio={cutting.ratio} />
-          ) : null}
-        </ViewportCanvas>
-        {/* M15 Part 2: surface contour legend — Von Mises top/bottom + uz switcher. */}
-        {surfaces.length > 0 ? (
-          <SurfaceContourLegend
-            surfaces={surfaces}
-            surfaceResult={surfaceResult}
-            contourQuantity={contourQuantity}
-            setContourQuantity={setContourQuantity}
-          />
-        ) : null}
-        {/* M15 Part 2: DOM fallback surface mesh badge (visible without WebGL). */}
-        {surfaces.length > 0 && (
-          <div
-            data-testid="surface-mesh-badge"
-            className="fixed bottom-10 left-2 z-30 rounded-sm border border-accent-ring bg-panel/95 px-3 py-1 font-data text-[11px] text-ink-primary shadow-lg"
-          >
-            <span>quads</span>
-            <span> · </span>
-            <span>élancement —</span>
-            <span> · </span>
-            <span>min ∠ —°</span>
-          </div>
-        )}
-        {/* v2.1.2: 24px bottom metrological status bar — Z-up convention,
-            live magnetic grid step, current selection and the [F] hint. */}
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex h-6.5 items-center justify-between gap-2 border-t border-hairline bg-panel/90 px-3 font-data text-[10.5px] text-ink-secondary backdrop-blur"
-          data-testid="stage-status-bar"
-        >
-          <span className="shrink-0 whitespace-nowrap text-ink-muted">
-            {t`Repère Z-up`} · {t`Grille`} {Math.round(snapStep * 1000)} mm
-          </span>
-          <span
-            className={`inline-flex min-w-0 items-center gap-1.5 truncate font-medium ${
-              selectedBeam !== null || selectedNode !== null ? "text-ink-primary" : "text-ink-muted"
-            }`}
-          >
-            {selectedBeam !== null ? (
-              <>
-                {(() => {
-                  const sec = selectedBeam.section_id.toUpperCase();
-                  if (sec.startsWith("IPE"))
-                    return <ProfileIpe size={14} className="shrink-0 text-accent" />;
-                  if (sec.startsWith("HE"))
-                    return <ProfileHea size={14} className="shrink-0 text-accent" />;
-                  if (sec.startsWith("UP") || sec.startsWith("UPE"))
-                    return <ProfileUpn size={14} className="shrink-0 text-accent" />;
-                  if (sec.startsWith("CHS") || sec.startsWith("RO"))
-                    return <ProfileChs size={14} className="shrink-0 text-accent" />;
-                  if (sec.startsWith("RHS") || sec.startsWith("SHS"))
-                    return <ProfileRhs size={14} className="shrink-0 text-accent" />;
-                  if (sec.startsWith("L"))
-                    return <ProfileAngle size={14} className="shrink-0 text-accent" />;
-                  return <BeamSegment size={14} className="shrink-0 text-accent" />;
-                })()}
-                <span className="truncate">
-                  {t`Sélection`} : P{selectedBeam.id} ({selectedBeam.section_id})
-                </span>
-              </>
-            ) : selectedNode !== null ? (
-              <>
-                <NodePin size={14} className="shrink-0 text-accent" />
-                {selectedNodeSupport !== null && selectedNodeSupport.locked_dofs.some(Boolean) ? (
-                  selectedNodeSupport.locked_dofs.slice(3, 6).some(Boolean) ? (
-                    <SupportFixed size={14} className="shrink-0 text-accent" />
-                  ) : selectedNodeSupport.locked_dofs.slice(0, 3).filter(Boolean).length >= 2 ? (
-                    <SupportPinned size={14} className="shrink-0 text-accent" />
-                  ) : (
-                    <SupportRoller size={14} className="shrink-0 text-accent" />
-                  )
-                ) : null}
-                <span className="truncate">
-                  {t`Sélection`} : N{selectedNode.id} ({selectedNode.x.toFixed(2).replace(".", ",")}{" "}
-                  ; {selectedNode.y.toFixed(2).replace(".", ",")} ;{" "}
-                  {selectedNode.z.toFixed(2).replace(".", ",")} m)
-                </span>
-              </>
-            ) : (
-              t`Sélection : aucune`
-            )}
-          </span>
-          <div data-testid="viewport-hint" className="hidden shrink-0 whitespace-nowrap items-center gap-2 text-[10.5px] text-ink-muted xl:inline-flex">
-            <span className="inline-flex items-center gap-1"><Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Clic G</Kbd><span>Sélection</span></span>
-            <span className="text-hairline">·</span>
-            <span className="inline-flex items-center gap-1"><Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Clic D</Kbd><span>Orbite</span></span>
-            <span className="text-hairline">·</span>
-            <span className="inline-flex items-center gap-1"><Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Maj</Kbd>+<Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Glisser</Kbd><span>Pan</span></span>
-            <span className="text-hairline">·</span>
-            <span className="inline-flex items-center gap-1"><Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Suppr</Kbd><span>Effacer</span></span>
-            <span className="text-hairline">·</span>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-1 text-ink-muted">
-            <Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">F</Kbd>
-            <span>{t`Cadrer`}</span>
-          </span>
-        </div>
-      </ContextMenuTrigger>
-      {/* v2.1.2: Base UI right-click context menu on 3D beams/nodes —
-          portal-rendered above the WebGL stage. */}
-      <ContextMenuContent data-testid="stage-context-menu">
-        {ctxBeam !== null || ctxNodeId !== null ? (
-          <>
-            <ContextMenuItem
-              disabled={ctxBeamId === null}
-              onSelect={() => {
-                if (ctxBeamId === null) return;
-                selectBeam(ctxBeamId);
-                void navigate({ to: "/results" });
-                setCtxOpen(false);
-              }}
-            >
-              {t`Inspecter sur Étape 4`}
-            </ContextMenuItem>
-            <ContextMenuItem
-              disabled={ctxBeamId === null}
-              onSelect={() => {
-                if (ctxBeamId === null) return;
-                const beam = beams.find((b) => b.id === ctxBeamId);
-                if (beam === undefined) return;
-                const isTruss =
-                  beam.releases_start.slice(1).every(Boolean) &&
-                  beam.releases_end.slice(1).every(Boolean);
-                const next = isTruss
-                  ? [false, false, false, false, false, false]
-                  : [false, true, true, true, true, true];
-                updateBeam(ctxBeamId, { releases_start: next, releases_end: next });
-                setCtxOpen(false);
-              }}
-            >
-              {t`Articuler N1/N2`}
-            </ContextMenuItem>
-            <ContextMenuItem
-              disabled={ctxBeamId === null}
-              onSelect={() => {
-                if (ctxBeamId === null) return;
-                subdivideBeam(ctxBeamId, 4);
-                setCtxOpen(false);
-              }}
-            >
-              {t`Subdiviser en 4 tronçons`}
-            </ContextMenuItem>
-            <ContextMenuSeparator />
-            <ContextMenuItem
-              disabled={ctxNodeId === null}
-              onSelect={() => {
-                if (ctxNodeId === null) return;
-                setSupport(ctxNodeId, [true, true, true, true, true, true]);
-                setCtxOpen(false);
-              }}
-            >
-              {t`Encastrer le nœud`}
-            </ContextMenuItem>
-            <ContextMenuItem
-              disabled={ctxBeamId === null && ctxNodeId === null}
-              onSelect={() => {
-                if (ctxBeamId !== null) {
-                  removeBeam(ctxBeamId);
-                } else if (ctxNodeId !== null) {
-                  removeNode(ctxNodeId);
-                }
-                setCtxOpen(false);
-              }}
-            >
-              {t`Supprimer`}
-            </ContextMenuItem>
-          </>
-        ) : null}
-      </ContextMenuContent>
-    </ContextMenuRoot>
+        </ContextMenuContent>
+      </ContextMenuRoot>
     </>
   );
 }

@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 
 const SPECTRUM_STOPS: string[] = [
@@ -33,7 +32,7 @@ export function SurfaceContourLegend({
 }: SurfaceContourLegendProps) {
   const { i18n } = useLingui();
   const vonMisesTop = surfaceResult?.element_von_mises ?? [];
-  const vonMisesBottom = surfaceResult?.element_von_mises ?? [];
+  const _vonMisesBottom = surfaceResult?.element_von_mises ?? [];
   const maxVm = vonMisesTop.length > 0 ? Math.max(...vonMisesTop, 1e-12) : 1e-12;
   const maxUz = surfaceResult?.peak_uz ?? 1e-12;
   const surface = surfaces[0];

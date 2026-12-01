@@ -1,0 +1,81 @@
+{
+ "model": {
+  "nodes": [
+   {
+    "id": 1,
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   {
+    "id": 2,
+    "x": 3.0,
+    "y": 0.0,
+    "z": 1.5
+   },
+   {
+    "id": 3,
+    "x": 6.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   {
+    "id": 4,
+    "x": 9.0,
+    "y": 0.0,
+    "z": 1.5
+   },
+   {
+    "id": 5,
+    "x": 12.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   {
+    "id": 6,
+    "x": 15.0,
+    "y": 0.0,
+    "z": 1.5
+   }
+  ],
+  "beams": [
+   {
+    "id": 1,
+    "node_start": 1,
+    "node_end": 2,
+    "section": "IPE 140",
+    "material": "S235JR"
+   },
+   {
+    "id": 2,
+    "node_start": 2,
+    "node_end": 3,
+    "section": "IPE 140",
+    "material": "S235JR"
+   },
+   {
+    "id": 3,
+    "node_start": 3,
+    "node_end": 4,
+    "section": "IPE 140",
+    "material": "S235JR"
+   },
+   {
+    "id": 4,
+    "node_start": 4,
+    "node_end": 5,
+    "section": "IPE 140",
+    "material": "S235JR"
+   },
+   {
+    "id": 5,
+    "node_start": 5,
+    "node_end": 6,
+    "section": "IPE 140",
+    "material": "S235JR"
+   }
+  ]
+ },
+ "name": "FX-SAF-02-truss",
+ "version": "1.1"
+}

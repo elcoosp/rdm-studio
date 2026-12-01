@@ -13,6 +13,21 @@ describe("cn class composer", () => {
   it("drops falsy inputs", () => {
     expect(cn("a", false, null, undefined, "b")).toBe("a b");
   });
+
+  it("preserves text-white across all @theme --text-* tokens (primary CTA contrast)", () => {
+    const tokensCss = readFileSync(
+      join(REPO_ROOT, "packages", "ui", "src", "tokens.css"),
+      "utf8",
+    );
+    const textTokens = Array.from(
+      new Set(Array.from(tokensCss.matchAll(/--text-([a-z0-9-]+)\s*:/g), (m) => m[1])),
+    );
+    expect(textTokens.length).toBeGreaterThan(0);
+    for (const token of textTokens) {
+      const merged = cn("bg-accent text-white hover:bg-accent-hover", `text-${token}`);
+      expect(merged, `cn() dropped text-white for text-${token}`).toContain("text-white");
+    }
+  });
 });
 
 // ---------------------------------------------------------------------------

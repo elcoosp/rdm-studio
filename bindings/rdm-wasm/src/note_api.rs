@@ -17,6 +17,21 @@ pub fn trace_graph_json(project_json: &str) -> Result<JsValue, JsValue> {
     to_js(rdm_api::tracegraph::full_note_graph(project_json))
 }
 
+/// M20.03 — the EC3 member-check graph of ONE member (§6.2.x / §6.3.x)
+/// as JSON for the "Why?" drawer: clicking any check ratio of beam `n`
+/// resolves its transitive chain against this graph.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` on malformed payloads / solve failures.
+#[wasm_bindgen]
+pub fn trace_member_graph(project_json: &str, beam_index: usize) -> Result<JsValue, JsValue> {
+    to_js(rdm_api::tracegraph::member_check_graph(
+        project_json,
+        beam_index,
+    ))
+}
+
 /// M20.10 — the "Why?" chain of one trace id: the transitive ancestors
 /// (check → formula → value → inputs → clause) as JSON.
 ///
@@ -33,6 +48,42 @@ pub fn trace_why_chain(graph_json: &str, trace_id: &str) -> Result<JsValue, JsVa
         .filter_map(|id| graph.get(id))
         .collect();
     serde_wasm_bindgen::to_value(&chain).map_err(Into::into)
+}
+
+/// M20.21/M20.28 — the chapter registry of one trade preset (or the
+/// default layout for any other value): ordered `{id, enabled, format}`
+/// entries with the ENGINE-resolved print format (A4/A3, portrait /
+/// landscape) — the web layer never re-derives layout rules.
+///
+/// # Errors
+///
+/// Never fails; returns the default layout for unknown presets.
+#[wasm_bindgen]
+pub fn note_layout_json(preset: &str) -> Result<JsValue, JsValue> {
+    use rdm_note::chapters::{ChapterId, NoteLayout};
+    use rdm_note::presets::TradePreset;
+    let layout = match preset {
+        "charpente" => TradePreset::Charpente.layout(),
+        "levage" => TradePreset::Levage.layout(),
+        "naval" => TradePreset::Naval.layout(),
+        "genie_civil" => TradePreset::GenieCivil.layout(),
+        _ => NoteLayout::default_layout(),
+    };
+    let chapters: Vec<serde_json::Value> = layout
+        .chapters
+        .iter()
+        .map(|entry| {
+            let format = if entry.id == ChapterId::AnnexeTrace {
+                "a3-landscape"
+            } else if entry.id.prefers_landscape() {
+                "a4-landscape"
+            } else {
+                "a4-portrait"
+            };
+            serde_json::json!({ "id": entry.id, "enabled": entry.enabled, "format": format })
+        })
+        .collect();
+    to_js(Ok(chapters))
 }
 
 /// M20.13–M20.30 — assembles + renders the BET note as `.docx` bytes.

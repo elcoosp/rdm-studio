@@ -523,19 +523,7 @@ const loop = () => {
 
       if (mode === "viewcube") {
         const synced = syncQuaternionRef?.current;
-        const av = activeViewRef.current;
-        if (synced && (synced.x !== 0 || synced.y !== 0 || synced.z !== 0 || synced.w !== 1)) {
-          targetQuat.copy(synced);
-        } else if (av === "top-xy") {
-          targetQuat.copy(topXyQuat);
-        } else if (av === "face-xz") {
-          targetQuat.copy(faceXzQuat);
-        } else if (av === "side-yz") {
-          targetQuat.copy(sideYzQuat);
-        } else {
-          targetQuat.copy(defaultIsoQuat);
-        }
-        group.quaternion.slerp(targetQuat, reducedMotion ? 1 : 0.18);
+        group.quaternion.copy(synced ?? defaultIsoQuat);
       } else {
         if (!dragging) {
           spin(vx, vy);

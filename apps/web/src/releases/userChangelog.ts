@@ -78,14 +78,14 @@ export const COMMAND_PALETTE_SELECTOR = "#rdm-cmdk";
 export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
   "v3.0.0": {
     version: "v3.0.0",
-    title: msg`Graphe de calcul traçable, Note BET PDF/A & Visa Ed25519`,
+    title: msg`Graphe de calcul traçable, Note BET PDF/A & Application Desktop v3`,
     cards: [
       {
         icon: "results",
         step: msg`Étape 4`,
         standard: "rdm-trace · Why?",
         title: msg`Explorateur « Pourquoi ? » & graphe de calcul`,
-        summary: msg`Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule, clause et pack normatif.`,
+        summary: msg`Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule MathML, clause et pack normatif.`,
         stop: {
           route: "/results",
           selector: '[data-testid="kpi-strip"]',
@@ -121,6 +121,50 @@ export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
           {
             title: msg`Export DOCX/PDF/A & vérification d'intégrité`,
             text: msg`Signez le visa vérificateur par clé Ed25519 et contrôlez l'empreinte du modèle à tout moment.`,
+          },
+        ],
+      },
+      {
+        icon: "play",
+        step: msg`Desktop`,
+        standard: "Tauri v2 · macOS · Win · Linux",
+        title: msg`Application Desktop native & barre unifiée`,
+        summary: msg`Enveloppe Tauri v2 avec barre de titre unifiée, ouverture native du dossier d'export et sauvegarde sans crash.`,
+        stop: {
+          route: "/geometry",
+          selector: '[data-testid="cad-surface-tool"]',
+          selector2: '[data-testid="orientation-triad-3d"]',
+        },
+        tour: [
+          {
+            title: msg`Exécution locale 100 % hors-ligne`,
+            text: msg`Solveur Rust natif multi-cœurs et export direct vers votre système de fichiers sans cloud.`,
+          },
+          {
+            title: msg`Ergonomie native macOS & Windows`,
+            text: msg`Barre de titre intégrée et raccourcis clavier unifiés sur poste de travail.`,
+          },
+        ],
+      },
+      {
+        icon: "frame",
+        step: msg`Atelier`,
+        standard: "@rdm-studio/ui · 3D",
+        title: msg`Design System @rdm-studio/ui & scène 3D unifiée`,
+        summary: msg`Modales flottantes portalisées, contrôles segmentés adaptatifs, cube d'orientation 3D recalibré et tokens sémantiques.`,
+        stop: {
+          route: "/geometry",
+          selector: '[data-testid="orientation-triad-3d"]',
+          selector2: '[data-testid="solve-button"]',
+        },
+        tour: [
+          {
+            title: msg`Primitives partagées Swiss Metrology`,
+            text: msg`Chaque dialogue, champ numérique et barre d'onglets partage une architecture unique dans @rdm-studio/ui.`,
+          },
+          {
+            title: msg`Navigation 3D fluide`,
+            text: msg`Le cube d'orientation et le cadran XYZ restent ancrés dans la vue caméra à toutes les résolutions.`,
           },
         ],
       },

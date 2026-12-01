@@ -515,7 +515,7 @@ pub fn build_note(
 
 /// Free-text blocks of a chapter, wrapped as [`Block::FreeText`] (M20.29).
 fn free_text_blocks(free_texts: &BTreeMap<ChapterId, Vec<String>>, id: ChapterId) -> Vec<Block> {
-    free_texts.get(&id).map_or_default(|texts| {
+    free_texts.get(&id).map_or_else(Vec::new, |texts| {
         texts
             .iter()
             .map(|text| Block::FreeText { text: text.clone() })

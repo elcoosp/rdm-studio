@@ -10,6 +10,7 @@ pub mod buckling;
 pub mod drift;
 pub mod eigen_sparse;
 pub mod envelopes;
+pub mod equilibrium;
 pub mod error_catalogue;
 pub mod fem2d;
 pub mod internal_forces;

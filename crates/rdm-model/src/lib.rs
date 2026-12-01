@@ -18,6 +18,7 @@
 
 pub mod arena;
 pub mod boundary;
+pub mod cad_entities;
 pub mod canonical_hash;
 pub mod composite;
 pub mod geometry;
@@ -30,6 +31,10 @@ pub mod validator;
 
 pub use arena::{Arena, IdAllocator, LoadId, MemberId, NodeId, SurfaceId};
 pub use boundary::Support;
+pub use cad_entities::{
+    Annotation, AnnotationKind, GridAxis, GridDirection, GridKind, Layer, MemberKind, MemberRole,
+    MemberRoles, SavedSelection, SelectionFilter,
+};
 pub use canonical_hash::canonical_model_hash;
 pub use composite::{CompositeElement, CompositeElementKind, CompositeSectionDef, SteelGrade};
 pub use geometry::{Beam, MemberBehavior, Node, SectionProperties, SectionShape};
@@ -132,6 +137,24 @@ pub struct Structure {
     /// M19.03 (schema v3): construction stages (empty default).
     #[serde(default)]
     pub stages: Vec<project::Stage>,
+    /// M21.01: structural grid axes (plan lines `A, B, …` / `1, 2, …`).
+    #[serde(default)]
+    pub grids: Vec<cad_entities::GridAxis>,
+    /// M21.11: drawing layers (visibility + lock state persisted).
+    #[serde(default)]
+    pub layers: Vec<cad_entities::Layer>,
+    /// M21.10: member role table (purlins, rails, bracing, …).
+    #[serde(default)]
+    pub member_roles: cad_entities::MemberRoles,
+    /// M21.13: dimensions, level marks and tags.
+    #[serde(default)]
+    pub annotations: Vec<cad_entities::Annotation>,
+    /// M21.10: named saved selection sets.
+    #[serde(default)]
+    pub saved_selections: Vec<cad_entities::SavedSelection>,
+    /// M21.34: members whose section the optimiser must never change.
+    #[serde(default)]
+    pub locked_members: Vec<u32>,
 }
 
 impl Default for Structure {
@@ -155,6 +178,12 @@ impl Default for Structure {
             next_ids: project::NextIds::default(),
             hinges: Vec::new(),
             stages: Vec::new(),
+            grids: Vec::new(),
+            layers: Vec::new(),
+            member_roles: BTreeMap::new(),
+            annotations: Vec::new(),
+            saved_selections: Vec::new(),
+            locked_members: Vec::new(),
         }
     }
 }

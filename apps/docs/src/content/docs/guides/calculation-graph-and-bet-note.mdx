@@ -1,0 +1,50 @@
+---
+title: Calculation graph & BET note de calcul
+description: Trace every number, explore the "Why?" chain, and export BET-grade notes (.docx / PDF/A) with Ed25519 checker visas.
+---
+
+# Calculation graph & BET note de calcul (v3.1)
+
+Every number RDM Studio displays — a utilization ratio η, a support reaction, a steel mass — resolves to a node of a **deterministic calculation graph**. This page documents the graph model, the "Why?" explorer, the BET-grade *note de calcul* studio, revision indices and the Ed25519 visa verification.
+
+## The calculation graph (G9 traceability)
+
+The `rdm-trace` crate models a note's numbers as a graph of five node kinds: **Input** (a model or pack datum), **Formula** (one shared AST rendered as MathML in the UI, OMML in `.docx`, plain text in PDF), **Clause** (the governing Eurocode reference with its source pack), **Value** (an intermediate quantity with its unit) and **Check** (η against a limit). Ids are content-addressed (`sha256(kind‖key‖payload)` truncated to 32 hex chars), so the same model always produces the same graph on every machine.
+
+The **G9 audit** (`note_g9_audit`) walks every table of a rendered note and asserts each numeric cell carries a trace id that exists in the graph. A hand-typed number in a non-free-text context is a violation; free-text blocks are excluded by design and carry a visible marker. The Step 5 studio runs this audit client-side before every export and blocks the download while violations exist.
+
+## The "Why?" explorer
+
+On the **Results** page (EC3 diagnostic rail) and the **Report** page (EC3 / ELU tables), every check ratio is a focusable control — click it, or reach it with <kbd>Tab</kbd> and press <kbd>Enter</kbd>, to open the "Why?" drawer. The drawer calls `trace_why_chain` and renders the complete transitive chain of that number:
+
+1. the **check** itself (η, limit, verdict badge),
+2. the **formula** as MathML (KaTeX) with the substituted numbers,
+3. every **input** and intermediate **value** with its unit,
+4. the **clause** reference with its source pack and version,
+5. a **draft badge** when the source pack is marked *brouillon*.
+
+<kbd>Escape</kbd> closes the drawer. The graph comes from the engine (`trace_member_graph` for one member, `trace_graph_json` for the merged note graph) — the UI never recomputes Eurocode math.
+
+## The BET note studio (Step 5)
+
+The report rail hosts the *Note de calcul BET* panel with four tabs:
+
+| Tab | Contents |
+| --- | --- |
+| **Cartouche** | Project, client (MOA), supervising engineer (MOE), firm, author, checker, revision index, issue date, reference, address. Empty fields pre-fill from the local license/firm profile (offline, zero cloud). |
+| **Chapitres** | The 13-chapter French BET registry (généralités → normes → matériaux → description → actions → combinaisons → modèle → résultats → vérifications ELU/ELS → assemblages → fondations → conclusions → annexe trace) with drag/keyboard reordering, per-chapter print formats (A4/A3, portrait/landscape — resolved by the engine), four trade starters (*charpente*, *levage*, *naval*, *génie civil*), the trace annex summary/full control and marked free-text blocks. |
+| **Révisions** | Freeze revision indices (A, B, C… — each freezes the canonical SHA-256 model hash) and diff any two indices: the engine lists changed inputs, η shifts over 1 %, mass and reaction changes as the automatic *tableau des évolutions*. |
+| **Export & visa** | The G9 gate, the native `.docx` (styles, TOC field, page x/y footer with the model hash, OMML equations, repeat-header tables) and PDF/A-2b-oriented downloads, the Ed25519 checker-visa signature over the exact rendered bytes, and the drag-and-drop **Verify note** checker. |
+
+## Revision indices & diff
+
+Clicking **Figer l'indice** snapshots the current model (scalar inputs, η map, mass, support reactions) under the next indice letter and stores its model hash. Diffing two indices runs `note_revision_diff`, which lists exactly what changed: inputs (key order), every η shift whose relative change exceeds 1 %, the total mass and the per-support reactions.
+
+## Ed25519 visa & note verification
+
+The checker visa is a local Ed25519 signature over the note identity — reference, indice, model hash and the SHA-256 of the rendered document bytes — derived from a 32-byte seed generated with OS-grade web crypto. The **Verify note** dropzone re-computes the document hash against the open project and re-verifies the visa signature:
+
+- a matching, unmodified note reports *Note vérifiée*;
+- a flipped byte (or any post-signature edit) reports **VISA INVALIDE** and a fingerprint mismatch.
+
+Everything runs locally in the browser (or the desktop shell over the identical `note_*` command endpoints) — no note, key or model ever leaves the machine.

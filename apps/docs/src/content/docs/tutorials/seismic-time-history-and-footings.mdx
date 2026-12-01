@@ -1,0 +1,53 @@
+---
+title: "Seismic time-history & footings"
+description: "EN 1998-1 synthetic accelerogram, sparse Newmark-β integration, EN 1997-1 bearing capacity, and EN 1992-1-1 punching."
+---
+
+import DocMedia from '../../../components/DocMedia.astro';
+import TryInStudio from '../../../components/TryInStudio.astro';
+
+This tutorial chains the two most "event-driven" engines of RDM Studio: the **dynamics time-history** lane (synthetic accelerogram + sparse Newmark-β integration) and the **footing batch designer** (EN 1992-1-1 punching shear + EN 1997-1 Annex D bearing resistance).
+
+## Step 1 — Build the seismic demand
+
+1. Load the **Portal frame** template and enable the P-Δ toggle (**Réglages**) — the time-history reuses the same tangent-stiffness machinery.
+2. In Step 3 open the **Spectre & séisme** panel: pick a ground class (`A`–`E`), the `ag,g/R` reference and the spectrum type. The generator synthesizes an **EN 1998-1-compatible accelerogram** whose response spectrum brackets the target spectrum over the 0.1–2.5 s plateau (the acceptance report rides the same call).
+
+<DocMedia id="climate-pushover-3d" type="video" />
+
+## Step 2 — Sparse Newmark-β time integration
+
+1. Launch the time-history: the dynamics lane integrates `M ü + C u̇ + K u = -M · a_g(t)` with the classic Newmark average-acceleration scheme (`β = 1/4`, `γ = 1/2`, unconditionally stable).
+2. The stiffness factorization is **sparse and reused** — only the right-hand side changes per step, so a 10 s record at `Δt = 0.005 s` (2000 steps) runs in seconds on the WASM engine.
+3. Read the results: per-step base shear, top displacement history and the SRSS/CQC modal combination side-by-side for cross-checking. Interstorey drifts feed the EN 1998-1 §4.4.3 limits directly.
+
+## Step 3 — Batch pad footing design
+
+1. Open **Semelles** (`footing-studio-open`) and pick the support reactions source — the solver's ULS envelope per column, or a manual reaction table.
+2. For **every** support the batch designer checks:
+
+   | Check | Reference | Engine |
+   | --- | --- | --- |
+   | Bearing resistance | EN 1997-1 **Annexe D** drained (`N γ q_{ε}` factors from `φ'`) and undrained (`N_c = 5.14`) | `bearing_factors(φ')` |
+   | Punching shear | EN 1992-1-1 §6.4.3–6.4.5, control perimeter `u_1`, `W1` (expr. 6.41), `β` asymmetric factor | `punching_geometry`, `punching_w1_mm3` |
+   | Flexural rebar | §6.1 cantilever model, `f_yd` strain limits | `rebar.rs` |
+
+3. Each footing renders a live **plan + section** drawing with the rebar bars, and the clause readout unfolds the exact CalcTrace nodes — exportable to the report chapter.
+
+<DocMedia id="footing-design-flow" type="video" />
+
+## Step 4 — Reading the batch table
+
+The batch table lists one row per support with `A' × B'`, effective depth `d`, `V_Ed,max / V_Rd,c`, `q_Rd` bearing utilization and the steel mass estimate. Sort by utilization to find the governing footing, bump its size, and re-run — the whole batch re-checks in one pass.
+
+<TryInStudio template="portal-frame" />
+
+## Canonical configuration
+
+```json
+{
+  "seismic": { "ground": "B", "ag_g": 0.16, "spectrum": "type1", "q": 3.0, "method": "CQC" },
+  "time_history": { "dt_s": 0.005, "duration_s": 10, "scheme": "newmark_beta_1_4" },
+  "footing": { "soil": { "phi_prime_deg": 28, "c_kpa": 0, "q_ult_kpa": 180 }, "cover_mm": 40, "rebar": "HA12-s150" }
+}
+```

@@ -3,7 +3,11 @@ title: "Connections & composite sections"
 description: "EN 1993-1-8 bolted moment/shear joint checks (Mj,Rd, Vj,Rd, Sj,ini) and the Composite Cross-Section Studio (parallel-axis theorem)."
 ---
 
+import DocMedia from '../../../components/DocMedia.astro';
+
 ## Bolted steel connections (EN 1993-1-8)
+
+<DocMedia id="steel-joints-ec3" type="video" />
 
 Open **Assemblages (EC3-1-8)** from Step 1 or the Command Palette (`Ctrl+K` / `Cmd+K`) to verify beam-to-column and splice joints:
 
@@ -19,6 +23,8 @@ Open **Sections Droites Composées** to assemble arbitrary multi-shape cross-sec
 - Displays the live normal stress diagram `σ(z)` under `(N, M_y, M_z)` and saves the custom profile into `structure.custom_sections`.
 
 ## Canonical EC3-1-8 joint preset
+
+<DocMedia id="composite-section-studio-flow" type="video" />
 
 ```json
 {

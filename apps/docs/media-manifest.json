@@ -998,6 +998,387 @@
           }
         ]
       }
+    },
+    {
+      "id": "composite-section-studio-flow",
+      "type": "video",
+      "alt": "Composite cross-section studio: 2UPN preset selected, exact telemetry recomputed and applied to the beam",
+      "caption": "Sections droites composées: 1-click 2×UPN dos-à-dos preset, exact WASM telemetry (A, Iy, classes) and apply-to-beam.",
+      "fallback": "/illustrations/bento-composite.png",
+      "capture": {
+        "route": "/geometry?beam=1",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"open-composite-section-studio\"]",
+        "steps": [
+          {
+            "action": "click",
+            "selector": "[data-testid=\"open-composite-section-studio\"]",
+            "badge": "01 · STUDIO",
+            "label": "Open the composite section studio",
+            "ms": 900
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"composite-telemetry\"]",
+            "badge": "02 · EXACT PRS",
+            "label": "Exact engine telemetry of the PRS preset",
+            "ms": 700
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"composite-preset-2upn-dos-a-dos\"]",
+            "badge": "03 · PRESET",
+            "label": "Switch to the 2×UPN 200 dos-à-dos preset",
+            "ms": 850
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"composite-class-bending\"]",
+            "badge": "04 · EN 1993-1-1",
+            "label": "Section class badges (Table 5.2)",
+            "ms": 650
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"apply-composite-section\"]",
+            "badge": "05 · APPLY",
+            "label": "Apply the section to the selected beam",
+            "ms": 900
+          }
+        ]
+      }
+    },
+    {
+      "id": "climatic-loads-generator-flow",
+      "type": "video",
+      "alt": "EN 1991 climatic loads generator on the 18 m portal: qp(z) and snow previews, load table and 1-click injection",
+      "caption": "Générateur Vent & Neige EN 1991: qp(z) live preview, snow s = 0,52 kN/m², generated trapezoid loads and 1-click injection.",
+      "fallback": "/illustrations/bento-climate.png",
+      "capture": {
+        "route": "/loads?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"case-tabs\"]",
+        "steps": [
+          {
+            "action": "click",
+            "selector": "[data-testid=\"open-climatic-loads\"]",
+            "badge": "01 · EN 1991",
+            "label": "Open the wind & snow generator",
+            "ms": 900
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"climatic-qp\"]",
+            "badge": "02 · EN 1991-1-4",
+            "label": "Live velocity pressure qp(z) on terrain II",
+            "ms": 750
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"climatic-s\"]",
+            "badge": "03 · EN 1991-1-3",
+            "label": "Snow load s = μ1·Ce·Ct·sk",
+            "ms": 700
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"climatic-loads-table\"]",
+            "badge": "04 · TRAPEZOID",
+            "label": "Generated wall & roof zone line loads",
+            "ms": 700
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"climatic-inject\"]",
+            "badge": "05 · INJECT",
+            "label": "Inject the W/S loads into the model",
+            "ms": 900
+          }
+        ]
+      }
+    },
+    {
+      "id": "fem2d-kirsch-fringe",
+      "type": "video",
+      "alt": "2D FEM studio solving the Kirsch perforated plate with the thermal stress fringe and Kt telemetry",
+      "caption": "Plaques & Élasticité 2D: constrained Delaunay mesh of the Kirsch perforated plate, CST fringe and Kt ≈ 3.",
+      "fallback": "/illustrations/bento-fem2d.png",
+      "capture": {
+        "route": "/geometry",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"open-fem2d-studio\"]",
+        "steps": [
+          {
+            "action": "click",
+            "selector": "[data-testid=\"open-fem2d-studio\"]",
+            "badge": "01 · FEM 2D",
+            "label": "Open the plane stress / DKT studio",
+            "ms": 1000
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"fem2d-viewport\"]",
+            "badge": "02 · KIRSCH",
+            "label": "σ1 fringe over the CDT mesh",
+            "ms": 900
+          },
+          {
+            "action": "pause",
+            "ms": 600
+          }
+        ]
+      }
+    },
+    {
+      "id": "pushover-capacity-curve-flow",
+      "type": "video",
+      "alt": "Plastic pushover panel on the portal frame: capacity curve canvas and hinge formation table",
+      "caption": "Pushover plastique EN 1998-1: Woodbury-rank-2 hinge events, Vb(δ) capacity curve and collapse mechanism λ.",
+      "fallback": "/illustrations/bento-pushover.png",
+      "capture": {
+        "route": "/results?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"combination-selector\"]",
+        "steps": [
+          {
+            "action": "click",
+            "selector": "[data-testid=\"rail-tab-advanced\"]",
+            "badge": "01 · ADVANCED",
+            "label": "Open the advanced analyses rail",
+            "ms": 800
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"pushover-panel\"]",
+            "badge": "02 · PUSHOVER",
+            "label": "Plastic-hinge capacity curve Vb(δ)",
+            "ms": 900
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"pushover-hinges\"]",
+            "badge": "03 · HINGES",
+            "label": "Hinge formation sequence (λ per event)",
+            "ms": 750
+          }
+        ]
+      }
+    },
+    {
+      "id": "auto-buckling-alpha-cr-flow",
+      "type": "video",
+      "alt": "Auto-buckling card classifying the portal frame sway mode and applying the (ky, kz) column factors",
+      "caption": "EC3 §5.2.2 auto-buckling: αcr classification, sway badge and 1-click (ky, kz) column factor application.",
+      "fallback": "/illustrations/bento-buckling.png",
+      "capture": {
+        "route": "/results?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"combination-selector\"]",
+        "steps": [
+          {
+            "action": "click",
+            "selector": "[data-testid=\"rail-tab-advanced\"]",
+            "badge": "01 · ADVANCED",
+            "label": "Open the advanced analyses rail",
+            "ms": 800
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"auto-buckling-card\"]",
+            "badge": "02 · αcr",
+            "label": "Linear buckling αcr + sway classification",
+            "ms": 900
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"auto-buckling-columns\"]",
+            "badge": "03 · ky kz",
+            "label": "Per-column buckling factors",
+            "ms": 700
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"auto-buckling-btn\"]",
+            "badge": "04 · APPLY",
+            "label": "Apply the (ky, kz) factors to the members",
+            "ms": 850
+          }
+        ]
+      }
+    },
+    {
+      "id": "connection-check-flow",
+      "type": "video",
+      "alt": "EN 1993-1-8 bolted connection studio: bolt group layout, weld checks and the CalcTrace clause readout",
+      "caption": "Assemblages EN 1993-1-8: bolt layout grid, Mj,Rd / Vj,Rd checks and the unfolded CalcTrace clauses.",
+      "fallback": "/illustrations/bento-connection.png",
+      "capture": {
+        "route": "/geometry?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"open-connection-studio\"]",
+        "steps": [
+          {
+            "action": "click",
+            "selector": "[data-testid=\"open-connection-studio\"]",
+            "badge": "01 · JOINTS",
+            "label": "Open the bolted connection studio",
+            "ms": 950
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"connection-svg\"]",
+            "badge": "02 · BOLT GRID",
+            "label": "Bolt group layout on the end plate",
+            "ms": 800
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"connection-trace\"]",
+            "badge": "03 · CALCTRACE",
+            "label": "Unfolded EN 1993-1-8 clause trace",
+            "ms": 850
+          }
+        ]
+      }
+    },
+    {
+      "id": "footing-design-flow",
+      "type": "video",
+      "alt": "Reinforced concrete pad footing studio: reactions input, punching-shear and bearing plan/section drawings",
+      "caption": "Semelles filantes/isolées: EN 1992-1-1 punching shear + EN 1997-1 bearing, plan and section drawings live.",
+      "fallback": "/illustrations/bento-footing.png",
+      "capture": {
+        "route": "/geometry?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"footing-studio-open\"]",
+        "steps": [
+          {
+            "action": "click",
+            "selector": "[data-testid=\"footing-studio-open\"]",
+            "badge": "01 · SEMELLES",
+            "label": "Open the pad footing studio",
+            "ms": 950
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"footing-plan-svg\"]",
+            "badge": "02 · PLAN",
+            "label": "Footing plan with rebar bars",
+            "ms": 800
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"footing-clause-readout\"]",
+            "badge": "03 · EC2/EC7",
+            "label": "Punching & bearing clause readout",
+            "ms": 800
+          }
+        ]
+      }
+    },
+    {
+      "id": "report-docx-export-flow",
+      "type": "video",
+      "alt": "Report composer exporting the native .docx calculation note from the branded A4 cover",
+      "caption": "Rapport: drag-reorderable chapters, branded A4 cover and the client-side native .docx export.",
+      "fallback": "/illustrations/bento-report.png",
+      "capture": {
+        "route": "/report?template=portal-frame",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"report-cover\"]",
+        "steps": [
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"report-cover\"]",
+            "badge": "01 · COVER",
+            "label": "Branded report cover + solver badge",
+            "ms": 800
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"export-docx-btn\"]",
+            "badge": "02 · .DOCX",
+            "label": "Native Word export (PK zip, real tables)",
+            "ms": 700
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"export-docx-btn\"]",
+            "badge": "03 · EXPORT",
+            "label": "Download the calculation note",
+            "ms": 1000
+          }
+        ]
+      }
+    },
+    {
+      "id": "parametric-generator-flow",
+      "type": "video",
+      "alt": "Parametric generator producing a Pratt truss with the live node/member preview and 1-click replace",
+      "caption": "Générateur paramétrique: Pratt 24 m / 8 panneaux, live preview counts and 1-click replace of the model.",
+      "fallback": "/illustrations/bento-parametric.png",
+      "capture": {
+        "route": "/geometry",
+        "viewport": [
+          1440,
+          900
+        ],
+        "wait": "[data-testid=\"open-parametric-generator\"]",
+        "steps": [
+          {
+            "action": "click",
+            "selector": "[data-testid=\"open-parametric-generator\"]",
+            "badge": "01 · GENERATOR",
+            "label": "Open the parametric structure generator",
+            "ms": 900
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"generator-type-truss\"]",
+            "badge": "02 · PRATT",
+            "label": "Pick the Pratt truss family",
+            "ms": 800
+          },
+          {
+            "action": "highlight",
+            "selector": "[data-testid=\"generator-preview\"]",
+            "badge": "03 · PREVIEW",
+            "label": "Live node & member counts",
+            "ms": 750
+          },
+          {
+            "action": "click",
+            "selector": "[data-testid=\"generator-replace\"]",
+            "badge": "04 · REPLACE",
+            "label": "Replace the working model",
+            "ms": 900
+          }
+        ]
+      }
     }
   ]
 }

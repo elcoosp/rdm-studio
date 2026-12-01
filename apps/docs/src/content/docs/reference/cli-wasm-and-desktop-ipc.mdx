@@ -1,0 +1,65 @@
+---
+title: "CLI, WASM API & desktop IPC"
+description: "ProjectHandle v3 incremental patch vocabulary, Tauri v2 IPC commands, and headless validation_book / diff_export binaries."
+---
+
+Everything the UI does routes through one engine boundary. This reference documents the three transports — the **WASM worker exports** (web), the **Tauri v2 IPC commands** (desktop) and the **headless Rust binaries** (CI / scripts) — plus the ProjectHandle v3 patch vocabulary that makes interactive edits cheap on all of them.
+
+## 1. The engine-call contract
+
+`EngineTransport` (M18.06) is the seam: every UI call funnels through `call(fn, ...args)` with fault-shaped payloads rejected at the boundary. Implementations:
+
+| Transport | Host | Notes |
+| --- | --- | --- |
+| `WasmWorkerTransport` | Web worker | callId-keyed routing, one worker per tab |
+| `TauriTransport` | Tauri v2 desktop | Same function ids over IPC (M18.11) — zero call-site changes |
+| `MockEngineTransport` | Tests / offline tooling | Rejects everything deterministically |
+
+Web-only function ids include the 49-benchmark `run_validation_suite`, the v2 FEM2D/surface endpoints and the vault lane. Desktop-only ids add the shell commands (window, files, updates).
+
+## 2. ProjectHandle v3 — the incremental patch vocabulary
+
+Instead of re-posting a whole project per edit, M19's `ProjectHandle` accepts **typed patches**:
+
+```json
+{ "Patch": "AddBeam",   "args": { "n1": 1, "n2": 2, "section": "IPE 300" } }
+{ "Patch": "MoveNode",  "args": { "node": 3, "dx": 0, "dz": 0.5 } }
+{ "Patch": "SetSupport","args": { "node": 1, "locked_dofs": [true,true,true,true,false,false] } }
+{ "Patch": "AddLoad",   "args": { "node": 3, "fz": -40000, "case": "Permanent" } }
+{ "Patch": "RemoveLoad","args": { "load_index": 2 } }
+```
+
+- A patch costs ~hundreds of bytes on the boundary (< 2 KB budget, pinned by tests) and returns the outcome + a summary payload.
+- `handle_apply_patch` mutates the Rust-side model and re-emits the incremental undo/redo via `handlePatch.ts` (inverse-driven re-sync).
+- `handle_query_summary` / `handle_query_case` / `handle_query_stats` read the current state without copying the whole project; `handle_export_json` is the only whole-model dump (used by autosave and share).
+
+## 3. Desktop IPC (Tauri v2)
+
+`rdm-desktop-core::commands` exposes the identical `handle_*` registry over Tauri IPC, plus shell commands: file open/save dialogs (`.rdm`, `.rdmx`, `.dxf`, `.step`), the crash-child supervisor (`crash-child.rs`) that restarts a wedged renderer without losing the sealed project, and the update channel. The vault is the transport parity witness: a `.rdmx` sealed on desktop opens byte-identically on web.
+
+## 4. Headless CLI tools
+
+| Binary | Crate | Purpose |
+| --- | --- | --- |
+| `validation_book` | `rdm-solver/src/bin` | Runs the whole benchmark book headless; the CI bench gate compares against `bench_gate.py` budgets (49/49) |
+| `diff_export` | `rdm-solver/src/bin` | Dumps a solved model's envelopes/end-forces as JSON for golden-file diffs between two builds |
+| `g11_dump` | `rdm-api/src/bin` | Dumps the G11 validation corpus |
+| `rdm_vault_kat` | `rdm-vault/src/bin` | Known-answer tests of the AES-256-GCM container format |
+
+Run them with the standard toolchain:
+
+```bash
+cargo run -p rdm-solver --release --bin validation_book
+cargo run -p rdm-solver --release --bin diff_export -- model.rdm > forces.json
+```
+
+## 5. `@rdm/wasm` import surface (web)
+
+```ts
+import init, { solve, solve_fem2d_json, buckling_analysis_json, handle_open } from "./wasm-pkg/rdm_wasm.js";
+await init();
+const report = JSON.parse(solve(serializeProjectForWasm(project)));
+```
+
+- Every `*_json` export takes strict-SI JSON and returns a serde DTO (fault-shaped objects carry `{ kind, message }` and are rejected by the transport).
+- The worker (`fea.worker.ts`) is the only WASM host in the UI — the main thread stays off-matrix for the 60 FPS budget.

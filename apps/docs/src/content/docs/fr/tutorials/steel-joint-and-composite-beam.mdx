@@ -1,0 +1,60 @@
+---
+title: "Assemblages acier & poutres mixtes"
+description: "Assemblages boulonnés et soudés EN 1993-1-8 (Sj,ini) et poutres mixtes acier-béton EN 1994-1-1 (Steiner et axe neutre)."
+---
+
+import DocMedia from '../../../../components/DocMedia.astro';
+import TryInStudio from '../../../../components/TryInStudio.astro';
+
+Ce tutoriel couvre les deux boucles de conception « membre à membre » de RDM Studio : l'**assemblage boulonné par platine d'extrémité EN 1993-1-8** vérifié avec l'arbre de clauses CalcTrace complet, et la **section composée soudée** dont les propriétés exactes proviennent du moteur WASM (centroïde Huygens–Steiner, axe neutre plastique, classification EN 1993-1-1 Tableau 5.2).
+
+<DocMedia id="composite-section-studio-flow" type="video" />
+
+## Étape 1 — L'assemblage boulonné (EN 1993-1-8)
+
+1. Chargez le modèle **Portique industriel** de la galerie et ouvrez **Assemblages (EC3-1-8)** depuis l'inspecteur de l'étape 1 (`open-connection-studio`).
+2. Choisissez une **platine d'extrémité** étendue avec 4 rangées de boulons `M20 8.8` (`f_ub = 800 MPa`, `A_s = 245 mm²`).
+3. Le studio résout l'assemblage en direct : le cisaillement du groupe de boulons évalue
+
+   $`F_{v,Rd} = n \cdot 0{,}6\,A\,f_{ub} / \gamma_{M2}`$
+
+   selon EN 1993-1-8 §3.6 (Tableau 3.4, `γ_M2 = 1,25`), tandis que la **soudure d'angle** à gorge réduite utilise `F_{w,Rd} = f_u / (\sqrt{3}\,\beta_w\,\gamma_{M2}) \cdot a \cdot L`.
+4. Dépliez les lignes **CalcTrace** pour lire chaque valeur substituée — la trace est le même arbre de `CalcTraceNode` que la coque desktop et le rapport `.docx` embarquent : une vérification validée ici est reproductible dans la note exportée.
+
+<DocMedia id="connection-check-flow" type="video" />
+
+## Étape 2 — Rigidité `Sj,ini` et classification de l'assemblage
+
+La méthode des composants construit la rigidité initiale `S_{j,ini} = E \cdot z^2 / \sum k_i^{-1}` à partir du panneau d'âme du poteau, de la platine fléchie et des rangées de boulons tendus. Le studio classe l'assemblage **encastré / semi-rigide / articulé** par rapport aux bornes 0,5 / 10 de EN 1993-1-8 §5.1.2 et signale toute contradiction entre les libérations des membres et la classe d'assemblage retenue.
+
+## Étape 3 — Section composée soudée personnalisée
+
+1. Ouvrez **Studio sections composées** (`open-composite-section-studio`) sur n'importe quelle barre sélectionnée.
+2. Partez du preset `PRS 300`, puis modifiez ou ajoutez des platines soudées, des profilés laminés et des tubes CHS/RHS. Chaque édition relance le moteur exact :
+
+   | Grandeur | Calcul moteur |
+   | --- | --- |
+   | Centroïde `(y_G, z_G)` | Huygens–Steiner sur la liste d'éléments, sûr des recouvrements soudés |
+   | `Iy, Iz, Iyz` | Somme aux axes parallèles dans le repère principal, angle `α` reporté |
+   | Axe neutre plastique | Bisection sur l'équilibre `Σ A·f_y` → `W_pl,y` |
+   | Classes 1 à 4 | Ratios c/t EN 1993-1-1 Tableau 5.2, flexion **et** compression |
+
+3. La carte de télémétrie affiche `A`, `m` (masse linéique), `Iy/Iz/It/Iw`, `Wel,y/Wpl,y`, `Av,y/Av,z` et les deux badges de classe — ce sont les valeurs que le solveur utilise au clic sur **Appliquer** (la barre est recalculée nativement avec les propriétés exactes de la section composée, pas avec un IPE équivalent).
+
+<TryInStudio template="portal-frame" />
+
+## Étape 4 — Habitudes de vérification
+
+- Gardez `η = M_Ed / M_{j,Rd} ≤ 1,0` sur **chaque** rangée de boulons ; la trace met en évidence la rangée gouvernante.
+- Les classes composées 3/4 basculent le solveur sur les contraintes à largeur efficace — vérifiez le badge avant de croire `W_el` dans les résultats.
+- Exportez l'état vérifié : **Rapport → .docx** embarque le chapitre composite avec la télémétrie exacte du moteur et la trace de l'assemblage.
+
+## Configuration canonique
+
+```json
+{
+  "template": "portal-frame",
+  "joint": { "type": "extended_end_plate", "bolts": "M20-8.8", "rows": 4, "fub_mpa": 800 },
+  "composite": { "preset": "2UPN 200", "grade": "S355J2", "plates": [{ "t_mm": 10, "b_mm": 200 }] }
+}
+```

@@ -298,9 +298,50 @@ pub fn optimize_sections(project_json: &str, candidates_json: &str) -> ApiResult
             .map(|(_, _, name)| name.clone())
             .find(|name| !name.is_empty());
         let demand = demand_for(members);
+        // v2.3.1: with the second-order P-Δ pass enabled the optimizer must
+        // NOT down-size. The lightest linear-EC3 profile can sit below the
+        // frame's second-order critical load (λcr < 1 — witnessed on the 12 m
+        // gallery portique: all-IPE 200 diverged at ~30 kN, λcr = 0.75), so
+        // an applied lighter design would fault the very next solve. The
+        // candidate pool is floored at the current group mass; up-sizing for
+        // utilization stays available.
+        let current_mass = members
+            .iter()
+            .filter_map(|(index, _, _)| {
+                let beam = &structure.beams[*index];
+                structure
+                    .sections
+                    .get(&beam.section_id)
+                    .map(|sec| sec.a * 7850.0)
+                    // Templates carry `sections: {}` (designation-derived) —
+                    // fall back to the candidate table's own mass entry so
+                    // the P-Δ floor still applies to the CURRENT design.
+                    .or_else(|| {
+                        candidates
+                            .iter()
+                            .find(|c| c.designation == beam.section_id)
+                            .map(|c| c.mass_per_m)
+                    })
+            })
+            .fold(0.0_f64, f64::max);
+        let pool: Vec<rdm_eurocode::ProfileCandidate> =
+            if structure.settings.p_delta && current_mass > 0.0 {
+                let floored: Vec<rdm_eurocode::ProfileCandidate> = candidates
+                    .iter()
+                    .filter(|c| c.mass_per_m >= current_mass * (1.0 - 1e-9))
+                    .cloned()
+                    .collect();
+                if floored.is_empty() {
+                    candidates.clone()
+                } else {
+                    floored
+                }
+            } else {
+                candidates.clone()
+            };
         let opt = rdm_eurocode::optimize_group(
             &demand,
-            &candidates,
+            &pool,
             fy,
             structure.settings.national_annex,
             10,

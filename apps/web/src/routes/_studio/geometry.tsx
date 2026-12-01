@@ -1441,8 +1441,19 @@ function SectionCatalogRow({ designation }: { designation: string }) {
   useEffect(() => {
     let cancelled = false;
     void import("@/wasmBridge/fea.worker").then(async () => {
+      // Positive validation: a custom designation (e.g. a composite «PRS
+      // 300» absent from the EN catalog) answers with a fault payload —
+      // storing it would crash the row with `undefined.toFixed`.
       const dto = await feaClient.catalogSectionProperties(designation).catch(() => null);
-      if (!cancelled) setProps(dto);
+      if (
+        !cancelled &&
+        dto &&
+        typeof dto === "object" &&
+        typeof dto.a === "number" &&
+        typeof dto.mass_per_m === "number"
+      ) {
+        setProps(dto);
+      }
     });
     return () => {
       cancelled = true;

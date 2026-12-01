@@ -3,9 +3,13 @@ title: "Plancher mixte & assemblages EC3"
 description: "Modélisez une dalle béton DKT portée par un portique acier, lisez le ferraillage Wood-Armer et vérifiez les assemblages EN 1993-1-8."
 ---
 
+import DocMedia from '../../../../components/DocMedia.astro';
+
 Ce tutoriel combine une ossature métallique 1D, une dalle béton 2D avec ferraillage Wood–Armer et la vérification d'un assemblage boulonné EN 1993-1-8.
 
 ## Étape 1 — Créer le portique acier et la dalle béton
+
+<DocMedia id="fem2d-kirsch-fringe" type="video" />
 
 1. Ouvrez la **Galerie de projets** et insérez le **Portique industriel** (portée `18 m`, poteaux `HEA 200`, traverses `IPE 300`, acier `S235JR`).
 2. Activez l'outil **Surface**, tracez le contour de la trame et assignez une dalle `C30/37` d'épaisseur `200 mm` avec une maille de `0,5 m`.
@@ -16,6 +20,8 @@ Ce tutoriel combine une ossature métallique 1D, une dalle béton 2D avec ferrai
 2. Cliquez sur **Neige & Vent (EN 1991)** pour générer automatiquement les cas de neige (`N`) et de vent (`V`).
 
 ## Étape 3 — Vérifier le ferraillage Wood-Armer et l'assemblage EC3-1-8
+
+<DocMedia id="connection-check-flow" type="video" />
 
 1. Cliquez sur **Calculer** à l'étape 4 et ouvrez la vue **Coques & dalles** pour lire les moments de ferraillage Wood–Armer `(m_xt, m_yt, m_xb, m_yb)`.
 2. Ouvrez **Assemblages (EC3-1-8)**, configurez une platine débordante à 4 rangées de boulons `M20 8.8` et vérifiez `M_Ed / M_j,Rd ≤ 1.0`.

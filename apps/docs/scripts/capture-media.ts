@@ -38,6 +38,7 @@ const REPO_ROOT = path.resolve(DOCS_DIR, "../..");
 const MANIFEST_PATH = path.join(DOCS_DIR, "media-manifest.json");
 const MEDIA_OUT_DIR = path.join(DOCS_DIR, "public/media");
 const TMP_VIDEO_DIR = path.join(DOCS_DIR, ".tmp-capture-video");
+const EYEBALL_DIR = "/tmp/eyeball";
 
 const APP_URL = (process.env.PUBLIC_APP_URL || "http://127.0.0.1:5173").replace(/\/$/, "");
 const FFMPEG_BIN = fs.existsSync("/opt/homebrew/bin/ffmpeg") ? "/opt/homebrew/bin/ffmpeg" : "ffmpeg";
@@ -84,7 +85,22 @@ async function ensureAppServer(): Promise<ChildProcess | null> {
  * - Custom 30x30 Cobalt-accented SVG cursor with smooth ease-out glide & tilt
  * - Animated Cobalt (#1D4ED8) double-ring click ripple at exact click coordinates
  * - Highlight bounding box around active `data-testid` element
- * - Top-left step HUD pill
+ * - Anti-collision top/bottom HUD pill (never over the stepper bar or the target)
+ *
+ * v2.3.1 AUTO-CLEAR CONTRACT: the highlight box can never stay frozen over a
+ * newly opened modal, behind an overlay, or at a stale position after a layout
+ * shift. `__rdmDirector.highlightRect(rect)` remembers the rect AND the element
+ * it came from; a MutationObserver + ResizeObserver pair re-checks on every
+ * DOM mutation / resize and calls `highlightRect(null)` when
+ *   (a) the highlighted element is no longer connected (route change,
+ *       unmount, modal replacing the page content),
+ *   (b) an overlaying dialog / popover / menu now INTERSECTS the highlight
+ *       rect (the box would sit behind the overlay), or
+ *   (c) the document body resized (layout shift → the rect points at the
+ *       wrong pixels).
+ * A plain `highlightRect(null)` right after the click still runs first — the
+ * observers only catch the shifts the click causes asynchronously (dialog
+ * animations, React re-mounts).
  */
 async function installDirectorOverlay(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -210,72 +226,96 @@ async function installDirectorOverlay(page: Page): Promise<void> {
     `;
     document.body.appendChild(root);
 
-    (window as unknown as Record<string, unknown>).__rdmDirector = {
-      moveTo(x: number, y: number) {
-        const cursor = document.getElementById("rdm-director-cursor");
-        if (cursor) {
-          cursor.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
-        }
-      },
-      pulseClick(x: number, y: number) {
-        const cursor = document.getElementById("rdm-director-cursor");
-        const container = document.getElementById("rdm-director-root");
-        if (cursor) {
-          cursor.classList.add("clicking");
-          setTimeout(() => cursor.classList.remove("clicking"), 150);
-        }
-        if (container) {
-          const r1 = document.createElement("div");
-          r1.className = "rdm-click-ripple";
-          r1.style.left = `${Math.round(x)}px`;
-          r1.style.top = `${Math.round(y)}px`;
-          const r2 = document.createElement("div");
-          r2.className = "rdm-click-ripple-outer";
-          r2.style.left = `${Math.round(x)}px`;
-          r2.style.top = `${Math.round(y)}px`;
-          container.appendChild(r1);
-          container.appendChild(r2);
-          setTimeout(() => {
-            r1.remove();
-            r2.remove();
-          }, 800);
-        }
-      },
-      highlightRect(rect: { left: number; top: number; width: number; height: number } | null) {
-        const box = document.getElementById("rdm-director-highlight");
-        if (!box) return;
-        if (!rect || rect.width <= 0 || rect.height <= 0) {
-          box.style.opacity = "0";
-          return;
-        }
-        const pad = 5;
-        box.style.left = `${Math.round(rect.left - pad)}px`;
-        box.style.top = `${Math.round(rect.top - pad)}px`;
-        box.style.width = `${Math.round(rect.width + pad * 2)}px`;
-        box.style.height = `${Math.round(rect.height + pad * 2)}px`;
-        box.style.opacity = "1";
-      },
-      setHud(badge: string | undefined, label: string | undefined, targetTop?: number) {
-        const hud = document.getElementById("rdm-director-hud");
-        const bEl = document.getElementById("rdm-director-hud-badge");
-        const tEl = document.getElementById("rdm-director-hud-text");
-        if (!hud || !bEl || !tEl) return;
-        if (!label) {
-          hud.classList.remove("visible");
-          return;
-        }
-        if (typeof targetTop === "number" && targetTop < 150) {
-          hud.style.top = "auto";
-          hud.style.bottom = "56px";
-        } else {
-          hud.style.bottom = "auto";
-          hud.style.top = "56px";
-        }
-        bEl.textContent = badge || "FLOW";
-        tEl.textContent = label;
-        hud.classList.add("visible");
-      },
+    interface DirectorRect {
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+    }
+    interface Director {
+      moveTo: (x: number, y: number) => void;
+      pulseClick: (x: number, y: number) => void;
+      highlightRect: (rect: DirectorRect | null) => void;
+      setHud: (badge: string | undefined, label: string | undefined, targetTop?: number) => void;
+    }
+    const director = (window as unknown as { __rdmDirector?: Director }).__rdmDirector;
+    if (!director) return;
+
+    // --- v2.3.1 highlight auto-clear observers ---------------------------
+    // The overlay remembers the live rect + the element it was drawn for;
+    // any DOM mutation / body resize re-checks and clears a box that would
+    // otherwise freeze over a modal, hide behind an overlay, or point at
+    // stale pixels.
+    let liveRect: DirectorRect | null = null;
+    let liveElement: Element | null = null;
+    let scheduled = false;
+    const clearNow = (): void => {
+      liveRect = null;
+      liveElement = null;
+      director.highlightRect(null);
     };
+    const rectIntersectsOverlay = (rect: DirectorRect): boolean => {
+      const overlays = document.querySelectorAll(
+        '[role="dialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], .driver-popover-rdm, [data-testid="climatic-loads-modal"], [data-testid="whats-new-modal"], [data-testid="parametric-generator-modal"], [data-testid="command-palette"]',
+      );
+      for (const ov of overlays) {
+        const b = ov.getBoundingClientRect();
+        if (b.width <= 0 || b.height <= 0) continue;
+        const style = getComputedStyle(ov);
+        if (style.visibility === "hidden" || style.display === "none") continue;
+        const intersects =
+          rect.left < b.right &&
+          b.left < rect.right &&
+          rect.top < b.bottom &&
+          b.top < rect.bottom;
+        if (intersects) return true;
+      }
+      return false;
+    };
+    const recheck = (): void => {
+      scheduled = false;
+      if (liveRect === null) return;
+      if (liveElement !== null && !liveElement.isConnected) {
+        clearNow();
+        return;
+      }
+      if (rectIntersectsOverlay(liveRect)) {
+        clearNow();
+        return;
+      }
+    };
+    const schedule = (): void => {
+      if (liveRect === null || scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(recheck);
+    };
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.body, { childList: true, subtree: true });
+    const ro = new ResizeObserver(() => {
+      if (liveRect !== null) {
+        clearNow();
+      }
+    });
+    ro.observe(document.body);
+
+    // Wrap the injected director so every highlightRect() call refreshes
+    // the tracked rect/element the observers validate.
+    const wrapped: Director = {
+      moveTo: director.moveTo,
+      pulseClick: director.pulseClick,
+      highlightRect: (rect) => {
+        if (rect === null) {
+          liveRect = null;
+          liveElement = null;
+        } else {
+          liveRect = rect;
+          liveElement = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+        director.highlightRect(rect);
+      },
+      setHud: director.setHud,
+    };
+    (window as unknown as { __rdmDirector?: Director }).__rdmDirector = wrapped;
   });
 }
 
@@ -301,7 +341,8 @@ async function highlightAndMoveTo(page: Page, selector: string, badge?: string, 
   await page.waitForTimeout(430);
   return { x: cx, y: cy };
 }
-async function runSteps(page: Page, steps: DemoStep[]): Promise {
+
+async function runSteps(page: Page, steps: DemoStep[]): Promise<void> {
   for (const step of steps) {
     if (step.action === "goto" && step.value) {
       await page.goto(`${APP_URL}${step.value}`, { waitUntil: "networkidle" });
@@ -319,6 +360,15 @@ async function runSteps(page: Page, steps: DemoStep[]): Promise {
             d?.pulseClick(x, y);
           }, pt);
         await page.locator(step.selector).first().click({ force: true }).catch(() => {});
+        // v2.3.1: the click's first effect (dialog opening, route change,
+        // popover mounting) invalidates the highlight at once — drop the
+        // box BEFORE the settle wait so it never freezes over the modal.
+        // The MutationObserver/ResizeObserver pair installed with the
+        // overlay catches the asynchronous shifts after that.
+        await page.evaluate(() => {
+          const d = (window as unknown as { __rdmDirector?: { highlightRect: (rect: unknown) => void } }).__rdmDirector;
+          d?.highlightRect(null);
+        });
         await page.waitForTimeout(step.ms ?? 550);
       }
     } else if (step.action === "event" && step.value) {
@@ -361,6 +411,10 @@ async function runSteps(page: Page, steps: DemoStep[]): Promise {
             }, { x, y });
             await page.waitForTimeout(280);
           }
+          await page.evaluate(() => {
+            const d = (window as unknown as { __rdmDirector?: { highlightRect: (rect: unknown) => void } }).__rdmDirector;
+            d?.highlightRect(null);
+          });
         }
       }
     } else if (step.action === "pause") {
@@ -368,12 +422,13 @@ async function runSteps(page: Page, steps: DemoStep[]): Promise {
     }
   }
 }
+
 async function captureItem(
-  browser: Awaited<ReturnType>,
+  browser: Awaited<ReturnType<typeof chromium.launch>>,
   item: MediaManifestItem,
   defaultViewport: [number, number],
   encodeMp4: boolean,
-): Promise {
+): Promise<void> {
   const [width, height] = item.capture.viewport ?? defaultViewport;
   const isVideo = item.type === "video";
   fs.mkdirSync(MEDIA_OUT_DIR, { recursive: true });
@@ -433,6 +488,8 @@ async function captureItem(
   const outMp4 = path.join(MEDIA_OUT_DIR, `${item.id}.mp4`);
   const outPoster = path.join(MEDIA_OUT_DIR, `${item.id}-poster.png`);
   if (encodeMp4) {
+    // `-ss` BEFORE `-i` trims the cold-start frames: every video starts
+    // at 00:00 on the crisp, fully loaded studio (zero blank frames).
     const mp4Args = new Array(
       "-y",
       "-ss",
@@ -461,38 +518,70 @@ async function captureItem(
   }
 
   fs.rmSync(TMP_VIDEO_DIR, { recursive: true, force: true });
+}
+
+/** Eyeball verification: evenly spaced keyframes per captured video into
+ * /tmp/eyeball/<id>-NN.png for the visual inspection pass. */
+function eyeballKeyframes(ids: string[]): void {
+  fs.rmSync(EYEBALL_DIR, { recursive: true, force: true });
+  fs.mkdirSync(EYEBALL_DIR, { recursive: true });
+  for (const id of ids) {
+    const mp4 = path.join(MEDIA_OUT_DIR, `${id}.mp4`);
+    if (!fs.existsSync(mp4)) {
+      console.log(`  [eyeball] ${id}: no mp4, skipped`);
+      continue;
+    }
+    execFileSync(
+      FFMPEG_BIN,
+      ["-y", "-i", mp4, "-vf", "fps=1", path.join(EYEBALL_DIR, `${id}-%02d.png`)],
+      { stdio: "ignore" },
+    );
+    const frames = fs
+      .readdirSync(EYEBALL_DIR)
+      .filter((f) => f.startsWith(`${id}-`)).length;
+    console.log(`  [eyeball] ${id}: ${frames} keyframes -> ${EYEBALL_DIR}`);
+  }
+}
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const onlyArg = args.find((a) => a.startsWith("--only="))?.slice("--only=".length);
+  const videosOnly = args.includes("--videos-only");
+  const screenshotsOnly = args.includes("--screenshots-only");
+  const eyeballOnly = args.includes("--eyeball");
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8")) as MediaManifest;
+  const defaultViewport: [number, number] = manifest.defaultViewport ?? (new Array(1440, 900) as [number, number]);
+  let items = manifest.items;
+  if (onlyArg) items = items.filter((i) => i.id === onlyArg);
+  if (videosOnly) items = items.filter((i) => i.type === "video");
+  if (screenshotsOnly) items = items.filter((i) => i.type === "screenshot");
+  const encodeMp4 = hasFfmpeg();
+  if (eyeballOnly) {
+    const ids = items.filter((i) => i.type === "video").map((i) => i.id);
+    eyeballKeyframes(ids);
+    return;
+  }
+  const spawnedServer = await ensureAppServer();
+  const browser = await chromium.launch({ headless: true });
+  try {
+    console.log(`[capture-media] Capturing ${items.length} item(s) from ${APP_URL} (ffmpeg=${encodeMp4})...`);
+    for (const item of items) {
+      await captureItem(browser, item, defaultViewport, encodeMp4);
+    }
+    console.log("[capture-media] done.");
+  } finally {
+    await browser.close();
+    if (spawnedServer?.pid) {
+      try {
+        process.kill(-spawnedServer.pid);
+      } catch {
+        spawnedServer.kill();
       }
-      async function main(): Promise {
-        const args = process.argv.slice(2);
-        const onlyArg = args.find((a) => a.startsWith("--only="))?.slice("--only=".length);
-        const videosOnly = args.includes("--videos-only");
-        const screenshotsOnly = args.includes("--screenshots-only");
-        const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8")) as MediaManifest;
-        const defaultViewport: [number, number] = manifest.defaultViewport ?? (new Array(1440, 900) as [number, number]);
-        let items = manifest.items;
-        if (onlyArg) items = items.filter((i) => i.id === onlyArg);
-        if (videosOnly) items = items.filter((i) => i.type === "video");
-        if (screenshotsOnly) items = items.filter((i) => i.type === "screenshot");
-        const encodeMp4 = hasFfmpeg();
-        const spawnedServer = await ensureAppServer();
-        const browser = await chromium.launch({ headless: true });
-        try {
-          console.log(`[capture-media] Capturing ${items.length} item(s) from ${APP_URL} (ffmpeg=${encodeMp4})...`);
-          for (const item of items) {
-            await captureItem(browser, item, defaultViewport, encodeMp4);
-          }
-        } finally {
-          await browser.close();
-          if (spawnedServer?.pid) {
-            try {
-              process.kill(-spawnedServer.pid);
-            } catch {
-              spawnedServer.kill();
-            }
-          }
-        }
-      }
-      main().catch((err) => {
-          console.error(err);
-          process.exit(1);
+    }
+  }
+}
+
+main().catch((err) => {
+    console.error(err);
+    process.exit(1);
 });

@@ -1,0 +1,55 @@
+---
+title: "Fire resistance & multi-material"
+description: "EN 1993-1-2 critical steel temperature (R30–R120), EN 1995-1-2 timber charring, EN 1992 RC, and EN 1999 aluminium."
+---
+
+import DocMedia from '../../../components/DocMedia.astro';
+
+RDM Studio ships a multi-material check family alongside the steel core. This guide covers the fire path (critical temperature, charring depth, R-ratings) and how the timber / concrete / aluminium verifications ride the same CalcTrace + report machinery as the EC3 steel checks.
+
+## Steel fire — critical temperature (EN 1993-1-2)
+
+The engine evaluates the Annex E critical-temperature formula from the member's class-1 utilization `μ0`:
+
+$`\theta_{a,cr} = 39.19 \ln\!\left(\frac{1}{0.9674\,\mu_0^{3.833}}\right) + 482`$
+
+- `μ0 ≤ 0.22` → `θ_a,cr ≥ 620 °C`: the section keeps its capacity almost un-insulated for R30 on compact profiles.
+- The **R30 / R60 / R90 / R120** check compares the section temperature at the rating time against `θ_a,cr`; the CalcTrace node reports the rating, `μ0`, the section temperature and the verdict, clamping `μ0` into `[0.02, 1.0]` so lightly-loaded members can never produce an infinite temperature.
+- Where to find it: the **Multi-matériaux** tab of the results rail and the fire chapter of the report.
+
+## Timber — charring depth (EN 1995-1-2)
+
+For glulam and solid timber members the one-dimensional charring rate `β_n` (≈ 0.7 mm/min for glulam under standard ISO 834 exposure) drives the effective residual section:
+
+$`d_{char} = \beta_n \cdot t + k_0 \cdot d_0,\qquad A_{ef} = (b - 2 d_{char})(h - d_{char})`$
+
+The timber check recomputes bending / shear / compression capacity on `A_ef` at the rating time. Load the **Poutre GL24h** gallery template to walk the path end-to-end (the tutorial *Glulam beam verification* pairs with it).
+
+## Concrete & aluminium
+
+| Family | Standard | Studio checks |
+| --- | --- | --- |
+| Concrete | EN 1992-1-1 | Footing flexure/punching, slab reinforcement (Wood–Armer), fire via the `θ` tabulated `k_θ(θ_c)` reduction on `α_cc` |
+| Aluminium | EN 1999-1-1 | 6061-T6 / 7020 alloy classes, Hazon buckling curves and `β` hardening reductions on the same interaction formulas as EC3 |
+| Timber | EN 1995-1-1 | Glulam C24/GL24h bending/shear/bearing with `k_mod`/`γ_M` duration classes |
+
+All three ride the **same session checks registry** as steel: a verification performed in the UI lands in the `.docx` report and the fingerprinted PDF automatically.
+
+<DocMedia id="connection-check-flow" type="video" />
+
+## Workflow
+
+1. Assign the material family on the members (Step 1 inspector → **Matériaux personnalisés** for non-catalog alloys).
+2. Solve once (Step 4) — the multi-material rail appears next to the EC3 rail.
+3. Pick the fire rating per exposure side and read the trace; adjust section size or `μ0` (load path) until every member passes.
+4. Export — the report carries the fire chapter with the `θ_a,cr` formula substituted per member.
+
+## Canonical configuration
+
+```json
+{
+  "fire": { "rating_minutes": 90, "exposure": "iso834_4_sides", "mu0_source": "ULS_envelope" },
+  "timber": { "grade": "GL24h", "beta_n_mm_per_min": 0.7, "k0": 1.0 },
+  "aluminium": { "alloy": "6061-T6", "standard": "EN 1999-1-1" }
+}
+```

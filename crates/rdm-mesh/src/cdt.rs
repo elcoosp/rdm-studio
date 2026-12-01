@@ -271,17 +271,39 @@ impl Triangulation {
             }
             self.tris.push(normalize([p, *a, *b], &self.points));
         }
+        let mut swallowed: Vec<usize> = Vec::new();
         for &w in &killed_vertices {
             if w == p || boundary_vertices.contains(&w) || self.is_super(w) {
                 continue;
             }
             self.reattach_cavity_vertex(w)?;
+            swallowed.push(w);
         }
         // The re-attachment splits leave the mesh non-Delaunay; restore
         // legality so the NEXT insertion sees a Delaunay mesh and its
         // cavity is guaranteed star-shaped (the fan re-triangulation of a
         // non-star-shaped cavity would overlap or punch holes).
-        self.delaunay_flip_sweep(40);
+        // v2.3.1: the legalization is INCREMENTAL — seeded from the edges
+        // the insertion actually touched (cavity boundary, fan spokes and
+        // the re-attach split triangles) — instead of a full global flip
+        // sweep whose O(T²)-per-pass edge scan made dense meshes quadratic
+        // (~48 s for a 2 000-point plate). Same Guibas–Stolfi guarantee:
+        // starting Delaunay, the mesh is Delaunay again once the queue
+        // drains, at O(affected region) cost per insertion.
+        let mut seeds: Vec<(usize, usize)> = boundary
+            .edges
+            .iter()
+            .flat_map(|&(a, b)| [(a, b), (p, a), (p, b)])
+            .collect();
+        for &w in &swallowed {
+            seeds.extend(
+                self.tris
+                    .iter()
+                    .filter(|t| t.contains(&w))
+                    .flat_map(|t| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])]),
+            );
+        }
+        self.legalize_from_edges(seeds, 4096);
         Ok(())
     }
 
@@ -1141,6 +1163,72 @@ impl Triangulation {
             }
             if !flipped {
                 break;
+            }
+        }
+    }
+
+    /// Incremental Delaunay legalization seeded by suspect edges (the
+    /// classic legalize queue). Every popped edge runs the exact convex
+    /// quad, circumcircle and constrained-crossing test of the global
+    /// sweep; a flip re-enqueues the quad's four outer edges so legality
+    /// propagates outward ONLY through actually-illegal edges. Starting
+    /// from a Delaunay mesh, legalizing the edges touched by one insertion
+    /// restores the full Delaunay property (Guibas–Stolfi incremental
+    /// construction) at O(affected region) cost.
+    fn legalize_from_edges(
+        &mut self,
+        seeds: impl IntoIterator<Item = (usize, usize)>,
+        max_flips: usize,
+    ) {
+        let mut queue: Vec<(usize, usize)> =
+            seeds.into_iter().map(|(a, b)| edge_key(a, b)).collect();
+        let mut flips = 0usize;
+        while let Some((a, b)) = queue.pop() {
+            if flips >= max_flips {
+                break;
+            }
+            if self.constrained.contains(&(a, b)) {
+                continue;
+            }
+            let owners = self.edge_triangles(a, b);
+            if owners.len() != 2 {
+                continue;
+            }
+            let t1 = self.tris[owners[0]];
+            let t2 = self.tris[owners[1]];
+            let (Some(c), Some(d)) = (opposite(t1, a, b), opposite(t2, a, b)) else {
+                continue;
+            };
+            if c == d {
+                continue;
+            }
+            // Strictly convex quad (all four successive turns positive).
+            let pts = [a, c, b, d];
+            let convex = (0..4).all(|i| {
+                orient2d(
+                    self.points[pts[i]],
+                    self.points[pts[(i + 1) % 4]],
+                    self.points[pts[(i + 2) % 4]],
+                ) > 0.0
+            });
+            if !convex {
+                continue;
+            }
+            if in_circumcircle(
+                self.points[a],
+                self.points[b],
+                self.points[c],
+                self.points[d],
+            ) {
+                if self.diagonal_crosses_constraints(c, d) {
+                    continue;
+                }
+                self.tris[owners[0]] = normalize([a, c, d], &self.points);
+                self.tris[owners[1]] = normalize([b, c, d], &self.points);
+                flips += 1;
+                for edge in [(a, c), (c, b), (b, d), (d, a)] {
+                    queue.push(edge_key(edge.0, edge.1));
+                }
             }
         }
     }

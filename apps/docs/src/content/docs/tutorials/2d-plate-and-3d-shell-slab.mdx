@@ -1,0 +1,53 @@
+---
+title: "2D plates & 3D shell slabs"
+description: "MITC4 3D shells with Wood–Armer reinforcement moments and CDT 9-DOF DKT 2D plates validated on the Kirsch benchmark."
+---
+
+import DocMedia from '../../../components/DocMedia.astro';
+import TryInStudio from '../../../components/TryInStudio.astro';
+
+This tutorial covers RDM Studio's two surface-mechanics engines: the **3D shell solver** (MITC4 quads over slabs and walls, integrated into the full 3D frame) and the **standalone 2D FEM studio** (constrained Delaunay triangulation + CST/LST plane elements + 9-DOF DKT Kirchhoff plates).
+
+<DocMedia id="fem2d-kirsch-fringe" type="video" />
+
+## Part A — 3D concrete floor slab (MITC4 shells)
+
+1. Load the **Portal frame** template, switch to the **Surface** tool and outline a bay between two frames.
+2. Assign a `200 mm` `C30/37` slab (`E = 31.5 GPa`, `ν = 0.2`) with a `0.5 m` mesh; the mesher lays MITC4 quads (4-node shells with the MITC4 shear-locking relief) and triangulates leftover borders.
+3. Apply a `4.5 kN/m²` surface load (`Q`) plus `1.5 kN/m²` finishes (`G`), then **Calculer**.
+4. Open the **Coques & dalles** lens on Step 4: the reinforcement readout converts the shell moments into **Wood–Armer** design moments
+
+   $`m_{x,t} = m_x + |m_{xy}|,\qquad m_{y,t} = m_y + |m_{xy}|`$
+
+   (and the `b` bottom pair with the opposite sign), the ASCE-secured standard for splitting `(m_x, m_y, m_xy)` into top/bottom rebar demands in each direction.
+5. Peak deflections and von Mises maps ride the same envelope machinery as the beams — the slab participates in the 3D P-Δ and seismic mass automatically.
+
+<DocMedia id="report-docx-export-flow" type="video" />
+
+## Part B — 2D perforated plate (CDT + DKT studio)
+
+1. Open **Plaques & Élasticité 2D** (`open-fem2d-studio`).
+2. The **Kirsch preset** meshes a `400 × 400 mm` plate with a `Ø100 mm` hole: the constrained Delaunay mesher (CDT) resamples the boundary, recovers every input segment, seeds a `h_max = 10 mm` lattice with a `5 mm` refine band around the hole and keeps mesh quality ≥ the `min_angle` gate.
+3. Plane stress with a uniaxial `1 MPa` edge traction solves in milliseconds (the v2.3.1 incremental-legalization fix turned the dense-mesh mesher from ~48 s to ~0.3 s — see the `fem2d_timing` regression witness).
+4. Read the fringe: `σ1` peaks at the hole edge giving **Kt ≈ 3.0** (the analytical Kirsch band 2–3.85 for a CST mesh), and the telemetry card reports nodes, elements, min angle and `u_max`.
+5. Switch the theory to **Flexion de plaque** (9-DOF DKT — displacement `w` plus rotations `θx, θy`): a simply supported `2 × 2 m`, `80 mm` slab under `10 kPa` returns the bending moments `m_max` used for punching-free one-way design checks.
+
+## When to use which engine
+
+| Need | Engine | Elements |
+| --- | --- | --- |
+| Slab framing into a 3D steel frame | Shell solver | MITC4 quads + 6-DOF/frame beams |
+| Stress concentration, punch-through, connectivity plates | 2D studio | CST/LST triangles |
+| Plate bending without openings | 2D studio | DKT triangles (9 DOF/node set) |
+| Openings in a slab | 2D studio with holes | CDT honors every hole contour |
+
+<TryInStudio template="portal-frame" />
+
+## Canonical configuration
+
+```json
+{
+  "slab": { "thickness_m": 0.2, "material": "C30/37", "mesh_m": 0.5, "wood_armer": true },
+  "plate2d": { "theory": "plane_stress", "element": "cst", "h_max_mm": 10, "h_refine_mm": 5, "hole_mm": 100 }
+}
+```

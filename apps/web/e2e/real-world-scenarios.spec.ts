@@ -75,11 +75,19 @@ test("industrial portal frame: wind + snow + P-Δ + EC3 optimizer apply + ⌘Z u
     .poll(
       async () => {
         const etaText = await page.getByTestId("kpi-utilization-value").evaluate((el) => {
+          // v2.3.1: `data-value` FIRST — it is the stable source of truth the
+          // NumberFlow component publishes for tests. The shadow-root digits
+          // roll continuously while the live drag-solve keeps re-solving
+          // (each update restarts the roll), so `shadowRoot.textContent` can
+          // be a concatenated digit strip (0123456789…) at EVERY poll
+          // attempt under CPU starvation — reading the shadow first parses
+          // the roll (1.23e18) instead of the utilization.
+          const dataValue = el.getAttribute("data-value") ?? "";
+          if (/\d/.test(dataValue)) return dataValue;
           const direct = el.textContent ?? "";
           if (/\d/.test(direct)) return direct;
           const flow = el.querySelector("number-flow-react");
-          const shadow = flow?.shadowRoot?.textContent ?? "";
-          return /\d/.test(shadow) ? shadow : (el.getAttribute("data-value") ?? direct);
+          return flow?.shadowRoot?.textContent ?? direct;
         });
         const match = etaText.match(/(\d+(?:[.,]\d+)?)\s*%/);
         return match === null

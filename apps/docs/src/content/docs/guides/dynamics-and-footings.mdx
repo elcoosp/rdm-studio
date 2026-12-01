@@ -5,9 +5,13 @@ sidebar:
   order: 8
 ---
 
+import DocMedia from '../../../components/DocMedia.astro';
+
 Beyond static and modal analysis, RDM Studio integrates transient time-history dynamics, geotechnical footing sizing, and cryptographic peer-review workflows in the same local-first workspace.
 
 ## Time-history dynamics (Newmark-β)
+
+<DocMedia id="footing-design-flow" type="video" />
 
 Open the Dynamique lens in Step 4 (Résultats) to integrate the equations of motion under ground acceleration records:
 
@@ -24,6 +28,8 @@ Open the Fondations lens in Step 4 to size concrete spread footings directly fro
 - 1-click batch sizing: auto-dimensions all selected supports (`B × L × h`) and exports the load-takedown and footing schedule as TSV.
 
 ## Encrypted sharing & Ed25519 signed reviews
+
+<DocMedia id="climate-pushover-3d" type="video" />
 
 - Encrypted project links (`.rdmshare` / `#k=…`): encrypts the compressed `.rdm` payload in the browser with AES-256-GCM; the decryption key stays in the URL hash fragment (`#k=…`) and never leaves your workstation over HTTP.
 - Signed review notes (`.rdmreview`): reviewers attach timestamped comments signed with an Ed25519 keypair and export a portable `.rdmreview` bundle verifiable completely offline.

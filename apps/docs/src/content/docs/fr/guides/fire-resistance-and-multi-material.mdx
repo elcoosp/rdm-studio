@@ -1,0 +1,55 @@
+---
+title: "Résistance au feu & multi-matériaux"
+description: "Température critique acier EN 1993-1-2 (R30–R120), carbonisation bois EN 1995-1-2, béton EN 1992 et aluminium EN 1999."
+---
+
+import DocMedia from '../../../../components/DocMedia.astro';
+
+RDM Studio embarque une famille de vérifications multi-matériaux en plus du cœur acier. Ce guide couvre la voie feu (température critique, profondeur de carbonisation, classes R) et la manière dont les vérifications bois / béton / aluminium empruntent la même machinerie CalcTrace + rapport que les contrôles acier EC3.
+
+## Acier au feu — température critique (EN 1993-1-2)
+
+Le moteur évalue la formule d'Annexe E de la température critique à partir du taux d'utilisation de classe 1 `μ0` du membre :
+
+$`\theta_{a,cr} = 39{,}19 \ln\!\left(\frac{1}{0{,}9674\,\mu_0^{3{,}833}}\right) + 482`$
+
+- `μ0 ≤ 0,22` → `θ_a,cr ≥ 620 °C` : la section conserve sa capacité presque sans protection pour un R30 sur des profilés compacts.
+- La vérification **R30 / R60 / R90 / R120** compare la température de section à l'échéance contre `θ_a,cr` ; le nœud CalcTrace reporte la classe, `μ0`, la température de section et le verdict, avec `μ0` borné à `[0,02 ; 1,0]` pour qu'un membre faiblement chargé ne produise jamais une température infinie.
+- Où la trouver : l'onglet **Multi-matériaux** du rail de résultats et le chapitre feu du rapport.
+
+## Bois — profondeur de carbonisation (EN 1995-1-2)
+
+Pour les membres en lamellé-collé et bois massif, la vitesse de carbonisation unidimensionnelle `β_n` (≈ 0,7 mm/min pour le lamellé-collé sous exposition ISO 834 standard) pilote la section résiduelle efficace :
+
+$`d_{char} = \beta_n \cdot t + k_0 \cdot d_0,\qquad A_{ef} = (b - 2 d_{char})(h - d_{char})`$
+
+La vérification bois recalcule les capacités de flexion / cisaillement / compression sur `A_ef` à l'échéance. Chargez le modèle **Poutre GL24h** de la galerie pour parcourir la voie de bout en bout (le tutoriel *Vérification d'une poutre lamellé-collé* la complète).
+
+## Béton & aluminium
+
+| Famille | Norme | Vérifications du studio |
+| --- | --- | --- |
+| Béton | EN 1992-1-1 | Semelles flexion/poinçonnement, ferraillage de dalles (Wood–Armer), feu via la réduction `k_θ(θ_c)` sur `α_cc` |
+| Aluminium | EN 1999-1-1 | Classes 6061-T6 / 7020, courbes de flambement Hazon et réductions de durcissement `β` sur les mêmes formules d'interaction que l'EC3 |
+| Bois | EN 1995-1-1 | Lamellé-collé C24/GL24h flexion/cisaillement/compression avec classes de durée `k_mod`/`γ_M` |
+
+Les trois empruntent le **même registre de vérifications de session** que l'acier : une vérification faite dans l'interface atterrit automatiquement dans le rapport `.docx` et le PDF empreinté.
+
+<DocMedia id="connection-check-flow" type="video" />
+
+## Flux de travail
+
+1. Assignez la famille de matériau aux membres (inspecteur de l'étape 1 → **Matériaux personnalisés** pour les alliages hors catalogue).
+2. Résolvez une fois (étape 4) — le rail multi-matériaux apparaît à côté du rail EC3.
+3. Choisissez la classe feu par face exposée et lisez la trace ; ajustez la section ou `μ0` (chemin de charge) jusqu'à ce que chaque membre passe.
+4. Exportez — le rapport embarque le chapitre feu avec la formule `θ_a,cr` substituée par membre.
+
+## Configuration canonique
+
+```json
+{
+  "fire": { "rating_minutes": 90, "exposure": "iso834_4_sides", "mu0_source": "ULS_envelope" },
+  "timber": { "grade": "GL24h", "beta_n_mm_per_min": 0.7, "k0": 1.0 },
+  "aluminium": { "alloy": "6061-T6", "standard": "EN 1999-1-1" }
+}
+```

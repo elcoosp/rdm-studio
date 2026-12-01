@@ -1,0 +1,45 @@
+---
+title: "Partage chiffré & revues signées"
+description: "Partage zéro-connaissance #k= AES-256-GCM, conteneurs .rdmx Argon2id et revues d'ingénierie signées Ed25519."
+---
+
+import DocMedia from '../../../../components/DocMedia.astro';
+
+La pile de partage de RDM Studio est **locale-first par construction** : un modèle ne touche jamais un serveur. Ce guide documente les trois couches — URLs chiffrées, conteneurs `.rdmx`/`.rdmshare` et revues signées — du point de vue de l'ingénieur et de l'auditeur.
+
+## 1. URLs chiffrées `#k=` (zéro-connaissance)
+
+1. **Rapport → Partager** construit un lien de partage : le projet est sérialisé, compressé (lz-string) puis chiffré en **AES-256-GCM** avec une clé de 256 bits aléatoire.
+2. Le chiffré voyage dans le **fragment d'URL** (`#k=...`) — les fragments ne sont jamais envoyés à un serveur HTTP, proxy ou télémétrie. Le lint d'égresse (`egressLint.ts`, testé unitairement) casse le build si un chemin de partage produit un query-string ou un appel réseau.
+3. L'ouverture du lien déchiffre **côté client** : le module coffre WASM (`crates/rdm-vault`) re-dérive le même flux AES-GCM avec la clé du fragment. Une charge corrompue ou tronquée est rejetée proprement (contrat E2E `M14.0`) au lieu de charger un modèle à moitié.
+4. La barre d'adresse retire la charge après hydratation — une URL copiée sur l'écran d'un collègue ne re-fuite pas le modèle.
+
+## 2. Conteneurs coffre `.rdmx`
+
+| Propriété | Valeur |
+| --- | --- |
+| Chiffrement | AES-256-GCM, IV aléatoire 96 bits, tag d'authentification vérifié avant analyse |
+| KDF | Argon2id (paramètres épinglés ; la voie d'autosauvegarde utilise des paramètres plus légers via `vault_seal_with_params`) |
+| Parité desktop | La coque Tauri scelle et ouvre des conteneurs octet-identiques via `rdm-desktop-core` — un fichier scellé sur desktop s'ouvre sur web et réciproquement |
+| En-tête | `vault_header` n'expose que le sel KDF + les paramètres (aucun indice en clair sur le modèle) |
+
+Le binaire KAT (`crates/rdm-vault/src/bin/rdm_vault_kat.rs`) exécute des tests à réponses connues sur le format scellé à chaque build de release.
+
+## 3. Commentaires de revue signés Ed25519
+
+Les commentaires de revue attachés à un modèle partagé sont signés avec une paire **Ed25519** générée dans le navigateur du relecteur (non extractible, stockée en IndexedDB). La signature couvre le corps du commentaire + l'empreinte du modèle (le SHA-256 `project_fingerprint` affiché sur la couverture du rapport), donc un commentaire ne peut pas être transplanté sur un modèle modifié. Vérifier une revue recalcule l'empreinte du modèle *chargé* et contrôle la signature avant d'afficher le badge d'auteur.
+
+## Liste d'audit
+
+- Ouvrez un lien `#k=` avec l'onglet réseau ouvert — la seule requête est la coque statique.
+- `vault_header fichier.rdmx` n'affiche que sel + paramètres KDF ; confirmez qu'aucune autre information ne fuite.
+- Comparez deux exports du même modèle : l'empreinte doit être identique (sérialisation déterministe).
+- Exécutez les **49 benchmarks de validation** hors ligne (Réglages → Validation) — le même verrouillage que la CI.
+
+<DocMedia id="report-docx-export-flow" type="video" />
+
+## Ce que le partage ne fait délibérément PAS
+
+- Aucun aller-retour serveur pour les données du modèle, les clés ou les commentaires.
+- Aucune télémétrie sur les liens partagés (le lint d'égresse de la PWA impose zéro appel tiers).
+- Aucune récupération de mot de passe : la dérivation Argon2id est délibérément irrécupérable — perdre la phrase secrète perd le conteneur.

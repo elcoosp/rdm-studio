@@ -223,6 +223,19 @@ export interface SolveFault {
   message: string;
 }
 
+/** Structural fault shape (any `{kind, message}` pair): typed Rust domain
+ * errors cross the bridge with their variant name in `kind`, so the guard
+ * must accept every string kind — a `{kind, message}` object resolved into
+ * React state crashes the sheet with error #31. */
+function isFaultShape(value: unknown): value is SolveFault {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { kind?: unknown }).kind === "string" &&
+    typeof (value as { message?: unknown }).message === "string"
+  );
+}
+
 export interface SectionSummary {
   designation: string;
   family: string;
@@ -1017,16 +1030,33 @@ class FeaClient {
         return;
       }
       this.busy = false;
+      // v2.3.1: every lane payload is shape-gated before it reaches React
+      // state — a misdirected reply (a worker lane that answered out of
+      // order, a typed fault `{kind, message}` mislabeled as a RESULT, or
+      // an unlisted message type) must REJECT its promise instead of
+      // resolving foreign data into a component (the SectionCatalogRow
+      // `undefined.toFixed` and React error #31 class of crashes).
+      const resolveSafe = (value: unknown, ok: (v: unknown) => boolean): void => {
+        if (typeof value === "object" && value !== null && isFaultShape(value)) {
+          pending.onError(value as SolveFault);
+        } else if (ok(value)) {
+          pending.onResult(value);
+        } else {
+          pending.onError({ kind: "Fault", message: "malformed worker reply" });
+        }
+      };
       if (data.type === "SOLVE_FAULT") {
         pending.onError(data.fault);
       } else if (data.type === "SOLVE_RESULT") {
-        lastReport = data.report;
-        for (const listener of reportListeners) {
-          listener(lastReport);
+        if (typeof data.report === "object" && data.report !== null) {
+          lastReport = data.report as SolveReport;
+          for (const listener of reportListeners) {
+            listener(lastReport);
+          }
         }
-        pending.onResult(data.report);
+        resolveSafe(data.report, (v) => typeof v === "object" && v !== null);
       } else if (data.type === "PDF_RESULT") {
-        pending.onResult(data.pdf);
+        resolveSafe(data.pdf, (v) => v instanceof Uint8Array);
       } else if (
         data.type === "MODAL_FAULT" ||
         data.type === "STRESS_FAULT" ||
@@ -1034,35 +1064,44 @@ class FeaClient {
       ) {
         pending.onError(data.fault);
       } else if (data.type === "MODAL_RESULT") {
-        lastModalReport = data.report;
-        for (const listener of modalListeners) {
-          listener(lastModalReport);
+        if (typeof data.report === "object" && data.report !== null && !isFaultShape(data.report)) {
+          lastModalReport = data.report as ModalReport;
+          for (const listener of modalListeners) {
+            listener(lastModalReport);
+          }
         }
-        pending.onResult(data.report);
+        resolveSafe(data.report, (v) => typeof v === "object" && v !== null);
       } else if (data.type === "STRESS_RESULT") {
-        pending.onResult(data.grid);
+        resolveSafe(data.grid, (v) => typeof v === "object" && v !== null);
       } else if (data.type === "DXF_RESULT") {
-        pending.onResult(data.json);
+        resolveSafe(data.json, (v) => typeof v === "string");
       } else if (data.type === "FINGERPRINT_RESULT") {
-        pending.onResult(data.hash);
+        resolveSafe(data.hash, (v) => typeof v === "string");
       } else if (data.type === "SPAN_FORCES_FAULT") {
         pending.onError(data.fault);
       } else if (data.type === "SPAN_FORCES_RESULT") {
-        pending.onResult(data.forces);
+        resolveSafe(data.forces, (v) => Array.isArray(v));
       } else if (data.type === "MODEL_ISSUES_FAULT") {
         pending.onError(data.fault);
       } else if (data.type === "MODEL_ISSUES_RESULT") {
-        pending.onResult(data.issues);
+        resolveSafe(data.issues, (v) => Array.isArray(v));
       } else if (data.type === "PARAMETRIC_FAULT") {
         pending.onError(data.fault);
       } else if (data.type === "PARAMETRIC_RESULT") {
-        pending.onResult(data.json);
+        resolveSafe(data.json, (v) => typeof v === "string");
       } else if (data.type === "CATALOG_PROPS_FAULT") {
         pending.onError(data.fault);
       } else if (data.type === "CATALOG_PROPS_RESULT") {
-        pending.onResult(data.props);
-      } else {
+        resolveSafe(data.props, (v) => typeof v === "object" && v !== null);
+      } else if (data.type === "CATALOG") {
         pending.onResult(data);
+      } else {
+        // An unlisted message type is never a valid payload — reject the
+        // head request instead of resolving the raw message into state.
+        pending.onError({
+          kind: "Fault",
+          message: `unexpected worker reply: ${String((data as { type?: unknown }).type)}`,
+        });
       }
       this.drain();
     });

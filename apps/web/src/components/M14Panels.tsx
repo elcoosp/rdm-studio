@@ -223,7 +223,19 @@ export function PushoverPanel(): ReactElement {
         </p>
       ) : (
         <>
-          <div ref={hostRef} data-testid="pushover-plot" className="mb-2 w-full overflow-hidden" />
+          {/* The uPlot canvas mounts only for a real capacity curve
+              (points ≥ 2); below that the host keeps a visible canvas
+              fallback so the panel never renders an empty plot box. */}
+          <div ref={hostRef} data-testid="pushover-plot" className="mb-2 w-full overflow-hidden">
+            {report.points.length < 2 ? (
+              <canvas
+                data-testid="pushover-plot-canvas"
+                width={240}
+                height={168}
+                className="h-[168px] w-full"
+              />
+            ) : null}
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full font-mono text-[11px]">
               <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">

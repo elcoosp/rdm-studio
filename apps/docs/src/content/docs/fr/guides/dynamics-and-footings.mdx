@@ -5,9 +5,13 @@ sidebar:
   order: 8
 ---
 
+import DocMedia from '../../../../components/DocMedia.astro';
+
 Au-delà du calcul statique et modal, RDM Studio intègre la dynamique transitoire temporelle, le dimensionnement géotechnique des fondations et un circuit de revue cryptographique hors-ligne dans le même atelier local-first.
 
 ## Dynamique temporelle (Newmark-β)
+
+<DocMedia id="footing-design-flow" type="video" />
 
 Ouvrez la lentille Dynamique à l'Étape 4 (Résultats) pour intégrer l'équation du mouvement sous accélérogramme :
 
@@ -24,6 +28,8 @@ Ouvrez la lentille Fondations à l'Étape 4 pour dimensionner les semelles béto
 - Dimensionnement par lot en 1 clic : prédimensionne automatiquement l'ensemble des appuis sélectionnés (`B × L × h`) et exporte le tableau de descente de charges en TSV.
 
 ## Partage chiffré & revues signées Ed25519
+
+<DocMedia id="climate-pushover-3d" type="video" />
 
 - Liens de projet chiffrés (`.rdmshare` / `#k=…`) : chiffre l'archive `.rdm` dans le navigateur en AES-256-GCM ; la clé de déchiffrement reste dans le fragment d'URL (`#k=…`) et n'est jamais transmise sur le réseau.
 - Notes de revue signées (`.rdmreview`) : les vérificateurs ajoutent des observations horodatées signées par clé Ed25519 et exportent un fichier `.rdmreview` vérifiable intégralement hors-ligne.

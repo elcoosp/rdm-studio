@@ -675,13 +675,26 @@ function useCompositeResults(defs: { name: string }[]): Record<string, Composite
   const key = JSON.stringify(defs);
   useEffect(() => {
     let cancelled = false;
-    const defsParsed = JSON.parse(key) as Parameters<typeof feaClient.computeCompositeSection>[0][];
-    for (const defJson of defsParsed) {
-      const name = (JSON.parse(defJson) as { name: string }).name;
+    // `defs` rides the dependency key as a JSON array of DEF OBJECTS (the
+    // store keeps `custom_sections` as objects, never strings) — each one
+    // is re-serialized for the engine, which takes a JSON string payload.
+    const defsParsed = JSON.parse(key) as { name: string }[];
+    for (const def of defsParsed) {
+      const name = def.name;
       void feaClient
-        .computeCompositeSection(defJson)
+        .computeCompositeSection(JSON.stringify(def))
         .then((res) => {
-          if (!cancelled) {
+          // Positive validation: a transport fault object (`{ kind, message }`)
+          // must NEVER enter the results map — a malformed shape rendered as
+          // a child crashes React with error #31 and the composite chapter
+          // keeps showing «Calcul exact en cours…» instead.
+          if (
+            !cancelled &&
+            res &&
+            typeof res === "object" &&
+            typeof res.a === "number" &&
+            typeof res.mass_per_m === "number"
+          ) {
             setResults((prev) => ({ ...prev, [name]: res }));
           }
         })
@@ -1174,8 +1187,8 @@ function ReportTables() {
       cancelled = true;
     };
   }, [project]);
-  const uls = report?.combinations.find((c) => c.kind === "ULS");
-  const sls = report?.combinations.find((c) => c.kind === "SLS");
+  const uls = report?.combinations?.find((c) => c.kind === "ULS");
+  const sls = report?.combinations?.find((c) => c.kind === "SLS");
   const beamById = new Map(project.structure.beams.map((b) => [b.id, b]));
   const nodeRows = project.structure.nodes.map((n) => [String(n.id), fr(n.x), fr(n.y), fr(n.z)]);
   const beamRows = project.structure.beams.map((b) => [
@@ -1358,7 +1371,7 @@ function ReportTables() {
         ];
   // v1.4.0: ELS extreme displacements (|U| from the SLS superposition).
   const extremeDisplacement = (() => {
-    const slsCase = report?.cases.find((c) => c.code === "G");
+    const slsCase = report?.cases?.find((c) => c.code === "G");
     if (slsCase === undefined) return "0,00";
     let max = 0;
     for (let i = 0; i < slsCase.displacements.length; i += 6) {
@@ -1634,8 +1647,8 @@ function ReportBuilder({
   const blocks = (): (DocxBlock | DocxTable)[] => {
     const out: (DocxBlock | DocxTable)[] = [];
     const enabled = new Set(chapters.filter((c) => c.on).map((c) => c.id));
-    const uls = report?.combinations.find((c) => c.kind === "ULS");
-    const sls = report?.combinations.find((c) => c.kind === "SLS");
+    const uls = report?.combinations?.find((c) => c.kind === "ULS");
+    const sls = report?.combinations?.find((c) => c.kind === "SLS");
     const beamById = new Map(project.structure.beams.map((b) => [b.id, b]));
     for (const chapter of chapters.filter((c) => c.on)) {
       out.push({ kind: "heading", text: chapter.label });

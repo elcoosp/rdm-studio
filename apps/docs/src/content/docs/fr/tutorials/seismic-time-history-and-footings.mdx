@@ -1,0 +1,53 @@
+---
+title: "Séisme temporel & semelles isolées"
+description: "Accélérogramme synthétique EN 1998-1, intégration Newmark-β creuse, portance EN 1997-1 et poinçonnement EN 1992-1-1."
+---
+
+import DocMedia from '../../../../components/DocMedia.astro';
+import TryInStudio from '../../../../components/TryInStudio.astro';
+
+Ce tutoriel enchaîne les deux moteurs les plus « événementiels » de RDM Studio : la voie **dynamique temporelle** (accélérogramme synthétique + intégration Newmark-β creuse) et le **dimensionnement en série des semelles** (poinçonnement EN 1992-1-1 + portance EN 1997-1 Annexe D).
+
+## Étape 1 — Construire la demande sismique
+
+1. Chargez le modèle **Portique industriel** et activez le P-Δ (**Réglages**) — la temporelle réutilise la même machinerie de rigidité tangente.
+2. À l'étape 3, ouvrez le panneau **Spectre & séisme** : choisissez la classe de sol (`A`–`E`), la référence `ag,g/R` et le type de spectre. Le générateur synthétise un **accélérogramme compatible EN 1998-1** dont le spectre de réponse encadre le spectre cible sur le plateau 0,1–2,5 s (le rapport d'acceptation accompagne le même appel).
+
+<DocMedia id="climate-pushover-3d" type="video" />
+
+## Étape 2 — Intégration temporelle Newmark-β creuse
+
+1. Lancez la temporelle : la voie dynamique intègre `M ü + C u̇ + K u = -M · a_g(t)` avec le schéma Newmark d'accélération moyenne (`β = 1/4`, `γ = 1/2`, inconditionnellement stable).
+2. La factorisation de rigidité est **creuse et réutilisée** — seul le second membre change à chaque pas : 10 s d'enregistrement à `Δt = 0,005 s` (2000 pas) s'exécutent en quelques secondes sur le moteur WASM.
+3. Lisez les résultats : effort tranchant de base par pas, historique de déplacement en tête et combinaison modale SRSS/CQC côte à côte pour contre-vérification. Les draps d'étage alimentent directement les limites EN 1998-1 §4.4.3.
+
+## Étape 3 — Dimensionnement en série des semelles
+
+1. Ouvrez **Semelles** (`footing-studio-open`) et choisissez la source des réactions — l'enveloppe ULS du solveur par poteau ou une table manuelle.
+2. Pour **chaque** appui, le concepteur en série vérifie :
+
+   | Vérification | Référence | Moteur |
+   | --- | --- | --- |
+   | Portance | EN 1997-1 **Annexe D** drainée (facteurs `N γ q_{ε}` depuis `φ'`) et non drainée (`N_c = 5,14`) | `bearing_factors(φ')` |
+   | Poinçonnement | EN 1992-1-1 §6.4.3–6.4.5, périmètre `u_1`, `W1` (expr. 6.41), facteur asymétrique `β` | `punching_geometry`, `punching_w1_mm3` |
+   | Armatures flexion | §6.1 modèle en console, limites de déformation `f_yd` | `rebar.rs` |
+
+3. Chaque semelle dessine un **plan + coupe** interactif avec les barres d'armatures, et la lecture de clauses déplie les nœuds CalcTrace exacts — exportables vers le chapitre de rapport.
+
+<DocMedia id="footing-design-flow" type="video" />
+
+## Étape 4 — Lire la table en série
+
+La table liste une ligne par appui avec `A' × B'`, hauteur utile `d`, `V_Ed,max / V_Rd,c`, taux de portance `q_Rd` et estimation d'acier. Triez par taux pour trouver la semelle gouvernante, augmentez sa taille, relancez — toute la série se revérifie en un seul passage.
+
+<TryInStudio template="portal-frame" />
+
+## Configuration canonique
+
+```json
+{
+  "seismic": { "ground": "B", "ag_g": 0.16, "spectrum": "type1", "q": 3.0, "method": "CQC" },
+  "time_history": { "dt_s": 0.005, "duration_s": 10, "scheme": "newmark_beta_1_4" },
+  "footing": { "soil": { "phi_prime_deg": 28, "c_kpa": 0, "q_ult_kpa": 180 }, "cover_mm": 40, "rebar": "HA12-s150" }
+}
+```

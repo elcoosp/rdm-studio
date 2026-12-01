@@ -143,8 +143,23 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
   } | null>(null);
 
   useEffect(() => {
+    // v2.3.1: with the second-order P-Δ pass enabled the optimizer must NOT
+    // down-size — the lightest linear-EC3 profile can sit below the frame's
+    // second-order critical load (λcr < 1 on the gallery portique witness),
+    // and the applied design would fault the very next solve. The candidate
+    // pool is floored at the current members' mass (up-sizing for a >1
+    // utilization stays available); the engine mirrors this guard.
+    const pDeltaOn = project.structure.settings?.p_delta === true;
+    const currentMass = project.structure.beams.reduce((heaviest, b) => {
+      const cand = CATALOG_CANDIDATES.find((c) => c.designation === b.section_id);
+      return cand !== undefined ? Math.max(heaviest, cand.mass_per_m) : heaviest;
+    }, 0);
+    const candidates =
+      pDeltaOn && currentMass > 0
+        ? CATALOG_CANDIDATES.filter((c) => c.mass_per_m >= currentMass * (1 - 1e-9))
+        : CATALOG_CANDIDATES;
     void feaClient
-      .engineCall("optimize_sections_json", project, CATALOG_CANDIDATES)
+      .engineCall("optimize_sections_json", project, candidates.length > 0 ? candidates : CATALOG_CANDIDATES)
       .then((payload) => {
         const [optimizations, totalsValue] = payload as [OptimizedGroupDto[], { mass_kg: number }];
         setRows(

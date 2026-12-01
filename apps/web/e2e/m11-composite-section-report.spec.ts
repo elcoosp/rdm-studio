@@ -91,6 +91,11 @@ test("structured .docx export carries native Word tables (PK zip magic)", async 
   await expect(page.getByTestId("combination-selector")).toBeVisible();
   await page.goto("/report");
   await expect(page.getByTestId("report-composite-chapter")).toBeVisible();
+  // The export rail mounts with the report sheet — wait for the container
+  // and the exact button before the programmatic click, otherwise
+  // document.querySelector returns null and no download ever starts.
+  await expect(page.getByTestId("report-cover")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("export-docx-btn")).toBeVisible({ timeout: 15_000 });
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await page.evaluate(() => {
     const btn = document.querySelector("button[data-testid='export-docx-btn']");
@@ -125,6 +130,10 @@ test("standalone offline 3D HTML embeds the composite geometry (0 bytes cloud)",
   await page.goto("/results");
   await expect(page.getByTestId("combination-selector")).toBeVisible();
   await page.goto("/report");
+  // The export rail mounts with the report sheet — wait for the container
+  // and the exact button before the programmatic click.
+  await expect(page.getByTestId("report-cover")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("export-html-btn")).toBeVisible({ timeout: 15_000 });
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await page.evaluate(() => {
     const btn = document.querySelector("button[data-testid='export-html-btn']");

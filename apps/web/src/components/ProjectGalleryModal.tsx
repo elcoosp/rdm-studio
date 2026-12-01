@@ -70,11 +70,11 @@ export async function saveToGallery(project: ProjectData): Promise<void> {
 /** Parametric template builders (SI units, simply supported layouts). */
 export function buildTemplate(kind: string): ProjectData {
   const node = (id: number, x: number, y: number, z: number) => ({ id, x, y, z });
-  const beam = (id: number, n1: number, n2: number) => ({
+  const beam = (id: number, n1: number, n2: number, sectionId = "IPE 200") => ({
     id,
     n1,
     n2,
-    section_id: "IPE 200",
+    section_id: sectionId,
     material_id: "S235JR",
     roll_angle_rad: 0,
     releases_start: [false, false, false, false, false, false],
@@ -148,16 +148,25 @@ export function buildTemplate(kind: string): ProjectData {
     }
     case "portique": {
       // Portique industriel — travée 12 m, hauteur 5 m.
+      // v2.3.1: the right base locks the out-of-plane Uy (global Rz spin
+      // about the left encastre) and Rx (rigid tilt about the ground X
+      // axis — the roller sat ON the axis, so only its own Rx restraint
+      // blocks the mode). Without them the 3D P-Δ solve flags an
+      // out-of-plane mechanism. The members ride HEA 200 columns + an
+      // IPE 300 rafter: the previous all-IPE 200 design sat at λcr ≈ 0.75
+      // under its own 40 kN eaves load (linear buckling witness), so the
+      // P-Δ tangent lost positive definiteness at ~30 kN — the frame
+      // must be section-sound BEFORE the second-order pass can converge.
       return {
         ...base,
         name: "Portique industriel",
         structure: {
           ...base.structure,
           nodes: [node(1, 0, 0, 0), node(2, 12, 0, 0), node(3, 12, 0, 5), node(4, 0, 0, 5)],
-          beams: [beam(1, 1, 4), beam(2, 4, 3), beam(3, 3, 2)],
+          beams: [beam(1, 1, 4, "HEA 200"), beam(2, 4, 3, "IPE 300"), beam(3, 3, 2, "HEA 200")],
           supports: [
             support(1, [true, true, true, true, true, true]),
-            support(2, [false, false, true, false, false, false]),
+            support(2, [true, true, true, true, false, false]),
           ],
           loads: [load(3, -40000)],
         },

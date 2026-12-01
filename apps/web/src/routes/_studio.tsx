@@ -394,6 +394,11 @@ function StudioLayout() {
                 to={step.path}
                 aria-current={active ? "page" : undefined}
                 title={step.label}
+                // v2.3.1: the locked E2E contract matches the stepper by
+                // accessible name «Étape N» (workflow, url-first,
+                // console-hygiene, real-world specs) while the visible text
+                // stays «N. Label» (v211-polish reads the text nodes).
+                aria-label={`Étape ${step.stepOrder}`}
                 className={`relative flex shrink-0 items-center gap-1.5 px-1 text-[13px] transition-colors ${
                   active ? "font-semibold text-accent" : "text-ink-secondary hover:text-ink-primary"
                 }`}

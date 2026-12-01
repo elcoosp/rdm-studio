@@ -1,0 +1,65 @@
+---
+title: "CLI, API WASM & IPC bureau"
+description: "Vocabulaire de patch ProjectHandle v3, commandes IPC Tauri v2 et binaires Rust validation_book et diff_export."
+---
+
+Tout ce que l'interface fait passe par une seule frontière moteur. Cette référence documente les trois transports — les **exports WASM du worker** (web), les **commandes IPC Tauri v2** (desktop) et les **binaires Rust headless** (CI / scripts) — plus le vocabulaire de patches ProjectHandle v3 qui rend les éditions interactives économiques sur tous.
+
+## 1. Le contrat d'appel moteur
+
+`EngineTransport` (M18.06) est la couture : chaque appel de l'interface passe par `call(fn, ...args)` avec rejet des charges en forme de faute à la frontière. Implémentations :
+
+| Transport | Hôte | Notes |
+| --- | --- | --- |
+| `WasmWorkerTransport` | Web worker | Routage par callId, un worker par onglet |
+| `TauriTransport` | Desktop Tauri v2 | Les mêmes ids de fonctions via IPC (M18.11) — zéro changement de site d'appel |
+| `MockEngineTransport` | Tests / outils hors ligne | Rejette tout de façon déterministe |
+
+Les ids réservés au web incluent les 49 benchmarks de `run_validation_suite`, les points d'entrée FEM2D/surfaces v2 et la voie coffre. Les ids desktop ajoutent les commandes shell (fenêtre, fichiers, mises à jour).
+
+## 2. ProjectHandle v3 — le vocabulaire de patches incrémental
+
+Au lieu de reposter un projet complet à chaque édition, le `ProjectHandle` de M19 accepte des **patches typés** :
+
+```json
+{ "Patch": "AddBeam",   "args": { "n1": 1, "n2": 2, "section": "IPE 300" } }
+{ "Patch": "MoveNode",  "args": { "node": 3, "dx": 0, "dz": 0.5 } }
+{ "Patch": "SetSupport","args": { "node": 1, "locked_dofs": [true,true,true,true,false,false] } }
+{ "Patch": "AddLoad",   "args": { "node": 3, "fz": -40000, "case": "Permanent" } }
+{ "Patch": "RemoveLoad","args": { "load_index": 2 } }
+```
+
+- Un patch coûte quelques centaines d'octets à la frontière (budget < 2 Ko, épinglé par tests) et renvoie l'issue + un résumé.
+- `handle_apply_patch` mute le modèle côté Rust et re-sert l'annuler/rétablir incrémental via `handlePatch.ts` (re-synchronisation par inverse).
+- `handle_query_summary` / `handle_query_case` / `handle_query_stats` lisent l'état courant sans copier tout le projet ; `handle_export_json` est le seul vidage modèle complet (autosauvegarde et partage).
+
+## 3. IPC desktop (Tauri v2)
+
+`rdm-desktop-core::commands` expose le registre `handle_*` identique via l'IPC Tauri, plus les commandes shell : dialogues d'ouverture/enregistrement (`.rdm`, `.rdmx`, `.dxf`, `.step`), le superviseur crash-child (`crash-child.rs`) qui redémarre un renderer bloqué sans perdre le projet scellé, et le canal de mises à jour. Le coffre est le témoin de parité de transport : un `.rdmx` scellé sur desktop s'ouvre octet-identiquement sur web.
+
+## 4. Outils CLI headless
+
+| Binaire | Crate | Objectif |
+| --- | --- | --- |
+| `validation_book` | `rdm-solver/src/bin` | Exécute tout le registre de benchmarks headless ; le verrou de bench CI compare aux budgets de `bench_gate.py` (49/49) |
+| `diff_export` | `rdm-solver/src/bin` | Vide les enveloppes/efforts d'un modèle résolu en JSON pour les diffs golden entre deux builds |
+| `g11_dump` | `rdm-api/src/bin` | Vide le corpus de validation G11 |
+| `rdm_vault_kat` | `rdm-vault/src/bin` | Tests à réponses connues du format de conteneur AES-256-GCM |
+
+Lancement avec la chaîne d'outils standard :
+
+```bash
+cargo run -p rdm-solver --release --bin validation_book
+cargo run -p rdm-solver --release --bin diff_export -- model.rdm > forces.json
+```
+
+## 5. Surface d'import `@rdm/wasm` (web)
+
+```ts
+import init, { solve, solve_fem2d_json, buckling_analysis_json, handle_open } from "./wasm-pkg/rdm_wasm.js";
+await init();
+const report = JSON.parse(solve(serializeProjectForWasm(project)));
+```
+
+- Chaque export `*_json` prend un JSON strict-SI et renvoie un DTO serde (les objets en forme de faute portent `{ kind, message }` et sont rejetés par le transport).
+- Le worker (`fea.worker.ts`) est le seul hôte WASM de l'interface — le thread principal reste hors matrices pour le budget 60 FPS.

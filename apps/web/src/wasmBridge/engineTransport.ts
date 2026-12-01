@@ -26,14 +26,20 @@ function isEngineResult(data: unknown): data is EngineResultMessage {
   );
 }
 
-/** Result payload carrying an engine fault (rejected as an Error). */
+/** Result payload carrying an engine fault (rejected as an Error).
+ * v2.3.1: EVERY `{kind: string, message: string}` shape counts as a fault —
+ * the Rust bridge serializes typed domain errors with their variant name in
+ * `kind` (not always the literal `"Fault"`), and letting such an object
+ * resolve into React state crashes the sheet with error #31. */
 function isFaultPayload(value: unknown): value is { error: string } | { kind: "Fault"; message: string } {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    (typeof (value as { error?: unknown }).error === "string" ||
-      (value as { kind?: string }).kind === "Fault")
-  );
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  if (typeof (value as { error?: unknown }).error === "string") {
+    return true;
+  }
+  const kind = (value as { kind?: unknown }).kind;
+  return typeof kind === "string" && typeof (value as { message?: unknown }).message === "string";
 }
 
 /**

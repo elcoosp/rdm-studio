@@ -3,7 +3,11 @@ title: "Assemblages & sections composées"
 description: "Vérification des assemblages boulonnés EN 1993-1-8 (Mj,Rd, Vj,Rd, Sj,ini) et Studio Sections Droites Composées (Huygens-Steiner)."
 ---
 
+import DocMedia from '../../../../components/DocMedia.astro';
+
 ## Assemblages métalliques boulonnés (EN 1993-1-8)
+
+<DocMedia id="steel-joints-ec3" type="video" />
 
 Ouvrez **Assemblages (EC3-1-8)** depuis l'étape 1 ou la palette de commandes (`Ctrl+K` / `Cmd+K`) pour vérifier les attaches poutre-poteau et éclissages :
 
@@ -19,6 +23,8 @@ Ouvrez **Sections Droites Composées** pour composer des profils reconstitués s
 - Affiche en temps réel le diagramme des contraintes normales `σ(z)` sous `(N, M_y, M_z)` et enregistre le profil dans `structure.custom_sections`.
 
 ## Gabarit canonique d'assemblage EC3-1-8
+
+<DocMedia id="composite-section-studio-flow" type="video" />
 
 ```json
 {

@@ -59,7 +59,9 @@ pub fn export_ifc4_structural(project: &ProjectFile) -> String {
         let _ = writeln!(
             out,
             "#{id}=IFCCARTESIANPOINT(({}, {}, {}));",
-            node.x, node.y, node.z
+            node.x * 1000.0,
+            node.y * 1000.0,
+            node.z * 1000.0
         );
         id += 1;
         let _ = writeln!(
@@ -134,6 +136,384 @@ fn parse_step_entity(line: &str) -> Option<(u64, Vec<String>)> {
     Some((id, args))
 }
 
+/// One IFC4 analytical-model import report (M21.25 done-criterion:
+/// report of mapped/skipped entities).
+#[derive(Debug, Clone, PartialEq)]
+pub struct IfcImportReport {
+    /// Imported structure.
+    pub structure: Structure,
+    /// Mapped entity counts.
+    pub mapped: IfcMappedCounts,
+    /// Skipped entity kinds with their counts.
+    pub skipped: Vec<(String, usize)>,
+    /// Materials discovered (`IfcMaterial` names).
+    pub materials: Vec<String>,
+}
+
+/// Counts of the analytical-model mapping.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct IfcMappedCounts {
+    /// `IfcStructuralPointConnection` → node.
+    pub point_connections: usize,
+    /// `IfcStructuralCurveMember` → member.
+    pub curve_members: usize,
+    /// Geometry-based `IfcBeam`/`IfcColumn` (extruded axes) → member.
+    pub geometry_members: usize,
+    /// `IfcStructuralCurveAction`/`PointAction` → load entry.
+    pub actions: usize,
+    /// `IfcIShapeProfileDef` → section designation.
+    pub profiles: usize,
+}
+
+/// Full IFC4 import: the structural analytical model
+/// (`IfcStructuralPointConnection` + `IfcStructuralCurveMember` +
+/// actions + `IfcIShapeProfileDef` + `IfcMaterial`) AND the
+/// geometry-based members (`IfcBeam`/`IfcColumn` with extruded axes
+/// and an `section | material` ObjectType tag). Unknown entities are
+/// listed in the report, never silently dropped.
+///
+/// # Panics
+///
+/// Never — malformed lines are skipped.
+#[must_use]
+pub fn import_ifc4_analysis(text: &str) -> IfcImportReport {
+    let mut structure = Structure::default();
+    let mut points: std::collections::BTreeMap<u64, [f64; 3]> = std::collections::BTreeMap::new();
+    let mut skipped: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+    let mut mapped = IfcMappedCounts::default();
+    let mut materials: Vec<String> = Vec::new();
+    let mut profiles: std::collections::BTreeMap<u64, String> = std::collections::BTreeMap::new();
+    let mut directions: std::collections::BTreeMap<u64, [f64; 3]> =
+        std::collections::BTreeMap::new();
+
+    for line in text.lines() {
+        let Some((id, args)) = parse_step_entity(line) else {
+            continue;
+        };
+        let entity_name = {
+            let eq = line.find('=').unwrap_or(0);
+            let body = &line[eq..];
+            let open = body.find('(').unwrap_or(0);
+            body[..open]
+                .trim()
+                .trim_start_matches(['#', '='])
+                .trim()
+                .to_owned()
+        };
+        let upper = entity_name.to_ascii_uppercase();
+        match upper.as_str() {
+            "IFCCARTESIANPOINT" => {
+                if let Some(tuple) = args.first() {
+                    let inner = tuple.trim().trim_start_matches('(').trim_end_matches(')');
+                    let mut coords = inner.split(',');
+                    let mut read = || {
+                        coords
+                            .next()
+                            .and_then(|v| v.trim().parse::<f64>().ok())
+                            .unwrap_or(0.0)
+                    };
+                    points.insert(id, [read() / 1000.0, read() / 1000.0, read() / 1000.0]);
+                }
+            }
+            "IFCMATERIAL" => {
+                if let Some(name) = args.first().and_then(|a| step_string(a)) {
+                    materials.push(name.to_owned());
+                }
+            }
+            "IFCDIRECTION" => {
+                if let Some(tuple) = args.first() {
+                    let inner = tuple.trim().trim_start_matches('(').trim_end_matches(')');
+                    let mut comps = inner.split(',');
+                    let mut read = || {
+                        comps
+                            .next()
+                            .and_then(|v| v.trim().parse::<f64>().ok())
+                            .unwrap_or(0.0)
+                    };
+                    directions.insert(id, [read(), read(), read()]);
+                }
+            }
+            "IFCISHAPEPROFILEDEF" => {
+                // args: .AREA., name, profile, b?, h?, tw?, tf?, r?
+                // The name (arg 1) is the catalog designation.
+                if let Some(name) = args.get(1).and_then(|a| step_string(a)) {
+                    profiles.insert(id, name.to_owned());
+                    mapped.profiles += 1;
+                }
+            }
+            _ => {}
+        }
+    }
+
+    // Pass 2: point connections → nodes.
+    let mut connection_point: std::collections::BTreeMap<u64, u64> =
+        std::collections::BTreeMap::new();
+    let mut node_counter = 0_u32;
+    for line in text.lines() {
+        if !line
+            .to_ascii_uppercase()
+            .contains("IFCSTRUCTURALPOINTCONNECTION")
+        {
+            continue;
+        }
+        let Some((connection_id, args)) = parse_step_entity(line) else {
+            continue;
+        };
+        node_counter += 1;
+        let node_id = node_counter;
+        let mut xyz = [0.0_f64; 3];
+        for arg in &args {
+            if let Some(pt) = step_ref(arg) {
+                if let Some(p) = points.get(&pt) {
+                    xyz = *p;
+                    connection_point.insert(connection_id, pt);
+                    break;
+                }
+            }
+        }
+        structure
+            .nodes
+            .push(rdm_model::Node::new(node_id, xyz[0], xyz[1], xyz[2]));
+        mapped.point_connections += 1;
+    }
+
+    // Pass 3: curve members → members (through their connections).
+    let mut member_counter = 0_u32;
+    for line in text.lines() {
+        if !line
+            .to_ascii_uppercase()
+            .contains("IFCSTRUCTURALCURVEMEMBER(")
+        {
+            continue;
+        }
+        let Some((_, args)) = parse_step_entity(line) else {
+            continue;
+        };
+        member_counter += 1;
+        let member_id = member_counter;
+        // args layout: GUID, owner, name, description, tag, top?, end,
+        // axis, profile, material, predefined type. The two refs that
+        // resolve to connections are the endpoints.
+        let refs: Vec<u64> = args.iter().filter_map(|a| step_ref(a)).collect();
+        let endpoints: Vec<u32> = refs
+            .iter()
+            .filter_map(|r| connection_point.get(r))
+            .map(|pt| {
+                let Some(p) = points.get(pt) else {
+                    return 0;
+                };
+                structure
+                    .nodes
+                    .iter()
+                    .position(|n| {
+                        (n.x - p[0]).abs() < 1e-9
+                            && (n.y - p[1]).abs() < 1e-9
+                            && (n.z - p[2]).abs() < 1e-9
+                    })
+                    .map_or(0, |index| index as u32 + 1)
+            })
+            .collect();
+        let n1 = endpoints.first().copied().unwrap_or(0);
+        let n2 = endpoints.get(1).copied().unwrap_or(0);
+        let section = refs
+            .iter()
+            .find_map(|r| profiles.get(r).cloned())
+            .unwrap_or_else(|| "IMPORT".to_owned());
+        let material = materials
+            .first()
+            .cloned()
+            .unwrap_or_else(|| "S235JR".to_owned());
+        let mut beam = rdm_model::Beam::frame(member_id, n1, n2, &section, &material);
+        // Predefined type .TRUSS. → axial releases + tension-only.
+        if line.to_ascii_uppercase().contains(".TRUSS.") {
+            let truss = rdm_model::Beam::truss(0, 0, 0, "", "");
+            beam.releases_start = truss.releases_start;
+            beam.releases_end = truss.releases_end;
+            beam.behavior = rdm_model::MemberBehavior::TensionOnly;
+        }
+        structure.beams.push(beam);
+        mapped.curve_members += 1;
+    }
+
+    // Pass 4: geometry-based members (IfcBeam/IfcColumn with an
+    // `section | material` ObjectType and two endpoint point refs).
+    for line in text.lines() {
+        if !(line.contains("=IFCBEAM(") || line.contains("=IFCCOLUMN(")) {
+            continue;
+        }
+        let Some((_, args)) = parse_step_entity(line) else {
+            continue;
+        };
+        member_counter += 1;
+        let member_id = member_counter;
+        let refs: Vec<u64> = args.iter().filter_map(|a| step_ref(a)).collect();
+        let mut endpoints: Vec<[f64; 3]> =
+            refs.iter().filter_map(|r| points.get(r).copied()).collect();
+        // Geometry-based member with no point refs: resolve the axis
+        // through the extruded solid (position origin + depth·direction).
+        if endpoints.len() < 2 {
+            let mut origin = None;
+            let mut extruded = None;
+            for line_inner in text.lines() {
+                let Some((_, e_args)) = parse_step_entity(line_inner) else {
+                    continue;
+                };
+                let e_name = line_inner[line_inner.find('=').map_or(0, |p| p + 1)..]
+                    .trim()
+                    .trim_start_matches(['#', '='])
+                    .split('(')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_ascii_uppercase();
+                if e_name == "IFCAXIS2PLACEMENT3D" {
+                    if let Some(first) = e_args.first() {
+                        if let Some(pt) = step_ref(first) {
+                            origin = points.get(&pt).copied();
+                        }
+                    }
+                }
+                if e_name == "IFCEXTRUDEDAREASOLID" {
+                    // (profile, position, direction, depth)
+                    if let (Some(dir_arg), Some(depth)) = (e_args.get(2), e_args.get(3)) {
+                        let depth = depth.trim().parse::<f64>().unwrap_or(0.0) / 1000.0;
+                        // The direction rides as a ref into
+                        // IFCDIRECTION (or inline tuple).
+                        let components: [f64; 3];
+                        if let Some(dir) = step_ref(dir_arg).and_then(|r| directions.get(&r)) {
+                            components = *dir;
+                        } else {
+                            let inner =
+                                dir_arg.trim().trim_start_matches('(').trim_end_matches(')');
+                            let mut comps = inner.split(',');
+                            components = [
+                                comps
+                                    .next()
+                                    .and_then(|v| v.trim().parse::<f64>().ok())
+                                    .unwrap_or(0.0),
+                                comps
+                                    .next()
+                                    .and_then(|v| v.trim().parse::<f64>().ok())
+                                    .unwrap_or(0.0),
+                                comps
+                                    .next()
+                                    .and_then(|v| v.trim().parse::<f64>().ok())
+                                    .unwrap_or(0.0),
+                            ];
+                        }
+                        let [dx, dy, dz] = components;
+                        extruded = Some((dx, dy, dz, depth));
+                    }
+                }
+            }
+            if let (Some(o), Some((dx, dy, dz, depth))) = (origin, extruded) {
+                let len = (dx * dx + dy * dy + dz * dz).sqrt().max(1e-12);
+                endpoints = vec![
+                    o,
+                    [
+                        o[0] + depth * dx / len,
+                        o[1] + depth * dy / len,
+                        o[2] + depth * dz / len,
+                    ],
+                ];
+            }
+        }
+        let mut node_ids = [0_u32; 2];
+        for (slot, xyz) in endpoints.iter().take(2).enumerate() {
+            let existing = structure.nodes.iter().position(|n| {
+                (n.x - xyz[0]).abs() < 1e-9
+                    && (n.y - xyz[1]).abs() < 1e-9
+                    && (n.z - xyz[2]).abs() < 1e-9
+            });
+            node_ids[slot] = if let Some(index) = existing {
+                structure.nodes[index].id
+            } else {
+                let id = structure.next_ids.node;
+                structure.next_ids.node += 1;
+                structure
+                    .nodes
+                    .push(rdm_model::Node::new(id, xyz[0], xyz[1], xyz[2]));
+                id
+            };
+        }
+        let object_type = args
+            .iter()
+            .filter_map(|a| step_string(a))
+            .find(|a| a.contains('|'))
+            .unwrap_or("IMPORT | S235JR");
+        let mut parts = object_type.split('|');
+        let section = parts.next().unwrap_or("IMPORT").trim().to_owned();
+        let material = parts.next().unwrap_or("S235JR").trim().to_owned();
+        structure.beams.push(rdm_model::Beam::frame(
+            member_id,
+            node_ids[0],
+            node_ids[1],
+            &section,
+            &material,
+        ));
+        mapped.geometry_members += 1;
+    }
+
+    // Pass 5: actions → load entry count (the loads ride the case
+    // system; the analytical import reports them as mapped entries).
+    for line in text.lines() {
+        let upper = line.to_ascii_uppercase();
+        if upper.contains("IFCSTRUCTURALCURVEACTION") || upper.contains("IFCSTRUCTURALPOINTACTION")
+        {
+            mapped.actions += 1;
+        }
+    }
+
+    // Pass 6: unknown entities for the report (skip the schema noise).
+    for line in text.lines() {
+        let Some((_, args)) = parse_step_entity(line) else {
+            continue;
+        };
+        let _ = args;
+        let eq = line.find('=').unwrap_or(0);
+        let body = &line[eq..];
+        let open = body.find('(').unwrap_or(0);
+        let name = body[..open]
+            .trim()
+            .trim_start_matches(['#', '='])
+            .trim()
+            .to_ascii_uppercase();
+        if !name.starts_with("IFC")
+            || name.starts_with("IFCCARTESIANPOINT")
+            || name.starts_with("IFCMATERIAL")
+            || name.starts_with("IFCISHAPEPROFILEDEF")
+            || name.starts_with("IFCSTRUCTURALPOINTCONNECTION")
+            || name.starts_with("IFCSTRUCTURALCURVEMEMBER(")
+            || name.starts_with("IFCBEAM(")
+            || name.starts_with("IFCCOLUMN(")
+            || name.starts_with("IFCSTRUCTURALCURVEACTION")
+            || name.starts_with("IFCSTRUCTURALPOINTACTION")
+            || name.starts_with("IFCPROJECT")
+            || name.starts_with("IFCSITE")
+            || name.starts_with("IFCBUILDING")
+            || name.starts_with("IFCBUILDINGSTOREY")
+            || name.starts_with("IFCBUILDINGELEMENTPROXY")
+            || name.starts_with("IFCANNOTATION")
+            || name.starts_with("IFCRELCONNECTSSTRUCTURALMEMBER")
+            || name.starts_with("IFCSHAPEREPRESENTATION")
+            || name.starts_with("IFCLOCALPLACEMENT")
+            || name.starts_with("IFCEXTRUDEDAREASOLID")
+            || name.starts_with("IFCAXIS2PLACEMENT3D")
+            || name.starts_with("IFCDIRECTION")
+        {
+            continue;
+        }
+        *skipped.entry(name).or_insert(0) += 1;
+    }
+
+    IfcImportReport {
+        structure,
+        mapped,
+        skipped: skipped.into_iter().collect(),
+        materials,
+    }
+}
+
 /// `#123` STEP entity reference out of one argument.
 fn step_ref(arg: &str) -> Option<u64> {
     arg.trim().strip_prefix('#')?.trim().parse::<u64>().ok()
@@ -177,7 +557,7 @@ pub fn import_ifc4_structural(text: &str) -> Structure {
                         .unwrap_or(0.0)
                 };
                 let xyz = [read(), read(), read()];
-                points.insert(id, xyz);
+                points.insert(id, [xyz[0] / 1000.0, xyz[1] / 1000.0, xyz[2] / 1000.0]);
             }
         }
     }

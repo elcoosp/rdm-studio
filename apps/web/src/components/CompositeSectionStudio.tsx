@@ -839,11 +839,11 @@ function CompositeCanvas({
         aria-label={t`Coupe composée — grille millimétrique`}
       >
         {/* Dimensioned millimetre grid. */}
-        <g stroke="#E2E8F0" strokeWidth="0.5">
+        <g stroke="var(--color-hairline)" strokeWidth="0.5">
           {gridLines}
         </g>
         {/* Sub-element outlines (exact engine vectors, fillets included). */}
-        <g stroke="#1D4ED8" fill="#EFF6FF" strokeWidth="1" strokeLinejoin="round">
+        <g stroke="var(--color-accent)" fill="var(--color-accent-tint)" strokeWidth="1" strokeLinejoin="round">
           {result.elements.map((element) =>
             element.paths.map((path, pathIndex) => (
               <polygon
@@ -854,7 +854,7 @@ function CompositeCanvas({
           )}
         </g>
         {/* Centroidal axes y / z through G. */}
-        <g stroke="#475569" strokeWidth="0.75" strokeDasharray="6 3">
+        <g stroke="var(--color-ink-secondary)" strokeWidth="0.75" strokeDasharray="6 3">
           <line x1={pad / 2} y1={centZ} x2={x0 - 8} y2={centZ} />
           <line x1={centY} y1={pad / 2} x2={centY} y2={vbH - pad / 2} />
         </g>
@@ -884,12 +884,12 @@ function CompositeCanvas({
           strokeDasharray="4 3"
         />
         {/* Centroid reticle G(yG, zG). */}
-        <g stroke="#0F172A" strokeWidth="1">
-          <circle cx={centY} cy={centZ} r="4.5" fill="#FFFFFF" />
+        <g stroke="var(--color-ink-primary)" strokeWidth="1">
+          <circle cx={centY} cy={centZ} r="4.5" fill="var(--color-panel)" />
           <line x1={centY - 7} y1={centZ} x2={centY + 7} y2={centZ} />
           <line x1={centY} y1={centZ - 7} x2={centY} y2={centZ + 7} />
         </g>
-        <text x={centY + 9} y={centZ - 6} fontSize="9" fill="#0F172A" className="font-data">
+        <text x={centY + 9} y={centZ - 6} fontSize="9" fill="var(--color-ink-primary)" className="font-data">
           G({fr(result.y_g * 1000, 1)} ; {fr(result.z_g * 1000, 1)})
         </text>
         {/* Live normal-stress diagram sigma(z) beside the section. */}
@@ -912,9 +912,9 @@ function CompositeCanvas({
             ]
               .map(([x, y]) => `${x},${y}`)
               .join(" ")}
-            fill={sigmaTop * sigmaBot <= 0 ? "#1D4ED8" : sigmaTop < 0 ? "#1D4ED8" : "#DC2626"}
+            fill={sigmaTop * sigmaBot <= 0 ? "var(--color-accent)" : sigmaTop < 0 ? "var(--color-accent)" : "var(--color-svg-danger)"}
             fillOpacity="0.28"
-            stroke="#1D4ED8"
+            stroke="var(--color-accent)"
             strokeWidth="0.8"
           />
           {/* Neutral fibre of the stress diagram. */}
@@ -924,7 +924,7 @@ function CompositeCanvas({
               y1={yOf(z0 * 1000)}
               x2={x0 + 8}
               y2={yOf(z0 * 1000)}
-              stroke="#DC2626"
+              stroke="var(--color-svg-danger)"
               strokeWidth="0.8"
               strokeDasharray="3 2.5"
             />
@@ -933,7 +933,7 @@ function CompositeCanvas({
             x={x0 + 4}
             y={yOf(zMax * 1000) - 4}
             fontSize="8"
-            fill="#475569"
+            fill="var(--color-ink-secondary)"
             className="font-data"
           >
             σ = {fr(sigmaTop / 1e6, 1)} MPa
@@ -942,7 +942,7 @@ function CompositeCanvas({
             x={x0 + 4}
             y={yOf(zMin * 1000) + 10}
             fontSize="8"
-            fill="#475569"
+            fill="var(--color-ink-secondary)"
             className="font-data"
           >
             σ = {fr(sigmaBot / 1e6, 1)} MPa

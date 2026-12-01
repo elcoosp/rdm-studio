@@ -258,8 +258,8 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y={y0}
                           width={w}
                           height={h}
-                          fill="#EFF6FF"
-                          stroke="#0F172A"
+                          fill="var(--color-accent-tint)"
+                          stroke="var(--color-ink-primary)"
                           strokeWidth={1.5}
                         />
                         {/* Beam stub to the left (connected member). */}
@@ -268,21 +268,21 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y={y0 + h * 0.3}
                           width={64}
                           height={h * 0.4}
-                          fill="#FFFFFF"
-                          stroke="#475569"
+                          fill="var(--color-panel)"
+                          stroke="var(--color-ink-secondary)"
                           strokeWidth={1.2}
                         />
                         {/* Weld throat triangles along the joint line. */}
                         <polygon
                           points={`${x0 - 2},${y0 + h * 0.3} ${x0 + 6},${y0 + h * 0.3 + 8} ${x0 - 2},${y0 + h * 0.3 + 8}`}
-                          fill="#F59E0B"
-                          stroke="#F59E0B"
+                          fill="var(--color-svg-warn)"
+                          stroke="var(--color-svg-warn)"
                           strokeWidth={1}
                         />
                         <polygon
                           points={`${x0 - 2},${y0 + h * 0.7} ${x0 + 6},${y0 + h * 0.7 - 8} ${x0 - 2},${y0 + h * 0.7 - 8}`}
-                          fill="#F59E0B"
-                          stroke="#F59E0B"
+                          fill="var(--color-svg-warn)"
+                          stroke="var(--color-svg-warn)"
                           strokeWidth={1}
                         />
                         {/* Bolt grid (clearance holes). */}
@@ -292,8 +292,8 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                               cx={b.cx}
                               cy={b.cy}
                               r={holeR}
-                              fill="#FFFFFF"
-                              stroke="#1D4ED8"
+                              fill="var(--color-panel)"
+                              stroke="var(--color-accent)"
                               strokeWidth={1.4}
                             />
                             <line
@@ -301,7 +301,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                               y1={b.cy}
                               x2={b.cx + 3}
                               y2={b.cy}
-                              stroke="#1D4ED8"
+                              stroke="var(--color-accent)"
                               strokeWidth={0.8}
                             />
                             <line
@@ -309,7 +309,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                               y1={b.cy - 3}
                               x2={b.cx}
                               y2={b.cy + 3}
-                              stroke="#1D4ED8"
+                              stroke="var(--color-accent)"
                               strokeWidth={0.8}
                             />
                           </g>
@@ -322,7 +322,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                               y1={y0 + drawing.end * scale}
                               x2={x0 + w + 12}
                               y2={y0 + drawing.end * scale + rowStep}
-                              stroke="#475569"
+                              stroke="var(--color-ink-secondary)"
                               strokeWidth={1}
                               markerStart="url(#arrow)"
                               markerEnd="url(#arrow)"
@@ -332,7 +332,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                               y={y0 + drawing.end * scale + rowStep / 2}
                               className="font-data"
                               fontSize={10}
-                              fill="#475569"
+                              fill="var(--color-ink-secondary)"
                             >
                               p₁ = {fr(drawing.rowPitch, 0)}
                             </text>
@@ -344,7 +344,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y1={y0}
                           x2={x0 - 84}
                           y2={y0 + drawing.end * scale}
-                          stroke="#475569"
+                          stroke="var(--color-ink-secondary)"
                           strokeWidth={1}
                           markerStart="url(#arrow)"
                           markerEnd="url(#arrow)"
@@ -354,7 +354,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y={y0 + (drawing.end * scale) / 2}
                           className="font-data"
                           fontSize={10}
-                          fill="#475569"
+                          fill="var(--color-ink-secondary)"
                         >
                           e₁ = {fr(drawing.end, 0)}
                         </text>
@@ -364,12 +364,12 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y1={y0 - 14}
                           x2={x0 + drawing.edge * scale}
                           y2={y0 - 14}
-                          stroke="#475569"
+                          stroke="var(--color-ink-secondary)"
                           strokeWidth={1}
                           markerStart="url(#arrow)"
                           markerEnd="url(#arrow)"
                         />
-                        <text x={x0} y={y0 - 18} className="font-data" fontSize={10} fill="#475569">
+                        <text x={x0} y={y0 - 18} className="font-data" fontSize={10} fill="var(--color-ink-secondary)">
                           e₂ = {fr(drawing.edge, 0)}
                         </text>
                         {/* Force vectors: V_Ed down, N_Ed right. */}
@@ -378,7 +378,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y1={y0 + h + 6}
                           x2={x0 + w / 2}
                           y2={y0 + h + 42}
-                          stroke="#DC2626"
+                          stroke="var(--color-svg-danger)"
                           strokeWidth={2}
                           markerEnd="url(#arrowRed)"
                         />
@@ -387,7 +387,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y={y0 + h + 38}
                           className="font-data"
                           fontSize={10}
-                          fill="#DC2626"
+                          fill="var(--color-svg-danger)"
                         >
                           V = {fr(result.v_ed / 1000, 0)} kN
                         </text>
@@ -396,7 +396,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y1={y0 + h * 0.5}
                           x2={x0 - 110}
                           y2={y0 + h * 0.5}
-                          stroke="#1D4ED8"
+                          stroke="var(--color-accent)"
                           strokeWidth={2}
                           markerEnd="url(#arrowBlue)"
                         />
@@ -405,7 +405,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y={y0 + h * 0.5 - 6}
                           className="font-data"
                           fontSize={10}
-                          fill="#1D4ED8"
+                          fill="var(--color-accent)"
                         >
                           N = {fr(result.n_ed / 1000, 0)} kN
                         </text>
@@ -414,7 +414,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           y={y0 - 26}
                           className="font-data"
                           fontSize={10}
-                          fill="#475569"
+                          fill="var(--color-ink-secondary)"
                         >
                           M = {fr(result.m_ed / 1000, 0)} kN·m
                         </text>
@@ -427,7 +427,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                             refY="3"
                             orient="auto"
                           >
-                            <circle cx="3" cy="3" r="1.4" fill="#475569" />
+                            <circle cx="3" cy="3" r="1.4" fill="var(--color-ink-secondary)" />
                           </marker>
                           <marker
                             id="arrowRed"
@@ -437,7 +437,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                             refY="3.5"
                             orient="auto"
                           >
-                            <polygon points="0,0 7,3.5 0,7" fill="#DC2626" />
+                            <polygon points="0,0 7,3.5 0,7" fill="var(--color-svg-danger)" />
                           </marker>
                           <marker
                             id="arrowBlue"
@@ -447,7 +447,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                             refY="3.5"
                             orient="auto"
                           >
-                            <polygon points="0,0 7,3.5 0,7" fill="#1D4ED8" />
+                            <polygon points="0,0 7,3.5 0,7" fill="var(--color-accent)" />
                           </marker>
                         </defs>
                       </>
@@ -665,7 +665,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                           style={{
                             width: `${Math.min(100, node.value * 100).toFixed(0)}%`,
                             background:
-                              node.value > 1 ? "#DC2626" : node.value > 0.8 ? "#F59E0B" : "#10B981",
+                              node.value > 1 ? "var(--color-svg-danger)" : node.value > 0.8 ? "var(--color-svg-warn)" : "var(--color-svg-ok)",
                           }}
                         />
                       </div>

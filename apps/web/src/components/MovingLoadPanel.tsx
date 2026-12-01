@@ -348,16 +348,16 @@ export function MovingLoadPanel() {
               <polygon
                 points="14,34 9.5,41 18.5,41"
                 fill="none"
-                stroke="#475569"
+                stroke="var(--color-ink-secondary)"
                 strokeWidth={1.2}
               />
               <polygon
                 points="246,34 241.5,40 250.5,40"
                 fill="none"
-                stroke="#475569"
+                stroke="var(--color-ink-secondary)"
                 strokeWidth={1.2}
               />
-              <line x1={241} y1={42.2} x2={251} y2={42.2} stroke="#475569" strokeWidth={1.2} />
+              <line x1={241} y1={42.2} x2={251} y2={42.2} stroke="var(--color-ink-secondary)" strokeWidth={1.2} />
 
               {(() => {
                 const span = Math.max(influence?.span_m ?? 6, 0.1);
@@ -390,7 +390,7 @@ export function MovingLoadPanel() {
                         y1={24}
                         x2={maxX}
                         y2={24}
-                        stroke="#1D4ED8"
+                        stroke="var(--color-accent)"
                         strokeWidth={2.5}
                         strokeLinecap="round"
                       />
@@ -399,16 +399,16 @@ export function MovingLoadPanel() {
                       const x = xs[i] ?? 14;
                       return (
                         <g key={i}>
-                          <line x1={x} y1={10} x2={x} y2={26} stroke="#DC2626" strokeWidth={1.6} />
-                          <polygon points={`${x - 3},25 ${x + 3},25 ${x},30`} fill="#DC2626" />
-                          <circle cx={x} cy={30.8} r={2} fill="#0F172A" />
+                          <line x1={x} y1={10} x2={x} y2={26} stroke="var(--color-svg-danger)" strokeWidth={1.6} />
+                          <polygon points={`${x - 3},25 ${x + 3},25 ${x},30`} fill="var(--color-svg-danger)" />
+                          <circle cx={x} cy={30.8} r={2} fill="var(--color-ink-primary)" />
                           <text
                             x={x}
                             y={7.5}
                             textAnchor="middle"
                             fontSize={7.5}
                             fontWeight={600}
-                            fill="#DC2626"
+                            fill="var(--color-svg-danger)"
                             className="font-data"
                           >
                             {a.load} kN
@@ -448,7 +448,7 @@ export function MovingLoadPanel() {
               <div ref={plotRef} className="w-full" />
               {cursorLeft !== null ? (
                 <div
-                  className="pointer-events-none absolute top-0 h-full w-px bg-[#DC2626]"
+                  className="pointer-events-none absolute top-0 h-full w-px bg-[var(--color-svg-danger)]"
                   style={{ left: `${cursorLeft}px` }}
                   aria-hidden
                 />

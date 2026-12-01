@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { SpectralLogoCube } from "@rdm-studio/ui/viewport";
 import type { NodeData } from "@/state/projectStore";
 import type { ViewportRuntime } from "./SnapOverlay";
 import type { CameraPreset } from "@/state/viewportStore";
@@ -133,6 +134,7 @@ export function OrientationTriad3D({
   onSelectPreset?: (preset: CameraPreset) => void;
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const syncQuatRef = useRef<THREE.Quaternion | null>(new THREE.Quaternion());
   const handlesRef = useRef<TriadDomHandles>({
     groups: {},
     lines: {},
@@ -197,199 +199,20 @@ export function OrientationTriad3D({
       className="pointer-events-auto absolute right-3.5 bottom-12 z-20 flex flex-col items-center select-none"
       data-testid="orientation-triad-3d"
     >
-      {/* Spectral 3D Optical-Glass ViewCube above the XYZ Orientation Dial */}
-      <div
-        className="mb-1.5 flex flex-col items-center rounded-lg border border-hairline bg-panel/95 p-1.5 shadow-md backdrop-blur"
-        data-testid="spectral-view-cube"
-      >
-        <div className="relative flex items-center justify-center">
-          <svg
-            width="66"
-            height="64"
-            viewBox="0 0 66 64"
-            className="block overflow-visible"
-            role="group"
-            aria-label="Cube d'orientation 3D RDM Studio"
-          >
-            <defs>
-              <radialGradient id="rdmSpectralCore" cx="50%" cy="48%" r="46%">
-                <stop offset="0%" stopColor="#FFF7ED" stopOpacity="0.95" />
-                <stop offset="28%" stopColor="#38BDF8" stopOpacity="0.88" />
-                <stop offset="56%" stopColor="#1D4ED8" stopOpacity="0.85" />
-                <stop offset="82%" stopColor="#F43F5E" stopOpacity="0.78" />
-                <stop offset="100%" stopColor="#A855F7" stopOpacity="0.55" />
-              </radialGradient>
-              <linearGradient id="rdmGlassTop" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#EFF6FF" stopOpacity="0.92" />
-                <stop offset="100%" stopColor="#DBEAFE" stopOpacity="0.72" />
-              </linearGradient>
-              <linearGradient id="rdmGlassLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#E2E8F0" stopOpacity="0.86" />
-                <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.68" />
-              </linearGradient>
-              <linearGradient id="rdmGlassRight" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#DBEAFE" stopOpacity="0.82" />
-                <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.62" />
-              </linearGradient>
-            </defs>
-
-            <circle cx="33" cy="32" r="17" fill="url(#rdmSpectralCore)" />
-
-            <g
-              className="cursor-pointer transition-opacity hover:opacity-100"
-              data-testid="view-top-xy"
-              role="button"
-              tabIndex={0}
-              aria-label="Vue Dessus XY"
-              onClick={() => {
-                onSelectPreset?.("top-xy");
-                snapToAxis(new THREE.Vector3(0, 0, 1));
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelectPreset?.("top-xy");
-                  snapToAxis(new THREE.Vector3(0, 0, 1));
-                }
-              }}
-            >
-              <polygon
-                points="33,6 57,19 33,32 9,19"
-                fill="url(#rdmGlassTop)"
-                stroke={cameraPreset === "top-xy" ? "#1D4ED8" : "#64748B"}
-                strokeWidth={cameraPreset === "top-xy" ? "1.6" : "1"}
-                strokeLinejoin="round"
-              />
-              <text
-                x="33"
-                y="21.5"
-                textAnchor="middle"
-                fontSize="8.5"
-                fontWeight="700"
-                fill={cameraPreset === "top-xy" ? "#1D4ED8" : "#0F172A"}
-                className="font-data pointer-events-none"
-              >
-                XY
-              </text>
-            </g>
-
-            <g
-              className="cursor-pointer transition-opacity hover:opacity-100"
-              data-testid="view-face-xz"
-              role="button"
-              tabIndex={0}
-              aria-label="Vue Face XZ"
-              onClick={() => {
-                onSelectPreset?.("face-xz");
-                snapToAxis(new THREE.Vector3(0, 1, 0));
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelectPreset?.("face-xz");
-                  snapToAxis(new THREE.Vector3(0, 1, 0));
-                }
-              }}
-            >
-              <polygon
-                points="9,19 33,32 33,58 9,45"
-                fill="url(#rdmGlassLeft)"
-                stroke={cameraPreset === "face-xz" ? "#1D4ED8" : "#64748B"}
-                strokeWidth={cameraPreset === "face-xz" ? "1.6" : "1"}
-                strokeLinejoin="round"
-              />
-              <text
-                x="21"
-                y="41"
-                textAnchor="middle"
-                fontSize="8.5"
-                fontWeight="700"
-                fill={cameraPreset === "face-xz" ? "#1D4ED8" : "#0F172A"}
-                className="font-data pointer-events-none"
-              >
-                XZ
-              </text>
-            </g>
-
-            <g
-              className="cursor-pointer transition-opacity hover:opacity-100"
-              data-testid="view-side-yz"
-              role="button"
-              tabIndex={0}
-              aria-label="Vue Côté YZ"
-              onClick={() => {
-                onSelectPreset?.("side-yz");
-                snapToAxis(new THREE.Vector3(1, 0, 0));
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelectPreset?.("side-yz");
-                  snapToAxis(new THREE.Vector3(1, 0, 0));
-                }
-              }}
-            >
-              <polygon
-                points="33,32 57,19 57,45 33,58"
-                fill="url(#rdmGlassRight)"
-                stroke={cameraPreset === "side-yz" ? "#1D4ED8" : "#64748B"}
-                strokeWidth={cameraPreset === "side-yz" ? "1.6" : "1"}
-                strokeLinejoin="round"
-              />
-              <text
-                x="45"
-                y="41"
-                textAnchor="middle"
-                fontSize="8.5"
-                fontWeight="700"
-                fill={cameraPreset === "side-yz" ? "#1D4ED8" : "#0F172A"}
-                className="font-data pointer-events-none"
-              >
-                YZ
-              </text>
-            </g>
-
-            <g
-              className="cursor-pointer"
-              data-testid="view-iso"
-              role="button"
-              tabIndex={0}
-              aria-label="Vue 3D Isométrique"
-              onClick={() => {
-                onSelectPreset?.("iso");
-                snapToIso();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelectPreset?.("iso");
-                  snapToIso();
-                }
-              }}
-            >
-              <circle
-                cx="33"
-                cy="32"
-                r="7.5"
-                fill={cameraPreset === "iso" ? "#1D4ED8" : "#0F172A"}
-                stroke="#FFFFFF"
-                strokeWidth="1.4"
-              />
-              <text
-                x="33"
-                y="34.6"
-                textAnchor="middle"
-                fontSize="6.5"
-                fontWeight="700"
-                fill="#FFFFFF"
-                className="font-data pointer-events-none"
-              >
-                ISO
-              </text>
-            </g>
-          </svg>
-        </div>
-      </div>
+      <SpectralLogoCube
+        mode="viewcube"
+        size={72}
+        syncQuaternionRef={syncQuatRef}
+        activeView={cameraPreset}
+        onSelectView={(preset) => {
+          onSelectPreset?.(preset);
+          if (preset === "iso") snapToIso();
+          else if (preset === "top-xy") snapToAxis(new THREE.Vector3(0, 0, 1));
+          else if (preset === "face-xz") snapToAxis(new THREE.Vector3(0, 1, 0));
+          else if (preset === "side-yz") snapToAxis(new THREE.Vector3(1, 0, 0));
+        }}
+        testId="spectral-view-cube"
+      />
 
       <div className="relative rounded-full border border-hairline bg-panel/92 shadow-md backdrop-blur transition-shadow hover:shadow-lg">
         <svg

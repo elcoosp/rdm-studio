@@ -15,6 +15,7 @@ import webPkg from "../../package.json" with { type: "json" };
 
 /** The five releases surfaced in the `Nouveautés` timeline (newest first). */
 export type ReleaseVersion =
+  | "v3.0.0"
   | "v2.8.0"
   | "v2.7.0"
   | "v2.6.0"
@@ -75,6 +76,56 @@ export interface UserReleaseEntry {
 export const COMMAND_PALETTE_SELECTOR = "#rdm-cmdk";
 
 export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
+  "v3.0.0": {
+    version: "v3.0.0",
+    title: msg`Graphe de calcul traçable, Note BET PDF/A & Visa Ed25519`,
+    cards: [
+      {
+        icon: "results",
+        step: msg`Étape 4`,
+        standard: "rdm-trace · Why?",
+        title: msg`Explorateur « Pourquoi ? » & graphe de calcul`,
+        summary: msg`Cliquez sur n'importe quel résultat pour remonter la chaîne complète : entrées, formule, clause et pack normatif.`,
+        stop: {
+          route: "/results",
+          selector: '[data-testid="kpi-strip"]',
+          selector2: '[data-testid="ec3-rail"]',
+        },
+        tour: [
+          {
+            title: msg`Chaîne de justification complète`,
+            text: msg`Chaque vérification Eurocode relie la valeur affichée aux hypothèses, formules et clauses d'origine.`,
+          },
+          {
+            title: msg`Audit de traçabilité G9`,
+            text: msg`Aucune valeur non tracée ne peut être exportée dans la note de calcul.`,
+          },
+        ],
+      },
+      {
+        icon: "report",
+        step: msg`Étape 5`,
+        standard: "PDF/A-2b · DOCX · Ed25519",
+        title: msg`Note de calcul BET, indices de révision & visa`,
+        summary: msg`Cartouche firme, chapitres métiers, diff automatique entre indices, export DOCX/PDF/A et signature Ed25519.`,
+        stop: {
+          route: "/report",
+          selector: '[data-testid="bet-note-studio"]',
+          selector2: '[data-testid="note-chapter-list"]',
+        },
+        tour: [
+          {
+            title: msg`Note structurée aux conventions BET`,
+            text: msg`Sélectionnez un modèle métier, gelez les indices de révision et comparez automatiquement les évolutions.`,
+          },
+          {
+            title: msg`Export DOCX/PDF/A & vérification d'intégrité`,
+            text: msg`Signez le visa vérificateur par clé Ed25519 et contrôlez l'empreinte du modèle à tout moment.`,
+          },
+        ],
+      },
+    ],
+  },
   "v2.8.0": {
     version: "v2.8.0",
     title: msg`Coques 3D & Wood–Armer, Livre de Validation 49/49 & Coffre .rdmx`,
@@ -1198,6 +1249,7 @@ export function releaseMetaFor(version: ReleaseVersion) {
 
 /** Ordered newest-first version list driving the sidebar timeline. */
 export const RELEASE_ORDER: readonly ReleaseVersion[] = [
+  "v3.0.0",
   "v2.8.0",
   "v2.7.0",
   "v2.6.0",

@@ -35,4 +35,10 @@ describe("engineResult discriminated transport guard", () => {
     const badRes = parseValidatedEngineJson('{"kind":"plate","depth":"bad"}', ItemSchema);
     expect(badRes.ok).toBe(false);
   });
+
+  it("treats omitted Rust serde Option fields (undefined) identically to null", () => {
+    const stripFootingResult: { punching?: { beta: number } | null } = JSON.parse("{}");
+    expect(stripFootingResult.punching != null).toBe(false);
+    expect(stripFootingResult.punching?.beta).toBeUndefined();
+  });
 });

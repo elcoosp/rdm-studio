@@ -2628,7 +2628,6 @@ msgid "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 msgstr "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 
 #: src/components/CadToolbar.tsx
-#: src/components/WhatsNewModal.tsx
 msgid "Fermer"
 msgstr "Close"
 
@@ -3023,6 +3022,10 @@ msgstr "Height b (mm)"
 #: src/components/ProjectGalleryModal.tsx
 msgid "Hauteur H (m)"
 msgstr "Height H (m)"
+
+#: src/components/WhatsNewModal.tsx
+msgid "Historique des versions, nouveautés ingénierie & visites guidées"
+msgstr "Version history, engineering updates & guided tours"
 
 #: src/routes/_studio/report.tsx
 msgid "Hypothèses de calcul"
@@ -4084,8 +4087,8 @@ msgid "Nouveau retour"
 msgstr "New report"
 
 #: src/components/WhatsNewModal.tsx
-msgid "Nouveautés"
-msgstr "What's new"
+#~ msgid "Nouveautés"
+#~ msgstr "What's new"
 
 #: src/components/CommandPalette.tsx
 #: src/components/WhatsNewModal.tsx
@@ -4894,6 +4897,10 @@ msgstr "Reload"
 #: src/components/OnboardingTour.tsx
 msgid "Recherche instantanée de profilés (IPE, HEA, CHS…), inerties Iy/Iz, relâchements et flambement ky/kz — chaque ligne affiche sa masse kg/m et sa hauteur h."
 msgstr "Instant profile search (IPE, HEA, CHS…), Iy/Iz inertias, releases and buckling ky/kz — each row shows its kg/m mass and h depth."
+
+#: src/components/WhatsNewModal.tsx
+msgid "Rechercher dans les nouveautés"
+msgstr "Search updates"
 
 #: src/components/ValidationModal.tsx
 msgid "Rechercher ID, titre, valeur…"

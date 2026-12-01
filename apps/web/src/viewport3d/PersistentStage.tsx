@@ -778,7 +778,7 @@ export function PersistentStage(): ReactElement {
           className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex h-6.5 items-center justify-between gap-2 border-t border-hairline bg-panel/90 px-3 font-data text-[10.5px] text-ink-secondary backdrop-blur"
           data-testid="stage-status-bar"
         >
-          <span className="text-ink-muted">
+          <span className="shrink-0 whitespace-nowrap text-ink-muted">
             {t`Repère Z-up`} · {t`Grille`} {Math.round(snapStep * 1000)} mm
           </span>
           <span
@@ -830,8 +830,18 @@ export function PersistentStage(): ReactElement {
               t`Sélection : aucune`
             )}
           </span>
-          <span className="inline-flex items-center gap-1 text-ink-muted">
-            <Kbd className="px-1 py-0 text-[9.5px]">F</Kbd>
+          <div data-testid="viewport-hint" className="hidden shrink-0 whitespace-nowrap items-center gap-2 text-[10.5px] text-ink-muted xl:inline-flex">
+            <span className="inline-flex items-center gap-1"><Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Clic G</Kbd><span>Sélection</span></span>
+            <span className="text-hairline">·</span>
+            <span className="inline-flex items-center gap-1"><Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Clic D</Kbd><span>Orbite</span></span>
+            <span className="text-hairline">·</span>
+            <span className="inline-flex items-center gap-1"><Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Maj</Kbd>+<Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Glisser</Kbd><span>Pan</span></span>
+            <span className="text-hairline">·</span>
+            <span className="inline-flex items-center gap-1"><Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">Suppr</Kbd><span>Effacer</span></span>
+            <span className="text-hairline">·</span>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 text-ink-muted">
+            <Kbd className="whitespace-nowrap px-1 py-0 text-[9.5px]">F</Kbd>
             <span>{t`Cadrer`}</span>
           </span>
         </div>

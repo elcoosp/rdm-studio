@@ -21,6 +21,10 @@ msgstr " Mécanisme à λ = {collapseLabel}"
 msgid ".docx téléchargé"
 msgstr ".docx téléchargé"
 
+#: src/components/M21StudioPanels.tsx
+msgid "({x}, {y}, {z}) m"
+msgstr ""
+
 #. placeholder {0}: template.name
 #. placeholder {1}: structure.beams.length
 #: src/components/ProjectGalleryModal.tsx
@@ -826,7 +830,11 @@ msgid "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez :
 msgstr "No comments yet — pick a node or member, then publish: the comment is Ed25519-signed and bound to the model hash."
 
 #: src/components/M21StudioPanels.tsx
-msgid "Aucun défaut détecté."
+#~ msgid "Aucun défaut détecté."
+#~ msgstr ""
+
+#: src/components/M21StudioPanels.tsx
+msgid "Aucun défaut topologique détecté."
 msgstr ""
 
 #: src/components/note/NoteExportPanel.tsx
@@ -983,6 +991,10 @@ msgstr "barra"
 #: src/components/DynamicsLensModal.tsx
 msgid "Barre"
 msgstr "Barra"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Barre de commande CAO"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Barre de titre intégrée et raccourcis clavier unifiés sur poste de travail."
@@ -2194,6 +2206,10 @@ msgid "Distance d'about (e₁)"
 msgstr "Distance d'about (e₁)"
 
 #: src/components/M21StudioPanels.tsx
+msgid "Docteur"
+msgstr ""
+
+#: src/components/M21StudioPanels.tsx
 msgid "Docteur du modèle"
 msgstr ""
 
@@ -2546,7 +2562,11 @@ msgid "Ex. : Flèche maximale incorrecte sur console avec charge répartie"
 msgstr ""
 
 #: src/components/M21StudioPanels.tsx
-msgid "Exécuter"
+#~ msgid "Exécuter"
+#~ msgstr ""
+
+#: src/components/M21StudioPanels.tsx
+msgid "Exécuter la commande"
 msgstr ""
 
 #: src/releases/userChangelog.ts
@@ -2679,6 +2699,7 @@ msgid "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 msgstr "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 
 #: src/components/CadToolbar.tsx
+#: src/components/M21StudioPanels.tsx
 msgid "Fermer"
 msgstr "Fermer"
 
@@ -3706,6 +3727,7 @@ msgstr "Masquer"
 msgid "Masquer ce commentaire"
 msgstr "Hide this comment"
 
+#: src/components/M21StudioPanels.tsx
 #: src/components/ScenarioCompareModal.tsx
 #: src/routes/_marketing/index.tsx
 msgid "Masse"
@@ -4620,8 +4642,8 @@ msgid "Poids propre, auto-élevage de scénarios et champs d'accélération 3 ax
 msgstr "Poids propre, auto-élevage de scénarios et champs d'accélération 3 axes sur chaque cas."
 
 #: src/components/M21StudioPanels.tsx
-msgid "Point résolu : ({x}, {y}, {z}) m"
-msgstr ""
+#~ msgid "Point résolu : ({x}, {y}, {z}) m"
+#~ msgstr ""
 
 #: src/routes/_marketing/legal.tsx
 msgid "Politique de confidentialité détaillée et preuve automatisée « zéro fuite » : voir la page <0>Confidentialité — aucune donnée ne quitte cette machine</0>."
@@ -4796,6 +4818,7 @@ msgstr "Productivité clavier ⌘K"
 msgid "Produit"
 msgstr "Produit"
 
+#: src/components/M21StudioPanels.tsx
 #: src/routes/_studio/report.tsx
 msgid "Profil"
 msgstr "Profile"
@@ -4868,6 +4891,10 @@ msgstr "Pushover plastique (EN 1998-1)"
 #: src/routes/_studio/loads.tsx
 msgid "Q"
 msgstr "Q"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Qté"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Qualité — angle min"
@@ -5224,8 +5251,8 @@ msgid "Rust + WASM · < 20 ms"
 msgstr "Rust + WASM · < 20 ms"
 
 #: src/components/M21StudioPanels.tsx
-msgid "Saisie invalide — le séparateur décimal est le point."
-msgstr ""
+#~ msgid "Saisie invalide — le séparateur décimal est le point."
+#~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "sans engagement — marque blanche sur résultats & exports"
@@ -5689,6 +5716,10 @@ msgstr ""
 #. placeholder {0}: s.id
 #: src/routes/_studio/loads.tsx
 msgid "Surface #{0}"
+msgstr ""
+
+#: src/components/M21StudioPanels.tsx
+msgid "Syntaxe invalide (point décimal requis)"
 msgstr ""
 
 #: src/components/note/NoteChapters.tsx

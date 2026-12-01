@@ -522,7 +522,8 @@ function StudioLayout() {
                     <step.icon size={18} />
                   </span>
                 ) : null}
-                <span className="whitespace-nowrap">
+                <span className="font-data text-[12px] xl:hidden">{step.stepOrder}</span>
+                <span className="hidden whitespace-nowrap xl:inline">
                   {step.stepOrder}. {shortLabel}
                 </span>
                 {active ? (

@@ -1,46 +1,48 @@
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
+import { Badge, Button, TooltipContent, TooltipProvider, TooltipRoot, TooltipTrigger } from "@rdm-studio/ui/primitives";
+import { CornerDownLeft, ListChecks, Stethoscope, Terminal, X } from "lucide-react";
 import type { ReactElement } from "react";
-import { useMemo, useState } from "react";
-import { Button, Input } from "@rdm-studio/ui/primitives";
+import { useMemo, useRef, useState } from "react";
+import { useProjectStore } from "../state/projectStore";
 import { feaClient } from "../wasmBridge/workerClient";
 
-/**
- * M21.27–M21.37 — the studio velocity panels: model doctor (M21.32),
- * nomenclature + mass parity (M21.35), paint schedule (M21.36), weights
- * by level + CoG (M21.37) and the command-line input (M21.03). Every
- * engine call rides the ENGINE_CALL lane through the FeaClient; the UI
- * stays transport-blind. testIds follow the S4 contract
- * (`testIds: m21.*`).
- */
 export function M21StudioPanels(): ReactElement {
+  const project = useProjectStore((s) => s.project);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
   const [doctor, setDoctor] = useState<DoctorFinding[] | null>(null);
-  const [nomenclature, setNomenclature] = useState<NomenclaturePayload | null>(
-    null,
-  );
-  const [commandEcho, setCommandEcho] = useState<string>("");
+  const [doctorOpen, setDoctorOpen] = useState(false);
+  const [nomenclature, setNomenclature] = useState<NomenclaturePayload | null>(null);
+  const [nomenclatureOpen, setNomenclatureOpen] = useState(false);
+  const [commandEcho, setCommandEcho] = useState("");
   const [commandInput, setCommandInput] = useState("@3,0,0");
   const [busy, setBusy] = useState(false);
 
-  const runDoctor = async (projectJson: string): Promise<void> => {
+  const resolveProjectJson = (): string => {
+    const override = (globalThis as { __rdmProjectJson?: string }).__rdmProjectJson;
+    return override && override.length > 0 ? override : JSON.stringify(project);
+  };
+
+  const runDoctor = async (): Promise<void> => {
     setBusy(true);
     try {
-      const findings = (await feaClient.modelDoctorFindings(
-        projectJson,
-      )) as DoctorFinding[];
+      const findings = (await feaClient.modelDoctorFindings(resolveProjectJson())) as DoctorFinding[];
       setDoctor(findings);
+      setDoctorOpen(true);
+      setNomenclatureOpen(false);
     } finally {
       setBusy(false);
     }
   };
 
-  const runNomenclature = async (projectJson: string): Promise<void> => {
+  const runNomenclature = async (): Promise<void> => {
     setBusy(true);
     try {
-      const payload = (await feaClient.nomenclatureRows(
-        projectJson,
-      )) as NomenclaturePayload;
+      const payload = (await feaClient.nomenclatureRows(resolveProjectJson())) as NomenclaturePayload;
       setNomenclature(payload);
+      setNomenclatureOpen(true);
+      setDoctorOpen(false);
     } finally {
       setBusy(false);
     }
@@ -49,182 +51,144 @@ export function M21StudioPanels(): ReactElement {
   const runCommand = async (): Promise<void> => {
     setBusy(true);
     try {
-      const zero: [number, number, number] = [0.0, 0.0, 0.0];
-      const unitX: [number, number, number] = [1.0, 0.0, 0.0];
-      const resolved = (await feaClient.parseCommandCoordinate(
-        commandInput,
-        zero,
-        unitX,
-      )) as number[];
+      const resolved = (await feaClient.parseCommandCoordinate(commandInput, [0, 0, 0], [1, 0, 0])) as number[];
       const x = resolved[0]?.toFixed(3) ?? "0.000";
       const y = resolved[1]?.toFixed(3) ?? "0.000";
       const z = resolved[2]?.toFixed(3) ?? "0.000";
-      setCommandEcho(t`Point résolu : (${x}, ${y}, ${z}) m`);
+      setCommandEcho(t`(${x}, ${y}, ${z}) m`);
     } catch {
-      setCommandEcho(
-        t`Saisie invalide — le séparateur décimal est le point.`,
-      );
+      setCommandEcho(t`Syntaxe invalide (point décimal requis)`);
     } finally {
       setBusy(false);
     }
   };
 
   const doctorCount = useMemo(() => doctor?.length ?? 0, [doctor]);
-  const hasProject = Boolean(currentProjectJson());
+  const hasProject =
+    project.structure.nodes.length > 0 ||
+    Boolean((globalThis as { __rdmProjectJson?: string }).__rdmProjectJson);
 
   return (
     <section
       data-testid="m21-studio-panels"
-      aria-label="M21"
-      className="flex flex-wrap items-center gap-2 border-b border-hairline bg-panel px-3 py-1.5 text-[12px]"
+      aria-label={t`Barre de commande CAO`}
+      className="pointer-events-none absolute inset-x-2 bottom-8 z-30 flex flex-col items-center gap-2 sm:inset-x-3"
     >
-      <div
-        data-testid="m21-command-line"
-        className="flex flex-wrap items-center gap-1.5"
-      >
-        <label
-          htmlFor="m21-command-input"
-          className="text-[11px] font-medium text-ink-secondary"
-        >
-          <Trans>Ligne de commande</Trans>
-        </label>
-        <Input
-          id="m21-command-input"
-          data-testid="m21-command-input"
-          className="font-data h-7 w-28 px-2 text-[12px]"
-          value={commandInput}
-          onChange={(event) => {
-            setCommandInput(event.target.value);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              void runCommand();
-            }
-          }}
-        />
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          data-testid="m21-command-run"
-          disabled={busy}
-          onClick={() => {
-            void runCommand();
-          }}
-        >
-          <Trans>Exécuter</Trans>
-        </Button>
-        {commandEcho ? (
-          <output
-            data-testid="m21-command-echo"
-            className="font-data text-[11px] text-ink-secondary"
-          >
-            {commandEcho}
-          </output>
-        ) : (
-          <output data-testid="m21-command-echo" className="sr-only" />
-        )}
-      </div>
-
-      <span className="h-4 w-px bg-hairline" aria-hidden />
-
-      <div data-testid="m21-doctor" className="flex flex-wrap items-center gap-1.5">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          data-testid="m21-doctor-run"
-          disabled={busy || !hasProject}
-          onClick={() => {
-            void runDoctor(currentProjectJson());
-          }}
-        >
-          <Trans>Docteur du modèle</Trans>
-        </Button>
-        {doctor !== null && doctorCount > 0 && (
-          <ul
-            data-testid="m21-doctor-findings"
-            className="flex flex-wrap items-center gap-1.5 text-[11px] text-fail-text"
-          >
-            {doctor.slice(0, 8).map((finding) => (
-              <li
-                key={finding.code}
-                data-finding-code={finding.code}
-                className="rounded-xs border border-fail-border bg-fail-bg px-1.5 py-0.5"
-              >
-                {finding.message}
-              </li>
-            ))}
-          </ul>
-        )}
-        {doctor !== null && doctorCount === 0 && (
-          <p
-            data-testid="m21-doctor-clean"
-            className="rounded-xs border border-pass-border bg-pass-bg px-1.5 py-0.5 text-[11px] font-medium text-pass-text"
-          >
-            <Trans>Aucun défaut détecté.</Trans>
-          </p>
-        )}
-      </div>
-
-      <div
-        data-testid="m21-nomenclature"
-        className="flex flex-wrap items-center gap-1.5"
-      >
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          data-testid="m21-nomenclature-run"
-          disabled={busy || !hasProject}
-          onClick={() => {
-            void runNomenclature(currentProjectJson());
-          }}
-        >
-          <Trans>Nomenclature</Trans>
-        </Button>
-        {nomenclature !== null && (
-          <table
-            data-testid="m21-nomenclature-table"
-            className="font-data border border-hairline bg-canvas text-[11px] text-ink-primary"
-          >
-            <caption className="px-1.5 py-0.5 text-left text-[11px] font-medium text-ink-secondary">
-              <Trans>Masse totale nomenclature</Trans>
-              : {nomenclature.total_mass_kg.toFixed(1)} kg
-            </caption>
-            <tbody>
-              {nomenclature.rows.slice(0, 10).map((row) => (
-                <tr key={row.section_id} className="border-t border-hairline">
-                  <td className="px-1.5 py-0.5">{row.section_id}</td>
-                  <td className="px-1.5 py-0.5">{row.count}</td>
-                  <td className="px-1.5 py-0.5">{row.mass_kg.toFixed(1)} kg</td>
-                </tr>
+      {doctorOpen && doctor !== null && (
+        <div role="region" aria-label={t`Docteur du modèle`} className="pointer-events-auto w-full max-w-lg rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md">
+          <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
+              <Stethoscope size={14} className="text-accent" aria-hidden />
+              <span><Trans>Docteur du modèle</Trans></span>
+              <Badge variant={doctorCount === 0 ? "pass" : "fail"} className="font-data text-[10px]">{doctorCount}</Badge>
+            </div>
+            <button type="button" onClick={() => setDoctorOpen(false)} aria-label={t`Fermer`} className="rounded p-0.5 text-ink-muted hover:bg-panel-subtle hover:text-ink-primary">
+              <X size={14} />
+            </button>
+          </div>
+          {doctorCount > 0 ? (
+            <ul data-testid="m21-doctor-findings" className="max-h-40 space-y-1 overflow-y-auto text-[11.5px] text-fail-text">
+              {doctor.slice(0, 8).map((f) => (
+                <li key={f.code} data-finding-code={f.code} className="flex items-start justify-between gap-2 rounded border border-fail-border bg-fail-bg px-2 py-1">
+                  <span>{f.message}</span>
+                  <span className="font-data shrink-0 text-[10px] opacity-80">{f.code}</span>
+                </li>
               ))}
-            </tbody>
-          </table>
-        )}
+            </ul>
+          ) : (
+            <p data-testid="m21-doctor-clean" className="rounded border border-pass-border bg-pass-bg px-2.5 py-1.5 text-[11.5px] font-medium text-pass-text">
+              <Trans>Aucun défaut topologique détecté.</Trans>
+            </p>
+          )}
+        </div>
+      )}
+      {nomenclatureOpen && nomenclature !== null && (
+        <div role="region" aria-label={t`Nomenclature`} className="pointer-events-auto w-full max-w-md rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md">
+          <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
+              <ListChecks size={14} className="text-accent" aria-hidden />
+              <span className="hidden sm:inline"><Trans>Nomenclature</Trans></span>
+              <span className="font-data rounded bg-canvas px-1.5 py-0.5 text-[11px] font-medium text-ink-secondary">{nomenclature.total_mass_kg.toFixed(1)} kg</span>
+            </div>
+            <button type="button" onClick={() => setNomenclatureOpen(false)} aria-label={t`Fermer`} className="rounded p-0.5 text-ink-muted hover:bg-panel-subtle hover:text-ink-primary">
+              <X size={14} />
+            </button>
+          </div>
+          <div className="max-h-44 overflow-y-auto rounded border border-hairline bg-canvas">
+            <table data-testid="m21-nomenclature-table" className="font-data w-full text-left text-[11.5px] tabular-nums text-ink-primary">
+              <caption className="sr-only"><Trans>Masse totale nomenclature</Trans>: {nomenclature.total_mass_kg.toFixed(1)} kg</caption>
+              <thead className="border-b border-hairline bg-panel-subtle text-[10.5px] uppercase tracking-wider text-ink-muted">
+                <tr>
+                  <th className="px-2 py-1 font-medium"><Trans>Profil</Trans></th>
+                  <th className="px-2 py-1 text-right font-medium"><Trans>Qté</Trans></th>
+                  <th className="px-2 py-1 text-right font-medium"><Trans>Masse</Trans></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline">
+                {nomenclature.rows.slice(0, 12).map((row) => (
+                  <tr key={row.section_id} className="hover:bg-panel/60">
+                    <td className="px-2 py-1 font-medium">{row.section_id}</td>
+                    <td className="px-2 py-1 text-right text-ink-secondary">{row.count}</td>
+                    <td className="px-2 py-1 text-right font-semibold">{row.mass_kg.toFixed(1)} kg</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <TooltipProvider>
+      <div className="pointer-events-auto inline-flex h-8 max-w-full items-center gap-1 rounded-lg border border-hairline bg-panel/95 px-1.5 shadow-[0_6px_20px_rgba(15,23,42,0.12)] backdrop-blur-md sm:h-9 sm:gap-1.5 sm:px-2">
+        <div data-testid="m21-command-line" className="flex items-center gap-1">
+          <button type="button" onClick={() => inputRef.current?.focus()} aria-label={t`Ligne de commande`} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-panel-subtle hover:text-accent">
+            <Terminal size={13} aria-hidden />
+          </button>
+          <input
+            ref={inputRef}
+            id="m21-command-input"
+            data-testid="m21-command-input"
+            aria-label={t`Ligne de commande`}
+            placeholder="@3,0,0 · 6<45"
+            className="font-data h-6 w-16 bg-transparent px-1 text-[11.5px] text-ink-primary placeholder:text-ink-muted focus:outline-none sm:w-28 sm:text-[12px] lg:w-36"
+            value={commandInput}
+            onChange={(e) => setCommandInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void runCommand();
+              if (e.key === "Escape") { setDoctorOpen(false); setNomenclatureOpen(false); e.currentTarget.blur(); }
+            }}
+          />
+          <Button type="button" variant="primary" size="xs" data-testid="m21-command-run" disabled={busy} aria-label={t`Exécuter la commande`} className="h-6 px-2 text-[11px]" onClick={() => void runCommand()}>
+            <CornerDownLeft size={12} aria-hidden />
+          </Button>
+          {commandEcho ? (
+            <output data-testid="m21-command-echo" className="font-data hidden max-w-44 truncate rounded bg-canvas px-1.5 py-0.5 text-[11px] text-ink-secondary lg:inline">{commandEcho}</output>
+          ) : (
+            <output data-testid="m21-command-echo" className="sr-only" />
+          )}
+        </div>
+
+        <div data-testid="m21-doctor" className="flex items-center">
+          <button type="button" data-testid="m21-doctor-run" disabled={busy || !hasProject} onClick={() => void runDoctor()} className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45 sm:px-2">
+            <Stethoscope size={13} className="text-ink-muted" aria-hidden />
+            <span className="hidden sm:inline"><Trans>Docteur</Trans></span>
+            {doctor !== null && (
+              <span className={`font-data ml-0.5 rounded-full px-1.5 text-[10px] font-semibold ${doctorCount === 0 ? "bg-pass-bg text-pass-text" : "bg-fail-bg text-fail-text"}`}>{doctorCount}</span>
+            )}
+          </button>
+        </div>
+
+        <div data-testid="m21-nomenclature" className="flex items-center">
+          <button type="button" data-testid="m21-nomenclature-run" disabled={busy || !hasProject} onClick={() => void runNomenclature()} className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45 sm:px-2">
+            <ListChecks size={13} className="text-ink-muted" aria-hidden />
+            <span><Trans>Nomenclature</Trans></span>
+          </button>
+        </div>
       </div>
+      </TooltipProvider>
     </section>
   );
 }
 
-interface DoctorFinding {
-  code: string;
-  message: string;
-  subjects: number[];
-  severity: "Blocking" | "Warning";
-  fixable: boolean;
-}
-
-interface NomenclaturePayload {
-  rows: { section_id: string; count: number; mass_kg: number }[];
-  total_mass_kg: number;
-  solver_source_mass_kg: number;
-}
-
-/** The project JSON currently open in the store (weak global hook). */
-function currentProjectJson(): string {
-  return (
-    (globalThis as { __rdmProjectJson?: string }).__rdmProjectJson ?? ""
-  );
-}
+interface DoctorFinding { code: string; message: string; subjects: number[]; severity: "Blocking" | "Warning"; fixable: boolean; }
+interface NomenclaturePayload { rows: { section_id: string; count: number; mass_kg: number }[]; total_mass_kg: number; solver_source_mass_kg: number; }

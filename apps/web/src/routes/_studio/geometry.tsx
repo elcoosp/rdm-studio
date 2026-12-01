@@ -737,7 +737,6 @@ function GeometryPage() {
           slot — it can no longer overlap the app header, the in-stage
           layer toolbar or the Iso|XY|XZ|YZ camera presets. */}
       <CadToolbar />
-      <M21StudioPanels />
       {/* M15 Part 2: Surface load tool button — appears when surfaces exist. */}
       {(project.structure.surfaces ?? []).length > 0 && (
         <button
@@ -758,6 +757,7 @@ function GeometryPage() {
         className="relative min-h-0 flex-1 overflow-hidden bg-canvas"
         data-testid="geometry-stage-slot"
       >
+        <M21StudioPanels />
         {project.structure.nodes.length === 0 ? (
           <div
             className="flex h-full flex-col items-center justify-center gap-2 bg-canvas text-center"
@@ -821,7 +821,7 @@ function GeometryPage() {
         {/* v2.1.2: HUD corners lifted above the 24px stage status bar. */}
         {sectionCounts.length > 0 ? (
           <div
-            className="pointer-events-none absolute bottom-8 left-2 z-30 flex max-w-[62%] flex-wrap gap-1 rounded-panel border border-hairline bg-panel/90 p-1 backdrop-blur"
+            className="pointer-events-none absolute bottom-[4.6rem] left-2.5 z-20 flex max-w-[calc(100%-1.25rem)] flex-wrap gap-1 rounded-panel border border-hairline bg-panel/90 p-1 backdrop-blur lg:bottom-8 lg:max-w-[33%]"
             data-testid="profile-legend"
           >
             {sectionCounts.map(([designation, count]) => (
@@ -839,32 +839,6 @@ function GeometryPage() {
             ))}
           </div>
         ) : null}
-        <div
-          className="pointer-events-none absolute bottom-8 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-hairline/80 bg-panel/85 px-3 py-1 text-[10.5px] text-ink-secondary shadow-2xs backdrop-blur-xs md:flex"
-          data-testid="viewport-hint"
-        >
-          <span className="inline-flex items-center gap-1">
-            <Kbd className="px-1.5 py-0 text-[9.5px]">Clic G</Kbd>
-            <span>Sélection</span>
-          </span>
-          <span className="text-hairline">·</span>
-          <span className="inline-flex items-center gap-1">
-            <Kbd className="px-1.5 py-0 text-[9.5px]">Clic D</Kbd>
-            <span>Orbite</span>
-          </span>
-          <span className="text-hairline">·</span>
-          <span className="inline-flex items-center gap-1">
-            <Kbd className="px-1.5 py-0 text-[9.5px]">Maj</Kbd>
-            <span>+</span>
-            <Kbd className="px-1.5 py-0 text-[9.5px]">Glisser</Kbd>
-            <span>Pan</span>
-          </span>
-          <span className="text-hairline">·</span>
-          <span className="inline-flex items-center gap-1">
-            <Kbd className="px-1.5 py-0 text-[9.5px]">Suppr</Kbd>
-            <span>Effacer</span>
-          </span>
-        </div>
       </div>
       {/* Route render inputs for the shared stage geometry. */}
       <StageContent
@@ -880,7 +854,7 @@ function GeometryPage() {
       </StageContent>
       {/* v2.6.0: flush Swiss Metrology 3D interaction mode bar (zero double border / radius). */}
       <div
-        className="flex h-9 shrink-0 items-center gap-1.5 border-t border-hairline bg-panel px-2.5"
+        className="flex h-9 shrink-0 items-center gap-1.5 overflow-x-auto border-t border-hairline bg-panel px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         data-testid="tool-modes"
       >
         {(

@@ -10,7 +10,7 @@ use dxf::Drawing;
 use crate::CadError;
 
 /// A raw segment extracted from the drawing (metres).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct RawSegment {
     /// First endpoint (m).
     pub a: [f64; 3],

@@ -41,6 +41,14 @@ This repository (`rdm-studio`) is a **Local-First 3D Finite Element & Eurocode 3
    - **Lingui Live Locale Re-render:** Shared header/overlay components using `t` macros must invoke `useLingui()` so they re-render immediately when `activateLocale` switches `FR ↔ EN`.
    - **Zero Raw HTML Form/Overlay Primitives:** Never emit raw `<select>`, `<details>`, `<input type="checkbox">`, `<input type="range">`, or hand-rolled `<div role="dialog">` in `apps/web/src/{components,routes,viewport3d}`; always use `@/components/ui/*` (Base UI) and `@/components/interior/*`, preserving locked E2E selectors (`N1`, `N2`, `combination-selector`, `sls-limit-selector`, `scale-modes`, `clear-supports`, `clear-loads`, `hero-cta`, `showcase-*`, `launch-*`, `.driver-popover-rdm`).
    - **Context-Lean Wave Execution:** Always prepend `$HOME/.cargo/bin` to `PATH` before probing `cargo`/`wasm-pack`/`ship`, and read files per-wave (in parallel) rather than reading the entire repo upfront.
+5. **Canonical `TEST_IDS` Registry (`@rdm-studio/ui/testIds`):**
+   - Every static `data-testid` used across `packages/ui`, `apps/web`, `apps/site`, and `apps/web/e2e` MUST be registered in `packages/ui/src/testIds.ts` (`TEST_IDS`, sorted alphabetically) and imported from `@rdm-studio/ui/testIds` in Playwright E2E specs (never hardcode `getByTestId("...")` or broken `'[data-testid={TEST_IDS.*}]'` string literals — always use template literals `\`[data-testid="${TEST_IDS.foo}"]\``).
+6. **Reusable Design-System Components in `packages/ui` (`@rdm-studio/ui`):**
+   - Build and reuse shared primitives, interior layout blocks, icons, and 3D viewport helpers inside `packages/ui/src/{primitives,interior,icons,viewport}` (re-exported via `packages/ui/src/index.ts` and package subpaths) instead of duplicating one-off components or hand-styled form/modal/tab markup across `apps/web`, `apps/site`, or `apps/docs`.
+   - Any cross-surface modal MUST use `StudioModal` (portaled to `document.body` at `z-50`), any numeric/text field MUST use `Input` / `NumberFieldRoot` + `NumberFieldInput` (with `wrapperClassName` for layout width), and any tab bar inside bounded panels MUST use `SegmentedControl` with `fullWidth`.
+7. **Zero Internal Milestone or Hardcoded Version Identifiers in User-Facing UI:**
+   - **Never** render internal roadmap milestone tags (`M1`…`M20.32`, e.g., `M16.34`, `M20.10`) or hardcoded release version suffixes (`(v2.8)`, `(v3.1)`) anywhere in user-facing UI text, badges, titles, headers, or CTAs (metric bolt sizes like `M12`…`M36` in connection engineering tables are physical fasteners and remain allowed).
+   - Version numbers in the UI are driven exclusively from `APP_VERSION` (`package.json`) and `releaseMeta.generated.ts`.
 
 ---
 

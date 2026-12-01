@@ -8,9 +8,9 @@ import {
   DialogHeader,
   DialogRoot,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@rdm-studio/ui/primitives";
 import { Button } from "@rdm-studio/ui/primitives";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Checkbox } from "@rdm-studio/ui/primitives";
 
 /**
  * CAD & BIM import dialog (v1.3.0 Step 1, redesigned with Swiss Metrology

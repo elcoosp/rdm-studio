@@ -17,7 +17,7 @@ import {
   type ModalReport,
   type SeismicCombineReport,
 } from "../wasmBridge/workerClient";
-import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
+import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
@@ -25,7 +25,7 @@ import {
   SelectRoot,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@rdm-studio/ui/primitives";
 import {
   ConcreteBeamIcon,
   SteelJointIcon,

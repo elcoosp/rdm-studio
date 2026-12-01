@@ -1,4 +1,4 @@
-import { Kbd } from "@/components/ui/kbd";
+import { Kbd } from "@rdm-studio/ui/primitives";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
@@ -9,26 +9,26 @@ import { GeometryFullSearchSchema } from "@/schemas/searchParams.schema";
 import { useSelectedIds, useUpdateSearch, useViewportParams } from "@/hooks/useStudioQuery";
 import { useViewportStore } from "@/state/viewportStore";
 import { BottomSheet } from "@/components/BottomSheet";
-import { DesktopSplit } from "@/components/ui/resizable";
+import { DesktopSplit } from "@rdm-studio/ui/primitives";
 import { Button } from "@rdm-studio/ui/primitives";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
-import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
-import { Input } from "@/components/ui/input";
+import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
+import { Input } from "@rdm-studio/ui/primitives";
 import {
   SelectContent,
   SelectItem,
   SelectRoot,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@rdm-studio/ui/primitives";
 import {
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxRoot,
-} from "@/components/ui/combobox";
-import { Checkbox } from "@/components/ui/checkbox";
+} from "@rdm-studio/ui/primitives";
+import { Checkbox } from "@rdm-studio/ui/primitives";
 import { feaClient, type SectionDims, type SectionSummary } from "@/wasmBridge/workerClient";
 import { useProjectStore, type BeamData, type NodeData } from "@/state/projectStore";
 import { FamilyPills, familyOfDesignation, type FamilyName } from "@/components/FamilyPills";

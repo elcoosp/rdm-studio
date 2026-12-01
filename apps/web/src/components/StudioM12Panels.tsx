@@ -3,15 +3,15 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { Button } from "@rdm-studio/ui/primitives";
-import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
+import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import {
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogRoot,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+} from "@rdm-studio/ui/primitives";
+import { Input } from "@rdm-studio/ui/primitives";
 import { useProjectStore } from "@/state/projectStore";
 import { trackProductEvent } from "@/lib/productTelemetry";
 

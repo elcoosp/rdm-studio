@@ -8,7 +8,7 @@ import { feaClient, type BenchResultDto } from "../wasmBridge/workerClient";
 import { useProjectStore } from "../state/projectStore";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
 import { CopyButton, StatusBadge } from "@rdm-studio/ui/interior";
-import { Input } from "@/components/ui/input";
+import { Input } from "@rdm-studio/ui/primitives";
 import { trackProductEvent } from "@/lib/productTelemetry";
 
 const BENCH_TITLES_FR: Record<string, string> = {

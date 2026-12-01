@@ -1,4 +1,3 @@
-import { createPortal } from "react-dom";
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, Grid } from "@react-three/drei";
 import { OrientationTriad3D, TriadCameraSync, type TriadDomHandles } from "./OrientationTriad3D";
@@ -373,7 +372,7 @@ export function ViewportCanvas({
   return (
     <div
       ref={stageContainerRef}
-      className={`relative h-full min-h-0 w-full overflow-hidden ${deleteMode ? "cursor-crosshair" : ""}`}
+      className={`relative min-h-0 w-full flex-1 overflow-hidden ${deleteMode ? "cursor-crosshair" : ""}`}
       data-testid={testId}
     >
       <ViewportErrorBoundary>
@@ -446,9 +445,7 @@ export function ViewportCanvas({
               status bar and the left-side legends (fea/profile). */}
           <TriadCameraSync triadRef={triadRef} syncQuatRef={syncQuatRef} />
         </Canvas>
-        {createPortal(
-          <OrientationTriad3D
-          containerRef={stageContainerRef}
+        <OrientationTriad3D
           nodes={modelNodes}
           controlsRef={controlsRef}
           runtimeRef={runtimeRef}
@@ -456,9 +453,7 @@ export function ViewportCanvas({
           syncQuatRef={syncQuatRef}
           cameraPreset={cameraPreset}
           onSelectPreset={setCameraPreset}
-        />,
-          document.body,
-        )}
+        />
         {/* Snap reticle + cursor pill (DOM overlay, §8.3/§8.4). */}
         {nodes !== undefined && beams !== undefined ? (
           <SnapOverlay

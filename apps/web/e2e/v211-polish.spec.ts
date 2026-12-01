@@ -173,8 +173,8 @@ test("Step 1 Importer CAO is unclipped and Step 4 cockpit stays 100dvh with a cl
   expect(bodyText).not.toContain("1/1/70, ");
 
   const boxes = await page.evaluate(() => {
-    const legend = document.querySelector('[data-testid={TEST_IDS.feaLegend}]');
-    const stage = document.querySelector('[data-testid={TEST_IDS.resultsStageSlot}]');
+    const legend = document.querySelector(`[data-testid="${TEST_IDS.feaLegend}"]`);
+    const stage = document.querySelector(`[data-testid="${TEST_IDS.resultsStageSlot}"]`);
     if (legend === null || stage === null) return null;
     const l = legend.getBoundingClientRect();
     const s = stage.getBoundingClientRect();

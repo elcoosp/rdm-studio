@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M11 — Composite Cross-Section Studio (_Sections Droites_) end-to-end:
@@ -10,11 +11,11 @@ import { expect, test } from "@playwright/test";
 
 test("studio opens from Step 1 and shows exact PRS telemetry", async ({ page }) => {
   await page.goto("/geometry?beam=1");
-  await page.getByTestId("open-composite-section-studio").click();
-  const canvas = page.getByTestId("composite-section-svg");
+  await page.getByTestId(TEST_IDS.openCompositeSectionStudio).click();
+  const canvas = page.getByTestId(TEST_IDS.compositeSectionSvg);
   await expect(canvas).toBeVisible();
   // The exact engine computes the PRS preset: A = 2·250·12 + 276·8 = 8208 mm².
-  await expect(page.getByTestId("composite-telemetry")).toContainText("8208 mm²", {
+  await expect(page.getByTestId(TEST_IDS.compositeTelemetry)).toContainText("8208 mm²", {
     timeout: 15_000,
   });
   await expect(canvas.locator("polygon").first()).toBeVisible();
@@ -24,81 +25,81 @@ test("studio opens from Step 1 and shows exact PRS telemetry", async ({ page }) 
 
 test("2×UPN dos-à-dos and IPE+platine presets recompute the telemetry", async ({ page }) => {
   await page.goto("/geometry?beam=1");
-  await page.getByTestId("open-composite-section-studio").click();
-  const telemetry = page.getByTestId("composite-telemetry");
+  await page.getByTestId(TEST_IDS.openCompositeSectionStudio).click();
+  const telemetry = page.getByTestId(TEST_IDS.compositeTelemetry);
   await expect(telemetry).toContainText("8208 mm²", { timeout: 15_000 });
   // 2×UPN 200 backs 10 mm apart: A ≈ 2 × 32.86 cm².
-  await page.getByTestId("composite-preset-2upn-dos-a-dos").click();
+  await page.getByTestId(TEST_IDS.compositePreset2upnDosADos).click();
   await expect(telemetry).toContainText("6573 mm²", { timeout: 15_000 });
-  await expect(page.getByTestId("composite-name")).toHaveValue("2UPN 200");
+  await expect(page.getByTestId(TEST_IDS.compositeName)).toHaveValue("2UPN 200");
   // IPE 300 + 200×10 cover plates: A ≈ 5381 + 2×2000 = 9381 mm².
-  await page.getByTestId("composite-preset-ipe-platine-semelle").click();
+  await page.getByTestId(TEST_IDS.compositePresetIpePlatineSemelle).click();
   await expect(telemetry).toContainText("9381 mm²", { timeout: 15_000 });
   // EN 1993-1-1 Table 5.2 class badges ride the telemetry card.
-  await expect(page.getByTestId("composite-class-bending")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.compositeClassBending)).toBeVisible();
 });
 
 test("apply to the selected beam persists the section and re-solves natively", async ({ page }) => {
   await page.goto("/geometry?beam=1");
-  await page.getByTestId("open-composite-section-studio").click();
-  await expect(page.getByTestId("composite-telemetry")).toContainText("mm²", {
+  await page.getByTestId(TEST_IDS.openCompositeSectionStudio).click();
+  await expect(page.getByTestId(TEST_IDS.compositeTelemetry)).toContainText("mm²", {
     timeout: 15_000,
   });
-  await page.getByTestId("apply-composite-section").click();
+  await page.getByTestId(TEST_IDS.applyCompositeSection).click();
   // The dialog closes after upsertCompositeSection persists the section.
   await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
   await page.waitForTimeout(500);
   // The Step 4 solve runs natively on the projected composite properties.
   await page.goto("/results");
-  await expect(page.getByTestId("combination-selector")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
   await page.goto("/report");
-  await expect(page.getByTestId("report-composite-chapter")).toContainText("PRS 300");
+  await expect(page.getByTestId(TEST_IDS.reportCompositeChapter)).toContainText("PRS 300");
 });
 
 test("report renders the Sections Droites Composées chapter with the classification", async ({
   page,
 }) => {
   await page.goto("/geometry?beam=1");
-  await page.getByTestId("open-composite-section-studio").click();
-  await expect(page.getByTestId("composite-telemetry")).toContainText("mm²", {
+  await page.getByTestId(TEST_IDS.openCompositeSectionStudio).click();
+  await expect(page.getByTestId(TEST_IDS.compositeTelemetry)).toContainText("mm²", {
     timeout: 15_000,
   });
-  await page.getByTestId("apply-composite-section").click();
+  await page.getByTestId(TEST_IDS.applyCompositeSection).click();
   // The dialog closes after upsertCompositeSection persists the section.
   await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
   await page.waitForTimeout(1000);
   await page.goto("/results");
-  await expect(page.getByTestId("combination-selector")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
   await page.goto("/report");
-  await expect(page.getByTestId("report-composite-chapter")).toContainText("PRS 300");
+  await expect(page.getByTestId(TEST_IDS.reportCompositeChapter)).toContainText("PRS 300");
   // Branded cover: BrandMark, solver badge and the 49/49 certified seal.
-  await expect(page.getByTestId("report-cover")).toContainText("EN 1990 – EN 1999");
-  await expect(page.getByTestId("report-solver-badge")).toBeVisible();
-  await expect(page.getByTestId("report-benchmark-seal")).toContainText("49 / 49");
+  await expect(page.getByTestId(TEST_IDS.reportCover)).toContainText("EN 1990 – EN 1999");
+  await expect(page.getByTestId(TEST_IDS.reportSolverBadge)).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.reportBenchmarkSeal)).toContainText("49 / 49");
 });
 
 test("structured .docx export carries native Word tables (PK zip magic)", async ({ page }) => {
   await page.goto("/geometry?beam=1");
-  await page.getByTestId("open-composite-section-studio").click();
-  await expect(page.getByTestId("composite-telemetry")).toContainText("mm²", {
+  await page.getByTestId(TEST_IDS.openCompositeSectionStudio).click();
+  await expect(page.getByTestId(TEST_IDS.compositeTelemetry)).toContainText("mm²", {
     timeout: 15_000,
   });
-  await page.getByTestId("apply-composite-section").click();
+  await page.getByTestId(TEST_IDS.applyCompositeSection).click();
   // The dialog closes after upsertCompositeSection persists the section.
   await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
   await page.waitForTimeout(1000);
   await page.goto("/results");
-  await expect(page.getByTestId("combination-selector")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
   await page.goto("/report");
-  await expect(page.getByTestId("report-composite-chapter")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.reportCompositeChapter)).toBeVisible();
   // The export rail mounts with the report sheet — wait for the container
   // and the exact button before the programmatic click, otherwise
   // document.querySelector returns null and no download ever starts.
-  await expect(page.getByTestId("report-cover")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId("export-docx-btn")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId(TEST_IDS.reportCover)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId(TEST_IDS.exportDocxBtn)).toBeVisible({ timeout: 15_000 });
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await page.evaluate(() => {
-    const btn = document.querySelector("button[data-testid='export-docx-btn']");
+    const btn = document.querySelector("button[data-testid={TEST_IDS.exportDocxBtn}]");
     (btn as HTMLElement | null)?.click();
   });
   const download = await downloadPromise;
@@ -119,24 +120,24 @@ test("standalone offline 3D HTML embeds the composite geometry (0 bytes cloud)",
   page,
 }) => {
   await page.goto("/geometry?beam=1");
-  await page.getByTestId("open-composite-section-studio").click();
-  await expect(page.getByTestId("composite-telemetry")).toContainText("mm²", {
+  await page.getByTestId(TEST_IDS.openCompositeSectionStudio).click();
+  await expect(page.getByTestId(TEST_IDS.compositeTelemetry)).toContainText("mm²", {
     timeout: 15_000,
   });
-  await page.getByTestId("apply-composite-section").click();
+  await page.getByTestId(TEST_IDS.applyCompositeSection).click();
   // The dialog closes after upsertCompositeSection persists the section.
   await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
   await page.waitForTimeout(1000);
   await page.goto("/results");
-  await expect(page.getByTestId("combination-selector")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
   await page.goto("/report");
   // The export rail mounts with the report sheet — wait for the container
   // and the exact button before the programmatic click.
-  await expect(page.getByTestId("report-cover")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId("export-html-btn")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId(TEST_IDS.reportCover)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId(TEST_IDS.exportHtmlBtn)).toBeVisible({ timeout: 15_000 });
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await page.evaluate(() => {
-    const btn = document.querySelector("button[data-testid='export-html-btn']");
+    const btn = document.querySelector("button[data-testid={TEST_IDS.exportHtmlBtn}]");
     (btn as HTMLElement | null)?.click();
   });
   const download = await downloadPromise;
@@ -156,8 +157,8 @@ test("the ⌘K palette opens the composite studio", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   // The locked ⌘K contract (v211-polish.spec.ts convention).
   await page.locator("#rdm-cmdk").click({ force: true });
-  await expect(page.getByTestId("command-palette")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.commandPalette)).toBeVisible();
   await page.keyboard.type("compos");
-  await page.getByTestId("command-palette").getByText("Studio Sections Composées", { exact: false }).first().click();
-  await expect(page.getByTestId("composite-section-svg")).toBeVisible({ timeout: 15_000 });
+  await page.getByTestId(TEST_IDS.commandPalette).getByText("Studio Sections Composées", { exact: false }).first().click();
+  await expect(page.getByTestId(TEST_IDS.compositeSectionSvg)).toBeVisible({ timeout: 15_000 });
 });

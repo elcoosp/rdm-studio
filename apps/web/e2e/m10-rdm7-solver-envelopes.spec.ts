@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M10 — RDM7 solver contracts (Session 2/3 follow-up): elastic springs,
@@ -19,33 +20,33 @@ async function expandPanel(page: Page, testId: string): Promise<void> {
 
 test("elastic spring support: kz preset reaches the support row", async ({ page }) => {
   await page.goto("/supports?node=1");
-  await expect(page.getByTestId("spring-section")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.springSection)).toBeVisible();
   await expandPanel(page, "elastic-springs-panel");
   // 1-click preset seeds kz = 1000 kN/m, then the explicit apply commits it.
-  await page.getByTestId("preset-elastic").click();
-  await page.getByTestId("apply-springs-1").click();
-  await expect(page.getByTestId("support-row-1")).toBeVisible();
+  await page.getByTestId(TEST_IDS.presetElastic).click();
+  await page.getByTestId(TEST_IDS.applySprings1).click();
+  await expect(page.getByTestId(TEST_IDS.supportRow1)).toBeVisible();
 });
 
 test("imposed settlement applies on the locked DOFs (Δ badge)", async ({ page }) => {
   await page.goto("/supports?node=1");
-  await expect(page.getByTestId("settlement-section")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.settlementSection)).toBeVisible();
   await expandPanel(page, "support-settlement-panel");
   // Node 1 locks Ux / Uz / Ry in the demo model: Δuz is editable.
   const uzField = page
-    .getByTestId("settlement-fields-1")
+    .getByTestId(TEST_IDS.settlementFields1)
     .locator("label")
     .nth(2)
     .locator('input[type="text"]');
   await expect(uzField).toBeEditable();
   await uzField.fill("5");
-  await page.getByTestId("apply-settlement-1").click();
-  await expect(page.getByTestId("settlement-badge-1")).toBeVisible();
+  await page.getByTestId(TEST_IDS.applySettlement1).click();
+  await expect(page.getByTestId(TEST_IDS.settlementBadge1)).toBeVisible();
 });
 
 test("tension-only / compression-only axial behaviour toggle", async ({ page }) => {
   await page.goto("/geometry?beam=1");
-  const control = page.getByTestId("beam-axial-behavior");
+  const control = page.getByTestId(TEST_IDS.beamAxialBehavior);
   await expect(control).toBeVisible();
   // SegmentedControl exposes overlaid role=radio buttons (aria-checked).
   await control.getByRole("radio", { name: "Tirant" }).click();
@@ -60,25 +61,25 @@ test("tension-only / compression-only axial behaviour toggle", async ({ page }) 
     "true",
   );
   await page.goto("/results");
-  await expect(page.getByTestId("combination-selector")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
 });
 
 test("validation certificate shows 49/49 with the RDM6/RDM7 filter pill", async ({ page }) => {
   await page.goto("/results");
-  await expect(page.getByTestId("combination-selector")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("rdm-open-validation")));
-  const modal = page.getByTestId("validation-modal");
+  const modal = page.getByTestId(TEST_IDS.validationModal);
   await expect(modal).toBeVisible();
   // The 8 Debard RDM6/RDM7 closed-form benchmarks join the 41 legacy ones.
   await expect(modal.getByText("49/49")).toBeVisible();
-  await modal.getByTestId("filter-rdm6").click();
+  await modal.getByTestId(TEST_IDS.filterRdm6).click();
   await expect(modal.getByRole("radio", { name: "RDM6 / RDM7 (8)" })).toBeVisible();
   await expect(modal.getByText("RDM6 / RDM7 (Debard)")).toBeVisible();
 });
 
 test("EN 1990 Min/Max envelope view renders the callout overlays", async ({ page }) => {
   await page.goto("/results");
-  const selector = page.getByTestId("combination-selector");
+  const selector = page.getByTestId(TEST_IDS.combinationSelector);
   await expect(selector).toBeVisible();
   await selector.click();
   await page.getByText("Enveloppe ELU (Min/Max)").click();
@@ -88,13 +89,13 @@ test("EN 1990 Min/Max envelope view renders the callout overlays", async ({ page
 
 test("load-case manager adds an elementary case and generates combinations", async ({ page }) => {
   await page.goto("/loads");
-  await expect(page.getByTestId("load-case-manager")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.loadCaseManager)).toBeVisible();
   await expandPanel(page, "load-case-manager-panel");
-  await page.getByTestId("add-load-case").click();
+  await page.getByTestId(TEST_IDS.addLoadCase).click();
   // The default new-case code is Q2 (EN 1990 Annex A1 ψ presets).
-  await expect(page.getByTestId("load-case-manager")).toContainText("Exploitation (Q)");
-  await page.getByTestId("generate-combinations").click();
-  await expect(page.getByTestId("load-case-manager")).toContainText("1.35G + 1.50Q");
+  await expect(page.getByTestId(TEST_IDS.loadCaseManager)).toContainText("Exploitation (Q)");
+  await page.getByTestId(TEST_IDS.generateCombinations).click();
+  await expect(page.getByTestId(TEST_IDS.loadCaseManager)).toContainText("1.35G + 1.50Q");
 });
 
 test("beam-theory toggle switches Timoshenko / Bernoulli", async ({ page }) => {
@@ -102,7 +103,7 @@ test("beam-theory toggle switches Timoshenko / Bernoulli", async ({ page }) => {
   // Open SettingsPopover via the Réglages trigger (the rdm-open-settings
   // event is not reliably delivered in headless).
   await page.getByRole("button", { name: /Réglages/ }).click();
-  const toggle = page.getByTestId("shear-deformation-toggle");
+  const toggle = page.getByTestId(TEST_IDS.shearDeformationToggle);
   await expect(toggle).toBeVisible();
   await toggle.getByRole("radio", { name: "Bernoulli" }).click();
   await expect(toggle.getByRole("radio", { name: "Bernoulli" })).toHaveAttribute(

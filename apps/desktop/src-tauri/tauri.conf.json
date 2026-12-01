@@ -18,25 +18,22 @@
         "minWidth": 1024,
         "minHeight": 640,
         "center": true,
-        "fileDropEnabled": true
+        "dragDropEnabled": true
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; script-src 'self'",
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; script-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-src 'none'",
       "capabilities": [
         "default"
       ],
-      "dangerousRemoteDomainIpcAccess": [],
-      "worker-src": "'self'",
-      "object-src": "'none'",
-      "frame-src": "'none'",
       "assetProtocol": {
         "enable": false,
         "scope": []
       }
     },
-    "dragDropEnabled": true,
-    "trayIconIconPath": "icons/32x32.png"
+    "trayIcon": {
+      "iconPath": "icons/32x32.png"
+    }
   },
   "bundle": {
     "active": true,
@@ -65,13 +62,17 @@
     "longDescription": "Station de calcul de structures (éléments finis, Eurocodes 0/3/8) fonctionnant entièrement hors ligne. Aucune donnée ne quitte votre machine.",
     "fileAssociations": [
       {
-        "ext": "rdm",
+        "ext": [
+          "rdm"
+        ],
         "name": "RDM Studio project",
         "description": "Projet RDM Studio",
         "role": "Editor"
       },
       {
-        "ext": "rdmx",
+        "ext": [
+          "rdmx"
+        ],
         "name": "RDM Studio encrypted project",
         "description": "Projet RDM Studio chiffré",
         "role": "Editor"

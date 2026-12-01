@@ -825,6 +825,10 @@ msgstr "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout l
 msgid "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire est signé (Ed25519) et lié à l'empreinte du modèle."
 msgstr "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire est signé (Ed25519) et lié à l'empreinte du modèle."
 
+#: src/components/M21StudioPanels.tsx
+msgid "Aucun défaut détecté."
+msgstr "Aucun défaut détecté."
+
 #: src/components/note/NoteExportPanel.tsx
 msgid "Aucun document rendu"
 msgstr "Aucun document rendu"
@@ -2189,6 +2193,10 @@ msgstr "Distance au bord (e₂)"
 msgid "Distance d'about (e₁)"
 msgstr "Distance d'about (e₁)"
 
+#: src/components/M21StudioPanels.tsx
+msgid "Docteur du modèle"
+msgstr "Docteur du modèle"
+
 #: src/routes/_marketing.tsx
 msgid "Documentation"
 msgstr "Documentation"
@@ -2536,6 +2544,10 @@ msgstr "Ex. : Ajouter un export DXF des diagrammes d'efforts"
 #: src/components/FeedbackModal.tsx
 msgid "Ex. : Flèche maximale incorrecte sur console avec charge répartie"
 msgstr "Ex. : Flèche maximale incorrecte sur console avec charge répartie"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Exécuter"
+msgstr "Exécuter"
 
 #: src/releases/userChangelog.ts
 msgid "Exécution 100 % locale sans cloud"
@@ -3586,6 +3598,10 @@ msgstr "Lien trop long pour les navigateurs / messageries — préférez le fich
 msgid "Liens chiffrés de bout en bout, conteneur .rdmshare et commentaires signés Ed25519."
 msgstr "Liens chiffrés de bout en bout, conteneur .rdmshare et commentaires signés Ed25519."
 
+#: src/components/M21StudioPanels.tsx
+msgid "Ligne de commande"
+msgstr "Ligne de commande"
+
 #: src/routes/_studio/results.tsx
 msgid "Limite de drift"
 msgstr "Limite de drift"
@@ -3701,6 +3717,10 @@ msgstr "Masse"
 #: src/components/OptimizerModal.tsx
 msgid "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
 msgstr "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Masse totale nomenclature"
+msgstr "Masse totale nomenclature"
 
 #: src/routes/_studio/report.tsx
 msgid "Masses dynamiques : poids propre + charges permanentes G (EN 1998-1 §3.2.4)"
@@ -4027,6 +4047,10 @@ msgstr "Nom du scénario"
 #: src/i18n/directorCatalog.ts
 msgid "Nombre de nœuds et de barres en direct"
 msgstr "Nombre de nœuds et de barres en direct"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Nomenclature"
+msgstr "Nomenclature"
 
 #: src/releases/userChangelog.ts
 msgid "Nommez un groupe (ex. Poteaux) : l'optimiseur EC3 choisit UN profilé uniforme pour tous les membres couverts."
@@ -4594,6 +4618,10 @@ msgstr "Poids propre automatique (1g −Z)"
 #: src/releases/userChangelog.ts
 msgid "Poids propre, auto-élevage de scénarios et champs d'accélération 3 axes sur chaque cas."
 msgstr "Poids propre, auto-élevage de scénarios et champs d'accélération 3 axes sur chaque cas."
+
+#: src/components/M21StudioPanels.tsx
+msgid "Point résolu : ({x}, {y}, {z}) m"
+msgstr "Point résolu : ({x}, {y}, {z}) m"
 
 #: src/routes/_marketing/legal.tsx
 msgid "Politique de confidentialité détaillée et preuve automatisée « zéro fuite » : voir la page <0>Confidentialité — aucune donnée ne quitte cette machine</0>."
@@ -5194,6 +5222,10 @@ msgstr "Roulis θx (°)"
 #: src/routes/_marketing/index.tsx
 msgid "Rust + WASM · < 20 ms"
 msgstr "Rust + WASM · < 20 ms"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Saisie invalide — le séparateur décimal est le point."
+msgstr "Saisie invalide — le séparateur décimal est le point."
 
 #: src/routes/_marketing/index.tsx
 msgid "sans engagement — marque blanche sur résultats & exports"

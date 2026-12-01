@@ -1,0 +1,34 @@
+---
+title: CAD input speed — grids, snaps and the nomenclature
+description: The M21 draughtsman toolkit — grids and levels, the snap engine, the command line, arrays, generators, DXF/IFC/SAF interchange, the model doctor and the nomenclature.
+---
+
+import { Card, CardGrid, Steps } from "@astrojs/starlight/components";
+
+M21 turns modelling into a CAD-speed workflow: a complete hall at typing speed, with equilibrium checks and a one-click nomenclature.
+
+## Grids, levels and snaps
+
+- **Grids** (`A, B…` / `1, 2…`) and **levels** are first-class entities: moving an axis drags the attached nodes.
+- The **snap engine v2** covers 12 configurations (node, endpoint, midpoint, intersection, perpendicular, parallel, extension, grid, polar, ortho, center, nearest) with priority and visual cues.
+- The **command line** accepts AutoCAD coordinates (`@3,0,0`, `6<45`, spherical) — the decimal separator is a dot.
+
+## Fast editing and generators
+
+<Steps>
+1. **Continuous draw**: polylines → members with the default section, close and undo-last-segment.
+2. **Move / copy / rotate / mirror**: attached loads and supports follow the copies.
+3. **Arrays** linear, polar and along path: 10 hall frames in one command.
+4. **Generators**: duopitch portal halls, Pratt/Howe/Warren/bow-string trusses, footbridges, mezzanines, RC frames — every generation passes the validity proptest.
+5. **Sections**: welded PRS I-profiles and boxes at 1e-9, tapered members (`TaperedSpec`), the polygonal section editor (Green's theorem + a Poisson solve for `J`).
+</Steps>
+
+## CAD/BIM interchange
+
+The DXF v2 import detects units (`$INSUNITS`), maps layers to sections (wizard), explodes blocks, chords arcs and **lists every skipped entity**. IFC4 (analytical model and extruded geometry) and SAF round-trip on the 29 fixtures under `docs/fixtures/`.
+
+## Reliability
+
+- **Model doctor**: 15 defect families (mechanisms, duplicate nodes, zero-length, missing supports, unit anomalies) with fix-it buttons.
+- **Always-visible equilibrium banner**: applied ΣF vs ΣR, error when the residual exceeds 1e-6.
+- **Nomenclature** CSV/XLSX: the total mass equals the solver mass to 1e-9; paint quantities (`Am/V`) and weights per level with the centre of gravity.

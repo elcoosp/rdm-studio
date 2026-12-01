@@ -1,0 +1,87 @@
+{
+ "model": {
+  "nodes": [
+   {
+    "id": 1,
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   {
+    "id": 2,
+    "x": 0.0,
+    "y": 0.0,
+    "z": 5.0
+   },
+   {
+    "id": 3,
+    "x": 12.0,
+    "y": 0.0,
+    "z": 5.0
+   },
+   {
+    "id": 4,
+    "x": 12.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  ],
+  "beams": [
+   {
+    "id": 1,
+    "node_start": 1,
+    "node_end": 2,
+    "section": "IPE 200",
+    "material": "S235JR"
+   },
+   {
+    "id": 2,
+    "node_start": 2,
+    "node_end": 3,
+    "section": "IPE 200",
+    "material": "S235JR"
+   },
+   {
+    "id": 3,
+    "node_start": 3,
+    "node_end": 4,
+    "section": "IPE 200",
+    "material": "S235JR"
+   }
+  ],
+  "supports": [
+   {
+    "node": 1,
+    "locked": [
+     true,
+     true,
+     true,
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "node": 4,
+    "locked": [
+     false,
+     true,
+     true,
+     false,
+     false,
+     false
+    ]
+   }
+  ],
+  "loads": [
+   {
+    "case": "G",
+    "kind": "Nodal",
+    "node": 2,
+    "fz": -10000.0
+   }
+  ]
+ },
+ "name": "FX-SAF-01-portal",
+ "version": "1.1"
+}

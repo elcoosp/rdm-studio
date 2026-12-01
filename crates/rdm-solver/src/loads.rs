@@ -391,8 +391,8 @@ pub fn beam_case_load_local_indexed(
                     let depth = section.h.unwrap_or_else(|| section.a.sqrt());
                     let width = section.b.unwrap_or(depth);
                     let taper_scale = beam.taper_end_scale.unwrap_or(1.0).max(0.05);
-                    let depth_eff = depth * (1.0 + taper_scale) / 2.0;
-                    let width_eff = width * (1.0 + taper_scale) / 2.0;
+                    let depth_eff = depth * 1.0_f64.midpoint(taper_scale);
+                    let width_eff = width * 1.0_f64.midpoint(taper_scale);
                     if delta_tz.abs() > 0.0 && depth_eff > 0.0 {
                         let ei_kappa =
                             material.e * section.iy * THERMAL_ALPHA_STEEL * delta_tz / depth_eff;

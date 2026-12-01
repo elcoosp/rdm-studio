@@ -216,6 +216,8 @@ export function SpectralLogoCube({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const onSelectViewRef = useRef(onSelectView);
   onSelectViewRef.current = onSelectView;
+  const activeViewRef = useRef(activeView);
+  activeViewRef.current = activeView;
   const px = size ?? (mode === "viewcube" ? 74 : 96);
 
   useEffect(() => {
@@ -247,8 +249,13 @@ export function SpectralLogoCube({
     host.appendChild(renderer.domElement);
 
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
-    cam.position.set(7, 6, 7.5);
-    cam.lookAt(0, 0, 0);
+    if (mode === "viewcube") {
+      cam.position.set(0, 0, 12);
+      cam.lookAt(0, 0, 0);
+    } else {
+      cam.position.set(7, 6, 7.5);
+      cam.lookAt(0, 0, 0);
+    }
 
     const scene = new THREE.Scene();
     const ballScene = new THREE.Scene();
@@ -497,7 +504,11 @@ resize();
 const timer = new THREE.Timer();
 const v = new THREE.Vector3();
 const inv = new THREE.Matrix4();
-const defaultIsoQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.52, 0.68, 0.12, "YXZ"));
+const defaultIsoQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.55, -0.72, 0.0, "YXZ"));
+    const topXyQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0, "YXZ"));
+    const faceXzQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0, "YXZ"));
+    const sideYzQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0, "YXZ"));
+    const targetQuat = defaultIsoQuat.clone();
 let rafId = 0;
 let disposed = false;
 let firstFrame = true;
@@ -511,8 +522,20 @@ const loop = () => {
   const t = uTime.value;
 
       if (mode === "viewcube") {
-        const targetQ = syncQuaternionRef?.current ?? defaultIsoQuat;
-        group.quaternion.slerp(targetQ, reducedMotion ? 1 : 0.22);
+        const synced = syncQuaternionRef?.current;
+        const av = activeViewRef.current;
+        if (synced && (synced.x !== 0 || synced.y !== 0 || synced.z !== 0 || synced.w !== 1)) {
+          targetQuat.copy(synced);
+        } else if (av === "top-xy") {
+          targetQuat.copy(topXyQuat);
+        } else if (av === "face-xz") {
+          targetQuat.copy(faceXzQuat);
+        } else if (av === "side-yz") {
+          targetQuat.copy(sideYzQuat);
+        } else {
+          targetQuat.copy(defaultIsoQuat);
+        }
+        group.quaternion.slerp(targetQuat, reducedMotion ? 1 : 0.18);
       } else {
         if (!dragging) {
           spin(vx, vy);

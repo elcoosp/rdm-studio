@@ -34,6 +34,7 @@ import { useProjectStore, type BeamData, type NodeData } from "@/state/projectSt
 import { FamilyPills, familyOfDesignation, type FamilyName } from "@/components/FamilyPills";
 import { familyColorOf } from "@/viewport3d/BeamMeshes";
 import { CadToolbar } from "@/components/CadToolbar";
+import { M21StudioPanels } from "@/components/M21StudioPanels";
 import { StageContent, useStageSlot } from "@/state/stageStore";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { quickStartProject } from "@/state/projectStore";
@@ -736,6 +737,7 @@ function GeometryPage() {
           slot — it can no longer overlap the app header, the in-stage
           layer toolbar or the Iso|XY|XZ|YZ camera presets. */}
       <CadToolbar />
+      <M21StudioPanels />
       {/* M15 Part 2: Surface load tool button — appears when surfaces exist. */}
       {(project.structure.surfaces ?? []).length > 0 && (
         <button

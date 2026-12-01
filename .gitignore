@@ -58,3 +58,6 @@ apps/web/public/logo-rdm-studio.png
 apps/site/public/logo-rdm-studio.png
 apps/docs/public/logo.png
 apps/docs/src/assets/logo.png
+
+# Tauri v2 generated capability schemas
+apps/desktop/src-tauri/gen/

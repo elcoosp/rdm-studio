@@ -9,8 +9,8 @@ import {
   DialogHeader,
   DialogRoot,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+} from "@rdm-studio/ui/primitives";
+import { Input } from "@rdm-studio/ui/primitives";
 import { StatusBadge } from "@rdm-studio/ui/interior";
 import { useLicenseStore } from "@/state/licenseStore";
 import { trackProductEvent } from "@/lib/productTelemetry";

@@ -4,7 +4,7 @@ import { t } from "@lingui/core/macro";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { SegmentedControl, SliderDetents } from "@rdm-studio/ui/interior";
-import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
+import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import {
   feaClient,
   type InfluenceLineResult,

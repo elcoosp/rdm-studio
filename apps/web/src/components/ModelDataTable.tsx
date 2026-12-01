@@ -5,22 +5,22 @@ import { useLingui } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, ClipboardCopy, ClipboardPaste, Search, X } from "lucide-react";
 import { Badge } from "@rdm-studio/ui/primitives";
-import { DataTable } from "@/components/ui/data-table";
-import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
+import { DataTable } from "@rdm-studio/ui/primitives";
+import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import {
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxRoot,
-} from "@/components/ui/combobox";
+} from "@rdm-studio/ui/primitives";
 import {
   SelectContent,
   SelectItem,
   SelectRoot,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@rdm-studio/ui/primitives";
 import { IconTrash } from "@rdm-studio/ui/icons";
 import { useProjectStore, type BeamData, type NodeData } from "@/state/projectStore";
 import { useSelectedIds, useUpdateSearch } from "@/hooks/useStudioQuery";

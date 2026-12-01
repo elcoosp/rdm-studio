@@ -32,6 +32,12 @@ pub struct NoteInputs {
     pub free_texts: BTreeMap<ChapterId, Vec<String>>,
     /// Figures in print order (diagrams, deformed shapes, 3D views).
     pub figures: Vec<crate::model::Figure>,
+    /// M20.23 — `false` (summary): the annex lists every graph root;
+    /// `true` (full): each root is followed by its COMPLETE transitive
+    /// chain (formula, substituted values, inputs, clause) — the A3
+    /// landscape layout absorbs the page-count budget.
+    #[serde(default)]
+    pub annex_full: bool,
 }
 
 /// One verdict row of the conclusions / verifications chapters.
@@ -331,7 +337,7 @@ pub fn build_note(
             ChapterId::AnnexeTrace => {
                 // M20.23 — the full trace listing (page-count budget
                 // respected by the PDF layout).
-                vec![Block::Table {
+                let mut blocks = vec![Block::Table {
                     caption: locale_note_text(
                         locale,
                         "Annexe — racines du graphe de calcul (η par vérification)",
@@ -367,7 +373,129 @@ pub fn build_note(
                         })
                         .collect(),
                     repeat_header: true,
-                }]
+                }];
+                if inputs.annex_full {
+                    // M20.23 — FULL mode: every root is followed by its
+                    // complete transitive chain (check → formula →
+                    // substituted values → inputs → clause), each numeric
+                    // cell still bound to its graph node (G9).
+                    for root in &graph.roots {
+                        let Some(rdm_trace::Node::Check { key, .. }) = graph.get(root) else {
+                            continue;
+                        };
+                        let rows: Vec<Vec<Cell>> = graph
+                            .ancestors_of(root)
+                            .iter()
+                            .filter_map(|id| match graph.get(id) {
+                                Some(rdm_trace::Node::Check {
+                                    label, eta, passed, ..
+                                }) => Some(vec![
+                                    Cell::text(locale_label(locale, "Vérification", "Check")),
+                                    Cell::text(label.clone()),
+                                    Cell::traced(
+                                        locale.format_number(*eta, 3),
+                                        *eta,
+                                        "-",
+                                        id.clone(),
+                                    ),
+                                    Cell::text(if *passed {
+                                        locale.label("verdict_ok").to_owned()
+                                    } else {
+                                        locale.label("verdict_ko").to_owned()
+                                    }),
+                                ]),
+                                Some(rdm_trace::Node::Formula {
+                                    latex,
+                                    substituted,
+                                    result,
+                                    ..
+                                }) => {
+                                    // The substituted line is a TRACED cell
+                                    // bound to the formula's result node —
+                                    // never a hand-typed number (G9).
+                                    let value_cell = match graph.get(result) {
+                                        Some(rdm_trace::Node::Value { value, unit, .. }) => {
+                                            Cell::traced(
+                                                substituted.clone(),
+                                                *value,
+                                                unit,
+                                                result.clone(),
+                                            )
+                                        }
+                                        _ => Cell::text(format!("= {latex}")),
+                                    };
+                                    Some(vec![
+                                        Cell::text(locale_label(locale, "Formule", "Formula")),
+                                        Cell::text(latex.clone()),
+                                        value_cell,
+                                        Cell::text(String::new()),
+                                    ])
+                                }
+                                Some(
+                                    rdm_trace::Node::Value {
+                                        label, value, unit, ..
+                                    }
+                                    | rdm_trace::Node::Input {
+                                        label, value, unit, ..
+                                    },
+                                ) => Some(vec![
+                                    Cell::text(locale_label(
+                                        locale,
+                                        if matches!(
+                                            graph.get(id),
+                                            Some(rdm_trace::Node::Value { .. })
+                                        ) {
+                                            "Grandeur"
+                                        } else {
+                                            "Donnée"
+                                        },
+                                        if matches!(
+                                            graph.get(id),
+                                            Some(rdm_trace::Node::Value { .. })
+                                        ) {
+                                            "Quantity"
+                                        } else {
+                                            "Input"
+                                        },
+                                    )),
+                                    Cell::text(label.clone()),
+                                    Cell::traced(
+                                        locale.format_number(*value, 4),
+                                        *value,
+                                        unit,
+                                        id.clone(),
+                                    ),
+                                    Cell::text(unit.clone()),
+                                ]),
+                                Some(rdm_trace::Node::Clause {
+                                    reference, title, ..
+                                }) => Some(vec![
+                                    Cell::text(locale_label(locale, "Clause", "Clause")),
+                                    Cell::text(reference.clone()),
+                                    Cell::text(title.clone()),
+                                    Cell::text(String::new()),
+                                ]),
+                                None => None,
+                            })
+                            .collect();
+                        blocks.push(Block::Table {
+                            caption: locale_note_text(
+                                locale,
+                                &format!("Chaîne de traçabilité — {key}"),
+                                &format!("Traceability chain — {key}"),
+                            ),
+                            header: vec![
+                                locale_label(locale, "Étape", "Step"),
+                                locale_label(locale, "Désignation", "Designation"),
+                                locale_label(locale, "Valeur / expression", "Value / expression"),
+                                locale_label(locale, "Unité / verdict", "Unit / verdict"),
+                            ],
+                            rows,
+                            repeat_header: false,
+                        });
+                    }
+                }
+                blocks
             }
         };
         chapters.push(chapter(entry.id, blocks));
@@ -387,15 +515,12 @@ pub fn build_note(
 
 /// Free-text blocks of a chapter, wrapped as [`Block::FreeText`] (M20.29).
 fn free_text_blocks(free_texts: &BTreeMap<ChapterId, Vec<String>>, id: ChapterId) -> Vec<Block> {
-    free_texts
-        .get(&id)
-        .map(|texts| {
-            texts
-                .iter()
-                .map(|text| Block::FreeText { text: text.clone() })
-                .collect()
-        })
-        .unwrap_or_default()
+    free_texts.get(&id).map_or_default(|texts| {
+        texts
+            .iter()
+            .map(|text| Block::FreeText { text: text.clone() })
+            .collect()
+    })
 }
 
 fn locale_note_text(locale: NoteLocale, fr: &str, en: &str) -> String {
@@ -471,6 +596,7 @@ mod tests {
                 vec!["Observation: vérification des soudures conseillée.".to_owned()],
             )]),
             figures: Vec::new(),
+            annex_full: false,
         }
     }
 

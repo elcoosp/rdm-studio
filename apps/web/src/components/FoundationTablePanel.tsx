@@ -222,9 +222,6 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
       onOpenChange={(next) => (next ? undefined : onClose())}
       title={t`Tableau des fondations — descente de charges`}
       size="lg"
-      headerExtra={
-        <span className="font-data ml-2 text-[12px] text-ink-muted">M16.34</span>
-      }
     >
       <div className="flex flex-col">
           <div className="mb-2 flex flex-wrap items-center gap-2">

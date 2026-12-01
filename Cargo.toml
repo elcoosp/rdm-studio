@@ -3,6 +3,8 @@ resolver = "2"
 members = [
     "crates/rdm-model",
     "crates/rdm-eurocode",
+    "crates/rdm-trace",
+    "crates/rdm-note",
     "crates/rdm-mesh",
     "crates/rdm-dyn",
     "crates/rdm-foundation",

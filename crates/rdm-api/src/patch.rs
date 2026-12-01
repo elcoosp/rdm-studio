@@ -1121,7 +1121,7 @@ mod tests {
             Err(PatchError::DuplicateSupport { id: 1 })
         ));
         apply_patch(&mut s, &mut arena, outcome.inverse).expect("undo");
-        assert!(s.supports.is_empty());
+        assert_eq!(s.supports.len(), 0);
     }
 
     #[test]

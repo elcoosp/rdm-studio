@@ -471,7 +471,7 @@ mod tests {
             .query_case_solution(LoadCase::Permanent)
             .expect("cached");
         assert_eq!(handle.stats().cache_hits, 1);
-        assert_eq!(Arc::ptr_eq(&first, &again), true);
+        assert!(Arc::ptr_eq(&first, &again));
         // Load edit (M19.12): results dropped, factorization kept.
         let outcome = handle.apply_patch(tip_load(-1_000.0)).expect("patch");
         assert_eq!(outcome.dirty, DirtyKind::Loads);
@@ -520,7 +520,7 @@ mod tests {
         handle.undo(outcome.inverse).expect("undo");
         assert_eq!(handle.model_hash(), hash_before);
         let structure = handle.structure();
-        assert!(structure.loads.is_empty());
+        assert_eq!(structure.loads.len(), 0);
         assert_eq!(structure.next_ids.load, 2, "allocator observed the id");
     }
 
@@ -551,7 +551,7 @@ mod tests {
         assert_eq!(summary.counts.members, 1);
         assert_eq!(summary.model_hash.len(), 64);
         let stamp = handle.repro_stamp();
-        assert!(!stamp.solver_version.is_empty());
+        assert_ne!(stamp.solver_version, "");
         assert_eq!(stamp.model_hash, summary.model_hash);
         assert_eq!(stamp.pack_hashes.len(), 4, "all normative data packs");
     }

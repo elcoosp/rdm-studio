@@ -339,13 +339,8 @@ pub fn optimize_sections(project_json: &str, candidates_json: &str) -> ApiResult
             } else {
                 candidates.clone()
             };
-        let opt = rdm_eurocode::optimize_group(
-            &demand,
-            &pool,
-            fy,
-            structure.settings.national_annex,
-            10,
-        );
+        let opt =
+            rdm_eurocode::optimize_group(&demand, &pool, fy, structure.settings.national_annex, 10);
         groups.push(OptimizedGroupDto {
             beam_ids: members.iter().map(|(_, id, _)| *id).collect(),
             is_group: group_name.is_some(),

@@ -42,7 +42,7 @@ test("M13.1 Nouveautés dialog: timeline, GitHub pill, watermark & spotlight tou
   // optimizer card closes the modal, navigates to /results?modal=optim and
   // launches the 2-step driver.js spotlight popover.
   await page.getByTestId("whats-new-version-v2.5.0").click();
-  const card = modal.locator('[data-testid={TEST_IDS.whatsNewCard}]', {
+  const card = modal.locator(`[data-testid="${TEST_IDS.whatsNewCard}"]`, {
     hasText: "Groupes de membres",
   });
   await card.getByTestId(TEST_IDS.whatsNewCta).click();

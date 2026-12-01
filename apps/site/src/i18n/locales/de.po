@@ -2188,7 +2188,7 @@ msgstr "Ausnutzung η"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.cta"
-msgstr "Desktop-App herunterladen (v2.8)"
+msgstr "Desktop-App herunterladen"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx

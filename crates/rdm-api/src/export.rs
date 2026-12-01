@@ -3,8 +3,6 @@
 //! STEP / IGES) wireframe import and the in-engine closed-form validation
 //! suite runner. Extracted from `bindings/rdm-wasm/src/lib.rs`.
 
-use std::collections::BTreeMap;
-
 use crate::support::{ApiFault, ApiResult, MAX_CAD_BYTES};
 
 /// v2.0.2: migrates a legacy `.rdm` payload to the canonical v2 JSON
@@ -118,22 +116,7 @@ pub fn import_cad_structure(
     let structure = rdm_model::Structure {
         nodes,
         beams,
-        supports: Vec::new(),
-        loads: Vec::new(),
-        sections: BTreeMap::new(),
-        materials: BTreeMap::new(),
-        settings: rdm_model::ModelSettings::default(),
-        load_cases: Vec::new(),
-        groups: Vec::new(),
-        levels: Vec::new(),
-        custom_sections: Vec::new(),
-        surfaces: Vec::new(),
-        surface_loads: Vec::new(),
-        line_supports: Vec::new(),
-        next_ids: rdm_model::project::NextIds::default(),
-        hinges: Vec::new(),
-        stages: Vec::new(),
-        self_weight_enabled: true,
+        ..rdm_model::Structure::default()
     };
     let project = rdm_model::ProjectFile {
         version: 1,

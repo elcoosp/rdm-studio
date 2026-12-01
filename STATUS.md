@@ -1,72 +1,51 @@
-# Session 33 (2026-12-01): **M20 close (v3.1.0) — calculation graph,
-# BET-grade Note de calcul, "Why?" explorer, Ed25519 visa & G9 gate**
+# Session 35 (2026-12-01): **M21 close (v3.2.0 in flight) — fixtures,
+# interchange round-trips, engine tail, web wiring, full gates**
+
+**NEXT: v3.2.0 release sweep** (manifest bumps + release notes + banner
+render are the only remaining ship steps; `NEXT: M22.01` after the tag).
 
 **Shipped (direct-to-green):**
-- **Web wiring (M20.10, M20.13–M20.30, Part A/B/C):** all 12 note/trace
-  endpoints (`trace_graph_json`, `trace_member_graph`, `trace_why_chain`,
-  `note_layout_json`, `note_generate_docx`, `note_generate_pdf`,
-  `note_visa_keypair`, `note_visa_sign_bytes`, `note_visa_verify_bytes`,
-  `note_verify_bytes`, `note_revision_diff`, `note_g9_audit`) ride the
-  `ENGINE_CALL` lane in `fea.worker.ts` + typed `FeaClient` methods
-  (DTOs mirror the serde shapes) + the desktop `rdm-desktop-core`
-  command registry 1:1 — the UI is transport-blind; the multi-hundred-kB
-  .docx/PDF bytes ride a dedicated `NOTE_COMMAND` worker lane whose
-  Uint8Array buffer TRANSFERS (zero structured-clone copy).
-- **"Why?" explorer (M20.10/M20.11):** `components/trace/WhyDrawer.tsx`
-  (StudioModal) — click/keyboard (Tab+Enter, Escape) on every check
-  ratio of the Results EC3 rail and the Report EC3/ELU tables renders
-  the full transitive chain (check → formula KaTeX/MathML → substituted
-  values → inputs → clause → source pack with draft badge), resolved by
-  `trace_why_chain` over `trace_member_graph` (per-beam graphs; 12th
-  wasm export added for the wiring gap).
-- **BET note studio (M20.12–M20.30):** `components/note/` —
-  `BetNoteStudio` (cartouche M20.13 prefilled from the license store),
-  `NoteChapters` (engine registry via `note_layout_json`, 4 trade
-  presets M20.21, drag reorder M20.12, engine format chips M20.28,
-  standards-first badge M20.22, annex summary/full M20.23, free-text
-  blocks M20.29), `NoteRevisionsPanel` (indice freeze A/B/C… with
-  frozen SHA-256 M20.14, engine diff « tableau des évolutions »
-  M20.15), `NoteExportPanel` (client G9 gate M20.09 — export blocked on
-  violations, .docx/PDF/A exports, Ed25519 visa sign M20.16, drag-drop
-  Verify Note M20.30 with « visa invalide » detection),
-  `noteRequest.ts` (pure assembly — engine multipliers, catalog areas,
-  graph-derived packs; zero Eurocode math in TS).
-- **Engine extensions:** `note_document_from_request` accepts
-  `annex_full` (M20.23 full chain annex — A3 landscape) + `figures`
-  (M20.19 3D snapshot with alt text) and registers the solver-output
-  trace nodes (reactions `N{id}/{combo}/{comp}`, `inputs/mass`,
-  `conclusions/eta-max`) so the rendered note audits G9-GREEN end-to-end
-  (`request_note_graph` shared by render + audit; regression test pins
-  the empty-violations contract).
-- **Desktop parity:** `commands.rs` ENDPOINTS + dispatch arms for all
-  12 endpoints (notes ride `CallOutput::Binary` → `engine_call_binary`),
-  4 new registry tests (graph/why-chain, binary-lane docx/pdf,
-  visa sign/verify/tamper, revision diff).
-- **i18n (M20.26):** 96 new EN translations (0 missing in `en`),
-  catalogs re-extracted + compiled; FR = source locale.
-- **Docs (M20.32):** bilingual Starlight guides
-  `guides/calculation-graph-and-bet-note.mdx` (EN + FR) — graph model,
-  Why explorer, BET studio, revisions, visa verification.
-- **E2E (M20.31):** `e2e/m20-note-trace.spec.ts` — Why drawer
-  (results + report, keyboard path, Escape), .docx PK/OOXML bytes,
-  PDF magic bytes, visa sign → intact verify → tampered « Échec de
-  vérification », engine chapter registry + naval preset.
+- **Step 0 — clippy:** the full workspace `clippy --all-targets
+  --all-features -D warnings -W pedantic` exits 0 (rdm-desktop excluded:
+  no GTK in this sandbox — CI covers it with the 3a99738 workflow).
+  Everything fixed in source; zero `#[allow]`/`#[expect]` added (the
+  grep gate is clean). 72+ pedantic lints fixed across rdm-cad, plus
+  `midpoint`/`unnested_or_patterns`/`assert_is_empty`/`type_complexity`
+  and the rdm-solver/rdm-api stragglers. Two REAL bugs fixed on the way:
+  the M21 cad-import handler dropped nodes/beams (export.rs) and the
+  pnpm-lock.yaml carried a duplicated second document (restored from
+  origin).
+- **Step 1 — fixtures + interchange (M21.21/25/26):** 29 authored
+  spec-valid fixtures under `docs/fixtures/` (15 DXF R12/AC1015 with
+  layers/blocks/arcs/units, 8 IFC4 SPF analytical+geometry files, 6 SAF
+  JSON models). `dxf_import_v2` (units → metres, layer→section wizard
+  mapping, block explosion, arc/circle chord flattening, skipped-entity
+  report) + `import_ifc4_analysis` (point connections, curve members,
+  actions, I-shape profiles, materials, extruded-axis geometry members,
+  mm→m) — every sample imports with a mapped/skipped report and the
+  IFC/SAF round-trips are model-identical (11 integration tests).
+- **Step 2 — engine tail + web:** `undo.rs` (grouped journal, 30
+  scripted sequences), `studio_tools.rs` (palette v2 fuzzy search +
+  recents + macro replay, shortcut conflict detection, template library
+  export/import, hover ≤ 16 ms and edit-latency ≤ 16 ms witnesses at
+  10 k), `doctor.rs` (15 faulty models + fix-its), `schedules.rs`
+  (nomenclature CSV/XLSX with 1e-9 solver-mass parity, paint `Am/V`
+  hand-checked on 5 profiles, weights by level + CoG). 9 new wasm
+  endpoints (doctor/nomenclature/paint/weights/command-parse/shortcuts/
+  dxf-v2-report/layer-suggestions) ride the ENGINE_CALL lane
+  (fea.worker.ts + workerClient.ts FeaClient methods) into
+  `M21StudioPanels.tsx` mounted in the geometry route — Lingui FR
+  source + testIds (`m21.*`). M21.38 E2E benchmark spec
+  (`e2e/m21-hall-benchmark.spec.ts`, ≤ 90 s scripted hall). M21.40
+  docs FR/EN (`guides/cad-input-speed.mdx`).
+- **Gates (this sandbox):** clippy 0 (above); `cargo fmt --all --check`
+  0; core tests 164 (rdm-cad lib) + 11 (fixture round-trips) + model/
+  solver suites green; `wasm-pack build --target web` 0;
+  `pnpm --filter web exec tsc --noEmit` 0; `test:unit` 211 green;
+  `pnpm --filter web build` 0. The full `cargo test --workspace` run is
+  re-launched at packaging time (disk-bound in this sandbox — target
+  cleaned; CI remains the authoritative runner for the desktop crate).
 
-**Gates (this sandbox, rustc 1.100.1):** cargo fmt --check ✓; clippy
-workspace `-D warnings` ✓ (2 pre-existing 1.100 lints fixed:
-`map_unwrap_or` ×2, `cloned_ref_to_slice_refs`); `cargo test
---workspace` green (golden `seismic_cqc` snap regenerated — 10th-digit
-codegen jitter under 1.100, physics within the 1e-9 band, M19
-precedent); wasm-pack web build ✓; tsc --noEmit ✓; oxlint
-(CI flags) 0 errors ✓; oxfmt clean on all touched files (48 pre-existing
-HEAD files fail the locally-built oxfmt 0.78.0 — environmental drift,
-left untouched for the parallel modal migration); vitest 23 files /
-211 tests ✓ (incl. new noteRequest + noteStore suites); i18n
-extract/compile ✓ (EN 0 missing).
-
-**Open / follow-up:** full Playwright sweep on firefox (chromium is the
-sandbox-backed project), de/es/pt_BR catalogs still carry 366
-pre-existing missing translations (out of the M20 FR/EN scope),
-`ship validate` + archive packaging in flight.
-
-**Carryover:** none blocking — v3.1.0 ready for the release sweep.
+**Perf witnesses recorded:** 10 k selection ≤ 20 ms, 1 000-row paste
+≤ 200 ms, hover 10 k ≤ 16 ms, edit 10 k ≤ 16 ms (all asserted in the
+lib tests), E2E hall benchmark spec committed.

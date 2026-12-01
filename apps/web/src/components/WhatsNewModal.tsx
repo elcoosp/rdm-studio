@@ -12,7 +12,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
-import { ArrowUpRight, Search, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Search, Sparkles } from "lucide-react";
+import { Input } from "@rdm-studio/ui";
 import { StudioModal } from "@rdm-studio/ui/interior";
 import { IconFrame, IconLoad, IconPlay, IconReport, IconResults, IconSupport } from "./icons";
 import { trackProductEvent } from "@/lib/productTelemetry";
@@ -247,32 +248,31 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
     <StudioModal
       open
       onOpenChange={(next) => (next ? undefined : onClose())}
-      title={t`Nouveautés`}
+      title={t`Nouveautés de l'atelier`}
+      subtitle={t`Historique des versions, nouveautés ingénierie & visites guidées`}
+      icon={<Sparkles size={16} strokeWidth={1.6} aria-hidden />}
+      normBadge={currentVersion}
       size="lg"
+      bodyClassName="overflow-hidden p-0"
+      closeTestId="whats-new-close"
       testId="whats-new-modal"
     >
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:h-[560px] md:max-h-[80dvh] md:flex-row md:overflow-hidden">
+      <div className="flex h-[540px] max-h-[calc(90dvh-64px)] flex-col md:flex-row">
           {/* Left sidebar: version timeline + GitHub notes footer. */}
           <aside
             data-testid="whats-new-timeline"
-            className="flex w-full flex-col border-b border-hairline bg-canvas/60 md:w-[210px] md:shrink-0 md:border-b-0 md:border-r"
+            className="flex w-full shrink-0 flex-col border-b border-hairline bg-panel-subtle/70 md:w-[220px] md:border-b-0 md:border-r"
           >
-            <div className="flex items-center gap-2 px-4 pb-2 pt-4">
-              <Sparkles size={16} strokeWidth={1.5} className="text-accent" aria-hidden />
-              <span className="text-[13px] font-semibold text-ink-primary">
-                <Trans>Nouveautés</Trans>
-              </span>
-            </div>
-            <div className="px-3 pb-2">
-              <div className="flex items-center gap-1.5 rounded-md border border-hairline bg-panel px-2 py-1 focus-within:border-accent">
-                <Search size={12} className="shrink-0 text-ink-muted" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t`Rechercher…`}
-                  className="min-w-0 flex-1 bg-transparent text-[11px] text-ink-primary placeholder:text-ink-muted focus:outline-none"
-                />
-              </div>
+            <div className="border-b border-hairline p-3">
+              <Input
+                size="sm"
+                mono={false}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t`Rechercher…`}
+                aria-label={t`Rechercher dans les nouveautés`}
+                leadingAdornment={<Search size={13} />}
+              />
             </div>
             <div className="relative min-h-0 flex-1 overflow-y-auto px-2 py-1">
               {RELEASE_ORDER.map((version, index) => {
@@ -355,15 +355,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                   </a>
                 ) : null}
               </div>
-              <button
-                type="button"
-                aria-label={t`Fermer`}
-                data-testid="whats-new-close"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
-                onClick={onClose}
-              >
-                <X size={16} strokeWidth={1.5} aria-hidden />
-              </button>
+
             </div>
             <div className="grid grid-cols-1 gap-3 px-4 pb-5 pt-2 sm:grid-cols-2 sm:px-5">
               {(hits !== null ? hits.map((h) => h.c) : entry.cards).map((card) => (

@@ -1790,7 +1790,7 @@ function DockedInspector({
 
   return (
     <section
-      className="grid h-auto shrink-0 grid-cols-1 gap-3 overflow-hidden rounded-panel border border-hairline bg-panel p-2.5 lg:h-[220px] lg:grid-cols-[280px_1fr]"
+      className="grid h-auto shrink-0 grid-cols-1 gap-3 overflow-hidden rounded-panel border border-hairline bg-panel p-2.5 md:h-[220px] md:grid-cols-[260px_1fr] lg:grid-cols-[280px_1fr]"
       data-testid="docked-inspector"
     >
       <SectionCutCard

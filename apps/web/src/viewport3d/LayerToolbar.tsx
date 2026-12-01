@@ -47,7 +47,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
 
   return (
     <div
-      className="pointer-events-auto flex h-8 items-center gap-1 rounded-md border border-hairline bg-panel/95 px-1.5 shadow-xs backdrop-blur"
+      className="pointer-events-auto flex h-8 flex-wrap items-center gap-0.5 rounded-md border border-hairline bg-panel/95 px-1 shadow-xs backdrop-blur sm:flex-nowrap lg:gap-1 lg:px-1.5"
       data-testid="layer-toolbar"
     >
       <TooltipGroup>
@@ -115,7 +115,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
 
         <Tooltip label={t`Grille d'accrochage magnétique`} side="bottom">
           <div className="flex items-center gap-0.5 pl-0.5">
-            <MagneticSnap size={14} className="mr-0.5 text-ink-secondary" />
+            <MagneticSnap size={14} className="mr-0.5 hidden text-ink-secondary lg:inline" />
             {SNAP_STEPS.map(([value, label]) => (
               <button
                 key={value}
@@ -131,7 +131,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
                 {label}
               </button>
             ))}
-            <span className="font-data pl-0.5 text-[10px] text-ink-muted">mm</span>
+            <span className="font-data hidden pl-0.5 text-[10px] text-ink-muted lg:inline">mm</span>
           </div>
         </Tooltip>
 

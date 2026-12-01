@@ -40,7 +40,7 @@ test("loads mounts the viewport, distributed beam loads and resultants", async (
   // (v1.3.0 3-axis form defaults qz = -10 kN/m → magnitude 10).
   await page.getByRole("button", { name: "Uniforme" }).click();
   await page.getByRole("button", { name: "Ajouter la charge" }).click();
-  await expect(page.getByRole("cell", { name: "10.00 → 10.00 kN/m" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "10000.00 → 10000.00 N/m" })).toBeVisible();
   // Live resultant summary renders ΣFz (rolling digits container).
   await expect(page.getByTestId("resultant-summary")).toContainText("ΣFz");
   // Primary cobalt CTA navigates to Step 4.

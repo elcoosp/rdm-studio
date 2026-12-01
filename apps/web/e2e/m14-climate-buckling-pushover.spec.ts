@@ -27,6 +27,7 @@ test("M14.1 EN 1991 wind & snow generator produces and injects W/S loads", async
   // load the 18 m portal frame first — the default «Poutre démo» is a
   // horizontal 2-span beam with 0 vertical columns and 0 pitched slopes.
   await page.goto("/geometry?template=portal-frame");
+  await expect(page.getByTestId("project-title")).toContainText(/Portique/, { timeout: 15_000 });
   await page.goto("/loads");
   await expect(page.getByTestId("case-tabs")).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("open-climatic-loads").click();
@@ -47,6 +48,7 @@ test("M14.1 EN 1991 wind & snow generator produces and injects W/S loads", async
 
 test("M14.2 auto-buckling αcr classifies the frame and applies (ky, kz)", async ({ page }) => {
   await page.goto("/geometry?template=portal-frame");
+  await expect(page.getByTestId("project-title")).toContainText(/Portique/, { timeout: 15_000 });
   await page.goto("/results");
   await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("rail-tab-advanced").click();
@@ -62,6 +64,7 @@ test("M14.2 auto-buckling αcr classifies the frame and applies (ky, kz)", async
 
 test("M14.3 plastic pushover renders the capacity curve and hinge table", async ({ page }) => {
   await page.goto("/geometry?template=portal-frame");
+  await expect(page.getByTestId("project-title")).toContainText(/Portique/, { timeout: 15_000 });
   await page.goto("/results");
   await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("rail-tab-advanced").click();

@@ -120,6 +120,7 @@ export function TriadCameraSync({
  * smoothly to that elevation, or click the center hub for 3D Isometric.
  */
 export function OrientationTriad3D({
+  containerRef,
   nodes,
   controlsRef,
   runtimeRef,
@@ -127,6 +128,7 @@ export function OrientationTriad3D({
   cameraPreset,
   onSelectPreset,
 }: {
+  containerRef?: RefObject<HTMLDivElement | null>;
   nodes: NodeData[];
   controlsRef: RefObject<TriadControlsLike | null>;
   runtimeRef: RefObject<ViewportRuntime | null>;
@@ -135,6 +137,7 @@ export function OrientationTriad3D({
   onSelectPreset?: (preset: CameraPreset) => void;
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const rootOverlayRef = useRef<HTMLDivElement | null>(null);
   const syncQuatRef = useRef<THREE.Quaternion | null>(new THREE.Quaternion());
   const handlesRef = useRef<TriadDomHandles>({
     groups: {},
@@ -142,6 +145,40 @@ export function OrientationTriad3D({
     circles: {},
     texts: {},
   });
+
+  useEffect(() => {
+    let raf = 0;
+    const syncPos = () => {
+      const el = rootOverlayRef.current;
+      const host = containerRef?.current;
+      if (el !== null) {
+        if (host !== null && host !== undefined) {
+          const rect = host.getBoundingClientRect();
+          const hidden =
+            rect.width < 10 ||
+            rect.height < 10 ||
+            window.getComputedStyle(host).visibility === "hidden";
+          if (hidden) {
+            el.style.visibility = "hidden";
+            el.style.pointerEvents = "none";
+          } else {
+            el.style.visibility = "visible";
+            el.style.pointerEvents = "auto";
+            el.style.right = `${Math.max(8, window.innerWidth - rect.right + 14)}px`;
+            el.style.bottom = `${Math.max(8, window.innerHeight - rect.bottom + 36)}px`;
+          }
+        } else {
+          el.style.visibility = "visible";
+          el.style.pointerEvents = "auto";
+          el.style.right = "0px";
+          el.style.bottom = "48px";
+        }
+      }
+      raf = requestAnimationFrame(syncPos);
+    };
+    raf = requestAnimationFrame(syncPos);
+    return () => cancelAnimationFrame(raf);
+  }, [containerRef]);
 
   useEffect(() => {
     triadRef.current = handlesRef.current;
@@ -197,7 +234,9 @@ export function OrientationTriad3D({
 
   return (
     <div
-      className="pointer-events-auto absolute right-3.5 bottom-12 z-20 flex flex-col items-center select-none"
+      ref={rootOverlayRef}
+      style={{ visibility: "hidden" }}
+      className="pointer-events-auto fixed z-20 flex flex-col items-center select-none"
       data-testid="orientation-triad-3d"
     >
       <SpectralLogoCube

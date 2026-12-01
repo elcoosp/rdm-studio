@@ -47,7 +47,12 @@
       "import": "./dist/lib/cn.js",
       "default": "./dist/lib/cn.js"
     },
-    "./tokens-base.css": "./dist/tokens-base.css"
+    "./tokens-base.css": "./dist/tokens-base.css",
+    "./testIds": {
+      "types": "./dist/testIds.d.ts",
+      "import": "./dist/testIds.js",
+      "default": "./dist/testIds.js"
+    }
   },
   "scripts": {
     "build": "tsdown && cp src/tour.css dist/tour.css && cp src/tokens-base.css dist/tokens-base.css",

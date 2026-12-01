@@ -200,7 +200,7 @@ function ProjectTitle({ name }: { name: string }) {
       <button
         type="button"
         title="Renommer le projet"
-        className="hidden min-w-0 max-w-[220px] truncate rounded px-1 py-0.5 text-left text-[12px] font-medium text-ink-primary hover:bg-panel-subtle md:block"
+        className="hidden min-w-0 max-w-[160px] truncate rounded px-1 py-0.5 text-left text-[12px] font-medium text-ink-primary hover:bg-panel-subtle lg:block xl:max-w-[220px]"
         data-testid="project-title"
         onClick={() => {
           setDraft(name);
@@ -367,13 +367,13 @@ function StudioLayout() {
               type="button"
               aria-label="Galerie de projets"
               title="Galerie de projets"
-              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-panel-subtle hover:text-accent md:flex"
+              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-panel-subtle hover:text-accent lg:flex"
               onClick={() => setGalleryOpen(true)}
             >
               <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
             </button>
           </Tooltip>
-          <span className="hidden font-data text-ink-muted md:inline">/</span>
+          <span         className="hidden font-data text-ink-muted lg:inline">/</span>
           <ProjectTitle name={project.name} />
           <span className="font-data hidden shrink-0 text-[11px] text-ink-muted 2xl:inline">
             {nodeCount} nœuds · {beamCount} poutres
@@ -383,7 +383,7 @@ function StudioLayout() {
             crisp white active card + Cobalt text + 2px underline. */}
         <nav
           id="rdm-steps"
-          className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-2.5 overflow-hidden xl:gap-5 md:flex"
+          className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-1.5 overflow-hidden lg:gap-2.5 xl:gap-5 md:flex"
           aria-label="workflow"
         >
           {steps.map((step) => {
@@ -398,7 +398,7 @@ function StudioLayout() {
                 // accessible name «Étape N» (workflow, url-first,
                 // console-hygiene, real-world specs) while the visible text
                 // stays «N. Label» (v211-polish reads the text nodes).
-                aria-label={`Étape ${step.stepOrder}`}
+                aria-label={`Étape ${step.stepOrder} : ${step.mobileLabel}`}
                 className={`relative flex shrink-0 items-center gap-1.5 px-1 text-[13px] transition-colors ${
                   active ? "font-semibold text-accent" : "text-ink-secondary hover:text-ink-primary"
                 }`}
@@ -537,6 +537,7 @@ function StudioLayout() {
               <Link
                 key={step.path}
                 to={step.path}
+                aria-label={`Étape ${step.stepOrder} : ${step.mobileLabel}`}
                 className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] ${active ? "text-accent" : "text-ink-secondary"}`}
               >
                 {step.icon !== undefined ? <step.icon size={20} /> : null}

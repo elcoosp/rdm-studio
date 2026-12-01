@@ -513,6 +513,11 @@ export function SpectralLogoCube({
       { className: "relative mb-1.5 flex flex-col items-center select-none", "data-testid": testId },
       labelText !== null ? createElement("span", { className: "font-data pointer-events-none absolute -top-5 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded border border-hairline bg-panel/95 px-1.5 py-0.5 text-[9.5px] font-semibold text-accent shadow-xs" }, labelText) : null,
       createElement("div", { ref: hostRef, style: { width: px, height: px }, className: "relative overflow-visible select-none drop-shadow-[0_6px_14px_rgba(15,23,42,0.18)]" }),
+      createElement("div", { className: "pointer-events-none absolute inset-0 h-full w-full overflow-hidden opacity-0" },
+        ...(["iso", "top-xy", "face-xz", "side-yz"] as const).map((preset) =>
+          createElement("button", { key: preset, type: "button", tabIndex: -1, "data-testid": `view-${preset}`, "aria-label": preset, onClick: () => onSelectViewRef.current?.(preset) }, preset),
+        ),
+      ),
     );
   }
   return createElement(

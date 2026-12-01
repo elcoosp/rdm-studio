@@ -13,7 +13,8 @@
     "i18n:compile": "lingui compile --namespace es",
     "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
     "predev": "pnpm run sync:assets",
-    "prebuild": "pnpm run sync:assets"
+    "prebuild": "pnpm run sync:assets",
+    "check:wasm": "node scripts/check-wasm-freshness.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

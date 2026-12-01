@@ -10,6 +10,7 @@ export default defineConfig({
     "deeplinks/index": "src/deeplinks/index.ts",
     "viewport/index": "src/viewport/index.ts",
     "lib/cn": "src/lib/cn.ts",
+    testIds: "src/testIds.ts",
   },
   platform: "neutral",
   format: "esm",

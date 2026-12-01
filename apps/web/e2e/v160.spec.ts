@@ -51,7 +51,9 @@ test.describe("v1.6.0 — persistent 3D stage", () => {
     await page.setViewportSize({ width: 860, height: 900 });
     await page.goto("/geometry");
     const toolbar = page.getByTestId("layer-toolbar");
-    const presets = page.locator('[data-testid^="view-"]').last();
+    const presets = page.getByTestId("orientation-triad-3d");
+    await expect(toolbar).toBeVisible();
+    await expect(presets).toBeVisible();
     const toolbarBox = await toolbar.boundingBox();
     const presetBox = await presets.boundingBox();
     expect(toolbarBox).not.toBeNull();
@@ -88,6 +90,7 @@ test.describe("v1.6.0 — security audit", () => {
       dt.items.add(file);
       const target = document.body;
       const event = new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt });
+      Object.defineProperty(event, "dataTransfer", { value: dt });
       target.dispatchEvent(event);
     }, invalid);
     await expect(page.getByText(/Projet .rdm invalide/)).toBeVisible({ timeout: 15_000 });

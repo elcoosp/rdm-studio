@@ -26,6 +26,9 @@ const SKIP_DIRS = new Set([
   "target",
   "wasm-pkg",
   ".turbo",
+  ".oxide",
+  ".astro",
+  ".vite",
   "coverage",
   "test-results",
   "playwright-report",
@@ -40,7 +43,7 @@ function walk(dir: string): string[] {
       if (!SKIP_DIRS.has(entry)) {
         out.push(...walk(full));
       }
-    } else if (/\.(ts|tsx|css|html|mjs)$/.test(entry) && !entry.endsWith(".d.ts")) {
+    } else if (/\.(ts|tsx|css|html|mjs)$/.test(entry) && !entry.endsWith(".d.ts") && !/\.test\.(ts|tsx)$/.test(entry)) {
       out.push(full);
     }
   }

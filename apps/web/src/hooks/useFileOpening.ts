@@ -36,10 +36,13 @@ export async function openProjectOrCadFile(file: File): Promise<boolean> {
       // v2.0.2: legacy version-1 files migrate through the Rust
       // `migrate_to_v2` pass before the v2 schema gate.
       if (raw !== null && typeof raw === "object" && (raw as { version?: unknown }).version === 1) {
-        const migrated = await feaClient.migrateProjectJson(text);
-        // v2.1.1: the Rust migrate rejects malformed v1 payloads with a
-        // `{ kind: "Fault" }` OBJECT — surface the clean invalid-model
-        // toast instead of letting JSON.parse throw a cryptic TypeError.
+        let migrated: unknown;
+        try {
+          migrated = await feaClient.migrateProjectJson(text);
+        } catch {
+          toast.error(`Projet .rdm invalide : ${file.name}`);
+          return false;
+        }
         if (typeof migrated !== "string") {
           toast.error(`Projet .rdm invalide : ${file.name}`);
           return false;
@@ -88,8 +91,16 @@ export async function openProjectOrCadFile(file: File): Promise<boolean> {
  * remounts included) and silently miss the payload — module scope removes
  * the race entirely.
  */
+const extractDroppedFiles = (dt: DataTransfer | null): File[] => {
+  const files = Array.from(dt?.files ?? []);
+  if (files.length > 0) return files;
+  return Array.from(dt?.items ?? [])
+    .map((it) => it.getAsFile())
+    .filter((f): f is File => f !== null);
+};
+
 const isOurFile = (event: DragEvent): boolean =>
-  Array.from(event.dataTransfer?.files ?? []).some((file) =>
+  extractDroppedFiles(event.dataTransfer).some((file) =>
     /\.(rdm|dxf|step|stp|igs|iges)$/i.test(file.name),
   );
 const onDragOver = (event: DragEvent) => {
@@ -107,7 +118,7 @@ const onDrop = (event: DragEvent) => {
   }
   event.preventDefault();
   document.body.classList.remove("rdm-dragging");
-  for (const file of event.dataTransfer?.files ?? []) {
+  for (const file of extractDroppedFiles(event.dataTransfer)) {
     void openProjectOrCadFile(file);
   }
 };

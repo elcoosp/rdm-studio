@@ -36,7 +36,7 @@ function buildStages(): Stage[] {
   return [
     {
       to: "/geometry",
-      element: '#rdm-logo ~ button, button[aria-label="Galerie de projets"]',
+      element: '#rdm-logo, [data-testid="project-title"]',
       illustration: "/illustrations/tour-cad-import.png",
       title: t`Projets & Modèles paramétriques`,
       description: t`Ouvrez la galerie, chargez un modèle type ou importez une CAO .dxf / .step / .igs — le titre du projet est éditable en place (Entrée pour enregistrer).`,
@@ -153,6 +153,7 @@ export function OnboardingTour(): null {
               const next = stages[index];
               if (next === undefined) {
                 driverInstance?.destroy();
+                document.querySelector(".driver-popover-rdm")?.remove();
                 return;
               }
               go(next, () => driverInstance?.moveNext());

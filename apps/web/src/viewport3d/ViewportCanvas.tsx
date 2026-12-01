@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Canvas, useThree } from "@react-three/fiber";
 import { CameraControls, Grid } from "@react-three/drei";
 import { OrientationTriad3D, TriadCameraSync, type TriadDomHandles } from "./OrientationTriad3D";
@@ -327,6 +328,7 @@ export function ViewportCanvas({
   const { view: cameraPreset, setView: setCameraPreset } = useViewportParams();
   const controlsRef = useRef<CameraControlsImpl | null>(null);
   const triadRef = useRef<TriadDomHandles | null>(null);
+  const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const runtimeRef = useRef<ViewportRuntime | null>(null);
   const [runtimeReady, setRuntimeReady] = useState(0);
   // Stable callback: an inline arrow here re-runs the bridge effect on
@@ -442,14 +444,18 @@ export function ViewportCanvas({
               status bar and the left-side legends (fea/profile). */}
           <TriadCameraSync triadRef={triadRef} />
         </Canvas>
-        <OrientationTriad3D
+        {createPortal(
+          <OrientationTriad3D
+          containerRef={stageContainerRef}
           nodes={modelNodes}
           controlsRef={controlsRef}
           runtimeRef={runtimeRef}
           triadRef={triadRef}
           cameraPreset={cameraPreset}
           onSelectPreset={setCameraPreset}
-        />
+        />,
+          document.body,
+        )}
         {/* Snap reticle + cursor pill (DOM overlay, §8.3/§8.4). */}
         {nodes !== undefined && beams !== undefined ? (
           <SnapOverlay

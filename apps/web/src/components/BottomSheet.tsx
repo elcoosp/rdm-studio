@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ChevronUp, X } from "lucide-react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
@@ -30,6 +30,15 @@ export function BottomSheet({
   const isMobile = useMediaQuery("(max-width: 767px)");
   // v2.0.1: closed by default on phones — the handle click opens it.
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   if (!isMobile) {
     return (
@@ -82,7 +91,7 @@ export function BottomSheet({
               </div>
               {/* Content scrolls inside the visible slice; pb-6 keeps the last
                   widget above the tab bar zone. */}
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-24">
+              <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-4 pb-24">
                 {children}
               </div>
             </div>

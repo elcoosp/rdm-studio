@@ -48,7 +48,7 @@ const ALLOWED_PREFIXES: [&str; 34] = [
     "fs:allow-read-dir",
     "fs:allow-read-meta",
     // Reveal exported files in the OS file manager (M18.17).
-    "opener:reveal-item-in-dir",
+    "opener:allow-reveal-item-in-dir",
     "opener:default",
     // Window state restore (M18.16) — local only.
     "window-state:default",

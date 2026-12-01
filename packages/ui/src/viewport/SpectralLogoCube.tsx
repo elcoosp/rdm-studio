@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, type DependencyList, type ReactElement, type RefObject } from "react";
+import { createElement, useEffect, useRef, useState, type DependencyList, type ReactElement, type RefObject } from "react";
 import * as THREE from "three";
 
 export type SpectralCubeViewPreset = "iso" | "top-xy" | "face-xz" | "side-yz";
@@ -214,6 +214,7 @@ export function SpectralLogoCube({
   testId = "spectral-logo-cube",
 }: SpectralLogoCubeProps): ReactElement {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const [hoveredFace, setHoveredFace] = useState<SpectralCubeViewPreset | null>(null);
   const onSelectViewRef = useRef(onSelectView);
   onSelectViewRef.current = onSelectView;
   const activeViewRef = useRef(activeView);
@@ -249,13 +250,8 @@ export function SpectralLogoCube({
     host.appendChild(renderer.domElement);
 
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
-    if (mode === "viewcube") {
-      cam.position.set(0, 0, 12);
-      cam.lookAt(0, 0, 0);
-    } else {
-      cam.position.set(7, 6, 7.5);
-      cam.lookAt(0, 0, 0);
-    }
+    cam.position.set(7, 6, 7.5);
+    cam.lookAt(0, 0, 0);
 
     const scene = new THREE.Scene();
     const ballScene = new THREE.Scene();
@@ -522,8 +518,7 @@ const loop = () => {
   const t = uTime.value;
 
       if (mode === "viewcube") {
-        const synced = syncQuaternionRef?.current;
-        group.quaternion.copy(synced ?? defaultIsoQuat);
+        group.quaternion.identity();
       } else {
         if (!dragging) {
           spin(vx, vy);
@@ -593,30 +588,122 @@ const loop = () => {
   }, new Array(mode) as DependencyList);
 
   if (mode === "viewcube") {
+    const highlighted = hoveredFace ?? activeView ?? "iso";
+    const selectFace = (preset: SpectralCubeViewPreset) => {
+      onSelectViewRef.current?.(preset);
+    };
+    const faceLabel =
+      highlighted === "top-xy"
+        ? "XY · Dessus"
+        : highlighted === "face-xz"
+          ? "XZ · Face"
+          : highlighted === "side-yz"
+            ? "YZ · Côté"
+            : "3D · Iso";
+
     return createElement(
       "div",
       {
         className: "mb-1.5 flex flex-col items-center select-none",
         "data-testid": testId,
-        title: title ?? "Cube 3D RDM Studio — clic face : XY (haut) · XZ (gauche) · YZ (droite) · double-clic : Iso",
+        title: title ?? "Cube 3D RDM Studio — cliquer une face (XY / XZ / YZ / Iso)",
       },
       createElement(
         "div",
         {
-          ref: hostRef,
           style: { width: px, height: px },
           className:
-            "relative overflow-visible select-none drop-shadow-[0_6px_14px_rgba(15,23,42,0.22)]",
+            "relative overflow-visible select-none drop-shadow-[0_6px_14px_rgba(15,23,42,0.18)]",
         },
-        createElement("img", {
-          src: fallbackSrc,
-          alt: "RDM Studio",
-          width: px,
-          height: px,
-          style: { opacity: 0 },
-          className: "pointer-events-none h-full w-full object-contain",
+        createElement("div", {
+          ref: hostRef,
+          className: "pointer-events-none absolute inset-0 h-full w-full",
         }),
+        createElement(
+          "svg",
+          {
+            viewBox: "0 0 100 100",
+            className: "absolute inset-0 h-full w-full overflow-visible",
+            role: "group",
+            "aria-label": "Sélecteur de vue 3D",
+          },
+          // Top face: XY (Dessus)
+          createElement("polygon", {
+            points: "50,11 86,31 50,51 14,31",
+            "data-testid": "view-top-xy",
+            role: "button",
+            tabIndex: 0,
+            "aria-label": "Vue Dessus XY",
+            fill: highlighted === "top-xy" ? "rgba(29, 78, 216, 0.22)" : "transparent",
+            stroke: highlighted === "top-xy" ? "#1D4ED8" : "transparent",
+            strokeWidth: highlighted === "top-xy" ? 2 : 0,
+            strokeLinejoin: "round",
+            className: "cursor-pointer transition-all duration-150",
+            onPointerEnter: () => setHoveredFace("top-xy"),
+            onPointerLeave: () => setHoveredFace(null),
+            onClick: () => selectFace("top-xy"),
+          }),
+          // Left face: XZ (Face)
+          createElement("polygon", {
+            points: "14,31 50,51 50,90 14,70",
+            "data-testid": "view-face-xz",
+            role: "button",
+            tabIndex: 0,
+            "aria-label": "Vue Face XZ",
+            fill: highlighted === "face-xz" ? "rgba(29, 78, 216, 0.22)" : "transparent",
+            stroke: highlighted === "face-xz" ? "#1D4ED8" : "transparent",
+            strokeWidth: highlighted === "face-xz" ? 2 : 0,
+            strokeLinejoin: "round",
+            className: "cursor-pointer transition-all duration-150",
+            onPointerEnter: () => setHoveredFace("face-xz"),
+            onPointerLeave: () => setHoveredFace(null),
+            onClick: () => selectFace("face-xz"),
+          }),
+          // Right face: YZ (Côté)
+          createElement("polygon", {
+            points: "50,51 86,31 86,70 50,90",
+            "data-testid": "view-side-yz",
+            role: "button",
+            tabIndex: 0,
+            "aria-label": "Vue Côté YZ",
+            fill: highlighted === "side-yz" ? "rgba(29, 78, 216, 0.22)" : "transparent",
+            stroke: highlighted === "side-yz" ? "#1D4ED8" : "transparent",
+            strokeWidth: highlighted === "side-yz" ? 2 : 0,
+            strokeLinejoin: "round",
+            className: "cursor-pointer transition-all duration-150",
+            onPointerEnter: () => setHoveredFace("side-yz"),
+            onPointerLeave: () => setHoveredFace(null),
+            onClick: () => selectFace("side-yz"),
+          }),
+          // Center vertex hub: 3D Iso
+          createElement("circle", {
+            cx: 50,
+            cy: 51,
+            r: 11,
+            "data-testid": "view-iso",
+            role: "button",
+            tabIndex: 0,
+            "aria-label": "Vue 3D Isométrique",
+            fill: highlighted === "iso" ? "rgba(29, 78, 216, 0.28)" : "rgba(255, 255, 255, 0.01)",
+            stroke: highlighted === "iso" ? "#1D4ED8" : "transparent",
+            strokeWidth: highlighted === "iso" ? 2 : 0,
+            className: "cursor-pointer transition-all duration-150",
+            onPointerEnter: () => setHoveredFace("iso"),
+            onPointerLeave: () => setHoveredFace(null),
+            onClick: () => selectFace("iso"),
+          }),
+        ),
       ),
+      hoveredFace !== null
+        ? createElement(
+            "span",
+            {
+              className:
+                "font-data mt-0.5 rounded border border-hairline bg-panel/95 px-1.5 py-0.5 text-[9.5px] font-semibold text-accent shadow-xs",
+            },
+            faceLabel,
+          )
+        : null,
     );
   }
 

@@ -67,7 +67,8 @@ export function BetNoteStudio(): ReactElement {
       </p>
       <SegmentedControl
         size="sm"
-        className="mb-3 w-full"
+        fullWidth
+        className="mb-3"
         label={t`Section note de calcul`}
         value={tab}
         onValueChange={(next) => setTab(next as typeof tab)}

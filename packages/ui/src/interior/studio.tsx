@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { cn } from "../lib/cn";
 import { Button } from "../primitives/Button";
@@ -27,6 +28,8 @@ export interface StudioModalProps {
   headerExtra?: ReactNode;
   footerLeft?: ReactNode;
   footerRight?: ReactNode;
+  bodyClassName?: string;
+  closeTestId?: string;
   testId?: string;
   children: ReactNode;
 }
@@ -36,7 +39,7 @@ const modalSizes = {
   md: "max-w-2xl rounded-lg",
   lg: "max-w-4xl rounded-lg",
   xl: "max-w-6xl rounded-lg",
-  full: "max-w-none rounded-none inset-3",
+  full: "h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] rounded-lg",
 };
 
 export function StudioModal({
@@ -50,6 +53,8 @@ export function StudioModal({
   headerExtra,
   footerLeft,
   footerRight,
+  bodyClassName,
+  closeTestId,
   testId,
   children,
 }: StudioModalProps) {
@@ -61,12 +66,12 @@ export function StudioModal({
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [open, onOpenChange]);
-  if (!open) {
+  if (!open || typeof document === "undefined") {
     return null;
   }
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-modal flex items-center justify-center bg-ink-primary/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-primary/35 p-4 backdrop-blur-[2px]"
       role="presentation"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -80,22 +85,26 @@ export function StudioModal({
         aria-label={title}
         data-testid={testId}
         className={cn(
-          "flex max-h-[100dvh] w-full flex-col border border-hairline bg-panel shadow-floating",
+          "flex max-h-[min(90dvh,880px)] w-full flex-col overflow-hidden border border-hairline bg-panel shadow-[0_20px_50px_rgba(15,23,42,0.16)]",
           modalSizes[size],
         )}
       >
-        <header className="flex items-center gap-3 border-b border-hairline px-4 py-3">
-          {icon !== undefined && <span className="text-accent">{icon}</span>}
+        <header className="flex shrink-0 items-center gap-3 border-b border-hairline bg-panel px-5 py-3.5">
+          {icon !== undefined && (
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-hairline bg-panel-subtle text-accent">
+              {icon}
+            </span>
+          )}
           <div className="min-w-0 flex-1">
-            <h2 className="text-title-sm font-semibold text-ink-primary">
+            <h2 className="truncate text-[14px] font-semibold tracking-tight text-ink-primary">
               {title}
             </h2>
             {subtitle !== undefined && (
-              <p className="text-caption text-ink-muted">{subtitle}</p>
+              <p className="truncate text-[12px] text-ink-muted">{subtitle}</p>
             )}
           </div>
           {normBadge !== undefined && (
-            <span className="font-data rounded-xs border border-hairline bg-panel-subtle px-1.5 py-0.5 text-caption text-ink-secondary">
+            <span className="font-data shrink-0 rounded-xs border border-hairline bg-panel-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
               {normBadge}
             </span>
           )}
@@ -104,29 +113,32 @@ export function StudioModal({
             variant="ghost"
             size="icon-sm"
             aria-label="Fermer"
+            data-testid={closeTestId}
             onClick={() => onOpenChange(false)}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
               <path
                 d="M6 6l12 12M18 6L6 18"
                 stroke="currentColor"
-                strokeWidth="1.5"
+                strokeWidth="1.6"
+                strokeLinecap="round"
                 fill="none"
               />
             </svg>
           </Button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", bodyClassName)}>
           {children}
         </div>
         {(footerLeft !== undefined || footerRight !== undefined) && (
-          <footer className="flex items-center justify-between gap-3 border-t border-hairline px-4 py-3">
+          <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-hairline bg-panel-subtle/60 px-5 py-3">
             <div className="flex items-center gap-2">{footerLeft}</div>
             <div className="flex items-center gap-2">{footerRight}</div>
           </footer>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

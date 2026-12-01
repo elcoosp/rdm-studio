@@ -1,0 +1,57 @@
+---
+title: Vitesse de saisie CAO — grilles, accrochages et nomenclature
+description: Les outils M21 du dessinateur — grilles et niveaux, moteur d'accrochage, ligne de commande, arrays, générateurs, échange DXF/IFC/SAF, docteur du modèle et nomenclature.
+---
+
+import { Card, CardGrid, Steps } from "@astrojs/starlight/components";
+
+La vague M21 transforme la saisie : le bureau d'études modélise un hall
+complet à la vitesse d'un outil CAO, avec des vérifications d'équilibre
+et une nomenclature exportable en un clic.
+
+## Grilles, niveaux et accrochages
+
+- **Grilles** (`A, B…` / `1, 2…`) et **niveaux** sont des entités de
+  première classe : déplacer un axe entraîne les nœuds attachés.
+- Le **moteur d'accrochage v2** couvre 12 configurations (nœud,
+  extrémité, milieu, intersection, perpendiculaire, parallèle,
+  extension, grille, polaire, ortho, centre, plus proche) avec priorité
+  et repères visuels.
+- La **ligne de commande** accepte les coordonnées AutoCAD
+  (`@3,0,0`, `6<45`, sphériques) — le séparateur décimal est le point.
+
+## Édition rapide et générateurs
+
+<Steps>
+1. **Tracé continu** : polylignes → membres avec profil par défaut,
+   fermeture et « dernière segmentation » annulable.
+2. **Déplacer / copier / pivoter / symétrie** : les charges et appuis
+   attachés suivent les copies.
+3. **Arrays** linéaires, polaires et le long d'un chemin : 10 portiques
+   d'un hall en une commande.
+4. **Générateurs** : halls à cadre duopente, treillis Pratt/Howe/Warner/
+   arc, passerelles, mezzanines, cadres béton — chaque génération passe
+   le proptest de validité.
+5. **Sections** : profilés PRS soudés et caissons à 1e-9 près, membres
+   définissants (`TaperedSpec`), éditeur de sections polygonales
+   (théorème de Green + solve de Poisson pour `J`).
+</Steps>
+
+## Échange CAD/BIM
+
+L'import DXF v2 détecte les unités (`$INSUNITS`), mappe les calques vers
+les profilés (assistant), décompose les blocs, chordalise les arcs et
+**liste chaque entité ignorée**. IFC4 (modèle analytique et géométrie
+extrudée) et SAF font l'aller-retour sur les 29 éprouvettes de
+`docs/fixtures/`.
+
+## Fiabilité
+
+- **Docteur du modèle** : 15 familles de défauts (mécanismes, nœuds
+  doublons, zéro-longueur, appuis manquants, anomalies d'unités) avec
+  boutons de correction.
+- **Bandeau d'équilibre permanent** : ΣF appliqué vs ΣR, erreur si le
+  résidu dépasse 1e-6.
+- **Nomenclature** CSV/XLSX : la masse totale égale la masse solveur à
+  1e-9 près ; quantités de peinture (`Am/V`) et poids par niveau avec
+  centre de gravité.

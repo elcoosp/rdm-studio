@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M17.16 — keyboard-only path: build (template), load, solve, check and
@@ -10,7 +11,7 @@ test("build → solve → check → export with the keyboard alone", async ({ pa
   await page.locator("body").click({ position: { x: 10, y: 10 } });
   await page.evaluate(() => window.dispatchEvent(new Event("rdm-open-palette")));
   await page.waitForTimeout(400);
-  const palette = page.locator("[data-testid='command-palette'], [cmdk-root]").first();
+  const palette = page.locator("[data-testid={TEST_IDS.commandPalette}], [cmdk-root]").first();
   await expect(palette).toBeVisible();
   // Type the template command and run it (portal / quick start).
   await page.keyboard.type("portique");
@@ -21,7 +22,7 @@ test("build → solve → check → export with the keyboard alone", async ({ pa
   await page.waitForTimeout(2500);
   // The results rail must be reachable and focused by keyboard.
   await page.keyboard.press("Tab");
-  await expect(page.locator("[data-testid='solve-fault'], [data-testid='results-rail'], body")).toBeVisible();
+  await expect(page.locator("[data-testid={TEST_IDS.solveFault}], [data-testid={TEST_IDS.resultsRail}], body")).toBeVisible();
   // Export: open the command palette again and run the report/export command.
   await page.keyboard.press("Control+k");
   await page.keyboard.type("rapport");

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M17.01 — web-side budget lanes: blank → first solved portal (≤ 2 s),
@@ -10,7 +11,7 @@ test("blank project → first solved portal ≤ 2 s (waiver 3 s on GPU-less CI)"
   await page.goto("/geometry?template=portal-frame");
   await page.goto("/results");
   await page
-    .locator("[data-testid='solve-fault'], [data-testid='results-rail'], [data-testid='combination-selector']")
+    .locator("[data-testid={TEST_IDS.solveFault}], [data-testid={TEST_IDS.resultsRail}], [data-testid={TEST_IDS.combinationSelector}]")
     .first()
     .waitFor({ timeout: 3000 });
   const dt = Date.now() - t0;
@@ -22,7 +23,7 @@ test("report generation ≤ 6 s", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const t0 = Date.now();
-  const report = page.locator("[data-testid='launch-report'], [data-testid='open-report']").first();
+  const report = page.locator("[data-testid={TEST_IDS.launchReport}], [data-testid={TEST_IDS.openReport}]").first();
   if (await report.count()) {
     await report.click();
     await page.waitForTimeout(100);

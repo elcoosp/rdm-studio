@@ -2187,7 +2187,7 @@ msgstr "Taux η"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.cta"
-msgstr "Télécharger l'app Desktop (v2.8) →"
+msgstr "Télécharger l'app Desktop →"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx

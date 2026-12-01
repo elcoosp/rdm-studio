@@ -1,0 +1,299 @@
+//! M20.09 — the G9 traceability audit. The harness walks every table of
+//! the rendered note and asserts each numeric cell resolves to a valid
+//! trace id in the calculation graph. A hand-typed number in a non-free
+//! context is a G9 violation (the negative test pins the failure).
+
+use rdm_trace::Graph;
+
+use crate::model::{Block, Cell, NoteDocument};
+
+/// One G9 violation with its location.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct G9Violation {
+    /// Chapter id the violation sits in (snake_case).
+    pub chapter: String,
+    /// Block index inside the chapter.
+    pub block_index: usize,
+    /// Row / column inside the table (when applicable).
+    pub row: Option<usize>,
+    pub column: Option<usize>,
+    /// What went wrong.
+    pub reason: String,
+}
+
+impl G9Violation {
+    /// Renders the violation as an audit line.
+    #[must_use]
+    pub fn describe(&self) -> String {
+        match (self.row, self.column) {
+            (Some(row), Some(column)) => format!(
+                "G9: {}[block {}/table r{}c{}] — {}",
+                self.chapter, self.block_index, row, column, self.reason
+            ),
+            _ => format!(
+                "G9: {}[block {}] — {}",
+                self.chapter, self.block_index, self.reason
+            ),
+        }
+    }
+}
+
+/// Audits a note document against the graph: every traced cell must
+/// resolve to a node of the graph; free-text blocks are ignored ONLY
+/// because they are marked [`Block::FreeText`] (M20.29); a string cell
+/// inside a regular table that *looks numeric* is a violation (a
+/// hand-typed number must ride a trace id).
+///
+/// An empty violation list means the note is fully traceable (G9 green).
+#[must_use]
+pub fn audit_note(document: &NoteDocument, graph: &Graph) -> Vec<G9Violation> {
+    let mut violations = Vec::new();
+    for chapter in &document.chapters {
+        for (block_index, block) in chapter.blocks.iter().enumerate() {
+            match block {
+                Block::Table { rows, .. } => {
+                    for (row_index, row) in rows.iter().enumerate() {
+                        for (column_index, cell) in row.iter().enumerate() {
+                            match cell {
+                                Cell::Traced(value) => {
+                                    if graph.get(&value.trace_id).is_none() {
+                                        violations.push(G9Violation {
+                                            chapter: format!("{:?}", chapter.id),
+                                            block_index,
+                                            row: Some(row_index),
+                                            column: Some(column_index),
+                                            reason: format!(
+                                                "trace id {} absent from the graph",
+                                                value.trace_id
+                                            ),
+                                        });
+                                    }
+                                }
+                                Cell::Text(text) => {
+                                    if looks_numeric(&text.text) {
+                                        violations.push(G9Violation {
+                                            chapter: format!("{:?}", chapter.id),
+                                            block_index,
+                                            row: Some(row_index),
+                                            column: Some(column_index),
+                                            reason: format!(
+                                                "hand-typed number \"{}\" without a trace id",
+                                                text.text
+                                            ),
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Block::Formula { trace_id, .. } => {
+                    if let Some(id) = trace_id
+                        && graph.get(id).is_none()
+                    {
+                        violations.push(G9Violation {
+                            chapter: format!("{:?}", chapter.id),
+                            block_index,
+                            row: None,
+                            column: None,
+                            reason: format!("formula trace id {id} absent from the graph"),
+                        });
+                    }
+                }
+                // M20.29: free-text blocks are excluded from traceability
+                // by design — no audit, the marker prints in the engines.
+                Block::FreeText { .. } | Block::Heading { .. } | Block::Figure { .. } => {}
+                Block::Paragraph { text } => {
+                    // Paragraphs must not smuggle raw numbers either: a
+                    // numeric-only paragraph body is a violation.
+                    if looks_numeric(text) {
+                        violations.push(G9Violation {
+                            chapter: format!("{:?}", chapter.id),
+                            block_index,
+                            row: None,
+                            column: None,
+                            reason: "numeric-only paragraph outside the graph".to_owned(),
+                        });
+                    }
+                }
+            }
+        }
+    }
+    violations
+}
+
+/// Detects numeric-only strings (« 12,5 », « 0.87 » — numbers belong to
+/// the graph, never to free text).
+fn looks_numeric(text: &str) -> bool {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let normalized = trimmed.replace(['\u{202f}', ' '], "");
+    let core = normalized
+        .trim_start_matches(['-', '+'])
+        .trim_end_matches(|c: char| c.is_alphabetic() || c == '%' || c == '·')
+        .replace(',', ".");
+    if core.is_empty() {
+        return false;
+    }
+    core.parse::<f64>().is_ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::chapters::ChapterId;
+    use crate::i18n::NoteLocale;
+    use crate::model::{ChapterContent, NoteDocument, PackListing};
+    use rdm_trace::{GraphBuilder, GraphMeta, SourceRef};
+
+    fn meta() -> GraphMeta {
+        GraphMeta {
+            model_hash: "m9".to_owned(),
+            stamp: "v3.1.0|m9".to_owned(),
+        }
+    }
+
+    fn graph_with_cell_value() -> Graph {
+        let mut builder = GraphBuilder::new(meta());
+        let input = builder.input(
+            "inputs/N1/rz",
+            "Réaction N1",
+            42.0e3,
+            "N",
+            SourceRef::stable("model", "v3"),
+        );
+        let value = builder.value("results/N1/rz", "Rz N1", 42.0e3, "N", None);
+        let clause = builder.clause(
+            "model §résultats",
+            "Réactions",
+            SourceRef::stable("model", "v3"),
+        );
+        let formula = builder.formula(
+            "results/N1/rz-f",
+            "R = ΣP",
+            None,
+            "42,0",
+            value,
+            vec![input],
+            Some(clause.clone()),
+        );
+        builder.check_root(
+            "results/N1/rz",
+            "Réaction",
+            42.0e3,
+            1.0e9,
+            "N",
+            formula,
+            clause,
+        );
+        builder.build()
+    }
+
+    fn document_with(chapter_blocks: Vec<Block>) -> NoteDocument {
+        NoteDocument {
+            locale: NoteLocale::Fr,
+            cartouche: crate::cartouche::Cartouche::default(),
+            chapters: vec![ChapterContent {
+                id: ChapterId::Resultats,
+                blocks: chapter_blocks,
+            }],
+            model_hash: "m9".to_owned(),
+            repro_stamp: "v3.1.0|m9".to_owned(),
+            packs: vec![PackListing {
+                pack: "EN 1990".to_owned(),
+                version: "2002".to_owned(),
+                draft: false,
+                hash: None,
+            }],
+            indice: "A".to_owned(),
+            evolutions: Vec::new(),
+        }
+    }
+
+    /// G9 green: traced cells resolve, free text with prose passes.
+    #[test]
+    fn traced_table_passes_the_audit() {
+        let graph = graph_with_cell_value();
+        let doc = document_with(vec![Block::Table {
+            caption: "Réactions".to_owned(),
+            header: vec!["Appui".to_owned(), "Rz (kN)".to_owned()],
+            rows: vec![vec![
+                Cell::text("N1"),
+                Cell::traced("42,0", 42.0e3, "kN", graph.roots[0].clone()),
+            ]],
+            repeat_header: true,
+        }]);
+        assert_eq!(audit_note(&doc, &graph).len(), 0);
+    }
+
+    /// G9 red: a hand-typed number (no trace id) fails, with location.
+    #[test]
+    fn hand_typed_number_fails_the_audit() {
+        let graph = graph_with_cell_value();
+        let doc = document_with(vec![Block::Table {
+            caption: "Réactions".to_owned(),
+            header: vec!["Appui".to_owned(), "Rz (kN)".to_owned()],
+            rows: vec![vec![Cell::text("N1"), Cell::text("42,0")]],
+            repeat_header: true,
+        }]);
+        let violations = audit_note(&doc, &graph);
+        assert_eq!(violations.len(), 1);
+        assert!(violations[0].describe().contains("hand-typed number"));
+        assert!(violations[0].describe().contains("r0c1"));
+    }
+
+    /// G9 red: a trace id absent from the graph fails.
+    #[test]
+    fn unmapped_trace_id_fails_the_audit() {
+        let graph = graph_with_cell_value();
+        let doc = document_with(vec![Block::Table {
+            caption: "Réactions".to_owned(),
+            header: vec!["Rz (kN)".to_owned()],
+            rows: vec![vec![Cell::traced(
+                "42,0",
+                42.0e3,
+                "kN",
+                "missing-id".to_owned(),
+            )]],
+            repeat_header: true,
+        }]);
+        let violations = audit_note(&doc, &graph);
+        assert_eq!(violations.len(), 1);
+        assert!(violations[0].describe().contains("absent from the graph"));
+    }
+
+    /// M20.29: marked free-text blocks are the ONLY ignored blocks.
+    #[test]
+    fn free_text_blocks_are_ignored_marked_blocks_only() {
+        let graph = graph_with_cell_value();
+        let doc = document_with(vec![
+            Block::FreeText {
+                text: "Note manuscrite : 42,0 kN mesuré sur site.".to_owned(),
+            },
+            Block::Paragraph {
+                text: "Le tableau ci-dessous résume les réactions d'appui.".to_owned(),
+            },
+        ]);
+        assert_eq!(audit_note(&doc, &graph).len(), 0);
+        // A numeric-only paragraph outside a free-text block violates G9.
+        let bad = document_with(vec![Block::Paragraph {
+            text: "42,0".to_owned(),
+        }]);
+        assert_eq!(audit_note(&bad, &graph).len(), 1);
+    }
+
+    /// Text cells that are not numeric never violate.
+    #[test]
+    fn prose_cells_never_violate() {
+        let graph = graph_with_cell_value();
+        let doc = document_with(vec![Block::Table {
+            caption: "Hypothèses".to_owned(),
+            header: vec!["Nom".to_owned()],
+            rows: vec![vec![Cell::text("Acier S235 — exigences du client")]],
+            repeat_header: false,
+        }]);
+        assert_eq!(audit_note(&doc, &graph).len(), 0);
+    }
+}

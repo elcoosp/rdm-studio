@@ -16,6 +16,7 @@ members = [
     "crates/rdm-desktop-core",
     "crates/rdm-vault",
     "bindings/rdm-wasm",
+    "apps/desktop/src-tauri",
 ]
 
 [workspace.package]

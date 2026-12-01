@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, extname } from "node:path";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 test.use({ serviceWorkers: "allow" });
 
@@ -66,7 +67,7 @@ test.describe("PWA deployment update prompt", () => {
       );
 
       // Initially no update toast should be shown.
-      await expect(page.getByTestId("update-prompt")).toHaveCount(0);
+      await expect(page.getByTestId(TEST_IDS.updatePrompt)).toHaveCount(0);
 
       // 2. Trigger a new Vercel deployment (sw.js bytes change on server).
       deployTag = "deploy-v2";
@@ -77,13 +78,13 @@ test.describe("PWA deployment update prompt", () => {
       });
 
       // 4. The non-intrusive update prompt must appear with the Reload button.
-      const prompt = page.getByTestId("update-prompt");
+      const prompt = page.getByTestId(TEST_IDS.updatePrompt);
       await expect(prompt).toBeVisible({ timeout: 15_000 });
       await expect(prompt).toContainText(/nouvelle version/i);
 
       // 5. Clicking Recharger sends SKIP_WAITING to the waiting SW and reloads onto v2.
       await prompt.getByRole("button", { name: /Recharger/i }).click();
-      await expect(page.getByTestId("update-prompt")).toHaveCount(0, { timeout: 15_000 });
+      await expect(page.getByTestId(TEST_IDS.updatePrompt)).toHaveCount(0, { timeout: 15_000 });
     } finally {
       server.close();
     }

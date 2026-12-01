@@ -4225,8 +4225,11 @@ version = "3.0.0"
 dependencies = [
  "approx 0.6.0-rc2",
  "dxf",
+ "proptest",
  "rdm-eurocode",
+ "rdm-mesh",
  "rdm-model",
+ "rdm-note",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -4423,6 +4426,7 @@ version = "3.0.0"
 dependencies = [
  "js-sys",
  "rdm-api",
+ "rdm-cad",
  "rdm-model",
  "rdm-note",
  "rdm-trace",

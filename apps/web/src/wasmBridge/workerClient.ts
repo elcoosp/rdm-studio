@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SurfaceData } from "@/state/projectStore";
 import type { WorkerRequest } from "./fea.worker";
-import {
-  MockEngineTransport,
-  WasmWorkerTransport,
-  type EngineTransport,
-} from "./engineTransport";
+import { MockEngineTransport, WasmWorkerTransport, type EngineTransport } from "./engineTransport";
 
 // ---------------------------------------------------------------------------
 // M16.13–M16.16 — chunked time-history dynamics (DYN_* priority lane).
@@ -562,7 +558,19 @@ export type EngineFn =
   | "handle_query_stats"
   | "handle_query_repro_stamp"
   | "handle_export_json"
-  | "handle_close";
+  | "handle_close"
+  // M20 — calculation graph & BET-grade note de calcul (the JSON lane;
+  // `note_generate_docx` / `note_generate_pdf` ride NOTE_COMMAND).
+  | "trace_graph_json"
+  | "trace_member_graph"
+  | "trace_why_chain"
+  | "note_layout_json"
+  | "note_visa_keypair"
+  | "note_visa_sign_bytes"
+  | "note_visa_verify_bytes"
+  | "note_verify_bytes"
+  | "note_revision_diff"
+  | "note_g9_audit";
 
 // ---------------------------------------------------------------------------
 // M18.20/M18.23 — .rdmx encrypted project container (rdm-vault facade)
@@ -819,6 +827,131 @@ export interface CompositeSectionResult {
   };
 }
 
+// ---------------------------------------------------------------------------
+// M20 — calculation graph, "Why?" chain, BET note, visa & revisions.
+// Every DTO mirrors the serde shape of `rdm-trace` / `rdm-note` 1:1.
+// ---------------------------------------------------------------------------
+
+/** Where a normative datum comes from (pack, edition, draft flag). */
+export interface SourceRefDto {
+  pack: string;
+  version: string;
+  annex?: string | null;
+  hash?: string | null;
+  draft: boolean;
+}
+
+/** One node of the calculation graph (tagged union on `kind`). */
+export type TraceNodeDto =
+  | {
+      kind: "input";
+      id: string;
+      key: string;
+      label: string;
+      value: number;
+      unit: string;
+      source: SourceRefDto;
+    }
+  | {
+      kind: "value";
+      id: string;
+      key: string;
+      label: string;
+      value: number;
+      unit: string;
+      origin?: string | null;
+    }
+  | {
+      kind: "formula";
+      id: string;
+      key: string;
+      latex: string;
+      ast?: unknown;
+      substituted: string;
+      result: string;
+      operands: string[];
+      clause?: string | null;
+    }
+  | { kind: "clause"; id: string; reference: string; title: string; source: SourceRefDto }
+  | {
+      kind: "check";
+      id: string;
+      key: string;
+      label: string;
+      eta: number;
+      limit: number;
+      unit: string;
+      passed: boolean;
+      formula: string;
+      clause: string;
+    };
+
+/** Graph metadata (model binding, repro stamp). */
+export interface GraphMetaDto {
+  model_hash: string;
+  stamp: string;
+}
+
+/** The full calculation graph (`trace_graph_json` / `trace_member_graph`). */
+export interface GraphDto {
+  nodes: Record<string, TraceNodeDto>;
+  roots: string[];
+  meta: GraphMetaDto;
+}
+
+/** The signed checker visa payload (`rdm_note::visa`). */
+export interface VisaDto {
+  payload: {
+    reference: string;
+    indice: string;
+    model_hash: string;
+    content_hash: string;
+    checker: string;
+    date: string;
+  };
+  signature_hex: string;
+  public_key_hex: string;
+}
+
+/** One G9 violation (`note_g9_audit`, empty = fully traceable). */
+export interface G9ViolationDto {
+  chapter: string;
+  block_index: number;
+  row: number | null;
+  column: number | null;
+  reason: string;
+}
+
+/** One « tableau des évolutions » row (`note_revision_diff`). */
+export type EvolutionDto =
+  | { kind: "changed_input"; key: string; from: number; to: number }
+  | { kind: "eta_shift"; key: string; from: number; to: number; shift: number }
+  | { kind: "mass_change"; from: number; to: number }
+  | { kind: "reaction_change"; key: string; from: number; to: number };
+
+/** One frozen note snapshot (inputs / η / mass / reactions keyed maps). */
+export interface NoteSnapshotDto {
+  inputs: Record<string, number>;
+  etas: Record<string, number>;
+  mass_kg: number;
+  reactions: Record<string, number>;
+}
+
+/** Ed25519 visa keypair derived from a 32-byte seed (`note_visa_keypair`). */
+export interface VisaKeypairDto {
+  publicKey: string;
+  secretKey: string;
+}
+
+/** One chapter entry of the engine-resolved note layout (M20.21/M20.28). */
+export interface ChapterLayoutEntryDto {
+  /** Chapter id (serde snake_case, mirrors `rdm_note::chapters::ChapterId`). */
+  id: string;
+  enabled: boolean;
+  /** Engine print format: `a4-portrait` | `a4-landscape` | `a3-landscape`. */
+  format: "a4-portrait" | "a4-landscape" | "a3-landscape";
+}
+
 interface LanePending {
   resolve: (value: unknown) => void;
   reject: (fault: SolveFault) => void;
@@ -967,7 +1100,9 @@ class FeaClient {
         | { type: "DYN_PROGRESS"; token: number; step: number; total_steps: number }
         | { type: "DYN_RESULT"; token: number; report: DynamicsResultDto }
         | { type: "DYN_FAULT"; token: number; fault: SolveFault }
-        | { type: "DYN_CANCELLED"; token: number };
+        | { type: "DYN_CANCELLED"; token: number }
+        | { type: "NOTE_BYTES_RESULT"; command: string; bytes: Uint8Array }
+        | { type: "NOTE_COMMAND_FAULT"; command: string; fault: SolveFault };
       // v1.8.0: lane messages bypass the ordered queue (priority lanes).
       if (data.type === "ENGINE_RESULT") {
         // M18.06: engine replies route through the injected transport
@@ -1057,6 +1192,10 @@ class FeaClient {
         resolveSafe(data.report, (v) => typeof v === "object" && v !== null);
       } else if (data.type === "PDF_RESULT") {
         resolveSafe(data.pdf, (v) => v instanceof Uint8Array);
+      } else if (data.type === "NOTE_BYTES_RESULT") {
+        resolveSafe(data.bytes, (v) => v instanceof Uint8Array);
+      } else if (data.type === "NOTE_COMMAND_FAULT") {
+        pending.onError(data.fault);
       } else if (
         data.type === "MODAL_FAULT" ||
         data.type === "STRESS_FAULT" ||
@@ -1354,9 +1493,7 @@ class FeaClient {
   // the typed seam the `handlePatch` bridge and the desktop transport use.
 
   /** Opens the handle (parse once on the Rust side): id + small summary. */
-  handleOpen(
-    projectJson: string,
-  ): Promise<{ handleId: number; summary: HandleSummaryDto }> {
+  handleOpen(projectJson: string): Promise<{ handleId: number; summary: HandleSummaryDto }> {
     return this.engineCall("handle_open", projectJson) as Promise<{
       handleId: number;
       summary: HandleSummaryDto;
@@ -1401,6 +1538,93 @@ class FeaClient {
   /** Closes the handle (drops the parsed model + caches). */
   handleClose(handleId: number): Promise<unknown> {
     return this.engineCall("handle_close", handleId);
+  }
+
+  // ---- M20 — calculation graph & BET-grade note de calcul -----------------
+  // The graph feeds the "Why?" drawer (M20.10) and the note studio (M20.12+)
+  // on both transports: the worker lane here, the identical endpoint ids in
+  // `rdm-desktop-core::commands` over Tauri IPC (transport-blind UI).
+
+  /** The merged full-note calculation graph of one project (M20.03–M20.08). */
+  traceGraph(project: unknown): Promise<GraphDto> {
+    return this.engineCall("trace_graph_json", project) as Promise<GraphDto>;
+  }
+
+  /** The EC3 member-check graph of ONE member (M20.03) — any beam index. */
+  traceMemberGraph(project: unknown, beamIndex: number): Promise<GraphDto> {
+    return this.engineCall("trace_member_graph", project, beamIndex) as Promise<GraphDto>;
+  }
+
+  /** M20.10 — the "Why?" transitive chain of one trace id (check → formula
+   * → substituted values → inputs → clause → source pack). */
+  traceWhyChain(graphJson: string, traceId: string): Promise<TraceNodeDto[]> {
+    return this.engineCall("trace_why_chain", graphJson, traceId) as Promise<TraceNodeDto[]>;
+  }
+
+  /** M20.21/M20.28 — the trade-preset chapter registry with the
+   * ENGINE-resolved print formats (never re-derived in the web layer). */
+  noteLayout(preset: string): Promise<ChapterLayoutEntryDto[]> {
+    return this.engineCall("note_layout_json", preset) as Promise<ChapterLayoutEntryDto[]>;
+  }
+
+  /** M20.16 — derives the checker visa Ed25519 keypair from a 32-byte seed. */
+  noteVisaKeypair(seedHex: string): Promise<VisaKeypairDto> {
+    return this.engineCall("note_visa_keypair", seedHex) as Promise<VisaKeypairDto>;
+  }
+
+  /** M20.16 — signs the note identity over the rendered document bytes. */
+  noteVisaSignBytes(
+    meta: { reference: string; indice: string; model_hash: string; checker: string; date: string },
+    documentBytes: Uint8Array,
+    seedHex: string,
+  ): Promise<VisaDto> {
+    return this.engineCall(
+      "note_visa_sign_bytes",
+      meta,
+      documentBytes,
+      seedHex,
+    ) as Promise<VisaDto>;
+  }
+
+  /** M20.16 — `false` ⇒ « visa invalide » (tampered or wrong key). */
+  noteVisaVerifyBytes(visa: VisaDto, documentBytes: Uint8Array): Promise<boolean> {
+    return this.engineCall("note_visa_verify_bytes", visa, documentBytes) as Promise<boolean>;
+  }
+
+  /** M20.30 — « verify note »: does the document embed THIS project's hash? */
+  noteVerifyBytes(documentBytes: Uint8Array, project: unknown): Promise<boolean> {
+    return this.engineCall("note_verify_bytes", documentBytes, project) as Promise<boolean>;
+  }
+
+  /** M20.15 — the automatic « tableau des évolutions » between two indices. */
+  noteRevisionDiff(from: NoteSnapshotDto, to: NoteSnapshotDto): Promise<EvolutionDto[]> {
+    return this.engineCall("note_revision_diff", from, to) as Promise<EvolutionDto[]>;
+  }
+
+  /** G9 client-side audit: empty list = every number traceable (M20.09). */
+  noteG9Audit(requestJson: string): Promise<G9ViolationDto[]> {
+    return this.engineCall("note_g9_audit", requestJson) as Promise<G9ViolationDto[]>;
+  }
+
+  /**
+   * M20.17/M20.20 — renders the BET note as native `.docx` / PDF/A bytes.
+   * The wasm path rides the dedicated `NOTE_COMMAND` lane (the Uint8Array
+   * buffer is TRANSFERRED, zero structured-clone copy); worker-less test
+   * environments fall back to the programmable mock transport.
+   */
+  noteDocument(
+    command: "note_generate_docx" | "note_generate_pdf",
+    requestJson: string,
+  ): Promise<Uint8Array> {
+    if (this.worker === null) {
+      return this.engineCall(command as EngineFn, requestJson) as Promise<Uint8Array>;
+    }
+    return new Promise<Uint8Array>((resolve, reject) => {
+      this.enqueue(
+        { type: "NOTE_COMMAND", command, requestJson },
+        { onResult: (data) => resolve(data as Uint8Array), onError: reject },
+      );
+    });
   }
 
   /** v1.8.0/v1.9.0: named engine call over the generic lane.

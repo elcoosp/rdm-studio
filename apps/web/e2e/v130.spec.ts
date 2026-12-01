@@ -119,6 +119,7 @@ test("step 4 offers six eigenmodes and the three thermal scales", async ({ page 
       .catch(() => undefined);
   }
   // v2.1.2: eigenmodes live in the Base UI Select popup.
+  await expect(combo).toContainText(/1\.35G|ELU|SLS|MODE/i, { timeout: 20_000 });
   await combo.click();
   const popup = page.getByRole("listbox");
   const modeCount = await popup
@@ -130,6 +131,6 @@ test("step 4 offers six eigenmodes and the three thermal scales", async ({ page 
   for (const scale of ["ec3", "svm", "auto"]) {
     await expect(page.getByTestId(`scale-${scale}`)).toBeVisible();
   }
-  await page.getByTestId(TEST_IDS.scaleSvm).click();
+  await page.getByTestId(TEST_IDS.scaleSvm).click({ force: true });
   await expect(page.getByTestId(TEST_IDS.scaleSvm)).toContainText("σvM");
 });

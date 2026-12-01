@@ -136,8 +136,8 @@ test.describe("M9 — CAD power tools", () => {
   test("Spreadsheet paste batch-creates nodes from tab-separated rows", async ({ page }) => {
     await openStudio(page, "/geometry?template=continuous-beam");
     await page.getByTestId(TEST_IDS.nodesPasteTarget).focus();
-    await page.evaluate(() => {
-      const target = document.querySelector(`[data-testid="${TEST_IDS.nodesPasteTarget}"]`);
+    await page.evaluate((id) => {
+      const target = document.querySelector(`[data-testid="${id}"]`);
       if (target === null) {
         throw new Error("paste target missing");
       }
@@ -148,7 +148,7 @@ test.describe("M9 — CAD power tools", () => {
       const event = new Event("paste", { bubbles: true, cancelable: true });
       Object.defineProperty(event, "clipboardData", { value: dt });
       target.dispatchEvent(event);
-    });
+    }, TEST_IDS.nodesPasteTarget);
     await expect(page.getByText(/3 nœud\(s\) créé\(s\) depuis le presse-papiers/)).toBeVisible();
     expect(await dockCount(page, "nodes")).toBe(7);
   });

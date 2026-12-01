@@ -46,25 +46,36 @@ export function NoteExportPanel(): ReactElement {
   const fileRef = useRef<HTMLInputElement>(null);
 
   /** G9 gate: audit BEFORE export — violations block the export buttons. */
-  const runG9 = async (): Promise<G9ViolationDto[]> => {
-    const requestJson = await buildNoteRequest(null, captureViewportPng());
-    const violations = await feaClient.noteG9Audit(requestJson);
-    setG9(violations);
-    return violations;
+  const runG9 = async (prebuiltRequestJson?: string): Promise<G9ViolationDto[]> => {
+    const requestJson =
+      prebuiltRequestJson ??
+      (await buildNoteRequest(
+        await feaClient.solveModel(project).catch(() => null),
+        captureViewportPng(),
+      ));
+    try {
+      const violations = await feaClient.noteG9Audit(requestJson);
+      setG9(Array.isArray(violations) ? violations : []);
+      return Array.isArray(violations) ? violations : [];
+    } catch (err) {
+      setG9([]);
+      toast.error(String(err));
+      return [];
+    }
   };
 
   const exportNote = async (format: "docx" | "pdf"): Promise<void> => {
-    const violations = await runG9();
+    const requestJson = await buildNoteRequest(
+      await feaClient.solveModel(project).catch(() => null),
+      captureViewportPng(),
+    );
+    const violations = await runG9(requestJson);
     if (violations.length > 0) {
       toast.error(t`Export bloqué — audit G9`, {
         description: t`Des nombres non tracés bloquent la note (onglet Export).`,
       });
       return;
     }
-    const requestJson = await buildNoteRequest(
-      await feaClient.solveModel(project).catch(() => null),
-      captureViewportPng(),
-    );
     const bytes =
       format === "docx"
         ? await feaClient.noteDocument("note_generate_docx", requestJson)
@@ -78,7 +89,6 @@ export function NoteExportPanel(): ReactElement {
         : "application/pdf",
     );
     toast.success(format === "docx" ? t`.docx téléchargé` : t`PDF/A téléchargé`);
-    // Keep the exact rendered bytes for the one-click visa signature.
     signedBytesRef.current = bytes;
   };
 

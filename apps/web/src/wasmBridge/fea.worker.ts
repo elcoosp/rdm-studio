@@ -726,10 +726,14 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
             ),
           );
           break;
-        case "note_g9_audit":
-          result = unwrapWasm(
-            note_g9_audit(typeof args[0] === "string" ? args[0] : JSON.stringify(args[0])),
-          );
+        case "note_g9_audit": {
+          const rawReq = typeof args[0] === "string" ? JSON.parse(args[0]) : args[0];
+          if (rawReq && typeof rawReq === "object" && "project" in rawReq) {
+            rawReq.project = serializeProjectForWasm(typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project);
+          }
+          result = unwrapWasm(note_g9_audit(JSON.stringify(rawReq)));
+          break;
+        }
           break;
         default:
           result = { kind: "Fault", message: "unrouted engine call" };
@@ -868,10 +872,15 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     // export returns a fresh JS-owned Uint8Array whose buffer transfers
     // by ownership — the main thread receives it without a clone copy.
     try {
+      const rawReq = JSON.parse(request.requestJson);
+      if (rawReq && typeof rawReq === "object" && "project" in rawReq) {
+        rawReq.project = serializeProjectForWasm(typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project);
+      }
+      const normJson = JSON.stringify(rawReq);
       const bytes =
         request.command === "note_generate_docx"
-          ? note_generate_docx(request.requestJson)
-          : note_generate_pdf(request.requestJson);
+          ? note_generate_docx(normJson)
+          : note_generate_pdf(normJson);
       self.postMessage({ type: "NOTE_BYTES_RESULT", command: request.command, bytes }, [
         bytes.buffer,
       ]);

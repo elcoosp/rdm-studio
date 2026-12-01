@@ -77,6 +77,6 @@ test.describe("iPad Mini viewport", () => {
     await expect(page.getByTestId(TEST_IDS.sheetDragHandle)).toHaveCount(0);
     await expect(page.getByTestId(TEST_IDS.viewportCanvas)).toBeVisible();
     await page.getByRole("link", { name: "Étape 5" }).click();
-    await expect(page.getByRole("heading", { name: /Note de calcul/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Note de calcul/ }).first()).toBeVisible();
   });
 });

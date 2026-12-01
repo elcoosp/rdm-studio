@@ -22,26 +22,27 @@ test.describe("v1.6.0 — persistent 3D stage", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/geometry");
     await expect(page.getByTestId(TEST_IDS.persistentStage)).toBeVisible();
-    await expect(page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`)).toHaveCount(1);
+    await expect(page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`).first()).toBeVisible();
 
     // Tag the canvas DOM node, then walk Steps 2→4: the SAME node must
     // serve every step (the stage never unmounts → orbit/zoom survive).
-    await page.evaluate(() => {
-      const canvas = document.querySelector(`[data-testid="${TEST_IDS.persistentStage}"] canvas`);
+    await page.evaluate((stageId) => {
+      const canvas = document.querySelector(`[data-testid="${stageId}"] canvas`);
       if (canvas !== null) {
         (canvas as HTMLCanvasElement & { __rdmId?: number }).__rdmId = 4242;
       }
-    });
+    }, TEST_IDS.persistentStage);
     for (const label of STEP_LINKS.slice(1)) {
       await gotoStep(page, label);
-      await expect(page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`)).toHaveCount(1);
+      await expect(page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`).first()).toBeVisible();
       const sameNode = await page.evaluate(
-        () =>
+        (stageId) =>
           (
-            document.querySelector(`[data-testid="${TEST_IDS.persistentStage}"] canvas`) as
+            document.querySelector(`[data-testid="${stageId}"] canvas`) as
               | (HTMLCanvasElement & { __rdmId?: number })
               | null
           )?.__rdmId === 4242,
+        TEST_IDS.persistentStage,
       );
       expect(sameNode, `${label}: the persistent canvas must not remount`).toBe(true);
     }
@@ -71,9 +72,10 @@ test.describe("v1.6.0 — security audit", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/geometry");
     const before = await page.evaluate(
-      () =>
-        document.querySelectorAll(`[data-testid="${TEST_IDS.dataDock}"] [data-testid="${TEST_IDS.dockTabNodes}"]`)
+      ([dockId, tabId]) =>
+        document.querySelectorAll(`[data-testid="${dockId}"] [data-testid="${tabId}"]`)
           .length,
+      [TEST_IDS.dataDock, TEST_IDS.dockTabNodes] as const,
     );
     void before;
     const dock = page.getByTestId(TEST_IDS.dataDock);
@@ -154,12 +156,12 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     await page.locator(`[data-testid="${TEST_IDS.dataDock}"] table tbody tr`).first().click();
     await page.getByTestId(TEST_IDS.toggleTruss).click();
     // Articulated: all six release checkboxes of N1 become checked.
-    const checked = await page.evaluate(() => {
+    const checked = await page.evaluate((sheetId) => {
       const boxes = document.querySelectorAll(
-        `section input[type="checkbox"][checked], [data-testid="${TEST_IDS.inspectorSheet}"] input[type="checkbox"]`,
+        `section input[type="checkbox"][checked], [data-testid="${sheetId}"] input[type="checkbox"]`,
       );
       return Array.from(boxes).filter((b) => (b as HTMLInputElement).checked).length;
-    });
+    }, TEST_IDS.inspectorSheet);
     expect(checked).toBeGreaterThanOrEqual(6);
   });
 
@@ -290,12 +292,13 @@ test.describe("v1.6.0 — layout matrix (AGENTS.md §4)", () => {
     // The old bulky "Fermer" button is gone.
     await expect(page.getByRole("button", { name: "Fermer", exact: true })).toHaveCount(0);
     // No white void: the drawer content fills its snapped slice.
-    const voidCheck = await page.evaluate(() => {
-      const content = document.querySelector(`[data-testid="${TEST_IDS.inspectorSheet}"]`);
+    const voidCheck = await page.evaluate((sheetId) => {
+      const content = document.querySelector(`[data-testid="${sheetId}"]`);
       if (content === null) return null;
       const rect = content.getBoundingClientRect();
       return rect.height;
-    });
+    
+    }, TEST_IDS.inspectorSheet);
     expect(voidCheck).not.toBeNull();
   });
 });

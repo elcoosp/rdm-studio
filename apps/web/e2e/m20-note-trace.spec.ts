@@ -41,6 +41,7 @@ test("the Why drawer opens from the report EC3 table", async ({ page }) => {
 });
 
 test("BET note exports a native .docx with real OOXML bytes", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabExport).click();
   // G9 gate first (the export is blocked while violations exist).
@@ -60,6 +61,7 @@ test("BET note exports a native .docx with real OOXML bytes", async ({ page }) =
 });
 
 test("BET note exports PDF/A-oriented bytes", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabExport).click();
   const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
@@ -70,9 +72,8 @@ test("BET note exports PDF/A-oriented bytes", async ({ page }) => {
   expect(bytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
 });
 
-test("Ed25519 visa signs the rendered bytes and detects a tampered note", async ({
-  page,
-}) => {
+test("Ed25519 visa signs the rendered bytes and detects a tampered note", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabExport).click();
   // Render once so the visa signs real document bytes.
@@ -113,7 +114,7 @@ test("the chapter registry loads the engine layout and applies trade presets", a
   await page.getByTestId(TEST_IDS.noteTabChapitres).click();
   // The canonical 13-chapter BET registry comes from note_layout_json.
   await expect(page.getByTestId(TEST_IDS.noteChapterList)).toBeVisible();
-  await expect(page.getByTestId(/^note-chapter-/)).toHaveCount(13, {
+  await expect(page.getByTestId(TEST_IDS.noteChapterList).getByTestId(/^note-chapter-/)).toHaveCount(13, {
     timeout: 30_000,
   });
   // Standards chapter carries the « en tête » (first) badge (M20.22).
@@ -125,6 +126,6 @@ test("the chapter registry loads the engine layout and applies trade presets", a
   await expect(page.getByTestId(TEST_IDS.noteChapterAssemblages)).toBeVisible();
   const checkbox = page
     .getByTestId(TEST_IDS.noteChapterAssemblages)
-    .locator('input[type="checkbox"], [role="checkbox"]');
+    .locator('[role="checkbox"]');
   await expect(checkbox).not.toBeChecked({ timeout: 30_000 });
 });

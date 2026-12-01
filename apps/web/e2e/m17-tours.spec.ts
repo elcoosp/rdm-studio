@@ -12,7 +12,7 @@ test("studio onboarding tour completes", async ({ page }) => {
   const popover = page.locator(".driver-popover-rdm").first();
   if (await popover.count()) {
     for (let i = 0; i < 24; i += 1) {
-      const next = page.locator(".driver-popover-next-btn, .driver-popover-rdm button").last();
+      const next = page.locator(".driver-popover-done-btn, .driver-popover-next-btn").first();
       if (!(await next.isVisible().catch(() => false))) break;
       await next.click();
       await page.waitForTimeout(250);

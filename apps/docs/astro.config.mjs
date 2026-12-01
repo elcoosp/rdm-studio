@@ -63,4 +63,9 @@ export default await defineDocsConfig({
   social: {
     theme: 'light',
   },
+  vite: {
+    build: {
+      cssMinify: 'esbuild',
+    },
+  },
 });

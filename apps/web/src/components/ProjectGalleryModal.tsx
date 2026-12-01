@@ -5,16 +5,16 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
 import { downloadText } from "@/export/csvExport";
-import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
-import { SelectContent, SelectItem, SelectRoot, SelectTrigger } from "@/components/ui/select";
+import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
+import { SelectContent, SelectItem, SelectRoot, SelectTrigger } from "@rdm-studio/ui/primitives";
 import {
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxRoot,
-} from "@/components/ui/combobox";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@/components/ui/dialog";
+} from "@rdm-studio/ui/primitives";
+import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import {
   BracedBuildingFrameIcon,
   CantileverBracketIcon,

@@ -9,16 +9,16 @@ import {
   DialogHeader,
   DialogRoot,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
+} from "@rdm-studio/ui/primitives";
+import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import {
   SelectContent,
   SelectItem,
   SelectRoot,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
+} from "@rdm-studio/ui/primitives";
+import { Checkbox } from "@rdm-studio/ui/primitives";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
 import { feaClient } from "@/wasmBridge/workerClient";
 import { useProjectStore } from "@/state/projectStore";

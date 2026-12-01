@@ -214,7 +214,7 @@ export function CadToolbar(): ReactElement {
       aria-label={t`Outils CAD`}
     >
       {/* Left: clean ghost CAD tool pills with inline monospaced keycaps (zero redundant tooltips) */}
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {PRIMARY.map((tool) => {
           const shortcut = CAD_COMMANDS.find((c) => c.id === tool.id)?.shortcut;
           return (
@@ -281,7 +281,7 @@ export function CadToolbar(): ReactElement {
             className="text-ink-muted transition-colors group-hover:text-accent"
             aria-hidden
           />
-          <span className="hidden xl:inline">
+          <span className="hidden 2xl:inline">
             <Trans>Compacter</Trans>
           </span>
         </button>
@@ -299,7 +299,7 @@ export function CadToolbar(): ReactElement {
           }`}
         >
           <Trash2 size={15} strokeWidth={1.6} aria-hidden />
-          <span className="hidden xl:inline">
+          <span className="hidden 2xl:inline">
             <Trans>Supprimer</Trans>
           </span>
         </button>
@@ -310,16 +310,18 @@ export function CadToolbar(): ReactElement {
         <div className="inline-flex h-7 items-center gap-1.5 rounded-md border border-hairline bg-canvas/70 px-2">
           <label
             htmlFor="cad-unit-value"
-            className="hidden text-[11px] font-medium text-ink-muted sm:inline"
+            className="hidden shrink-0 whitespace-nowrap text-[11px] font-medium text-ink-muted sm:inline"
           >
             <Trans>Pas</Trans>
           </label>
           <Input
             id="cad-unit-value"
+            size="xs"
+            wrapperClassName="w-12 shrink-0"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             aria-label={t`Valeur unitaire`}
-            className="font-data h-6 w-12 rounded-sm border-0 bg-panel px-1 text-center text-[11.5px] font-semibold text-ink-primary shadow-2xs focus-visible:ring-1 focus-visible:ring-accent"
+            className="border-0 px-1 text-center text-[11.5px] font-semibold shadow-2xs focus-visible:ring-1 focus-visible:ring-accent"
           />
           <span
             aria-live="polite"

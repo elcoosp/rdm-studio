@@ -2177,7 +2177,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.cta"
-msgstr "Descargar app de escritorio (v2.8)"
+msgstr "Descargar app de escritorio"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx

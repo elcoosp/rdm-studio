@@ -2188,7 +2188,7 @@ msgstr "Ratio η"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.cta"
-msgstr "Download Desktop App (v2.8)"
+msgstr "Download Desktop App"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx

@@ -88,6 +88,21 @@ pub const ENDPOINTS: &[&str] = &[
     "handle_query_repro_stamp",
     "handle_export_json",
     "handle_close",
+    // M20 — calculation graph & BET-grade note de calcul (the wasm
+    // `note_api` facade mirrored 1:1 so the drawer / note studio are
+    // transport-blind).
+    "trace_graph_json",
+    "trace_member_graph",
+    "trace_why_chain",
+    "note_layout_json",
+    "note_generate_docx",
+    "note_generate_pdf",
+    "note_visa_keypair",
+    "note_visa_sign_bytes",
+    "note_visa_verify_bytes",
+    "note_verify_bytes",
+    "note_revision_diff",
+    "note_g9_audit",
 ];
 
 /// Output of one engine call. The desktop shell sends `Json` through the
@@ -655,6 +670,99 @@ fn dispatch(
             serialize(&synthesized)
         }
 
+        // --- M20 — calculation graph & BET note -------------------------------
+        "trace_graph_json" => serialize_from_str(rdm_api::tracegraph::full_note_graph(&arg_json(
+            endpoint, args, 0,
+        )?)),
+        "note_layout_json" => serialize(&rdm_note_layout(arg_str(endpoint, args, 0)?)),
+        "trace_member_graph" => {
+            let graph = rdm_api::tracegraph::member_check_graph(
+                &arg_json(endpoint, args, 0)?,
+                arg_usize(endpoint, args, 1)?,
+            )?;
+            serialize(&graph)
+        }
+        "trace_why_chain" => {
+            let graph: rdm_trace::Graph = serde_json::from_str(&arg_json(endpoint, args, 0)?)
+                .map_err(|e| ApiFault::new("invalid_model", format!("bad graph: {e}")))?;
+            let trace_id = arg_str(endpoint, args, 1)?;
+            let chain: Vec<&rdm_trace::Node> = graph
+                .ancestors_of(&trace_id.to_owned())
+                .iter()
+                .filter_map(|id| graph.get(id))
+                .collect();
+            serialize(&chain)
+        }
+        "note_generate_docx" => note_bytes(
+            rdm_api::tracegraph::render_note_bytes(
+                &arg_json(endpoint, args, 0)?,
+                rdm_api::tracegraph::NoteFormat::Docx,
+            ),
+            "docx",
+        ),
+        "note_generate_pdf" => note_bytes(
+            rdm_api::tracegraph::render_note_bytes(
+                &arg_json(endpoint, args, 0)?,
+                rdm_api::tracegraph::NoteFormat::Pdf,
+            ),
+            "pdf",
+        ),
+        "note_visa_keypair" => {
+            let seed = note_seed(arg_str(endpoint, args, 0)?)?;
+            let (public_hex, secret_hex) = rdm_note::visa::keypair_from_seed(&seed);
+            serialize(&serde_json::json!({
+                "publicKey": public_hex,
+                "secretKey": secret_hex,
+            }))
+        }
+        "note_visa_sign_bytes" => {
+            let meta: Value = serde_json::from_str(&arg_json(endpoint, args, 0)?)
+                .map_err(|e| ApiFault::new("invalid_model", format!("bad meta: {e}")))?;
+            let document = arg_bytes(endpoint, args, 1)?;
+            let seed = note_seed(arg_str(endpoint, args, 2)?)?;
+            let field = |name: &str| {
+                meta[name]
+                    .as_str()
+                    .map_or_else(String::new, ToOwned::to_owned)
+            };
+            let payload = rdm_note::visa::VisaPayload {
+                reference: field("reference"),
+                indice: field("indice"),
+                model_hash: field("model_hash"),
+                content_hash: rdm_note::visa::content_hash(&document),
+                checker: field("checker"),
+                date: field("date"),
+            };
+            serialize(&rdm_note::visa::sign(&payload, &seed))
+        }
+        "note_visa_verify_bytes" => {
+            let visa: rdm_note::visa::Visa = serde_json::from_str(&arg_json(endpoint, args, 0)?)
+                .map_err(|e| ApiFault::new("invalid_model", format!("bad visa: {e}")))?;
+            let document = arg_bytes(endpoint, args, 1)?;
+            serialize(
+                &rdm_note::visa::verify(&visa, &rdm_note::visa::content_hash(&document)).is_ok(),
+            )
+        }
+        "note_verify_bytes" => {
+            let document = arg_bytes(endpoint, args, 0)?;
+            let hash = rdm_api::export::project_fingerprint(&arg_json(endpoint, args, 1)?)?;
+            serialize(&rdm_note::integrity::verify_note(&document, &hash).is_ok())
+        }
+        "note_revision_diff" => {
+            let from: rdm_note::revisions::NoteSnapshot =
+                serde_json::from_str(&arg_json(endpoint, args, 0)?)
+                    .map_err(|e| ApiFault::new("invalid_model", format!("bad snapshot: {e}")))?;
+            let to: rdm_note::revisions::NoteSnapshot =
+                serde_json::from_str(&arg_json(endpoint, args, 1)?)
+                    .map_err(|e| ApiFault::new("invalid_model", format!("bad snapshot: {e}")))?;
+            serialize(&rdm_note::revisions::diff_snapshots(&from, &to))
+        }
+        "note_g9_audit" => {
+            let violations = rdm_api::tracegraph::g9_audit_request(&arg_json(endpoint, args, 0)?)
+                .map_err(|e| ApiFault::new("invalid_model", e.to_string()))?;
+            serialize(&violations)
+        }
+
         other => Err(ApiFault::invalid_model(format!(
             "unknown engine endpoint {other:?} — see desktop_core::ENDPOINTS"
         ))),
@@ -679,6 +787,60 @@ fn arg_bytes(endpoint: &str, args: &[Value], index: usize) -> ApiResult<Vec<u8>>
         Some(Value::String(s)) => Ok(s.as_bytes().to_vec()),
         _ => Err(fault_args(endpoint, index, "a byte array")),
     }
+}
+
+/// M20 — rendered-note bytes on the `Binary` lane (multi-MB docx/PDF).
+fn note_bytes(result: Result<Vec<u8>, rdm_note::NoteError>, kind: &str) -> ApiResult<CallOutput> {
+    match result {
+        Ok(bytes) => Ok(CallOutput::Binary(bytes)),
+        Err(error) => Err(ApiFault::new(kind, error.to_string())),
+    }
+}
+
+/// M20.21/M20.28 — the trade-preset chapter registry with the
+/// engine-resolved print format (mirrors the wasm `note_layout_json`).
+fn rdm_note_layout(preset: &str) -> Vec<Value> {
+    use rdm_note::chapters::{ChapterId, NoteLayout};
+    use rdm_note::presets::TradePreset;
+    let layout = match preset {
+        "charpente" => TradePreset::Charpente.layout(),
+        "levage" => TradePreset::Levage.layout(),
+        "naval" => TradePreset::Naval.layout(),
+        "genie_civil" => TradePreset::GenieCivil.layout(),
+        _ => NoteLayout::default_layout(),
+    };
+    layout
+        .chapters
+        .iter()
+        .map(|entry| {
+            let format = if entry.id == ChapterId::AnnexeTrace {
+                "a3-landscape"
+            } else if entry.id.prefers_landscape() {
+                "a4-landscape"
+            } else {
+                "a4-portrait"
+            };
+            serde_json::json!({ "id": entry.id, "enabled": entry.enabled, "format": format })
+        })
+        .collect()
+}
+
+/// M20 — the 64-hex-char Ed25519 visa seed (mirrors the wasm `seed_bytes`).
+fn note_seed(seed_hex: &str) -> ApiResult<[u8; 32]> {
+    let text = seed_hex.trim();
+    if text.len() != 64 || !text.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(ApiFault::new(
+            "invalid_model",
+            "seed must be 64 hex chars (32 bytes)",
+        ));
+    }
+    let mut seed = [0u8; 32];
+    for (index, byte) in seed.iter_mut().enumerate() {
+        let pair = &text[index * 2..index * 2 + 2];
+        *byte = u8::from_str_radix(pair, 16)
+            .map_err(|_| ApiFault::new("invalid_model", "bad seed hex"))?;
+    }
+    Ok(seed)
 }
 
 /// vCPU / OS summary of the host (the desktop "system" panel and the
@@ -932,5 +1094,170 @@ mod tests {
             text.starts_with('{') || text.contains("glTF"),
             "structured export expected, got: {text:.120}"
         );
+    }
+
+    // --- M20 — calculation graph & BET note (desktop parity) ----------------
+
+    const SEED_HEX: &str = "3d1f4a2c9b8e7d6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f";
+
+    #[test]
+    fn trace_graph_and_why_chain_resolve() {
+        let engine = DesktopEngine::new();
+        let project = sample_project();
+        let graph = engine
+            .call("trace_graph_json", &[json!(project.clone())])
+            .expect("full graph");
+        let CallOutput::Json(graph_json) = graph else {
+            panic!("graph rides the json lane");
+        };
+        let graph_json = graph_json.clone();
+        assert!(graph_json.contains("\"nodes\""), "graph shape");
+        // The member graph of beam index 0 resolves its roots.
+        let member = engine
+            .call("trace_member_graph", &[json!(project), json!(0)])
+            .expect("member graph");
+        let CallOutput::Json(member_json) = member else {
+            panic!("member graph rides the json lane");
+        };
+        let member_json = member_json.clone();
+        let graph: rdm_trace::Graph =
+            serde_json::from_str(&member_json).expect("member graph parses");
+        let root = graph.roots.first().expect("member check root");
+        let why = engine
+            .call("trace_why_chain", &[json!(member_json), json!(root)])
+            .expect("why chain");
+        let CallOutput::Json(why_json) = why else {
+            panic!("why chain rides the json lane");
+        };
+        assert!(why_json.contains("\"kind\""), "node kind present");
+        // An unknown trace id still returns an EMPTY chain (not a fault) —
+        // the drawer renders « no trace » instead of crashing.
+        let empty = engine
+            .call("trace_why_chain", &[json!(graph_json), json!("deadbeef")])
+            .expect("empty chain");
+        assert_eq!(empty.as_bytes(), b"[]");
+    }
+
+    #[test]
+    fn note_generation_rides_the_binary_lane() {
+        let engine = DesktopEngine::new();
+        let project = sample_project();
+        let request = json!({
+            "project": project,
+            "locale": "fr",
+            "indice": "A",
+            "cartouche": {
+                "projet": "Halle de stockage",
+                "bet": "BET Structures & Métal",
+                "reference": "BET-2026-0142-NA",
+            },
+            "packs": [
+                { "pack": "EN 1993-1-1", "version": "2005", "draft": false }
+            ],
+        });
+        for endpoint in ["note_generate_docx", "note_generate_pdf"] {
+            let output = engine
+                .call(endpoint, std::slice::from_ref(&request))
+                .unwrap_or_else(|e| panic!("{endpoint}: {e:?}"));
+            let CallOutput::Binary(bytes) = output else {
+                panic!("{endpoint} must ride the binary lane");
+            };
+            assert!(bytes.len() > 512, "{endpoint} produced a real document");
+        }
+    }
+
+    #[test]
+    fn note_visa_sign_verify_and_tamper() {
+        let engine = DesktopEngine::new();
+        let project = sample_project();
+        let request = json!({
+            "project": project,
+            "cartouche": { "reference": "BET-2026-0142-NA", "verificateur": "A. Diallo" },
+            "packs": [{ "pack": "EN 1993-1-1", "version": "2005", "draft": false }],
+        });
+        let output = engine
+            .call("note_generate_docx", &[request])
+            .expect("docx bytes");
+        let CallOutput::Binary(document) = output else {
+            panic!("binary lane");
+        };
+        let document = document.clone();
+        let document_value: Vec<Value> = document.iter().map(|b| json!(b)).collect();
+
+        let kp = engine
+            .call("note_visa_keypair", &[json!(SEED_HEX)])
+            .expect("keypair");
+        let CallOutput::Json(kp_json) = kp else {
+            panic!("json lane");
+        };
+        let kp_json = kp_json.clone();
+        assert!(kp_json.contains("\"secretKey\""));
+
+        let meta = json!({
+            "reference": "BET-2026-0142-NA",
+            "indice": "A",
+            "model_hash": "cafe1234",
+            "checker": "A. Diallo",
+            "date": "2026-12-01",
+        });
+        let signed = engine
+            .call(
+                "note_visa_sign_bytes",
+                &[meta, json!(document_value.clone()), json!(SEED_HEX)],
+            )
+            .expect("signed visa");
+        let CallOutput::Json(visa_json) = signed else {
+            panic!("json lane");
+        };
+        let visa_json = visa_json.clone();
+        let intact = engine
+            .call(
+                "note_visa_verify_bytes",
+                &[json!(visa_json), json!(document_value)],
+            )
+            .expect("verify intact");
+        assert_eq!(intact.as_bytes(), b"true");
+        // One flipped byte ⇒ « visa invalide ».
+        let mut tampered = document_value.clone();
+        let Value::Number(last) = &mut tampered[0] else {
+            panic!("byte array of numbers");
+        };
+        let flipped = last.as_u64().unwrap_or(0) ^ 0xff;
+        *last = serde_json::Number::from(u8::try_from(flipped).unwrap_or(0));
+        let broken = engine
+            .call(
+                "note_visa_verify_bytes",
+                &[json!(visa_json), json!(tampered)],
+            )
+            .expect("verify tampered");
+        assert_eq!(broken.as_bytes(), b"false", "tampered note must fail");
+    }
+
+    #[test]
+    fn note_revision_diff_lists_changes() {
+        let engine = DesktopEngine::new();
+        let from = json!({
+            "inputs": { "inputs/steel/fy": 235.0 },
+            "etas": { "etas/ec3/member": 0.5 },
+            "mass_kg": 100.0,
+            "reactions": { "N1/ELU 1": 42_000.0 },
+        });
+        let to = json!({
+            "inputs": { "inputs/steel/fy": 275.0 },
+            "etas": { "etas/ec3/member": 0.43 },
+            "mass_kg": 102.5,
+            "reactions": { "N1/ELU 1": 43_500.0 },
+        });
+        let output = engine
+            .call("note_revision_diff", &[from, to])
+            .expect("diff");
+        let CallOutput::Json(rows) = output else {
+            panic!("json lane");
+        };
+        let rows = rows.clone();
+        assert!(rows.contains("changed_input"), "input row: {rows}");
+        assert!(rows.contains("eta_shift"), "η row");
+        assert!(rows.contains("mass_change"), "mass row");
+        assert!(rows.contains("reaction_change"), "reaction row");
     }
 }

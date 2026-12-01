@@ -28,6 +28,14 @@ import init, {
   import_bim,
   import_cad,
   import_dxf,
+  import_dxf_v2_report,
+  model_doctor_findings,
+  nomenclature_rows,
+  paint_schedule_rows,
+  parse_command_coordinate,
+  suggest_layer_sections,
+  weights_by_level_payload,
+  shortcut_conflicts,
   influence_line_json,
   member_calc_trace,
   moving_load_train_json,
@@ -177,6 +185,14 @@ export interface EngineCallRequest {
   callId: number;
   fn:
     | "build_combinations_v2_json"
+    | "model_doctor_findings"
+    | "nomenclature_rows"
+    | "paint_schedule_rows"
+    | "weights_by_level_payload"
+    | "parse_command_coordinate"
+    | "suggest_layer_sections"
+    | "shortcut_conflicts"
+    | "import_dxf_v2_report"
     | "member_calc_trace"
     | "compute_envelopes_json"
     | "custom_section_preview"
@@ -463,6 +479,34 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     let result: unknown;
     try {
       switch (request.fn) {
+        case "model_doctor_findings":
+          result = model_doctor_findings(serializeProjectForWasm(args[0]));
+          break;
+        case "nomenclature_rows":
+          result = nomenclature_rows(serializeProjectForWasm(args[0]));
+          break;
+        case "paint_schedule_rows":
+          result = paint_schedule_rows(serializeProjectForWasm(args[0]));
+          break;
+        case "weights_by_level_payload":
+          result = weights_by_level_payload(serializeProjectForWasm(args[0]));
+          break;
+        case "parse_command_coordinate":
+          result = parse_command_coordinate(
+            args[0] as string,
+            args[1] as number[],
+            args[2] as number[],
+          );
+          break;
+        case "suggest_layer_sections":
+          result = suggest_layer_sections(JSON.stringify(args[0]));
+          break;
+        case "shortcut_conflicts":
+          result = shortcut_conflicts(JSON.stringify(args[0]));
+          break;
+        case "import_dxf_v2_report":
+          result = import_dxf_v2_report(args[0] as Uint8Array);
+          break;
         case "build_combinations_v2_json":
           result = build_combinations_v2_json(serializeProjectForWasm(args[0]));
           break;

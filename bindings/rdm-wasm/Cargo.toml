@@ -11,6 +11,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 rdm-model = { path = "../../crates/rdm-model" }
 rdm-api = { path = "../../crates/rdm-api" }
+rdm-note = { path = "../../crates/rdm-note" }
+rdm-trace = { path = "../../crates/rdm-trace" }
 rdm-vault = { path = "../../crates/rdm-vault" }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { BadgeCheck, ChevronDown, Compass, MessageSquarePlus } from "lucide-react";
 import { retainSearchParams } from "@tanstack/react-router";
 import { getStudioSteps } from "@/router";
@@ -240,7 +240,40 @@ function ProjectTitle({ name }: { name: string }) {
 function StudioLayout() {
   const pathname = useLocation().pathname;
   const matches = useMatches();
+  const { t } = useLingui();
   const steps = getStudioSteps();
+  const translateStepShort = (raw: string): string => {
+    switch (raw) {
+      case "Géométrie":
+        return t`Géométrie`;
+      case "Liaisons":
+        return t`Liaisons`;
+      case "Charges":
+        return t`Charges`;
+      case "Résultats":
+        return t`Résultats`;
+      case "Rapport":
+        return t`Rapport`;
+      default:
+        return raw;
+    }
+  };
+  const translateStepFull = (raw: string): string => {
+    switch (raw) {
+      case "Géométrie & Profilés":
+        return t`Géométrie & Profilés`;
+      case "Liaisons (RDM 7)":
+        return t`Liaisons (RDM 7)`;
+      case "Charges & Combinaisons":
+        return t`Charges & Combinaisons`;
+      case "Calcul 3D & Eurocode 3":
+        return t`Calcul 3D & Eurocode 3`;
+      case "Rapport":
+        return t`Rapport`;
+      default:
+        return raw;
+    }
+  };
   const project = useProjectStore((s) => s.project);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const nodeCount = project.structure.nodes.length;
@@ -388,17 +421,19 @@ function StudioLayout() {
         >
           {steps.map((step) => {
             const active = pathname === step.path;
+            const shortLabel = translateStepShort(step.mobileLabel);
+            const fullLabel = translateStepFull(step.label);
             return (
               <Link
                 key={step.path}
                 to={step.path}
                 aria-current={active ? "page" : undefined}
-                title={step.label}
+                title={fullLabel}
                 // v2.3.1: the locked E2E contract matches the stepper by
                 // accessible name «Étape N» (workflow, url-first,
                 // console-hygiene, real-world specs) while the visible text
                 // stays «N. Label» (v211-polish reads the text nodes).
-                aria-label={`Étape ${step.stepOrder} : ${step.mobileLabel}`}
+                aria-label={`Étape ${step.stepOrder} : ${shortLabel}`}
                 className={`relative flex shrink-0 items-center gap-1.5 px-1 text-[13px] transition-colors ${
                   active ? "font-semibold text-accent" : "text-ink-secondary hover:text-ink-primary"
                 }`}
@@ -409,7 +444,7 @@ function StudioLayout() {
                   </span>
                 ) : null}
                 <span className="whitespace-nowrap">
-                  {step.stepOrder}. {step.mobileLabel}
+                  {step.stepOrder}. {shortLabel}
                 </span>
                 {active ? (
                   <motion.span

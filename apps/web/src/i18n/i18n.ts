@@ -25,6 +25,16 @@ export async function activateLocale(locale: Locale): Promise<void> {
   document.documentElement.lang = locale;
 }
 
+const SUPPORTED_LOCALES = new Set<Locale>(["fr", "en", "es", "de", "pt_BR"]);
+
 export function initialLocale(): Locale {
-  return (localStorage.getItem("rdm-locale") as Locale | null) ?? "fr";
+  const param = new URLSearchParams(window.location.search).get("lang") as Locale | null;
+  if (param !== null && SUPPORTED_LOCALES.has(param)) {
+    return param;
+  }
+  const stored = localStorage.getItem("rdm-locale") as Locale | null;
+  if (stored !== null && SUPPORTED_LOCALES.has(stored)) {
+    return stored;
+  }
+  return "fr";
 }

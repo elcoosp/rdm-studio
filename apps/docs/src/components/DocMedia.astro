@@ -55,7 +55,7 @@ const captureCandidates = [
 const mediaDir = path.resolve(process.cwd(), 'public/media');
 let src = (fallback ?? (entry['fallback'] as string | undefined)) as string;
 for (const candidate of captureCandidates) {
-  const file = path.join(mediaDir, path.basename(candidate));
+  const file = path.join(mediaDir, candidate.replace(/^\/media\//, ''));
   if (fs.existsSync(file) && fs.statSync(file).size > 0) {
     src = candidate;
     break;

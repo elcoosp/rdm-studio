@@ -39,6 +39,46 @@ const MANIFEST_PATH = path.join(DOCS_DIR, "media-manifest.json");
 const MEDIA_OUT_DIR = path.join(DOCS_DIR, "public/media");
 const TMP_VIDEO_DIR = path.join(DOCS_DIR, ".tmp-capture-video");
 const EYEBALL_DIR = "/tmp/eyeball";
+const WEB_DIR = path.join(REPO_ROOT, "apps/web");
+
+type CaptureLocale = "en" | "fr";
+
+function withLocaleParam(route: string, locale: CaptureLocale): string {
+  const sep = route.includes("?") ? "&" : "?";
+  return `${APP_URL}${route}${sep}lang=${locale}`;
+}
+
+async function waitForStudioLocale(page: Page, locale: CaptureLocale): Promise<void> {
+  await page.waitForFunction(
+    (expected) => document.documentElement.lang === expected,
+    locale,
+    { timeout: 10_000 },
+  ).catch(() => {});
+}
+
+async function loadLinguiTranslator(locale: CaptureLocale): Promise<(enText: string | undefined) => string | undefined> {
+  const catalogSrc = fs.readFileSync(path.join(WEB_DIR, "src/i18n/directorCatalog.ts"), "utf8");
+  const enToFr = new Map<string, string>();
+  const re = /"([^"]+)"\s*:\s*msg`([^`]+)`/g;
+  for (const m of catalogSrc.matchAll(re)) {
+    const enKey = m.at(1);
+    const frSource = m.at(2);
+    if (enKey && frSource) enToFr.set(enKey, frSource);
+  }
+  const modUrl = new URL(`file://${path.join(WEB_DIR, `src/i18n/locales/${locale}.mjs`)}`).href;
+  const mod = (await import(modUrl)) as { messages?: Record<string, string> };
+  const messages = mod.messages ?? {};
+
+  return (enText: string | undefined): string | undefined => {
+    if (!enText) return enText;
+    const frSource = enToFr.get(enText) ?? enText;
+    if (locale === "fr") return frSource;
+    for (const val of Object.values(messages)) {
+      if (typeof val === "string" && val === enText) return val;
+    }
+    return enText;
+  };
+}
 
 const APP_URL = (process.env.PUBLIC_APP_URL || "http://127.0.0.1:5173").replace(/\/$/, "");
 const FFMPEG_BIN = fs.existsSync("/opt/homebrew/bin/ffmpeg") ? "/opt/homebrew/bin/ffmpeg" : "ffmpeg";
@@ -238,8 +278,68 @@ async function installDirectorOverlay(page: Page): Promise<void> {
       highlightRect: (rect: DirectorRect | null) => void;
       setHud: (badge: string | undefined, label: string | undefined, targetTop?: number) => void;
     }
-    const director = (window as unknown as { __rdmDirector?: Director }).__rdmDirector;
-    if (!director) return;
+    const cursorEl = document.getElementById("rdm-director-cursor") as HTMLElement | null;
+    const highlightEl = document.getElementById("rdm-director-highlight") as HTMLElement | null;
+    const hudEl = document.getElementById("rdm-director-hud") as HTMLElement | null;
+    const hudBadgeEl = document.getElementById("rdm-director-hud-badge") as HTMLElement | null;
+    const hudTextEl = document.getElementById("rdm-director-hud-text") as HTMLElement | null;
+
+    const director: Director = {
+      moveTo: (x: number, y: number) => {
+        if (!cursorEl) return;
+        cursorEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      },
+      pulseClick: (x: number, y: number) => {
+        if (cursorEl) {
+          cursorEl.classList.add("clicking");
+          window.setTimeout(() => cursorEl.classList.remove("clicking"), 160);
+        }
+        const r1 = document.createElement("div");
+        r1.className = "rdm-click-ripple";
+        r1.style.left = `${Math.round(x)}px`;
+        r1.style.top = `${Math.round(y)}px`;
+        const r2 = document.createElement("div");
+        r2.className = "rdm-click-ripple-outer";
+        r2.style.left = `${Math.round(x)}px`;
+        r2.style.top = `${Math.round(y)}px`;
+        root.appendChild(r1);
+        root.appendChild(r2);
+        window.setTimeout(() => {
+          r1.remove();
+          r2.remove();
+        }, 800);
+      },
+      highlightRect: (rect: DirectorRect | null) => {
+        if (!highlightEl) return;
+        if (!rect || rect.width <= 0 || rect.height <= 0) {
+          highlightEl.style.opacity = "0";
+          return;
+        }
+        const pad = 4;
+        highlightEl.style.left = `${Math.round(rect.left - pad)}px`;
+        highlightEl.style.top = `${Math.round(rect.top - pad)}px`;
+        highlightEl.style.width = `${Math.round(rect.width + pad * 2)}px`;
+        highlightEl.style.height = `${Math.round(rect.height + pad * 2)}px`;
+        highlightEl.style.opacity = "1";
+      },
+      setHud: (badge: string | undefined, label: string | undefined, targetTop?: number) => {
+        if (!hudEl || !hudBadgeEl || !hudTextEl) return;
+        if (!badge && !label) {
+          hudEl.classList.remove("visible");
+          return;
+        }
+        hudBadgeEl.textContent = badge ?? "RDM STUDIO";
+        hudTextEl.textContent = label ?? "";
+        if (targetTop !== undefined && targetTop < 130) {
+          hudEl.style.top = "auto";
+          hudEl.style.bottom = "44px";
+        } else {
+          hudEl.style.bottom = "auto";
+          hudEl.style.top = "56px";
+        }
+        hudEl.classList.add("visible");
+      },
+    };
 
     // --- v2.3.1 highlight auto-clear observers ---------------------------
     // The overlay remembers the live rect + the element it was drawn for;
@@ -327,6 +427,7 @@ async function highlightAndMoveTo(page: Page, selector: string, badge?: string, 
   if (!box) return null;
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
+  await page.mouse.move(cx, cy, { steps: 10 }).catch(() => {});
   await page.evaluate(
     ({ rect, x, y, b, l }) => {
       const d = (window as unknown as { __rdmDirector?: Record<string, (...args: unknown[]) => void> }).__rdmDirector;
@@ -342,18 +443,19 @@ async function highlightAndMoveTo(page: Page, selector: string, badge?: string, 
   return { x: cx, y: cy };
 }
 
-async function runSteps(page: Page, steps: DemoStep[]): Promise<void> {
+async function runSteps(page: Page, steps: DemoStep[], tr: (s: string | undefined) => string | undefined, locale: CaptureLocale): Promise<void> {
   for (const step of steps) {
     if (step.action === "goto" && step.value) {
-      await page.goto(`${APP_URL}${step.value}`, { waitUntil: "networkidle" });
+      await page.goto(withLocaleParam(step.value, locale), { waitUntil: "networkidle" });
+      await waitForStudioLocale(page, locale);
       await installDirectorOverlay(page);
     } else if (step.action === "wait" && step.selector) {
       await page.locator(step.selector).first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
     } else if (step.action === "highlight" && step.selector) {
-      await highlightAndMoveTo(page, step.selector, step.badge, step.label);
+      await highlightAndMoveTo(page, step.selector, tr(step.badge), tr(step.label));
       await page.waitForTimeout(step.ms ?? 650);
     } else if (step.action === "click" && step.selector) {
-      const pt = await highlightAndMoveTo(page, step.selector, step.badge, step.label);
+      const pt = await highlightAndMoveTo(page, step.selector, tr(step.badge), tr(step.label));
       if (pt) {
         await page.evaluate(({ x, y }) => {
             const d = (window as unknown as { __rdmDirector?: { pulseClick: (x: number, y: number) => void } }).__rdmDirector;
@@ -378,11 +480,11 @@ async function runSteps(page: Page, steps: DemoStep[]): Promise<void> {
           d?.setHud(b, l);
           window.dispatchEvent(new CustomEvent(evName));
         },
-        { evName: step.value, b: step.badge, l: step.label },
+        { evName: step.value, b: tr(step.badge), l: tr(step.label) },
       );
       await page.waitForTimeout(step.ms ?? 650);
     } else if (step.action === "type" && step.selector && step.value !== undefined) {
-      await highlightAndMoveTo(page, step.selector, step.badge, step.label);
+      await highlightAndMoveTo(page, step.selector, tr(step.badge), tr(step.label));
       await page.locator(step.selector).first().fill(step.value).catch(() => {});
       await page.waitForTimeout(step.ms ?? 400);
     } else if (step.action === "press" && step.value) {
@@ -399,7 +501,7 @@ async function runSteps(page: Page, steps: DemoStep[]): Promise<void> {
               d?.setHud(b, l, rect.top);
               d?.highlightRect(rect);
             },
-            { rect: { left: box.x, top: box.y, width: box.width, height: box.height }, b: step.badge, l: step.label },
+            { rect: { left: box.x, top: box.y, width: box.width, height: box.height }, b: tr(step.badge), l: tr(step.label) },
           );
           for (const frac of new Array(0.2, 0.5, 0.8)) {
             const x = box.x + box.width * frac;
@@ -428,6 +530,8 @@ async function captureItem(
   item: MediaManifestItem,
   defaultViewport: [number, number],
   encodeMp4: boolean,
+  locale: CaptureLocale,
+  tr: (s: string | undefined) => string | undefined,
 ): Promise<void> {
   const [width, height] = item.capture.viewport ?? defaultViewport;
   const isVideo = item.type === "video";
@@ -451,12 +555,14 @@ async function captureItem(
   });
   // Suppress onboarding tour & set clean studio defaults
   await context.addInitScript(() => {
+      window.localStorage.setItem("rdm-tour-done", "1");
       window.localStorage.setItem("rdm-onboarding-dismissed", "1");
       window.localStorage.setItem("rdm-whats-new-seen", "v2.8.0");
   });
   const page = await context.newPage();
-  const targetUrl = `${APP_URL}${item.capture.route}`;
+  const targetUrl = withLocaleParam(item.capture.route, locale);
   await page.goto(targetUrl, { waitUntil: "networkidle" });
+  await waitForStudioLocale(page, locale);
   if (item.capture.wait) {
     await page.locator(item.capture.wait).first().waitFor({ state: "visible", timeout: 12_000 }).catch(() => {});
   }
@@ -464,7 +570,7 @@ async function captureItem(
   await installDirectorOverlay(page);
   const readyElapsedSec = Math.max(0, (Date.now() - recordStartedAt - 120) / 1000);
   if (item.capture.steps && item.capture.steps.length > 0) {
-    await runSteps(page, item.capture.steps);
+    await runSteps(page, item.capture.steps, tr, locale);
   } else {
     await page.waitForTimeout(450);
   }
@@ -485,8 +591,10 @@ async function captureItem(
   if (!rawWebm || !fs.existsSync(rawWebm)) {
     throw new Error(`[capture-media] No raw video written for ${item.id}`);
   }
-  const outMp4 = path.join(MEDIA_OUT_DIR, `${item.id}.mp4`);
-  const outPoster = path.join(MEDIA_OUT_DIR, `${item.id}-poster.png`);
+  const localeOutDir = path.join(MEDIA_OUT_DIR, locale);
+  fs.mkdirSync(localeOutDir, { recursive: true });
+  const outMp4 = path.join(localeOutDir, `${item.id}.mp4`);
+  const outPoster = path.join(localeOutDir, `${item.id}-poster.png`);
   if (encodeMp4) {
     // `-ss` BEFORE `-i` trims the cold-start frames: every video starts
     // at 00:00 on the crisp, fully loaded studio (zero blank frames).
@@ -511,7 +619,11 @@ async function captureItem(
     execFileSync(FFMPEG_BIN, mp4Args, { stdio: "ignore" });
     const posterArgs = new Array("-y", "-sseof", "-0.25", "-i", rawWebm, "-frames:v", "1", outPoster);
     execFileSync(FFMPEG_BIN, posterArgs, { stdio: "ignore" });
-    console.log("  [video]      " + item.id + ".mp4 + " + item.id + "-poster.png");
+    if (locale === "en") {
+      fs.copyFileSync(outMp4, path.join(MEDIA_OUT_DIR, `${item.id}.mp4`));
+      fs.copyFileSync(outPoster, path.join(MEDIA_OUT_DIR, `${item.id}-poster.png`));
+    }
+    console.log(`  [video:${locale}]   ${locale}/${item.id}.mp4 + ${locale}/${item.id}-poster.png`);
   } else {
     fs.copyFileSync(rawWebm, path.join(MEDIA_OUT_DIR, item.id + ".webm"));
     console.log("  [video]      " + item.id + ".webm (ffmpeg not found)");
@@ -546,6 +658,7 @@ function eyeballKeyframes(ids: string[]): void {
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const onlyArg = args.find((a) => a.startsWith("--only="))?.slice("--only=".length);
+  const localeArg = (args.find((a) => a.startsWith("--locale="))?.slice("--locale=".length) ?? "all") as "en" | "fr" | "all";
   const videosOnly = args.includes("--videos-only");
   const screenshotsOnly = args.includes("--screenshots-only");
   const eyeballOnly = args.includes("--eyeball");
@@ -565,8 +678,16 @@ async function main(): Promise<void> {
   const browser = await chromium.launch({ headless: true });
   try {
     console.log(`[capture-media] Capturing ${items.length} item(s) from ${APP_URL} (ffmpeg=${encodeMp4})...`);
+    const locales: CaptureLocale[] = localeArg === "all" ? ["en", "fr"] : [localeArg];
+    const translators = new Map<CaptureLocale, (s: string | undefined) => string | undefined>();
+    for (const loc of locales) {
+      translators.set(loc, await loadLinguiTranslator(loc));
+    }
     for (const item of items) {
-      await captureItem(browser, item, defaultViewport, encodeMp4);
+      const targetLocales: CaptureLocale[] = item.type === "video" ? locales : [locales.at(0) ?? "en"];
+      for (const loc of targetLocales) {
+        await captureItem(browser, item, defaultViewport, encodeMp4, loc, translators.get(loc)!);
+      }
     }
     console.log("[capture-media] done.");
   } finally {

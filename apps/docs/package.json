@@ -15,7 +15,8 @@
     "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
     "predev": "pnpm run sync:assets",
     "prebuild": "pnpm run sync:assets",
-    "postbuild": "node -e \"const fs=require('fs');if(fs.existsSync('dist/robots.txt'))fs.writeFileSync('dist/robots.txt',fs.readFileSync('dist/robots.txt','utf8').replace(/^LLMs-Txt:/m,'# LLMs-Txt:'))\""
+    "postbuild": "node -e \"const fs=require('fs');if(fs.existsSync('dist/robots.txt'))fs.writeFileSync('dist/robots.txt',fs.readFileSync('dist/robots.txt','utf8').replace(/^LLMs-Txt:/m,'# LLMs-Txt:'))\"",
+    "capture:media": "node --experimental-strip-types scripts/capture-media.ts"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",

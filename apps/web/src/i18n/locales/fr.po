@@ -153,6 +153,222 @@ msgstr "<0>Sandbox réseau :</0> exécutez le binaire de bureau dans un namespac
 msgid "0 octet cloud"
 msgstr "0 octet cloud"
 
+#: src/i18n/directorCatalog.ts
+msgid "01 · ASSEMBLAGES"
+msgstr "01 · ASSEMBLAGES"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · AVANCÉ"
+msgstr "01 · AVANCÉ"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · CHARGES EN 1990"
+msgstr "01 · CHARGES EN 1990"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · COMBINAISON EN 1990"
+msgstr "01 · COMBINAISON EN 1990"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · EN 1991"
+msgstr "01 · EN 1991"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · EN 1991-1-3/1-4"
+msgstr "01 · EN 1991-1-3/1-4"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · EN 1993-1-8"
+msgstr "01 · EN 1993-1-8"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · GARDE"
+msgstr "01 · GARDE"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · GÉNÉRATEUR"
+msgstr "01 · GÉNÉRATEUR"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · MEF 2D"
+msgstr "01 · MEF 2D"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · OUTIL COQUE 3D"
+msgstr "01 · OUTIL COQUE 3D"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · RAPPORT A4"
+msgstr "01 · RAPPORT A4"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · RATIO EC3"
+msgstr "01 · RATIO EC3"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · SEMELLES"
+msgstr "01 · SEMELLES"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · STUDIO"
+msgstr "01 · STUDIO"
+
+#: src/i18n/directorCatalog.ts
+msgid "01 · STUDIO MEF 2D"
+msgstr "01 · STUDIO MEF 2D"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · .DOCX"
+msgstr "02 · .DOCX"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · AES-256-GCM"
+msgstr "02 · AES-256-GCM"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · CALCUL 3D"
+msgstr "02 · CALCUL 3D"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · CURSEUR EFFORTS"
+msgstr "02 · CURSEUR EFFORTS"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · EN 1991-1-4"
+msgstr "02 · EN 1991-1-4"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · ÉPAISSEUR"
+msgstr "02 · ÉPAISSEUR"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · GRILLE BOULONS"
+msgstr "02 · GRILLE BOULONS"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · KIRSCH"
+msgstr "02 · KIRSCH"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · MAILLEUR CDT"
+msgstr "02 · MAILLEUR CDT"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · OPTIMISER 1-CLIC"
+msgstr "02 · OPTIMISER 1-CLIC"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · PLAN"
+msgstr "02 · PLAN"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · PLATINE D'ABOUT"
+msgstr "02 · PLATINE D'ABOUT"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · PRATT"
+msgstr "02 · PRATT"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · PRS EXACT"
+msgstr "02 · PRS EXACT"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · PUSHOVER"
+msgstr "02 · PUSHOVER"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · ZONES DE VENT"
+msgstr "02 · ZONES DE VENT"
+
+#: src/i18n/directorCatalog.ts
+msgid "02 · αcr"
+msgstr "02 · αcr"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · APERÇU"
+msgstr "03 · APERÇU"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · CHIFFRÉ E2E"
+msgstr "03 · CHIFFRÉ E2E"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · DKT 9 DDL"
+msgstr "03 · DKT 9 DDL"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · EC2/EC7"
+msgstr "03 · EC2/EC7"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · EN 1991-1-3"
+msgstr "03 · EN 1991-1-3"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · EXPORTER"
+msgstr "03 · EXPORTER"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · INJECTER LES CAS"
+msgstr "03 · INJECTER LES CAS"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · KPI MIS À JOUR"
+msgstr "03 · KPI MIS À JOUR"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · ky kz"
+msgstr "03 · ky kz"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · Mj,Rd & Sj,ini"
+msgstr "03 · Mj,Rd & Sj,ini"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · My / Vz / N"
+msgstr "03 · My / Vz / N"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · NOTE DE CALCUL"
+msgstr "03 · NOTE DE CALCUL"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · PRÉRÉGLAGE"
+msgstr "03 · PRÉRÉGLAGE"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · ROTULES"
+msgstr "03 · ROTULES"
+
+#: src/i18n/directorCatalog.ts
+msgid "03 · TABLEAU MODÈLE"
+msgstr "03 · TABLEAU MODÈLE"
+
+#: src/i18n/directorCatalog.ts
+msgid "04 · APPLIQUER"
+msgstr "04 · APPLIQUER"
+
+#: src/i18n/directorCatalog.ts
+msgid "04 · EN 1993-1-1"
+msgstr "04 · EN 1993-1-1"
+
+#: src/i18n/directorCatalog.ts
+msgid "04 · REMPLACER"
+msgstr "04 · REMPLACER"
+
+#: src/i18n/directorCatalog.ts
+msgid "04 · TRAPÈZE"
+msgstr "04 · TRAPÈZE"
+
+#: src/i18n/directorCatalog.ts
+msgid "05 · APPLIQUER"
+msgstr "05 · APPLIQUER"
+
+#: src/i18n/directorCatalog.ts
+msgid "05 · INJECTER"
+msgstr "05 · INJECTER"
+
 #: src/components/FeedbackModal.tsx
 msgid "1. Étape suivie… 2. Résultat observé… 3. Résultat attendu…"
 msgstr "1. Étape suivie… 2. Résultat observé… 3. Résultat attendu…"
@@ -304,6 +520,10 @@ msgstr "Actions du vent (EN 1991-1-4)"
 msgid "actions navales & levage"
 msgstr "actions navales & levage"
 
+#: src/i18n/directorCatalog.ts
+msgid "Activer l'outil de dalle et voile 3D"
+msgstr "Activer l'outil de dalle et voile 3D"
+
 #: src/routes/_studio/results.tsx
 msgid "Activer Plan 2D & recalculer"
 msgstr "Activer Plan 2D & recalculer"
@@ -444,9 +664,21 @@ msgstr "Appliquer à la barre sélectionnée ({0})"
 msgid "Appliquer l'inclinaison"
 msgstr "Appliquer l'inclinaison"
 
+#: src/i18n/directorCatalog.ts
+msgid "Appliquer la section à la poutre sélectionnée"
+msgstr "Appliquer la section à la poutre sélectionnée"
+
 #: src/routes/_studio/supports.tsx
 msgid "Appliquer le déplacement imposé à N{nodeId}"
 msgstr "Appliquer le déplacement imposé à N{nodeId}"
+
+#: src/i18n/directorCatalog.ts
+msgid "Appliquer le profilé optimal plus léger"
+msgstr "Appliquer le profilé optimal plus léger"
+
+#: src/i18n/directorCatalog.ts
+msgid "Appliquer les coefficients (ky, kz) aux barres"
+msgstr "Appliquer les coefficients (ky, kz) aux barres"
 
 #: src/routes/_studio/supports.tsx
 msgid "Appliquer les ressorts à N{nodeId}"
@@ -657,6 +889,10 @@ msgstr "Auto-flambement EC3 (α_cr)"
 msgid "Auto-flambement α_cr & Pushover plastique"
 msgstr "Auto-flambement α_cr & Pushover plastique"
 
+#: src/i18n/directorCatalog.ts
+msgid "Badges de classe de section (Tableau 5.2)"
+msgstr "Badges de classe de section (Tableau 5.2)"
+
 #: src/components/ReviewPanel.tsx
 msgid "barre"
 msgstr "barre"
@@ -672,6 +908,14 @@ msgstr "Barre de treillis (articuler N1/N2)"
 #: src/components/CommandPalette.tsx
 msgid "Basculer FR / EN"
 msgstr "Basculer FR / EN"
+
+#: src/i18n/directorCatalog.ts
+msgid "Basculer sur le préréglage 2×UPN 200 dos-à-dos"
+msgstr "Basculer sur le préréglage 2×UPN 200 dos-à-dos"
+
+#: src/i18n/directorCatalog.ts
+msgid "Basculer vers la combinaison ELU dominante"
+msgstr "Basculer vers la combinaison ELU dominante"
 
 #: src/releases/userChangelog.ts
 msgid "Basculez entre combinaisons ELU/ELS : tous les diagrammes se recalculent instantanément."
@@ -774,6 +1018,10 @@ msgstr "Cadrer la structure"
 #: src/components/CompositeSectionStudio.tsx
 msgid "Caisson soudé"
 msgstr "Caisson soudé"
+
+#: src/routes/_studio.tsx
+msgid "Calcul 3D & Eurocode 3"
+msgstr "Calcul 3D & Eurocode 3"
 
 #: src/components/OnboardingTour.tsx
 msgid "Calcul 3D & Vérification Eurocode 3"
@@ -950,6 +1198,10 @@ msgstr "Chaque modèle d'ouverture est un vrai projet de bureau d'études : choi
 msgid "Chaque solveur est confronté aux solutions analytiques exactes et aux clauses Eurocode."
 msgstr "Chaque solveur est confronté aux solutions analytiques exactes et aux clauses Eurocode."
 
+#: src/i18n/directorCatalog.ts
+msgid "Charge de neige s = μ1·Ce·Ct·sk"
+msgstr "Charge de neige s = μ1·Ce·Ct·sk"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Charge ponctuelle Fz (kN)"
 msgstr "Charge ponctuelle Fz (kN)"
@@ -986,6 +1238,14 @@ msgstr "Charger le modèle dans l'atelier"
 msgid "Charger un modèle type"
 msgstr "Charger un modèle type"
 
+#: src/routes/_studio.tsx
+msgid "Charges"
+msgstr "Charges"
+
+#: src/routes/_studio.tsx
+msgid "Charges & Combinaisons"
+msgstr "Charges & Combinaisons"
+
 #: src/routes/_studio/loads.tsx
 msgid "Charges d'exploitation (Q)"
 msgstr "Charges d'exploitation (Q)"
@@ -993,6 +1253,10 @@ msgstr "Charges d'exploitation (Q)"
 #: src/routes/_studio/loads.tsx
 msgid "Charges et combinaisons EN 1990"
 msgstr "Charges et combinaisons EN 1990"
+
+#: src/i18n/directorCatalog.ts
+msgid "Charges linéiques générées sur parois et toiture"
+msgstr "Charges linéiques générées sur parois et toiture"
 
 #: src/releases/userChangelog.ts
 msgid "Charges mobiles EN 1991-2"
@@ -1037,6 +1301,10 @@ msgstr "Chiffrer le projet (.rdmx)"
 #: src/components/OptimizerModal.tsx
 msgid "Choisi"
 msgstr "Choisi"
+
+#: src/i18n/directorCatalog.ts
+msgid "Choisir la famille treillis Pratt"
+msgstr "Choisir la famille treillis Pratt"
 
 #: src/components/FeedbackModal.tsx
 msgid "Choisir un fichier"
@@ -1258,6 +1526,10 @@ msgstr "Confidentialité — zéro fuite de données"
 msgid "Confidentialité RGPD"
 msgstr "Confidentialité RGPD"
 
+#: src/i18n/directorCatalog.ts
+msgid "Configurer l'épaisseur de coque et le matériau"
+msgstr "Configurer l'épaisseur de coque et le matériau"
+
 #: src/routes/_marketing/index.tsx
 msgid "Configurer le branding"
 msgstr "Configurer le branding"
@@ -1313,6 +1585,10 @@ msgstr "Contrainte plane"
 #: src/components/Fem2dStudioModal.tsx
 msgid "Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM"
 msgstr "Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM"
+
+#: src/i18n/directorCatalog.ts
+msgid "Contraintes de Von Mises et moments de Wood-Armer"
+msgstr "Contraintes de Von Mises et moments de Wood-Armer"
 
 #: src/releases/userChangelog.ts
 msgid "Contraintes Von Mises & Wood–Armer"
@@ -1421,6 +1697,10 @@ msgstr "Coupe EN — dimensions en mm"
 #: src/routes/_studio/results.tsx
 msgid "Coupe transversale"
 msgstr "Coupe transversale"
+
+#: src/i18n/directorCatalog.ts
+msgid "Courbe de capacité rotules plastiques Vb(δ)"
+msgstr "Courbe de capacité rotules plastiques Vb(δ)"
 
 #: src/releases/userChangelog.ts
 msgid "Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés."
@@ -1575,6 +1855,10 @@ msgstr "Déplacements nodaux"
 msgid "Déplacer"
 msgstr "Déplacer"
 
+#: src/i18n/directorCatalog.ts
+msgid "Déplacer la coupe le long de l'arbalétrier de 18 m"
+msgstr "Déplacer la coupe le long de l'arbalétrier de 18 m"
+
 #: src/releases/userChangelog.ts
 msgid "Dépliez la bibliothèque et appliquez un appui normé au nœud sélectionné."
 msgstr "Dépliez la bibliothèque et appliquez un appui normé au nœud sélectionné."
@@ -1711,6 +1995,10 @@ msgstr "Discrétiser (N tronçons)"
 #: src/routes/_marketing/legal.tsx
 msgid "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 49 benchmarks de validation."
 msgstr "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 49 benchmarks de validation."
+
+#: src/i18n/directorCatalog.ts
+msgid "Disposition du groupe de boulons sur platine"
+msgstr "Disposition du groupe de boulons sur platine"
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "Distance au bord (e₂)"
@@ -2052,6 +2340,10 @@ msgstr "Export IFC4 structurel"
 msgid "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
 msgstr "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
 
+#: src/i18n/directorCatalog.ts
+msgid "Export Word natif (.docx avec tableaux structurés)"
+msgstr "Export Word natif (.docx avec tableaux structurés)"
+
 #: src/components/CommandPalette.tsx
 msgid "Exporter .docx"
 msgstr "Exporter .docx"
@@ -2195,6 +2487,10 @@ msgstr "Flambement global λcr"
 msgid "Flambement latéral-torsionnel courbe d"
 msgstr "Flambement latéral-torsionnel courbe d"
 
+#: src/i18n/directorCatalog.ts
+msgid "Flambement linéaire αcr et classement à nœuds déplaçables"
+msgstr "Flambement linéaire αcr et classement à nœuds déplaçables"
+
 #: src/routes/_studio/report.tsx
 msgid "Flèche |uz| max"
 msgstr "Flèche |uz| max"
@@ -2243,6 +2539,10 @@ msgstr "Formats BIM & données"
 msgid "Formulaire de charge"
 msgstr "Formulaire de charge"
 
+#: src/i18n/directorCatalog.ts
+msgid "Formules détaillées EN 1993-1-1 §6.61 / §6.62"
+msgstr "Formules détaillées EN 1993-1-1 §6.61 / §6.62"
+
 #: src/components/EncryptProjectModal.tsx
 msgid "Fort"
 msgstr "Fort"
@@ -2274,6 +2574,10 @@ msgstr "Gabarit"
 #: src/components/CompositeSectionStudio.tsx
 msgid "Gabarits (1 clic)"
 msgstr "Gabarits (1 clic)"
+
+#: src/i18n/directorCatalog.ts
+msgid "Gain de masse immédiat et η recalculé"
+msgstr "Gain de masse immédiat et η recalculé"
 
 #: src/components/CommandPalette.tsx
 msgid "Galerie — 15 modèles"
@@ -2361,6 +2665,14 @@ msgstr "Générer combinaisons ELU/ELS"
 msgid "Générer la structure"
 msgstr "Générer la structure"
 
+#: src/i18n/directorCatalog.ts
+msgid "Générer les cas de charges variables (1,35G + 1,50Q)"
+msgstr "Générer les cas de charges variables (1,35G + 1,50Q)"
+
+#: src/i18n/directorCatalog.ts
+msgid "Générer un lien de partage chiffré #k= zéro-connaissance"
+msgstr "Générer un lien de partage chiffré #k= zéro-connaissance"
+
 #: src/components/DynamicsLensModal.tsx
 msgid "Générer un signal synthétique"
 msgstr "Générer un signal synthétique"
@@ -2376,6 +2688,14 @@ msgstr "Générez un signal synthétique conforme au spectre cible ou importez u
 #: src/releases/userChangelog.ts
 msgid "Générez une note PDF prête pour bureau de contrôle."
 msgstr "Générez une note PDF prête pour bureau de contrôle."
+
+#: src/routes/_studio.tsx
+msgid "Géométrie"
+msgstr "Géométrie"
+
+#: src/routes/_studio.tsx
+msgid "Géométrie & Profilés"
+msgstr "Géométrie & Profilés"
 
 #: src/releases/userChangelog.ts
 msgid "Géométrie, Liaisons, Charges, Résultats et Note de calcul 100 % local."
@@ -2558,6 +2878,14 @@ msgstr "Ingénieur"
 msgid "Injecter dans le modèle (1 clic)"
 msgstr "Injecter dans le modèle (1 clic)"
 
+#: src/i18n/directorCatalog.ts
+msgid "Injecter les cas de vent et neige EN 1990 dans le modèle"
+msgstr "Injecter les cas de vent et neige EN 1990 dans le modèle"
+
+#: src/i18n/directorCatalog.ts
+msgid "Injecter les charges Vent/Neige dans le modèle"
+msgstr "Injecter les charges Vent/Neige dans le modèle"
+
 #: src/releases/userChangelog.ts
 msgid "Injection directe dans W et S"
 msgstr "Injection directe dans W et S"
@@ -2569,6 +2897,18 @@ msgstr "Inox 304L"
 #: src/components/ParametricFrameModal.tsx
 msgid "Insérer à l'origine"
 msgstr "Insérer à l'origine"
+
+#: src/i18n/directorCatalog.ts
+msgid "Inspecter le métré en direct des barres et sections"
+msgstr "Inspecter le métré en direct des barres et sections"
+
+#: src/i18n/directorCatalog.ts
+msgid "Inspecter le taux de travail Eurocode 3 dominant η"
+msgstr "Inspecter le taux de travail Eurocode 3 dominant η"
+
+#: src/i18n/directorCatalog.ts
+msgid "Inspecter les pressions au vent, sous le vent et en toiture"
+msgstr "Inspecter les pressions au vent, sous le vent et en toiture"
 
 #: src/viewport3d/PersistentStage.tsx
 msgid "Inspecter sur Étape 4"
@@ -2625,6 +2965,10 @@ msgstr "IPE + platine semelle"
 #: src/components/FootingStudioModal.tsx
 msgid "Isolée"
 msgstr "Isolée"
+
+#: src/i18n/directorCatalog.ts
+msgid "Isovaleurs σ1 sur le maillage CDT"
+msgstr "Isovaleurs σ1 sur le maillage CDT"
 
 #: src/releases/userChangelog.ts
 msgid "Itérations Newton-Raphson Kg et frontière de Pareto masse / taux EC3."
@@ -2689,6 +3033,10 @@ msgstr "Lancer le guide interactif"
 #: src/components/DynamicsLensModal.tsx
 msgid "Lancer le solve temporel"
 msgstr "Lancer le solve temporel"
+
+#: src/i18n/directorCatalog.ts
+msgid "Lancer le solveur 3D Cholesky creux (< 20 ms)"
+msgstr "Lancer le solveur 3D Cholesky creux (< 20 ms)"
 
 #: src/routes/_studio/results.tsx
 msgid "Lancer un calcul pour afficher les résultats."
@@ -2882,6 +3230,11 @@ msgstr "Les paramètres sont validés par schéma : une URL invalide retombe pro
 msgid "Les tassements créent des efforts internes pris en compte dans toutes les combinaisons."
 msgstr "Les tassements créent des efforts internes pris en compte dans toutes les combinaisons."
 
+#: src/routes/_studio.tsx
+msgid "Liaisons"
+msgstr "Liaisons"
+
+#: src/routes/_studio.tsx
 #: src/routes/_studio/supports.tsx
 msgid "Liaisons (RDM 7)"
 msgstr "Liaisons (RDM 7)"
@@ -2922,6 +3275,10 @@ msgstr "Limite de drift"
 #: src/routes/_studio/results.tsx
 msgid "Limite de flèche ELS"
 msgstr "Limite de flèche ELS"
+
+#: src/i18n/directorCatalog.ts
+msgid "Lire My, Vz et N exacts à la section critique"
+msgstr "Lire My, Vz et N exacts à la section critique"
 
 #: src/releases/userChangelog.ts
 msgid "Livre de validation 49/49 & diagnostics"
@@ -2966,6 +3323,10 @@ msgstr "Longueur de soudure"
 #: src/routes/_studio/geometry.tsx
 msgid "Longueurs de flambement"
 msgstr "Longueurs de flambement"
+
+#: src/i18n/directorCatalog.ts
+msgid "Longueurs de flambement par poteau"
+msgstr "Longueurs de flambement par poteau"
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Maillage (wireframe)"
@@ -3321,6 +3682,10 @@ msgstr "Nom du projet"
 msgid "Nom du scénario"
 msgstr "Nom du scénario"
 
+#: src/i18n/directorCatalog.ts
+msgid "Nombre de nœuds et de barres en direct"
+msgstr "Nombre de nœuds et de barres en direct"
+
 #: src/releases/userChangelog.ts
 msgid "Nommez un groupe (ex. Poteaux) : l'optimiseur EC3 choisit UN profilé uniforme pour tous les membres couverts."
 msgstr "Nommez un groupe (ex. Poteaux) : l'optimiseur EC3 choisit UN profilé uniforme pour tous les membres couverts."
@@ -3385,6 +3750,10 @@ msgstr "Note de calcul vectorielle & BIM"
 #: src/releases/userChangelog.ts
 msgid "Note de calcul vectorielle Takumi"
 msgstr "Note de calcul vectorielle Takumi"
+
+#: src/i18n/directorCatalog.ts
+msgid "Note détaillée de résistance Mj,Rd et rigidité Sj,ini"
+msgstr "Note détaillée de résistance Mj,Rd et rigidité Sj,ini"
 
 #: src/releases/userChangelog.ts
 msgid "Note vectorielle A4"
@@ -3550,6 +3919,46 @@ msgstr "Ouvrir dans l'atelier →"
 msgid "Ouvrir l'atelier 3D"
 msgstr "Ouvrir l'atelier 3D"
 
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir l'onglet des analyses avancées"
+msgstr "Ouvrir l'onglet des analyses avancées"
+
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir le générateur 3D Vent & Neige"
+msgstr "Ouvrir le générateur 3D Vent & Neige"
+
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir le générateur paramétrique de structures"
+msgstr "Ouvrir le générateur paramétrique de structures"
+
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir le générateur vent et neige"
+msgstr "Ouvrir le générateur vent et neige"
+
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir le studio contrainte plane / plaque DKT"
+msgstr "Ouvrir le studio contrainte plane / plaque DKT"
+
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir le studio d'assemblages boulonnés"
+msgstr "Ouvrir le studio d'assemblages boulonnés"
+
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir le studio d'assemblages boulonnés par composants"
+msgstr "Ouvrir le studio d'assemblages boulonnés par composants"
+
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir le studio de sections composées"
+msgstr "Ouvrir le studio de sections composées"
+
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir le studio de semelles isolées"
+msgstr "Ouvrir le studio de semelles isolées"
+
+#: src/i18n/directorCatalog.ts
+msgid "Ouvrir le studio plaques 2D CDT / CST / DKT"
+msgstr "Ouvrir le studio plaques 2D CDT / CST / DKT"
+
 #: src/components/ShareSnapshotModal.tsx
 msgid "Ouvrir un .rdmshare…"
 msgstr "Ouvrir un .rdmshare…"
@@ -3570,6 +3979,10 @@ msgstr "P{0} discrétisée en {segments} tronçons"
 #: src/components/FeedbackModal.tsx
 msgid "Pack diagnostic téléchargé (.rdm-bug.json)"
 msgstr "Pack diagnostic téléchargé (.rdm-bug.json)"
+
+#: src/i18n/directorCatalog.ts
+msgid "Page de garde bureau d'études + badge solveur"
+msgstr "Page de garde bureau d'études + badge solveur"
 
 #: src/viewport3d/ForceDiagrams3D.tsx
 msgid "Palette"
@@ -3736,6 +4149,10 @@ msgstr "Plan 2D (Uy/Rx/Rz bloqués)"
 #: src/routes/_studio/results.tsx
 msgid "Plan 2D activé — recalcul en cours"
 msgstr "Plan 2D activé — recalcul en cours"
+
+#: src/i18n/directorCatalog.ts
+msgid "Plan de coffrage et ferraillage de la semelle"
+msgstr "Plan de coffrage et ferraillage de la semelle"
 
 #: src/releases/userChangelog.ts
 msgid "Plan de coupe magnétique"
@@ -3918,6 +4335,10 @@ msgstr "Pression (kN/m²)"
 msgid "Pression (N/m²)"
 msgstr "Pression (N/m²)"
 
+#: src/i18n/directorCatalog.ts
+msgid "Pression dynamique de pointe qp(z) en terrain II"
+msgstr "Pression dynamique de pointe qp(z) en terrain II"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Pression répartie q (kPa)"
 msgstr "Pression répartie q (kPa)"
@@ -4051,6 +4472,14 @@ msgstr "Raideurs N/m (translations) et N·m/rad (rotations). Un DDL bloqué igno
 msgid "Rangées de boulons"
 msgstr "Rangées de boulons"
 
+#: src/i18n/directorCatalog.ts
+msgid "Rangées de boulons, platine et soudures interactives"
+msgstr "Rangées de boulons, platine et soudures interactives"
+
+#: src/routes/_studio.tsx
+msgid "Rapport"
+msgstr "Rapport"
+
 #: src/components/DynamicsLensModal.tsx
 msgid "Rapport d'acceptation EN 1998-1 §3.2.3.1.2"
 msgstr "Rapport d'acceptation EN 1998-1 §3.2.3.1.2"
@@ -4177,6 +4606,10 @@ msgstr "Relire un replay"
 msgid "Remèdes 1-clic"
 msgstr "Remèdes 1-clic"
 
+#: src/i18n/directorCatalog.ts
+msgid "Remplacer le modèle courant"
+msgstr "Remplacer le modèle courant"
+
 #: src/components/ParametricFrameModal.tsx
 msgid "Remplacer le projet"
 msgstr "Remplacer le projet"
@@ -4271,6 +4704,10 @@ msgstr "Résultante filtrée :"
 #: src/routes/_studio/loads.tsx
 msgid "Résultantes globales"
 msgstr "Résultantes globales"
+
+#: src/routes/_studio.tsx
+msgid "Résultats"
+msgstr "Résultats"
 
 #: src/routes/_studio/report.tsx
 msgid "Résultats & enveloppes"
@@ -4455,6 +4892,10 @@ msgstr "Semelles / Fondations"
 #: src/components/FoundationTablePanel.tsx
 msgid "Semelles calculées"
 msgstr "Semelles calculées"
+
+#: src/i18n/directorCatalog.ts
+msgid "Séquence de plastification (λ par rotule)"
+msgstr "Séquence de plastification (λ par rotule)"
 
 #. placeholder {0}: parsed.rrwebEvents?.length ?? 0
 #: src/components/FeedbackModal.tsx
@@ -4753,6 +5194,10 @@ msgstr "Surface #{0}"
 msgid "Synthèse exécutive & descentes de charges"
 msgstr "Synthèse exécutive & descentes de charges"
 
+#: src/i18n/directorCatalog.ts
+msgid "Synthèse, cartouche bureau d'études et réactions"
+msgstr "Synthèse, cartouche bureau d'études et réactions"
+
 #: src/components/DynamicsLensModal.tsx
 msgid "Synthétique EN 1998"
 msgstr "Synthétique EN 1998"
@@ -4818,6 +5263,10 @@ msgstr "Télécharger .rdm-bug.json"
 msgid "Télécharger .rdmshare"
 msgstr "Télécharger .rdmshare"
 
+#: src/i18n/directorCatalog.ts
+msgid "Télécharger la note de calcul"
+msgstr "Télécharger la note de calcul"
+
 #: src/components/CompositeSectionStudio.tsx
 msgid "Télémétrie en attente du calcul…"
 msgstr "Télémétrie en attente du calcul…"
@@ -4825,6 +5274,10 @@ msgstr "Télémétrie en attente du calcul…"
 #: src/components/CompositeSectionStudio.tsx
 msgid "Télémétrie exacte"
 msgstr "Télémétrie exacte"
+
+#: src/i18n/directorCatalog.ts
+msgid "Télémétrie exacte du moteur pour le profilé PRS"
+msgstr "Télémétrie exacte du moteur pour le profilé PRS"
 
 #: src/routes/_studio/results.tsx
 msgid "Temporel"
@@ -4933,6 +5386,10 @@ msgstr "Traçabilité normative"
 msgid "Trace de vérification (KaTeX)"
 msgstr "Trace de vérification (KaTeX)"
 
+#: src/i18n/directorCatalog.ts
+msgid "Trace dépliée des clauses EN 1993-1-8"
+msgstr "Trace dépliée des clauses EN 1993-1-8"
+
 #: src/releases/userChangelog.ts
 msgid "Tracez vos dalles et voiles directement sur la scène 3D avec couplage poutres-coques."
 msgstr "Tracez vos dalles et voiles directement sur la scène 3D avec couplage poutres-coques."
@@ -4956,6 +5413,10 @@ msgstr "Treillis Warren 24 m"
 #: src/components/EncryptProjectModal.tsx
 msgid "Très faible"
 msgstr "Très faible"
+
+#: src/i18n/directorCatalog.ts
+msgid "Triangulation de Delaunay contrainte et conditions limites"
+msgstr "Triangulation de Delaunay contrainte et conditions limites"
 
 #: src/releases/userChangelog.ts
 msgid "Trois applications"
@@ -5015,6 +5476,10 @@ msgstr "Unités SI strictes"
 #: src/components/ParametricFrameModal.tsx
 msgid "Unités SI strictes (m)"
 msgstr "Unités SI strictes (m)"
+
+#: src/i18n/directorCatalog.ts
+msgid "URL chiffrée côté client et conteneur .rdmshare"
+msgstr "URL chiffrée côté client et conteneur .rdmshare"
 
 #: src/routes/_studio/report.tsx
 msgid "URL de partage"
@@ -5095,6 +5560,10 @@ msgstr "Vérification complète des assemblages boulonnés : plaque bout de pout
 msgid "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
 msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
 
+#: src/i18n/directorCatalog.ts
+msgid "Vérification de portance et poinçonnement"
+msgstr "Vérification de portance et poinçonnement"
+
 #: src/routes/_studio/results.tsx
 msgid "Vérification EC3"
 msgstr "Vérification EC3"
@@ -5154,6 +5623,10 @@ msgstr "Vérifications réglementaires béton, bois GL24h, aluminium 6082-T6 et 
 #: src/routes/_studio/report.tsx
 msgid "vérifié"
 msgstr "vérifié"
+
+#: src/i18n/directorCatalog.ts
+msgid "Vérifier le taux de travail actuel IPE 300"
+msgstr "Vérifier le taux de travail actuel IPE 300"
 
 #: src/releases/userChangelog.ts
 msgid "Verrouillage Ux..Rz, charges linéiques trapézoïdales et sceau SHA-256."

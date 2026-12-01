@@ -564,7 +564,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                     <Trans>Tassement</Trans>
                   </p>
                   <p className="text-ink-primary">
-                    {design.sls.settlement_mm !== null
+                    {design.sls?.settlement_mm != null
                       ? `${fr(design.sls.settlement_mm, 1)} mm`
                       : "—"}
                   </p>
@@ -928,7 +928,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                     </div>
                   ))}
                 </dl>
-                {design.punching !== null ? (
+                {design.punching != null ? (
                   <p className="font-data mt-2 text-[10px] text-ink-muted">
                     Poinçonnement: β = {fr(design.punching.beta, 2)} · v_Ed ={" "}
                     {fr(design.punching.v_ed_mpa, 3)} MPa · u₁ = {fr(design.punching.u1_mm, 0)} mm

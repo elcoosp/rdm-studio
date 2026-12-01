@@ -214,6 +214,8 @@ export function SpectralLogoCube({
   testId = "spectral-logo-cube",
 }: SpectralLogoCubeProps): ReactElement {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const onSelectViewRef = useRef(onSelectView);
+  onSelectViewRef.current = onSelectView;
   const px = size ?? (mode === "viewcube" ? 74 : 96);
 
   useEffect(() => {
@@ -429,7 +431,7 @@ const onUp = (e: PointerEvent) => {
     el.style.cursor = "grab";
     return;
   }
-  if (moved < 6 && onSelectView) {
+  if (moved < 6 && onSelectViewRef.current) {
     const rect = el.getBoundingClientRect();
     pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -439,22 +441,22 @@ const onUp = (e: PointerEvent) => {
     if (hit && hit.face) {
       const n = hit.face.normal;
       if (Math.abs(n.z) > 0.7) {
-        onSelectView("top-xy");
+        onSelectViewRef.current?.("top-xy");
       } else if (Math.abs(n.y) > 0.7) {
-        onSelectView("face-xz");
+        onSelectViewRef.current?.("face-xz");
       } else if (Math.abs(n.x) > 0.7) {
-        onSelectView("side-yz");
+        onSelectViewRef.current?.("side-yz");
       } else {
-        onSelectView("iso");
+        onSelectViewRef.current?.("iso");
       }
     } else {
-      onSelectView("iso");
+      onSelectViewRef.current?.("iso");
     }
   }
 };
 const onDbl = () => {
   if (mode === "viewcube") {
-    onSelectView?.("iso");
+    onSelectViewRef.current?.("iso");
     return;
   }
   userQ.identity();
@@ -510,11 +512,11 @@ const loop = () => {
 
       if (mode === "viewcube") {
         const synced = syncQuaternionRef?.current;
-        if (synced) {
-          group.quaternion.copy(synced);
-        } else {
-          group.quaternion.copy(defaultIsoQuat);
-        }
+        const baseQ = synced ?? defaultIsoQuat;
+        const spinAngle = reducedMotion ? 0 : t * 0.65;
+        swayQ.setFromAxisAngle(Y, spinAngle);
+        q1.copy(baseQ).multiply(swayQ);
+        group.quaternion.slerp(q1, 0.18);
       } else {
         if (!dragging) {
           spin(vx, vy);
@@ -581,7 +583,7 @@ const loop = () => {
       renderer.dispose();
       if (el.parentNode === host) host.removeChild(el);
     };
-  }, Object.values({ mode, syncQuaternionRef, onSelectView }) as DependencyList);
+  }, new Array(mode) as DependencyList);
 
   if (mode === "viewcube") {
     return createElement(

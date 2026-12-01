@@ -511,12 +511,8 @@ const loop = () => {
   const t = uTime.value;
 
       if (mode === "viewcube") {
-        const synced = syncQuaternionRef?.current;
-        const baseQ = synced ?? defaultIsoQuat;
-        const spinAngle = reducedMotion ? 0 : t * 0.65;
-        swayQ.setFromAxisAngle(Y, spinAngle);
-        q1.copy(baseQ).multiply(swayQ);
-        group.quaternion.slerp(q1, 0.18);
+        const targetQ = syncQuaternionRef?.current ?? defaultIsoQuat;
+        group.quaternion.slerp(targetQ, reducedMotion ? 1 : 0.22);
       } else {
         if (!dragging) {
           spin(vx, vy);

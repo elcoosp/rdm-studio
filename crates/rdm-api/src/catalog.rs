@@ -288,9 +288,47 @@ pub fn optimize_sections(project_json: &str, candidates_json: &str) -> ApiResult
             None => ungrouped.push((index, beam.id, String::new())),
         }
     }
+    let locked: std::collections::BTreeSet<u32> =
+        structure.locked_members.iter().copied().collect();
     let mut groups: Vec<OptimizedGroupDto> = Vec::new();
     for members in members_by_group.iter().chain(std::iter::once(&ungrouped)) {
         if members.is_empty() {
+            continue;
+        }
+        // M21.34: locked members never change — their current section
+        // pins the whole group's choice (the heaviest lock wins), so the
+        // optimiser can only up-size the unlocked companions.
+        let locked_in_group: Vec<&(usize, u32, String)> = members
+            .iter()
+            .filter(|(_, id, _)| locked.contains(id))
+            .collect();
+        if !locked_in_group.is_empty() {
+            let pinned_group_name = members
+                .iter()
+                .map(|(_, _, name)| name.clone())
+                .find(|name| !name.is_empty());
+            let pinned = locked_in_group
+                .iter()
+                .filter_map(|(index, _, _)| {
+                    structure.sections.get(&structure.beams[*index].section_id)
+                })
+                .map(|sec| sec.a * 7850.0)
+                .fold(0.0_f64, f64::max);
+            let pinned_designation = locked_in_group.iter().find_map(|(index, _, _)| {
+                let sec = structure
+                    .sections
+                    .get(&structure.beams[*index].section_id)?;
+                ((sec.a * 7850.0 - pinned).abs() < 1e-9)
+                    .then(|| structure.beams[*index].section_id.clone())
+            });
+            groups.push(OptimizedGroupDto {
+                beam_ids: members.iter().map(|(_, id, _)| *id).collect(),
+                is_group: pinned_group_name.is_some(),
+                group_name: pinned_group_name,
+                chosen: pinned_designation,
+                passes: 0,
+                pareto: Vec::new(),
+            });
             continue;
         }
         let group_name = members

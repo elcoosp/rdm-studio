@@ -29,7 +29,7 @@ test("M15 dalle sur poutres IPE → pression → contours Von Mises", async ({ p
     [0.25, 0.7],
   ];
   for (const [x, y] of pts) {
-    await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+    await page.mouse.click(box.x + box.width * (x ?? 0), box.y + box.height * (y ?? 0));
   }
   await page.keyboard.press("Enter");
   // Thickness popover with the material + mesh size (M15.25).

@@ -187,7 +187,7 @@ test.describe("mobile 390×844", () => {
         }
         if (
           navRect !== undefined &&
-          !nav.contains(el) &&
+          !nav?.contains(el) &&
           rect.bottom > navRect.top + 1 &&
           rect.top < navRect.bottom - 1
         ) {

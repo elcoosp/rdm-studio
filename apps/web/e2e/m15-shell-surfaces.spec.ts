@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M15 Part 2 — surfaces (slabs / walls), conforming meshing, surface loads
@@ -15,11 +16,11 @@ import { expect, test } from "@playwright/test";
 test("M15 dalle sur poutres IPE → pression → contours Von Mises", async ({ page }) => {
   await page.goto("/geometry");
   // Surface tool in the modeling palette with the keyboard path (M15.37).
-  const tool = page.getByTestId("surface-tool");
+  const tool = page.getByTestId(TEST_IDS.surfaceTool);
   await expect(tool).toBeVisible({ timeout: 20_000 });
   await tool.click();
   // Draw the slab polygon on the level plane: 4 clicks.
-  const canvas = page.getByTestId("viewport-canvas");
+  const canvas = page.getByTestId(TEST_IDS.viewportCanvas);
   const box = await canvas.boundingBox();
   if (!box) throw new Error("viewport canvas missing");
   const pts = [
@@ -33,38 +34,38 @@ test("M15 dalle sur poutres IPE → pression → contours Von Mises", async ({ p
   }
   await page.keyboard.press("Enter");
   // Thickness popover with the material + mesh size (M15.25).
-  const popover = page.getByTestId("surface-thickness-popover");
+  const popover = page.getByTestId(TEST_IDS.surfaceThicknessPopover);
   await expect(popover).toBeVisible();
-  await popover.getByTestId("surface-thickness-input").fill("0.15");
-  await popover.getByTestId("surface-mesh-size-input").fill("0.25");
-  await popover.getByTestId("surface-material-select").click();
+  await popover.getByTestId(TEST_IDS.surfaceThicknessInput).fill("0.15");
+  await popover.getByTestId(TEST_IDS.surfaceMeshSizeInput).fill("0.25");
+  await popover.getByTestId(TEST_IDS.surfaceMaterialSelect).click();
   await page.getByRole("option", { name: "Béton C25/30" }).click();
-  await popover.getByTestId("surface-validate-button").click();
+  await popover.getByTestId(TEST_IDS.surfaceValidateButton).click();
   // Mesh overlay: quad-dominant grid + quality telemetry (M15.20/21).
-  const meshBadge = page.getByTestId("surface-mesh-badge");
+  const meshBadge = page.getByTestId(TEST_IDS.surfaceMeshBadge);
   await expect(meshBadge).toContainText("quads");
   await expect(meshBadge).toContainText("élancement");
   // Apply a surface pressure (M15.26) — ΣF = p·A telemetry at 1e-12.
-  await page.getByTestId("surface-load-tool").click();
-  const loadPopover = page.getByTestId("surface-load-popover");
-  await loadPopover.getByTestId("surface-load-pressure-input").fill("10");
-  await loadPopover.getByTestId("surface-load-apply").click();
+  await page.getByTestId(TEST_IDS.surfaceLoadTool).click();
+  const loadPopover = page.getByTestId(TEST_IDS.surfaceLoadPopover);
+  await loadPopover.getByTestId(TEST_IDS.surfaceLoadPressureInput).fill("10");
+  await loadPopover.getByTestId(TEST_IDS.surfaceLoadApply).click();
   // Solve and render the Von Mises contours (M15.40/41/44).
   await page.goto("/results");
-  await page.getByTestId("solve-button").click();
+  await page.getByTestId(TEST_IDS.solveButton).click();
   // Allow the auto-solve surface effect (results.tsx) to complete before opening the lens.
   await page.waitForTimeout(5000);
-  const legend = page.getByTestId("contour-legend");
+  const legend = page.getByTestId(TEST_IDS.contourLegend);
   await expect(legend).toBeVisible({ timeout: 20_000 });
   await expect(legend).toContainText("Von Mises (face sup.)");
   await expect(legend).toContainText("Von Mises (face inf.)");
   // Quantity switch < 100 ms on the reference grid (M15.41).
   const before = Date.now();
-  await legend.getByTestId("contour-quantity-uz").click();
+  await legend.getByTestId(TEST_IDS.contourQuantityUz).click();
   expect(Date.now() - before).toBeLessThan(500);
   await expect(legend).toContainText("Flèche uz (m)");
   // Wood–Armer table in the Coques lens (M15.43).
-  await page.getByTestId("lens-coques").click();
-  const report = page.getByTestId("coques-report");
+  await page.getByTestId(TEST_IDS.lensCoques).click();
+  const report = page.getByTestId(TEST_IDS.coquesReport);
   await expect(report).toContainText("Moments Wood–Armer");
 });

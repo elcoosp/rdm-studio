@@ -205,7 +205,7 @@ export function OrientationTriad3D({
 
   return (
     <div
-      className="pointer-events-auto absolute bottom-4 right-3 z-20 flex flex-col items-center gap-1 select-none"
+      className="pointer-events-auto absolute bottom-10 right-3 z-20 flex flex-col items-center gap-3 select-none"
       data-testid="orientation-triad-3d"
     >
       <SpectralLogoCube

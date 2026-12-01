@@ -9,9 +9,9 @@ import {
   SelectRoot,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@/components/ui/dialog";
+} from "@rdm-studio/ui/primitives";
+import { Checkbox } from "@rdm-studio/ui/primitives";
+import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { useProjectStore } from "@/state/projectStore";

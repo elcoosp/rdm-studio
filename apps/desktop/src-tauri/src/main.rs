@@ -24,10 +24,9 @@ use std::path::PathBuf;
 
 use rdm_desktop_core::commands::CallOutput;
 use rdm_desktop_core::commands::DesktopEngine;
-use rdm_desktop_core::commands::ENDPOINTS;
 use serde::Serialize;
 use tauri::AppHandle;
-use tauri::Manager;
+use tauri_plugin_opener::OpenerExt;
 use tauri::State;
 use tauri::ipc::Channel;
 use tauri::ipc::InvokeResponseBody;
@@ -175,10 +174,11 @@ fn engine_call_progress(
     args: Vec<serde_json::Value>,
     on_progress: Channel<ProgressEvent>,
 ) -> Result<tauri::ipc::Response, FaultDto> {
-    let mut on_tick = |done: u64, total: u64| {
-        let _ = on_progress.send(ProgressEvent::Progress { done, total });
-    };
-    let sink = rdm_desktop_core::commands::CallbackProgress { on_tick: &mut on_tick };
+    let progress_tx = on_progress.clone();
+    let on_tick = std::sync::Mutex::new(move |done: u64, total: u64| {
+        let _ = progress_tx.send(ProgressEvent::Progress { done, total });
+    });
+    let sink = rdm_desktop_core::commands::CallbackProgress { on_tick: &on_tick };
     let result = state.engine.call_with_progress(
         &endpoint,
         &args,

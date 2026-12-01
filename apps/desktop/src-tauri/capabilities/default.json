@@ -32,6 +32,6 @@
     "fs:allow-rename",
     "fs:allow-copy-file",
     "fs:allow-remove",
-    "opener:reveal-item-in-dir"
+    "opener:allow-reveal-item-in-dir"
   ]
 }

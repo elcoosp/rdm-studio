@@ -13,23 +13,20 @@
 //!   through a `Channel` and honour `engine_cancel` (< 100 ms latency,
 //!   M18.05);
 //! - `desktop_system_info` — host summary for the thread-count default.
-//!
-//! NOTE (sandbox portability): this crate is intentionally **not** a
-//! workspace member (no webkit2gtk-4.1 in the CI sandbox); all logic
-//! lives in `crates/rdm-desktop-core` and compiles green there.
 
 #![cfg(not(target_arch = "wasm32"))]
 
+use std::path::Path;
 use std::path::PathBuf;
 
 use rdm_desktop_core::commands::CallOutput;
 use rdm_desktop_core::commands::DesktopEngine;
 use serde::Serialize;
 use tauri::AppHandle;
-use tauri_plugin_opener::OpenerExt;
 use tauri::State;
 use tauri::ipc::Channel;
 use tauri::ipc::InvokeResponseBody;
+use tauri_plugin_opener::OpenerExt;
 
 /// Shared engine state (the cancel flag is cross-command shared).
 struct EngineState {
@@ -62,19 +59,24 @@ impl From<&rdm_api::support::ApiFault> for FaultDto {
     }
 }
 
+fn has_extension_ci(path: &str, expected: &str) -> bool {
+    Path::new(path)
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case(expected))
+}
+
 /// M18.38: resolves the per-user application data directory the same way
 /// Tauri does (`identifier`-suffixed, no external crate), so the panic
 /// hook can be installed **before** the Tauri builder runs.
 #[cfg(not(target_arch = "wasm32"))]
 fn app_data_dir() -> PathBuf {
     let base = if cfg!(target_os = "windows") {
-        std::env::var_os("APPDATA")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"))
+        std::env::var_os("APPDATA").map_or_else(|| PathBuf::from(r"C:\ProgramData"), PathBuf::from)
     } else if cfg!(target_os = "macos") {
-        std::env::var_os("HOME")
-            .map(|home| PathBuf::from(home).join("Library/Application Support"))
-            .unwrap_or_else(|| PathBuf::from("/tmp"))
+        std::env::var_os("HOME").map_or_else(
+            || PathBuf::from("/tmp"),
+            |home| PathBuf::from(home).join("Library/Application Support"),
+        )
     } else {
         std::env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
@@ -105,7 +107,7 @@ fn main() {
             if let Some(path) = argv
                 .iter()
                 .skip(1)
-                .find(|a| a.ends_with(".rdm") || a.ends_with(".rdmx"))
+                .find(|a| has_extension_ci(a, "rdm") || has_extension_ci(a, "rdmx"))
             {
                 use tauri::Emitter;
                 let _ = app.emit("rdm://open-file", path.clone());
@@ -127,14 +129,18 @@ fn main() {
 
 /// JSON engine lane: `(endpoint, args) -> result | fault`.
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "tauri::command requires State<'_, T> by value"
+)]
 fn engine_call(
     state: State<'_, EngineState>,
-    endpoint: String,
+    endpoint: &str,
     args: Vec<serde_json::Value>,
 ) -> Result<serde_json::Value, FaultDto> {
-    state
+    let out = state
         .engine
-        .call(&endpoint, &args)
+        .call(endpoint, &args)
         .map_err(|fault| FaultDto::from(&fault))
         .and_then(|output| match output {
             CallOutput::Json(text) => serde_json::from_str(&text).map_err(|e| FaultDto {
@@ -145,32 +151,44 @@ fn engine_call(
                 kind: "internal".to_owned(),
                 message: e.to_string(),
             }),
-        })
+        });
+    drop(args);
+    out
 }
 
 /// Binary engine lane (M18.10 DoD: a ≥ 10 MB result crosses the IPC
 /// boundary as a raw `InvokeResponseBody::Raw` — **no JSON string
 /// copy**). Used for exports (IFC/DOCX) and big solve reports.
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "tauri::command requires State<'_, T> by value"
+)]
 fn engine_call_binary(
     state: State<'_, EngineState>,
-    endpoint: String,
+    endpoint: &str,
     args: Vec<serde_json::Value>,
 ) -> Result<tauri::ipc::Response, FaultDto> {
-    match state.engine.call(&endpoint, &args) {
+    let out = match state.engine.call(endpoint, &args) {
         Ok(output) => Ok(tauri::ipc::Response::new(InvokeResponseBody::Raw(
             output.as_bytes().to_vec(),
         ))),
         Err(fault) => Err(FaultDto::from(&fault)),
-    }
+    };
+    drop(args);
+    out
 }
 
 /// Progress-streaming engine lane: long endpoints tick through the
 /// channel; the return value is the final payload as raw bytes.
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "tauri::command requires State<'_, T> by value"
+)]
 fn engine_call_progress(
     state: State<'_, EngineState>,
-    endpoint: String,
+    endpoint: &str,
     args: Vec<serde_json::Value>,
     on_progress: Channel<ProgressEvent>,
 ) -> Result<tauri::ipc::Response, FaultDto> {
@@ -179,15 +197,19 @@ fn engine_call_progress(
         let _ = progress_tx.send(ProgressEvent::Progress { done, total });
     });
     let sink = rdm_desktop_core::commands::CallbackProgress { on_tick: &on_tick };
-    let result = state.engine.call_with_progress(
-        &endpoint,
-        &args,
-        &sink,
-        state.engine.cancel_flag(),
-    );
+    let result =
+        state
+            .engine
+            .call_with_progress(endpoint, &args, &sink, state.engine.cancel_flag());
     let _ = on_progress.send(ProgressEvent::Finished {
-        status: if result.is_ok() { "ok".to_owned() } else { "fault".to_owned() },
+        status: if result.is_ok() {
+            "ok".to_owned()
+        } else {
+            "fault".to_owned()
+        },
     });
+    drop(on_progress);
+    drop(args);
     result
         .map(|output| {
             tauri::ipc::Response::new(InvokeResponseBody::Raw(output.as_bytes().to_vec()))
@@ -198,6 +220,10 @@ fn engine_call_progress(
 /// M18.05/M18.10: flips the shared cancel flag; long engine calls poll it
 /// between iterations and return a `cancelled` fault in < 100 ms.
 #[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "tauri::command requires State<'_, T> by value"
+)]
 fn engine_cancel(state: State<'_, EngineState>) {
     state.engine.cancel_flag().cancel();
 }
@@ -212,8 +238,8 @@ fn desktop_system_info() -> rdm_desktop_core::commands::SystemInfo {
 /// rotating backups). Encrypted `.rdmx` payload bytes are written
 /// verbatim so autosaves keep their AEAD container (M18.23).
 #[tauri::command]
-fn save_project_file(path: String, bytes: Vec<u8>, backups: usize) -> Result<(), FaultDto> {
-    rdm_desktop_core::save::save_atomic(&PathBuf::from(&path), &bytes, backups).map_err(|e| {
+fn save_project_file(path: &str, bytes: &[u8], backups: usize) -> Result<(), FaultDto> {
+    rdm_desktop_core::save::save_atomic(&PathBuf::from(path), bytes, backups).map_err(|e| {
         FaultDto {
             kind: "io".to_owned(),
             message: e.to_string(),
@@ -226,14 +252,14 @@ fn save_project_file(path: String, bytes: Vec<u8>, backups: usize) -> Result<(),
 /// passphrase is supplied — same `rdm-vault` on every shell).
 #[tauri::command]
 fn load_project_file(
-    path: String,
+    path: &str,
     passphrase: Option<String>,
 ) -> Result<serde_json::Value, FaultDto> {
-    let bytes = std::fs::read(&path).map_err(|e| FaultDto {
+    let bytes = std::fs::read(path).map_err(|e| FaultDto {
         kind: "io".to_owned(),
         message: e.to_string(),
     })?;
-    let plaintext = if path.ends_with(".rdmx") {
+    let plaintext = if has_extension_ci(path, "rdmx") {
         let pass = passphrase.ok_or_else(|| FaultDto {
             kind: "vault".to_owned(),
             message: "passphrase required for .rdmx".to_owned(),
@@ -254,27 +280,26 @@ fn load_project_file(
 /// M18.17: reveal a saved export in the OS file manager (opener plugin,
 /// scoped allowlist only).
 #[tauri::command]
-fn reveal_in_folder(app: AppHandle, path: String) -> Result<(), FaultDto> {
-    app.opener()
-        .reveal_item_in_dir(&path)
-        .map_err(|e| FaultDto {
-            kind: "io".to_owned(),
-            message: e.to_string(),
-        })
+fn reveal_in_folder(app: AppHandle, path: &str) -> Result<(), FaultDto> {
+    let res = app.opener().reveal_item_in_dir(path).map_err(|e| FaultDto {
+        kind: "io".to_owned(),
+        message: e.to_string(),
+    });
+    drop(app);
+    res
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rdm_desktop_core::commands::ENDPOINTS;
 
-    /// M18.10: the exported command set covers the core endpoints table
     /// (the dispatch proof lives in `rdm_desktop_core::commands` tests).
     #[test]
     fn command_surface_matches_endpoints() {
         assert!(ENDPOINTS.contains(&"solve"));
         assert!(ENDPOINTS.contains(&"export_bim"));
     }
-
     #[test]
     fn fault_dto_shape() {
         let fault = rdm_api::support::ApiFault::invalid_model("boom");
@@ -282,7 +307,6 @@ mod tests {
         assert_eq!(dto.kind, "invalid_model");
         assert_eq!(dto.message, "boom");
     }
-
     #[test]
     fn binary_lane_roundtrip() {
         let output = CallOutput::Binary(b"ifc-bytes".to_vec());

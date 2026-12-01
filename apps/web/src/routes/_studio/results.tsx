@@ -28,7 +28,9 @@ import type { SectionDims, SpanForceSample, StressGrid } from "@/wasmBridge/work
 import { formatMm } from "@/lib/units";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { UtilizationProgress } from "@/components/ui/progress";
-import { ArrowLeftRight, SlidersHorizontal, AlertTriangle, Wrench } from "lucide-react";
+import { ArrowLeftRight, SlidersHorizontal, AlertTriangle, Wrench, FileSearch } from "lucide-react";
+// M20.10 — the "Why?" trace explorer drawer (click any η → full chain).
+import { WhyDrawerHost, openWhyDrawer } from "@/components/trace/WhyDrawer";
 import {
   feaClient,
   type BeamEnvelopeDto,
@@ -839,7 +841,9 @@ function ResultsPage() {
           <table className="font-data mt-1 w-full text-[11px] [font-variant-numeric:tabular-nums]">
             <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
               <tr className="text-left text-[10px] text-ink-muted">
-                <th className="py-0.5"><Trans>Elément</Trans></th>
+                <th className="py-0.5">
+                  <Trans>Elément</Trans>
+                </th>
                 <th className="py-0.5 text-right">Mxt (N·m/m)</th>
                 <th className="py-0.5 text-right">Myt (N·m/m)</th>
                 <th className="py-0.5 text-right">Mxb (N·m/m)</th>
@@ -883,7 +887,11 @@ function ResultsPage() {
             </tbody>
           </table>
           <p className="mt-1.5 font-data text-[10px] text-ink-muted">
-            <Trans>ΣF = {surfaceResult?.load_total?.[2]?.toFixed(0) ?? 0} N · A = {surfaceResult?.area?.toFixed(2) ?? 0} m² · peak |uz| = {((surfaceResult?.peak_uz ?? 0) * 1000).toFixed(2)} mm</Trans>
+            <Trans>
+              ΣF = {surfaceResult?.load_total?.[2]?.toFixed(0) ?? 0} N · A ={" "}
+              {surfaceResult?.area?.toFixed(2) ?? 0} m² · peak |uz| ={" "}
+              {((surfaceResult?.peak_uz ?? 0) * 1000).toFixed(2)} mm
+            </Trans>
           </p>
         </div>
       ) : null}
@@ -1000,9 +1008,7 @@ function ResultsPage() {
             }`}
             data-testid="ec3-rail"
           >
-            <div
-              className="flex shrink-0 items-center gap-1.5 border-b border-hairline p-1.5"
-            >
+            <div className="flex shrink-0 items-center gap-1.5 border-b border-hairline p-1.5">
               <SegmentedControl
                 className="min-w-0 flex-1"
                 label={t`Diagnostic`}
@@ -1177,7 +1183,7 @@ function ResultsPage() {
                       <span className="font-data text-[10px] text-ink-muted">η = Ed / Rd</span>
                     </div>
                     <div className="space-y-1.5">
-                      {(inspected.checks ?? []).map(([name, ratio]) => {
+                      {(inspected.checks ?? []).map(([name, ratio], checkIndex) => {
                         const isOver = ratio > 1;
                         return (
                           <div
@@ -1195,15 +1201,35 @@ function ResultsPage() {
                             >
                               {name}
                             </span>
-                            <UtilizationProgress value={ratio} aria-label={name} className="flex-1" />
-                            <span
+                            <UtilizationProgress
+                              value={ratio}
+                              aria-label={name}
+                              className="flex-1"
+                            />
+                            {/* M20.10 — the "Why?" trigger: click / Enter on
+                                any ratio opens the full traceability chain. */}
+                            <button
+                              type="button"
+                              data-testid={`why-check-${checkIndex}`}
+                              title={t`Pourquoi ? — chaîne de traçabilité complète`}
+                              onClick={() =>
+                                openWhyDrawer({
+                                  beamIndex: project.structure.beams.findIndex(
+                                    (b) => b.id === inspected.beam_id,
+                                  ),
+                                  beamId: inspected.beam_id,
+                                  checkName: name,
+                                  ratio,
+                                })
+                              }
                               className={
-                                "font-data w-14 shrink-0 text-right text-[11px] [font-variant-numeric:tabular-nums] " +
+                                "font-data flex w-16 shrink-0 items-center justify-end gap-1 rounded-sm text-right text-[11px] [font-variant-numeric:tabular-nums] hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent " +
                                 (isOver ? "font-semibold text-fail-text" : "text-ink-primary")
                               }
                             >
                               {(ratio * 100).toFixed(1).replace(".", ",")} %
-                            </span>
+                              <FileSearch size={11} strokeWidth={1.5} aria-hidden />
+                            </button>
                           </div>
                         );
                       })}
@@ -1404,6 +1430,8 @@ function ResultsPage() {
       {connectionOpen ? (
         <ConnectionStudioModal open onClose={() => setConnectionOpen(false)} />
       ) : null}
+      {/* M20.10 — the "Why?" trace explorer (click any check ratio). */}
+      <WhyDrawerHost />
     </div>
   );
 }

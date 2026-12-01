@@ -297,7 +297,7 @@ export default function LandingPage(): React.ReactElement {
               className="inline-flex items-center gap-1.5 px-1 py-2 text-[13px] font-medium text-ink-secondary transition-colors hover:text-accent"
             >
               <Download size={14} />
-              <Trans id="site.landing.desktop.cta" message="Télécharger l'app Desktop (v2.8)" />
+              <Trans id="site.landing.desktop.cta" message="Télécharger l'app Desktop" />
             </a>
             
             </div>
@@ -620,7 +620,7 @@ export default function LandingPage(): React.ReactElement {
                 >
                   <Download size={15} />
                   <span>
-                    <Trans id="site.landing.desktop.cta" message="Télécharger l'app Desktop (v2.8)" />
+                    <Trans id="site.landing.desktop.cta" message="Télécharger l'app Desktop" />
                   </span>
                 </a>
                 <a

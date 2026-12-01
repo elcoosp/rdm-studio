@@ -7,7 +7,7 @@ import {
   useLocation,
   useMatches,
 } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ErrorInfo, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { BadgeCheck, ChevronDown, Compass, MessageSquarePlus } from "lucide-react";
@@ -35,7 +35,7 @@ import { ShareSnapshotModal } from "@/components/ShareSnapshotModal";
 import { FeedbackModal } from "@/components/FeedbackModal";
 import { startSessionRecorder } from "@/lib/sessionRecorder";
 import { SegmentedControl, Tooltip } from "@rdm-studio/ui/interior";
-import { BrandMark } from "@rdm-studio/ui/primitives";
+import { BrandMark, Button } from "@rdm-studio/ui/primitives";
 import { openProjectOrCadFile } from "@/hooks/useFileOpening";
 import { useProjectStore } from "@/state/projectStore";
 import { parseProject, readSharedPayload, stripSharedPayload } from "@/lib/urlShare";
@@ -236,6 +236,80 @@ function ProjectTitle({ name }: { name: string }) {
       className="font-data h-7 w-44 rounded-sm border border-accent-ring bg-panel px-1.5 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-ring"
     />
   );
+}
+
+
+class StudioOutletErrorBoundary extends Component<
+  { children: ReactNode; resetKey: string; onReportBug: () => void },
+  { error: Error | null; prevKey: string }
+> {
+  override state: { error: Error | null; prevKey: string } = {
+    error: null,
+    prevKey: this.props.resetKey,
+  };
+
+  static getDerivedStateFromError(error: Error): { error: Error } {
+    return { error };
+  }
+
+  static getDerivedStateFromProps(
+    props: { resetKey: string },
+    state: { error: Error | null; prevKey: string },
+  ): { error: Error | null; prevKey: string } | null {
+    if (props.resetKey !== state.prevKey) {
+      return { error: null, prevKey: props.resetKey };
+    }
+    return null;
+  }
+
+  override componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error("[StudioRoute] isolated route error:", error, info.componentStack);
+  }
+
+  override render(): ReactNode {
+    if (this.state.error !== null) {
+      return (
+        <div
+          className="flex h-full min-h-[50vh] w-full flex-col items-center justify-center gap-3 bg-canvas px-6 py-16 text-center"
+          data-testid="studio-route-error-card"
+        >
+          <h2 className="max-w-md text-balance text-[18px] font-semibold leading-7 text-ink-primary">
+            Cette vue a rencontré une erreur inattendue.
+          </h2>
+          <p className="font-data max-w-lg break-all text-[12px] leading-4 text-ink-secondary">
+            {this.state.error.message}
+          </p>
+          <p className="max-w-md text-[13px] leading-5 text-ink-secondary">
+            La barre d&apos;outils et votre projet enregistré en local (IndexedDB) restent intacts.
+          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                void import("@/state/projectStore").then(({ rehydrateProject }) =>
+                  rehydrateProject(),
+                );
+                this.setState({ error: null });
+              }}
+            >
+              Réessayer cette vue
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={this.props.onReportBug}
+            >
+              Signaler avec replay (.rdm-bug.json)
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
 
 function StudioLayout() {
@@ -559,7 +633,9 @@ function StudioLayout() {
           scrolls (each route manages its own panes); on phones the stacked
           routes may scroll under the fixed tab bar. */}
       <main className="min-h-0 flex-1 overflow-hidden pb-14 md:pb-0">
-        <Outlet />
+        <StudioOutletErrorBoundary resetKey={location.pathname} onReportBug={() => setFeedbackOpen(true)}>
+          <Outlet />
+        </StudioOutletErrorBoundary>
       </main>
       {/* The ONE persistent 3D stage: mounted once per studio session, it
           overlays the active route's registered slot pane on Steps 1–4 and

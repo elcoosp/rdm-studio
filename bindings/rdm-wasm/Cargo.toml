@@ -10,6 +10,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 rdm-model = { path = "../../crates/rdm-model" }
+rdm-cad = { path = "../../crates/rdm-cad" }
 rdm-api = { path = "../../crates/rdm-api" }
 rdm-note = { path = "../../crates/rdm-note" }
 rdm-trace = { path = "../../crates/rdm-trace" }

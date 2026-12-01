@@ -14,6 +14,8 @@ rdm-model = { path = "../rdm-model" }
 rdm-eurocode = { path = "../rdm-eurocode" }
 rdm-solver = { path = "../rdm-solver" }
 rdm-shell = { path = "../rdm-shell" }
+rdm-trace = { path = "../rdm-trace" }
+rdm-note = { path = "../rdm-note" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

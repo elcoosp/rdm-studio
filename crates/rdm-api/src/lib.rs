@@ -33,6 +33,7 @@ pub mod session;
 pub mod shell;
 pub mod static_solve;
 pub mod support;
+pub mod tracegraph;
 
 pub use support::{ApiFault, ApiResult, MAX_CAD_BYTES};
 

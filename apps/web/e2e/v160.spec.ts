@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * v1.6.0 regression suite (G6): persistent 3D stage, security & perf
@@ -20,24 +21,24 @@ test.describe("v1.6.0 — persistent 3D stage", () => {
     test.skip(browserName !== "chromium", "WebGL canvas contract on chromium");
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/geometry");
-    await expect(page.getByTestId("persistent-stage")).toBeVisible();
-    await expect(page.locator('[data-testid="persistent-stage"] canvas')).toHaveCount(1);
+    await expect(page.getByTestId(TEST_IDS.persistentStage)).toBeVisible();
+    await expect(page.locator('[data-testid={TEST_IDS.persistentStage}] canvas')).toHaveCount(1);
 
     // Tag the canvas DOM node, then walk Steps 2→4: the SAME node must
     // serve every step (the stage never unmounts → orbit/zoom survive).
     await page.evaluate(() => {
-      const canvas = document.querySelector('[data-testid="persistent-stage"] canvas');
+      const canvas = document.querySelector('[data-testid={TEST_IDS.persistentStage}] canvas');
       if (canvas !== null) {
         (canvas as HTMLCanvasElement & { __rdmId?: number }).__rdmId = 4242;
       }
     });
     for (const label of STEP_LINKS.slice(1)) {
       await gotoStep(page, label);
-      await expect(page.locator('[data-testid="persistent-stage"] canvas')).toHaveCount(1);
+      await expect(page.locator('[data-testid={TEST_IDS.persistentStage}] canvas')).toHaveCount(1);
       const sameNode = await page.evaluate(
         () =>
           (
-            document.querySelector('[data-testid="persistent-stage"] canvas') as
+            document.querySelector('[data-testid={TEST_IDS.persistentStage}] canvas') as
               | (HTMLCanvasElement & { __rdmId?: number })
               | null
           )?.__rdmId === 4242,
@@ -50,8 +51,8 @@ test.describe("v1.6.0 — persistent 3D stage", () => {
     test.skip(browserName !== "chromium", "HUD geometry on chromium");
     await page.setViewportSize({ width: 860, height: 900 });
     await page.goto("/geometry");
-    const toolbar = page.getByTestId("layer-toolbar");
-    const presets = page.getByTestId("orientation-triad-3d");
+    const toolbar = page.getByTestId(TEST_IDS.layerToolbar);
+    const presets = page.getByTestId(TEST_IDS.orientationTriad3d);
     await expect(toolbar).toBeVisible();
     await expect(presets).toBeVisible();
     const toolbarBox = await toolbar.boundingBox();
@@ -71,11 +72,11 @@ test.describe("v1.6.0 — security audit", () => {
     await page.goto("/geometry");
     const before = await page.evaluate(
       () =>
-        document.querySelectorAll('[data-testid="data-dock"] [data-testid="dock-tab-nodes"]')
+        document.querySelectorAll('[data-testid={TEST_IDS.dataDock}] [data-testid={TEST_IDS.dockTabNodes}]')
           .length,
     );
     void before;
-    const dock = page.getByTestId("data-dock");
+    const dock = page.getByTestId(TEST_IDS.dataDock);
     await expect(dock).toBeVisible();
     await expect(dock.locator("tbody tr")).toHaveCount(3);
     const nodesBefore = await dock.locator("tbody tr").count();
@@ -128,8 +129,8 @@ test.describe("v1.6.0 — parametric & metrology", () => {
       .locator("#rdm-logo ~ button, button[aria-label='Galerie de projets']")
       .first()
       .click();
-    await expect(page.getByTestId("parametric-configurator")).toBeVisible();
-    await page.getByTestId("generate-parametric-btn").click();
+    await expect(page.getByTestId(TEST_IDS.parametricConfigurator)).toBeVisible();
+    await page.getByTestId(TEST_IDS.generateParametricBtn).click();
     await expect(page.getByText(/moteur Rust rdm-cad/)).toBeVisible({ timeout: 15_000 });
     // 24 m / 4 panneaux: 9 nœuds · 15 poutres (header telemetry).
     await expect(page.getByText("9 nœuds · 15 poutres").first()).toBeVisible();
@@ -139,9 +140,9 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/geometry");
     // Select the first beam row.
-    await page.getByTestId("dock-tab-beams").click();
-    await page.locator('[data-testid="data-dock"] table tbody tr').first().click();
-    await page.getByTestId("subdivide-beam").click();
+    await page.getByTestId(TEST_IDS.dockTabBeams).click();
+    await page.locator('[data-testid={TEST_IDS.dataDock}] table tbody tr').first().click();
+    await page.getByTestId(TEST_IDS.subdivideBeam).click();
     await expect(page.getByText(/discrétisée en 4 tronçons/)).toBeVisible();
     await expect(page.getByText(/Poutres \(5\)/)).toBeVisible();
   });
@@ -149,13 +150,13 @@ test.describe("v1.6.0 — parametric & metrology", () => {
   test("toggles Barre de treillis articulation on the selected member", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/geometry");
-    await page.getByTestId("dock-tab-beams").click();
-    await page.locator('[data-testid="data-dock"] table tbody tr').first().click();
-    await page.getByTestId("toggle-truss").click();
+    await page.getByTestId(TEST_IDS.dockTabBeams).click();
+    await page.locator('[data-testid={TEST_IDS.dataDock}] table tbody tr').first().click();
+    await page.getByTestId(TEST_IDS.toggleTruss).click();
     // Articulated: all six release checkboxes of N1 become checked.
     const checked = await page.evaluate(() => {
       const boxes = document.querySelectorAll(
-        'section input[type="checkbox"][checked], [data-testid="inspector-sheet"] input[type="checkbox"]',
+        'section input[type="checkbox"][checked], [data-testid={TEST_IDS.inspectorSheet}] input[type="checkbox"]',
       );
       return Array.from(boxes).filter((b) => (b as HTMLInputElement).checked).length;
     });
@@ -169,15 +170,15 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     test.skip(browserName !== "chromium", "stage HUD on chromium");
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/geometry");
-    await expect(page.getByTestId("layer-labels")).toBeVisible();
-    await expect(page.getByTestId("layer-dims")).toBeVisible();
-    await expect(page.getByTestId("layer-reactions")).toBeVisible();
-    await page.getByTestId("layer-dims").click();
-    const dimensionLabel = page.getByTestId("dimension-label").first();
+    await expect(page.getByTestId(TEST_IDS.layerLabels)).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.layerDims)).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.layerReactions)).toBeVisible();
+    await page.getByTestId(TEST_IDS.layerDims).click();
+    const dimensionLabel = page.getByTestId(TEST_IDS.dimensionLabel).first();
     await expect(dimensionLabel).toBeVisible({ timeout: 5_000 });
     await expect(dimensionLabel).toContainText(/m$/);
-    await page.getByTestId("snap-10").click();
-    await expect(page.getByTestId("snap-10")).toHaveClass(/bg-accent/);
+    await page.getByTestId(TEST_IDS.snap10).click();
+    await expect(page.getByTestId(TEST_IDS.snap10)).toHaveClass(/bg-accent/);
   });
 
   test("support springs wire kx..krz and the élastique badge shows", async ({ page }) => {
@@ -185,24 +186,24 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     await page.goto("/supports");
     // Select node 1 through the 6-DOF matrix row (row click = selectNode).
     await page.locator("table tbody tr").first().click();
-    await page.getByTestId("preset-rotule").first().click();
-    await expect(page.getByTestId("support-row-1")).toContainText("Ux");
+    await page.getByTestId(TEST_IDS.presetRotule).first().click();
+    await expect(page.getByTestId(TEST_IDS.supportRow1)).toContainText("Ux");
     // v2.1.2: the élastique section is an ExpandablePanel — click its
     // trigger button (the <summary> element is gone).
-    await page.locator('[data-testid="spring-section"] button').first().click();
-    await expect(page.locator('[data-testid="spring-fields-1"]')).toBeVisible();
-    await page.getByTestId("apply-springs-1").click();
-    await expect(page.getByTestId("support-row-1")).toContainText("élastique");
-    await expect(page.getByTestId("support-row-1")).toContainText("×");
+    await page.locator('[data-testid={TEST_IDS.springSection}] button').first().click();
+    await expect(page.locator('[data-testid={TEST_IDS.springFields1}]')).toBeVisible();
+    await page.getByTestId(TEST_IDS.applySprings1).click();
+    await expect(page.getByTestId(TEST_IDS.supportRow1)).toContainText("élastique");
+    await expect(page.getByTestId(TEST_IDS.supportRow1)).toContainText("×");
   });
 
   test("Snow (N) elementary case tab exists on Step 3", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/loads");
-    await expect(page.getByTestId("case-tabs")).toContainText("G");
-    await expect(page.getByTestId("case-tabs")).toContainText("N");
+    await expect(page.getByTestId(TEST_IDS.caseTabs)).toContainText("G");
+    await expect(page.getByTestId(TEST_IDS.caseTabs)).toContainText("N");
     // Moments concentrés section present and collapsible.
-    await expect(page.getByTestId("moments-section")).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.momentsSection)).toBeVisible();
   });
 
   test("Step 4 exposes SLS limit selector, combination selector and EC3 rail", async ({
@@ -212,19 +213,19 @@ test.describe("v1.6.0 — parametric & metrology", () => {
     test.skip(browserName !== "chromium", "stage cockpit on chromium");
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/results");
-    await expect(page.getByTestId("sls-limit-selector")).toBeVisible();
-    await page.getByTestId("sls-limit-300").click();
-    await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("ec3-rail")).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.slsLimitSelector)).toBeVisible();
+    await page.getByTestId(TEST_IDS.slsLimit300).click();
+    await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId(TEST_IDS.ec3Rail)).toBeVisible();
     // 5 internal-force curves in the dock.
-    await expect(page.getByTestId("docked-inspector")).toContainText("6 courbes");
+    await expect(page.getByTestId(TEST_IDS.dockedInspector)).toContainText("6 courbes");
   });
 
   test("Step 5 exports a canonical .rdm round-trip file", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/report");
     const downloadPromise = page.waitForEvent("download", { timeout: 10_000 });
-    await page.getByTestId("export-rdm").click();
+    await page.getByTestId(TEST_IDS.exportRdm).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(/\.rdm$/);
     const stream = await download.createReadStream();
@@ -283,14 +284,14 @@ test.describe("v1.6.0 — layout matrix (AGENTS.md §4)", () => {
     await page.goto("/geometry");
     // The inspector becomes the Vaul drawer below 768px: trigger it via
     // the handle tap (guarded to chromium per the AGENTS.md touch note).
-    const handle = page.getByTestId("inspector-sheet-handle");
+    const handle = page.getByTestId(TEST_IDS.inspectorSheetHandle);
     await handle.click();
-    await expect(page.getByTestId("sheet-close")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId(TEST_IDS.sheetClose)).toBeVisible({ timeout: 15_000 });
     // The old bulky "Fermer" button is gone.
     await expect(page.getByRole("button", { name: "Fermer", exact: true })).toHaveCount(0);
     // No white void: the drawer content fills its snapped slice.
     const voidCheck = await page.evaluate(() => {
-      const content = document.querySelector('[data-testid="inspector-sheet"]');
+      const content = document.querySelector('[data-testid={TEST_IDS.inspectorSheet}]');
       if (content === null) return null;
       const rect = content.getBoundingClientRect();
       return rect.height;

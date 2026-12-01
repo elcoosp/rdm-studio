@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * v2.1.1 polish E2E (G6): the named workflow stepper with the Cobalt
@@ -20,7 +21,7 @@ const NAMED_STEPS = [
 
 async function openPalette(page: Page): Promise<void> {
   await page.locator("#rdm-cmdk").click();
-  await expect(page.getByTestId("command-palette")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.commandPalette)).toBeVisible();
 }
 
 test("clicking Fonctionnalités from /legal navigates to /geometry", async ({
@@ -77,7 +78,7 @@ test("Validation modal under FR shows 49/49 with French titles and no in-flight 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/geometry");
   await page.getByRole("button", { name: /Validation — 49 benchmarks/ }).click();
-  const dialog = page.getByTestId("validation-modal");
+  const dialog = page.getByTestId(TEST_IDS.validationModal);
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("49/49");
   // French engineering titles for the benchmark rows (StrictMode-safe
@@ -95,36 +96,36 @@ test("⌘K palette renders icons + Kbd chips and executes CAD, modal and locale 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/geometry");
-  await expect(page.getByTestId("dock-tab-beams")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.dockTabBeams)).toBeVisible();
   await openPalette(page);
   // Icons + <Kbd> shortcut chips render across the 5 groups.
-  await expect(page.getByTestId("command-palette").locator("svg").first()).toBeVisible();
-  await expect(page.getByTestId("command-palette").locator("kbd").first()).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.commandPalette).locator("svg").first()).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.commandPalette).locator("kbd").first()).toBeVisible();
   await expect(page.getByText("Analyses & Normes")).toBeVisible();
   await expect(page.getByText("Modèles & Exports")).toBeVisible();
   await expect(page.getByText("Préférences & Aide")).toBeVisible();
 
   // CAD command: Extruder executes in the Step 1 toolbar (feedback row).
-  await page.getByTestId("command-palette").getByText("Extruder", { exact: true }).click();
-  await expect(page.getByTestId("cad-feedback")).toContainText(/Extrusion|Extruder/, {
+  await page.getByTestId(TEST_IDS.commandPalette).getByText("Extruder", { exact: true }).click();
+  await expect(page.getByTestId(TEST_IDS.cadFeedback)).toContainText(/Extrusion|Extruder/, {
     timeout: 10_000,
   });
 
   // Modal command: the Validation suite opens through the palette.
   await openPalette(page);
   await page
-    .getByTestId("command-palette")
+    .getByTestId(TEST_IDS.commandPalette)
     .getByText("Validation — 49 benchmarks analytiques", { exact: true })
     .click();
-  await expect(page.getByTestId("validation-modal")).toBeVisible({
+  await expect(page.getByTestId(TEST_IDS.validationModal)).toBeVisible({
     timeout: 15_000,
   });
   await page.getByRole("button", { name: "Fermer" }).click();
-  await expect(page.getByTestId("validation-modal")).toBeHidden();
+  await expect(page.getByTestId(TEST_IDS.validationModal)).toBeHidden();
 
   // Locale command: Basculer FR / EN flips the active catalog in place.
   await openPalette(page);
-  await page.getByTestId("command-palette").getByText("Basculer FR / EN", { exact: true }).click();
+  await page.getByTestId(TEST_IDS.commandPalette).getByText("Basculer FR / EN", { exact: true }).click();
   // Open SettingsPopover to reveal the locale radios (content unmounts when closed).
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("radio", { name: "EN", exact: true }).first()).toHaveAttribute(
@@ -148,7 +149,7 @@ test("Step 1 Importer CAO is unclipped and Step 4 cockpit stays 100dvh with a cl
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/geometry");
-  const cao = page.getByTestId("open-cad-import");
+  const cao = page.getByTestId(TEST_IDS.openCadImport);
   await expect(cao).toBeVisible();
   const clipped = await cao.evaluate((el) => ({
     scroll: el.scrollWidth,
@@ -159,8 +160,8 @@ test("Step 1 Importer CAO is unclipped and Step 4 cockpit stays 100dvh with a cl
   // Step 4: no page scroll (100dvh cockpit), no uPlot timestamp artifacts,
   // thermal legend clear of the bottom-right XYZ gizmo.
   await page.goto("/results");
-  await expect(page.getByTestId("docked-inspector")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId(TEST_IDS.dockedInspector)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible({ timeout: 20_000 });
   const pageHeight = await page.evaluate(() => document.body.scrollHeight - window.innerHeight);
   expect(pageHeight).toBeLessThanOrEqual(1);
 
@@ -172,8 +173,8 @@ test("Step 1 Importer CAO is unclipped and Step 4 cockpit stays 100dvh with a cl
   expect(bodyText).not.toContain("1/1/70, ");
 
   const boxes = await page.evaluate(() => {
-    const legend = document.querySelector('[data-testid="fea-legend"]');
-    const stage = document.querySelector('[data-testid="results-stage-slot"]');
+    const legend = document.querySelector('[data-testid={TEST_IDS.feaLegend}]');
+    const stage = document.querySelector('[data-testid={TEST_IDS.resultsStageSlot}]');
     if (legend === null || stage === null) return null;
     const l = legend.getBoundingClientRect();
     const s = stage.getBoundingClientRect();
@@ -200,7 +201,7 @@ test("switching FR → EN translates header Settings, Step 4 advanced tab and St
   });
 
   await page.goto("/results");
-  await expect(page.getByTestId("ec3-rail")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId(TEST_IDS.ec3Rail)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("radio", { name: "Advanced analyses" })).toBeVisible();
 
   await page.goto("/report");

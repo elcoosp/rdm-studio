@@ -841,3 +841,159 @@ impl ModelSession {
         self.inner.has_cached_solve()
     }
 }
+
+/// M21.21 — imports a DXF drawing through the v2 pipeline (units,
+/// layers, arcs/chords, blocks) and returns the full import report
+/// (segments, skipped entities, detected units) as JSON.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` on malformed payloads.
+#[wasm_bindgen]
+pub fn import_dxf_v2_report(bytes: &[u8]) -> Result<JsValue, JsValue> {
+    let report = rdm_cad::dxf_import_v2::import_dxf_v2(bytes).map_err(|e| {
+        serde_wasm_bindgen::to_value(&rdm_api::support::ApiFault::new("cad_parse", e.to_string()))
+            .unwrap_or_else(|_| JsValue::from_str("cad fault"))
+    })?;
+    serde_wasm_bindgen::to_value(&report).map_err(Into::into)
+}
+
+/// M21.21 — the layer → section mapping suggestions for the wizard.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` on malformed payloads.
+#[wasm_bindgen]
+pub fn suggest_layer_sections(layers_json: &str) -> Result<JsValue, JsValue> {
+    let layers: Vec<String> = serde_json::from_str(layers_json)
+        .map_err(|e| JsValue::from_str(&format!("bad layers: {e}")))?;
+    let mappings = rdm_cad::dxf_import_v2::suggest_layer_sections(&layers);
+    serde_wasm_bindgen::to_value(&mappings).map_err(Into::into)
+}
+
+/// M21.32 — runs the model doctor over a project JSON and returns the
+/// findings (code, subjects, severity, fixable) as JSON.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` on malformed payloads.
+#[wasm_bindgen]
+pub fn model_doctor_findings(project_json: &str) -> Result<JsValue, JsValue> {
+    let project: rdm_model::ProjectFile = serde_json::from_str(project_json)
+        .map_err(|e| JsValue::from_str(&format!("bad project: {e}")))?;
+    let findings = rdm_cad::doctor::diagnose(&project.structure);
+    serde_wasm_bindgen::to_value(&findings).map_err(Into::into)
+}
+
+/// M21.35 — builds the nomenclature rows + total mass of a project.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` on malformed payloads.
+#[wasm_bindgen]
+pub fn nomenclature_rows(project_json: &str) -> Result<JsValue, JsValue> {
+    let project: rdm_model::ProjectFile = serde_json::from_str(project_json)
+        .map_err(|e| JsValue::from_str(&format!("bad project: {e}")))?;
+    let rows =
+        rdm_cad::schedules::nomenclature(&project.structure).map_err(|e| JsValue::from_str(&e))?;
+    let total = rows.iter().map(|row| row.mass_kg).sum::<f64>();
+    serde_wasm_bindgen::to_value(&serde_json::json!({
+        "rows": rows,
+        "total_mass_kg": total,
+        "solver_source_mass_kg":
+            rdm_cad::schedules::solver_source_mass(&project.structure),
+    }))
+    .map_err(Into::into)
+}
+
+/// M21.35 — the nomenclature XLSX bytes (zip payload).
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` on malformed payloads.
+#[wasm_bindgen]
+pub fn nomenclature_xlsx_bytes(project_json: &str) -> Result<Vec<u8>, JsValue> {
+    let project: rdm_model::ProjectFile = serde_json::from_str(project_json)
+        .map_err(|e| JsValue::from_str(&format!("bad project: {e}")))?;
+    rdm_cad::schedules::nomenclature_xlsx(&project.structure).map_err(|e| JsValue::from_str(&e))
+}
+
+/// M21.36 — the paint / fire-protection schedule (`Am/V` per profile).
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` on malformed payloads.
+#[wasm_bindgen]
+pub fn paint_schedule_rows(project_json: &str) -> Result<JsValue, JsValue> {
+    let project: rdm_model::ProjectFile = serde_json::from_str(project_json)
+        .map_err(|e| JsValue::from_str(&format!("bad project: {e}")))?;
+    let rows = rdm_cad::schedules::paint_schedule(&project.structure)
+        .map_err(|e| JsValue::from_str(&e))?;
+    serde_wasm_bindgen::to_value(&rows).map_err(Into::into)
+}
+
+/// M21.37 — the weights by level + centre of gravity payload.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` on malformed payloads.
+#[wasm_bindgen]
+pub fn weights_by_level_payload(project_json: &str) -> Result<JsValue, JsValue> {
+    let project: rdm_model::ProjectFile = serde_json::from_str(project_json)
+        .map_err(|e| JsValue::from_str(&format!("bad project: {e}")))?;
+    let (rows, cog) = rdm_cad::schedules::weights_by_level(&project.structure)
+        .map_err(|e| JsValue::from_str(&e))?;
+    serde_wasm_bindgen::to_value(&serde_json::json!({
+        "levels": rows,
+        "cog": cog,
+    }))
+    .map_err(Into::into)
+}
+
+/// M21.03 — parses one command-line coordinate (`@3,0,0`, `6<45`) and
+/// resolves it against a base point; the command bar's engine call.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` with the typed parse error.
+#[wasm_bindgen]
+pub fn parse_command_coordinate(
+    input: &str,
+    base: &[f64],
+    dir: &[f64],
+) -> Result<JsValue, JsValue> {
+    let point = rdm_cad::command_input::parse_coordinate(input)
+        .map_err(|e| JsValue::from_str(&e.to_string()))?;
+    let base_point: [f64; 3] = [
+        base.first().copied().unwrap_or(0.0),
+        base.get(1).copied().unwrap_or(0.0),
+        base.get(2).copied().unwrap_or(0.0),
+    ];
+    let running_dir: Option<[f64; 3]> = if dir.len() >= 3 {
+        Some([dir[0], dir[1], dir[2]])
+    } else {
+        None
+    };
+    serde_wasm_bindgen::to_value(&point.resolve(base_point, running_dir)).map_err(Into::into)
+}
+
+/// M21.29 — the default shortcut map + conflict detection result.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` when the bindings conflict.
+#[wasm_bindgen]
+pub fn shortcut_conflicts(bindings_json: &str) -> Result<JsValue, JsValue> {
+    let bindings: Vec<rdm_cad::studio_tools::ShortcutBinding> = serde_json::from_str(bindings_json)
+        .map_err(|e| JsValue::from_str(&format!("bad bindings: {e}")))?;
+    match rdm_cad::studio_tools::detect_shortcut_conflicts(&bindings) {
+        Ok(()) => {
+            serde_wasm_bindgen::to_value(&serde_json::json!({"ok": true})).map_err(Into::into)
+        }
+        Err(message) => serde_wasm_bindgen::to_value(&serde_json::json!({
+            "ok": false,
+            "conflict": message,
+        }))
+        .map_err(Into::into),
+    }
+}

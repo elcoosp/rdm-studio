@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { CopyButton, StatusBadge } from "@rdm-studio/ui/interior";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import { CopyButton, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { useProjectStore } from "@/state/projectStore";
 import { useLastReport, feaClient } from "@/wasmBridge/workerClient";
 import type { FootingDesignDto } from "@/wasmBridge/workerClient";
@@ -218,15 +217,16 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
   if (!open) return <></>;
 
   return (
-    <DialogRoot open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent className="flex max-h-[92dvh] w-[min(980px,94vw)] max-w-none flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="shrink-0 border-b border-hairline px-4 py-3">
-          <DialogTitle className="text-[15px] font-semibold">
-            <Trans>Tableau des fondations — descente de charges</Trans>
-            <span className="font-data ml-2 text-[12px] text-ink-muted">M16.34</span>
-          </DialogTitle>
-        </DialogHeader>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
+    <StudioModal
+      open={open}
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Tableau des fondations — descente de charges`}
+      size="lg"
+      headerExtra={
+        <span className="font-data ml-2 text-[12px] text-ink-muted">M16.34</span>
+      }
+    >
+      <div className="flex flex-col">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -354,8 +354,7 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
             </Trans>
           </p>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }
 

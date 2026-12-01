@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { X } from "lucide-react";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import { StudioModal } from "@rdm-studio/ui/interior";
 import {
   CartesianGrid,
   ReferenceLine,
@@ -231,27 +230,14 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
   };
 
   return (
-    <DialogRoot open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent
-        className="max-h-[85vh] w-[min(92vw,768px)] overflow-auto"
-        data-testid="optimizer-modal"
-      >
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle>
-              <Trans>Optimiseur EC3 — profil le plus léger</Trans>
-            </DialogTitle>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t`Fermer`}
-              className="flex h-8 w-8 items-center justify-center rounded border border-hairline text-ink-secondary hover:border-accent hover:text-accent"
-            >
-              <X size={16} strokeWidth={1.5} aria-hidden />
-            </button>
-          </div>
-        </DialogHeader>
-        {totals !== null ? (
+    <StudioModal
+      open
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Optimiseur EC3 — profil le plus léger`}
+      size="lg"
+      testId="optimizer-modal"
+    >
+      {totals !== null ? (
           <p className="mb-3 text-sm" aria-live="polite">
             <Trans>
               Masse {totals.mass_kg.toFixed(1)} kg · Carbone {totals.carbon_kg.toFixed(0)} kg CO₂e ·
@@ -398,7 +384,6 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
           <Trans>Trace de vérification (KaTeX)</Trans>
         </h3>
         <CalcTrace nodes={trace} />
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

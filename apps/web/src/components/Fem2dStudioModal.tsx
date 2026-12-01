@@ -10,9 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
-import { X } from "lucide-react";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
-import { SegmentedControl } from "@rdm-studio/ui/interior";
+import { SegmentedControl, StudioModal } from "@rdm-studio/ui/interior";
 import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "@rdm-studio/ui/primitives";
 import { Switch } from "@rdm-studio/ui/primitives";
 import { Input } from "@rdm-studio/ui/primitives";
@@ -361,36 +359,15 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
     Math.abs(v) < 1e-3 ? `${(v * 1e3).toFixed(3)} mm` : `${v.toFixed(4)} m`;
 
   return (
-    <DialogRoot open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent
-        className="flex max-h-[92dvh] w-[min(1040px,95vw)] max-w-none flex-col gap-0 overflow-hidden rounded-lg border-hairline bg-panel p-0"
-        data-testid="fem2d-studio"
-      >
-        <DialogHeader className="hidden">
-          <DialogTitle>
-            <Trans>Plaques & Élasticité 2D</Trans>
-          </DialogTitle>
-        </DialogHeader>
-        <div className="flex items-center justify-between border-b border-hairline px-5 py-3">
-          <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold text-ink-primary">
-              <Trans>Plaques & Élasticité 2D</Trans>
-            </h2>
-            <p className="text-[11px] text-ink-secondary">
-              {t`Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM`}
-            </p>
-          </div>
-          <button
-            type="button"
-            aria-label={t`Fermer`}
-            data-testid="fem2d-close"
-            className="flex h-7 w-7 items-center justify-center rounded-sm text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
-            onClick={onClose}
-          >
-            <X size={16} strokeWidth={1.5} aria-hidden />
-          </button>
-        </div>
-        <div className="flex h-[600px] max-h-[78vh]">
+    <StudioModal
+      open
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Plaques & Élasticité 2D`}
+      subtitle={t`Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM`}
+      size="xl"
+      testId="fem2d-studio"
+    >
+      <div className="flex h-[600px] max-h-[78vh]">
           {/* Left column: presets, theory, geometry, material, edges, loads. */}
           <aside className="flex w-full flex-col gap-3 border-b border-hairline bg-canvas/60 px-4 py-3 md:w-[300px] md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
             <div className="flex flex-col gap-1">
@@ -753,7 +730,6 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

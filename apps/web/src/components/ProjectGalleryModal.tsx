@@ -14,7 +14,7 @@ import {
   ComboboxItem,
   ComboboxRoot,
 } from "@rdm-studio/ui/primitives";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import { StudioModal } from "@rdm-studio/ui/interior";
 import {
   BracedBuildingFrameIcon,
   CantileverBracketIcon,
@@ -375,17 +375,14 @@ export function ProjectGalleryModal({
   };
 
   return (
-    <DialogRoot open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent
-        className="max-h-[90dvh] w-[min(92vw,680px)] overflow-auto"
-        data-testid="project-gallery-modal"
-      >
-        <DialogHeader>
-          <DialogTitle>
-            <Trans>Projets</Trans>
-          </DialogTitle>
-        </DialogHeader>
-        <div>
+    <StudioModal
+      open={open}
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Projets`}
+      size="xl"
+      testId="project-gallery-modal"
+    >
+      <div>
           {/* v1.6.0: parametric configurator (moteur Rust rdm-cad). */}
           <div
             className="rounded-md border border-accent-ring bg-accent-tint/45 p-2.5"
@@ -824,7 +821,6 @@ export function ProjectGalleryModal({
             </button>
           </div>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

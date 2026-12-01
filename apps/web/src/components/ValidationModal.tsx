@@ -2,12 +2,11 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
-import { X, Search } from "lucide-react";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import { Search } from "lucide-react";
 import { feaClient, type BenchResultDto } from "../wasmBridge/workerClient";
 import { useProjectStore } from "../state/projectStore";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
-import { CopyButton, StatusBadge } from "@rdm-studio/ui/interior";
+import { CopyButton, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { Input } from "@rdm-studio/ui/primitives";
 import { trackProductEvent } from "@/lib/productTelemetry";
 
@@ -301,58 +300,63 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
   const avgWasmTime = results?.length ? "< 20 ms" : "—";
 
   return (
-    <DialogRoot open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent
-        className="max-h-[90vh] w-[min(96vw,1100px)] overflow-hidden flex flex-col"
-        data-testid="validation-modal"
-      >
-        <DialogHeader className="p-4 border-b border-hairline">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <img
-                src="/illustrations/tour-settings-benchmarks.png"
-                alt=""
-                width={96}
-                height={54}
-                className="rounded-sm border border-hairline shrink-0"
-                aria-hidden="true"
-              />
-              <div>
-                <DialogTitle className="text-[18px] font-semibold text-ink-primary">
-                  <Trans>Certificat de Validation Analytique</Trans>
-                </DialogTitle>
-                <p className="text-[12px] text-ink-secondary mt-0.5">
-                  {t`Suite de 49 benchmarks analytiques — RDM, Eurocode 3 & RDM6/RDM7`}
-                </p>
-              </div>
+    <StudioModal
+      open
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Certificat de Validation Analytique`}
+      subtitle={t`Suite de 49 benchmarks analytiques — RDM, Eurocode 3 & RDM6/RDM7`}
+      icon={
+        <img
+          src="/illustrations/tour-settings-benchmarks.png"
+          alt=""
+          width={96}
+          height={54}
+          className="rounded-sm border border-hairline shrink-0"
+          aria-hidden="true"
+        />
+      }
+      size="lg"
+      testId="validation-modal"
+      headerExtra={
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="text-center">
+            <div className="font-data text-[28px] font-bold tabular-nums text-ink-primary">
+              {allPassed}/{total}
             </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="text-center">
-                <div className="font-data text-[28px] font-bold tabular-nums text-ink-primary">
-                  {allPassed}/{total}
-                </div>
-                <div className="text-[10px] text-ink-muted">{t`benchmarks passent`}</div>
-              </div>
-              <StatusBadge
-                tone={allPass ? "pass" : "fail"}
-                mono
-                className="text-[11px] min-w-[120px] justify-center"
-              >
-                {allPass ? t`Validé` : t`Non validé`}
-              </StatusBadge>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={t`Fermer`}
-                className="flex h-8 w-8 items-center justify-center rounded-sm border border-hairline text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
-              >
-                <X size={18} strokeWidth={1.5} aria-hidden />
-              </button>
-            </div>
+            <div className="text-[10px] text-ink-muted">{t`benchmarks passent`}</div>
           </div>
-        </DialogHeader>
-
-        <div className="border-b border-hairline bg-panel p-3 grid grid-cols-2 md:grid-cols-5 gap-3 text-center">
+          <StatusBadge
+            tone={allPass ? "pass" : "fail"}
+            mono
+            className="text-[11px] min-w-[120px] justify-center"
+          >
+            {allPass ? t`Validé` : t`Non validé`}
+          </StatusBadge>
+        </div>
+      }
+      footerLeft={
+        <div className="font-data text-[11px] text-ink-secondary flex items-center gap-4">
+          <span>
+            <span className="font-semibold">{t`Modèle`}:</span> {fingerprint}
+          </span>
+          <span>
+            <span className="font-semibold">{t`Version`}:</span> RDM Studio v2.3.0
+          </span>
+          <span>
+            <span className="font-semibold">{t`Date`}:</span>{" "}
+            {new Date().toLocaleDateString(locale === "fr" ? "fr-FR" : "en-GB")}
+          </span>
+        </div>
+      }
+      footerRight={
+        <p className="text-[12px] text-ink-secondary text-center">
+          {allPass
+            ? t`Tous les seuils sont respectés. Le modèle est certifié pour la note de calcul.`
+            : t`Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en échec.`}
+        </p>
+      }
+    >
+      <div className="border-b border-hairline bg-panel p-3 grid grid-cols-2 md:grid-cols-5 gap-3 text-center">
           <SummaryCard
             label={t`RDM & Stabilité`}
             value={`${structuralPassed}/30`}
@@ -445,27 +449,6 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
             />
           )}
         </div>
-
-        <div className="border-t border-hairline bg-panel p-3 flex items-center justify-between">
-          <div className="font-data text-[11px] text-ink-secondary flex items-center gap-4">
-            <span>
-              <span className="font-semibold">{t`Modèle`}:</span> {fingerprint}
-            </span>
-            <span>
-              <span className="font-semibold">{t`Version`}:</span> RDM Studio v2.3.0
-            </span>
-            <span>
-              <span className="font-semibold">{t`Date`}:</span>{" "}
-              {new Date().toLocaleDateString(locale === "fr" ? "fr-FR" : "en-GB")}
-            </span>
-          </div>
-          <p className="text-[12px] text-ink-secondary text-center">
-            {allPass
-              ? t`Tous les seuils sont respectés. Le modèle est certifié pour la note de calcul.`
-              : t`Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en échec.`}
-          </p>
-        </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

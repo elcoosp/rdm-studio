@@ -1,16 +1,10 @@
 import { useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
+import { t } from "@lingui/core/macro";
 import { FileUp, Layers, PackageCheck } from "lucide-react";
-import {
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogRoot,
-  DialogTitle,
-} from "@rdm-studio/ui/primitives";
 import { Button } from "@rdm-studio/ui/primitives";
 import { Checkbox } from "@rdm-studio/ui/primitives";
+import { StudioModal } from "@rdm-studio/ui/interior";
 
 /**
  * CAD & BIM import dialog (v1.3.0 Step 1, redesigned with Swiss Metrology
@@ -40,30 +34,36 @@ export function CadImportDialog({
   };
 
   return (
-    <DialogRoot open={open} onOpenChange={(next: boolean) => (next ? undefined : onClose())}>
-      <DialogContent
-        className="max-h-[92dvh] w-[min(540px,95vw)] max-w-none gap-0 overflow-y-auto rounded-lg border-hairline p-0"
-        data-testid="cad-import-dialog"
-      >
-        <DialogHeader className="border-b border-hairline bg-canvas/60 px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-accent-ring bg-accent-tint text-accent">
-              <FileUp size={16} strokeWidth={1.7} aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <DialogTitle className="text-[15px] font-semibold text-ink-primary">
-                <Trans>Importer un modèle CAO / BIM</Trans>
-              </DialogTitle>
-              <DialogDescription className="mt-0.5 text-[11.5px] text-ink-secondary">
-                <Trans>
-                  Importation locale instantanée dans l'atelier 3D — zéro envoi serveur.
-                </Trans>
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-
-        <div className="space-y-3.5 p-5">
+    <StudioModal
+      open={open}
+      onOpenChange={(next: boolean) => (next ? undefined : onClose())}
+      title={t`Importer un modèle CAO / BIM`}
+      subtitle={t`Importation locale instantanée dans l'atelier 3D — zéro envoi serveur.`}
+      icon={<FileUp size={16} strokeWidth={1.7} aria-hidden />}
+      size="md"
+      testId="cad-import-dialog"
+      footerLeft={
+        <span className="font-data text-[10.5px] text-ink-muted">
+          <Trans>Action annulable (Ctrl+Z)</Trans>
+        </span>
+      }
+      footerRight={
+        <>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            <Trans>Annuler</Trans>
+          </Button>
+          <Button
+            size="sm"
+            disabled={busy}
+            data-testid="cad-choose"
+            onClick={() => fileRef.current?.click()}
+          >
+            {busy ? "Import…" : <Trans>Choisir un fichier…</Trans>}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-3.5">
           {/* Interactive drag & drop zone */}
           <div
             role="button"
@@ -182,31 +182,7 @@ export function CadImportDialog({
               {error}
             </div>
           ) : null}
-        </div>
-
-        <div className="flex items-center justify-between border-t border-hairline bg-canvas/50 px-5 py-3">
-          <span className="font-data text-[10.5px] text-ink-muted">
-            <Trans>Action annulable (Ctrl+Z)</Trans>
-          </span>
-          <div className="flex items-center gap-2">
-            <DialogClose
-              render={
-                <Button variant="ghost" size="sm">
-                  <Trans>Annuler</Trans>
-                </Button>
-              }
-            />
-            <Button
-              size="sm"
-              disabled={busy}
-              data-testid="cad-choose"
-              onClick={() => fileRef.current?.click()}
-            >
-              {busy ? "Import…" : <Trans>Choisir un fichier…</Trans>}
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </DialogRoot>
+      </div>
+    </StudioModal>
   );
 }

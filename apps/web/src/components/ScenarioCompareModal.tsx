@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { X } from "lucide-react";
 import { deleteSnapshot, listSnapshots, loadSnapshot, saveSnapshot } from "../state/snapshots";
 import { useProjectStore, type ProjectData } from "../state/projectStore";
 import { computeModelMassKg } from "../lib/resultsMath";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import { Input } from "@rdm-studio/ui/primitives";
+import { StudioModal } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
   SelectItem,
@@ -81,27 +80,14 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
   );
 
   return (
-    <DialogRoot open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent
-        className="max-h-[85vh] w-[min(92vw,768px)] overflow-auto"
-        data-testid="scenario-compare-modal"
-      >
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle>
-              <Trans>Comparateur de scénarios</Trans>
-            </DialogTitle>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t`Fermer`}
-              className="flex h-8 w-8 items-center justify-center rounded border border-hairline text-ink-secondary hover:border-accent hover:text-accent"
-            >
-              <X size={16} strokeWidth={1.5} aria-hidden />
-            </button>
-          </div>
-        </DialogHeader>
-        <div className="mb-4 flex flex-wrap gap-2">
+    <StudioModal
+      open
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Comparateur de scénarios`}
+      size="lg"
+      testId="scenario-compare-modal"
+    >
+      <div className="mb-4 flex flex-wrap gap-2">
           <Input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
@@ -200,7 +186,6 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
             {chip(t`Δ δ`, deltas.deflection * 1000, "mm")}
           </div>
         ) : null}
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

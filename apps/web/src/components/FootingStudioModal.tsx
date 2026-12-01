@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { CopyButton, SegmentedControl, StatusBadge } from "@rdm-studio/ui/interior";
+import { CopyButton, SegmentedControl, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
   SelectItem,
@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@rdm-studio/ui/primitives";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import { useProjectStore } from "@/state/projectStore";
 import { useSelectedIds } from "@/hooks/useStudioQuery";
 import { useLastReport, feaClient } from "@/wasmBridge/workerClient";
@@ -266,19 +265,20 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
   if (!open) return <></>;
 
   return (
-    <DialogRoot open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent className="flex max-h-[92dvh] w-[min(1060px,94vw)] max-w-none flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="shrink-0 border-b border-hairline px-4 py-3">
-          <DialogTitle className="text-[15px] font-semibold">
-            <Trans>Studio Semelles — EN 1997-1 / EC2</Trans>
-            {selected !== null ? (
-              <span className="font-data ml-2 text-[12px] text-ink-secondary">
-                {t`Appui`} N{selected}
-              </span>
-            ) : null}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
+    <StudioModal
+      open={open}
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Studio Semelles — EN 1997-1 / EC2`}
+      size="xl"
+      headerExtra={
+        selected !== null ? (
+          <span className="font-data ml-2 text-[12px] text-ink-secondary">
+            {t`Appui`} N{selected}
+          </span>
+        ) : undefined
+      }
+    >
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
           {/* LEFT — dimensioned plan + section with rebar. */}
           <section className="border-b border-hairline p-4 lg:border-r lg:border-b-0">
             <div
@@ -926,8 +926,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
             ) : null}
           </section>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }
 

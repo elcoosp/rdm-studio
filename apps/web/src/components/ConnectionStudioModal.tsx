@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { CopyButton, SegmentedControl, StatusBadge } from "@rdm-studio/ui/interior";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import { CopyButton, SegmentedControl, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import { feaClient, type ConnectionCheckResult } from "@/wasmBridge/workerClient";
 import { useProjectStore } from "@/state/projectStore";
@@ -200,19 +199,20 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
   }, [result]);
 
   return (
-    <DialogRoot open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent className="flex max-h-[92dvh] w-[min(1060px,94vw)] max-w-none flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="shrink-0 border-b border-hairline px-4 py-3">
-          <DialogTitle className="text-[15px] font-semibold">
-            <Trans>Studio Assemblages EC3-1-8</Trans>
-            {beam !== null ? (
-              <span className="font-data ml-2 text-[12px] text-ink-secondary">
-                P{beam.id} · {beam.section_id}
-              </span>
-            ) : null}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
+    <StudioModal
+      open={open}
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Studio Assemblages EC3-1-8`}
+      size="xl"
+      headerExtra={
+        beam !== null ? (
+          <span className="font-data ml-2 text-[12px] text-ink-secondary">
+            P{beam.id} · {beam.section_id}
+          </span>
+        ) : undefined
+      }
+    >
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
           {/* LEFT — interactive dimensioned joint elevation. */}
           <section className="border-b border-hairline p-4 lg:border-r lg:border-b-0">
             <div
@@ -707,7 +707,6 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
             )}
           </section>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

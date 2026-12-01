@@ -2,16 +2,9 @@ import { useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
-import { CheckCircle2, X } from "lucide-react";
-import {
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogRoot,
-  DialogTitle,
-} from "@rdm-studio/ui/primitives";
+import { CheckCircle2 } from "lucide-react";
 import { Input } from "@rdm-studio/ui/primitives";
-import { StatusBadge } from "@rdm-studio/ui/interior";
+import { StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { useLicenseStore } from "@/state/licenseStore";
 import { trackProductEvent } from "@/lib/productTelemetry";
 
@@ -57,34 +50,15 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
   };
 
   return (
-    <DialogRoot open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="max-h-[86vh] overflow-auto" data-testid="license-modal">
-        <DialogHeader>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <DialogTitle>
-                <Trans>Édition & branding</Trans>
-              </DialogTitle>
-              <DialogDescription>
-                <Trans>
-                  RDM Studio est édité en open source : l’édition est 100 % gratuite, illimitée,
-                  sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la
-                  couverture de la note de calcul (étape 5).
-                </Trans>
-              </DialogDescription>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t`Fermer`}
-              className="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-panel-subtle hover:text-ink-primary"
-            >
-              <X size={18} strokeWidth={1.5} aria-hidden />
-            </button>
-          </div>
-        </DialogHeader>
-
-        {/* Single open-source edition — no paid tiers, no activation key. */}
+    <StudioModal
+      open
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Édition & branding`}
+      subtitle={t`RDM Studio est édité en open source : l’édition est 100 % gratuite, illimitée, sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la couverture de la note de calcul (étape 5).`}
+      size="md"
+      testId="license-modal"
+    >
+      {/* Single open-source edition — no paid tiers, no activation key. */}
         <section
           className="mt-3 border border-hairline rounded-lg bg-panel p-3"
           data-testid="license-edition"
@@ -192,7 +166,6 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
             <Trans>Enregistrer le branding</Trans>
           </button>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { StatusBadge } from "@rdm-studio/ui/interior";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import { StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { useNavigate } from "@tanstack/react-router";
 import { useProjectStore } from "@/state/projectStore";
 import { useSelectedIds, useViewportParams } from "@/hooks/useStudioQuery";
@@ -228,15 +227,16 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
   const overLimit = estimate !== null && estimate > SAFE_LINK_CHARS;
 
   return (
-    <DialogRoot open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent className="flex max-h-[92dvh] w-[min(720px,94vw)] max-w-none flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="shrink-0 border-b border-hairline px-4 py-3">
-          <DialogTitle className="text-[15px] font-semibold">
-            <Trans>Partager l'instantané chiffré</Trans>
-            <span className="font-data ml-2 text-[12px] text-ink-muted">M16.37–40</span>
-          </DialogTitle>
-        </DialogHeader>
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+    <StudioModal
+      open={open}
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Partager l'instantané chiffré`}
+      size="md"
+      headerExtra={
+        <span className="font-data ml-2 text-[12px] text-ink-muted">M16.37–40</span>
+      }
+    >
+      <div className="flex flex-col gap-3">
           <p className="text-[12px] text-ink-secondary">
             <Trans>
               Le modèle ET la vue exacte (caméra, sélection, calques) partent chiffrés en
@@ -367,9 +367,8 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
           <p className="font-data text-[10px] text-ink-muted">
             RDMS1 : PBKDF2-HMAC-SHA-256 · 310 000 itérations · mauvaise phrase = échec fermé (GCM).
           </p>
-        </div>
-      </DialogContent>
-    </DialogRoot>
+      </div>
+    </StudioModal>
   );
 }
 

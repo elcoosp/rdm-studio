@@ -2,7 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { CopyButton, SegmentedControl, SliderDetents, StatusBadge } from "@rdm-studio/ui/interior";
+import {
+  CopyButton,
+  SegmentedControl,
+  SliderDetents,
+  StatusBadge,
+  StudioModal,
+} from "@rdm-studio/ui/interior";
 import {
   SelectContent,
   SelectItem,
@@ -11,7 +17,6 @@ import {
   SelectValue,
 } from "@rdm-studio/ui/primitives";
 import { Checkbox } from "@rdm-studio/ui/primitives";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { useProjectStore } from "@/state/projectStore";
@@ -692,15 +697,16 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
   const canSolve = activeRecord !== null && basis !== null && !solving;
 
   return (
-    <DialogRoot open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent className="flex max-h-[92dvh] w-[min(1100px,94vw)] max-w-none flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="shrink-0 border-b border-hairline px-4 py-3">
-          <DialogTitle className="text-[15px] font-semibold">
-            <Trans>Lentille temporelle — analyse transitoire (Newmark)</Trans>
-            <span className="font-data ml-2 text-[12px] text-ink-muted">M16.15</span>
-          </DialogTitle>
-        </DialogHeader>
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-2 lg:overflow-hidden">
+    <StudioModal
+      open={open}
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Lentille temporelle — analyse transitoire (Newmark)`}
+      size="xl"
+      headerExtra={
+        <span className="font-data ml-2 text-[12px] text-ink-muted">M16.15</span>
+      }
+    >
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-2 lg:overflow-hidden">
           {/* LEFT — record picker + solve + playback controls. */}
           <section className="min-h-0 space-y-3 overflow-y-auto border-b border-hairline p-4 lg:border-r lg:border-b-0">
             <div className="grid grid-cols-2 gap-2">
@@ -1093,8 +1099,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
             ) : null}
           </section>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }
 

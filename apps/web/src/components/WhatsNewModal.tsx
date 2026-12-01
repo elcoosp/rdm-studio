@@ -13,7 +13,7 @@ import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
 import { ArrowUpRight, Search, Sparkles, X } from "lucide-react";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import { StudioModal } from "@rdm-studio/ui/interior";
 import { IconFrame, IconLoad, IconPlay, IconReport, IconResults, IconSupport } from "./icons";
 import { trackProductEvent } from "@/lib/productTelemetry";
 import {
@@ -244,17 +244,14 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <DialogRoot open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent
-        className="flex max-h-[92dvh] w-[min(880px,95vw)] max-w-none flex-col gap-0 overflow-hidden rounded-lg border-hairline bg-panel p-0"
-        data-testid="whats-new-modal"
-      >
-        <DialogHeader className="hidden">
-          <DialogTitle>
-            <Trans>Nouveautés</Trans>
-          </DialogTitle>
-        </DialogHeader>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:h-[560px] md:max-h-[80dvh] md:flex-row md:overflow-hidden">
+    <StudioModal
+      open
+      onOpenChange={(next) => (next ? undefined : onClose())}
+      title={t`Nouveautés`}
+      size="lg"
+      testId="whats-new-modal"
+    >
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:h-[560px] md:max-h-[80dvh] md:flex-row md:overflow-hidden">
           {/* Left sidebar: version timeline + GitHub notes footer. */}
           <aside
             data-testid="whats-new-timeline"
@@ -375,8 +372,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }
 

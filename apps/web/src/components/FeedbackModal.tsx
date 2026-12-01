@@ -12,16 +12,8 @@ import {
   Terminal,
   Upload,
 } from "lucide-react";
-import {
-  Button,
-  Checkbox,
-  DialogContent,
-  DialogHeader,
-  DialogRoot,
-  DialogTitle,
-  Input,
-  Textarea,
-} from "@rdm-studio/ui/primitives";
+import { Button, Checkbox, Input, Textarea } from "@rdm-studio/ui/primitives";
+import { StudioModal } from "@rdm-studio/ui/interior";
 import { toast } from "sonner";
 import type { SessionEvent } from "@/lib/sessionRecorder";
 import { APP_VERSION } from "@/releases/userChangelog";
@@ -207,52 +199,46 @@ export function FeedbackModal({ open, onClose }: Props) {
   };
 
   return (
-    <DialogRoot
+    <StudioModal
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
+      title={t`Signaler un bug, proposer une idée & Replay`}
+      subtitle={t`100 % local-first · aucune donnée envoyée sans votre action`}
+      size="md"
+      testId="feedback-modal"
+      headerExtra={
+        <div className="flex items-center gap-1 rounded-md border border-hairline bg-canvas p-0.5">
+          <button
+            type="button"
+            data-testid="feedback-tab-report"
+            onClick={() => setTab("report")}
+            className={`rounded-sm px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+              tab === "report"
+                ? "bg-panel text-accent shadow-xs"
+                : "text-ink-secondary hover:text-ink-primary"
+            }`}
+          >
+            <Trans>Nouveau retour</Trans>
+          </button>
+          <button
+            type="button"
+            data-testid="feedback-tab-replay"
+            onClick={() => setTab("replay")}
+            className={`flex items-center gap-1 rounded-sm px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+              tab === "replay"
+                ? "bg-panel text-accent shadow-xs"
+                : "text-ink-secondary hover:text-ink-primary"
+            }`}
+          >
+            <Play size={11} aria-hidden />
+            <Trans>Relire un replay</Trans>
+          </button>
+        </div>
+      }
     >
-      <DialogContent className="max-w-3xl overflow-hidden p-0" data-testid="feedback-modal">
-        <DialogHeader className="flex flex-row items-center justify-between border-b border-hairline bg-panel-subtle px-5 py-3.5">
-          <div>
-            <DialogTitle className="text-[15px] font-semibold text-ink-primary">
-              <Trans>Signaler un bug, proposer une idée &amp; Replay</Trans>
-            </DialogTitle>
-            <p className="mt-0.5 text-[11.5px] text-ink-secondary">
-              <Trans>100 % local-first · aucune donnée envoyée sans votre action</Trans>
-            </p>
-          </div>
-          <div className="flex items-center gap-1 rounded-md border border-hairline bg-canvas p-0.5">
-            <button
-              type="button"
-              data-testid="feedback-tab-report"
-              onClick={() => setTab("report")}
-              className={`rounded-sm px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
-                tab === "report"
-                  ? "bg-panel text-accent shadow-xs"
-                  : "text-ink-secondary hover:text-ink-primary"
-              }`}
-            >
-              <Trans>Nouveau retour</Trans>
-            </button>
-            <button
-              type="button"
-              data-testid="feedback-tab-replay"
-              onClick={() => setTab("replay")}
-              className={`flex items-center gap-1 rounded-sm px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
-                tab === "replay"
-                  ? "bg-panel text-accent shadow-xs"
-                  : "text-ink-secondary hover:text-ink-primary"
-              }`}
-            >
-              <Play size={11} aria-hidden />
-              <Trans>Relire un replay</Trans>
-            </button>
-          </div>
-        </DialogHeader>
-
-        {tab === "report" ? (
+      {tab === "report" ? (
           <div className="space-y-4 p-5">
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -504,7 +490,6 @@ export function FeedbackModal({ open, onClose }: Props) {
             ) : null}
           </div>
         )}
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

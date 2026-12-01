@@ -26,7 +26,7 @@ import {
 } from "@rdm-studio/ui/primitives";
 import { Kbd } from "@rdm-studio/ui/primitives";
 import { Input } from "@rdm-studio/ui/primitives";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import { StudioModal } from "@rdm-studio/ui/interior";
 import { useProjectStore } from "@/state/projectStore";
 import { useSelectedIds } from "@/hooks/useStudioQuery";
 import { useViewportStore } from "@/state/viewportStore";
@@ -340,24 +340,25 @@ export function CadToolbar(): ReactElement {
           <Kbd className="font-data px-1 py-0 text-[10px]">?</Kbd>
         </button>
       </div>
-      <DialogRoot open={cheatOpen} onOpenChange={setCheatOpen}>
-        <DialogContent
-          className="w-[min(92vw,480px)] overflow-hidden p-0"
-          data-testid="cad-shortcuts-dialog"
-        >
-          <DialogHeader className="flex-row items-center justify-between border-b border-hairline bg-canvas/70 px-4 py-3">
-            <div>
-              <DialogTitle className="text-[14px] font-semibold text-ink-primary">
-                <Trans>Raccourcis CAD &amp; Atelier</Trans>
-              </DialogTitle>
-              <p className="mt-0.5 text-[11px] text-ink-muted">
-                <Trans>Commandes clavier actives sur la scène 3D</Trans>
-              </p>
-            </div>
-            <Kbd className="font-data text-[10px]">Esc</Kbd>
-          </DialogHeader>
-
-          <div className="max-h-[62vh] space-y-3 overflow-y-auto p-4">
+      <StudioModal
+        open={cheatOpen}
+        onOpenChange={setCheatOpen}
+        title={t`Raccourcis CAD & Atelier`}
+        subtitle={t`Commandes clavier actives sur la scène 3D`}
+        size="md"
+        testId="cad-shortcuts-dialog"
+        headerExtra={<Kbd className="font-data text-[10px]">Esc</Kbd>}
+        footerRight={
+          <button
+            type="button"
+            onClick={() => setCheatOpen(false)}
+            className="rounded-sm border border-hairline bg-panel px-3 py-1 text-[12px] font-medium text-ink-primary hover:bg-panel-subtle"
+          >
+            <Trans>Fermer</Trans>
+          </button>
+        }
+      >
+        <div className="space-y-3">
             <div>
               <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                 <Trans>Dessin &amp; Transformations</Trans>
@@ -407,17 +408,7 @@ export function CadToolbar(): ReactElement {
             </div>
           </div>
 
-          <div className="flex items-center justify-end border-t border-hairline bg-canvas/70 px-4 py-2.5">
-            <button
-              type="button"
-              onClick={() => setCheatOpen(false)}
-              className="rounded-sm border border-hairline bg-panel px-3 py-1 text-[12px] font-medium text-ink-primary hover:bg-panel-subtle"
-            >
-              <Trans>Fermer</Trans>
-            </button>
-          </div>
-        </DialogContent>
-      </DialogRoot>
+      </StudioModal>
     </div>
   );
 }

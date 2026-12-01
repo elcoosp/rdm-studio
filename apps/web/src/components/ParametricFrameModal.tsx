@@ -3,13 +3,6 @@ import { useLingui } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { Badge } from "@rdm-studio/ui/primitives";
 import { PortalFrameIcon } from "@rdm-studio/ui/icons";
-import {
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogRoot,
-  DialogTitle,
-} from "@rdm-studio/ui/primitives";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import {
   SelectContent,
@@ -19,7 +12,7 @@ import {
   SelectValue,
 } from "@rdm-studio/ui/primitives";
 import { Checkbox } from "@rdm-studio/ui/primitives";
-import { SegmentedControl } from "@rdm-studio/ui/interior";
+import { SegmentedControl, StudioModal } from "@rdm-studio/ui/interior";
 import { feaClient } from "@/wasmBridge/workerClient";
 import { useProjectStore } from "@/state/projectStore";
 import {
@@ -316,22 +309,41 @@ export function ParametricFrameModal({
   };
 
   return (
-    <DialogRoot open={open} onOpenChange={(next) => next || onClose()}>
-      <DialogContent
-        className="flex max-h-[92dvh] w-[min(96vw,860px)] flex-col gap-3 overflow-y-auto p-4"
-        data-testid="parametric-generator-modal"
-      >
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <PortalFrameIcon size={18} />
-            {t`Bibliothèque d'ossatures paramétrées`}
-          </DialogTitle>
-          <DialogDescription>
-            {t`Générateurs RDM6/7 — portique, treillis, ferme retroussée, pylône. Aperçu mis à jour en direct.`}
-          </DialogDescription>
-        </DialogHeader>
-
-        <SegmentedControl
+    <StudioModal
+      open={open}
+      onOpenChange={(next) => next || onClose()}
+      title={t`Bibliothèque d'ossatures paramétrées`}
+      subtitle={t`Générateurs RDM6/7 — portique, treillis, ferme retroussée, pylône. Aperçu mis à jour en direct.`}
+      icon={<PortalFrameIcon size={18} />}
+      size="lg"
+      testId="parametric-generator-modal"
+      footerLeft={
+        <Badge size="sm" mono>
+          {t`Unités SI strictes (m)`}
+        </Badge>
+      }
+      footerRight={
+        <>
+          <button
+            type="button"
+            data-testid="generator-insert"
+            className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+            onClick={onInsert}
+          >
+            {t`Insérer à l'origine`}
+          </button>
+          <button
+            type="button"
+            data-testid="generator-replace"
+            className="rounded-sm bg-accent px-3 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent-strong"
+            onClick={onReplace}
+          >
+            {t`Remplacer le projet`}
+          </button>
+        </>
+      }
+    >
+      <SegmentedControl
           label="Type d'ossature"
           testId="generator-type"
           value={kind}
@@ -645,29 +657,6 @@ export function ParametricFrameModal({
 
           <WireframePreview params={params} />
         </div>
-
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-hairline pt-2">
-          <Badge size="sm" mono>
-            {t`Unités SI strictes (m)`}
-          </Badge>
-          <button
-            type="button"
-            data-testid="generator-insert"
-            className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
-            onClick={onInsert}
-          >
-            {t`Insérer à l'origine`}
-          </button>
-          <button
-            type="button"
-            data-testid="generator-replace"
-            className="rounded-sm bg-accent px-3 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent-strong"
-            onClick={onReplace}
-          >
-            {t`Remplacer le projet`}
-          </button>
-        </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

@@ -4,14 +4,8 @@ import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { Button } from "@rdm-studio/ui/primitives";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
-import {
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogRoot,
-  DialogTitle,
-} from "@rdm-studio/ui/primitives";
 import { Input } from "@rdm-studio/ui/primitives";
+import { StudioModal } from "@rdm-studio/ui/interior";
 import { useProjectStore } from "@/state/projectStore";
 import { trackProductEvent } from "@/lib/productTelemetry";
 
@@ -275,20 +269,45 @@ export function CustomMaterialButton({ beamIds }: { beamIds?: number[] }) {
       >
         <Trans>Matériau personnalisé…</Trans>
       </button>
-      <DialogRoot open={open} onOpenChange={(next) => (next ? undefined : setOpen(false))}>
-        <DialogContent data-testid="custom-material-dialog" className="w-[min(420px,94vw)]">
-          <DialogHeader>
-            <DialogTitle>
-              <Trans>Matériau personnalisé</Trans>
-            </DialogTitle>
-            <DialogDescription>
-              <Trans>
-                Propriétés isotropes persistées dans la table des matériaux du projet (unités SI
-                internes).
-              </Trans>
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid grid-cols-[120px_1fr_24px] items-center gap-x-2 gap-y-2">
+      <StudioModal
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setOpen(false);
+        }}
+        title={t`Matériau personnalisé`}
+        subtitle={t`Propriétés isotropes persistées dans la table des matériaux du projet (unités SI internes).`}
+        size="sm"
+        testId="custom-material-dialog"
+        footerRight={
+          <>
+            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+              <Trans>Annuler</Trans>
+            </Button>
+            <Button
+              size="sm"
+              data-testid="custom-material-save"
+              disabled={name.trim() === ""}
+              onClick={() => {
+                const props = {
+                  e: eGpa * 1.0e9,
+                  g: gGpa * 1.0e9,
+                  nu,
+                  rho,
+                  fy: fyMpa * 1.0e6,
+                  fu: fuMpa * 1.0e6,
+                };
+                upsertCustomMaterial(name.trim(), props, beamIds ?? []);
+                toast.success(t`Matériau « ${name.trim()} » ajouté à la table du projet`);
+                void trackProductEvent("custom_material_added", { e_gpa: eGpa });
+                setOpen(false);
+              }}
+            >
+              <Trans>Enregistrer</Trans>
+            </Button>
+          </>
+        }
+      >
+        <div className="grid grid-cols-[120px_1fr_24px] items-center gap-x-2 gap-y-2">
             <label className="text-[12px] text-ink-secondary" htmlFor="cm-name">
               <Trans>Nom</Trans>
             </label>
@@ -379,34 +398,7 @@ export function CustomMaterialButton({ beamIds }: { beamIds?: number[] }) {
           <p className="font-data mt-2 text-[11px] text-ink-muted">
             {`G = ${gGpa.toFixed(1).replace(".", ",")} GPa · fu ≈ ${fuMpa} MPa (1,35·fy)`}
           </p>
-          <div className="mt-3 flex justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-              <Trans>Annuler</Trans>
-            </Button>
-            <Button
-              size="sm"
-              data-testid="custom-material-save"
-              disabled={name.trim() === ""}
-              onClick={() => {
-                const props = {
-                  e: eGpa * 1.0e9,
-                  g: gGpa * 1.0e9,
-                  nu,
-                  rho,
-                  fy: fyMpa * 1.0e6,
-                  fu: fuMpa * 1.0e6,
-                };
-                upsertCustomMaterial(name.trim(), props, beamIds ?? []);
-                toast.success(t`Matériau « ${name.trim()} » ajouté à la table du projet`);
-                void trackProductEvent("custom_material_added", { e_gpa: eGpa });
-                setOpen(false);
-              }}
-            >
-              <Trans>Enregistrer</Trans>
-            </Button>
-          </div>
-        </DialogContent>
-      </DialogRoot>
+      </StudioModal>
     </>
   );
 }

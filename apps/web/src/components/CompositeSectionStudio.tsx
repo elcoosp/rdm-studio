@@ -3,8 +3,13 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { ProfileIpe } from "@rdm-studio/ui/icons";
-import { CopyButton, SegmentedControl, SliderDetents, StatusBadge } from "@rdm-studio/ui/interior";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import {
+  CopyButton,
+  SegmentedControl,
+  SliderDetents,
+  StatusBadge,
+  StudioModal,
+} from "@rdm-studio/ui/interior";
 import {
   ComboboxContent,
   ComboboxEmpty,
@@ -307,18 +312,15 @@ export function CompositeSectionStudio({
   }
 
   return (
-    <DialogRoot open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92dvh] w-[min(1060px,94vw)] max-w-none flex-col gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-hairline px-4 py-3">
-          <DialogTitle className="flex items-center gap-2 text-[15px] font-semibold text-ink-primary">
-            <ProfileIpe size={18} />
-            <Trans>Studio Sections Composées</Trans>
-            <span className="font-data text-[11px] font-normal text-ink-muted">
-              <Trans>Sections droites — mécanique exacte EN 1993-1-1</Trans>
-            </span>
-          </DialogTitle>
-        </DialogHeader>
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.15fr_1fr] lg:overflow-hidden">
+    <StudioModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t`Studio Sections Composées`}
+      subtitle={t`Sections droites — mécanique exacte EN 1993-1-1`}
+      icon={<ProfileIpe size={18} />}
+      size="xl"
+    >
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.15fr_1fr] lg:overflow-hidden">
           {/* Left column — interactive metrological SVG canvas. */}
           <div className="border-hairline p-3 lg:border-r lg:overflow-y-auto">
             <CompositeCanvas
@@ -574,8 +576,7 @@ export function CompositeSectionStudio({
             ) : null}
           </div>
         </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }
 

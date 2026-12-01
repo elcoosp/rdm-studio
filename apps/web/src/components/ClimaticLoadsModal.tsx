@@ -11,9 +11,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { X } from "lucide-react";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
-import { SegmentedControl } from "@rdm-studio/ui/interior";
+import { SegmentedControl, StudioModal } from "@rdm-studio/ui/interior";
 import {
   SelectRoot,
   SelectContent,
@@ -99,25 +97,33 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
   const loadCount = useMemo(() => (report === null ? 0 : report.loads_preview.length), [report]);
 
   return (
-    <DialogRoot open onOpenChange={(next) => (!next ? onClose() : undefined)}>
-      <DialogContent
-        className="max-h-[92dvh] w-[min(760px,94vw)] overflow-y-auto"
-        data-testid="climatic-loads-modal"
-      >
-        <DialogHeader>
-          <DialogTitle>
-            <Trans>Générateur Vent & Neige (EN 1991)</Trans>
-          </DialogTitle>
-          <button
-            type="button"
-            aria-label="Fermer"
-            className="absolute right-3 top-3 rounded p-1 text-ink-muted hover:bg-panel-subtle hover:text-ink-primary"
-            onClick={onClose}
-          >
-            <X size={16} strokeWidth={1.5} aria-hidden />
-          </button>
-        </DialogHeader>
-        <div className="grid gap-4 md:grid-cols-2">
+    <StudioModal
+      open
+      onOpenChange={(next) => (!next ? onClose() : undefined)}
+      title={t`Générateur Vent & Neige (EN 1991)`}
+      size="lg"
+      testId="climatic-loads-modal"
+      footerLeft={
+        <span
+          className="font-data rounded-xs border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[11px] text-ink-secondary"
+          data-testid="climatic-load-count"
+        >
+          {loadCount} charges
+        </span>
+      }
+      footerRight={
+        <button
+          type="button"
+          className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-40"
+          data-testid="climatic-inject"
+          disabled={report === null || report.loads.length === 0}
+          onClick={inject}
+        >
+          <Trans>Injecter dans le modèle (1 clic)</Trans>
+        </button>
+      }
+    >
+      <div className="grid gap-4 md:grid-cols-2">
           {/* EN 1991-1-4 wind column */}
           <section className="rounded-lg border border-hairline p-3">
             <h3 className="mb-2 text-[13px] font-semibold">
@@ -364,24 +370,6 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
             </table>
           </div>
         </section>
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <span
-            className="font-data rounded-xs border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[11px] text-ink-secondary"
-            data-testid="climatic-load-count"
-          >
-            {loadCount} charges
-          </span>
-          <button
-            type="button"
-            className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-40"
-            data-testid="climatic-inject"
-            disabled={report === null || report.loads.length === 0}
-            onClick={inject}
-          >
-            <Trans>Injecter dans le modèle (1 clic)</Trans>
-          </button>
-        </div>
-      </DialogContent>
-    </DialogRoot>
+    </StudioModal>
   );
 }

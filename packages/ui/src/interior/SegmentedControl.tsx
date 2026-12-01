@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { cn } from "../lib/cn";
 
 /**
  * SegmentedControl (interior.dev, "The selection travels. Nothing jumps."):
@@ -33,6 +34,8 @@ export type SegmentedControlProps = {
   className?: string;
   /** `sm` fits the 28px studio header rows (h-7). */
   size?: "sm" | "md";
+  /** Stretch to 100% of parent width with equal-width truncated columns. */
+  fullWidth?: boolean;
 };
 
 export function SegmentedControl({
@@ -43,10 +46,11 @@ export function SegmentedControl({
   onValueChange,
   className = "",
   size = "md",
+  fullWidth = false,
   testId,
 }: SegmentedControlProps): React.ReactElement {
   const count = Math.max(1, options.length);
-  const template = `repeat(${count}, minmax(0, 1fr))`;
+  const template = fullWidth ? `repeat(${count}, minmax(0, 1fr))` : `repeat(${count}, minmax(max-content, 1fr))`;
   const segClass =
     size === "sm"
       ? "min-w-0 truncate px-1.5 py-[3px] text-center text-[11px] font-medium leading-[18px] tracking-[-0.01em] whitespace-nowrap"
@@ -127,8 +131,13 @@ export function SegmentedControl({
   return (
     <div
       role="radiogroup"
-      aria-label={label} data-testid={testId}
-      className={`relative inline-block min-w-max shrink-0 select-none rounded-md border border-hairline bg-panel-subtle/70 p-0.5 ${className}`}
+      aria-label={label}
+      data-testid={testId}
+      className={cn(
+        "relative select-none rounded-md border border-hairline bg-panel-subtle/70 p-0.5",
+        fullWidth ? "block w-full min-w-0" : "inline-block min-w-max shrink-0",
+        className,
+      )}
     >
       <div
         className="relative grid"

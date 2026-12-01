@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 test.describe.configure({ mode: "serial" });
 
@@ -27,15 +28,15 @@ async function solvePortique(page: Page): Promise<void> {
   // Template hydration runs in the _studio beforeLoad — one navigation,
   // no cross-reload store assumptions (house url-first pattern).
   await page.goto("/results");
-  const calcBtn = page.getByTestId("solve-button");
+  const calcBtn = page.getByTestId(TEST_IDS.solveButton);
   if (await calcBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
     await calcBtn.click();
   }
-  const fix2d = page.getByTestId("fix-plane-2d");
+  const fix2d = page.getByTestId(TEST_IDS.fixPlane2d);
   if (await fix2d.isVisible({ timeout: 5_000 }).catch(() => false)) {
     await fix2d.click();
   }
-  await expect(page.getByTestId("kpi-strip")).toBeVisible({
+  await expect(page.getByTestId(TEST_IDS.kpiStrip)).toBeVisible({
     timeout: 30_000,
   });
 }
@@ -43,7 +44,7 @@ async function solvePortique(page: Page): Promise<void> {
 /** Opens the dynamics lens, generates a synthetic record, selects it, and starts the solve.
  * Starts the dynamics solve. */
 async function setupDynamicsLens(page: Page) {
-  await page.getByTestId("dynamics-lens-open").click();
+  await page.getByTestId(TEST_IDS.dynamicsLensOpen).click();
 
   // Wait for modal analysis to complete (basis becomes available).
   // The modal shows "f₁ = ... DOF modaux" when basis is ready,
@@ -66,7 +67,7 @@ async function setupDynamicsLens(page: Page) {
   await generateBtn.click();
 
   // Record picker: wait for the synthesized record to appear, then pick it.
-  const recordSelect = page.getByTestId("dynamics-record-select");
+  const recordSelect = page.getByTestId(TEST_IDS.dynamicsRecordSelect);
   await expect(recordSelect).toBeVisible({ timeout: 20_000 });
   await recordSelect.click();
   await expect(page.getByRole("option", { name: /Synthétique/ })).toBeVisible({ timeout: 20_000 });
@@ -76,15 +77,15 @@ async function setupDynamicsLens(page: Page) {
     .click();
 
   // Wait for the solve button to be enabled (activeRecord + basis ready).
-  await expect(page.getByTestId("dynamics-solve-start")).toBeEnabled({ timeout: 10_000 });
+  await expect(page.getByTestId(TEST_IDS.dynamicsSolveStart)).toBeEnabled({ timeout: 10_000 });
 
   // Start the solve.
-  await page.getByTestId("dynamics-solve-start").click();
+  await page.getByTestId(TEST_IDS.dynamicsSolveStart).click();
 }
 
 /** Polls until the dynamics solve completes (result rendered = playback controls visible). */
 async function waitForDynamicsComplete(page: Page): Promise<void> {
-  await expect(page.getByTestId("dynamics-play")).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByTestId(TEST_IDS.dynamicsPlay)).toBeVisible({ timeout: 120_000 });
 }
 
 test.beforeEach(async ({ page }) => {
@@ -104,20 +105,20 @@ test("M16.2 playback scrubber, envelope overlay and probe plot render", async ({
 
   // Playback: the scrubber must advance while playing (determinate
   // position, M16.15 Do "scrubber at 60 fps").
-  const scrubber = page.getByTestId("dynamics-scrubber");
+  const scrubber = page.getByTestId(TEST_IDS.dynamicsScrubber);
   await expect(scrubber).toBeVisible();
-  await page.getByTestId("dynamics-play").click();
+  await page.getByTestId(TEST_IDS.dynamicsPlay).click();
   const initial = await scrubber.inputValue().catch(() => null);
   if (initial !== null) {
     await expect
       .poll(() => scrubber.inputValue(), { timeout: 5_000, intervals: [150] })
       .not.toBe(initial);
-    await page.getByTestId("dynamics-play").click(); // pause
+    await page.getByTestId(TEST_IDS.dynamicsPlay).click(); // pause
   }
 
   // Envelope overlay toggle (peaks over the deformed shape).
   // showEnvelope initializes to true — verify toggle works both directions.
-  const envelopeToggle = page.getByTestId("dynamics-envelope-toggle");
+  const envelopeToggle = page.getByTestId(TEST_IDS.dynamicsEnvelopeToggle);
   await expect(envelopeToggle).toBeVisible();
   await expect(envelopeToggle).toHaveAttribute("aria-checked", "true");
   await envelopeToggle.click();
@@ -127,7 +128,7 @@ test("M16.2 playback scrubber, envelope overlay and probe plot render", async ({
 
   // Probe history plot renders actual ink: an SVG with children or a
   // sized canvas (uPlot canvas, same assertion style as M14 pushover).
-  const probePlot = page.getByTestId("dynamics-probe-plot");
+  const probePlot = page.getByTestId(TEST_IDS.dynamicsProbePlot);
   await expect(probePlot.locator("svg, canvas").first()).toBeVisible({
     timeout: 20_000,
   });

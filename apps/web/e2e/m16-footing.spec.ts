@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M16.33 / M16.34 / M16.36 — footing studio fed by solver reactions,
@@ -20,31 +21,31 @@ import { expect, test, type Page } from "@playwright/test";
 /** Loads the portique template and runs the static solve. */
 async function solvePortique(page: Page): Promise<void> {
   await page.goto("/results");
-  const calcBtn = page.getByTestId("solve-button");
+  const calcBtn = page.getByTestId(TEST_IDS.solveButton);
   if (await calcBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
     await calcBtn.click();
   }
-  const fix2d = page.getByTestId("fix-plane-2d");
+  const fix2d = page.getByTestId(TEST_IDS.fixPlane2d);
   if (await fix2d.isVisible({ timeout: 5_000 }).catch(() => false)) {
     await fix2d.click();
   }
-  await expect(page.getByTestId("kpi-strip")).toBeVisible({
+  await expect(page.getByTestId(TEST_IDS.kpiStrip)).toBeVisible({
     timeout: 30_000,
   });
 }
 
 /** Opens the footing studio and waits for the design to be computed. */
 async function openFootingStudioReady(page: Page): Promise<void> {
-  await page.getByTestId("footing-studio-open").click();
+  await page.getByTestId(TEST_IDS.footingStudioOpen).click();
   await expect(page.getByText("Studio Semelles").first()).toBeVisible({ timeout: 20_000 });
 
   // Wait for the support selector to be visible.
-  const supportSelect = page.getByTestId("footing-support-select");
+  const supportSelect = page.getByTestId(TEST_IDS.footingSupportSelect);
   await expect(supportSelect).toBeVisible({ timeout: 20_000 });
 
   // Wait for the footing design to be computed (design !== null).
   // The utilisation pill only renders when design is ready.
-  await expect(page.getByTestId("footing-utilisation-pill").first()).toBeVisible({
+  await expect(page.getByTestId(TEST_IDS.footingUtilisationPill).first()).toBeVisible({
     timeout: 20_000,
   });
 }
@@ -52,11 +53,11 @@ async function openFootingStudioReady(page: Page): Promise<void> {
 /** Opens the foundation table and runs batch design, waits for summary. */
 async function runFoundationBatchDesign(page: Page): Promise<void> {
   await page.keyboard.press("Escape");
-  await page.getByTestId("foundation-table-open").click();
-  const batchBtn = page.getByTestId("foundation-batch-design");
+  await page.getByTestId(TEST_IDS.foundationTableOpen).click();
+  const batchBtn = page.getByTestId(TEST_IDS.foundationBatchDesign);
   await expect(batchBtn).toBeVisible({ timeout: 20_000 });
   await batchBtn.click();
-  await expect(page.getByTestId("foundation-summary")).toBeVisible({
+  await expect(page.getByTestId(TEST_IDS.foundationSummary)).toBeVisible({
     timeout: 30_000,
   });
 }
@@ -98,7 +99,7 @@ test("M16.3 footing studio renders plan + section SVGs and a numeric utilisation
 
   // One utilisation pill shows a numeric utilisation (η ≤ 1 for the demo
   // portique on the default soil, but the contract here is numeric).
-  const pill = page.getByTestId("footing-utilisation-pill").first();
+  const pill = page.getByTestId(TEST_IDS.footingUtilisationPill).first();
   await expect(pill).toBeVisible();
   await expect(pill).toContainText(/\d/);
 });
@@ -124,7 +125,7 @@ test("M16.5 foundation table batch-designs ≥2 supports and shows the summary",
   await runFoundationBatchDesign(page);
 
   // Summary (volume, steel, utilisation) must show real numbers.
-  const summary = page.getByTestId("foundation-summary");
+  const summary = page.getByTestId(TEST_IDS.foundationSummary);
   const numbers = (await summary.textContent())?.match(/[\d]+(?:[.,]\d+)?/g) ?? [];
   expect(numbers.length, "volume / steel / utilisation numbers").toBeGreaterThanOrEqual(3);
 });
@@ -139,7 +140,7 @@ test("M16.6 reactions → footing → note: the report carries the footing chapt
   await runFoundationBatchDesign(page);
 
   await page.goto("/report");
-  const chapter = page.getByTestId("report-footing-chapter");
+  const chapter = page.getByTestId(TEST_IDS.reportFootingChapter);
   await expect(chapter).toBeVisible({ timeout: 20_000 });
   await expect(chapter).toContainText(/Semelle|Fondation/);
   // Utilisation table rows with clause traces (M16.35 Do "with traces").

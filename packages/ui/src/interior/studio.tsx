@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "../lib/cn";
@@ -41,6 +41,62 @@ const modalSizes = {
   xl: "max-w-6xl rounded-lg",
   full: "h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] rounded-lg",
 };
+
+
+class ModalErrorBoundary extends Component<
+  { children: ReactNode; onClose: () => void },
+  { error: Error | null }
+> {
+  override state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error): { error: Error } {
+    return { error };
+  }
+
+  override componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error("[StudioModal] isolated render error:", error, info.componentStack);
+  }
+
+  override render(): ReactNode {
+    if (this.state.error !== null) {
+      return (
+        <div
+          className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-md border border-fail-border bg-fail-bg/50 px-6 py-8 text-center"
+          data-testid="modal-error-card"
+        >
+          <p className="text-[14px] font-semibold text-ink-primary">
+            Cet outil a rencontré une erreur d&apos;affichage.
+          </p>
+          <p className="font-data max-w-md break-all text-[11px] leading-4 text-ink-secondary">
+            {this.state.error.message}
+          </p>
+          <p className="max-w-md text-[12px] text-ink-secondary">
+            Votre modèle et l&apos;atelier derrière restent intacts et sauvegardés en local.
+          </p>
+          <div className="mt-1 flex items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => this.setState({ error: null })}
+            >
+              Réessayer
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={this.props.onClose}
+            >
+              Fermer l&apos;outil
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export function StudioModal({
   open,
@@ -128,7 +184,7 @@ export function StudioModal({
           </Button>
         </header>
         <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", bodyClassName)}>
-          {children}
+          <ModalErrorBoundary onClose={() => onOpenChange(false)}>{children}</ModalErrorBoundary>
         </div>
         {(footerLeft !== undefined || footerRight !== undefined) && (
           <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-hairline bg-panel-subtle/60 px-5 py-3">

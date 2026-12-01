@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * v1.3.0 regressions (task §5): duplicate-beam guard, responsive resize
@@ -10,15 +11,15 @@ test("duplicate-beam guard disables the connector with 'Déjà reliés'", async 
   await page.goto("/geometry");
   // Two new nodes: the connector auto-defaults to the last two unlinked
   // nodes — the pair we are about to link.
-  await page.getByTestId("add-node").click();
-  await page.getByTestId("add-node").click();
+  await page.getByTestId(TEST_IDS.addNode).click();
+  await page.getByTestId(TEST_IDS.addNode).click();
   // v2.1.2: N1 / N2 are searchable Base UI Comboboxes — the closed input
   // still exposes the selected node string ("N5" …) via inputValue().
   const n1Input = page.getByLabel("N1", { exact: true });
   const n2Input = page.getByLabel("N2", { exact: true });
   const n1 = (await n1Input.inputValue()).trim();
   const n2 = (await n2Input.inputValue()).trim();
-  const connect = page.getByTestId("connect-beam");
+  const connect = page.getByTestId(TEST_IDS.connectBeam);
   await expect(connect).toBeEnabled();
   await connect.click();
   // Re-selecting the exact same (already linked) pair trips the guard —
@@ -32,7 +33,7 @@ test("duplicate-beam guard disables the connector with 'Déjà reliés'", async 
   await expect(connect).toBeDisabled();
   await expect(connect).toContainText("Déjà reliés");
   // Node placement walks past the last point: X = maxX + 2 m.
-  await page.getByTestId("add-node").click();
+  await page.getByTestId(TEST_IDS.addNode).click();
   const lastRowInputs = page.locator("table tbody tr").last().locator("input");
   if ((await lastRowInputs.count()) > 0) {
     const x = Number(await lastRowInputs.first().inputValue());
@@ -60,7 +61,7 @@ test("step 2 exposes the grouped RDM 7 library and clear-all", async ({ page }) 
   }
   // The grouped library opens with its 12 presets + custom note
   // (v2.1.2: the disclosure is an ExpandablePanel — click its trigger).
-  await page.locator('[data-testid="rdm7-library"] button').first().click();
+  await page.locator('[data-testid={TEST_IDS.rdm7Library}] button').first().click();
   for (const key of [
     "simple-xy",
     "simple-xz",
@@ -78,27 +79,27 @@ test("step 2 exposes the grouped RDM 7 library and clear-all", async ({ page }) 
     await expect(page.getByTestId(`preset-${key}`)).toBeVisible();
   }
   // The demo project starts isostatic; clearing leaves a mechanism.
-  await expect(page.getByTestId("kinematic-status")).toContainText("Isostatique");
-  await page.getByTestId("clear-supports").click();
-  await expect(page.getByTestId("kinematic-status")).toContainText("Hypostatique");
+  await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText("Isostatique");
+  await page.getByTestId(TEST_IDS.clearSupports).click();
+  await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText("Hypostatique");
   // Undo inside the toast restores the isostatic state (scoped like the
   // step-3 suite: the header undo button shares the "Annuler" substring).
   await page.locator("[data-sonner-toast]").getByRole("button", { name: "Annuler" }).click();
-  await expect(page.getByTestId("kinematic-status")).toContainText("Isostatique");
+  await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText("Isostatique");
 });
 
 test("step 3 quick scenarios write acceleration fields and clear undoably", async ({ page }) => {
   await page.goto("/loads");
   // Poids propre seul 1g -Z writes the field into the loads table.
-  await page.getByTestId("scenario-selfweight").click();
+  await page.getByTestId(TEST_IDS.scenarioSelfweight).click();
   await expect(page.locator("table tbody").last()).toContainText("(0 ; 0 ; -1) ×g");
   // Transport scenario replaces it.
-  await page.getByTestId("scenario-transport").click();
+  await page.getByTestId(TEST_IDS.scenarioTransport).click();
   await expect(page.locator("table tbody").last()).toContainText("(0.8 ; 0 ; -1.5) ×g");
   // The ΣFz resultant goes negative under 1.5g downward + 0.8g X.
-  await expect(page.getByTestId("resultant-summary")).toContainText("ΣFz");
+  await expect(page.getByTestId(TEST_IDS.resultantSummary)).toContainText("ΣFz");
   // Vider les charges + undo restores the field.
-  await page.getByTestId("clear-loads").click();
+  await page.getByTestId(TEST_IDS.clearLoads).click();
   await expect(page.locator("table tbody").last()).not.toContainText("×g");
   // Undo inside the toast (scoped: the header undo button shares no label).
   await page.locator("[data-sonner-toast]").getByRole("button", { name: "Annuler" }).click();
@@ -107,7 +108,7 @@ test("step 3 quick scenarios write acceleration fields and clear undoably", asyn
 
 test("step 4 offers six eigenmodes and the three thermal scales", async ({ page }) => {
   await page.goto("/results");
-  const combo = page.getByTestId("combination-selector");
+  const combo = page.getByTestId(TEST_IDS.combinationSelector);
   await expect(combo).toBeVisible();
   // v2.0.2: the mode options populate once a solve has run.
   const calc = page.getByRole("button", { name: /Calculer/ });
@@ -129,6 +130,6 @@ test("step 4 offers six eigenmodes and the three thermal scales", async ({ page 
   for (const scale of ["ec3", "svm", "auto"]) {
     await expect(page.getByTestId(`scale-${scale}`)).toBeVisible();
   }
-  await page.getByTestId("scale-svm").click();
-  await expect(page.getByTestId("scale-svm")).toContainText("σvM");
+  await page.getByTestId(TEST_IDS.scaleSvm).click();
+  await expect(page.getByTestId(TEST_IDS.scaleSvm)).toContainText("σvM");
 });

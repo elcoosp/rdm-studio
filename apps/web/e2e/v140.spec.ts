@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * v1.4.0 regressions: Base UI Combobox profile search, the 8-step
@@ -9,7 +10,7 @@ import { expect, test } from "@playwright/test";
 test("combobox searches and applies profiles to the selected beam", async ({ page }) => {
   await page.goto("/geometry");
   // v1.5.0 data dock: open the Poutres tab, then select the first member.
-  await page.getByTestId("dock-tab-beams").click();
+  await page.getByTestId(TEST_IDS.dockTabBeams).click();
   await page.locator("table").last().locator("tbody tr").first().click();
   await expect(page).toHaveURL(/beam=1/);
   const input = page.locator("#section-search");
@@ -32,10 +33,10 @@ test("gallery offers a blank project and quick pills load templates in 1 click",
     .getByRole("button", { name: /Galerie de projets|▾/ })
     .first()
     .click();
-  await page.getByTestId("new-blank-project").click();
-  await expect(page.getByTestId("empty-state")).toBeVisible();
+  await page.getByTestId(TEST_IDS.newBlankProject).click();
+  await expect(page.getByTestId(TEST_IDS.emptyState)).toBeVisible();
   // Quick-start pills load a full template without further dialogs.
-  await page.getByTestId("quick-warren").click();
+  await page.getByTestId(TEST_IDS.quickWarren).click();
   await expect(page.locator("table tbody").first()).toContainText("1");
 });
 
@@ -71,7 +72,7 @@ test("step 5 renders reactions Σ and the sha-256 fingerprint", async ({ page })
   // The reactions table includes a total footer row.
   await expect(page.getByRole("cell", { name: "Σ" }).first()).toBeVisible();
   // The fingerprint resolves to a 64-char hex string (worker roundtrip).
-  const fingerprint = page.getByTestId("model-fingerprint");
+  const fingerprint = page.getByTestId(TEST_IDS.modelFingerprint);
   await expect(fingerprint).toBeVisible();
   await expect
     .poll(async () => (await fingerprint.textContent()) ?? "", { timeout: 15_000 })
@@ -80,7 +81,7 @@ test("step 5 renders reactions Σ and the sha-256 fingerprint", async ({ page })
 
 test("the EC3 diagnostic rail lists individual checks with progress bars", async ({ page }) => {
   await page.goto("/results");
-  const card = page.getByTestId("ec3-rail");
+  const card = page.getByTestId(TEST_IDS.ec3Rail);
   await expect(card).toBeVisible();
   await expect(card).toContainText("NEd/Npl,Rd");
   // v1.6.0: the full resistance set rides the rail.

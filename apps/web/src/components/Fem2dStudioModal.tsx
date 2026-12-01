@@ -363,8 +363,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
   return (
     <DialogRoot open onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogContent
-        className="max-w-[1040px] gap-0 overflow-hidden rounded-lg border-hairline p-0"
-        style={{ width: "1040px", background: "#FFFFFF" }}
+        className="flex max-h-[92dvh] w-[min(1040px,95vw)] max-w-none flex-col gap-0 overflow-hidden rounded-lg border-hairline bg-panel p-0"
         data-testid="fem2d-studio"
       >
         <DialogHeader className="hidden">
@@ -393,7 +392,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="flex h-[600px] max-h-[78vh]">
           {/* Left column: presets, theory, geometry, material, edges, loads. */}
-          <aside className="flex w-[300px] shrink-0 flex-col gap-3 overflow-y-auto border-r border-hairline bg-canvas/60 px-4 py-3">
+          <aside className="flex w-full flex-col gap-3 border-b border-hairline bg-canvas/60 px-4 py-3 md:w-[300px] md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
             <div className="flex flex-col gap-1">
               <span className="font-data text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                 {t`Préconfigurations`}

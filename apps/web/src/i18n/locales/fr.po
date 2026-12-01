@@ -3227,8 +3227,12 @@ msgid "Moment My (kN·m)"
 msgstr "Moment My (kN·m)"
 
 #: src/routes/_studio/loads.tsx
-msgid "Moments concentrés (Mx, My, Mz en kN·m)"
-msgstr "Moments concentrés (Mx, My, Mz en kN·m)"
+#~ msgid "Moments concentrés (Mx, My, Mz en kN·m)"
+#~ msgstr "Moments concentrés (Mx, My, Mz en kN·m)"
+
+#: src/routes/_studio/loads.tsx
+msgid "Moments concentrés (Mx, My, Mz en N·m)"
+msgstr "Moments concentrés (Mx, My, Mz en N·m)"
 
 #: src/routes/_studio/report.tsx
 msgid "Moments Wood–Armer (premier élément)"
@@ -3907,9 +3911,12 @@ msgid "Presse-papiers illisible — attendu « x y z » par ligne"
 msgstr "Presse-papiers illisible — attendu « x y z » par ligne"
 
 #: src/routes/_studio/geometry.tsx
-#: src/routes/_studio/loads.tsx
 msgid "Pression (kN/m²)"
 msgstr "Pression (kN/m²)"
+
+#: src/routes/_studio/loads.tsx
+msgid "Pression (N/m²)"
+msgstr "Pression (N/m²)"
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Pression répartie q (kPa)"
@@ -5302,6 +5309,9 @@ msgid "ΣF = {0} N · A = {1} m² · peak |uz| = {2} mm"
 msgstr "ΣF = {0} N · A = {1} m² · peak |uz| = {2} mm"
 
 #: src/routes/_studio/geometry.tsx
-#: src/routes/_studio/loads.tsx
 msgid "ΣF = {totalForce} kN"
 msgstr "ΣF = {totalForce} kN"
+
+#: src/routes/_studio/loads.tsx
+msgid "ΣF = {totalForce} N"
+msgstr "ΣF = {totalForce} N"

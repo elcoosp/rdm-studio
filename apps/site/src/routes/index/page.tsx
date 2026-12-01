@@ -259,7 +259,7 @@ export default function LandingPage(): React.ReactElement {
                   <Island component="SpectralLogoCube" chunk="SpectralLogoCube" strategy="load" />
                 </div>
               </div>
-              <span className="font-data inline-flex items-center gap-1.5 rounded-[2px] border border-hairline bg-canvas px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
+              <span className="font-data inline-flex items-center gap-1.5 rounded-xs border border-hairline bg-canvas px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-accent">
                 <span>v{SITE_VERSION}</span>
                 <span className="text-ink-secondary" aria-hidden>·</span>
                 <Trans id="site.landing.hero.badge" message="100 % OPEN SOURCE · GRATUIT & HORS-LIGNE" />
@@ -281,14 +281,14 @@ export default function LandingPage(): React.ReactElement {
               <a
                 href={studioHref("/geometry")}
                 data-testid="hero-cta"
-                className="flex items-center gap-1.5 rounded-[4px] bg-accent px-4 py-2 text-[14px] font-semibold text-white hover:bg-accent-strong"
+                className="flex items-center gap-1.5 rounded-sm bg-accent px-4 py-2 text-[14px] font-semibold text-white hover:bg-accent-strong"
                 onClick={() => void trackSiteEvent("seo_page_cta_clicked", { template: "hero" })}
               >
                 <Trans id="site.landing.hero.cta" message="Ouvrir l'atelier 3D →" />
               </a>
               <a
                 href={`#${sectionHash("models")}`}
-                className="rounded-[4px] border border-hairline px-4 py-2 text-[14px] font-semibold text-ink-secondary hover:border-accent hover:text-accent"
+                className="rounded-sm border border-hairline px-4 py-2 text-[14px] font-semibold text-ink-secondary hover:border-accent hover:text-accent"
               >
                 <Trans id="site.landing.hero.explore" message="Explorer les 15 modèles" />
               </a>
@@ -332,7 +332,7 @@ export default function LandingPage(): React.ReactElement {
                   }),
                 ],
               ].map(([badge, tip]) => (
-                <span key={badge} className="inline-flex rounded-[2px] border border-hairline bg-canvas px-2 py-1">
+                <span key={badge} className="inline-flex rounded-xs border border-hairline bg-canvas px-2 py-1">
                   <Tooltip label={tip} side="top">
                     <span className="text-[11px] text-ink-secondary">{badge}</span>
                   </Tooltip>
@@ -379,7 +379,7 @@ export default function LandingPage(): React.ReactElement {
               message="Choisissez un secteur, puis un modèle : il s’ouvre profilé, appuyé et prêt à calculer dans l’atelier via le slug canonique (ex. {slug})."
               values={{
                 slug: (
-                  <code className="font-data rounded-[2px] border border-hairline bg-panel px-1.5 py-0.5 text-[12px] text-accent">
+                  <code className="font-data rounded-xs border border-hairline bg-panel px-1.5 py-0.5 text-[12px] text-accent">
                     ?template=naval-cradle
                   </code>
                 ),
@@ -389,7 +389,7 @@ export default function LandingPage(): React.ReactElement {
           <div className="mt-6">
             <Island component="ShowcaseTabs" chunk="ShowcaseTabs" strategy="visible" />
           </div>
-          <div className="mt-6 rounded-[8px] border border-hairline bg-panel p-4">
+          <div className="mt-6 rounded-lg border border-hairline bg-panel p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-data text-[11px] font-semibold uppercase tracking-wider text-accent">
                 <Trans id="site.landing.guides.label" message="Guides de calcul pas-à-pas (exemples chiffrés)" />
@@ -429,7 +429,7 @@ export default function LandingPage(): React.ReactElement {
                     e.stopPropagation();
                     window.location.assign(href);
                   }}
-                  className="group flex flex-col justify-between rounded-[4px] border border-hairline bg-canvas px-3 py-2.5 transition-colors hover:border-accent hover:bg-accent-tint/40"
+                  className="group flex flex-col justify-between rounded-sm border border-hairline bg-canvas px-3 py-2.5 transition-colors hover:border-accent hover:bg-accent-tint/40"
                 >
                   <span className="font-data text-[10px] font-medium text-accent">{code}</span>
                   <span className="mt-1 text-[12.5px] font-semibold text-ink-primary group-hover:text-accent">
@@ -458,12 +458,12 @@ export default function LandingPage(): React.ReactElement {
                 return (
                   <MotionReveal key={cap.title} className={cap.spanClass}>
                     <article
-                      className="flex h-full flex-col rounded-[8px] border border-hairline bg-panel p-5"
+                      className="flex h-full flex-col rounded-lg border border-hairline bg-panel p-5"
                       data-testid={`bento-${index}`}
                       onClick={() => void trackBentoCardClicked(cap.title)}
                     >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-[4px] bg-accent-tint text-accent">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-accent-tint text-accent">
                         <Icon size={22} />
                       </span>
                       <span className="font-data text-right text-[12px] leading-4 text-ink-secondary">
@@ -477,7 +477,7 @@ export default function LandingPage(): React.ReactElement {
                     <p className="mt-1.5 text-[13px] leading-5 text-ink-secondary">{cap.body}</p>
                     {cap.formula !== undefined ? (
                       <div className="mt-2 flex items-center gap-2">
-                        <span className="font-data rounded-[4px] border border-hairline bg-canvas px-2 py-1 text-[11px] text-accent">
+                        <span className="font-data rounded-sm border border-hairline bg-canvas px-2 py-1 text-[11px] text-accent">
                           {cap.formula}
                         </span>
                         <CopyButton
@@ -485,7 +485,7 @@ export default function LandingPage(): React.ReactElement {
                           label={i18n._({ id: "site.landing.bento.copyFormula", message: "Copier la formule" })}
                           copiedLabel={i18n._({ id: "site.landing.bento.copied", message: "Copié" })}
                           testId={`copy-formula-${index}`}
-                          className="rounded-[4px] shrink-0"
+                          className="rounded-sm shrink-0"
                         />
                       </div>
                     ) : null}
@@ -494,7 +494,7 @@ export default function LandingPage(): React.ReactElement {
                         {cap.tags.map((tag) => (
                           <li
                             key={tag}
-                            className="font-data rounded-[2px] border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[10px] text-ink-secondary"
+                            className="font-data rounded-xs border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[10px] text-ink-secondary"
                           >
                             {tag}
                           </li>
@@ -512,7 +512,7 @@ export default function LandingPage(): React.ReactElement {
                       />
                     ) : null}
                     {cap.diagram === "local-first" ? (
-                      <div className="mt-3 h-44 w-full border border-hairline rounded-[4px] bg-canvas p-2 flex items-center justify-center overflow-hidden">
+                      <div className="mt-3 h-44 w-full border border-hairline rounded-sm bg-canvas p-2 flex items-center justify-center overflow-hidden">
                         <svg
                           width="100%"
                           height="100%"
@@ -578,20 +578,20 @@ export default function LandingPage(): React.ReactElement {
           <article
             id="desktop"
             data-testid="desktop-download-section"
-            className=" rounded-[8px] border border-hairline bg-panel p-5 sm:p-6"
+            className=" rounded-lg border border-hairline bg-panel p-5 sm:p-6"
           >
             {/* Header row matching Swiss Metrology bento cards */}
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-5">
               <div className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-accent-tint text-accent">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-tint text-accent">
                   <Monitor size={20} />
                 </span>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-data rounded-[2px] border border-accent/30 bg-accent-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    <span className="font-data rounded-xs border border-accent/30 bg-accent-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
                       <Trans id="site.landing.desktop.badge" message="APPLICATION DESKTOP NATIVE · TAURI V2" />
                     </span>
-                    <span className="font-data rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
+                    <span className="font-data rounded-xs border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
                       macOS · Windows · Linux
                     </span>
                   </div>
@@ -616,7 +616,7 @@ export default function LandingPage(): React.ReactElement {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="desktop-download-cta"
-                  className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-accent px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
+                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-accent px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
                 >
                   <Download size={15} />
                   <span>
@@ -628,7 +628,7 @@ export default function LandingPage(): React.ReactElement {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="desktop-docs-link"
-                  className="inline-flex items-center justify-center rounded-[4px] border border-hairline bg-canvas px-3.5 py-2 text-[12.5px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                  className="inline-flex items-center justify-center rounded-sm border border-hairline bg-canvas px-3.5 py-2 text-[12.5px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
                 >
                   <Trans id="site.landing.desktop.docs" message="Architecture & coffre .rdmx ↗" />
                 </a>
@@ -637,9 +637,9 @@ export default function LandingPage(): React.ReactElement {
 
             {/* 3 Visual Engineering Pillars */}
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-[6px] border border-hairline bg-canvas p-4">
+              <div className="rounded-md border border-hairline bg-canvas p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-accent-tint text-accent">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent-tint text-accent">
                     <Cpu size={17} />
                   </span>
                   <span className="font-data text-[11px] font-semibold text-accent">RAYON + SIMD</span>
@@ -655,9 +655,9 @@ export default function LandingPage(): React.ReactElement {
                 </p>
               </div>
 
-              <div className="rounded-[6px] border border-hairline bg-canvas p-4">
+              <div className="rounded-md border border-hairline bg-canvas p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-accent-tint text-accent">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent-tint text-accent">
                     <HardDrive size={17} />
                   </span>
                   <span className="font-data text-[11px] font-semibold text-accent">.RDM · SMB / NFS</span>
@@ -673,9 +673,9 @@ export default function LandingPage(): React.ReactElement {
                 </p>
               </div>
 
-              <div className="rounded-[6px] border border-hairline bg-canvas p-4">
+              <div className="rounded-md border border-hairline bg-canvas p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-accent-tint text-accent">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent-tint text-accent">
                     <ShieldCheck size={17} />
                   </span>
                   <span className="font-data text-[11px] font-semibold text-accent">AES-256-GCM</span>
@@ -693,7 +693,7 @@ export default function LandingPage(): React.ReactElement {
             </div>
 
             {/* Platform Installer Strip */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-hairline bg-canvas px-3.5 py-2 text-[11.5px] text-ink-secondary">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-sm border border-hairline bg-canvas px-3.5 py-2 text-[11.5px] text-ink-secondary">
               <span className="font-data font-semibold text-ink-primary">
                 <Trans id="site.landing.desktop.installers" message="Installateurs natifs signés :" />
               </span>
@@ -715,7 +715,7 @@ export default function LandingPage(): React.ReactElement {
         <span id="tarifs" />
         <MotionReveal>
           <div className="max-w-2xl">
-            <span className="font-data inline-flex items-center rounded-[2px] border border-hairline bg-panel px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+            <span className="font-data inline-flex items-center rounded-xs border border-hairline bg-panel px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
               <Trans id="site.landing.opensource.eyebrow" message="MODÈLE OUVERT & TRANSPARENT" />
             </span>
             <h2 className="mt-3 text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
@@ -732,7 +732,7 @@ export default function LandingPage(): React.ReactElement {
           <div className="mt-8 grid items-stretch gap-5 sm:grid-cols-2">
             {/* Card 1: Open Source Edition */}
             <article
-              className="flex h-full flex-col justify-between rounded-[8px] border border-hairline bg-panel p-5"
+              className="flex h-full flex-col justify-between rounded-lg border border-hairline bg-panel p-5"
               data-testid="opensource-edition"
             >
               <div>
@@ -740,7 +740,7 @@ export default function LandingPage(): React.ReactElement {
                   <h3 className="text-[16px] font-semibold text-ink-primary">
                     <Trans id="site.landing.opensource.edition.title" message="Édition Open Source" />
                   </h3>
-                  <span className="font-data rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
+                  <span className="font-data rounded-xs border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
                     <Trans id="site.landing.opensource.edition.badge" message="MIT · HORS-LIGNE" />
                   </span>
                 </div>
@@ -794,7 +794,7 @@ export default function LandingPage(): React.ReactElement {
               <a
                 href={studioHref("/geometry")}
                 data-testid="opensource-cta"
-                className="mt-5 flex items-center justify-center rounded-[4px] py-2 bg-accent px-4 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
+                className="mt-5 flex items-center justify-center rounded-sm py-2 bg-accent px-4 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
                 onClick={() => void trackOpensourceCtaClicked()}
               >
                 <Trans id="site.landing.opensource.edition.cta" message="Ouvrir l'atelier 3D →" />
@@ -803,7 +803,7 @@ export default function LandingPage(): React.ReactElement {
 
             {/* Card 2: Engineering Firm White-Label Branding */}
             <article
-              className="flex h-full flex-col justify-between rounded-[8px] border border-accent bg-panel p-5"
+              className="flex h-full flex-col justify-between rounded-lg border border-accent bg-panel p-5"
               data-testid="pricing-branding"
             >
               <div>
@@ -811,7 +811,7 @@ export default function LandingPage(): React.ReactElement {
                   <h3 className="text-[16px] font-semibold text-ink-primary">
                     <Trans id="site.landing.branding.title" message="Branding Bureau d'Études" />
                   </h3>
-                  <span className="font-data rounded-[2px] bg-accent-tint px-2 py-0.5 text-[10px] font-semibold text-accent">
+                  <span className="font-data rounded-xs bg-accent-tint px-2 py-0.5 text-[10px] font-semibold text-accent">
                     <Trans id="site.landing.branding.badge" message="MARQUE BLANCHE BET" />
                   </span>
                 </div>
@@ -883,7 +883,7 @@ export default function LandingPage(): React.ReactElement {
           <MotionReveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="font-data inline-flex items-center rounded-[2px] border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                <span className="font-data inline-flex items-center rounded-xs border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
                   <Trans id="site.landing.faq.eyebrow" message="SPÉCIFICATIONS & ARCHITECTURE" />
                 </span>
                 <h2 className="mt-2 text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
@@ -894,10 +894,10 @@ export default function LandingPage(): React.ReactElement {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <a href={docsHref("/")} target="_blank" rel="noreferrer" className="font-data rounded-[4px] border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
+                <a href={docsHref("/")} target="_blank" rel="noreferrer" className="font-data rounded-sm border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
                   <Trans id="site.landing.faq.docsLink" message="Documentation technique ↗" />
                 </a>
-                <a href={CONTACT_URL} target="_blank" rel="noreferrer" className="font-data rounded-[4px] border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
+                <a href={CONTACT_URL} target="_blank" rel="noreferrer" className="font-data rounded-sm border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
                   <Trans id="site.landing.faq.discussionsLink" message="GitHub Discussions ↗" />
                 </a>
               </div>

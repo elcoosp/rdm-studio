@@ -246,8 +246,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
   return (
     <DialogRoot open onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogContent
-        className="max-w-[880px] gap-0 overflow-hidden rounded-lg border-hairline p-0"
-        style={{ width: "880px", background: "#FFFFFF" }}
+        className="flex max-h-[92dvh] w-[min(880px,95vw)] max-w-none flex-col gap-0 overflow-hidden rounded-lg border-hairline bg-panel p-0"
         data-testid="whats-new-modal"
       >
         <DialogHeader className="hidden">
@@ -255,11 +254,11 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
             <Trans>Nouveautés</Trans>
           </DialogTitle>
         </DialogHeader>
-        <div className="flex h-[560px] max-h-[80vh]">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:h-[560px] md:max-h-[80dvh] md:flex-row md:overflow-hidden">
           {/* Left sidebar: version timeline + GitHub notes footer. */}
           <aside
             data-testid="whats-new-timeline"
-            className="flex w-[210px] shrink-0 flex-col border-r border-hairline bg-canvas/60"
+            className="flex w-full flex-col border-b border-hairline bg-canvas/60 md:w-[210px] md:shrink-0 md:border-b-0 md:border-r"
           >
             <div className="flex items-center gap-2 px-4 pb-2 pt-4">
               <Sparkles size={16} strokeWidth={1.5} className="text-accent" aria-hidden />
@@ -369,7 +368,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                 <X size={16} strokeWidth={1.5} aria-hidden />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-3 px-5 pb-5 pt-2">
+            <div className="grid grid-cols-1 gap-3 px-4 pb-5 pt-2 sm:grid-cols-2 sm:px-5">
               {(hits !== null ? hits.map((h) => h.c) : entry.cards).map((card) => (
                 <FeatureCard key={card.standard} card={card} onOpen={openInInterface} />
               ))}

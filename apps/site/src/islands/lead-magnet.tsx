@@ -268,7 +268,7 @@ export default function LeadMagnetIsland({ locale = "fr" }: Props): React.ReactE
               {["EN 1993-1-1", "EN 1995-1-1", "EN 1997-1", "EN 1998-1", "5 × .rdm"].map((tag) => (
                 <span
                   key={tag}
-                  className="font-data inline-flex items-center gap-1 rounded-[3px] border border-hairline bg-canvas px-2 py-0.5 text-[11px] text-ink-secondary"
+                  className="font-data inline-flex items-center gap-1 rounded-md border border-hairline bg-canvas px-2 py-0.5 text-[11px] text-ink-secondary"
                 >
                   <FileCode2 size={11} className="text-accent" aria-hidden />
                   {tag}

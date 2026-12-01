@@ -42,7 +42,7 @@ export function CadImportDialog({
   return (
     <DialogRoot open={open} onOpenChange={(next: boolean) => (next ? undefined : onClose())}>
       <DialogContent
-        className="max-w-[540px] gap-0 overflow-hidden rounded-lg border-hairline p-0"
+        className="max-h-[92dvh] w-[min(540px,95vw)] max-w-none gap-0 overflow-y-auto rounded-lg border-hairline p-0"
         data-testid="cad-import-dialog"
       >
         <DialogHeader className="border-b border-hairline bg-canvas/60 px-5 py-4">

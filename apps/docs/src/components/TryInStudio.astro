@@ -37,7 +37,7 @@ const defaultLabel = currentLocale === 'fr'
   href={href}
   target="_blank"
   rel="noopener noreferrer"
-  class={`inline-flex items-center gap-2 rounded-[4px] bg-[#1D4ED8] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#1538a8] transition-colors ${className ?? ''}`}
+  class={`inline-flex items-center gap-2 rounded-sm bg-[#1D4ED8] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#1538a8] transition-colors ${className ?? ''}`}
   data-testid={`try-in-studio-${template}`}
   onclick="if(window.umami){window.umami.track('docs_try_in_studio_clicked',{template:'${template}',step:'${targetStep}'})}"
 >

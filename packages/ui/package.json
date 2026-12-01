@@ -68,7 +68,8 @@
     "sonner": "^2.0.0",
     "uplot": "^1.6.0",
     "valibot": "^1.0.0",
-    "vaul": "^1.1.2"
+    "vaul": "^1.1.2",
+    "three": "^0.187.0"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -85,7 +86,9 @@
     "tsdown": "^0.23.7",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4",
-    "@types/node": "^26.0.0"
+    "@types/node": "^26.0.0",
+    "three": "0.187.0",
+    "@types/three": "0.187.0"
   },
   "publishConfig": {
     "access": "restricted"

@@ -60,7 +60,7 @@ export default function ProCheckoutIsland({
         {checkoutSuccess ? (
           <div
             data-testid="checkout-success-banner"
-            className="flex items-start gap-2 rounded-[6px] border border-emerald-600/30 bg-emerald-50/80 p-3 text-[12px] text-emerald-900"
+            className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50/80 p-3 text-[12px] text-emerald-900"
           >
             <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden />
             <span>
@@ -76,7 +76,7 @@ export default function ProCheckoutIsland({
           onClick={handleCheckout}
           data-testid="pricing-branding-cta"
           aria-busy={loading}
-          className="flex items-center justify-center gap-2 rounded-[4px] border border-accent bg-accent-tint/50 px-4 py-2 text-[13px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
+          className="flex items-center justify-center gap-2 rounded-sm border border-accent bg-accent-tint/50 px-4 py-2 text-[13px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
         >
           {loading ? <Loader2 size={14} className="animate-spin" aria-hidden /> : null}
           <Trans id="site.landing.branding.cta" message="Personnaliser mes livrables →" />

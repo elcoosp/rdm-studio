@@ -40,10 +40,8 @@ import { useProjectStore } from "@/state/projectStore";
 import { useViewportStore, type CameraPreset } from "@/state/viewportStore";
 import { useViewportParams } from "@/hooks/useStudioQuery";
 import { LayerToolbar } from "./LayerToolbar";
-import { SegmentedControl } from "@rdm-studio/ui/interior";
 import { modelBounds } from "./ProfileShapes";
 import { SnapOverlay, type ViewportRuntime } from "./SnapOverlay";
-import { KeycapHint } from "@/components/KeycapHints";
 import type { BeamData, NodeData } from "@/state/projectStore";
 
 /**
@@ -301,13 +299,6 @@ function ViewportFallback() {
   );
 }
 
-const VIEW_PRESETS = [
-  ["iso", "Iso", "I"],
-  ["top-xy", "XY", "X"],
-  ["face-xz", "XZ", "Y"],
-  ["side-yz", "YZ", "Z"],
-] as const;
-
 const setViewportMounted = (mounted: boolean) =>
   useViewportStore.getState().setViewportMounted(mounted);
 
@@ -365,36 +356,11 @@ export function ViewportCanvas({
   const modelBeams = beams ?? [];
   useViewportShortcuts(modelNodes, controlsRef, runtimeRef, setCameraPreset);
 
-  // v2.1.2: camera presets as an interior.dev SegmentedControl — the
-  // shared spring pill glides between Iso | XY | XZ | YZ (zero layout
-  // jump), contract test ids view-* preserved on each option button.
-  const viewPresets = (
-    <div className="pointer-events-auto ml-auto shrink-0 shadow-xs">
-      <SegmentedControl
-        size="sm"
-        label="Vue caméra"
-        value={cameraPreset}
-        onValueChange={(next) => setCameraPreset(next as CameraPreset)}
-        options={VIEW_PRESETS.map(([preset, label, hint]) => ({
-          value: preset,
-          label: (
-            <span className="relative inline-flex items-center">
-              {label}
-              <KeycapHint label={hint} />
-            </span>
-          ),
-          testId: `view-${preset}`,
-        }))}
-      />
-    </div>
-  );
-
   if (!webglSupported) {
     return (
       <div className="relative h-full min-h-0 w-full" data-testid={testId}>
         <div className="pointer-events-none absolute inset-x-2 top-2 z-30 flex flex-wrap items-start justify-between gap-1.5">
           {showLayerToolbar ? <LayerToolbar lastSelectionMs={pickLatency} /> : null}
-          {viewPresets}
         </div>
         <ViewportFallback />
       </div>
@@ -409,7 +375,6 @@ export function ViewportCanvas({
       <ViewportErrorBoundary>
         <div className="pointer-events-none absolute inset-x-2 top-2 z-30 flex flex-wrap items-start justify-between gap-1.5">
           {showLayerToolbar ? <LayerToolbar lastSelectionMs={pickLatency} /> : null}
-          {viewPresets}
         </div>
         {/* v2.4.0: discreet deletion-mode banner (top-centre). */}
         {deleteMode ? (
@@ -482,6 +447,8 @@ export function ViewportCanvas({
           controlsRef={controlsRef}
           runtimeRef={runtimeRef}
           triadRef={triadRef}
+          cameraPreset={cameraPreset}
+          onSelectPreset={setCameraPreset}
         />
         {/* Snap reticle + cursor pill (DOM overlay, §8.3/§8.4). */}
         {nodes !== undefined && beams !== undefined ? (

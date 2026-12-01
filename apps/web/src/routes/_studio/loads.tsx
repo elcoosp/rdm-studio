@@ -220,11 +220,11 @@ function LoadsPage() {
   // v1.5.0: numeric fields ride the Base UI NumberField (locale parsing).
   const [fx, setFx] = useState(0);
   const [fy, setFy] = useState(0);
-  const [fz, setFz] = useState(-10);
+  const [fz, setFz] = useState(-10000);
   const [qx, setQx] = useState(0);
   const [qy, setQy] = useState(0);
-  const [qz, setQz] = useState(-10);
-  const [q2z, setQ2z] = useState(-5);
+  const [qz, setQz] = useState(-10000);
+  const [q2z, setQ2z] = useState(-5000);
   const [ratio, setRatio] = useState(50);
   const [axG, setAxG] = useState(0);
   const [ayG, setAyG] = useState(0);
@@ -236,7 +236,7 @@ function LoadsPage() {
   const [mz, setMz] = useState(0);
   // M15 Part 2: surface pressure load form state.
   const [surfaceLoadSurfaceId, setSurfaceLoadSurfaceId] = useState<number | null>(null);
-  const [surfaceLoadPressure, setSurfaceLoadPressure] = useState(10);
+  const [surfaceLoadPressure, setSurfaceLoadPressure] = useState(10000);
   // v1.6.0: the persistent stage slot pane.
   const slotRef = useStageSlot("loads");
 
@@ -295,7 +295,7 @@ function LoadsPage() {
         fzSum += total * l.az_g;
       }
     }
-    return { fx: fxSum / 1000, fy: fySum / 1000, fz: fzSum / 1000 };
+    return { fx: fxSum, fy: fySum, fz: fzSum };
   }, [loads, beams, nodes, sections, materials]);
 
   const applyField = (ax: number, ay: number, az: number) => {
@@ -311,11 +311,11 @@ function LoadsPage() {
   };
 
   const add = () => {
-    const moments = { mx: mx * 1000, my: my * 1000, mz: mz * 1000 };
+    const moments = { mx, my, mz };
     if (tab === "nodal") {
-      const px = fx * 1000;
-      const py = fy * 1000;
-      const pz = fz * 1000;
+      const px = fx;
+      const py = fy;
+      const pz = fz;
       if (px !== 0 || py !== 0 || pz !== 0) {
         addNodalLoad(nodeId, pz, caseId, px, py, moments);
       } else if (moments.mx !== 0 || moments.my !== 0 || moments.mz !== 0) {
@@ -332,16 +332,16 @@ function LoadsPage() {
           beamId,
           loadCase: caseId,
           kind: "Trapezoid",
-          qStart: magnitude * 1000,
-          qEnd: magnitude * 1000,
+          qStart: magnitude,
+          qEnd: magnitude,
           direction: { x: qx / magnitude, y: qy / magnitude, z: qz / magnitude },
         });
       }
       return;
     }
     if (tab === "trapezoid") {
-      const q1 = qz * 1000;
-      const q2 = q2z * 1000;
+      const q1 = qz;
+      const q2 = q2z;
       if (q1 !== 0 || q2 !== 0) {
         addBeamSpanLoad({
           beamId,
@@ -354,7 +354,7 @@ function LoadsPage() {
       }
       return;
     }
-    const value = fz * 1000;
+    const value = fz;
     const a = ratio / 100;
     if (value !== 0 && Number.isFinite(a)) {
       addBeamSpanLoad({
@@ -366,9 +366,9 @@ function LoadsPage() {
           fx: 0,
           fy: 0,
           fz: value,
-          mx: mx * 1000,
-          my: my * 1000,
-          mz: mz * 1000,
+          mx,
+          my,
+          mz,
         },
       });
     }
@@ -379,7 +379,7 @@ function LoadsPage() {
         const updateSurface = useProjectStore.getState().updateSurface;
         updateSurface(surface.id, {
           load_case: caseId,
-          pressure: surfaceLoadPressure * 1000, // kN/m² to N/m²
+          pressure: surfaceLoadPressure, // N/m²
         });
         void trackProductEvent("load_case_added", { case: caseId, surface: surface.id });
       }
@@ -716,12 +716,12 @@ function LoadsPage() {
                 </ComboboxContent>
               </ComboboxRoot>
               <label className="text-xs font-medium text-ink-secondary" htmlFor="load-fx">
-                Fx (kN)
+                Fx (N)
               </label>
               <NumberFieldRoot
                 id="load-fx"
                 value={fx}
-                step={0.5}
+                step={100}
                 onValueChange={(v) => {
                   if (v !== null) setFx(v);
                 }}
@@ -729,12 +729,12 @@ function LoadsPage() {
                 <NumberFieldInput className="h-8" />
               </NumberFieldRoot>
               <label className="text-xs font-medium text-ink-secondary" htmlFor="load-fy">
-                Fy (kN)
+                Fy (N)
               </label>
               <NumberFieldRoot
                 id="load-fy"
                 value={fy}
-                step={0.5}
+                step={100}
                 onValueChange={(v) => {
                   if (v !== null) setFy(v);
                 }}
@@ -742,12 +742,12 @@ function LoadsPage() {
                 <NumberFieldInput className="h-8" />
               </NumberFieldRoot>
               <label className="text-xs font-medium text-ink-secondary" htmlFor="load-fz">
-                Fz (kN)
+                Fz (N)
               </label>
               <NumberFieldRoot
                 id="load-fz"
                 value={fz}
-                step={0.5}
+                step={100}
                 onValueChange={(v) => {
                   if (v !== null) setFz(v);
                 }}
@@ -795,12 +795,12 @@ function LoadsPage() {
               {tab === "uniform" ? (
                 <>
                   <label className="text-xs font-medium text-ink-secondary" htmlFor="load-qx">
-                    qx (kN/m)
+                    qx (N/m)
                   </label>
                   <NumberFieldRoot
                     id="load-qx"
                     value={qx}
-                    step={0.5}
+                    step={100}
                     onValueChange={(v) => {
                       if (v !== null) setQx(v);
                     }}
@@ -808,12 +808,12 @@ function LoadsPage() {
                     <NumberFieldInput className="h-8" />
                   </NumberFieldRoot>
                   <label className="text-xs font-medium text-ink-secondary" htmlFor="load-qy">
-                    qy (kN/m)
+                    qy (N/m)
                   </label>
                   <NumberFieldRoot
                     id="load-qy"
                     value={qy}
-                    step={0.5}
+                    step={100}
                     onValueChange={(v) => {
                       if (v !== null) setQy(v);
                     }}
@@ -821,12 +821,12 @@ function LoadsPage() {
                     <NumberFieldInput className="h-8" />
                   </NumberFieldRoot>
                   <label className="text-xs font-medium text-ink-secondary" htmlFor="load-qz">
-                    qz (kN/m)
+                    qz (N/m)
                   </label>
                   <NumberFieldRoot
                     id="load-qz"
                     value={qz}
-                    step={0.5}
+                    step={100}
                     onValueChange={(v) => {
                       if (v !== null) setQz(v);
                     }}
@@ -838,12 +838,12 @@ function LoadsPage() {
               {tab === "trapezoid" ? (
                 <>
                   <label className="text-xs font-medium text-ink-secondary" htmlFor="load-q1">
-                    q1 (kN/m)
+                    q1 (N/m)
                   </label>
                   <NumberFieldRoot
                     id="load-q1"
                     value={qz}
-                    step={0.5}
+                    step={100}
                     onValueChange={(v) => {
                       if (v !== null) setQz(v);
                     }}
@@ -851,12 +851,12 @@ function LoadsPage() {
                     <NumberFieldInput className="h-8" />
                   </NumberFieldRoot>
                   <label className="text-xs font-medium text-ink-secondary" htmlFor="load-q2">
-                    q2 (kN/m)
+                    q2 (N/m)
                   </label>
                   <NumberFieldRoot
                     id="load-q2"
                     value={q2z}
-                    step={0.5}
+                    step={100}
                     onValueChange={(v) => {
                       if (v !== null) setQ2z(v);
                     }}
@@ -868,12 +868,12 @@ function LoadsPage() {
               {tab === "point" ? (
                 <>
                   <label className="text-xs font-medium text-ink-secondary" htmlFor="load-span-fz">
-                    Fz (kN)
+                    Fz (N)
                   </label>
                   <NumberFieldRoot
                     id="load-span-fz"
                     value={fz}
-                    step={0.5}
+                    step={100}
                     onValueChange={(v) => {
                       if (v !== null) setFz(v);
                     }}
@@ -918,7 +918,7 @@ function LoadsPage() {
                     </SelectContent>
                   </SelectRoot>
                   <label className="text-xs font-medium text-ink-secondary" htmlFor="load-pressure">
-                    <Trans>Pression (kN/m²)</Trans>
+                    <Trans>Pression (N/m²)</Trans>
                   </label>
                   <NumberFieldRoot
                     id="load-pressure"
@@ -942,7 +942,7 @@ function LoadsPage() {
                       if (!surface) return <Trans>Aucune surface sélectionnée</Trans>;
                       const area = calculateSurfaceArea(surface.polygon, surface.holes);
                       const totalForce = (surfaceLoadPressure * area).toFixed(2);
-                      return <Trans>ΣF = {totalForce} kN</Trans>;
+                      return <Trans>ΣF = {totalForce} N</Trans>;
                     })()}
                   </div>
                 </>
@@ -974,7 +974,7 @@ function LoadsPage() {
         <ExpandablePanel
           open={momentsOpen}
           onOpenChange={setMomentsOpen}
-          title={<Trans>Moments concentrés (Mx, My, Mz en kN·m)</Trans>}
+          title={<Trans>Moments concentrés (Mx, My, Mz en N·m)</Trans>}
         >
           <p className="mt-1 text-[11px] text-ink-muted">
             <Trans>
@@ -994,7 +994,7 @@ function LoadsPage() {
               ] as const
             ).map(([label, value, setter]) => (
               <label key={label} className="flex flex-col gap-0.5 text-[10px] text-ink-muted">
-                <span className="font-data">{label} (kN·m)</span>
+                <span className="font-data">{label} (N·m)</span>
                 <NumberFieldRoot value={value} step={1} onValueChange={(v) => setter(v ?? 0)}>
                   <NumberFieldInput className="font-data h-8 w-full px-1 text-[11px]" />
                 </NumberFieldRoot>
@@ -1019,7 +1019,7 @@ function LoadsPage() {
             ] as const
           ).map(([label, value]) => (
             <div key={label}>
-              <dt className="font-data text-[10px] text-ink-muted">{label} (kN)</dt>
+              <dt className="font-data text-[10px] text-ink-muted">{label} (N)</dt>
               <dd className="text-[15px] text-ink-primary">
                 <NumberFlowValue value={value} format={{ maximumFractionDigits: 2 }} />
               </dd>
@@ -1053,7 +1053,7 @@ function LoadsPage() {
               total += (material.rho ?? 0) * (section.a ?? 0) * length;
             }
             const label =
-              total >= 1000 ? `${(total / 1000).toFixed(2)} t` : `${total.toFixed(1)} kg`;
+              total >= 1000 ? `${(total ).toFixed(2)} t` : `${total.toFixed(1)} kg`;
             return `Masse à vide estimée : ${label}`;
           })()}
         </p>
@@ -1120,12 +1120,12 @@ function LoadsPage() {
           let sumFz = 0;
           for (const { l } of indexed) {
             if (l.kind === "Nodal" || l.kind === "PointOnSpan") {
-              sumFx += (l.forces?.fx ?? 0) / 1000;
-              sumFy += (l.forces?.fy ?? 0) / 1000;
-              sumFz += (l.forces?.fz ?? 0) / 1000;
+              sumFx += (l.forces?.fx ?? 0) ;
+              sumFy += (l.forces?.fy ?? 0) ;
+              sumFz += (l.forces?.fz ?? 0) ;
             } else if (l.kind === "Trapezoid" || l.kind === "Uniform") {
               const len = beamLenMap.get(l.beam_id) ?? 0;
-              const fTot = ((((l.q_start ?? 0) + (l.q_end ?? 0)) * 0.5) / 1000) * len;
+              const fTot = ((((l.q_start ?? 0) + (l.q_end ?? 0)) * 0.5) ) * len;
               const dir = directionLabel(l);
               if (dir.includes("X")) sumFx += fTot;
               else if (dir.includes("Y")) sumFy += fTot;
@@ -1146,15 +1146,15 @@ function LoadsPage() {
                         : "3D";
                 const val =
                   l.kind === "Trapezoid" || l.kind === "Uniform"
-                    ? ((l.q_start ?? 0) / 1000).toFixed(2) +
+                    ? ((l.q_start ?? 0) ).toFixed(2) +
                       " -> " +
-                      ((l.q_end ?? 0) / 1000).toFixed(2) +
-                      " kN/m"
+                      ((l.q_end ?? 0) ).toFixed(2) +
+                      " N/m"
                     : l.kind === "AccelerationField"
                       ? "(" + l.ax_g + ";" + l.ay_g + ";" + l.az_g + ") g"
                       : l.kind === "Thermal"
                         ? l.dt.toFixed(1) + " K"
-                        : ((l.forces?.fz ?? 0) / 1000).toFixed(2) + " kN";
+                        : ((l.forces?.fz ?? 0) ).toFixed(2) + " kN";
                 return [l.case, l.kind, target, directionLabel(l), val].join("\t");
               }),
             ];
@@ -1280,15 +1280,15 @@ function LoadsPage() {
                         </td>
                         <td>
                           {l.kind === "Trapezoid" || l.kind === "Uniform"
-                            ? ((l.q_start ?? 0) / 1000).toFixed(2) +
+                            ? ((l.q_start ?? 0) ).toFixed(2) +
                               " → " +
-                              ((l.q_end ?? 0) / 1000).toFixed(2) +
-                              " kN/m"
+                              ((l.q_end ?? 0) ).toFixed(2) +
+                              " N/m"
                             : l.kind === "AccelerationField"
                               ? "(" + l.ax_g + " ; " + l.ay_g + " ; " + l.az_g + ") ×g"
                               : l.kind === "Thermal"
                                 ? "ΔT = " + l.dt.toFixed(1) + " K"
-                                : ((l.forces?.fz ?? 0) / 1000).toFixed(2) + " kN"}
+                                : ((l.forces?.fz ?? 0) ).toFixed(2) + " kN"}
                         </td>
                         <td className="text-right">
                           <button
@@ -1368,8 +1368,8 @@ function EnvLoadGenerators({
   const { _ } = useLingui();
   const project = useProjectStore((st) => st.project);
   const loadProject = useProjectStore((st) => st.loadProject);
-  // v2.0.2: realistic Eurocode defaults — imposed cat. B 3.0 kN/m²,
-  // snow sk 0.45 kN/m² (guide values) and wind vb 26 m/s.
+  // v2.0.2: realistic Eurocode defaults — imposed cat. B 3.0 N/m²,
+  // snow sk 0.45 N/m² (guide values) and wind vb 26 m/s.
   const [imposedCat] = useState(2);
   const [snowSk] = useState(0.45);
   const [windVb] = useState(26);
@@ -1458,7 +1458,7 @@ function EnvLoadGenerators({
           data-testid="env-imposed"
         >
           Imposée cat. {String.fromCharCode(64 + imposedCat)} (
-          {imposedCat === 2 ? "3,0" : imposedCat} kN/m²)
+          {imposedCat === 2 ? "3,0" : imposedCat} N/m²)
         </button>
         <button
           type="button"
@@ -1466,7 +1466,7 @@ function EnvLoadGenerators({
           className="rounded bg-panel-subtle px-2 py-1 hover:bg-accent-tint hover:text-accent"
           data-testid="env-snow"
         >
-          Neige sk = {snowSk.toFixed(2).replace(".", ",")} kN/m²
+          Neige sk = {snowSk.toFixed(2).replace(".", ",")} N/m²
         </button>
         <button
           type="button"

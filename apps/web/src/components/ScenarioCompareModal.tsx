@@ -5,15 +5,15 @@ import { X } from "lucide-react";
 import { deleteSnapshot, listSnapshots, loadSnapshot, saveSnapshot } from "../state/snapshots";
 import { useProjectStore, type ProjectData } from "../state/projectStore";
 import { computeModelMassKg } from "../lib/resultsMath";
-import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { DialogContent, DialogHeader, DialogRoot, DialogTitle } from "@rdm-studio/ui/primitives";
+import { Input } from "@rdm-studio/ui/primitives";
 import {
   SelectContent,
   SelectItem,
   SelectRoot,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@rdm-studio/ui/primitives";
 
 /**
  * Scenario Comparator (v2.0.0): side-by-side named snapshots with the

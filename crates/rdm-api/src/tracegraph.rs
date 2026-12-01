@@ -98,18 +98,19 @@ pub fn actions_graph(project_json: &str) -> ApiResult<Graph> {
     let project: serde_json::Value = serde_json::from_str(project_json)
         .map_err(|e| ApiFault::invalid_model(format!("bad project: {e}")))?;
     // Load cases present in the model (the combination builder input).
-    let cases: Vec<String> = project["structure"]["loads"]
-        .as_array()
-        .map_or_default(|loads| {
-            let mut cases: Vec<String> = loads
-                .iter()
-                .filter_map(|load| load["case"].as_str())
-                .map(ToOwned::to_owned)
-                .collect();
-            cases.sort();
-            cases.dedup();
-            cases
-        });
+    let cases: Vec<String> =
+        project["structure"]["loads"]
+            .as_array()
+            .map_or_else(Vec::new, |loads| {
+                let mut cases: Vec<String> = loads
+                    .iter()
+                    .filter_map(|load| load["case"].as_str())
+                    .map(ToOwned::to_owned)
+                    .collect();
+                cases.sort();
+                cases.dedup();
+                cases
+            });
     let gamma_clause = builder.clause(
         "EN 1990 §6.4.3 (6.10)",
         "Combinaisons d'actions fondamentales",

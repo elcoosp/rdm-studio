@@ -1,4 +1,5 @@
 import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * v2.1.0 console hygiene E2E (G6): EVERY route of the PWA — commercial
@@ -75,9 +76,9 @@ test("the studio workflow (load template → solve → report) stays error-free"
   const calc = page.getByRole("button", { name: /Calculer/ });
   await expect(calc).toBeVisible({ timeout: 20_000 });
   await calc.click({ force: true });
-  await expect(page.getByTestId("combination-selector")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible({ timeout: 20_000 });
   // Toggle the true 3D force diagrams (diagrams=1) and scrub the dock.
-  await page.getByTestId("force-diagrams-toggle").click();
+  await page.getByTestId(TEST_IDS.forceDiagramsToggle).click();
   await expect(page).toHaveURL(/diagrams=1/);
   await page.getByRole("link", { name: /Étape 5/ }).click();
   await expect(page).toHaveURL(/\/report/);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * M8 (ARCHITECTURE.md section 18): step-5 exports + deep-link navigation.
@@ -7,9 +8,9 @@ import { expect, test } from "@playwright/test";
 
 test("PDF export streams real PDF bytes from the worker", async ({ page }) => {
   await page.goto("/report");
-  await expect(page.getByTestId("share-qr")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.shareQr)).toBeVisible();
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
-  await page.getByTestId("export-pdf").click();
+  await page.getByTestId(TEST_IDS.exportPdf).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/-rapport\.pdf$/);
   const path = await download.path();
@@ -21,7 +22,7 @@ test("PDF export streams real PDF bytes from the worker", async ({ page }) => {
 test("CSV export carries the UTF-8 BOM", async ({ page }) => {
   await page.goto("/report");
   const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
-  await page.getByTestId("export-csv").click();
+  await page.getByTestId(TEST_IDS.exportCsv).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/-résultats\.csv$/);
   const path = await download.path();
@@ -36,7 +37,7 @@ test("CSV export carries the UTF-8 BOM", async ({ page }) => {
 test("standalone 3D HTML report embeds three.js offline", async ({ page }) => {
   await page.goto("/report");
   const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
-  await page.getByTestId("export-html-btn").click();
+  await page.getByTestId(TEST_IDS.exportHtmlBtn).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/-rapport-3d\.html$/);
   const path = await download.path();
@@ -48,7 +49,7 @@ test("standalone 3D HTML report embeds three.js offline", async ({ page }) => {
 
 test("deep links restore the shared project state", async ({ page }) => {
   await page.goto("/report");
-  await expect(page.getByTestId("export-pdf")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.exportPdf)).toBeVisible();
   const projectName = await page.locator("dl dd").first().textContent();
   const shareUrl = await page.locator("textarea").inputValue();
   const url = new URL(shareUrl);
@@ -68,6 +69,6 @@ test("deep links restore the shared project state", async ({ page }) => {
       .catch(() => undefined),
   );
   await expect(page.getByRole("definition").first()).toHaveText(projectName ?? "");
-  await expect(page.getByTestId("export-pdf")).toBeVisible();
-  await expect(page.getByTestId("share-qr")).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.exportPdf)).toBeVisible();
+  await expect(page.getByTestId(TEST_IDS.shareQr)).toBeVisible();
 });

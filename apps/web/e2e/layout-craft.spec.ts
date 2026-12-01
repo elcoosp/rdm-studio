@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
  * v1.5.0 layout & visual geometry regression suite (impeccable v4.0.4
@@ -13,12 +14,12 @@ const ALL_ROUTES = [...STEP_ROUTES, "/results", "/report"] as const;
 
 /** Drawer chrome must only exist below 768 px. */
 async function expectNoSheetChrome(page: Page): Promise<void> {
-  await expect(page.getByTestId("sheet-drag-handle")).toHaveCount(0);
-  await expect(page.getByTestId("sheet-close")).toHaveCount(0);
+  await expect(page.getByTestId(TEST_IDS.sheetDragHandle)).toHaveCount(0);
+  await expect(page.getByTestId(TEST_IDS.sheetClose)).toHaveCount(0);
 }
 
 async function expectDockedInspector(page: Page, viewportWidth: number): Promise<void> {
-  const box = await page.getByTestId("inspector-sheet").boundingBox();
+  const box = await page.getByTestId(TEST_IDS.inspectorSheet).boundingBox();
   expect(box).not.toBeNull();
   expect(box!.x).toBeLessThan(40);
   expect(box!.width).toBeGreaterThanOrEqual(260);
@@ -27,7 +28,7 @@ async function expectDockedInspector(page: Page, viewportWidth: number): Promise
 }
 
 async function expectWideViewport(page: Page, viewportWidth: number, viewportHeight: number) {
-  const canvas = page.getByTestId("viewport-canvas");
+  const canvas = page.getByTestId(TEST_IDS.viewportCanvas);
   await expect(canvas).toBeVisible();
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
@@ -51,24 +52,24 @@ test.describe("full desktop 1440×900", () => {
     page,
   }) => {
     await page.goto("/geometry");
-    const layerToolbar = page.getByTestId("layer-toolbar");
+    const layerToolbar = page.getByTestId(TEST_IDS.layerToolbar);
     await expect(layerToolbar).toBeVisible();
     const leftBox = await layerToolbar.boundingBox();
     // Headless Firefox can fail the WebGL capability probe and render the
     // static fallback (AGENTS.md guardrail), which has no camera presets —
     // skip the intersection half there rather than failing on infrastructure.
-    const fallback = await page.getByTestId("viewport-fallback").count();
+    const fallback = await page.getByTestId(TEST_IDS.viewportFallback).count();
     test.skip(fallback > 0, "WebGL unavailable — fallback renders without HUD presets");
     // The camera preset bar is the top-right floating group inside the
     // viewport; its buttons carry data-testid="view-<preset>".
-    const presetBar = page.getByTestId("view-iso").locator("xpath=ancestor::div[1]");
+    const presetBar = page.getByTestId(TEST_IDS.viewIso).locator("xpath=ancestor::div[1]");
     await expect(presetBar).toBeVisible();
     const rightBox = await presetBar.boundingBox();
     expect(leftBox).not.toBeNull();
     expect(rightBox).not.toBeNull();
     expect(leftBox!.x + leftBox!.width).toBeLessThan(rightBox!.x);
     // Bottom corners stay clear of the top HUD rows too.
-    const legend = page.getByTestId("profile-legend");
+    const legend = page.getByTestId(TEST_IDS.profileLegend);
     const legendBox = await legend.boundingBox();
     expect(legendBox).not.toBeNull();
     expect(legendBox!.y).toBeGreaterThan((leftBox?.y ?? 0) + (leftBox?.height ?? 0));
@@ -107,25 +108,25 @@ test.describe("split-screen desktop 860×900", () => {
 
   test("results: KPI strip, consolidated controls and 220px dock fit", async ({ page }) => {
     await page.goto("/results");
-    const kpi = page.getByTestId("kpi-strip");
+    const kpi = page.getByTestId(TEST_IDS.kpiStrip);
     await expect(kpi).toBeVisible();
-    await expect(page.getByTestId("ec3-rail")).toBeVisible();
-    await expect(page.getByTestId("docked-inspector")).toBeVisible();
-    const dockBox = await page.getByTestId("docked-inspector").boundingBox();
+    await expect(page.getByTestId(TEST_IDS.ec3Rail)).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.dockedInspector)).toBeVisible();
+    const dockBox = await page.getByTestId(TEST_IDS.dockedInspector).boundingBox();
     expect(dockBox).not.toBeNull();
     expect(Math.round(dockBox!.height)).toBeLessThanOrEqual(240);
   });
 
   test("report: A4 sheet and export rail render side by side", async ({ page }) => {
     await page.goto("/report");
-    await expect(page.getByTestId("export-pdf")).toBeVisible();
-    const rail = page.getByTestId("export-pdf").locator("xpath=ancestor::aside[1]");
+    await expect(page.getByTestId(TEST_IDS.exportPdf)).toBeVisible();
+    const rail = page.getByTestId(TEST_IDS.exportPdf).locator("xpath=ancestor::aside[1]");
     const railBox = await rail.boundingBox();
     expect(railBox).not.toBeNull();
     // The sticky rail is ~320px on the right of the centered A4 sheet.
     expect(railBox!.width).toBeGreaterThan(280);
     expect(railBox!.width).toBeLessThan(400);
-    await expect(page.getByTestId("model-fingerprint")).toBeVisible();
+    await expect(page.getByTestId(TEST_IDS.modelFingerprint)).toBeVisible();
   });
 });
 
@@ -140,9 +141,9 @@ test.describe("mobile 390×844", () => {
   test("drawer + bottom nav never clip interactive buttons", async ({ page }) => {
     await page.goto("/geometry");
     // v2.0.1: the drawer is closed by default — the handle click opens it.
-    await page.getByTestId("inspector-sheet-handle").click();
-    await expect(page.getByTestId("sheet-close")).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByTestId("inspector-sheet")).toBeVisible();
+    await page.getByTestId(TEST_IDS.inspectorSheetHandle).click();
+    await expect(page.getByTestId(TEST_IDS.sheetClose)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId(TEST_IDS.inspectorSheet)).toBeVisible();
     // The h-14 tab bar exists only on mobile.
     const nav = page.locator('nav[aria-label="workflow mobile"]');
     await expect(nav).toBeVisible();
@@ -217,7 +218,7 @@ test.describe("mobile 390×844", () => {
 
   test("results exposes the 1-tap mobile PDF hand-off", async ({ page }) => {
     await page.goto("/results");
-    const pdfButton = page.getByTestId("mobile-report-pdf");
+    const pdfButton = page.getByTestId(TEST_IDS.mobileReportPdf);
     await expect(pdfButton).toBeVisible();
     await pdfButton.click();
     await expect(page).toHaveURL(/\/report/);

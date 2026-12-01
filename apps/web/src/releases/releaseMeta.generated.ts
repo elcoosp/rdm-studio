@@ -22,7 +22,7 @@ export const RELEASE_META: readonly ReleaseMeta[] = [
   {
     version: "2.6.0",
     date: "2026-12-01",
-    sha: "c7f6db0",
+    sha: "53ab621",
     githubReleaseUrl: "https://github.com/elcoosp/rdm-studio/releases/tag/2.6.0",
     illustrationPath: null,
   },

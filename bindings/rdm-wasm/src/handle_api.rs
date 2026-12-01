@@ -78,7 +78,7 @@ pub fn handle_apply_patch(handle_id: u32, patch_json: &str) -> Result<JsValue, J
         let handle = map
             .get_mut(&handle_id)
             .ok_or_else(|| handle_fault(format!("unknown handle {handle_id}")))?;
-        handle.apply_patch(patch).map_err(|e| handle_fault(e))
+        handle.apply_patch(patch).map_err(handle_fault)
     })?;
     serde_wasm_bindgen::to_value(&outcome).map_err(Into::into)
 }
@@ -96,7 +96,7 @@ pub fn handle_undo(handle_id: u32, inverse_json: &str) -> Result<JsValue, JsValu
         let handle = map
             .get_mut(&handle_id)
             .ok_or_else(|| handle_fault(format!("unknown handle {handle_id}")))?;
-        handle.undo(inverse).map_err(|e| handle_fault(e))
+        handle.undo(inverse).map_err(handle_fault)
     })?;
     serde_wasm_bindgen::to_value(&outcome).map_err(Into::into)
 }
@@ -184,17 +184,14 @@ pub fn handle_query_repro_stamp(handle_id: u32) -> Result<JsValue, JsValue> {
 /// Returns a fault-shaped `JsValue` on unknown handles.
 #[wasm_bindgen]
 pub fn handle_export_json(handle_id: u32) -> Result<String, JsValue> {
-    match with_registry(|map| -> Result<String, JsValue> {
+    with_registry(|map| -> Result<String, JsValue> {
         let handle = map
             .get(&handle_id)
             .ok_or_else(|| handle_fault(format!("unknown handle {handle_id}")))?;
-        Ok(handle.export_json().map_err(|fault| {
+        handle.export_json().map_err(|fault| {
             serde_wasm_bindgen::to_value(&fault).unwrap_or_else(|_| JsValue::from_str("fault"))
-        })?)
-    }) {
-        Ok(json) => Ok(json),
-        Err(js) => Err(js),
-    }
+        })
+    })
 }
 
 /// Closes a handle (drops the parsed model + caches).

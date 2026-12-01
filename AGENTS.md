@@ -136,8 +136,8 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
    - **Never alter historical release notes** (`v1.0.0.md` through `v2.6.0.md`).
    - **Read `docs/releases/notes/${vPREV}.md` first and mirror its exact GFM skeleton verbatim** (banner image, 4-link nav bar, `> [!NOTE]` summary, `## Architecture & Release Matrix` table, `## Detailed Engineering Changelog`, `> [!TIP]` zero-cloud callout, `<details>` commit/diff ledger, and `---` 5-link footer — do not invent new headings, badges, or layout variations).
    - Generate `docs/releases/notes/vX.Y.Z.md` programmatically using **atomic URL assembly (`safe-url-in-scripts`)**.
-   - Clone `docs/releases/notes/${vPREV}.md` via a short single-line `node -e` script (avoiding multiline Markdown heredocs or nested backticks in generated scripts) and update the summary, matrix, changelog sections, and `vPREV..HEAD` ledger.
-   - Match the exact canonical GFM structure of `v2.4.0.md`–`v2.6.0.md` with banner, summary, architecture matrix, engineering changelog, and commit ledger.
+   - Clone `docs/releases/notes/${vPREV}.md` via a short single-line `node -e` script (avoiding multiline Markdown heredocs or nested backticks in generated scripts) and update the summary, matrix, and changelog sections (without any `<details>` commit ledger).
+   - Match the exact canonical GFM structure of `v2.4.0.md`–`v2.6.0.md` with banner, summary, architecture matrix, and engineering changelog.
    - Run an automated post-write audit asserting `0` non-banner `://githubusercontent.com` URLs.
 
 5. **Tag & Publish on GitHub with Release Notes Attached (`gh release`):**

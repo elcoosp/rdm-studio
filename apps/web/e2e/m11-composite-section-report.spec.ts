@@ -99,7 +99,7 @@ test("structured .docx export carries native Word tables (PK zip magic)", async 
   await expect(page.getByTestId(TEST_IDS.exportDocxBtn)).toBeVisible({ timeout: 15_000 });
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await page.evaluate(() => {
-    const btn = document.querySelector("button[data-testid={TEST_IDS.exportDocxBtn}]");
+    const btn = document.querySelector(`button[data-testid="${TEST_IDS.exportDocxBtn}"]`);
     (btn as HTMLElement | null)?.click();
   });
   const download = await downloadPromise;
@@ -137,7 +137,7 @@ test("standalone offline 3D HTML embeds the composite geometry (0 bytes cloud)",
   await expect(page.getByTestId(TEST_IDS.exportHtmlBtn)).toBeVisible({ timeout: 15_000 });
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await page.evaluate(() => {
-    const btn = document.querySelector("button[data-testid={TEST_IDS.exportHtmlBtn}]");
+    const btn = document.querySelector(`button[data-testid="${TEST_IDS.exportHtmlBtn}"]`);
     (btn as HTMLElement | null)?.click();
   });
   const download = await downloadPromise;

@@ -245,13 +245,8 @@ export function SpectralLogoCube({
     host.appendChild(renderer.domElement);
 
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
-    if (mode === "viewcube") {
-      cam.position.set(0, 0, 12);
-      cam.lookAt(0, 0, 0);
-    } else {
-      cam.position.set(7, 6, 7.5);
-      cam.lookAt(0, 0, 0);
-    }
+    cam.position.set(7, 6, 7.5);
+    cam.lookAt(0, 0, 0);
 
     const scene = new THREE.Scene();
     const ballScene = new THREE.Scene();
@@ -512,148 +507,127 @@ const loop = () => {
     uTime.value += dt;
   }
   const t = uTime.value;
+
+      if (mode === "viewcube") {
+        const synced = syncQuaternionRef?.current;
+        if (synced) {
+          group.quaternion.copy(synced);
+        } else {
+          group.quaternion.copy(defaultIsoQuat);
+        }
+      } else {
+        if (!dragging) {
+          spin(vx, vy);
+          vx *= 0.95;
+          vy *= 0.95;
+        }
+        const swayAngle = reducedMotion ? 0 : Math.sin(t * 0.45) * 0.22;
+        swayQ.setFromAxisAngle(Y, swayAngle);
+        group.quaternion.copy(swayQ).multiply(userQ);
+      }
+
+      ballGroup.quaternion.copy(group.quaternion);
+      ball.position.set(
+        0.08 + 0.12 * Math.sin(t * 0.5),
+        0.04 + 0.10 * Math.sin(t * 0.7 + 1.0),
+        0.06 + 0.12 * Math.sin(t * 0.4 + 2.0),
+      );
+      ball.rotation.set(t * 0.3, t * 0.4, t * 0.2);
+
+      group.updateMatrixWorld(true);
+      cam.updateMatrixWorld(true);
+      inv.copy(cam.matrixWorld).invert();
+      for (const m of meshes) {
+        m.geometry.boundingBox?.getCenter(v);
+        v.applyMatrix4(group.matrixWorld).applyMatrix4(inv);
+        const k = Math.max(-300, Math.min(300, (v.z * 40) | 0));
+        m.renderOrder = (m.userData.back ? -1000 : 0) + k;
+      }
+
+      renderer.setRenderTarget(rt);
+      renderer.setClearColor(0xffffff, 1);
+      renderer.clear();
+      renderer.render(ballScene, cam);
+      renderer.setRenderTarget(null);
+      renderer.setClearColor(0xffffff, 0);
+      renderer.clear();
+      renderer.render(scene, cam);
+
+      if (firstFrame) {
+        firstFrame = false;
+        el.style.opacity = "1";
+        requestAnimationFrame(() => {
+          renderer.domElement.style.opacity = "1";
+          document.getElementById("hero-ssr-logo")?.style.setProperty("opacity", "0");
+        });
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+    loop();
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("dblclick", onDbl);
+      for (const g of geos) g.dispose();
+      for (const m of mats) m.dispose();
+      pickMat.dispose();
+      rt.dispose();
+      renderer.dispose();
+      if (el.parentNode === host) host.removeChild(el);
+    };
+  }, Object.values({ mode, syncQuaternionRef, onSelectView }) as DependencyList);
+
   if (mode === "viewcube") {
-    const synced = syncQuaternionRef?.current;
-    if (synced) {
-      group.quaternion.copy(synced);
-    } else {
-      group.quaternion.copy(defaultIsoQuat);
-    }
-  } else {
-    if (!dragging) {
-      spin(vx, vy);
-      vx *= 0.95;
-      vy *= 0.95;
-    }
-    const swayAngle = reducedMotion ? 0 : Math.sin(t * 0.45) * 0.22;
-    swayQ.setFromAxisAngle(Y, swayAngle);
-    group.quaternion.copy(swayQ).multiply(userQ);
-  }
-  ballGroup.quaternion.copy(group.quaternion);
-  ball.position.set(
-    0.08 + 0.12 * Math.sin(t * 0.5),
-    0.04 + 0.10 * Math.sin(t * 0.7 + 1.0),
-    0.06 + 0.12 * Math.sin(t * 0.4 + 2.0),
-  );
-  ball.rotation.set(t * 0.3, t * 0.4, t * 0.2);
-  group.updateMatrixWorld(true);
-  cam.updateMatrixWorld(true);
-  inv.copy(cam.matrixWorld).invert();
-  for (const m of meshes) {
-    m.geometry.boundingBox?.getCenter(v);
-    v.applyMatrix4(group.matrixWorld).applyMatrix4(inv);
-    const k = Math.max(-300, Math.min(300, (v.z * 40) | 0));
-    m.renderOrder = (m.userData.back ? -1000 : 0) + k;
-  }
-  renderer.setRenderTarget(rt);
-  renderer.setClearColor(0xffffff, 1);
-  renderer.clear();
-  renderer.render(ballScene, cam);
-  renderer.setRenderTarget(null);
-  renderer.setClearColor(0xffffff, 0);
-  renderer.clear();
-  renderer.render(scene, cam);
-  if (firstFrame) {
-    firstFrame = false;
-    el.style.opacity = "1";
-    requestAnimationFrame(() => {
-        renderer.domElement.style.opacity = "1";
-        document.getElementById("hero-ssr-logo")?.style.setProperty("opacity", "0");
-    });
-  }
-  rafId = requestAnimationFrame(loop);
-};
-loop();
-return () => {
-  disposed = true;
-  cancelAnimationFrame(rafId);
-  ro.disconnect();
-  el.removeEventListener("pointerdown", onDown);
-  el.removeEventListener("pointermove", onMove);
-  el.removeEventListener("pointerup", onUp);
-  el.removeEventListener("pointercancel", onUp);
-  el.removeEventListener("dblclick", onDbl);
-  for (const g of geos) g.dispose();
-  for (const m of mats) m.dispose();
-  pickMat.dispose();
-  rt.dispose();
-  renderer.dispose();
-  if (el.parentNode === host) host.removeChild(el);
-};
-}, Object.values({ mode, syncQuaternionRef, onSelectView }) as DependencyList);
-if (mode === "viewcube") {
-  return createElement(
-    "div",
-    {
-      className: "mb-1.5 flex flex-col items-center select-none",
-      "data-testid": testId,
-      title: title ?? "Cube 3D RDM Studio — cliquer une face (Iso / XY / XZ / YZ)",
-    },
-    createElement(
+    return createElement(
       "div",
       {
-        ref: hostRef,
-        style: { width: px, height: px },
-        className:
-        "relative overflow-visible select-none drop-shadow-[0_4px_10px_rgba(15,23,42,0.14)]",
+        className: "mb-1.5 flex flex-col items-center select-none",
+        "data-testid": testId,
+        title: title ?? "Cube 3D RDM Studio — clic face : XY (haut) · XZ (gauche) · YZ (droite) · double-clic : Iso",
       },
-      createElement("img", {
+      createElement(
+        "div",
+        {
+          ref: hostRef,
+          style: { width: px, height: px },
+          className:
+            "relative overflow-visible select-none drop-shadow-[0_6px_14px_rgba(15,23,42,0.22)]",
+        },
+        createElement("img", {
           src: fallbackSrc,
           alt: "RDM Studio",
           width: px,
           height: px,
-          className: "pointer-events-none h-full w-full object-contain opacity-90",
-      }),
-    ),
-    createElement(
-      "div",
-      {
-        className:
-        "mt-0.5 flex items-center gap-0.5 rounded-full border border-hairline bg-panel/92 px-1 py-0.5 shadow-xs backdrop-blur",
+          style: { opacity: 0 },
+          className: "pointer-events-none h-full w-full object-contain",
+        }),
+      ),
+    );
+  }
+
+  return createElement(
+    "div",
+    {
+      ref: hostRef,
+      "data-testid": testId,
+      role: "img",
+      "aria-label": "RDM Studio",
+      title: title ?? "Glisser pour pivoter · Double-clic pour réinitialiser",
+      style: {
+        position: "relative",
+        width: px,
+        height: px,
+        overflow: "hidden",
       },
-      ...VIEW_BUTTONS.map((entry) => {
-          const preset = entry.at(0) as SpectralCubeViewPreset;
-          const label = entry.at(1)!;
-          const aria = entry.at(2)!;
-          const active = activeView === preset;
-          return createElement(
-            "button",
-            {
-              key: preset,
-              type: "button",
-              "data-testid": "view-" + preset,
-              "aria-label": aria,
-              "aria-pressed": active,
-              onClick: () => onSelectView?.(preset),
-              className:
-              "font-data rounded-full px-1.5 py-0.5 text-[9px] font-semibold transition-colors " +
-              (active
-                ? "bg-accent text-white"
-                : "text-ink-secondary hover:bg-accent-tint hover:text-accent"),
-            },
-            label,
-          );
-      }),
-    ),
-  );
-}
-return createElement(
-  "div",
-  {
-    ref: hostRef,
-    "data-testid": testId,
-    role: "img",
-    "aria-label": "RDM Studio",
-    title: title ?? "Glisser pour pivoter · Double-clic pour réinitialiser",
-    style: {
-      position: "relative",
-      width: px,
-      height: px,
-      overflow: "hidden",
+      className: "relative h-full w-full select-none",
     },
-    className: "relative h-full w-full select-none",
-  },
-  createElement("img", {
+    createElement("img", {
       src: fallbackSrc,
       alt: "",
       "aria-hidden": true,
@@ -664,7 +638,7 @@ return createElement(
       fetchPriority: "high",
       style: { opacity: 0 },
       className:
-      "pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ease-out",
-  }),
-);
+        "pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ease-out",
+    }),
+  );
 }

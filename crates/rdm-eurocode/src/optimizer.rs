@@ -140,7 +140,15 @@ pub fn check_candidate(
     let i_z = (candidate.iz / area).max(1e-12).sqrt();
     let lb_y = demand.length_m / (i_y * lambda1);
     let lb_z = demand.length_m / (i_z * lambda1);
-    let reduction = |lb: f64, alpha: f64| -> f64 { if lb <= 0.2 { return 1.0; } let phi = 0.5 * (1.0 + alpha * (lb - 0.2) + lb * lb); (1.0 / (phi + (phi * phi - lb * lb).max(0.0).sqrt())).min(1.0) }; let chi_y = reduction(lb_y, 0.21); let chi_z = reduction(lb_z, 0.34);
+    let reduction = |lb: f64, alpha: f64| -> f64 {
+        if lb <= 0.2 {
+            return 1.0;
+        }
+        let phi = 0.5 * (1.0 + alpha * (lb - 0.2) + lb * lb);
+        (1.0 / (phi + (phi * phi - lb * lb).max(0.0).sqrt())).min(1.0)
+    };
+    let chi_y = reduction(lb_y, 0.21);
+    let chi_z = reduction(lb_z, 0.34);
     let n_b_rd_y = chi_y * n_c_rd;
     let n_b_rd_z = chi_z * n_c_rd;
     let input = InteractionInput {
@@ -477,7 +485,12 @@ pub fn optimize_v3(
     // increase stays within the tolerance.
     let tolerance = 0.10;
     // Seed with the FIRST group's choice only, then grow as groups adopt it.
-    let mut used: Vec<String> = designations.first().and_then(|d| d.clone()).into_iter().collect();
+    let mut used: Vec<String> = designations
+        .first()
+        .cloned()
+        .into_iter()
+        .flatten()
+        .collect();
     // Recompute max_defl after consolidation using the final designations.
     for g in 0..designations.len() {
         if let Some(ref des) = designations[g] {

@@ -165,13 +165,7 @@ export function setMemberReleasesPatch(
   releasesStart: boolean[],
   releasesEnd: boolean[],
 ): PatchCommand {
-  return {
-    SetMemberReleases: {
-      beam_id: beamId,
-      releases_start: releasesStart,
-      releases_end: releasesEnd,
-    },
-  };
+  return { SetMemberReleases: { beam_id: beamId, releases_start: releasesStart, releases_end: releasesEnd } };
 }
 
 /** Section patch: one member's section designation. */

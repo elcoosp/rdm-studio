@@ -601,4 +601,68 @@ mod tests {
             assert!((a - b).abs() < 1e-9, "reaction parity {a} vs {b}");
         }
     }
+
+    use proptest::prelude::*;
+
+    proptest! {
+        #![proptest_config(ProptestConfig { cases: 1000, ..ProptestConfig::default() })]
+
+        /// M23.06 — random `ProjectHandle` patch sequences (`apply_patch` /
+        /// `undo`) must stay consistent with a from-scratch `solve_model`:
+        /// at every intermediate state the incremental displacement vector
+        /// matches the direct solve to `1e-12`, and after a full undo
+        /// round-trip the model returns to its pre-sequence solve (the
+        /// `apply ∘ inverse = identity` contract of `PatchOutcome`). Runs
+        /// 1 000 random sequences of node-move patches (geometry edits that
+        /// force K re-assembly + re-factorization — the hardest cache path).
+        #[test]
+        fn patch_apply_undo_sequence_matches_from_scratch_solve(
+            seq in prop::collection::vec((3.0f64..6.0, -1.0f64..1.0), 1..=8),
+        ) {
+            let mut handle = ProjectHandle::from_project(sample_project()).expect("handle");
+            handle.apply_patch(tip_load(-1_000.0)).expect("base load");
+            let base = handle
+                .query_case_solution(LoadCase::Permanent)
+                .expect("base solve");
+
+            let mut inverses: Vec<Patch> = Vec::new();
+            for (x, z) in &seq {
+                let outcome = handle
+                    .apply_patch(Patch::MoveNode {
+                        node_id: 2,
+                        position: [*x, 0.0, *z],
+                    })
+                    .expect("move");
+                inverses.push(outcome.inverse);
+                let inc = handle
+                    .query_case_solution(LoadCase::Permanent)
+                    .expect("incremental solve");
+                let direct = rdm_solver::solve_model(handle.structure()).expect("direct solve");
+                let (_, case) = direct
+                    .cases
+                    .iter()
+                    .find(|(c, _)| *c == LoadCase::Permanent)
+                    .expect("case");
+                prop_assert!(
+                    inc.displacements.len() == case.displacements.len(),
+                    "displacement length parity"
+                );
+                for (a, b) in inc.displacements.iter().zip(case.displacements.iter()) {
+                    prop_assert!((a - b).abs() < 1e-12, "displacement parity {a} vs {b}");
+                }
+            }
+
+            // Undo in reverse order — the model must return to the base solve.
+            for inverse in inverses.into_iter().rev() {
+                handle.undo(inverse).expect("undo");
+            }
+            let restored = handle
+                .query_case_solution(LoadCase::Permanent)
+                .expect("restored solve");
+            prop_assert_eq!(restored.displacements.len(), base.displacements.len());
+            for (a, b) in restored.displacements.iter().zip(base.displacements.iter()) {
+                prop_assert!((a - b).abs() < 1e-12, "round-trip parity {a} vs {b}");
+            }
+        }
+    }
 }

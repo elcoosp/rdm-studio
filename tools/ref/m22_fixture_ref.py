@@ -1101,10 +1101,14 @@ def fixture_manuf_purlin():
         raise ValueError("out of range")
 
     x9 = 9.0 * 0.3048
-    mr_9ft = interp([sp * 0.3048 for sp in spans_ft], rows[1][2:], 0) if False else \
-        interp([sp * 0.3048 for sp in spans_ft],
-               [kipft_to_knm * v for v in rows[1][2]], x9)
-    w_allow_9 = 8.0 * mr_9ft / x9 ** 2
+    mr_9ft = interp([sp * 0.3048 for sp in spans_ft],
+                    [kipft_to_knm * v for v in rows[1][2]], x9)
+    # M22.29 semantics: the pack lookup interpolates the published w_allow
+    # column at the demand span (NOT a re-derivation from Mr).
+    lu_grid = [sp * 0.3048 for sp in spans_ft]
+    w_allow_grid = [8.0 * kipft_to_knm * v / (sp * 0.3048) ** 2
+                    for sp, v in zip(spans_ft, rows[1][2])]
+    w_allow_9 = interp(lu_grid, w_allow_grid, x9)
     return {
         "fixture": "FX-MANUF-PURLIN",
         "kind": "manufacturer_data_pack",

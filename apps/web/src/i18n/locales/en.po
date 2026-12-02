@@ -2003,6 +2003,11 @@ msgstr "Plastic-hinge capacity curve Vb(δ)"
 msgid "Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés."
 msgstr "Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés."
 
+#. placeholder {0}: totals.cost_eur.toFixed(0)
+#: src/components/OptimizerModal.tsx
+msgid "Coût {0} €"
+msgstr "Cost €{0}"
+
 #: src/routes/_marketing/index.tsx
 msgid "CQC / SRSS"
 msgstr "CQC / SRSS"
@@ -3985,10 +3990,16 @@ msgstr "Mass"
 
 #. placeholder {0}: totals.mass_kg.toFixed(1)
 #. placeholder {1}: totals.carbon_kg.toFixed(0)
+#: src/components/OptimizerModal.tsx
+msgid "Masse {0} kg · Carbone {1} kg CO₂e"
+msgstr "Mass {0} kg · Carbon {1} kg CO₂e"
+
+#. placeholder {0}: totals.mass_kg.toFixed(1)
+#. placeholder {1}: totals.carbon_kg.toFixed(0)
 #. placeholder {2}: totals.cost_eur.toFixed(0)
 #: src/components/OptimizerModal.tsx
-msgid "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
-msgstr "Mass {0} kg · Carbon {1} kg CO₂e · Cost {2} € ({COST_EUR_PER_KG} €/kg)"
+#~ msgid "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
+#~ msgstr "Mass {0} kg · Carbon {1} kg CO₂e · Cost {2} € ({COST_EUR_PER_KG} €/kg)"
 
 #: src/export/pdfBetChapters.ts
 msgid "Masse totale acier"

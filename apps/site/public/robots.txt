@@ -1,0 +1,26 @@
+# robots.txt — RDM Studio marketing site
+# The static OG images under /_oxide/og/ and prerendered HTML are all public;
+# only the serverless API endpoints (checkout, lead-magnet, webhook) are
+# kept out of the crawler index.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# AI / LLM crawlers are explicitly welcomed (the site ships llms.txt).
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://rdm-studio-site.vercel.app/sitemap.xml

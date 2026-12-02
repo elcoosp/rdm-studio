@@ -91,34 +91,53 @@ impl Beam12 {
             k[i4][i2] = k24;
             k[i4][i3] = k34;
             k[i4][i4] = k44;
-        // Shell library stores rotations as -physical: K_stored = S K S with
-        // S = diag(1,1,1,-1,-1,-1) per node. frames.rs T = blockdiag(R,R)
-        // then applies unchanged.
-        for a in 0..12 {
-            let sa = if a % 6 >= 3 { -1.0 } else { 1.0 };
-            for b in 0..12 {
-                let sb = if b % 6 >= 3 { -1.0 } else { 1.0 };
-                k[a][b] *= sa * sb;
+            // Shell library stores rotations as -physical: K_stored = S K S with
+            // S = diag(1,1,1,-1,-1,-1) per node. frames.rs T = blockdiag(R,R)
+            // then applies unchanged.
+            for a in 0..12 {
+                let sa = if a % 6 >= 3 { -1.0 } else { 1.0 };
+                for b in 0..12 {
+                    let sb = if b % 6 >= 3 { -1.0 } else { 1.0 };
+                    k[a][b] *= sa * sb;
+                }
             }
-        }
         }
         // End releases: zero the released-DOF rows/cols (simple hinge model:
         // the diagonal pinned DOF gets a small residual for stability).
-        let c: Vec<usize> = (0..2).flat_map(|end| (0..6).filter(move |&d| self.releases[end][d]).map(move |d| 6 * end + d)).collect();
+        let c: Vec<usize> = (0..2)
+            .flat_map(|end| {
+                (0..6)
+                    .filter(move |&d| self.releases[end][d])
+                    .map(move |d| 6 * end + d)
+            })
+            .collect();
         if !c.is_empty() {
             let r: Vec<usize> = (0..12).filter(|i| !c.contains(i)).collect();
             let kcc = nalgebra::DMatrix::from_fn(c.len(), c.len(), |a, b| k[c[a]][c[b]]);
             if let Some(inv) = kcc.try_inverse() {
                 let mut delta = [[0.0_f64; 12]; 12];
-                for &a in &r { for &b in &r {
-                    let mut acc = 0.0;
-                    for (x, &cx) in c.iter().enumerate() { for (y, &cy) in c.iter().enumerate() { acc += k[a][cx] * inv[(x, y)] * k[cy][b]; } }
-                    delta[a][b] = acc;
-                } }
-                for &a in &r { for &b in &r { k[a][b] -= delta[a][b]; } }
+                for &a in &r {
+                    for &b in &r {
+                        let mut acc = 0.0;
+                        for (x, &cx) in c.iter().enumerate() {
+                            for (y, &cy) in c.iter().enumerate() {
+                                acc += k[a][cx] * inv[(x, y)] * k[cy][b];
+                            }
+                        }
+                        delta[a][b] = acc;
+                    }
+                }
+                for &a in &r {
+                    for &b in &r {
+                        k[a][b] -= delta[a][b];
+                    }
+                }
             }
             for &dof in &c {
-                for m in 0..12 { k[m][dof] = 0.0; k[dof][m] = 0.0; }
+                for m in 0..12 {
+                    k[m][dof] = 0.0;
+                    k[dof][m] = 0.0;
+                }
                 k[dof][dof] = 1.0e-12;
             }
         }
@@ -478,9 +497,16 @@ pub fn wood_armer(mx: f64, my: f64, mxy: f64) -> ([f64; 2], [f64; 2]) {
     let design = |m1: f64, m2: f64, twist: f64| -> [f64; 2] {
         let mut m1w = m1 + twist;
         let mut m2w = m2 + twist;
-        if m1w < 0.0 && m2w < 0.0 { return [0.0, 0.0]; }
-        if m1w < 0.0 { m1w = 0.0; m2w = (m2 + (twist * twist / m1).abs()).max(0.0); }
-        else if m2w < 0.0 { m2w = 0.0; m1w = (m1 + (twist * twist / m2).abs()).max(0.0); }
+        if m1w < 0.0 && m2w < 0.0 {
+            return [0.0, 0.0];
+        }
+        if m1w < 0.0 {
+            m1w = 0.0;
+            m2w = (m2 + (twist * twist / m1).abs()).max(0.0);
+        } else if m2w < 0.0 {
+            m2w = 0.0;
+            m1w = (m1 + (twist * twist / m2).abs()).max(0.0);
+        }
         [m1w, m2w]
     };
     let t = mxy.abs();

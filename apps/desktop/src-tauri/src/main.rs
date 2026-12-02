@@ -105,23 +105,22 @@ fn scoped_roots() -> Vec<PathBuf> {
 /// path-traversal / out-of-scope reads and writes through the IPC commands.
 fn resolve_scoped_path(path: &str) -> Result<PathBuf, FaultDto> {
     let requested = PathBuf::from(path);
-    let resolved = match requested.canonicalize() {
-        Ok(existing) => existing,
-        Err(_) => {
-            let parent = requested.parent().ok_or_else(|| FaultDto {
-                kind: "io".to_owned(),
-                message: "invalid target path".to_owned(),
-            })?;
-            let base = parent.canonicalize().map_err(|e| FaultDto {
-                kind: "io".to_owned(),
-                message: e.to_string(),
-            })?;
-            let name = requested.file_name().ok_or_else(|| FaultDto {
-                kind: "io".to_owned(),
-                message: "invalid target path".to_owned(),
-            })?;
-            base.join(name)
-        }
+    let resolved = if let Ok(existing) = requested.canonicalize() {
+        existing
+    } else {
+        let parent = requested.parent().ok_or_else(|| FaultDto {
+            kind: "io".to_owned(),
+            message: "invalid target path".to_owned(),
+        })?;
+        let base = parent.canonicalize().map_err(|e| FaultDto {
+            kind: "io".to_owned(),
+            message: e.to_string(),
+        })?;
+        let name = requested.file_name().ok_or_else(|| FaultDto {
+            kind: "io".to_owned(),
+            message: "invalid target path".to_owned(),
+        })?;
+        base.join(name)
     };
     let roots: Vec<PathBuf> = scoped_roots()
         .into_iter()

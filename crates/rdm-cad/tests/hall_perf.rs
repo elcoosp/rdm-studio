@@ -27,8 +27,10 @@ fn candidate() -> ProfileCandidate {
         iy: 8.356e-5,
         iz: 6.343e-6,
         wel_y: 5.58e-4,
+        wel_z: 8.49e-5,
         wpl_y: Some(6.28e-4),
         mass_per_m: 42.2,
+        av_z: 2.53e-3,
     }
 }
 

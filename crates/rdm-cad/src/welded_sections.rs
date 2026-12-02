@@ -168,13 +168,16 @@ pub fn welded_i_properties(spec: &WeldedISection) -> Result<SectionProperties, W
     let wpl_z = spec.tf * spec.b.powi(2) / 2.0 + (spec.h - 2.0 * spec.tf) * spec.tw.powi(2) / 4.0;
     // Thin-wall Saint-Venant: (1/3)·Σ bᵢ·tᵢ³ (flanges + web, no root).
     let it = (2.0 * spec.b * spec.tf.powi(3) + (spec.h - 2.0 * spec.tf) * spec.tw.powi(3)) / 3.0;
+    // MATH-101: doubly-symmetric I warping constant
+    // Iw = Iz,flange·hs²/2 with hs = h − tf (flange centroid distance).
+    let iw = (spec.tf * spec.b.powi(3) / 12.0) * (spec.h - spec.tf).powi(2) / 2.0;
     Ok(SectionProperties {
-        shape: SectionShape::DoubleSymmetricI,
+        shape: SectionShape::WeldedI,
         a,
         iy,
         iz,
         it,
-        iw: None,
+        iw: Some(iw),
         wel_y,
         wel_z,
         wpl_y: Some(wpl_y),
@@ -219,6 +222,13 @@ pub fn welded_box_properties(
     let am = (spec.b - spec.t) * (spec.h - spec.t);
     let perimeter = 2.0 * ((spec.b - spec.t) + (spec.h - spec.t));
     let it = 4.0 * am * am * spec.t / perimeter;
+    // MATH-114: closed-form plastic moduli of the rectangular box.
+    let wpl_y = (spec.b * spec.h.powi(2)
+        - (spec.b - 2.0 * spec.t) * (spec.h - 2.0 * spec.t).powi(2))
+        / 4.0;
+    let wpl_z = (spec.h * spec.b.powi(2)
+        - (spec.h - 2.0 * spec.t) * (spec.b - 2.0 * spec.t).powi(2))
+        / 4.0;
     Ok(SectionProperties {
         shape: SectionShape::RectangularHollow,
         a,
@@ -228,8 +238,8 @@ pub fn welded_box_properties(
         iw: None,
         wel_y: closed_form_iy / (spec.h / 2.0),
         wel_z: closed_form_iz / (spec.b / 2.0),
-        wpl_y: None,
-        wpl_z: None,
+        wpl_y: Some(wpl_y),
+        wpl_z: Some(wpl_z),
         h: Some(spec.h),
         b: Some(spec.b),
         tw: Some(spec.t),

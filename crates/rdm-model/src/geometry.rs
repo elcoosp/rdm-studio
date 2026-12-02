@@ -34,6 +34,9 @@ impl Node {
 pub enum SectionShape {
     /// Doubly-symmetric rolled I-profile (IPE / HEA / HEB / HEM).
     DoubleSymmetricI,
+    /// Doubly-symmetric welded I-profile (PRS / built-up): EN 1993-1-1 Table
+    /// 6.2 gives welded I-sections their own (more severe) buckling curves.
+    WeldedI,
     /// Channel with parallel or tapered flanges (UPN / UPE).
     Channel,
     /// Circular hollow section (CHS).

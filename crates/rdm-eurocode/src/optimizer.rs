@@ -36,10 +36,15 @@ pub struct ProfileCandidate {
     pub iz: f64,
     /// Strong-axis elastic modulus `Wel,y` (m³).
     pub wel_y: f64,
+    /// Weak-axis elastic modulus `Wel,z` (m³).
+    pub wel_z: f64,
     /// Plastic modulus `Wpl,y` (m³) when class 1/2 applies.
     pub wpl_y: Option<f64>,
     /// Mass per metre (kg/m).
     pub mass_per_m: f64,
+    /// Web area `Av,z` (m²) for shear resistance — catalog may provide or
+    /// it is computed as `A - 2·b·tf + (tw + 2·r)·tf`; must be ≥ `1.2·hw·tw`.
+    pub av_z: f64,
 }
 
 /// Demand block of one member group (SI, worst-case envelope values).
@@ -127,11 +132,17 @@ pub fn check_candidate(
     let mc_y_rd = wpl * fy / gamma.gamma_m0;
     // Weak-axis resistance uses the strong-axis elastic modulus as the
     // screening proxy (the final member check stays authoritative).
-    let mc_z_rd = candidate.wel_y * fy / gamma.gamma_m0;
+    let mc_z_rd = candidate.wel_z.max(1e-15) * fy / gamma.gamma_m0;
     // Simplified buckling resistances: χ = 0.6 default for the optimizer.
-    let chi = 0.6_f64;
-    let n_b_rd_y = chi * n_c_rd;
-    let n_b_rd_z = 0.5 * chi * n_c_rd;
+    let eps = (fy / 1e6).sqrt();
+    let lambda1 = 93.9 * eps;
+    let i_y = (candidate.iy / area).max(1e-12).sqrt();
+    let i_z = (candidate.iz / area).max(1e-12).sqrt();
+    let lb_y = demand.length_m / (i_y * lambda1);
+    let lb_z = demand.length_m / (i_z * lambda1);
+    let reduction = |lb: f64, alpha: f64| -> f64 { if lb <= 0.2 { return 1.0; } let phi = 0.5 * (1.0 + alpha * (lb - 0.2) + lb * lb); (1.0 / (phi + (phi * phi - lb * lb).max(0.0).sqrt())).min(1.0) }; let chi_y = reduction(lb_y, 0.21); let chi_z = reduction(lb_z, 0.34);
+    let n_b_rd_y = chi_y * n_c_rd;
+    let n_b_rd_z = chi_z * n_c_rd;
     let input = InteractionInput {
         n_ed: demand.n_ed,
         my_ed: demand.my_ed,
@@ -140,14 +151,14 @@ pub fn check_candidate(
         n_b_rd_z,
         mc_y_rd,
         mc_z_rd,
-        chi_lt: 0.8,
-        lambda_bar_y_sq: 0.5,
-        lambda_bar_z_sq: 0.8,
+        chi_lt: chi_z,
+        lambda_bar_y_sq: lb_y * lb_y,
+        lambda_bar_z_sq: lb_z * lb_z,
     };
     let trace = interaction_6_61_6_62(&input, InteractionAnnex::A);
     let uls = trace.iter().map(|n| n.value).fold(0.0_f64, f64::max);
     // Shear resistance (web area ≈ A/2 conservative).
-    let v_pl_rd = area * 0.5 * fy / (3.0_f64.sqrt() * gamma.gamma_m0);
+    let v_pl_rd = candidate.av_z.max(1e-12) * fy / (3.0_f64.sqrt() * gamma.gamma_m0);
     let shear_util = demand.v_ed / v_pl_rd.max(1e-9);
     let uls_utilization = uls.max(shear_util);
     // SLS deflection: limit = L / ratio.
@@ -176,15 +187,12 @@ pub fn optimize_group(
     annex: NationalAnnex,
     max_passes: usize,
 ) -> GroupOptimization {
-    let max_passes = max_passes.clamp(1, 10);
+    let _ = max_passes;
     let mut sorted: Vec<&ProfileCandidate> = candidates.iter().collect();
     sorted.sort_by(|a, b| a.mass_per_m.total_cmp(&b.mass_per_m));
     let mut pareto: Vec<(String, f64, f64)> = Vec::new();
     let mut passes = 0usize;
     for candidate in &sorted {
-        if passes >= max_passes {
-            break;
-        }
         passes += 1;
         let check = check_candidate(candidate, demand, fy, annex);
         pareto.push((
@@ -257,8 +265,10 @@ mod tests {
                 iy: 5.41e-6,
                 iz: 1.51e-6,
                 wel_y: 77.3e-6,
+                wel_z: 18.8e-6,
                 wpl_y: Some(90.6e-6),
                 mass_per_m: 12.9,
+                av_z: 1.18e-3,
             },
             ProfileCandidate {
                 designation: "IPE 200".to_owned(),
@@ -266,8 +276,10 @@ mod tests {
                 iy: 1.94e-5,
                 iz: 1.34e-6,
                 wel_y: 194e-6,
+                wel_z: 27.0e-6,
                 wpl_y: Some(220e-6),
                 mass_per_m: 22.4,
+                av_z: 1.65e-3,
             },
             ProfileCandidate {
                 designation: "IPE 300".to_owned(),
@@ -275,8 +287,10 @@ mod tests {
                 iy: 8.36e-5,
                 iz: 6.04e-6,
                 wel_y: 557e-6,
+                wel_z: 84.9e-6,
                 wpl_y: Some(628e-6),
                 mass_per_m: 42.2,
+                av_z: 2.53e-3,
             },
         ]
     }
@@ -524,8 +538,10 @@ mod v3_tests {
                 iy: 1.145e-5,
                 iz: 1.587e-6,
                 wel_y: 1.94e-4,
+                wel_z: 27.0e-6,
                 wpl_y: Some(2.207e-4),
                 mass_per_m: 22.4,
+                av_z: 1.65e-3,
             },
             ProfileCandidate {
                 designation: "IPE 300".to_owned(),
@@ -533,8 +549,10 @@ mod v3_tests {
                 iy: 8.356e-5,
                 iz: 6.343e-6,
                 wel_y: 5.58e-4,
+                wel_z: 84.9e-6,
                 wpl_y: Some(6.28e-4),
                 mass_per_m: 42.2,
+                av_z: 2.53e-3,
             },
             ProfileCandidate {
                 designation: "IPE 400".to_owned(),
@@ -542,8 +560,10 @@ mod v3_tests {
                 iy: 2.313e-4,
                 iz: 1.318e-5,
                 wel_y: 1.156e-3,
+                wel_z: 170e-6,
                 wpl_y: Some(1.307e-3),
                 mass_per_m: 66.3,
+                av_z: 4.12e-3,
             },
         ]
     }

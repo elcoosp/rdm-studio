@@ -439,9 +439,11 @@ impl LanczosRun<'_> {
         let mut out: Vec<RitzCandidate> = Vec::with_capacity(count);
         for idx in (0..m).rev().take(count) {
             let mu = eig.S()[idx];
-            if !mu.is_finite() || mu <= 1.0e-12 {
+            if !mu.is_finite() || mu.abs() <= 1.0e-300 {
                 continue;
             }
+            // Negative Ritz value => the pencil buckles only under reversed
+            // load; surface it rather than reporting a positive factor.
             // Ritz vector y = V·s (column idx of U), 2-pass
             // B-orthonormalization against the previously accepted
             // candidates of this extraction (they are mutually
@@ -852,7 +854,7 @@ pub fn buckling_sparse_report(
     for (&(i, j), &v) in g_map {
         b_map.insert((i, j), -v);
     }
-    let requested = n_modes.clamp(1, 8);
+    let requested = n_modes.clamp(1, 8).min(n_free).max(1);
     if cancel.is_cancelled() {
         return Err(crate::static_sparse::BucklingError::Cancelled);
     }
@@ -872,7 +874,12 @@ pub fn buckling_sparse_report(
         )));
     }
     let mut modes = Vec::with_capacity(pairs.len());
+    let mut reversal_count = 0usize;
     for (index, pair) in pairs.iter().enumerate() {
+        if pair.target <= 0.0 {
+            reversal_count += 1;
+            continue;
+        }
         progress.on_progress(
             u64::try_from(index).unwrap_or(u64::MAX),
             u64::try_from(requested).unwrap_or(u64::MAX),
@@ -885,7 +892,7 @@ pub fn buckling_sparse_report(
             shape: pair.vector.clone(),
         });
     }
-    Ok(crate::buckling::BucklingReport { modes })
+    Ok(crate::buckling::BucklingReport { modes, reversal_count })
 }
 
 #[cfg(test)]

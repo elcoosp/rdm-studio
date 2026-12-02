@@ -13,7 +13,9 @@
 //!
 //! `δ = 12·P/(E·b·k³)·[−h2²/(2u²) + 2·h2/u + ln u]` evaluated `h1 → h2`.
 
-use rdm_model::{Beam, Node, SectionProperties, SectionShape, Structure};
+use rdm_model::{
+    Beam, Direction, Load, LoadCase, LoadKind, Node, SectionProperties, SectionShape, Structure,
+};
 
 /// Tapered member errors.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -94,6 +96,17 @@ pub fn analytic_tip_deflection(
         ));
     }
     let k = (spec.depth_end - spec.depth_start) / length;
+    // Relative taper ratio: below ~1e-4 the closed form loses more than half
+    // the mantissa to catastrophic cancellation (the bracket is O(k^3) while
+    // each primitive is O(1)), so use the 2nd-order series about the
+    // prismatic solution instead (MATH-96).
+    let ratio = (spec.depth_end - spec.depth_start) / spec.depth_start;
+    if ratio.abs() < 1.0e-4 {
+        let i1 = spec.width * spec.depth_start.powi(3) / 12.0;
+        // delta = P L^3/(3 E I1) * (1 - 3/2 r + 3/2 r^2 + O(r^3)), r = dh/h1.
+        let series = 1.0 - 1.5 * ratio + 1.5 * ratio * ratio;
+        return Ok(load * length.powi(3) / (3.0 * young_modulus * i1) * series);
+    }
     if k.abs() < 1e-15 {
         // Prismatic member: the classic PL³/3EI.
         let i = spec.width * spec.depth_start.powi(3) / 12.0;
@@ -166,15 +179,35 @@ pub fn subdivide_tapered(
         // Mid-depth section properties of the sub-element.
         let t_mid = t0.midpoint(t1);
         let h_mid = spec.depth_at(t_mid);
+        // MATH-113: flexibility-equivalent inertia `1/I_eq = (1/Δ)∫dx/I(x)`.
+        // `1/I` is convex, so the mid-depth (staircase) rule over-stiffens a
+        // taper; the segment flexibility-equivalent `I` converges faster.
+        let inv_i = (0..8)
+            .map(|k| {
+                let t = t0 + (t1 - t0) * (f64::from(k) + 0.5) / 8.0;
+                1.0 / spec.inertia_at(t)
+            })
+            .sum::<f64>()
+            / 8.0;
+        let iy = 1.0 / inv_i;
+        // MATH-93: Roark Table 10.1 rectangle torsion (long side `h_mid`, short
+        // side `b`); `It` must be m⁴, not `h·b⁴`.
+        let (long, short) = if h_mid >= spec.width {
+            (h_mid, spec.width)
+        } else {
+            (spec.width, h_mid)
+        };
+        let r = short / long;
+        let it = long * short.powi(3) * (1.0 - 0.63 * r + 0.052 * r.powi(5)) / 3.0;
         let designation = format!("TAPER-{member_id}-{}", step + 1);
         structure.sections.insert(
             designation.clone(),
             SectionProperties {
                 shape: SectionShape::General,
                 a: spec.width * h_mid,
-                iy: spec.width * h_mid.powi(3) / 12.0,
+                iy,
                 iz: h_mid * spec.width.powi(3) / 12.0,
-                it: spec.width * h_mid * spec.width.powi(3) / 3.0,
+                it,
                 iw: None,
                 wel_y: spec.width * h_mid.powi(2) / 6.0,
                 wel_z: h_mid * spec.width.powi(2) / 6.0,
@@ -197,20 +230,90 @@ pub fn subdivide_tapered(
             structure.beams[index].n2 = end_node;
             structure.beams[index].section_id = designation;
             structure.beams[index].taper_end_scale = None;
+            // MATH-94: the original end release belongs at the far (original
+            // n2) node only; interior nodes stay rigid.
+            structure.beams[index].releases_end = if n == 1 {
+                beam.releases_end
+            } else {
+                [false; 6]
+            };
             member_id
         } else {
             let id = crate::edit_ops::alloc_member(structure)
                 .map_err(|e| TaperedError::InvalidSpec(e.to_string()))?;
             let mut sub = Beam::frame(id, previous_end, end_node, &designation, &beam.material_id);
-            sub.releases_start = beam.releases_start;
-            sub.releases_end = beam.releases_end;
+            // MATH-94: releases belong to the ORIGINAL member ends only — the
+            // start on the first sub-element, the end on the last one.
+            sub.releases_start = [false; 6];
+            sub.releases_end = if step + 1 == n {
+                beam.releases_end
+            } else {
+                [false; 6]
+            };
             structure.beams.push(sub);
             id
         };
         created.push(member);
         previous_end = end_node;
     }
+    remap_tapered_loads(structure, member_id, &created, n);
     Ok(created)
+}
+
+/// Re-maps every load that referenced `member_id` onto the `n` sub-members
+/// (MATH-95): span loads are split by length; point loads keep their global
+/// station. Without this the original member is `L/n` long and a full-span
+/// UDL delivers `q·L/n` instead of `q·L` (load loss factor `n`).
+fn remap_tapered_loads(structure: &mut Structure, member_id: u32, created: &[u32], n: u32) {
+    let nf = f64::from(n);
+    let mut extra: Vec<Load> = Vec::new();
+    for load in &mut structure.loads {
+        match &mut load.kind {
+            LoadKind::Trapezoid {
+                beam_id,
+                a_start,
+                a_end,
+                ..
+            } if *beam_id == member_id => {
+                let a0 = a_start.unwrap_or(0.0);
+                let a1 = a_end.unwrap_or(1.0);
+                *a_start = Some((a0 * nf).clamp(0.0, 1.0));
+                *a_end = Some((a1 * nf).clamp(0.0, 1.0));
+                for (k, &id) in created.iter().enumerate().skip(1) {
+                    let s = k as f64;
+                    let lo = (a0 * nf - s).clamp(0.0, 1.0);
+                    let hi = (a1 * nf - s).clamp(0.0, 1.0);
+                    if hi > lo {
+                        let mut c = *load;
+                        if let LoadKind::Trapezoid {
+                            beam_id,
+                            a_start,
+                            a_end,
+                            ..
+                        } = &mut c.kind
+                        {
+                            *beam_id = id;
+                            *a_start = Some(lo);
+                            *a_end = Some(hi);
+                        }
+                        extra.push(c);
+                    }
+                }
+            }
+            LoadKind::PointOnSpan {
+                beam_id,
+                position_ratio,
+                ..
+            } if *beam_id == member_id => {
+                let g = *position_ratio * nf;
+                let k = (g.floor() as usize).min(created.len() - 1);
+                *beam_id = created[k];
+                *position_ratio = (g - k as f64).clamp(0.0, 1.0);
+            }
+            _ => {}
+        }
+    }
+    structure.loads.extend(extra);
 }
 
 #[cfg(test)]
@@ -317,9 +420,14 @@ mod tests {
             let expected = format!("TAPER-1-{}", index + 1);
             assert_eq!(beam.section_id, expected);
             let props = structure.sections.get(&expected).expect("section");
-            let t_mid = (f64::from(index as u32) + 0.5) / 4.0;
-            let i_mid = taper.inertia_at(t_mid);
-            assert_abs_diff_eq!(props.iy, i_mid, epsilon = 1e-15);
+            // MATH-113: the sub-element carries the flexibility-equivalent I.
+            let t0 = f64::from(index as u32) / 4.0;
+            let t1 = f64::from(index as u32 + 1) / 4.0;
+            let inv_i = (0..8)
+                .map(|k| 1.0 / taper.inertia_at(t0 + (t1 - t0) * (f64::from(k) + 0.5) / 8.0))
+                .sum::<f64>()
+                / 8.0;
+            assert_abs_diff_eq!(props.iy, 1.0 / inv_i, epsilon = 1e-15);
         }
         // The chain stays contiguous.
         for window in created.windows(2) {
@@ -346,5 +454,156 @@ mod tests {
         }
         .validate()
         .is_err());
+    }
+
+    // MATH-93: the sub-element torsion constant is m⁴ and matches Roark.
+    #[test]
+    fn tapered_subelement_torsion_is_m4_and_matches_roark() {
+        let mut s = Structure::default();
+        s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
+        s.nodes.push(Node::new(2, 6.0, 0.0, 0.0));
+        s.beams.push(Beam::frame(1, 1, 2, "BASE", "S235JR"));
+        crate::edit_ops::sync_arena(&mut s);
+        let spec = TaperedSpec {
+            depth_start: 0.4,
+            depth_end: 0.4,
+            width: 0.15,
+        };
+        subdivide_tapered(&mut s, 1, &spec, 2).expect("subdivide");
+        let it = s.sections.get("TAPER-1-1").expect("section").it;
+        let r = 0.15_f64 / 0.4;
+        let want = 0.4 * 0.15_f64.powi(3) * (1.0 - 0.63 * r + 0.052 * r.powi(5)) / 3.0;
+        assert!((it / want - 1.0).abs() < 1e-12, "It = {it}, expected {want}");
+    }
+
+    // MATH-94: releases stay at the original member ends only.
+    #[test]
+    fn tapered_subdivision_keeps_releases_only_at_the_original_ends() {
+        let mut s = Structure::default();
+        s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
+        s.nodes.push(Node::new(2, 6.0, 0.0, 0.0));
+        let mut b = Beam::frame(1, 1, 2, "BASE", "S235JR");
+        b.releases_end = [false, false, false, false, true, true];
+        s.beams.push(b);
+        crate::edit_ops::sync_arena(&mut s);
+        let spec = TaperedSpec {
+            depth_start: 0.2,
+            depth_end: 0.6,
+            width: 0.15,
+        };
+        let ids = subdivide_tapered(&mut s, 1, &spec, 4).expect("subdivide");
+        for (k, id) in ids.iter().enumerate() {
+            let m = s.beam(*id).expect("beam");
+            assert_eq!(m.releases_start, [false; 6], "sub {k} start");
+            assert_eq!(
+                m.releases_end,
+                [false, false, false, false, k == 3, k == 3],
+                "sub {k} end"
+            );
+        }
+    }
+
+    // MATH-95: the total applied load is preserved across the subdivision.
+    #[test]
+    fn tapered_subdivision_preserves_the_total_applied_load() {
+        let mut s = Structure::default();
+        s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
+        s.nodes.push(Node::new(2, 6.0, 0.0, 0.0));
+        s.beams.push(Beam::frame(1, 1, 2, "BASE", "S235JR"));
+        s.loads.push(Load {
+            case: LoadCase::Variable,
+            kind: LoadKind::Trapezoid {
+                beam_id: 1,
+                q_start: -10e3,
+                q_end: -10e3,
+                direction: Direction::gravity(),
+                a_start: None,
+                a_end: None,
+                local_axes: None,
+            },
+        });
+        crate::edit_ops::sync_arena(&mut s);
+        let spec = TaperedSpec {
+            depth_start: 0.2,
+            depth_end: 0.6,
+            width: 0.15,
+        };
+        subdivide_tapered(&mut s, 1, &spec, 4).expect("subdivide");
+        let total: f64 = s
+            .loads
+            .iter()
+            .filter_map(|l| match &l.kind {
+                LoadKind::Trapezoid {
+                    beam_id,
+                    q_start,
+                    a_start,
+                    a_end,
+                    ..
+                } => {
+                    let len = 6.0 / 4.0;
+                    Some(
+                        q_start.abs()
+                            * len
+                            * (a_end.unwrap_or(1.0) - a_start.unwrap_or(0.0))
+                            * f64::from(s.beam(*beam_id).is_ok()),
+                    )
+                }
+                _ => None,
+            })
+            .sum();
+        assert!((total - 60e3).abs() < 1e-6, "total = {total}, expected 60000 N");
+    }
+
+    // MATH-96: near-prismatic tapers use the series, no cancellation blow-up.
+    #[test]
+    fn near_prismatic_taper_matches_the_series_without_cancellation() {
+        let (b, l, e, p) = (0.15_f64, 6.0_f64, 210e9_f64, 10e3_f64);
+        for d in [1e-5, 1e-7, 1e-9, 1e-13] {
+            let s = TaperedSpec {
+                depth_start: 0.3,
+                depth_end: 0.3 + d,
+                width: b,
+            };
+            let got = analytic_tip_deflection(&s, l, e, p).expect("ok");
+            let r = d / 0.3;
+            let i1 = b * 0.3_f64.powi(3) / 12.0;
+            let want = p * l.powi(3) / (3.0 * e * i1) * (1.0 - 1.5 * r + 1.5 * r * r);
+            assert!((got / want - 1.0).abs() < 1e-6, "delta={d}: {got} vs {want}");
+            assert!(got > 0.0 && got.is_finite());
+        }
+    }
+
+    // MATH-113: the n=4 staircase deflection is within 2 % of the analytic.
+    #[test]
+    fn staircase_n4_within_2pct_of_analytic() {
+        let taper = spec();
+        let (length, modulus, load) = (6.0_f64, 210e9_f64, 10e3_f64);
+        let analytic = analytic_tip_deflection(&taper, length, modulus, load).expect("analytic");
+        let mut structure = Structure::default();
+        structure.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
+        structure.nodes.push(Node::new(2, 6.0, 0.0, 0.0));
+        structure
+            .beams
+            .push(Beam::frame(1, 1, 2, "BASE", "S235JR"));
+        crate::edit_ops::sync_arena(&mut structure);
+        let created = subdivide_tapered(&mut structure, 1, &taper, 4).expect("subdivide");
+        let seg = length / 4.0;
+        let mut delta = 0.0;
+        for (step, id) in created.iter().enumerate() {
+            let beam = structure.beam(*id).expect("beam");
+            let iy = structure
+                .sections
+                .get(&beam.section_id)
+                .expect("sec")
+                .iy;
+            let x0 = f64::from(step as u32) * seg;
+            let x1 = x0 + seg;
+            let work = |x: f64| load * (length - x) * (length - x) / (modulus * iy);
+            delta += (work(x0) + 4.0 * work(x0.midpoint(x1)) + work(x1)) * seg / 6.0;
+        }
+        assert!(
+            (delta / analytic - 1.0).abs() < 0.02,
+            "n=4 {delta} vs {analytic}"
+        );
     }
 }

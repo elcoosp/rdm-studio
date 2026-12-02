@@ -30,6 +30,8 @@ pub struct BucklingMode {
 pub struct BucklingReport {
     /// Requested modes (top 4 by ascending `λcr`).
     pub modes: Vec<BucklingMode>,
+    /// Count of modes with negative lambda_cr (buckling under reversed load).
+    pub reversal_count: usize,
 }
 
 /// Geometric-stiffness block of a 12-DOF frame element under axial

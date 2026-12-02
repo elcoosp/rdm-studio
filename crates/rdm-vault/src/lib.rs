@@ -60,6 +60,17 @@ pub const DEFAULT_ITERATIONS: u32 = 3;
 /// Default Argon2id lane count (wasm builds are single-threaded).
 pub const DEFAULT_PARALLELISM: u32 = 1;
 
+/// Interactive-open ceiling on the Argon2id memory cost (KiB, 256 MiB).
+/// A container header announcing more is rejected *before* `derive_key`, so
+/// an attacker cannot force a multi-GiB Argon2id allocation pre-auth (DoS).
+pub const MAX_UNTRUSTED_OPEN_MEMORY_KIB: u32 = 262_144;
+/// Interactive-open ceiling on the Argon2id time cost. A header announcing
+/// more iterations than this is rejected before paying the KDF cost.
+pub const MAX_UNTRUSTED_OPEN_ITERATIONS: u32 = 10;
+/// Hard cap (64 MiB) on the decompressed plaintext — a small compressed
+/// payload must not inflate into an unbounded allocation (zip-bomb DoS).
+pub const MAX_VAULT_PLAINTEXT_BYTES: u64 = 64 * 1024 * 1024;
+
 /// Parsed container header (M18.19).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct VaultHeader {
@@ -333,6 +344,15 @@ pub fn open(passphrase: &[u8], container: &[u8]) -> Result<Vec<u8>, VaultError> 
         iterations: header.iterations,
         parallelism: header.parallelism,
     };
+    // Reject hostile KDF parameters BEFORE derive_key (pre-auth DoS guard):
+    // an untrusted header must not force a multi-GiB / long Argon2id run.
+    if params.memory_kib > MAX_UNTRUSTED_OPEN_MEMORY_KIB
+        || params.iterations > MAX_UNTRUSTED_OPEN_ITERATIONS
+    {
+        return Err(VaultError::Kdf(
+            "kdf parameters exceed interactive open ceiling".to_owned(),
+        ));
+    }
     let body = &container[HEADER_LEN..];
     if body.len() < TAG_LEN {
         return Err(VaultError::TruncatedPayload);
@@ -382,11 +402,18 @@ fn deflate_payload(plaintext: &[u8]) -> Result<Vec<u8>, VaultError> {
 fn inflate_payload(payload: &[u8]) -> Result<Vec<u8>, VaultError> {
     use flate2::read::DeflateDecoder;
     use std::io::Read;
-    let mut decoder = DeflateDecoder::new(payload);
+    // Read at most one byte past the cap so an over-budget payload is
+    // detected without allocating the full (zip-bomb) expansion.
+    let mut decoder = DeflateDecoder::new(payload).take(MAX_VAULT_PLAINTEXT_BYTES + 1);
     let mut out = Vec::new();
     decoder
         .read_to_end(&mut out)
         .map_err(|e| VaultError::Compression(e.to_string()))?;
+    if out.len() as u64 > MAX_VAULT_PLAINTEXT_BYTES {
+        return Err(VaultError::Compression(
+            "decompressed payload exceeds 64 MiB cap".to_owned(),
+        ));
+    }
     Ok(out)
 }
 

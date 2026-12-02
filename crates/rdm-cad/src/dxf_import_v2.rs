@@ -187,67 +187,9 @@ pub fn import_dxf_v2(bytes: &[u8]) -> Result<DxfImportReport, crate::CadError> {
             *skipped.entry(key).or_insert(0) += 1;
         };
 
-    let entity_segments = |entity: &EntityType,
-                           scale: f64,
-                           segments: &mut Vec<RawSegment>,
-                           skipped: &mut BTreeMap<(String, String), usize>,
-                           layer: &str,
-                           layers_used: &mut std::collections::BTreeSet<String>,
-                           arc_chords: &mut Vec<RawSegment>| {
-        let scale_pt = |p: dxf::Point| -> [f64; 3] { [p.x * scale, p.y * scale, p.z * scale] };
-        match entity {
-            EntityType::Line(l) => {
-                layers_used.insert(layer.to_owned());
-                segments.push(RawSegment {
-                    a: scale_pt(l.p1.clone()),
-                    b: scale_pt(l.p2.clone()),
-                });
-            }
-            EntityType::LwPolyline(poly) => {
-                layers_used.insert(layer.to_owned());
-                let verts: Vec<[f64; 3]> = poly
-                    .vertices
-                    .iter()
-                    .map(|v| [v.x * scale, v.y * scale, 0.0])
-                    .collect();
-                push_polyline(&verts, poly.is_closed(), segments);
-            }
-            EntityType::Polyline(poly) => {
-                layers_used.insert(layer.to_owned());
-                let verts: Vec<[f64; 3]> = poly
-                    .vertices()
-                    .map(|v| scale_pt(v.location.clone()))
-                    .collect();
-                push_polyline(&verts, false, segments);
-            }
-            EntityType::Arc(a) => {
-                layers_used.insert(layer.to_owned());
-                chord_arc(
-                    scale_pt(a.center.clone()),
-                    a.radius * scale,
-                    a.start_angle,
-                    a.end_angle,
-                    arc_chords,
-                );
-            }
-            EntityType::Circle(c) => {
-                layers_used.insert(layer.to_owned());
-                chord_circle(scale_pt(c.center.clone()), c.radius * scale, arc_chords);
-            }
-            other => {
-                let kind = match other {
-                    EntityType::Text(_) => "TEXT",
-                    EntityType::MText(_) => "MTEXT",
-                    EntityType::ModelPoint(_) => "POINT",
-                    _ => "OTHER",
-                };
-                push_skipped(kind, layer, skipped);
-            }
-        }
-    };
-
-    // Pass 1: model-space entities (INSERTs expand their block at the
-    // insert point, scale 1 / rotation 0 for the steel-template case).
+    // Pass 1: model-space entities. INSERTs expand their block at the
+    // insert point, applying x/y scale, rotation and translation to every
+    // exploded segment AND chord, recursing into nested INSERTs (depth ≤ 8).
     for entity in drawing.entities() {
         let layer = entity.common.layer.clone();
         match &entity.specific {
@@ -258,28 +200,25 @@ pub fn import_dxf_v2(bytes: &[u8]) -> Result<DxfImportReport, crate::CadError> {
                 };
                 blocks_exploded += 1;
                 layers_used.insert(layer.clone());
-                let origin = [insert.location.x, insert.location.y, insert.location.z];
+                let mut transforms: Vec<InsertTransform> = vec![InsertTransform::from_insert(insert, scale)];
                 let mut chords: Vec<RawSegment> = Vec::new();
-                for block_entity in block_entities {
-                    entity_segments(
-                        block_entity,
-                        scale,
-                        &mut segments,
-                        &mut skipped,
-                        &layer,
-                        &mut layers_used,
-                        &mut chords,
-                    );
-                }
-                // Translate the exploded segments by the insert origin
-                // (in drawing units, then scaled once).
-                let _ = origin;
-                let _ = chords;
+                explode_block_segments(
+                    block_entities,
+                    &blocks,
+                    scale,
+                    &mut transforms,
+                    0,
+                    &mut segments,
+                    &mut skipped,
+                    &layer,
+                    &mut layers_used,
+                    &mut chords,
+                );
             }
             other => {
                 let mut chords: Vec<RawSegment> = Vec::new();
                 let owned = other.clone();
-                entity_segments(
+                entity_segments_fn(
                     &owned,
                     scale,
                     &mut segments,
@@ -307,6 +246,186 @@ pub fn import_dxf_v2(bytes: &[u8]) -> Result<DxfImportReport, crate::CadError> {
             .collect(),
         blocks_exploded,
     })
+}
+
+/// One INSERT placement transform (scale → rotate about Z → translate),
+/// in metres. Nested inserts compose by applying the innermost first.
+#[derive(Debug, Clone, Copy)]
+struct InsertTransform {
+    x_scale: f64,
+    y_scale: f64,
+    cos: f64,
+    sin: f64,
+    tx: f64,
+    ty: f64,
+    tz: f64,
+}
+
+impl InsertTransform {
+    /// Builds the transform of one INSERT (rotation is degrees in DXF).
+    fn from_insert(insert: &dxf::entities::Insert, scale: f64) -> Self {
+        let angle = insert.rotation.to_radians();
+        Self {
+            x_scale: insert.x_scale_factor,
+            y_scale: insert.y_scale_factor,
+            cos: angle.cos(),
+            sin: angle.sin(),
+            tx: insert.location.x * scale,
+            ty: insert.location.y * scale,
+            tz: insert.location.z * scale,
+        }
+    }
+
+    /// Applies the transform to one (already metre-scaled) point.
+    fn apply(&self, p: [f64; 3]) -> [f64; 3] {
+        let x = p[0] * self.x_scale;
+        let y = p[1] * self.y_scale;
+        [
+            x * self.cos - y * self.sin + self.tx,
+            x * self.sin + y * self.cos + self.ty,
+            p[2] + self.tz,
+        ]
+    }
+}
+
+/// Applies a transform stack (outermost first) to a point — innermost first.
+fn apply_transforms(transforms: &[InsertTransform], p: [f64; 3]) -> [f64; 3] {
+    let mut out = p;
+    for t in transforms.iter().rev() {
+        out = t.apply(out);
+    }
+    out
+}
+
+/// Recursively explodes a block's entities into world-space segments,
+/// applying the cumulative INSERT transforms and recursing into nested
+/// INSERTs up to `MAX_INSERT_DEPTH`.
+fn explode_block_segments(
+    block_entities: &[EntityType],
+    blocks: &BTreeMap<String, Vec<EntityType>>,
+    scale: f64,
+    transforms: &mut Vec<InsertTransform>,
+    depth: usize,
+    segments: &mut Vec<RawSegment>,
+    skipped: &mut BTreeMap<(String, String), usize>,
+    layer: &str,
+    layers_used: &mut std::collections::BTreeSet<String>,
+    chords: &mut Vec<RawSegment>,
+) {
+    const MAX_INSERT_DEPTH: usize = 8;
+    for block_entity in block_entities {
+        if let EntityType::Insert(child) = block_entity {
+            if depth < MAX_INSERT_DEPTH {
+                if let Some(child_entities) = blocks.get(&child.name) {
+                    transforms.push(InsertTransform::from_insert(child, scale));
+                    explode_block_segments(
+                        child_entities,
+                        blocks,
+                        scale,
+                        transforms,
+                        depth + 1,
+                        segments,
+                        skipped,
+                        layer,
+                        layers_used,
+                        chords,
+                    );
+                    transforms.pop();
+                    continue;
+                }
+            }
+            // Missing block or depth exhausted — record as skipped.
+            let key = ("INSERT".to_owned(), layer.to_owned());
+            *skipped.entry(key).or_insert(0) += 1;
+            continue;
+        }
+        let mut seg_buf: Vec<RawSegment> = Vec::new();
+        let mut chord_buf: Vec<RawSegment> = Vec::new();
+        entity_segments_fn(
+            block_entity,
+            scale,
+            &mut seg_buf,
+            skipped,
+            layer,
+            layers_used,
+            &mut chord_buf,
+        );
+        for mut s in seg_buf {
+            s.a = apply_transforms(transforms, s.a);
+            s.b = apply_transforms(transforms, s.b);
+            segments.push(s);
+        }
+        for mut s in chord_buf {
+            s.a = apply_transforms(transforms, s.a);
+            s.b = apply_transforms(transforms, s.b);
+            chords.push(s);
+        }
+    }
+}
+
+/// Dispatches one entity into raw segments / arc chords (module-level so the
+/// recursive INSERT explosion can reuse it).
+#[allow(clippy::too_many_arguments)]
+fn entity_segments_fn(
+    entity: &EntityType,
+    scale: f64,
+    segments: &mut Vec<RawSegment>,
+    skipped: &mut BTreeMap<(String, String), usize>,
+    layer: &str,
+    layers_used: &mut std::collections::BTreeSet<String>,
+    arc_chords: &mut Vec<RawSegment>,
+) {
+    let scale_pt = |p: dxf::Point| -> [f64; 3] { [p.x * scale, p.y * scale, p.z * scale] };
+    match entity {
+        EntityType::Line(l) => {
+            layers_used.insert(layer.to_owned());
+            segments.push(RawSegment {
+                a: scale_pt(l.p1.clone()),
+                b: scale_pt(l.p2.clone()),
+            });
+        }
+        EntityType::LwPolyline(poly) => {
+            layers_used.insert(layer.to_owned());
+            let verts: Vec<[f64; 3]> = poly
+                .vertices
+                .iter()
+                .map(|v| [v.x * scale, v.y * scale, 0.0])
+                .collect();
+            push_polyline(&verts, poly.is_closed(), segments);
+        }
+        EntityType::Polyline(poly) => {
+            layers_used.insert(layer.to_owned());
+            let verts: Vec<[f64; 3]> = poly
+                .vertices()
+                .map(|v| scale_pt(v.location.clone()))
+                .collect();
+            push_polyline(&verts, false, segments);
+        }
+        EntityType::Arc(a) => {
+            layers_used.insert(layer.to_owned());
+            chord_arc(
+                scale_pt(a.center.clone()),
+                a.radius * scale,
+                a.start_angle,
+                a.end_angle,
+                arc_chords,
+            );
+        }
+        EntityType::Circle(c) => {
+            layers_used.insert(layer.to_owned());
+            chord_circle(scale_pt(c.center.clone()), c.radius * scale, arc_chords);
+        }
+        other => {
+            let kind = match other {
+                EntityType::Text(_) => "TEXT",
+                EntityType::MText(_) => "MTEXT",
+                EntityType::ModelPoint(_) => "POINT",
+                _ => "OTHER",
+            };
+            let key = (kind.to_owned(), layer.to_owned());
+            *skipped.entry(key).or_insert(0) += 1;
+        }
+    }
 }
 
 /// Pushes consecutive segments for a polyline vertex list.

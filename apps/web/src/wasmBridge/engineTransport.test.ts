@@ -11,7 +11,7 @@ import {
   tauriInternals,
   type EngineResultMessage,
 } from "./engineTransport";
-import type { SolveFault } from "./workerClient";
+import type { EngineFn, SolveFault } from "./workerClient";
 
 function result(callId: number, fn: string, payload: unknown): EngineResultMessage {
   return { type: "ENGINE_RESULT", callId, fn, result: payload };
@@ -31,7 +31,9 @@ describe("WasmWorkerTransport (M18.06)", () => {
       fn: "buckling_analysis_json",
     });
     // The reply arrives before the call — callId routing resolves it.
-    expect(transport.handleMessage(result(1, "buckling_analysis_json", { modes: [] }))).toBe(true);
+    expect(transport.handleMessage(result(1, "buckling_analysis_json", { modes: [] }))).toBe(
+      true,
+    );
     await expect(promise).resolves.toEqual({ modes: [] });
     expect(transport.inflight).toBe(0);
   });
@@ -56,9 +58,7 @@ describe("WasmWorkerTransport (M18.06)", () => {
     const promise = transport.call("pushover_analysis_json", {}, "{}");
     // A non-ENGINE_RESULT message is not consumed by the transport.
     expect(transport.handleMessage({ type: "DYN_PROGRESS", token: 1 })).toBe(false);
-    transport.handleMessage(
-      result(1, "pushover_analysis_json", { error: "malformed pushover params" }),
-    );
+    transport.handleMessage(result(1, "pushover_analysis_json", { error: "malformed pushover params" }));
     await expect(promise).rejects.toThrow("malformed pushover params");
   });
 
@@ -80,14 +80,13 @@ describe("MockEngineTransport (M18.06 reference mock)", () => {
     const mock = new MockEngineTransport();
     mock
       .reply("buckling_analysis_json", () => ({ modes: [{ lambda_cr: 4.2 }] }))
-      .reply(
-        "migrate_project_json",
-        (payload: unknown) => `migrated-${JSON.stringify(payload).length}`,
-      );
+      .reply("migrate_project_json", (payload: unknown) => `migrated-${JSON.stringify(payload).length}`);
     await expect(mock.call("buckling_analysis_json", {})).resolves.toEqual({
       modes: [{ lambda_cr: 4.2 }],
     });
-    await expect(mock.call("migrate_project_json", { nodes: [1, 2] })).resolves.toBe("migrated-15");
+    await expect(mock.call("migrate_project_json", { nodes: [1, 2] })).resolves.toBe(
+      "migrated-15",
+    );
     expect(mock.calls).toHaveLength(2);
     expect(mock.count("buckling_analysis_json")).toBe(1);
   });
@@ -95,9 +94,7 @@ describe("MockEngineTransport (M18.06 reference mock)", () => {
   it("rejects with the programmed fault message", async () => {
     const mock = new MockEngineTransport();
     mock.fault("storey_drift_json", fault);
-    await expect(mock.call("storey_drift_json", { project: {} })).rejects.toThrow(
-      "unknown section",
-    );
+    await expect(mock.call("storey_drift_json", { project: {} })).rejects.toThrow("unknown section");
   });
 
   it("rejects unknown functions instead of silently answering", async () => {
@@ -125,7 +122,11 @@ describe("transport seam over a client-shaped consumer", () => {
     // A fake worker: echoes every ENGINE_CALL back with a computed reply.
     const onMessage = vi.fn();
     const transport = new WasmWorkerTransport((request) => {
-      const reply = result(request.callId, request.fn, `${String(request.fn)}#${request.callId}`);
+      const reply = result(
+        request.callId,
+        request.fn,
+        `${String(request.fn)}#${request.callId}`,
+      );
       onMessage(reply);
       transport.handleMessage(reply);
     });
@@ -241,13 +242,9 @@ describe("TauriTransport (M18.11 desktop shell)", () => {
     });
     const transport = new TauriTransport(internals);
     const ticks: [number, number][] = [];
-    const reply = await transport.callWithProgress(
-      "build_combinations_v2_json",
-      [{}],
-      (done, total) => {
-        ticks.push([done, total]);
-      },
-    );
+    const reply = await transport.callWithProgress("build_combinations_v2_json", [{}], (done, total) => {
+      ticks.push([done, total]);
+    });
     expect(reply).toEqual({ cases: 5 });
     expect(ticks).toEqual([
       [1, 12],

@@ -602,8 +602,31 @@ pub fn note_document_from_request(
     let cartouche: rdm_note::cartouche::Cartouche =
         serde_json::from_value(request["cartouche"].clone())
             .map_err(|e| rdm_note::NoteError::Serialization(e.to_string()))?;
-    let layout: NoteLayout = serde_json::from_value(request["layout"].clone())
+    // Fallback for empty projet: use project name or default.
+    if cartouche.projet.trim().is_empty() {
+        cartouche.projet = request["project"].as_str().unwrap_or("").to_owned();
+    }
+    if cartouche.projet.trim().is_empty() {
+        cartouche.projet = "Modèle RDM Studio".to_owned();
+    }
+    // Fallback for empty date: use project date or hard-coded default.
+    if cartouche.date.trim().is_empty() {
+        cartouche.date = request["project"].as_str()
+            .map(|p| {
+                // Try to extract a date-like suffix if present.
+                if let Some(captured) = p.trim().rsplit_whitespace().next() {
+                    captured.to_owned()
+                } else {
+                    "2026-12-02".to_owned()
+                }
+            })
+            .unwrap_or_else(|| "2026-12-02".to_owned());
+    }
+    let mut layout: NoteLayout = serde_json::from_value(request["layout"].clone())
         .unwrap_or_else(|_| NoteLayout::default_layout());
+    if layout.chapters.is_empty() {
+        layout = NoteLayout::default_layout();
+    }
     let mut inputs = NoteInputs {
         reactions: serde_json::from_value(request["reactions"].clone()).unwrap_or_default(),
         verdicts: serde_json::from_value(request["verdicts"].clone()).unwrap_or_default(),

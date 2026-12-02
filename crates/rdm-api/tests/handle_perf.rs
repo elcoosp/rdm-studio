@@ -53,6 +53,7 @@ fn grid_frame(nx: usize, ny: usize, nz: usize) -> rdm_model::ProjectFile {
             rho: 7850.0,
             fy: 235e6,
             fu: 360e6,
+            alpha_t: 1.2e-5,
         },
     );
     s.self_weight_enabled = false;
@@ -287,6 +288,7 @@ fn pushover_100_member_witness() -> Structure {
             rho: 7850.0,
             fy: 235e6,
             fu: 360e6,
+            alpha_t: 1.2e-5,
         },
     );
     s.sections.insert(

@@ -880,6 +880,7 @@ mod tests {
                 e: 210e9,
                 fy: 235e6,
                 fu: 360e6,
+                alpha_t: 1.2e-5,
                 g: 80.8e9,
                 nu: 0.3,
                 rho: 7850.0,

@@ -14,8 +14,7 @@ test("20k member viewport frame budget", async ({ page }) => {
     const w = window as unknown as { __rdmBuild20k?: () => void };
     if (typeof w.__rdmBuild20k === "function") w.__rdmBuild20k();
   });
-  await page.waitForTimeout(1200);
-  const fps = await page.evaluate(async () => {
+const fps = await page.evaluate(async () => {
     let frames = 0;
     const start = performance.now();
     await new Promise<void>((resolve) => {

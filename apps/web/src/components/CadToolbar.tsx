@@ -242,9 +242,7 @@ export function CadToolbar(): ReactElement {
         })}
 
         <DropdownMenuRoot>
-          <DropdownMenuTrigger
-            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
-          >
+          <DropdownMenuTrigger className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary">
             <Trans>Plus</Trans>
             <ChevronDown size={13} strokeWidth={1.6} className="text-ink-muted" aria-hidden />
           </DropdownMenuTrigger>
@@ -361,55 +359,54 @@ export function CadToolbar(): ReactElement {
         }
       >
         <div className="space-y-3">
-            <div>
-              <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                <Trans>Dessin &amp; Transformations</Trans>
-              </p>
-              <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
-                {CAD_COMMANDS.slice(0, 7).map((c) => (
-                  <li
-                    key={c.id}
-                    className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary"
-                  >
-                    <span>{c.label}</span>
-                    <Kbd className="font-data px-2 py-0.5 text-[11px]">{c.shortcut}</Kbd>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                <Trans>Sélection, Magnétisme &amp; Vue</Trans>
-              </p>
-              <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
-                {CAD_COMMANDS.slice(7).map((c) => (
-                  <li
-                    key={c.id}
-                    className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary"
-                  >
-                    <span>{c.label}</span>
-                    <Kbd className="font-data px-2 py-0.5 text-[11px]">{c.shortcut}</Kbd>
-                  </li>
-                ))}
-                <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
-                  <span>{t`Accrochage polaire (15°)`}</span>
-                  <Kbd className="font-data px-2 py-0.5 text-[11px]">
-                    {`Shift · ${Math.round(snapPolar({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }).x * 15)}°`}
-                  </Kbd>
+          <div>
+            <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+              <Trans>Dessin &amp; Transformations</Trans>
+            </p>
+            <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
+              {CAD_COMMANDS.slice(0, 7).map((c) => (
+                <li
+                  key={c.id}
+                  className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary"
+                >
+                  <span>{c.label}</span>
+                  <Kbd className="font-data px-2 py-0.5 text-[11px]">{c.shortcut}</Kbd>
                 </li>
-                <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
-                  <span>{t`Cadrer la structure`}</span>
-                  <Kbd className="font-data px-2 py-0.5 text-[11px]">F</Kbd>
-                </li>
-                <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
-                  <span>{t`Palette de commandes`}</span>
-                  <Kbd className="font-data px-2 py-0.5 text-[11px]">⌘K</Kbd>
-                </li>
-              </ul>
-            </div>
+              ))}
+            </ul>
           </div>
 
+          <div>
+            <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+              <Trans>Sélection, Magnétisme &amp; Vue</Trans>
+            </p>
+            <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
+              {CAD_COMMANDS.slice(7).map((c) => (
+                <li
+                  key={c.id}
+                  className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary"
+                >
+                  <span>{c.label}</span>
+                  <Kbd className="font-data px-2 py-0.5 text-[11px]">{c.shortcut}</Kbd>
+                </li>
+              ))}
+              <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
+                <span>{t`Accrochage polaire (15°)`}</span>
+                <Kbd className="font-data px-2 py-0.5 text-[11px]">
+                  {`Shift · ${Math.round(snapPolar({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }).x * 15)}°`}
+                </Kbd>
+              </li>
+              <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
+                <span>{t`Cadrer la structure`}</span>
+                <Kbd className="font-data px-2 py-0.5 text-[11px]">F</Kbd>
+              </li>
+              <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
+                <span>{t`Palette de commandes`}</span>
+                <Kbd className="font-data px-2 py-0.5 text-[11px]">⌘K</Kbd>
+              </li>
+            </ul>
+          </div>
+        </div>
       </StudioModal>
     </div>
   );

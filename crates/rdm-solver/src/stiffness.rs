@@ -573,12 +573,39 @@ pub fn point_local_vector(
     // so its Hermite shape functions carry the opposite sign.
     v[(4, 0)] = -local[2] * nz2;
     v[(10, 0)] = -local[2] * nz4;
-    // Point moments applied on the span: linear transfer (free vectors).
-    v[(4, 0)] += local[4] * li;
-    v[(10, 0)] += local[4] * a;
-    v[(5, 0)] += local[5] * li;
-    v[(11, 0)] += local[5] * a;
+    let dnz = timoshenko_hermite_derivative(a, phi_z, length);
+    v[(1, 0)] += local[5] * dnz[0];
+    v[(5, 0)] += local[5] * dnz[1];
+    v[(7, 0)] += local[5] * dnz[2];
+    v[(11, 0)] += local[5] * dnz[3];
+    let dny = timoshenko_hermite_derivative(a, phi_y, length);
+    v[(2, 0)] -= local[4] * dny[0];
+    v[(4, 0)] -= local[4] * dny[1];
+    v[(8, 0)] -= local[4] * dny[2];
+    v[(10, 0)] -= local[4] * dny[3];
     v
+}
+
+#[must_use]
+pub fn timoshenko_hermite_derivative(a: f64, phi: f64, l: f64) -> [f64; 4] {
+    if l <= 0.0 {
+        return [0.0; 4];
+    }
+    if phi <= 0.0 {
+        return [
+            (-6.0 * a + 6.0 * a * a) / l,
+            1.0 - 4.0 * a + 3.0 * a * a,
+            (6.0 * a - 6.0 * a * a) / l,
+            -2.0 * a + 3.0 * a * a,
+        ];
+    }
+    let d = 1.0 + phi;
+    [
+        (6.0 * a * a - 6.0 * a - phi) / (d * l),
+        (3.0 * a * a - (4.0 + phi) * a + 1.0 + phi / 2.0) / d,
+        (-6.0 * a * a + 6.0 * a + phi) / (d * l),
+        (3.0 * a * a - (2.0 - phi) * a - phi / 2.0) / d,
+    ]
 }
 
 #[cfg(test)]

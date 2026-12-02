@@ -152,6 +152,7 @@ fn report(name: &str) {
 }
 
 fn main() {
+    // R5-ratified: CLI default — absent scenario arg runs the "all" suite.
     let scenario = std::env::args().nth(1).unwrap_or_else(|| "all".to_owned());
     match scenario.as_str() {
         "static-10k" => {
@@ -250,6 +251,7 @@ fn main() {
                             [1.0, 0.0, 0.0],
                         )
                         .map_err(|e| format!("add quad24 failed: {e}"))
+                        // R5-ratified: CLI tool — surface the error and exit nonzero.
                         .unwrap_or_else(|msg| {
                             eprintln!("{msg}");
                             std::process::exit(1);

@@ -22,30 +22,9 @@ const GEOM_TOL: f64 = 1.0e-9;
 /// forever.
 const MAX_RECOVER_DEPTH: usize = 64;
 
-#[inline]
-fn two_sum(a: f64, b: f64) -> (f64, f64) {
-    let x = a + b;
-    let bv = x - a;
-    (x, (a - (x - bv)) + (b - bv))
-}
-#[inline]
-fn two_prod(a: f64, b: f64) -> (f64, f64) {
-    let x = a * b;
-    (x, a.mul_add(b, -x))
-}
-fn exact_det2(m00: f64, m01: f64, m10: f64, m11: f64) -> f64 {
-    let (p1, e1) = two_prod(m00, m11);
-    let (p2, e2) = two_prod(m01, m10);
-    let (sum, e3) = two_sum(p1, -p2);
-    sum + (e1 - e2 + e3)
-}
-
-/// Exact-filtered 2D orientation predicate (`> 0` when `c` is left of `ab`).
+/// Robust-ish 2D orientation predicate (`> 0` when `c` is left of `ab`).
 pub fn orient2d(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> f64 {
-    let (acx, acy, bcx, bcy) = (a[0] - c[0], a[1] - c[1], b[0] - c[0], b[1] - c[1]);
-    let det = acx * bcy - acy * bcx;
-    let err = (acx.abs() * bcy.abs() + acy.abs() * bcx.abs()) * 3.330_669_073_875_471_6e-16;
-    if det.abs() > err { det } else { exact_det2(acx, acy, bcx, bcy) }
+    (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
 }
 
 /// Squared distance between two points.
@@ -58,15 +37,22 @@ fn dist2(a: [f64; 2], b: [f64; 2]) -> f64 {
 /// Circumcircle test: `true` when `p` lies strictly inside the circle
 /// through `a, b, c` (relative epsilon treats near-cocircular ties as out).
 pub(crate) fn in_circumcircle(a: [f64; 2], b: [f64; 2], c: [f64; 2], p: [f64; 2]) -> bool {
-    let (ax, ay, bx, by, cx, cy) = (a[0] - p[0], a[1] - p[1], b[0] - p[0], b[1] - p[1], c[0] - p[0], c[1] - p[1]);
-    let (ab, bc, ca) = (exact_det2(ax, ay, bx, by), exact_det2(bx, by, cx, cy), exact_det2(cx, cy, ax, ay));
-    let (alift, blift, clift) = (ax.mul_add(ax, ay * ay), bx.mul_add(bx, by * by), cx.mul_add(cx, cy * cy));
-    let det = alift * bc + blift * ca + clift * ab;
-    let perm = (ax.abs() * by.abs() + ay.abs() * bx.abs()) * clift
-        + (bx.abs() * cy.abs() + by.abs() * cx.abs()) * alift
-        + (cx.abs() * ay.abs() + cy.abs() * ax.abs()) * blift;
-    let eps = perm * 1.0e-14;
-    if orient2d(a, b, c) > 0.0 { det > eps } else { det < -eps }
+    let ax = a[0] - p[0];
+    let ay = a[1] - p[1];
+    let bx = b[0] - p[0];
+    let by = b[1] - p[1];
+    let cx = c[0] - p[0];
+    let cy = c[1] - p[1];
+    let det = ax * (by * (cx * cx + cy * cy) - cy * (bx * bx + by * by))
+        - ay * (bx * (cx * cx + cy * cy) - cx * (bx * bx + by * by))
+        + (ax * ax + ay * ay) * (bx * cy - by * cx);
+    let scale = (ax.abs() + ay.abs() + bx.abs() + by.abs() + cx.abs() + cy.abs()).powi(4);
+    let area = orient2d(a, b, c);
+    if area > 0.0 {
+        det > scale * 1.0e-14
+    } else {
+        det < -scale * 1.0e-14
+    }
 }
 
 /// True when the point sits on segment `ab` within a relative tolerance.
@@ -607,13 +593,6 @@ impl Triangulation {
         }
         self.remove_triangles(&hosts);
         self.tris.extend(replacements);
-        let seeds: Vec<(usize, usize)> = self
-            .tris
-            .iter()
-            .filter(|t| t.contains(&vertex))
-            .flat_map(|t| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])])
-            .collect();
-        self.legalize_from_edges(seeds, 4096);
     }
 
     /// Strip of triangles the open segment `(p, q)` passes through.

@@ -11,6 +11,15 @@ use rdm_shell::{
     recover_surface_fields, surface_area,
 };
 
+use crate::support::{ApiFault, ApiFaultKind, ApiResult};
+
+/// M22-audit R3 (Part 4): wraps a stringly-typed shell error as a typed
+/// `ApiFaultKind::Surface` so the surface solve surfaces a typed fault at
+/// the boundary instead of an opaque `String`.
+fn surface_fault(message: String) -> ApiFault {
+    ApiFault::new(ApiFaultKind::Surface, message)
+}
+
 // ---------------------------------------------------------------------------
 // 2D FEM (plane stress/strain + DKT plate, M13.3)
 // ---------------------------------------------------------------------------
@@ -167,9 +176,9 @@ pub type SurfaceLoadKind = rdm_model::SurfaceLoadKind;
 ///
 /// Returns a fault message on validation, meshing, assembly or
 /// factorization failures.
-pub fn solve_surface_structure(spec_json: &str) -> Result<SurfaceReport, String> {
-    let spec: SurfaceSpec =
-        serde_json::from_str(spec_json).map_err(|e| format!("surface spec JSON: {e}"))?;
+pub fn solve_surface_structure(spec_json: &str) -> ApiResult<SurfaceReport> {
+    let spec: SurfaceSpec = serde_json::from_str(spec_json)
+        .map_err(|e| surface_fault(format!("surface spec JSON: {e}")))?;
     let surface = Surface {
         id: 1,
         polygon: spec.polygon.clone(),
@@ -182,9 +191,9 @@ pub fn solve_surface_structure(spec_json: &str) -> Result<SurfaceReport, String>
     };
     let issues = rdm_model::validate_surface_all(&surface);
     if let Some(first) = issues.first() {
-        return Err(format!("surface invalid: {first}"));
+        return Err(surface_fault(format!("surface invalid: {first}")));
     }
-    let mesh = mesh_surface(&surface)?;
+    let mesh = mesh_surface(&surface).map_err(surface_fault)?;
     let material = ElasticMaterial {
         e: spec.material.e,
         nu: spec.material.nu,
@@ -194,12 +203,12 @@ pub fn solve_surface_structure(spec_json: &str) -> Result<SurfaceReport, String>
     for q in &mesh.quads {
         model
             .add_quad24(*q, material, spec.thickness, [1.0, 0.0, 0.0])
-            .map_err(|e| format!("quad: {e}"))?;
+            .map_err(|e| surface_fault(format!("quad: {e}")))?;
     }
     for t in &mesh.tris {
         model
             .add_tri18(*t, material, spec.thickness, [1.0, 0.0, 0.0])
-            .map_err(|e| format!("tri: {e}"))?;
+            .map_err(|e| surface_fault(format!("tri: {e}")))?;
     }
     let loads: Vec<SurfaceLoad> = spec
         .loads
@@ -221,34 +230,36 @@ pub fn solve_surface_structure(spec_json: &str) -> Result<SurfaceReport, String>
         &loads,
         1,
         spec.material.alpha_t,
-    )?;
+    )
+    .map_err(surface_fault)?;
     // M22-audit R3: surface supports are an explicit modelling decision,
     // never a guess. An out-of-range node id is rejected (a typo'd support
     // must not become a free node), and an empty support set is rejected
     // rather than silently locking "the first four nodes" — the caller
     // supplies a support template (e.g. the four corners) explicitly.
     if spec.supports.is_empty() {
-        return Err(
+        return Err(ApiFault::invalid_model(
             "surface invalid: no supports supplied — the support set must be \
              declared explicitly (auto-supports were removed in M22-audit R3)"
                 .to_owned(),
-        );
+        ));
     }
     for (node, _locked) in &spec.supports {
         if *node >= mesh.nodes.len() {
-            return Err(format!(
+            return Err(ApiFault::invalid_model(format!(
                 "surface invalid: support node {node} is out of range \
                  (mesh has {} nodes)",
                 mesh.nodes.len()
-            ));
+            )));
         }
     }
     for (node, locked) in &spec.supports {
         model.lock_node(*node, *locked);
     }
-    let solution = model.solve().map_err(|e| e.to_string())?;
+    let solution = model.solve().map_err(|e| surface_fault(e.to_string()))?;
     let elements: Vec<ShellElementRef> = model.elements.clone();
-    let fields = recover_surface_fields(mesh.nodes.len(), &elements, &solution, spec.thickness)?;
+    let fields = recover_surface_fields(mesh.nodes.len(), &elements, &solution, spec.thickness)
+        .map_err(surface_fault)?;
     let mut nodes = Vec::with_capacity(mesh.nodes.len() * 3);
     for n in &mesh.nodes {
         nodes.extend_from_slice(n);
@@ -349,6 +360,39 @@ mod surface_tests {
             "material": {"e": 30.0e9, "nu": 0.2, "rho": 2400.0}
         }"#;
         let err = solve_surface_structure(spec).expect_err("rejects bow-tie");
-        assert!(err.contains("self-intersection"), "{err}");
+        assert!(err.message.contains("self-intersection"), "{}", err.message);
+    }
+
+    /// M22-audit R3 (Part 4): an empty support set returns a typed
+    /// `ApiFaultKind::InvalidModel` (never a silent auto-support guess).
+    #[test]
+    fn empty_supports_returns_typed_fault() {
+        let spec = r#"{
+            "polygon": [[0,0,0],[2,0,0],[2,2,0],[0,2,0]],
+            "thickness": 0.15,
+            "material": {"e": 30.0e9, "nu": 0.2, "rho": 2400.0},
+            "mesh_size": 0.25,
+            "supports": []
+        }"#;
+        let err = solve_surface_structure(spec).expect_err("empty supports");
+        assert_eq!(err.kind, ApiFaultKind::InvalidModel);
+        assert!(err.message.contains("no supports"), "{}", err.message);
+    }
+
+    /// M22-audit R3 (Part 4): an out-of-range support node id returns a
+    /// typed `ApiFaultKind::InvalidModel` (a typo'd support must not become a
+    /// free node).
+    #[test]
+    fn out_of_range_support_returns_typed_fault() {
+        let spec = r#"{
+            "polygon": [[0,0,0],[2,0,0],[2,2,0],[0,2,0]],
+            "thickness": 0.15,
+            "material": {"e": 30.0e9, "nu": 0.2, "rho": 2400.0},
+            "mesh_size": 0.25,
+            "supports": [[999, [true, true, true, false, false, false]]]
+        }"#;
+        let err = solve_surface_structure(spec).expect_err("out-of-range support");
+        assert_eq!(err.kind, ApiFaultKind::InvalidModel);
+        assert!(err.message.contains("out of range"), "{}", err.message);
     }
 }

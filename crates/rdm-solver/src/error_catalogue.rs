@@ -196,6 +196,9 @@ mod tests {
         ];
         for err in &solve_errors {
             let kind = err.fault_kind();
+            // R5-ratified: build-time invariant check — every SolveError kind
+            // must map to a guide entry; panic on an unmapped kind is the
+            // intended developer assertion, not runtime physics.
             let entry = guide(kind).unwrap_or_else(|| {
                 panic!("SolveError variant `{err}` maps to unmapped kind `{kind}`")
             });

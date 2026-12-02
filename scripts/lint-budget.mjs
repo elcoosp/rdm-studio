@@ -34,25 +34,25 @@ const BASELINE = {
   // cut `tsAsCasts` 169 → 149; the `pdfBetChapters.ts` de-fabrication
   // (reactions/forces/displacements read from `SolveReport` directly) and
   // the `ViewportLabels` reaction-recombination removal cut `??`/`?.`.
-  tsAsCasts: 148, // `as X` (excl. `as const`, `as unknown as` double-casts)
+  tsAsCasts: 146, // `as X` (excl. `as const`, `as unknown as` double-casts)
   tsAsUnknownAs: 16, // `as unknown as` double-casts (boundary laundering)
   tsNullishFallback: 704, // `??` fallbacks (silent data fabrication)
-  tsOptionalChain: 411, // `?.` optional chains (symptom of untyped payloads)
+  tsOptionalChain: 406, // `?.` optional chains (symptom of untyped payloads)
   // Rust fabrication/panic hygiene (prod, lib targets only)
   // M22-audit R5 (Part 3): the physics-fabrication `unwrap_or(0.0)` sites on
   // solver-output vectors (`moving_loads` My/Vz/N, `buckling` axial,
   // `static_solve` beam_length) converted to typed faults → 163 → 158.
-  rustUnwrapOr: 161, // `unwrap_or*` silent defaults in WASM-reachable crates
-  rustMapErrToString: 40, // `map_err(|e| e.to_string())` stringly-typed errors
+  rustUnwrapOr: 156, // `unwrap_or*` silent defaults in WASM-reachable crates
+  rustMapErrToString: 39, // `map_err(|e| e.to_string())` stringly-typed errors
   // panic-family + .expect/.unwrap in WASM-reachable lib targets. The
   // hardening pass fixes the S1 audit sites; the clippy `deny` lints in
   // Cargo.toml enforce zero in non-test lib code. This budget ratchets the
   // residual test-adjacent count down as crates are cleaned.
   rustPanicFamilyWasmReachable: 24, // panic!/unreachable!/todo! (incl. cfg(test) noise)
-  rustExpectWasmReachable: 499, // .expect() (incl. cfg(test) noise)
+  rustExpectWasmReachable: 505, // .expect() (incl. cfg(test) noise)
   rustUnwrapWasmReachable: 27, // .unwrap() (incl. cfg(test) noise)
   // Hardcoded-conversion budget in Web (M22-audit S3 "formatting/units anarchy")
-  webToFixed: 246, // `.toFixed(` raw numeric formatting
+  webToFixed: 26, // `.toFixed(` raw numeric formatting
   webRawMultipliers: 0, // bare `*1e3` / `*1000` / `*1e6` unit conversions
 };
 

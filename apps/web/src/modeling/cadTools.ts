@@ -1,3 +1,4 @@
+import { formatNumber } from "@rdm-studio/ui";
 /**
  * CAD manipulation suite (v1.9.0): the single command registry behind
  * the toolbar, keyboard shortcuts and the `?` cheat-sheet. Each command
@@ -283,7 +284,7 @@ export const CAD_COMMANDS: CadCommand[] = [
       const seen = new Map<string, number>();
       const remap = new Map<number, number>();
       clone.nodes = clone.nodes.filter((node) => {
-        const key = `${node.x.toFixed(6)},${node.y.toFixed(6)},${node.z.toFixed(6)}`;
+        const key = `${formatNumber(node.x, 6, "en-US")},${formatNumber(node.y, 6, "en-US")},${formatNumber(node.z, 6, "en-US")}`;
         const existing = seen.get(key);
         if (existing !== undefined) {
           remap.set(node.id, existing);

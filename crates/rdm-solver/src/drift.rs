@@ -104,6 +104,8 @@ pub fn interstorey_drift(
             elevation: top.elevation,
             name: top
                 .name
+                // R5-ratified: optional storey name falls back to an
+                // elevation-derived label (absent → default display name).
                 .clone()
                 .unwrap_or_else(|| format!("Z = {:.2} m", top.elevation)),
             storey_height_m: h,

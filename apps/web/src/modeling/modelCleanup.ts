@@ -1,4 +1,5 @@
 import type { BeamData, LoadData, NodeData, ProjectData, SupportData } from "@/state/projectStore";
+import { formatNumber } from "@rdm-studio/ui";
 
 /**
  * M9.1 — 1-Click Topological Cleanup ("Compacter / Nettoyer le modèle",
@@ -427,7 +428,7 @@ export function splitIntersectingBeams(project: ProjectData, tolM = 1e-4): Split
   const junctions = new Map<string, { id: number; x: number; y: number; z: number }>();
   let nextJunctionId = nextNodeId(nodes);
   const junctionIdAt = (x: number, y: number, z: number): number => {
-    const key = `${x.toFixed(6)},${y.toFixed(6)},${z.toFixed(6)}`;
+    const key = `${formatNumber(x, 6, "en-US")},${formatNumber(y, 6, "en-US")},${formatNumber(z, 6, "en-US")}`;
     const existing = junctions.get(key);
     if (existing !== undefined) {
       return existing.id;

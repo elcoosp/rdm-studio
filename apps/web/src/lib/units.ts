@@ -1,8 +1,16 @@
+import { formatNumber } from "@rdm-studio/ui";
 /**
  * Display unit conversions (SI -> engineering display units).
  *
  * The entire Rust/WASM core is strict SI (m, N, Pa); conversions live
  * EXCLUSIVELY in this module per ARCHITECTURE.md section 2 pillar rules.
+ *
+ * M22-audit R4 (Part 4): the canonical engineering display contract is a
+ * deterministic dot decimal (`-3.27 mm`, not a locale comma) — the same
+ * shape the prior `toFixed` produced and that CSV / export / golden-string
+ * consumers depend on. `formatNumber` is therefore pinned to `"en-US"`;
+ * locale-aware rendering for the FR UI is applied at the component layer via
+ * `formatFrNumber` / the default-locale `formatNumber`, not here.
  */
 
 export const MM_PER_M = 1000;
@@ -23,25 +31,25 @@ export function paToMpa(pa: number): number {
 
 /** Formats a displacement (m) as millimetres with a fixed precision. */
 export function formatMm(m: number, digits = 2): string {
-  return `${mToMm(m).toFixed(digits)} mm`;
+  return `${formatNumber(mToMm(m), digits, "en-US")} mm`;
 }
 
 /** Formats a force (N) as kilonewtons. */
 export function formatKn(n: number, digits = 1): string {
-  return `${nToKn(n).toFixed(digits)} kN`;
+  return `${formatNumber(nToKn(n), digits, "en-US")} kN`;
 }
 
 /** Formats a bending moment (N.m) as kilonewton-metres. */
 export function formatKnm(nm: number, digits = 1): string {
-  return `${nToKn(nm).toFixed(digits)} kN·m`;
+  return `${formatNumber(nToKn(nm), digits, "en-US")} kN·m`;
 }
 
 /** Formats a stress (Pa) as megapascals. */
 export function formatMpa(pa: number, digits = 1): string {
-  return `${paToMpa(pa).toFixed(digits)} MPa`;
+  return `${formatNumber(paToMpa(pa), digits, "en-US")} MPa`;
 }
 
 /** Formats a dimensionless utilisation ratio. */
 export function formatRatio(ratio: number): string {
-  return ratio.toFixed(2);
+  return formatNumber(ratio, 2, "en-US");
 }

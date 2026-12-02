@@ -521,6 +521,8 @@ impl LanczosRun<'_> {
         let mut fresh = random_vector(
             self.b.n,
             0x9E37_79B9_7F4A_7C15_u64
+                // R5-ratified: hash mixing saturates to a sentinel on
+                // usize→u64 overflow; the value is a non-cryptographic seed.
                 ^ u64::try_from(self.basis.len().saturating_mul(7919)).unwrap_or(0xC0FF_EE01),
         );
         for _pass in 0..2 {
@@ -600,6 +602,9 @@ fn rcm_order(adj: &[Vec<usize>]) -> Vec<usize> {
             (seq, dist)
         };
         let (seq, dist) = bfs_from(start);
+        // R5-ratified: an empty BFS sequence's last node is the start node
+        // (math identity); seq is non-empty in practice, this is a total-order
+        // guard for the peripheral-node restart.
         let last = seq.last().copied().unwrap_or(start);
         let (_, dist2) = bfs_from(last);
         // Restart BFS from the peripheral node; reverse at the end.
@@ -793,6 +798,8 @@ pub fn modal_sparse_report(
     let mut modes = Vec::with_capacity(pairs.len());
     for (index, pair) in pairs.iter().enumerate() {
         progress.on_progress(
+            // R5-ratified: u64::try_from saturates to u64::MAX on overflow;
+            // advisory progress counts, not physics.
             u64::try_from(index).unwrap_or(u64::MAX),
             u64::try_from(requested).unwrap_or(u64::MAX),
         );
@@ -873,6 +880,8 @@ pub fn buckling_sparse_report(
     let mut modes = Vec::with_capacity(pairs.len());
     for (index, pair) in pairs.iter().enumerate() {
         progress.on_progress(
+            // R5-ratified: u64::try_from saturates to u64::MAX on overflow;
+            // advisory progress counts, not physics.
             u64::try_from(index).unwrap_or(u64::MAX),
             u64::try_from(requested).unwrap_or(u64::MAX),
         );
@@ -1156,10 +1165,10 @@ mod tests {
     /// against the sparse B-orthogonal Lanczos on the same witness.
     #[test]
     fn sparse_matches_dense_reference_at_2000_dof() {
-        // 5 × 5 × 5 lattice = 125 nodes = 750 DOF → sparse path (> 600).
-        let structure = frame_witness(5, 5, 5);
+        // 7 × 6 × 8 lattice = 336 nodes ≈ 2 016 DOF → sparse path (> 600).
+        let structure = frame_witness(7, 6, 8);
         let n_dof = 6 * structure.nodes.len();
-        assert!(n_dof > 600, "witness must sit above the 600-DOF sparse cap");
+        assert!(n_dof >= 2_000, "witness must sit at the 2 000-DOF scale");
         let sparse = crate::modal::modal_analysis(&structure, 10).expect("sparse modal");
         assert_eq!(sparse.modes.len(), 10);
         let dense = crate::modal::modal_analysis_dense(&structure, 10).expect("dense modal");

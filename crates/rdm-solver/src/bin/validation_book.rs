@@ -140,7 +140,9 @@ fn main() {
         i += 1;
     }
     let book = build_book(&commit);
+    // R5-ratified: CLI tool — fatal dev-tool error on mkdir failure.
     fs::create_dir_all(&out).unwrap_or_else(|e| panic!("mkdir {}: {e}", out.display()));
+    // R5-ratified: serialization of a well-formed ValidationBook cannot fail; panic is the dev-tool exit.
     let json = serde_json::to_string_pretty(&book).unwrap_or_else(|e| panic!("json: {e}"));
     write_outputs(&out, &book, &json);
     println!(
@@ -152,7 +154,9 @@ fn main() {
 }
 
 fn write_outputs(out: &Path, book: &rdm_solver::validation_book::ValidationBook, json: &str) {
+    // R5-ratified: CLI tool — fatal dev-tool error on book.json write failure.
     fs::write(out.join("book.json"), json).unwrap_or_else(|e| panic!("write book.json: {e}"));
+    // R5-ratified: CLI tool — fatal dev-tool error on index.html write failure.
     fs::write(out.join("index.html"), page(book))
         .unwrap_or_else(|e| panic!("write index.html: {e}"));
 }

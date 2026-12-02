@@ -415,735 +415,686 @@ function ensureSession(): ModelSession {
   return session;
 }
 
-/** M22-audit: posts a structured `{ kind: "Fault", message }` reply on the
- * lane the request arrived on, so a thrown error NEVER leaves the caller's
- * Promise hanging forever. The queue-based lanes share `SOLVE_FAULT` (the
- * client rejects its head pending on any `*_FAULT`); the priority lanes
- * carry their own fault message. */
-function postFault(request: WorkerRequest, error: unknown): void {
-  const message = error instanceof Error ? error.message : String(error);
-  const fault = { kind: "Fault", message };
-  switch (request.type) {
-    case "ENGINE_CALL":
-      self.postMessage({
-        type: "ENGINE_RESULT",
-        callId: request.callId,
-        fn: request.fn,
-        result: fault,
-      });
-      return;
-    case "LIVE_SOLVE":
-      self.postMessage({ type: "LIVE_FAULT", token: request.token, fault });
-      return;
-    case "SOLVE_CASE_RHS":
-      self.postMessage({ type: "CASE_FAULT", token: request.token, fault });
-      return;
-    case "VALIDATION_SUITE":
-      // No dedicated fault lane — resolve to an empty suite (fail-safe).
-      self.postMessage({ type: "VALIDATION_RESULT", results: [] });
-      return;
-    case "DYN_TIME_HISTORY":
-      self.postMessage({ type: "DYN_FAULT", token: request.token, fault });
-      return;
-    case "NOTE_COMMAND":
-      self.postMessage({
-        type: "NOTE_COMMAND_FAULT",
-        command: request.command,
-        fault,
-      });
-      return;
-    case "CANCEL_SOLVE":
-    case "CANCEL_DYN":
-      return;
-    default:
-      // Queue-based lane: the client rejects the head request on SOLVE_FAULT.
-      self.postMessage({ type: "SOLVE_FAULT", fault });
-      return;
-  }
-}
-
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
-  try {
-    await ensureReady();
-    if (request.type === "CANCEL_SOLVE") {
-      liveToken = 0;
-      ensureSession().cancel();
+  await ensureReady();
+  if (request.type === "CANCEL_SOLVE") {
+    liveToken = 0;
+    ensureSession().cancel();
+    return;
+  }
+  if (request.type === "LIVE_SOLVE") {
+    liveToken = request.token;
+    const session = ensureSession();
+    const applied: void | { kind?: string } = session.apply_delta(
+      serializeProjectForWasm(request.project),
+    ) as unknown as void | { kind?: string };
+    if (applied !== undefined && applied.kind === "Fault") {
+      self.postMessage({ type: "LIVE_FAULT", token: request.token, fault: applied });
       return;
     }
-    if (request.type === "LIVE_SOLVE") {
-      liveToken = request.token;
-      const session = ensureSession();
-      const applied: void | { kind?: string } = session.apply_delta(
-        serializeProjectForWasm(request.project),
-      ) as unknown as void | { kind?: string };
-      if (applied !== undefined && applied.kind === "Fault") {
-        self.postMessage({ type: "LIVE_FAULT", token: request.token, fault: applied });
-        return;
-      }
-      const ok: boolean | { kind?: string } = session.solve_session() as unknown as boolean;
-      // Latest-wins: a newer request superseded this pass.
-      if (liveToken !== request.token) {
-        return;
-      }
-      if (ok !== true) {
-        self.postMessage({
-          type: "LIVE_FAULT",
-          token: request.token,
-          fault: ok as unknown as Record<string, string>,
-        });
-        return;
-      }
-      self.postMessage({ type: "LIVE_RESULT", token: request.token });
+    const ok: boolean | { kind?: string } = session.solve_session() as unknown as boolean;
+    // Latest-wins: a newer request superseded this pass.
+    if (liveToken !== request.token) {
       return;
     }
-    if (request.type === "SOLVE_CASE_RHS") {
-      const session = ensureSession();
-      if (!session.has_cached_solve()) {
-        self.postMessage({
-          type: "CASE_FAULT",
-          token: request.token,
-          fault: { kind: "Fault", message: "no cached solve" },
-        });
-        return;
-      }
-      const weights = request.weights.map((w) => `["${w.case}", ${w.weight}]`).join(",");
-      // Case codes map onto the LoadCase enum spellings.
-      const result = session.solve_case_rhs(
-        `[${weights}]`
-          .replaceAll('"G"', '"Permanent"')
-          .replaceAll('"Q"', '"Variable"')
-          .replaceAll('"W"', '"Wind"')
-          .replaceAll('"S"', '"Snow"')
-          .replaceAll('"Acc"', '"Acceleration"'),
-      );
-      if ((result as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "CASE_FAULT", token: request.token, fault: result });
-        return;
-      }
-      if (liveToken !== 0 && request.token !== liveToken) {
-        return;
-      }
-      self.postMessage({ type: "CASE_RESULT", token: request.token, response: result });
+    if (ok !== true) {
+      self.postMessage({
+        type: "LIVE_FAULT",
+        token: request.token,
+        fault: ok as unknown as Record<string, string>,
+      });
       return;
     }
-    if (request.type === "VALIDATION_SUITE") {
-      const results = run_validation_suite();
-      self.postMessage({ type: "VALIDATION_RESULT", results });
+    self.postMessage({ type: "LIVE_RESULT", token: request.token });
+    return;
+  }
+  if (request.type === "SOLVE_CASE_RHS") {
+    const session = ensureSession();
+    if (!session.has_cached_solve()) {
+      self.postMessage({
+        type: "CASE_FAULT",
+        token: request.token,
+        fault: { kind: "Fault", message: "no cached solve" },
+      });
       return;
     }
-    if (request.type === "ENGINE_CALL") {
-      const args = request.args as unknown[];
-      let result: unknown;
-      try {
-        switch (request.fn) {
-          case "model_doctor_findings":
-            result = model_doctor_findings(serializeProjectForWasm(args[0]));
-            break;
-          case "nomenclature_rows":
-            result = nomenclature_rows(serializeProjectForWasm(args[0]));
-            break;
-          case "paint_schedule_rows":
-            result = paint_schedule_rows(serializeProjectForWasm(args[0]));
-            break;
-          case "weights_by_level_payload":
-            result = weights_by_level_payload(serializeProjectForWasm(args[0]));
-            break;
-          case "parse_command_coordinate":
-            result = parse_command_coordinate(
+    const weights = request.weights.map((w) => `["${w.case}", ${w.weight}]`).join(",");
+    // Case codes map onto the LoadCase enum spellings.
+    const result = session.solve_case_rhs(
+      `[${weights}]`
+        .replaceAll('"G"', '"Permanent"')
+        .replaceAll('"Q"', '"Variable"')
+        .replaceAll('"W"', '"Wind"')
+        .replaceAll('"S"', '"Snow"')
+        .replaceAll('"Acc"', '"Acceleration"'),
+    );
+    if ((result as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "CASE_FAULT", token: request.token, fault: result });
+      return;
+    }
+    if (liveToken !== 0 && request.token !== liveToken) {
+      return;
+    }
+    self.postMessage({ type: "CASE_RESULT", token: request.token, response: result });
+    return;
+  }
+  if (request.type === "VALIDATION_SUITE") {
+    const results = run_validation_suite();
+    self.postMessage({ type: "VALIDATION_RESULT", results });
+    return;
+  }
+  if (request.type === "ENGINE_CALL") {
+    const args = request.args as unknown[];
+    let result: unknown;
+    try {
+      switch (request.fn) {
+        case "model_doctor_findings":
+          result = model_doctor_findings(serializeProjectForWasm(args[0]));
+          break;
+        case "nomenclature_rows":
+          result = nomenclature_rows(serializeProjectForWasm(args[0]));
+          break;
+        case "paint_schedule_rows":
+          result = paint_schedule_rows(serializeProjectForWasm(args[0]));
+          break;
+        case "weights_by_level_payload":
+          result = weights_by_level_payload(serializeProjectForWasm(args[0]));
+          break;
+        case "parse_command_coordinate":
+          result = parse_command_coordinate(
+            args[0] as string,
+            args[1] as number[],
+            args[2] as number[],
+          );
+          break;
+        case "suggest_layer_sections":
+          result = suggest_layer_sections(JSON.stringify(args[0]));
+          break;
+        case "shortcut_conflicts":
+          result = shortcut_conflicts(JSON.stringify(args[0]));
+          break;
+        case "import_dxf_v2_report":
+          result = import_dxf_v2_report(args[0] as Uint8Array);
+          break;
+        case "build_combinations_v2_json":
+          result = build_combinations_v2_json(serializeProjectForWasm(args[0]));
+          break;
+        case "member_calc_trace":
+          result = member_calc_trace(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0);
+          break;
+        case "compute_envelopes_json":
+          result = compute_envelopes_json(serializeProjectForWasm(args[0]));
+          break;
+        case "custom_section_preview":
+          result = custom_section_preview(
+            args[0] as string,
+            args[1] as number,
+            args[2] as number,
+            args[3] as number,
+            args[4] as number,
+          );
+          break;
+        case "generate_env_loads_json":
+          result = generate_env_loads_json(
+            args[0] as string,
+            args[1] as number,
+            args[2] as number,
+            args[3] as number,
+          );
+          break;
+        case "optimize_sections_json":
+          result = optimize_sections_json(
+            serializeProjectForWasm(args[0]),
+            JSON.stringify(args[1]),
+          );
+          break;
+        case "buckling_analysis_json":
+          result = buckling_analysis_json(
+            serializeProjectForWasm(args[0]),
+            (args[1] as number) ?? 4,
+          );
+          break;
+        case "fire_check_json":
+          result = fire_check_json(args[0] as number, args[1] as number, args[2] as number);
+          break;
+        case "hall_template_json":
+          result = hall_template_json(
+            args[0] as number,
+            args[1] as number,
+            args[2] as number,
+            args[3] as number,
+          );
+          break;
+        case "select_purlin_json":
+          result = select_purlin_json(args[0] as number, args[1] as number, args[2] as number);
+          break;
+        case "semi_rigid_sway_stiffness_json":
+          result = semi_rigid_sway_stiffness_json(
+            args[0] as number,
+            args[1] as number,
+            args[2] as number,
+          );
+          break;
+        case "seismic_spectrum_json":
+          result = seismic_spectrum_json(
+            args[0] as number,
+            args[1] as string,
+            args[2] as string,
+            JSON.stringify(args[3]),
+          );
+          break;
+        case "seismic_modal_combine_json":
+          result = seismic_modal_combine_json(
+            serializeProjectForWasm(args[0]),
+            args[1] as number,
+            args[2] as string,
+            args[3] as string,
+            args[4] as string,
+            args[5] as string,
+          );
+          break;
+        case "generate_climatic_loads_json":
+          result = generate_climatic_loads_json(
+            serializeProjectForWasm(args[0]),
+            JSON.stringify(args[1] ?? {}),
+          );
+          break;
+        case "auto_buckling_lengths_json":
+          result = auto_buckling_lengths_json(serializeProjectForWasm(args[0]));
+          break;
+        case "pushover_analysis_json":
+          result = pushover_analysis_json(
+            serializeProjectForWasm(args[0]),
+            JSON.stringify(args[1] ?? {}),
+          );
+          break;
+        case "export_bim":
+          result = export_bim(serializeProjectForWasm(args[0]), args[1] as string);
+          break;
+        case "multi_material_check_json":
+          result = multi_material_check_json(args[0] as string, JSON.stringify(args[1]));
+          break;
+        case "migrate_project_json":
+          result = migrate_project_json(args[0] as string);
+          break;
+        case "moving_loads_envelope_json":
+          result = moving_loads_envelope_json(
+            serializeProjectForWasm(args[0]),
+            args[1] as number,
+            args[2] as number,
+          );
+          break;
+        case "compute_composite_section": {
+          const parsed = typeof args[0] === "string" ? JSON.parse(args[0]) : args[0];
+          result = JSON.parse(
+            compute_composite_section(JSON.stringify(flattenCompositeDef(parsed))),
+          );
+          break;
+        }
+        case "ec3_connection_check":
+          result = ec3_connection_check(JSON.stringify(args[0]));
+          break;
+        case "influence_line_json":
+          result = influence_line_json(
+            serializeProjectForWasm(args[0]),
+            args[1] as number,
+            args[2] as number,
+            args[3] as string,
+          );
+          break;
+        case "moving_load_train_json":
+          result = moving_load_train_json(
+            serializeProjectForWasm(args[0]),
+            args[1] as number,
+            JSON.stringify(args[2]),
+            (args[3] as number) ?? 24,
+          );
+          break;
+        case "pattern_loads_envelope_json":
+          result = pattern_loads_envelope_json(serializeProjectForWasm(args[0]));
+          break;
+        case "storey_drift_json":
+          result = storey_drift_json(serializeProjectForWasm(args[0]), (args[1] as number) ?? 300);
+          break;
+        case "import_bim":
+          // eslint-disable-next-line no-console -- temporary probe
+          console.log(
+            "[probe-worker] import_bim begin",
+            typeof args[0],
+            (args[0] as string)?.length,
+          );
+          result = import_bim(
+            args[0] as string,
+            args[1] as string,
+            (args[2] as string) || "Import",
+          );
+          // eslint-disable-next-line no-console -- temporary probe
+          console.log("[probe-worker] import_bim done", typeof result);
+          break;
+        case "solve_fem2d_json":
+          result = solve_fem2d_json(JSON.stringify(args[0]));
+          break;
+        case "solve_surface_json":
+          result = solve_surface_json(JSON.stringify(args[0]));
+          break;
+        case "design_footing":
+          // M16.33: reactions rows + FootingOptions (both JSON strings).
+          result = unwrapWasm(design_footing(args[0] as string, args[1] as string));
+          break;
+        case "dyn_import_record":
+          // M16.15: format "" = auto-detect (csv / peer_at2 / esm).
+          result = dyn_import_record(args[0] as string, args[1] as string);
+          break;
+        case "dyn_process_record":
+          // M16.15: options_json "" = defaults (baseline, scale, spectrum).
+          result = dyn_process_record(args[0] as string, args[1] as string, args[2] as string);
+          break;
+        case "dyn_synthesize_record":
+          // M16.15: spectrum-matched synthetic record + acceptance report.
+          result = dyn_synthesize_record(JSON.stringify(args[0] ?? {}));
+          break;
+        case "vault_seal":
+          // M18.23: .rdmx encryption — same rdm-vault containers as the
+          // desktop shell (byte-identical files on both transports).
+          result = Array.from(vault_seal(args[0] as string, args[1] as string) as Uint8Array);
+          break;
+        case "vault_seal_with_params":
+          // Autosave path: lighter pinned Argon2id parameters (M18.23).
+          result = Array.from(
+            vault_seal_with_params(
               args[0] as string,
-              args[1] as number[],
-              args[2] as number[],
-            );
-            break;
-          case "suggest_layer_sections":
-            result = suggest_layer_sections(JSON.stringify(args[0]));
-            break;
-          case "shortcut_conflicts":
-            result = shortcut_conflicts(JSON.stringify(args[0]));
-            break;
-          case "import_dxf_v2_report":
-            result = import_dxf_v2_report(args[0] as Uint8Array);
-            break;
-          case "build_combinations_v2_json":
-            result = build_combinations_v2_json(serializeProjectForWasm(args[0]));
-            break;
-          case "member_calc_trace":
-            result = member_calc_trace(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0);
-            break;
-          case "compute_envelopes_json":
-            result = compute_envelopes_json(serializeProjectForWasm(args[0]));
-            break;
-          case "custom_section_preview":
-            result = custom_section_preview(
-              args[0] as string,
-              args[1] as number,
+              args[1] as string,
               args[2] as number,
               args[3] as number,
               args[4] as number,
-            );
-            break;
-          case "generate_env_loads_json":
-            result = generate_env_loads_json(
-              args[0] as string,
-              args[1] as number,
-              args[2] as number,
-              args[3] as number,
-            );
-            break;
-          case "optimize_sections_json":
-            result = optimize_sections_json(
-              serializeProjectForWasm(args[0]),
-              JSON.stringify(args[1]),
-            );
-            break;
-          case "buckling_analysis_json":
-            result = buckling_analysis_json(
-              serializeProjectForWasm(args[0]),
-              (args[1] as number) ?? 4,
-            );
-            break;
-          case "fire_check_json":
-            result = fire_check_json(args[0] as number, args[1] as number, args[2] as number);
-            break;
-          case "hall_template_json":
-            result = hall_template_json(
-              args[0] as number,
-              args[1] as number,
-              args[2] as number,
-              args[3] as number,
-            );
-            break;
-          case "select_purlin_json":
-            result = select_purlin_json(args[0] as number, args[1] as number, args[2] as number);
-            break;
-          case "semi_rigid_sway_stiffness_json":
-            result = semi_rigid_sway_stiffness_json(
-              args[0] as number,
-              args[1] as number,
-              args[2] as number,
-            );
-            break;
-          case "seismic_spectrum_json":
-            result = seismic_spectrum_json(
-              args[0] as number,
+              args[5] as boolean,
+            ) as Uint8Array,
+          );
+          break;
+        case "vault_open":
+          result = vault_open(args[0] as string, new Uint8Array(args[1] as number[]));
+          break;
+        case "vault_header":
+          result = vault_header(new Uint8Array(args[0] as number[]));
+          break;
+        // M19.10/M19.11 — ProjectHandle registry over the boundary: an
+        // edit sends one typed patch (~hundreds of bytes) and receives
+        // the small outcome + summary payloads (< 2 KB budget).
+        case "handle_open":
+          result = handle_open(args[0] as string);
+          break;
+        case "handle_apply_patch":
+          result = handle_apply_patch(args[0] as number, args[1] as string);
+          break;
+        case "handle_undo":
+          result = handle_undo(args[0] as number, args[1] as string);
+          break;
+        case "handle_query_summary":
+          result = handle_query_summary(args[0] as number);
+          break;
+        case "handle_query_case":
+          result = handle_query_case(args[0] as number, args[1] as string);
+          break;
+        case "handle_query_stats":
+          result = handle_query_stats(args[0] as number);
+          break;
+        case "handle_query_repro_stamp":
+          result = handle_query_repro_stamp(args[0] as number);
+          break;
+        case "handle_export_json":
+          result = handle_export_json(args[0] as number);
+          break;
+        case "handle_close":
+          handle_close(args[0] as number);
+          result = { closed: true };
+          break;
+        // M20 — calculation graph & BET note endpoints (JSON lane).
+        case "trace_graph_json":
+          result = wb.parseWasmJson(
+            unwrapWasm(trace_graph_json(serializeProjectForWasm(args[0]))),
+            wb.isGraphDto,
+            "trace_graph_json",
+          );
+          break;
+        case "trace_member_graph":
+          result = wb.parseWasmJson(
+            unwrapWasm(
+              trace_member_graph(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0),
+            ),
+            wb.isGraphDto,
+            "trace_member_graph",
+          );
+          break;
+        case "trace_why_chain":
+          result = unwrapWasm(
+            trace_why_chain(
+              typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
               args[1] as string,
-              args[2] as string,
-              JSON.stringify(args[3]),
-            );
-            break;
-          case "seismic_modal_combine_json":
-            result = seismic_modal_combine_json(
-              serializeProjectForWasm(args[0]),
-              args[1] as number,
-              args[2] as string,
-              args[3] as string,
-              args[4] as string,
-              args[5] as string,
-            );
-            break;
-          case "generate_climatic_loads_json":
-            result = generate_climatic_loads_json(
-              serializeProjectForWasm(args[0]),
-              JSON.stringify(args[1] ?? {}),
-            );
-            break;
-          case "auto_buckling_lengths_json":
-            result = auto_buckling_lengths_json(serializeProjectForWasm(args[0]));
-            break;
-          case "pushover_analysis_json":
-            result = pushover_analysis_json(
-              serializeProjectForWasm(args[0]),
-              JSON.stringify(args[1] ?? {}),
-            );
-            break;
-          case "export_bim":
-            result = export_bim(serializeProjectForWasm(args[0]), args[1] as string);
-            break;
-          case "multi_material_check_json":
-            result = multi_material_check_json(args[0] as string, JSON.stringify(args[1]));
-            break;
-          case "migrate_project_json":
-            result = migrate_project_json(args[0] as string);
-            break;
-          case "moving_loads_envelope_json":
-            result = moving_loads_envelope_json(
-              serializeProjectForWasm(args[0]),
-              args[1] as number,
-              args[2] as number,
-            );
-            break;
-          case "compute_composite_section": {
-            const parsed = typeof args[0] === "string" ? JSON.parse(args[0]) : args[0];
-            result = JSON.parse(
-              compute_composite_section(JSON.stringify(flattenCompositeDef(parsed))),
-            );
-            break;
-          }
-          case "ec3_connection_check":
-            result = ec3_connection_check(JSON.stringify(args[0]));
-            break;
-          case "influence_line_json":
-            result = influence_line_json(
-              serializeProjectForWasm(args[0]),
-              args[1] as number,
-              args[2] as number,
-              args[3] as string,
-            );
-            break;
-          case "moving_load_train_json":
-            result = moving_load_train_json(
-              serializeProjectForWasm(args[0]),
-              args[1] as number,
-              JSON.stringify(args[2]),
-              (args[3] as number) ?? 24,
-            );
-            break;
-          case "pattern_loads_envelope_json":
-            result = pattern_loads_envelope_json(serializeProjectForWasm(args[0]));
-            break;
-          case "storey_drift_json":
-            result = storey_drift_json(
-              serializeProjectForWasm(args[0]),
-              (args[1] as number) ?? 300,
-            );
-            break;
-          case "import_bim":
-            result = import_bim(
-              args[0] as string,
-              args[1] as string,
-              (args[2] as string) || "Import",
-            );
-            break;
-          case "solve_fem2d_json":
-            result = solve_fem2d_json(JSON.stringify(args[0]));
-            break;
-          case "solve_surface_json":
-            result = solve_surface_json(JSON.stringify(args[0]));
-            break;
-          case "design_footing":
-            // M16.33: reactions rows + FootingOptions (both JSON strings).
-            result = unwrapWasm(design_footing(args[0] as string, args[1] as string));
-            break;
-          case "dyn_import_record":
-            // M16.15: format "" = auto-detect (csv / peer_at2 / esm).
-            result = dyn_import_record(args[0] as string, args[1] as string);
-            break;
-          case "dyn_process_record":
-            // M16.15: options_json "" = defaults (baseline, scale, spectrum).
-            result = dyn_process_record(args[0] as string, args[1] as string, args[2] as string);
-            break;
-          case "dyn_synthesize_record":
-            // M16.15: spectrum-matched synthetic record + acceptance report.
-            result = dyn_synthesize_record(JSON.stringify(args[0] ?? {}));
-            break;
-          case "vault_seal":
-            // M18.23: .rdmx encryption — same rdm-vault containers as the
-            // desktop shell (byte-identical files on both transports).
-            result = Array.from(vault_seal(args[0] as string, args[1] as string) as Uint8Array);
-            break;
-          case "vault_seal_with_params":
-            // Autosave path: lighter pinned Argon2id parameters (M18.23).
-            result = Array.from(
-              vault_seal_with_params(
-                args[0] as string,
-                args[1] as string,
-                args[2] as number,
-                args[3] as number,
-                args[4] as number,
-                args[5] as boolean,
-              ) as Uint8Array,
-            );
-            break;
-          case "vault_open":
-            result = vault_open(args[0] as string, new Uint8Array(args[1] as number[]));
-            break;
-          case "vault_header":
-            result = vault_header(new Uint8Array(args[0] as number[]));
-            break;
-          // M19.10/M19.11 — ProjectHandle registry over the boundary: an
-          // edit sends one typed patch (~hundreds of bytes) and receives
-          // the small outcome + summary payloads (< 2 KB budget).
-          case "handle_open":
-            result = handle_open(args[0] as string);
-            break;
-          case "handle_apply_patch":
-            result = handle_apply_patch(args[0] as number, args[1] as string);
-            break;
-          case "handle_undo":
-            result = handle_undo(args[0] as number, args[1] as string);
-            break;
-          case "handle_query_summary":
-            result = handle_query_summary(args[0] as number);
-            break;
-          case "handle_query_case":
-            result = handle_query_case(args[0] as number, args[1] as string);
-            break;
-          case "handle_query_stats":
-            result = handle_query_stats(args[0] as number);
-            break;
-          case "handle_query_repro_stamp":
-            result = handle_query_repro_stamp(args[0] as number);
-            break;
-          case "handle_export_json":
-            result = handle_export_json(args[0] as number);
-            break;
-          case "handle_close":
-            handle_close(args[0] as number);
-            result = { closed: true };
-            break;
-          // M20 — calculation graph & BET note endpoints (JSON lane).
-          case "trace_graph_json":
-            result = wb.parseWasmJson(
-              unwrapWasm(trace_graph_json(serializeProjectForWasm(args[0]))),
-              wb.isGraphDto,
-              "trace_graph_json",
-            );
-            break;
-          case "trace_member_graph":
-            result = wb.parseWasmJson(
-              unwrapWasm(
-                trace_member_graph(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0),
-              ),
-              wb.isGraphDto,
-              "trace_member_graph",
-            );
-            break;
-          case "trace_why_chain":
-            result = unwrapWasm(
-              trace_why_chain(
-                typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
-                args[1] as string,
-              ),
-            );
-            break;
-          case "note_visa_keypair":
-            result = unwrapWasm(note_visa_keypair(args[0] as string));
-            break;
-          case "note_layout_json":
-            result = unwrapWasm(note_layout_json(args[0] as string));
-            break;
-          case "note_visa_sign_bytes":
-            result = unwrapWasm(
-              note_visa_sign_bytes(
-                typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
-                args[1] instanceof Uint8Array ? args[1] : new Uint8Array(args[1] as number[]),
-                args[2] as string,
-              ),
-            );
-            break;
-          case "note_visa_verify_bytes":
-            result = note_visa_verify_bytes(
+            ),
+          );
+          break;
+        case "note_visa_keypair":
+          result = unwrapWasm(note_visa_keypair(args[0] as string));
+          break;
+        case "note_layout_json":
+          result = unwrapWasm(note_layout_json(args[0] as string));
+          break;
+        case "note_visa_sign_bytes":
+          result = unwrapWasm(
+            note_visa_sign_bytes(
               typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
               args[1] instanceof Uint8Array ? args[1] : new Uint8Array(args[1] as number[]),
+              args[2] as string,
+            ),
+          );
+          break;
+        case "note_visa_verify_bytes":
+          result = note_visa_verify_bytes(
+            typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
+            args[1] instanceof Uint8Array ? args[1] : new Uint8Array(args[1] as number[]),
+          );
+          break;
+        case "note_verify_bytes":
+          result = note_verify_bytes(
+            args[0] instanceof Uint8Array ? args[0] : new Uint8Array(args[0] as number[]),
+            serializeProjectForWasm(args[1]),
+          );
+          break;
+        case "note_revision_diff":
+          result = unwrapWasm(
+            note_revision_diff(
+              typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
+              typeof args[1] === "string" ? args[1] : JSON.stringify(args[1]),
+            ),
+          );
+          break;
+        case "note_g9_audit": {
+          const rawReq = typeof args[0] === "string" ? JSON.parse(args[0]) : args[0];
+          if (rawReq && typeof rawReq === "object" && "project" in rawReq) {
+            rawReq.project = serializeProjectForWasm(
+              typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project,
             );
-            break;
-          case "note_verify_bytes":
-            result = note_verify_bytes(
-              args[0] instanceof Uint8Array ? args[0] : new Uint8Array(args[0] as number[]),
-              serializeProjectForWasm(args[1]),
-            );
-            break;
-          case "note_revision_diff":
-            result = unwrapWasm(
-              note_revision_diff(
-                typeof args[0] === "string" ? args[0] : JSON.stringify(args[0]),
-                typeof args[1] === "string" ? args[1] : JSON.stringify(args[1]),
-              ),
-            );
-            break;
-          case "note_g9_audit": {
-            const rawReq = typeof args[0] === "string" ? JSON.parse(args[0]) : args[0];
-            if (rawReq && typeof rawReq === "object" && "project" in rawReq) {
-              rawReq.project = serializeProjectForWasm(
-                typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project,
-              );
-            }
-            result = wb.parseWasmJson(
-              unwrapWasm(note_g9_audit(JSON.stringify(rawReq))),
-              wb.isG9ViolationArray,
-              "note_g9_audit",
-            );
-            break;
           }
-          default:
-            result = { kind: "Fault", message: "unrouted engine call" };
+          result = wb.parseWasmJson(
+            unwrapWasm(note_g9_audit(JSON.stringify(rawReq))),
+            wb.isG9ViolationArray,
+            "note_g9_audit",
+          );
+          break;
         }
-      } catch (error) {
-        result = { kind: "Fault", message: String(error) };
+        default:
+          result = { kind: "Fault", message: "unrouted engine call" };
       }
+    } catch (error) {
+      result = { kind: "Fault", message: String(error) };
+    }
+    self.postMessage({
+      type: "ENGINE_RESULT",
+      callId: request.callId,
+      fn: request.fn,
+      result,
+    });
+    return;
+  }
+  if (request.type === "FETCH_CATALOG") {
+    const sections = catalog_sections();
+    const materials = catalog_materials();
+    // v1.0.0 bug 2: true SI outline dims for the 3D extrusion.
+    const sectionDims = catalog_section_shapes();
+    self.postMessage({ type: "CATALOG", sections, materials, sectionDims });
+    return;
+  }
+  if (request.type === "MODAL_ANALYSIS") {
+    const report = modal_analysis(serializeProjectForWasm(request.project), request.nModes);
+    if ((report as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "MODAL_FAULT", fault: report });
+      return;
+    }
+    self.postMessage({ type: "MODAL_RESULT", report });
+    return;
+  }
+  if (request.type === "SECTION_STRESS") {
+    const grid = section_stress_grid(
+      serializeProjectForWasm(request.project),
+      request.beamId,
+      "ULS",
+      request.ratio,
+      request.gridN,
+    );
+    if ((grid as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "STRESS_FAULT", fault: grid });
+      return;
+    }
+    self.postMessage({ type: "STRESS_RESULT", grid });
+    return;
+  }
+  if (request.type === "SPAN_FORCES") {
+    const forces = beam_span_forces(
+      serializeProjectForWasm(request.project),
+      request.beamId,
+      "ULS",
+      request.nRatios,
+    );
+    if ((forces as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "SPAN_FORCES_FAULT", fault: forces });
+      return;
+    }
+    self.postMessage({ type: "SPAN_FORCES_RESULT", forces });
+    return;
+  }
+  if (request.type === "CATALOG_PROPERTIES") {
+    const props = catalog_section_properties(request.designation);
+    if ((props as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "CATALOG_PROPS_FAULT", fault: props });
+      return;
+    }
+    self.postMessage({ type: "CATALOG_PROPS_RESULT", props });
+    return;
+  }
+  if (request.type === "FINGERPRINT") {
+    // v1.4.0: deterministic model hash for the report sheet and PDF.
+    const hash = project_fingerprint(request.projectJson);
+    if ((hash as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "DXF_FAULT", fault: hash });
+      return;
+    }
+    self.postMessage({ type: "FINGERPRINT_RESULT", hash });
+    return;
+  }
+  if (request.type === "IMPORT_CAD") {
+    // v1.3.0: extension-dispatched DXF/STEP/IGES import.
+    const json = import_cad(new Uint8Array(request.bytes), request.filename, request.name);
+    if ((json as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "DXF_FAULT", fault: json });
+      return;
+    }
+    self.postMessage({ type: "DXF_RESULT", json });
+    return;
+  }
+  if (request.type === "IMPORT_DXF") {
+    const json = import_dxf(new Uint8Array(request.bytes), request.name);
+    if ((json as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "DXF_FAULT", fault: json });
+      return;
+    }
+    self.postMessage({ type: "DXF_RESULT", json });
+    return;
+  }
+  if (request.type === "MODEL_ISSUES") {
+    // v1.6.0: structured pre-solve diagnostics for the Steps 1–3 badges.
+    const issues = validate_model_issues(serializeProjectForWasm(request.project));
+    if ((issues as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "MODEL_ISSUES_FAULT", fault: issues });
+      return;
+    }
+    self.postMessage({ type: "MODEL_ISSUES_RESULT", issues });
+    return;
+  }
+  if (request.type === "GENERATE_PARAMETRIC") {
+    // v1.6.0: pure-Rust parametric structure generator.
+    const json = generate_parametric_structure(JSON.stringify(request.params), request.name);
+    if ((json as { kind?: string }).kind === "Fault") {
+      self.postMessage({ type: "PARAMETRIC_FAULT", fault: json });
+      return;
+    }
+    self.postMessage({ type: "PARAMETRIC_RESULT", json });
+    return;
+  }
+  function unwrapWasm(v: unknown): unknown {
+    if (v instanceof Map) {
+      const o: Record<string, unknown> = {};
+      for (const [k, val] of v.entries()) o[String(k)] = unwrapWasm(val);
+      return o;
+    }
+    if (Array.isArray(v)) return v.map(unwrapWasm);
+    return v;
+  }
+  if (request.type === "CANCEL_DYN") {
+    // M16.13: idempotent — the next poll of the job returns `cancelled`.
+    dynJobs.get(request.token)?.cancel();
+    return;
+  }
+  if (request.type === "NOTE_COMMAND") {
+    // M20.12–M20.30: BET note rendering (.docx / PDF/A bytes). The WASM
+    // export returns a fresh JS-owned Uint8Array whose buffer transfers
+    // by ownership — the main thread receives it without a clone copy.
+    try {
+      const rawReq = JSON.parse(request.requestJson);
+      if (rawReq && typeof rawReq === "object" && "project" in rawReq) {
+        rawReq.project = serializeProjectForWasm(
+          typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project,
+        );
+      }
+      const normJson = JSON.stringify(rawReq);
+      const bytes =
+        request.command === "note_generate_docx"
+          ? note_generate_docx(normJson)
+          : note_generate_pdf(normJson);
+      const safeBytes = wb.detachWasmBytes(bytes);
+      self.postMessage({ type: "NOTE_BYTES_RESULT", command: request.command, bytes: safeBytes }, [
+        safeBytes.buffer,
+      ]);
+    } catch (error) {
       self.postMessage({
-        type: "ENGINE_RESULT",
-        callId: request.callId,
-        fn: request.fn,
-        result,
+        type: "NOTE_COMMAND_FAULT",
+        command: request.command,
+        fault: { kind: "note", message: String(error) },
+      });
+    }
+    return;
+  }
+  if (request.type === "DYN_TIME_HISTORY") {
+    let job: DynamicsJob;
+    try {
+      // Validation happens here; faults throw BEFORE anything integrates.
+      job = new DynamicsJob(request.requestJson);
+    } catch (error) {
+      self.postMessage({
+        type: "DYN_FAULT",
+        token: request.token,
+        fault: { kind: "time_history", message: String(error) },
       });
       return;
     }
-    if (request.type === "FETCH_CATALOG") {
-      const sections = catalog_sections();
-      const materials = catalog_materials();
-      // v1.0.0 bug 2: true SI outline dims for the 3D extrusion.
-      const sectionDims = catalog_section_shapes();
-      self.postMessage({ type: "CATALOG", sections, materials, sectionDims });
-      return;
-    }
-    if (request.type === "MODAL_ANALYSIS") {
-      const report = modal_analysis(serializeProjectForWasm(request.project), request.nModes);
-      if ((report as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "MODAL_FAULT", fault: report });
-        return;
-      }
-      self.postMessage({ type: "MODAL_RESULT", report });
-      return;
-    }
-    if (request.type === "SECTION_STRESS") {
-      const grid = section_stress_grid(
-        serializeProjectForWasm(request.project),
-        request.beamId,
-        "ULS",
-        request.ratio,
-        request.gridN,
-      );
-      if ((grid as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "STRESS_FAULT", fault: grid });
-        return;
-      }
-      self.postMessage({ type: "STRESS_RESULT", grid });
-      return;
-    }
-    if (request.type === "SPAN_FORCES") {
-      const forces = beam_span_forces(
-        serializeProjectForWasm(request.project),
-        request.beamId,
-        "ULS",
-        request.nRatios,
-      );
-      if ((forces as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "SPAN_FORCES_FAULT", fault: forces });
-        return;
-      }
-      self.postMessage({ type: "SPAN_FORCES_RESULT", forces });
-      return;
-    }
-    if (request.type === "CATALOG_PROPERTIES") {
-      const props = catalog_section_properties(request.designation);
-      if ((props as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "CATALOG_PROPS_FAULT", fault: props });
-        return;
-      }
-      self.postMessage({ type: "CATALOG_PROPS_RESULT", props });
-      return;
-    }
-    if (request.type === "FINGERPRINT") {
-      // v1.4.0: deterministic model hash for the report sheet and PDF.
-      const hash = project_fingerprint(request.projectJson);
-      if ((hash as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "DXF_FAULT", fault: hash });
-        return;
-      }
-      self.postMessage({ type: "FINGERPRINT_RESULT", hash });
-      return;
-    }
-    if (request.type === "IMPORT_CAD") {
-      // v1.3.0: extension-dispatched DXF/STEP/IGES import.
-      const json = import_cad(new Uint8Array(request.bytes), request.filename, request.name);
-      if ((json as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "DXF_FAULT", fault: json });
-        return;
-      }
-      self.postMessage({ type: "DXF_RESULT", json });
-      return;
-    }
-    if (request.type === "IMPORT_DXF") {
-      const json = import_dxf(new Uint8Array(request.bytes), request.name);
-      if ((json as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "DXF_FAULT", fault: json });
-        return;
-      }
-      self.postMessage({ type: "DXF_RESULT", json });
-      return;
-    }
-    if (request.type === "MODEL_ISSUES") {
-      // v1.6.0: structured pre-solve diagnostics for the Steps 1–3 badges.
-      const issues = validate_model_issues(serializeProjectForWasm(request.project));
-      if ((issues as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "MODEL_ISSUES_FAULT", fault: issues });
-        return;
-      }
-      self.postMessage({ type: "MODEL_ISSUES_RESULT", issues });
-      return;
-    }
-    if (request.type === "GENERATE_PARAMETRIC") {
-      // v1.6.0: pure-Rust parametric structure generator.
-      const json = generate_parametric_structure(JSON.stringify(request.params), request.name);
-      if ((json as { kind?: string }).kind === "Fault") {
-        self.postMessage({ type: "PARAMETRIC_FAULT", fault: json });
-        return;
-      }
-      self.postMessage({ type: "PARAMETRIC_RESULT", json });
-      return;
-    }
-    function unwrapWasm(v: unknown): unknown {
-      if (v instanceof Map) {
-        const o: Record<string, unknown> = {};
-        for (const [k, val] of v.entries()) o[String(k)] = unwrapWasm(val);
-        return o;
-      }
-      if (Array.isArray(v)) return v.map(unwrapWasm);
-      return v;
-    }
-    if (request.type === "CANCEL_DYN") {
-      // M16.13: idempotent — the next poll of the job returns `cancelled`.
-      dynJobs.get(request.token)?.cancel();
-      return;
-    }
-    if (request.type === "NOTE_COMMAND") {
-      // M20.12–M20.30: BET note rendering (.docx / PDF/A bytes). The WASM
-      // export returns a fresh JS-owned Uint8Array whose buffer transfers
-      // by ownership — the main thread receives it without a clone copy.
+    dynJobs.set(request.token, job);
+    void (async () => {
       try {
-        const rawReq = JSON.parse(request.requestJson);
-        if (rawReq && typeof rawReq === "object" && "project" in rawReq) {
-          rawReq.project = serializeProjectForWasm(
-            typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project,
-          );
+        for (;;) {
+          const status = unwrapWasm(job.poll()) as {
+            kind: "progress" | "done" | "fault" | "cancelled";
+            step: number;
+            total_steps: number;
+            result?: unknown;
+            message?: string;
+          };
+          // After EVERY poll: live progress for the UI progress bar.
+          self.postMessage({
+            type: "DYN_PROGRESS",
+            token: request.token,
+            step: status.step,
+            total_steps: status.total_steps,
+          });
+          if (status.kind === "done") {
+            self.postMessage({ type: "DYN_RESULT", token: request.token, report: status.result });
+            return;
+          }
+          if (status.kind === "fault") {
+            self.postMessage({
+              type: "DYN_FAULT",
+              token: request.token,
+              fault: { kind: "time_history", message: status.message ?? "time history fault" },
+            });
+            return;
+          }
+          if (status.kind === "cancelled") {
+            self.postMessage({ type: "DYN_CANCELLED", token: request.token });
+            return;
+          }
+          // Yield the worker event loop so a queued CANCEL_DYN dispatches.
+          await new Promise((r) => setTimeout(r, 0));
         }
-        const normJson = JSON.stringify(rawReq);
-        const bytes =
-          request.command === "note_generate_docx"
-            ? note_generate_docx(normJson)
-            : note_generate_pdf(normJson);
-        const safeBytes = wb.detachWasmBytes(bytes);
-        self.postMessage(
-          { type: "NOTE_BYTES_RESULT", command: request.command, bytes: safeBytes },
-          [safeBytes.buffer],
-        );
-      } catch (error) {
-        self.postMessage({
-          type: "NOTE_COMMAND_FAULT",
-          command: request.command,
-          fault: { kind: "note", message: String(error) },
-        });
-      }
-      return;
-    }
-    if (request.type === "DYN_TIME_HISTORY") {
-      let job: DynamicsJob;
-      try {
-        // Validation happens here; faults throw BEFORE anything integrates.
-        job = new DynamicsJob(request.requestJson);
       } catch (error) {
         self.postMessage({
           type: "DYN_FAULT",
           token: request.token,
           fault: { kind: "time_history", message: String(error) },
         });
-        return;
+      } finally {
+        dynJobs.delete(request.token);
+        job.free();
       }
-      dynJobs.set(request.token, job);
-      void (async () => {
-        try {
-          for (;;) {
-            const status = unwrapWasm(job.poll()) as {
-              kind: "progress" | "done" | "fault" | "cancelled";
-              step: number;
-              total_steps: number;
-              result?: unknown;
-              message?: string;
-            };
-            // After EVERY poll: live progress for the UI progress bar.
-            self.postMessage({
-              type: "DYN_PROGRESS",
-              token: request.token,
-              step: status.step,
-              total_steps: status.total_steps,
-            });
-            if (status.kind === "done") {
-              self.postMessage({ type: "DYN_RESULT", token: request.token, report: status.result });
-              return;
-            }
-            if (status.kind === "fault") {
-              self.postMessage({
-                type: "DYN_FAULT",
-                token: request.token,
-                fault: { kind: "time_history", message: status.message ?? "time history fault" },
-              });
-              return;
-            }
-            if (status.kind === "cancelled") {
-              self.postMessage({ type: "DYN_CANCELLED", token: request.token });
-              return;
-            }
-            // Yield the worker event loop so a queued CANCEL_DYN dispatches.
-            await new Promise((r) => setTimeout(r, 0));
-          }
-        } catch (error) {
-          self.postMessage({
-            type: "DYN_FAULT",
-            token: request.token,
-            fault: { kind: "time_history", message: String(error) },
-          });
-        } finally {
-          dynJobs.delete(request.token);
-          job.free();
-        }
-      })();
-      return;
-    }
-    if (request.type === "RENDER_PDF") {
-      await ensureTakumi();
-      const { PdfRenderer } = await import("takumi-pdf");
-      const fonts = await Promise.all([
-        loadFont("Inter", 400, "inter-latin-400-normal.ttf"),
-        loadFont("Inter", 600, "inter-latin-600-normal.ttf"),
-        loadFont("Inter", 700, "inter-latin-700-normal.ttf"),
-        loadFont("JetBrains Mono", 400, "jetbrains-mono-latin-400-normal.ttf"),
-        loadFont("JetBrains Mono", 600, "jetbrains-mono-latin-600-normal.ttf"),
-        loadFont("KaTeX_Main", 400, "katex-main-400.ttf"),
-        loadFont("KaTeX_Main", 700, "katex-main-700.ttf"),
-        loadFont("KaTeX_Math", 400, "katex-math-400.ttf"),
-        loadFont("KaTeX_Math", 700, "katex-math-700.ttf"),
-      ]);
-      const renderer = new PdfRenderer();
-      const pdf = await renderer.render(request.html, {
-        size: "a4",
-        margin: 60,
-        images: request.images,
-        fonts,
-      });
-      self.postMessage({ type: "PDF_RESULT", pdf }, [pdf.buffer]);
-      return;
-    }
-    // M2 criterion: the first FE calculation is displayed in the Worker
-    // console, then posted back to the UI.
-    if (request.project === undefined) {
-      return;
-    }
-    const result = solve(serializeProjectForWasm(request.project));
-    const fault = (result as { kind?: string }).kind;
-    if (typeof fault === "string") {
-      console.error("[fea.worker] solve fault:", fault, (result as { message?: string }).message);
-      self.postMessage({ type: "SOLVE_FAULT", fault: result });
-      return;
-    }
-    const report = result as {
-      n_nodes: number;
-      n_beams: number;
-      combinations: { kind: string; label: string }[];
-    };
-    console.info(
-      "[fea.worker] solved",
-      report.n_nodes,
-      "nodes /",
-      report.n_beams,
-      "beams —",
-      report.combinations.map((c) => c.label).join(", "),
-    );
-    self.postMessage({ type: "SOLVE_RESULT", report: result });
-  } catch (error) {
-    // M22-audit: any unhandled throw (ensureReady failure, a lane that threw
-    // before posting) becomes a structured Fault on the request's own lane.
-    postFault(request, error);
+    })();
+    return;
   }
+  if (request.type === "RENDER_PDF") {
+    await ensureTakumi();
+    const { PdfRenderer } = await import("takumi-pdf");
+    const fonts = await Promise.all([
+      loadFont("Inter", 400, "inter-latin-400-normal.ttf"),
+      loadFont("Inter", 600, "inter-latin-600-normal.ttf"),
+      loadFont("Inter", 700, "inter-latin-700-normal.ttf"),
+      loadFont("JetBrains Mono", 400, "jetbrains-mono-latin-400-normal.ttf"),
+      loadFont("JetBrains Mono", 600, "jetbrains-mono-latin-600-normal.ttf"),
+      loadFont("KaTeX_Main", 400, "katex-main-400.ttf"),
+      loadFont("KaTeX_Main", 700, "katex-main-700.ttf"),
+      loadFont("KaTeX_Math", 400, "katex-math-400.ttf"),
+      loadFont("KaTeX_Math", 700, "katex-math-700.ttf"),
+    ]);
+    const renderer = new PdfRenderer();
+    const pdf = await renderer.render(request.html, {
+      size: "a4",
+      margin: 60,
+      images: request.images,
+      fonts,
+    });
+    self.postMessage({ type: "PDF_RESULT", pdf }, [pdf.buffer]);
+    return;
+  }
+  // M2 criterion: the first FE calculation is displayed in the Worker
+  // console, then posted back to the UI.
+  if (request.project === undefined) {
+    return;
+  }
+  const result = solve(serializeProjectForWasm(request.project));
+  const fault = (result as { kind?: string }).kind;
+  if (typeof fault === "string") {
+    console.error("[fea.worker] solve fault:", fault, (result as { message?: string }).message);
+    self.postMessage({ type: "SOLVE_FAULT", fault: result });
+    return;
+  }
+  const report = result as {
+    n_nodes: number;
+    n_beams: number;
+    combinations: { kind: string; label: string }[];
+  };
+  console.info(
+    "[fea.worker] solved",
+    report.n_nodes,
+    "nodes /",
+    report.n_beams,
+    "beams —",
+    report.combinations.map((c) => c.label).join(", "),
+  );
+  self.postMessage({ type: "SOLVE_RESULT", report: result });
 };

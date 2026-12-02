@@ -71,6 +71,9 @@ pub fn ltb_check(query: &LtbQuery) -> ApiResult<LtbDto> {
     let material = rdm_eurocode::material_catalog()
         .properties("S235JR")
         .map_err(|e| ApiFault::new("unknown_material", e.to_string()))?;
+    // R5-ratified: catalog profiles always carry h/b; the guard classifies a
+    // malformed profile as non-slender (h/b ≤ 2 → αLT=0.21), the conservative
+    // LTB branch, rather than fabricating a force.
     let alpha_lt = if props.h.unwrap_or(0.0) / props.b.unwrap_or(1.0) > 2.0 {
         0.34
     } else {

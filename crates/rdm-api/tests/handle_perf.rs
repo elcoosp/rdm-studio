@@ -153,7 +153,7 @@ fn load_patch(fz: f64) -> Patch {
 #[ignore = "release-profile perf gate"]
 fn load_only_reanalysis_10k_under_100ms() {
     let project = grid_frame(23, 15, 29); // 10 005 nodes
-    let mut handle = ProjectHandle::from_project(project);
+    let mut handle = ProjectHandle::from_project(project).expect("project");
     // Warm-up solve (assembly + factorization), timed for the delta.
     let t_full = Instant::now();
     let _ = handle
@@ -194,7 +194,7 @@ fn load_only_reanalysis_10k_under_100ms() {
 #[ignore = "release-profile perf gate"]
 fn geometry_reanalysis_10k_under_400ms() {
     let project = grid_frame(23, 15, 29);
-    let mut handle = ProjectHandle::from_project(project);
+    let mut handle = ProjectHandle::from_project(project).expect("project");
     let t_full = Instant::now();
     let _ = handle
         .query_case_solution(LoadCase::Permanent)

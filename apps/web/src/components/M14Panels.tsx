@@ -6,6 +6,7 @@
  * display conversions (kN, cm) stay here.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { formatNumber } from "@rdm-studio/ui";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
@@ -15,7 +16,7 @@ import { useProjectStore } from "@/state/projectStore";
 import { feaClient, type AutoBucklingReport, type PushoverReport } from "@/wasmBridge/workerClient";
 import { toast } from "sonner";
 
-const fmt = (v: number, digits = 2): string => v.toFixed(digits).replace(".", ",");
+const fmt = (v: number, digits = 2): string => formatNumber(v, digits).replace(".", ",");
 
 /** EN 1993-1-1 §5.2.2 auto-buckling card. */
 export function AutoBucklingCard(): ReactElement {
@@ -163,14 +164,14 @@ export function PushoverPanel(): ReactElement {
           label: "δ (cm)",
           font: "11px Inter, sans-serif",
           labelFont: "11px Inter, sans-serif",
-          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => v.toFixed(1)),
+          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => formatNumber(v, 1)),
         },
         {
           label: "Vb (kN)",
           size: 56,
           font: "11px Inter, sans-serif",
           labelFont: "11px Inter, sans-serif",
-          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => v.toFixed(0)),
+          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => formatNumber(v, 0)),
         },
       ],
       series: [

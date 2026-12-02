@@ -36,6 +36,8 @@ pub fn axial_from_displacements(structure: &Structure, displacements: &[f64]) ->
             .nodes
             .iter()
             .position(|n| n.id == id)
+            // R5-ratified: usize::MAX is the "node not found" sentinel;
+            // callers filter MAX before indexing, so no force is fabricated.
             .unwrap_or(usize::MAX)
     };
     elements
@@ -176,6 +178,8 @@ pub fn p_delta_solve(
         .map_err(|e| PDeltaError::Diverged(e.to_string()))?;
     Ok((
         model,
+        // R5-ratified: a None report means no P-Δ iteration ran (linear first
+        // pass); the default 1-pass/0-residual report is the correct degenerate.
         report.unwrap_or(PDeltaReport {
             passes: 1,
             residual: 0.0,

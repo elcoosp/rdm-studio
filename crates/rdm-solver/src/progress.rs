@@ -102,6 +102,8 @@ impl SharedCancel {
         *self
             .cancelled_at
             .lock()
+            // R5-ratified: PoisonError recovery — a poisoned mutex still
+            // yields its inner data; the std idiom preserves the cancel flag.
             .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(Instant::now());
         self.flag.store(true, Ordering::SeqCst);
     }
@@ -111,6 +113,7 @@ impl SharedCancel {
     pub fn elapsed_since_cancel(&self) -> Option<Duration> {
         self.cancelled_at
             .lock()
+            // R5-ratified: PoisonError recovery (see cancel() above).
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .map(|at| at.elapsed())
     }

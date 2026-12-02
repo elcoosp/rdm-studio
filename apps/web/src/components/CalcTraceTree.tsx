@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState, type ReactElement } from "react";
+import { formatNumber } from "@rdm-studio/ui";
 import { t } from "@lingui/core/macro";
 import type { CalcTraceNodeDto } from "../wasmBridge/workerClient";
 
@@ -31,7 +32,7 @@ export function CalcTraceTree({
             <span
               className={`text-xs font-bold ${node.passed ? "text-emerald-600" : "text-rose-600"}`}
             >
-              {node.value.toFixed(3)} / {node.limit.toFixed(2)} {node.unit}{" "}
+              {formatNumber(node.value, 3)} / {formatNumber(node.limit, 2)} {node.unit}{" "}
               {node.passed ? t`OK` : t`DÉPASSÉ`}
             </span>
           </div>

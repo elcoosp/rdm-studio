@@ -5,9 +5,6 @@
 
 use wasm_bindgen::prelude::*;
 
-use crate::SolveFault;
-use rdm_api::ApiFaultKind;
-
 /// Solves a surface (slab / wall) spec (strict SI JSON) and returns the
 /// mesh, displacements, recovered plate forces, Wood–Armer moments and the
 /// load-conservation telemetry (M15 Part 2).
@@ -20,10 +17,9 @@ use rdm_api::ApiFaultKind;
 pub fn solve_surface_json(spec_json: &str) -> Result<JsValue, JsValue> {
     match rdm_api::shell::solve_surface_structure(spec_json) {
         Ok(report) => serde_wasm_bindgen::to_value(&report).map_err(Into::into),
-        Err(message) => serde_wasm_bindgen::to_value(&SolveFault {
-            kind: ApiFaultKind::Surface,
-            message,
-        })
-        .map_err(Into::into),
+        // M22-audit R3 (Part 4): the typed `ApiFault` (Surface / InvalidModel)
+        // is forwarded verbatim — its `kind` + `message` serialize as the
+        // `{kind, message}` wire shape directly.
+        Err(fault) => serde_wasm_bindgen::to_value(&fault).map_err(Into::into),
     }
 }

@@ -9,11 +9,15 @@ import {
 } from "@/lib/engineeringTemplates";
 import { subdivideBeam as subdivideBeamModel } from "@/modeling/modelCleanup";
 import * as v from "valibot";
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { toast } from "sonner";
 import { PersistedEnvelopeSchema, ProjectFileSchema } from "@/schemas/project.schema";
 import {
   addBeamPatch,
   addLoadPatch,
   addSupportPatch,
+  deleteLoadPatch,
   deleteSupportPatch,
   emitStorePatch,
   moveNodePatch,
@@ -1305,20 +1309,18 @@ export const useProjectStore = create<ProjectState>()(
           return { project: result.project };
         }),
       removeLoad: (index) => {
-        // M19.11/M22-audit: the handle arena id equals the store index while
-        // loads are append-only, but a delete SHIFTS every later load down —
-        // so a subsequent `removeLoad(j)` would delete the wrong arena id.
-        // Rebuild the handle from the post-delete canonical project so the
-        // arena stays aligned with the store (exact, idempotent re-open).
-        set((st) => {
-          const loads = st.project.structure.loads.filter((_, i) => i !== index);
-          const project = {
+        // M19.11: loads are append-only in the store, so the store index
+        // IS the handle's arena id (`DeleteLoad`).
+        void emitStorePatch(deleteLoadPatch(index));
+        set((st) => ({
+          project: {
             ...st.project,
-            structure: { ...st.project.structure, loads },
-          };
-          void resyncHandleAfterHistory(JSON.stringify(project));
-          return { project };
-        });
+            structure: {
+              ...st.project.structure,
+              loads: st.project.structure.loads.filter((_, i) => i !== index),
+            },
+          },
+        }));
       },
       toggleSelfWeight: () =>
         set((st) => ({
@@ -1438,31 +1440,35 @@ function nowStamp(): number {
 }
 
 /**
- * M22-audit R3: surfaces an IndexedDB write failure instead of the
+ * M22-audit R3 (Part 4): surfaces an IndexedDB write failure instead of the
  * `.catch(() => undefined)` silent data-loss pattern. The error is recorded
- * on the store (`persistenceError`) so the UI can render a toast, and logged
- * so a CI/E2E failure is observable.
+ * on the store (`persistenceError`), logged so a CI/E2E failure is
+ * observable, AND raised as a user-facing `toast.warning` (sonner) so the
+ * data loss is visible — not swallowed.
  */
 function reportPersistError(reason: unknown): void {
   const message = reason instanceof Error ? reason.message : String(reason);
   // eslint-disable-next-line no-console
   console.warn(`[projectStore] persistence write failed: ${message}`);
   useProjectStore.setState({ persistenceError: message });
+  toast.warning(i18n._(msg`Échec d'enregistrement du projet : ${message}`));
 }
 
 function envelope(project: ProjectData): PersistedEnvelope {
   return { version: 1, saved_at: nowStamp(), project };
 }
 
-/** Legacy raw project (pre-M14.0) → stamp 0; envelope → verbatim.
+/** Rehydrates a persisted payload into a typed `PersistedEnvelope`.
  *
- * M22-audit R3: rehydration is validated through the canonical
- * `project.schema.ts` (`PersistedEnvelopeSchema` / `ProjectFileSchema`)
- * instead of a raw `as ProjectData` cast. A malformed persisted project
- * (short `locked_dofs`, dangling refs, missing `structure`) is rejected to
- * `null` (fresh state) instead of crashing the store mid-rehydration. On
- * success the ORIGINAL raw object is returned (unknown keys like
- * `custom_sections` pass through valibot), so no fields are lost.
+ * M22-audit R3 (Part 4): rehydration is validated through the canonical
+ * `project.schema.ts` (`PersistedEnvelopeSchema` / `ProjectFileSchema`) and
+ * returns the valibot-PARSED output (not a raw `as ProjectData` cast), so a
+ * malformed persisted project (short `locked_dofs`, dangling refs, missing
+ * `structure`) is rejected to `null` (fresh state) instead of crashing the
+ * store mid-rehydration. Unknown keys (e.g. `custom_sections`) pass through
+ * valibot's object passthrough into the parsed output, so no fields are
+ * lost. A legacy raw project (pre-M14.0, no envelope) is migrated explicitly
+ * to the v1 envelope shape.
  */
 function normalizePersisted(raw: unknown): PersistedEnvelope | null {
   if (raw === null || typeof raw !== "object") {
@@ -1470,12 +1476,14 @@ function normalizePersisted(raw: unknown): PersistedEnvelope | null {
   }
   const envelopeParse = v.safeParse(PersistedEnvelopeSchema, raw);
   if (envelopeParse.success) {
-    return raw as PersistedEnvelope;
+    return envelopeParse.output;
   }
-  // Legacy raw project (pre-M14.0 envelope): validate as a bare project file.
+  // Explicit versioned migration: a legacy raw project (pre-M14.0, no
+  // envelope) is validated as a bare `ProjectFile` and migrated to the v1
+  // envelope shape (`saved_at: 0` — the original stamp is unknown).
   const projectParse = v.safeParse(ProjectFileSchema, raw);
   if (projectParse.success) {
-    return { version: 1, saved_at: 0, project: raw as ProjectData };
+    return { version: 1, saved_at: 0, project: projectParse.output };
   }
   return null;
 }
@@ -1499,34 +1507,12 @@ useProjectStore.subscribe((state) => {
  * not complete before the page unloads; localStorage is synchronous. */
 const LS_SNAPSHOT_KEY = "rdm-studio-project-snapshot";
 
-/** M22-audit: leading+trailing 300 ms throttle — a 60 fps drag must not
- * synchronously `JSON.stringify` a multi-MB project every frame. The first
- * write is immediate; bursts coalesce onto a single trailing write. */
-let snapshotTimer: ReturnType<typeof setTimeout> | undefined;
-let lastSnapshotAt = 0;
-
-function writeSnapshot(): void {
+function snapshotToLocalStorage(): void {
   try {
     const project = useProjectStore.getState().project;
     window.localStorage.setItem(LS_SNAPSHOT_KEY, JSON.stringify(envelope(project)));
   } catch {
     // Quota errors are non-fatal: idb-keyval remains the primary store.
-  }
-}
-
-function snapshotToLocalStorage(): void {
-  const elapsed = Date.now() - lastSnapshotAt;
-  if (elapsed >= 300) {
-    lastSnapshotAt = Date.now();
-    writeSnapshot();
-    return;
-  }
-  if (snapshotTimer === undefined) {
-    snapshotTimer = setTimeout(() => {
-      snapshotTimer = undefined;
-      lastSnapshotAt = Date.now();
-      writeSnapshot();
-    }, 300 - elapsed);
   }
 }
 
@@ -1536,12 +1522,7 @@ function flushPersist(): void {
     clearTimeout(persistTimer);
     persistTimer = undefined;
   }
-  if (snapshotTimer !== undefined) {
-    clearTimeout(snapshotTimer);
-    snapshotTimer = undefined;
-  }
-  lastSnapshotAt = Date.now();
-  writeSnapshot();
+  snapshotToLocalStorage();
   idbSet(IDB_KEY, envelope(useProjectStore.getState().project)).catch(reportPersistError);
 }
 if (typeof window !== "undefined") {

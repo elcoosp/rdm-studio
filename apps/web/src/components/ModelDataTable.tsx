@@ -5,6 +5,7 @@ import { useLingui } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, ClipboardCopy, ClipboardPaste, Search, X } from "lucide-react";
 import { Badge } from "@rdm-studio/ui/primitives";
+import { formatNumber } from "@rdm-studio/ui";
 import { DataTable } from "@rdm-studio/ui/primitives";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import {
@@ -108,13 +109,15 @@ export function ModelDataTable({
               (n) =>
                 ("n" + n.id).includes(q) ||
                 String(n.id).includes(q) ||
-                n.x.toFixed(3).includes(q) ||
-                n.y.toFixed(3).includes(q) ||
-                n.z.toFixed(3).includes(q),
+                formatNumber(n.x, 3, "en-US").includes(q) ||
+                formatNumber(n.y, 3, "en-US").includes(q) ||
+                formatNumber(n.z, 3, "en-US").includes(q),
             );
       const lines = [
         ["ID", "X (m)", "Y (m)", "Z (m)"].join("\t"),
-        ...filtered.map((n) => [n.id, n.x.toFixed(4), n.y.toFixed(4), n.z.toFixed(4)].join("\t")),
+        ...filtered.map((n) =>
+          [n.id, formatNumber(n.x, 4), formatNumber(n.y, 4), formatNumber(n.z, 4)].join("\t"),
+        ),
       ];
       void navigator.clipboard?.writeText(lines.join("\n"));
       toast.success(filtered.length + " nœud(s) copiés (TSV Excel)");
@@ -135,7 +138,8 @@ export function ModelDataTable({
         ...filtered.map((b) => {
           const a = nodeMap.get(b.n1);
           const c = nodeMap.get(b.n2);
-          const len = a && c ? Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z).toFixed(4) : "0.0000";
+          const len =
+            a && c ? formatNumber(Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z), 4) : "0.0000";
           return [
             b.id,
             b.n1,
@@ -143,7 +147,7 @@ export function ModelDataTable({
             b.section_id,
             b.material_id,
             len,
-            ((b.roll_angle_rad * 180) / Math.PI).toFixed(1),
+            formatNumber((b.roll_angle_rad * 180) / Math.PI, 1),
           ].join("\t");
         }),
       ];
@@ -325,9 +329,9 @@ function NodesSheet({
       return (
         ("n" + n.id).includes(q) ||
         String(n.id).includes(q) ||
-        n.x.toFixed(3).includes(q) ||
-        n.y.toFixed(3).includes(q) ||
-        n.z.toFixed(3).includes(q) ||
+        formatNumber(n.x, 3, "en-US").includes(q) ||
+        formatNumber(n.y, 3, "en-US").includes(q) ||
+        formatNumber(n.z, 3, "en-US").includes(q) ||
         sup.includes(q)
       );
     });
@@ -449,13 +453,13 @@ function NodesSheet({
               </span>
               <span>
                 {"X ∈ [" +
-                  nodeBounds.minX.toFixed(2) +
+                  formatNumber(nodeBounds.minX, 2) +
                   " ; " +
-                  nodeBounds.maxX.toFixed(2) +
+                  formatNumber(nodeBounds.maxX, 2) +
                   "] m · Z ∈ [" +
-                  nodeBounds.minZ.toFixed(2) +
+                  formatNumber(nodeBounds.minZ, 2) +
                   " ; " +
-                  nodeBounds.maxZ.toFixed(2) +
+                  formatNumber(nodeBounds.maxZ, 2) +
                   "] m"}
               </span>
             </div>
@@ -629,7 +633,7 @@ function BeamsSheet({
             a !== undefined && b !== undefined ? Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) : 0;
           return (
             <span className="font-data" data-testid={`beam-length-${ctx.row.original.id}`}>
-              {length.toFixed(2).replace(".", ",")}
+              {formatNumber(length, 2).replace(".", ",")}
             </span>
           );
         },
@@ -682,7 +686,7 @@ function BeamsSheet({
               <span>
                 {beams.length + " / " + allBeams.length + " poutres · ↑↓ naviguer · Suppr effacer"}
               </span>
-              <span>{"L_tot = " + totalLengthM.toFixed(2) + " m"}</span>
+              <span>{"L_tot = " + formatNumber(totalLengthM, 2) + " m"}</span>
             </div>
           ) : undefined
         }

@@ -634,10 +634,14 @@ fn dispatch(
             arg_str(endpoint, args, 1)?,
             arg_str(endpoint, args, 2)?,
         )),
-        "solve_surface_json" => faulted_str(
-            rdm_api::shell::solve_surface_structure(&arg_json(endpoint, args, 0)?),
-            "surface",
-        ),
+        "solve_surface_json" => {
+            match rdm_api::shell::solve_surface_structure(&arg_json(endpoint, args, 0)?) {
+                Ok(value) => serialize(&value),
+                // M22-audit R3 (Part 4): forward the typed `ApiFault` (Surface /
+                // InvalidModel) — do not re-stringify through `faulted_str`.
+                Err(fault) => Err(fault),
+            }
+        }
         "design_footing" => faulted_str(
             rdm_api::footing::design_footing_from_reactions(
                 &arg_json(endpoint, args, 0)?,

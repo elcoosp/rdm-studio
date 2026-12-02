@@ -337,6 +337,9 @@ fn planar_basis(points: &[[f64; 3]]) -> ([f64; 3], [f64; 3]) {
 /// automatic `bounding-box diagonal / 10` fallback (shared by the mesher
 /// and the M15.25 DOF preview so the two can never drift apart).
 fn mesh_size_h(surface: &Surface) -> f64 {
+    // R5-ratified: absent mesh_size falls back to the automatic bounding-box
+    // diagonal / 10 heuristic (shared mesher/DOF-preview fallback, like the
+    // sqrt(area) depth fallback — rule 4).
     surface.mesh_size.unwrap_or_else(|| {
         // Automatic: ~1/10 of the polygon bounding-box diagonal.
         let mut min = [f64::INFINITY; 3];

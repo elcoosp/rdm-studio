@@ -591,14 +591,10 @@ pub fn smooth_nodal_membrane_stress(
     }
 
     // Compute averages per node (sum over smoothing groups).
-    let mut best_vm = vec![-1.0_f64; n_nodes];
     for ((nid, _), (sxx, syy, txy, cnt)) in acc {
-        let (a, b, c) = (sxx / cnt as f64, syy / cnt as f64, txy / cnt as f64);
-        let vm = (a * a + b * b - a * b + 3.0 * c * c).sqrt();
-        if vm > best_vm[nid] {
-            best_vm[nid] = vm;
-            result.sig_xx[nid] = a; result.sig_yy[nid] = b; result.tau_xy[nid] = c;
-        }
+        result.sig_xx[nid] += sxx / cnt as f64;
+        result.sig_yy[nid] += syy / cnt as f64;
+        result.tau_xy[nid] += txy / cnt as f64;
         result.count[nid] += cnt;
     }
 

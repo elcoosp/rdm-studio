@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@rdm-studio/ui/primitives";
 import { Checkbox } from "@rdm-studio/ui/primitives";
+import { formatNumber } from "@rdm-studio/ui";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { useProjectStore } from "@/state/projectStore";
@@ -90,7 +91,7 @@ interface LensRecord {
 }
 
 /** French decimal comma formatting (house display convention). */
-const fr = (v: number, digits = 2): string => v.toFixed(digits).replace(".", ",");
+const fr = (v: number, digits = 2): string => formatNumber(v, digits).replace(".", ",");
 
 /** Physical unit scale of an rdm-dyn `RecordUnit` → m/s² multiplier. */
 function unitScale(unit: string): number {

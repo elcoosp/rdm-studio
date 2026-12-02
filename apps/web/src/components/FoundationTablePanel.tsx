@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
+import { formatNumber } from "@rdm-studio/ui";
 import { useProjectStore } from "@/state/projectStore";
 import { useLastReport, feaClient } from "@/wasmBridge/workerClient";
 import type { FootingDesignDto } from "@/wasmBridge/workerClient";
@@ -22,7 +23,7 @@ import { recordFootingSession } from "@/export/footingReportChapter";
  * footing, so the heuristic only provides the starting geometry.
  */
 
-const fr = (v: number, digits = 2): string => v.toFixed(digits).replace(".", ",");
+const fr = (v: number, digits = 2): string => formatNumber(v, digits).replace(".", ",");
 
 interface SupportRow {
   nodeId: number;

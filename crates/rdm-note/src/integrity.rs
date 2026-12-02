@@ -34,6 +34,7 @@ pub fn extract_pdf_model_hash(pdf_bytes: &[u8]) -> Option<String> {
         return None;
     }
     let rest = &text[start..];
+    // R5-ratified: find returns None when no delimiter remains; the value then spans to end-of-string (math identity).
     let end = rest.find([';', '<', '>', '\n']).unwrap_or(rest.len());
     let value = rest[..end].trim();
     if value.is_empty() {
@@ -121,6 +122,7 @@ fn extract_tag(xml: &str, name: &str) -> Option<String> {
     let rest = &xml[property_at..];
     let value_start = rest.find("<vt:lpwstr>")? + "<vt:lpwstr>".len();
     let rest = &rest[value_start..];
+    // R5-ratified: find returns None when the closing tag is absent; the value then spans to end-of-string (math identity).
     let value_end = rest.find("</vt:lpwstr>").unwrap_or(rest.len());
     Some(rest[..value_end].trim().to_owned())
 }

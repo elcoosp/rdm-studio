@@ -1,4 +1,5 @@
 import { Kbd } from "@rdm-studio/ui/primitives";
+import { formatNumber } from "@rdm-studio/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
@@ -200,7 +201,7 @@ function GeometryPage() {
     if (dims === undefined) return "";
     const kgPerM = dims.a * 7850;
     const hMm = dims.h !== null ? Math.round(dims.h * 1000) : null;
-    return `${kgPerM.toFixed(1).replace(".", ",")} kg/m${hMm !== null ? ` · h ${hMm}` : ""}`;
+    return `${formatNumber(kgPerM, 1).replace(".", ",")} kg/m${hMm !== null ? ` · h ${hMm}` : ""}`;
   };
 
   // Keep the connector defaults sensible as nodes come and go (v1.3.0
@@ -1088,7 +1089,7 @@ function GeometryPage() {
                   const surface = surfaces[surfaces.length - 1];
                   if (!surface) return <Trans>Aucune surface</Trans>;
                   const area = calculateSurfaceArea(surface.polygon, surface.holes);
-                  const totalForce = (surfaceLoadPressure * area).toFixed(2);
+                  const totalForce = formatNumber(surfaceLoadPressure * area, 2);
                   return <Trans>ΣF = {totalForce} kN</Trans>;
                 })()}
               </div>
@@ -1168,7 +1169,7 @@ function NodeCombobox({
               <span className="font-data flex-1">
                 N{id}
                 {node !== undefined
-                  ? ` · (${node.x.toFixed(2)} ; ${node.y.toFixed(2)} ; ${node.z.toFixed(2)})`
+                  ? ` · (${formatNumber(node.x, 2)} ; ${formatNumber(node.y, 2)} ; ${formatNumber(node.z, 2)})`
                   : ""}
               </span>
             </ComboboxItem>
@@ -1484,9 +1485,9 @@ function SectionCatalogRow({ designation }: { designation: string }) {
   if (props === null) {
     return null;
   }
-  const mm2 = (v: number) => (v * 1e6).toFixed(0);
-  const cm4 = (v: number) => (v * 1e8).toFixed(1);
-  const cm3 = (v: number) => (v * 1e6).toFixed(1);
+  const mm2 = (v: number) => formatNumber(v * 1e6, 0);
+  const cm4 = (v: number) => formatNumber(v * 1e8, 1);
+  const cm3 = (v: number) => formatNumber(v * 1e6, 1);
   return (
     <>
       {dims?.h != null && dims.b != null ? <SectionDiagram dims={dims} /> : null}
@@ -1502,7 +1503,7 @@ function SectionCatalogRow({ designation }: { designation: string }) {
         {props.iw !== null ? (
           <>
             <dt>Iw</dt>
-            <dd className="text-right">{(props.iw * 1e12).toFixed(2)} cm⁶</dd>
+            <dd className="text-right">{formatNumber(props.iw * 1e12, 2)} cm⁶</dd>
           </>
         ) : null}
         <dt>Wel,y</dt>
@@ -1514,7 +1515,7 @@ function SectionCatalogRow({ designation }: { designation: string }) {
           </>
         ) : null}
         <dt>Masse</dt>
-        <dd className="text-right">{props.mass_per_m.toFixed(1).replace(".", ",")} kg/m</dd>
+        <dd className="text-right">{formatNumber(props.mass_per_m, 1).replace(".", ",")} kg/m</dd>
       </dl>
     </>
   );
@@ -1598,7 +1599,7 @@ export function SectionDiagram({ dims }: { dims: SectionDims }) {
             y2={cy + (h * scale) / 2}
           />
           <text x={cx + (b * scale) / 2 + 7} y={cy} dominantBaseline="middle">
-            h = {h.toFixed(0)}
+            h = {formatNumber(h, 0)}
           </text>
           <line
             x1={cx - (b * scale) / 2}
@@ -1607,10 +1608,10 @@ export function SectionDiagram({ dims }: { dims: SectionDims }) {
             y2={cy + (h * scale) / 2 + 4}
           />
           <text x={cx} y={cy + (h * scale) / 2 + 12} textAnchor="middle">
-            b = {b.toFixed(0)}
+            b = {formatNumber(b, 0)}
           </text>
           <text x={cx} y={cy - (h * scale) / 2 - 4} textAnchor="middle" fontSize="7">
-            tf = {tf.toFixed(1)} · tw = {tw.toFixed(1)}
+            tf = {formatNumber(tf, 1)} · tw = {formatNumber(tw, 1)}
           </text>
         </g>
       </svg>

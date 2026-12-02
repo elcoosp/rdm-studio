@@ -4,6 +4,7 @@ import { t } from "@lingui/core/macro";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { SegmentedControl, SliderDetents } from "@rdm-studio/ui/interior";
+import { formatNumber } from "@rdm-studio/ui";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import {
   feaClient,
@@ -42,7 +43,7 @@ const PRESETS = [
 
 /** French decimal comma formatting. */
 function fr(value: number, digits = 2): string {
-  return Number.isFinite(value) ? value.toFixed(digits).replace(".", ",") : "—";
+  return Number.isFinite(value) ? formatNumber(value, digits).replace(".", ",") : "—";
 }
 
 /** Scales an influence ordinate into its display unit (per kN of load). */

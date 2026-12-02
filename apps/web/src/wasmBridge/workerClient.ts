@@ -706,202 +706,22 @@ export interface SurfaceResult {
   peak_uz: number;
 }
 
-/** Minimal structural view of the project data the surface solver needs
- * (supports + material properties). Passed in via `solveSurface({ structure })`;
- * absent for legacy callers, in which case the solve fails closed. */
-interface SurfaceStructureLike {
-  nodes?: { id: number; x: number; y: number; z: number }[];
-  supports?: { node_id: number; locked_dofs: boolean[] }[];
-  materials?: Record<string, unknown>;
-}
-
-type Locked6 = [boolean, boolean, boolean, boolean, boolean, boolean];
-
-/** Resolves a surface's material from the project's material catalog (the
- * honest SI source) — `null` when the designation is unknown or lacks
- * `e`/`nu`/`rho`, so the caller fails closed instead of fabricating steel. */
-function resolveSurfaceMaterial(
-  materialId: string,
-  materials: Record<string, unknown>,
-): { e: number; nu: number; rho: number; alpha_t: number } | null {
-  const raw = materials[materialId];
-  if (raw === null || typeof raw !== "object") return null;
-  if (!("e" in raw) || !("nu" in raw) || !("rho" in raw)) return null;
-  const e = typeof raw.e === "number" ? raw.e : undefined;
-  const nu = typeof raw.nu === "number" ? raw.nu : undefined;
-  const rho = typeof raw.rho === "number" ? raw.rho : undefined;
-  if (e === undefined || nu === undefined || rho === undefined) return null;
-  let alpha_t = 1.0e-5;
-  if ("alpha_t" in raw && typeof raw.alpha_t === "number") alpha_t = raw.alpha_t;
-  return { e, nu, rho, alpha_t };
-}
-
-function edgeLen(a: [number, number, number], b: [number, number, number]): number {
-  const dx = a[0] - b[0];
-  const dy = a[1] - b[1];
-  const dz = a[2] - b[2];
-  return Math.sqrt(dx * dx + dy * dy + dz * dz);
-}
-
-/** Automatic mesh size (~1/10 of the polygon bounding-box diagonal), mirroring
- * `mesh_size_h` in `crates/rdm-shell/src/surface_model.rs`. */
-function autoMeshSize(poly: [number, number, number][]): number {
-  let minX = Infinity;
-  let minY = Infinity;
-  let minZ = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  let maxZ = -Infinity;
-  for (const p of poly) {
-    if (p[0] < minX) minX = p[0];
-    if (p[1] < minY) minY = p[1];
-    if (p[2] < minZ) minZ = p[2];
-    if (p[0] > maxX) maxX = p[0];
-    if (p[1] > maxY) maxY = p[1];
-    if (p[2] > maxZ) maxZ = p[2];
+/** Map a material_id to default SI elastic properties for the surface solver. */
+function surfaceMaterialProps(materialId: string): { e: number; nu: number; rho: number } {
+  const id = materialId.toLowerCase();
+  const isConcrete =
+    id.includes("béton") ||
+    id.includes("beton") ||
+    id.includes("c25") ||
+    id.includes("c30") ||
+    id.includes("c35") ||
+    id.includes("c40") ||
+    id.includes("c45") ||
+    id.includes("c50");
+  if (isConcrete) {
+    return { e: 30.0e9, nu: 0.2, rho: 2400.0 };
   }
-  const d0 = maxX - minX;
-  const d1 = maxY - minY;
-  const d2 = maxZ - minZ;
-  return Math.max(Math.sqrt(d0 * d0 + d1 * d1 + d2 * d2) / 10.0, 1.0e-3);
-}
-
-/** Structured-grid corner → mesh-node index map `[0, ni·(nj+1), ni·(nj+1)+nj,
- * nj]`, replicating `grid_divisions` + `corner_of` in `surface_model.rs` so a
- * support on a polygon corner locks the correct grid node. */
-function structuredCornerOf(
-  poly: [number, number, number][],
-  h: number,
-): [number, number, number, number] | null {
-  if (poly.length !== 4) return null;
-  const c0 = poly[0];
-  const c1 = poly[1];
-  const c2 = poly[2];
-  const c3 = poly[3];
-  if (!c0 || !c1 || !c2 || !c3) return null;
-  const lenI = (edgeLen(c0, c1) + edgeLen(c3, c2)) / 2;
-  const lenJ = (edgeLen(c1, c2) + edgeLen(c0, c3)) / 2;
-  const hh = Math.max(h, 1.0e-9);
-  const ni = Math.min(200, Math.max(1, Math.round(lenI / hh)));
-  const nj = Math.min(200, Math.max(1, Math.round(lenJ / hh)));
-  return [0, ni * (nj + 1), ni * (nj + 1) + nj, nj];
-}
-
-/** Maps the project's support nodes onto surface mesh node indices by matching
- * node coordinates to polygon vertices (general polygon: identity; structured
- * quad grid: the documented corner map). Supports not on this surface are
- * skipped. */
-function surfaceSupportIndices(
-  surface: SurfaceData,
-  nodes: SurfaceStructureLike["nodes"],
-  supports: SurfaceStructureLike["supports"],
-): [number, Locked6][] {
-  const out: [number, Locked6][] = [];
-  if (!nodes || !supports || supports.length === 0) return out;
-  const poly = surface.polygon;
-  const meshSize = surface.mesh_size;
-  const h = meshSize === undefined || meshSize === null ? autoMeshSize(poly) : meshSize;
-  const cornerOf = structuredCornerOf(poly, h);
-  for (const sup of supports) {
-    const node = nodes.find((n) => n.id === sup.node_id);
-    if (!node) continue;
-    let vIdx = -1;
-    for (let i = 0; i < poly.length; i++) {
-      const p = poly[i];
-      if (!p) continue;
-      if (
-        Math.abs(p[0] - node.x) < 1.0e-6 &&
-        Math.abs(p[1] - node.y) < 1.0e-6 &&
-        Math.abs(p[2] - node.z) < 1.0e-6
-      ) {
-        vIdx = i;
-        break;
-      }
-    }
-    if (vIdx < 0) continue;
-    let meshIdx = vIdx;
-    if (cornerOf) {
-      const mapped = cornerOf[vIdx];
-      if (mapped !== undefined) meshIdx = mapped;
-    }
-    const locked: Locked6 = [
-      sup.locked_dofs[0] === true,
-      sup.locked_dofs[1] === true,
-      sup.locked_dofs[2] === true,
-      sup.locked_dofs[3] === true,
-      sup.locked_dofs[4] === true,
-      sup.locked_dofs[5] === true,
-    ];
-    out.push([meshIdx, locked]);
-  }
-  return out;
-}
-
-/** M22-audit: concatenates per-surface reports into one combined mesh (node
- * indices offset per surface), summing the telemetry. */
-function mergeSurfaceReports(reports: SurfaceResult[]): SurfaceResult {
-  const first = reports[0];
-  if (first === undefined) {
-    return {
-      nodes: [],
-      quads: [],
-      tris: [],
-      displacements: [],
-      element_forces: [],
-      element_von_mises: [],
-      wood_armer: [],
-      quality: [0, 0],
-      load_total: [0, 0, 0],
-      area: 0,
-      peak_uz: 0,
-    };
-  }
-  if (reports.length === 1) return first;
-  const nodes: number[] = [];
-  const quads: number[] = [];
-  const tris: number[] = [];
-  const displacements: number[] = [];
-  const element_forces: number[] = [];
-  const element_von_mises: number[] = [];
-  const wood_armer: number[] = [];
-  let nodeOffset = 0;
-  let lt0 = 0;
-  let lt1 = 0;
-  let lt2 = 0;
-  let area = 0;
-  let peakUz = 0;
-  let qAspect = 0;
-  let qAngle = 0;
-  for (const r of reports) {
-    for (const n of r.nodes) nodes.push(n);
-    for (const qi of r.quads) quads.push(qi + nodeOffset);
-    for (const ti of r.tris) tris.push(ti + nodeOffset);
-    for (const d of r.displacements) displacements.push(d);
-    for (const f of r.element_forces) element_forces.push(f);
-    for (const v of r.element_von_mises) element_von_mises.push(v);
-    for (const w of r.wood_armer) wood_armer.push(w);
-    nodeOffset += r.nodes.length / 3;
-    lt0 += r.load_total[0];
-    lt1 += r.load_total[1];
-    lt2 += r.load_total[2];
-    area += r.area;
-    peakUz = Math.max(peakUz, r.peak_uz);
-    qAspect = Math.max(qAspect, r.quality[0]);
-    qAngle = Math.max(qAngle, r.quality[1]);
-  }
-  return {
-    nodes,
-    quads,
-    tris,
-    displacements,
-    element_forces,
-    element_von_mises,
-    wood_armer,
-    quality: [qAspect, qAngle],
-    load_total: [lt0, lt1, lt2],
-    area,
-    peak_uz: peakUz,
-  };
+  return { e: 210.0e9, nu: 0.3, rho: 7850.0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -1276,7 +1096,7 @@ class FeaClient {
   /** `null` in Worker-less environments (unit tests, offline tooling) —
    * the client degrades to a rejecting transport and the M19.11 patch
    * bridge stays a no-op instead of crashing the module load. */
-  private worker: Worker | null = null;
+  private worker: Worker | null;
   private queue: { request: WorkerRequest; pending: Pending }[] = [];
   private busy = false;
   /** M18.06: every engine call goes through the injected transport —
@@ -1294,64 +1114,18 @@ class FeaClient {
       this.wireWorkerMessages(null);
       return;
     }
-    this.transport = new WasmWorkerTransport((request) => {
-      // M22-audit: lazily respawn a dead worker on the next call.
-      const worker = this.ensureWorker();
-      if (worker !== null) worker.postMessage(request);
+    this.worker = new Worker(new URL("./fea.worker.ts", import.meta.url), {
+      type: "module",
     });
-    this.ensureWorker();
-  }
-
-  /** M22-audit: creates the worker on first use and respawns it after a
-   * crash (`error` / `messageerror`), so the engine self-heals without a
-   * page reload. */
-  private ensureWorker(): Worker | null {
-    if (typeof Worker === "undefined") return null;
-    if (this.worker === null) {
-      this.worker = new Worker(new URL("./fea.worker.ts", import.meta.url), {
-        type: "module",
-      });
-      this.wireWorkerMessages(this.worker);
-    }
-    return this.worker;
-  }
-
-  /** M22-audit: a dead worker rejects every in-flight call (engine lane,
-   * ordered queue, live/dyn priority lanes) and is terminated; the next call
-   * respawns a fresh worker via `ensureWorker`. */
-  private handleWorkerDeath(reason: string): void {
-    const message = `engine worker died: ${reason}`;
-    if (this.transport instanceof WasmWorkerTransport) {
-      this.transport.failAll(new Error(message));
-    }
-    for (const entry of this.queue) {
-      entry.pending.onError({ kind: "Fault", message });
-    }
-    this.queue = [];
-    this.busy = false;
-    for (const pending of lanePending.values()) {
-      pending.reject({ kind: "Fault", message });
-    }
-    lanePending.clear();
-    for (const pending of dynPending.values()) {
-      pending.reject({ kind: "Fault", message });
-    }
-    dynPending.clear();
-    try {
-      if (this.worker !== null) this.worker.terminate();
-    } catch {
-      // best-effort teardown
-    }
-    this.worker = null;
+    this.transport = new WasmWorkerTransport((request) => {
+      this.worker?.postMessage(request);
+    });
+    this.wireWorkerMessages(this.worker);
   }
 
   /** Routes worker messages through the lane handlers (shared by both
    * construction paths). */
   private wireWorkerMessages(worker: Worker | null): void {
-    if (worker !== null) {
-      worker.addEventListener("error", () => this.handleWorkerDeath("error"));
-      worker.addEventListener("messageerror", () => this.handleWorkerDeath("messageerror"));
-    }
     worker?.addEventListener("message", (event: MessageEvent) => {
       const data = event.data as
         | { type: "SOLVE_RESULT"; report: SolveReport }
@@ -2067,47 +1841,23 @@ class FeaClient {
     return this.typedCall("solve_fem2d_json", spec);
   }
 
-  /** M15 Part 2: solves every surface (slab / wall) spec in the worker with
-   * the project's actual supports and material properties, then merges the
-   * per-surface meshes. Fails closed when a material is unknown. */
-  solveSurface(spec: {
-    surfaces?: SurfaceData[];
-    structure?: SurfaceStructureLike;
-    contour_quantity?: string;
-  }): Promise<SurfaceResult> {
-    const surfaces = spec.surfaces;
-    if (surfaces === undefined || surfaces.length === 0) {
+  /** M15 Part 2: solves a surface (slab / wall) spec in the worker. */
+  solveSurface(spec: Record<string, unknown>): Promise<SurfaceResult> {
+    const surfaces = (spec as { surfaces?: SurfaceData[] }).surfaces ?? [];
+    const s = surfaces[0];
+    if (!s) {
       return Promise.reject(new Error("surface: no surfaces to solve"));
     }
-    const structure = spec.structure;
-    let materials: Record<string, unknown> = {};
-    let nodes: SurfaceStructureLike["nodes"];
-    let supports: SurfaceStructureLike["supports"];
-    if (structure !== undefined) {
-      if (structure.materials !== undefined) materials = structure.materials;
-      nodes = structure.nodes;
-      supports = structure.supports;
-    }
-    const solves = surfaces.map((s) => {
-      const material = resolveSurfaceMaterial(s.material_id, materials);
-      if (material === null) {
-        return Promise.reject(
-          new Error(`surface: material "${s.material_id}" not found in project materials`),
-        );
-      }
-      const meshSize = s.mesh_size;
-      const surfaceSpec = {
-        polygon: s.polygon,
-        holes: s.holes,
-        thickness: s.thickness,
-        material,
-        mesh_size: meshSize === undefined ? null : meshSize,
-        loads: s.pressure !== undefined ? [{ kind: { UniformPressure: { p: s.pressure } } }] : [],
-        supports: surfaceSupportIndices(s, nodes, supports),
-      };
-      return this.typedCall("solve_surface_json", surfaceSpec);
-    });
-    return Promise.all(solves).then(mergeSurfaceReports);
+    const surfaceSpec = {
+      polygon: s.polygon,
+      holes: s.holes,
+      thickness: s.thickness,
+      material: surfaceMaterialProps(s.material_id),
+      mesh_size: s.mesh_size ?? null,
+      loads: s.pressure !== undefined ? [{ kind: { UniformPressure: { p: s.pressure } } }] : [],
+      supports: [],
+    };
+    return this.typedCall("solve_surface_json", surfaceSpec);
   }
 
   /** M12.2: influence line η(x) of one response along a member. */

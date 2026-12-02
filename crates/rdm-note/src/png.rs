@@ -83,6 +83,7 @@ pub fn decode_png(png: &[u8]) -> Result<DecodedImage, NoteError> {
     };
     let mut inflater = flate2::read::ZlibDecoder::new(idat.as_slice());
     let mut raw =
+        // R5-ratified: channel count saturates to 4 (RGBA) on overflow — PNG decode default capacity.
         Vec::with_capacity((width * height * u32::try_from(channels).unwrap_or(4)) as usize);
     std::io::Read::read_to_end(&mut inflater, &mut raw)
         .map_err(|error| NoteError::Structure(format!("PNG inflate: {error}")))?;

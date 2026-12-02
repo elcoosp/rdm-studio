@@ -4,26 +4,10 @@
 //! before the rename leaves the previous project intact — the kill
 //! test (`tests/crash_safe_save.rs`) never observes a truncated target.
 
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
-
-/// Monotonic counter so two saves in the same nanosecond still differ.
-static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
-
-/// An unpredictable temp path in `directory` (pid + nanos + counter). The
-/// caller opens it with `create_new(true)` so a pre-created symlink at a
-/// guessable name can never be followed or overwritten.
-fn unique_temp_path(directory: &Path) -> PathBuf {
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_nanos());
-    let pid = std::process::id();
-    let counter = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
-    directory.join(format!(".rdm-tmp-{pid}-{nanos}-{counter}.tmp"))
-}
+use tempfile::NamedTempFile;
 
 /// Save failure surfaced to the desktop command layer.
 #[derive(Debug, thiserror::Error)]
@@ -61,28 +45,25 @@ pub fn save_atomic(target: &Path, bytes: &[u8], backups: usize) -> Result<(), Sa
         return Err(SaveError::MissingDirectory(directory.display().to_string()));
     }
     // 1. Temp file in the same directory (same filesystem => rename is
-    //    atomic). `unique_temp_path` uses an unpredictable pid/nanos/counter
-    //    name opened with `create_new(true)` (O_EXCL), so a pre-created
-    //    symlink at a guessable `.tmp-<pid>` path can never be
-    //    followed/overwritten (symlink-attack hardening).
-    let temp = unique_temp_path(directory);
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&temp)?;
+    //    atomic). `NamedTempFile` uses an unpredictable name created with
+    //    O_EXCL, so a pre-created symlink at a predictable `.tmp-<pid>` path
+    //    can never be followed/overwritten (symlink-attack hardening).
+    let mut temp = NamedTempFile::new_in(directory)?;
     // 2. Flush to disk BEFORE the rename — the whole point of the
     //    protocol: a crash right after the rename must never expose
     //    a page-cache-only file.
-    file.write_all(bytes)?;
-    file.sync_all()?;
+    temp.write_all(bytes)?;
+    // M22-audit Part 4: `NamedTempFile<F>` (tempfile 3.14) implements `Write`
+    // but does not deref-expose `File::sync_all`; fsync the underlying file
+    // handle explicitly so the page cache is flushed before the rename.
+    temp.as_file().sync_all()?;
     // 3. Rotate BEFORE the rename: generation 1 becomes a copy of the
     //    content being replaced (when it exists).
     if backups > 0 && target.exists() {
         rotate_backups(target, backups)?;
     }
-    // 4. Atomic swap (rename over the target; fails on Windows if the
-    //    target is locked, surfacing as a typed Io fault).
-    fs::rename(&temp, target)?;
+    // 4. Atomic swap (persist = rename over the target).
+    temp.persist(target).map_err(|e| SaveError::Io(e.error))?;
     // 5. fsync the directory entry so the rename itself survives a crash.
     if let Ok(dir_handle) = File::open(directory) {
         let _ = dir_handle.sync_all();

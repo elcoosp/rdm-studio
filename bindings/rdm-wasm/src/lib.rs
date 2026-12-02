@@ -61,6 +61,8 @@ fn to_js_string(outcome: ApiResult<String>) -> Result<String, JsValue> {
 /// Serializes a fault as the `Err` value (the pre-M18.02 `fault_err`
 /// helper: falls back to a bare string when serialization itself fails).
 fn fault_js(fault: &ApiFault) -> JsValue {
+    // R5-ratified: serialization of a well-formed ApiFault cannot fail; the
+    // fallback JsValue is unreachable defensive cover for the JS boundary.
     serde_wasm_bindgen::to_value(fault).unwrap_or_else(|_| JsValue::from_str("fault"))
 }
 
@@ -933,11 +935,13 @@ pub fn import_dxf_v2_report(bytes: &[u8]) -> Result<JsValue, JsValue> {
                     rdm_api::bim::MAX_CAD_BYTES
                 ),
             ))
+            // R5-ratified: serialization of a well-formed ApiFault cannot fail (JS-boundary defensive cover).
             .unwrap_or_else(|_| JsValue::from_str("cad fault")),
         );
     }
     let report = rdm_cad::dxf_import_v2::import_dxf_v2(bytes).map_err(|e| {
         serde_wasm_bindgen::to_value(&rdm_api::support::ApiFault::new("cad_parse", e.to_string()))
+            // R5-ratified: serialization of a well-formed ApiFault cannot fail (JS-boundary defensive cover).
             .unwrap_or_else(|_| JsValue::from_str("cad fault"))
     })?;
     serde_wasm_bindgen::to_value(&report).map_err(Into::into)
@@ -1049,6 +1053,8 @@ pub fn parse_command_coordinate(
 ) -> Result<JsValue, JsValue> {
     let point = rdm_cad::command_input::parse_coordinate(input)
         .map_err(|e| JsValue::from_str(&e.to_string()))?;
+    // R5-ratified: optional base-point offset array; a short/absent array
+    // means no offset (origin), the documented default placement (rule 2).
     let base_point: [f64; 3] = [
         base.first().copied().unwrap_or(0.0),
         base.get(1).copied().unwrap_or(0.0),

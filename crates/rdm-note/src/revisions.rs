@@ -67,6 +67,8 @@ impl RevisionLedger {
         if carry {
             next.insert(0, b'A');
         }
+        // R5-ratified: invalid UTF-8 in a revision indice falls back to "A"
+        // (first issue) — a parsing default, not physics fabrication.
         String::from_utf8(next).unwrap_or_else(|_| "A".to_owned())
     }
 

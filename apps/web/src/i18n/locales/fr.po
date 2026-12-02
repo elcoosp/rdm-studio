@@ -3833,6 +3833,10 @@ msgid "Liaisons (RDM 7)"
 msgstr "Liaisons (RDM 7)"
 
 #: src/export/pdfBetChapters.ts
+msgid "libre"
+msgstr "libre"
+
+#: src/export/pdfBetChapters.ts
 msgid "Libre"
 msgstr "Libre"
 

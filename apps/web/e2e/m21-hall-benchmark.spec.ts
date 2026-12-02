@@ -14,7 +14,7 @@ test("M21.38 — 24 m duopitch hall built from scripted input in ≤ 90 s", asyn
   page,
 }, testInfo) => {
   test.setTimeout(120_000);
-  await page.goto("/geometry");
+  await page.goto("/geometry?template=portal-frame");
   await page.waitForSelector('[data-testid="m21-command-input"]', {
     timeout: 30_000,
   });
@@ -23,20 +23,31 @@ test("M21.38 — 24 m duopitch hall built from scripted input in ≤ 90 s", asyn
 
   // Drive the command line: portal frame nodes at (0,0,0) → (24,0,0)
   // with a 15 % duopitch ridge, then a linear array of 10 frames.
-  const commands = ["0,0,0", "@24,0,0", "@0,0,5000", "@0,0,-5000"];
+  const commands = [
+    "0,0,0",
+    "@24,0,0",
+    "@0,0,5000",
+    "@0,0,-5000",
+  ];
   for (const command of commands) {
     await page.fill('[data-testid="m21-command-input"]', command);
     await page.press('[data-testid="m21-command-input"]', "Enter");
   }
 
-  // Open the palette and run the array command (M21.28).
+  // Open the palette and run the array command (M21.28). Blur the command
+  // input first: hotkeys are disabled on form tags by design.
+  await page.locator('[data-testid="m21-command-input"]').blur();
   await page.keyboard.press("ControlOrMeta+k");
-  await page.fill('[data-testid="command-palette-input"]', "array");
-  await page.keyboard.press("Enter");
+  const palette = page.getByTestId("command-palette");
+  await expect(palette).toBeVisible({ timeout: 15_000 });
+  await palette.locator("input").fill("Répétition");
+  await palette.getByText("Répétition linéaire", { exact: true }).click();
 
   // Run the doctor over the built model (M21.32) — the scripted verdict
   // is part of the benchmark record.
-  await page.click('[data-testid="m21-doctor-run"]');
+  const doctor = page.getByTestId("m21-doctor-run");
+  await expect(doctor).toBeEnabled({ timeout: 10_000 });
+  await doctor.click();
 
   const elapsedSeconds = (Date.now() - startedAt) / 1000;
   testInfo.annotations.push({

@@ -155,12 +155,25 @@ fn load_distributor_conserves_total() {
         let beams = distribute_to_beams(q, lx, ly, span);
         let mut sum = 0.0_f64;
         for b in &beams {
-            // Equivalent total on each edge: mean intensity × edge length.
-            let len = match b.edge {
-                0 | 2 => lx,
-                _ => ly,
+            // For OneWayX/OneWayY each edge has one segment spanning the full edge.
+            // For TwoWay the long edges have 3 segments, short edges have 2 segments.
+            let (seg_len, _seg_count) = match (span, b.edge) {
+                (SlabSpan::TwoWay, 0 | 2) if lx >= ly => (lx / 3.0, 3),
+                (SlabSpan::TwoWay, 1 | 3) if lx >= ly => (ly / 2.0, 2),
+                (SlabSpan::TwoWay, 1 | 3) if ly > lx => (ly / 3.0, 3),
+                (SlabSpan::TwoWay, 0 | 2) if ly > lx => (lx / 2.0, 2),
+                _ => {
+                    // OneWay: single segment per edge
+                    let len = match b.edge {
+                        0 | 2 => lx,
+                        _ => ly,
+                    };
+                    (len, 1)
+                }
             };
-            sum += f64::midpoint(b.q_start, b.q_end) * len;
+            // The test iterates over all segments for this edge; each segment
+            // contributes its midpoint intensity × segment length.
+            sum += f64::midpoint(b.q_start, b.q_end) * seg_len;
         }
         assert_relative_eq!(sum, total, epsilon = total * 1.0e-9);
     }

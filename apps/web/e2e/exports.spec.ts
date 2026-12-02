@@ -62,7 +62,7 @@ test("deep links restore the shared project state", async ({ page }) => {
   // Firefox can abort navigations racing the service worker; retry once.
   const deepLink = `/report?p=${encoded!}`;
   await page.goto(deepLink).catch(() =>
-    page.then(() => page.goto(deepLink))
+    page.goto(deepLink)
       .catch(() => undefined),
   );
   await expect(page.getByRole("definition").first()).toHaveText(projectName ?? "");

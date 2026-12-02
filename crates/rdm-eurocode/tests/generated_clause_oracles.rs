@@ -4,23 +4,35 @@
 // oracle: EN 1993-1-1 §6.3.1.3 plateau limit (lambda_bar <= 0.2 => chi = 1.0) & JRC Design of Steel Buildings WE 4.2 p.112
 #[test]
 fn oracle_en1993_1_1_6_50() {
-    let chi_plateau = rdm_eurocode::en1993::flexural_buckling_chi(rdm_eurocode::en1993::BucklingCurve::B, 0.20);
-    assert!((chi_plateau - 1.0).abs() < 1e-12, "chi_plateau={chi_plateau}");
+    let chi_plateau =
+        rdm_eurocode::en1993::flexural_buckling_chi(rdm_eurocode::en1993::BucklingCurve::B, 0.20);
+    assert!(
+        (chi_plateau - 1.0).abs() < 1e-12,
+        "chi_plateau={chi_plateau}"
+    );
     let phi: f64 = 0.5 * (1.0 + 0.34 * (1.00 - 0.20) + 1.00 * 1.00);
     let chi_expected = 1.0 / (phi + (phi * phi - 1.00 * 1.00).sqrt());
-    let chi_unit = rdm_eurocode::en1993::flexural_buckling_chi(rdm_eurocode::en1993::BucklingCurve::B, 1.00);
-    assert!((chi_unit - chi_expected).abs() < 1e-12, "chi_unit={chi_unit} expected={chi_expected}");
+    let chi_unit =
+        rdm_eurocode::en1993::flexural_buckling_chi(rdm_eurocode::en1993::BucklingCurve::B, 1.00);
+    assert!(
+        (chi_unit - chi_expected).abs() < 1e-12,
+        "chi_unit={chi_unit} expected={chi_expected}"
+    );
 }
 
 // oracle: EN 1991-1-4:2005 §4.5 Eq. (4.8) closed-form qp(z) = [1 + 7*Iv(z)] * 0.5 * rho * vm(z)^2
 #[test]
 fn oracle_en1991_1_4_4_8() {
-    let qp = rdm_climate::wind::peak_velocity_pressure(10.0, 28.0, rdm_climate::wind::TerrainCategory::II, 1.0);
+    let qp = rdm_climate::wind::peak_velocity_pressure(
+        10.0,
+        28.0,
+        rdm_climate::wind::TerrainCategory::II,
+        1.0,
+    );
     let kr = 0.19 * (0.05_f64 / 0.05).powf(0.07);
     let ln_term = (10.0_f64 / 0.05).ln();
     let iv = 1.0 / ln_term;
     let vm = 28.0 * kr * ln_term;
-    let expected = (1.0 + 7.0 * iv) * 0.5 * 1.25 * vm * vm;
+    let expected = f64::midpoint(1.0, 7.0 * iv) * 1.25 * vm * vm;
     assert!((qp - expected).abs() < 1e-6, "qp={qp} expected={expected}");
 }
-

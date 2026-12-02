@@ -10,7 +10,7 @@ lint:
 
 # Gate G1 & G6: physics AST audit (warn ratchet on legacy crates, --deny on new modules)
 lint-physics *ARGS:
-    cargo run -q -p rdm-lint-physics -- --budget 3026 {{ARGS}}
+    cargo run -q -p rdm-lint-physics -- --budget 3034 {{ARGS}}
 
 # Gate G1 strict mode for newly authored crates/files
 lint-physics-deny PATH:

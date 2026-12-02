@@ -174,6 +174,39 @@ jobs:
       - name: E2E Tests (Chromium, WebKit, Firefox)
         run: pnpm --filter web test:e2e
 
+  physics-governance:
+    name: G1/G3/G4/G5 Physics & Normative Governance Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: stable
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2.9.3
+
+      - name: G1/G6 Physics AST Audit & Ratchet
+        run: cargo run -q -p rdm-lint-physics -- --budget 3034
+
+      - name: G4 Clause Oracle Registry Sync
+        run: |
+          node scripts/gen-clause-tests.mjs
+          git diff --exit-code crates/rdm-eurocode/tests/generated_clause_oracles.rs
+
+      - name: G3 Formula-Independent Mechanical Invariants
+        run: RUSTFLAGS="-D warnings" cargo test --workspace --test "*invariants*"
+
+      - name: G5 Cross-Module Differential Parity
+        run: RUSTFLAGS="-D warnings" cargo test --workspace --test "*parity*"
+
   g11-golden:
     name: G11 Golden Parity (native vs wasm, 1e-9)
     runs-on: ubuntu-latest

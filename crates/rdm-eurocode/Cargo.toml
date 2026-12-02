@@ -13,6 +13,8 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
+proptest = { workspace = true }
+rdm-cad = { path = "../rdm-cad" }
 rdm-climate = { path = "../rdm-climate" }
 approx = { workspace = true }
 insta = { workspace = true }

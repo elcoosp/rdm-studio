@@ -49,7 +49,7 @@ function RootLayout() {
         gap={6}
         icons={{
           success: (
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-emerald-500/10 text-emerald-600">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-pass-bg text-pass-text">
               <SteelJointIcon size={15} />
             </span>
           ),
@@ -59,7 +59,7 @@ function RootLayout() {
             </span>
           ),
           warning: (
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-amber-500/10 text-amber-600">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-warn-bg text-warn-text">
               <ModalVibration size={15} />
             </span>
           ),

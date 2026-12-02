@@ -129,7 +129,7 @@ function getModelCopy(i18n: typeof siteI18n, slug: string, fallbackTitle: string
     case "composite-beam":
       return {
         title: i18n._({ id: "site.showcase.model.compositeBeam.title", message: "Poutre mixte acier-béton" }),
-        description: i18n._({ id: "site.showcase.model.compositeBeam.desc", message: "Poutre mixte IPE 300 + dalle béton 150 mm, goujons connecteurs. Connexion partielle, largeur participante et phasage de construction selon EN 1994-1-1." }),
+        description: i18n._({ id: "site.showcase.model.compositeBeam.desc", message: "Viga compuesta IPE 300 + losa de hormigón de 150 mm, conectores. Interacción parcial, ancho eficaz y fases constructivas según EN 1993-1-1 y EN 1992-1-1." }),
       };
     default:
       return { title: fallbackTitle, description: fallbackDesc };

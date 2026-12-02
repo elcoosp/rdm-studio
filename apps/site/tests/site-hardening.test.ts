@@ -181,6 +181,7 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
 
   test("POST /api/create-checkout forwards locale & sanitized UTMs to Stripe session and subscription metadata", async () => {
     process.env.STRIPE_SECRET_KEY = "sk_test_mock_key";
+    process.env.LICENSE_SIGNING_SECRET = "test_signing_secret";
     process.env.STRIPE_PRICE_ID_BET_PRO = "price_test_bet_pro";
 
     const mockCheckoutUrl = `${SITE_URL}/mock-stripe-session`;
@@ -240,6 +241,8 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
       },
     }));
         const { default: handler } = await import("../api/billing-portal");
+        const { createHmac } = await import("node:crypto");
+        const signPortalToken = (customer: string) => { const payload = Buffer.from(JSON.stringify({ customer, exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url"); const sig = createHmac("sha256", process.env.STRIPE_WEBHOOK_SECRET || process.env.LICENSE_SIGNING_SECRET || "test-secret").update(payload).digest("hex"); return `${payload}.${sig}`; };
         const headers1: Record<string, string> = {};
         let status1 = 0;
         await handler(
@@ -257,13 +260,12 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
             end() {},
           },
         );
-        expect(status1).toBe(303);
-        expect(headers1.Location).toBe(SITE_URL);
+        expect(status1).toBe(401);
         expect(portalSpy).not.toHaveBeenCalled();
         const headers2: Record<string, string> = {};
         let status2 = 0;
         await handler(
-          { query: { customer: "cus_valid_123" } },
+          { query: { token: signPortalToken("cus_valid_123") } },
           {
             status(c) {
               status2 = c;
@@ -281,7 +283,7 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
         expect(headers2.Location).toBe(mockPortalUrl);
         expect(portalSpy).toHaveBeenCalledWith({
             customer: "cus_valid_123",
-            return_url: SITE_URL,
+            return_url: "https://rdm-studio.fr",
         });
     });
     test("POST /api/lead-magnet rejects invalid payloads with 400 and succeeds in dry-run without RESEND_API_KEY", async () => {
@@ -378,8 +380,8 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
         expect(sentEmails).toHaveLength(1);
         expect(sentEmails[0]?.to).toBe("directeur@cabinet-structure.fr");
         const html = String(sentEmails[0]?.html ?? "");
-        expect(html).toContain("/api/billing-portal?customer=cus_live_888");
-        const match = html.replace(/&#x27;|&apos;/g, "'").match(/RDM-PRO\|directeur@cabinet-structure\.fr\|cus_live_888\|sub_live_777\|\d+\.[A-Za-z0-9+/=]+/);
+        expect(html).toContain("/api/billing-portal?token=");
+        const match = html.replace(/&#x27;|&apos;/g, "'").match(/RDM-PRO\|directeur@cabinet-structure\.fr\|cus_live_888\|sub_live_777\|\d+\|\d+\.[A-Za-z0-9+/=]+/);
         expect(match).not.toBeNull();
         const fullKey = match![0];
         const dot = fullKey.lastIndexOf(".");

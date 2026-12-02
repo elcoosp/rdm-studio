@@ -16,8 +16,8 @@ const FAQ_EN = [
     a: "Each acceleration becomes a variable action: the fundamental combination becomes G + az·g + ψ0,1·ay·g (+ ψ0,2·ax·g), with ψ0 factors from the transport rules or set by the engineer. The workshop treats them as ordinary load cases: 6.10, 6.10a/b with action groups, including sign reversal (two headings per acceleration).",
   },
   {
-    q: "S355 or 6082-T6 aluminium for a lifting cradle?",
-    a: "S355 steel offers a 355 MPa yield strength and good cold resilience (J2/K2); 6082-T6 aluminium (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) wins when the carried mass matters (deck, TIG/MIG-weldable structure). RDM Studio checks both in the same model: EN 1993-1-1 for steel, EN 1999-1-1 (section classes, weldability, ω factors) for aluminium.",
+    q: "S355 or 6061-T6 aluminium for a lifting cradle?",
+    a: "S355 steel offers a 355 MPa yield strength and good cold resilience (J2/K2); 6061-T6 aluminium (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) wins when the carried mass matters (deck, TIG/MIG-weldable structure). RDM Studio checks both in the same model: EN 1993-1-1 for steel, EN 1999-1-1 (section classes, weldability, ω factors) for aluminium.",
   },
 ];
 
@@ -42,7 +42,7 @@ export const meta = defineMeta(() => {
     url: `${SITE_URL}/en/naval-lifting-cradle`,
     softwareVersion: "2.8.0",
     description:
-      "Sizing a naval lifting/transport cradle under acceleration fields (ax, ay, az) × g: EN 1990, S355 and 6082-T6 aluminium (EN 1999), local-first calculation.",
+      "Sizing a naval lifting/transport cradle under acceleration fields (ax, ay, az) × g: EN 1990, S355 and 6061-T6 aluminium (EN 1999), local-first calculation.",
   };
   return buildHeadTags({
     title: "Naval lifting cradle calculation ((ax, ay, az) × g, S355) — RDM Studio",
@@ -52,7 +52,7 @@ export const meta = defineMeta(() => {
     ogType: "article",
     ogTitle: "Naval lifting cradle calculation — accelerations and S355",
     ogDescription:
-      "From (ax, ay, az) × g to ULS combinations, checking cradle cross members in S355 or 6082-T6 aluminium — worked 12 t example.",
+      "From (ax, ay, az) × g to ULS combinations, checking cradle cross members in S355 or 6061-T6 aluminium — worked 12 t example.",
     locale: "en",
     jsonLd: [faqLd, appLd],
   });

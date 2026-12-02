@@ -102,7 +102,7 @@ function buildBento(): BentoCard[] {
       body: i18n._({
         id: "site.landing.bento.multimaterial.body",
         message:
-          "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), studio assemblages boulonnés EC3-1-8 (Mj,Rd, Sj,ini) et feu R30–R120.",
+          "Un mismo modelo combina materiales: perfiles EN 10365 / 10210 / 10056, acero S235–S460, inoxidable 304L, aluminio 6061-T6 (EN 1999), madera laminada GL24h (EN 1995), hormigón armado (EN 1992), uniones atornilladas EC3-1-8 (Mj,Rd, Sj,ini) y fuego R30–R120.",
       }),
       illustration: "/illustrations/bento-multimaterial.png",
       tags: [
@@ -678,7 +678,7 @@ export default function LandingPage(): React.ReactElement {
                   <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent-tint text-accent">
                     <ShieldCheck size={17} />
                   </span>
-                  <span className="font-data text-[11px] font-semibold text-accent">AES-256-GCM</span>
+                  <span className="font-data text-[11px] font-semibold text-accent">XChaCha20-Poly1305</span>
                 </div>
                 <h4 className="mt-3 text-[14px] font-semibold text-ink-primary">
                   <Trans id="site.landing.desktop.f3.title" message="Coffre .rdmx & réseau air-gapped" />
@@ -773,7 +773,7 @@ export default function LandingPage(): React.ReactElement {
                   <li className="flex items-start gap-2.5">
                     <Check size={15} className="mt-0.5 shrink-0 text-accent" />
                     <span>
-                      <Trans id="site.landing.opensource.edition.b5" message="Eurocodes EN 1990–1999 complets, vent/neige 3D & assemblages EC3-1-8" />
+                      <Trans id="site.landing.opensource.edition.b5" message="Eurocódigos EN 1990–1998, viento/nieve 3D y uniones EC3-1-8" />
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">

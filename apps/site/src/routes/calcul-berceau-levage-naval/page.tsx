@@ -43,12 +43,12 @@ function buildFaqNaval(): { q: string; a: string }[] {
     {
       q: i18n._({
         id: "site.calc.naval.faq.material.q",
-        message: "S355 ou aluminium 6082-T6 pour un berceau de levage ?",
+        message: "S355 ou aluminium 6061-T6 pour un berceau de levage ?",
       }),
       a: i18n._({
         id: "site.calc.naval.faq.material.a",
         message:
-          "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6082-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). RDM Studio vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.",
+          "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). RDM Studio vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.",
       }),
     },
   ];
@@ -157,7 +157,7 @@ export default function CalculBerceauNavalPage(): React.ReactElement {
         <p className="mt-2 text-[14px] leading-6 text-ink-secondary">
           <Trans
             id="site.calc.naval.s3.body2"
-            message="Le déversement est ici empêché par les longerons du berceau ; sur un transverse libre, la vérification χLT (§6.3.2) s'ajoute automatiquement. En aluminium 6082-T6, la même géométrie serait vérifiée selon l'EN 1999-1-1 avec les propriétés fo = 250 MPa."
+            message="Le déversement est ici empêché par les longerons du berceau ; sur un transverse libre, la vérification χLT (§6.3.2) s'ajoute automatiquement. En aluminium 6061-T6, la même géométrie serait vérifiée selon l'EN 1999-1-1 avec les propriétés fo = 250 MPa."
           />
         </p>
 

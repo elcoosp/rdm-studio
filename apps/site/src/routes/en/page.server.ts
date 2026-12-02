@@ -30,7 +30,7 @@ export const meta = defineMeta(() => {
       "3D Timoshenko beam solver, 12 DOF (Rust/WASM, sparse Cholesky)",
       "Eurocodes EN 1990 → 1999 (steel, stainless, aluminium, timber, concrete, fire)",
       "Interactive 3D CAD, DXF / STEP / IGES import",
-      "49 built-in analytical benchmarks",
+      "41 built-in analytical benchmarks",
       "Vector A4 PDF calculation note and .docx, IFC4 / SAF BIM",
     ],
   };

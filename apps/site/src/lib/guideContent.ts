@@ -158,12 +158,12 @@ export function buildNavalFaq(): GuideFaqItem[] {
     {
       q: i18n._({
         id: "site.calc.naval.faq.material.q",
-        message: "S355 ou aluminium 6082-T6 pour un berceau de levage ?",
+        message: "S355 ou aluminium 6061-T6 pour un berceau de levage ?",
       }),
       a: i18n._({
         id: "site.calc.naval.faq.material.a",
         message:
-          "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6082-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). RDM Studio vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.",
+          "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). RDM Studio vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.",
       }),
     },
   ];

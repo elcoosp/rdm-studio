@@ -18,8 +18,8 @@ const FAQ = [
     a: "Chaque accélération devient une action variable : la combinaison fondamentale type devient G + az·g + ψ0,1·ay·g (+ ψ0,2·ax·g), avec les ψ0 issus des règles de transport ou fixés par l'ingénieur. L'atelier les traite comme des cas de charge classiques : 6.10, 6.10a/b avec groupes d'actions, y compris l'inversion de signe (deux gisements par accélération).",
   },
   {
-    q: "S355 ou aluminium 6082-T6 pour un berceau de levage ?",
-    a: "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6082-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). RDM Studio vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.",
+    q: "S355 ou aluminium 6061-T6 pour un berceau de levage ?",
+    a: "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). RDM Studio vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.",
   },
 ];
 
@@ -44,7 +44,7 @@ export const meta = defineMeta(() => {
     url: `${SITE_URL}/calcul-berceau-levage-naval`,
     softwareVersion: "2.8.0",
     description:
-      "Dimensionnement d'un berceau de levage/transport naval sous champs d'accélération (ax, ay, az) × g : EN 1990, S355 et aluminium 6082-T6 (EN 1999), calcul local-first.",
+      "Dimensionnement d'un berceau de levage/transport naval sous champs d'accélération (ax, ay, az) × g : EN 1990, S355 et aluminium 6061-T6 (EN 1999), calcul local-first.",
   };
   return buildHeadTags({
     title: "Calcul de berceau de levage naval ((ax, ay, az) × g, S355) — RDM Studio",
@@ -54,7 +54,7 @@ export const meta = defineMeta(() => {
     ogType: "article",
     ogTitle: "Calcul de berceau de levage naval — accélérations et S355",
     ogDescription:
-      "De (ax, ay, az) × g aux combinaisons ELU, vérification des transverses de berceau en S355 ou alu 6082-T6 — exemple chiffré 12 t.",
+      "De (ax, ay, az) × g aux combinaisons ELU, vérification des transverses de berceau en S355 ou alu 6061-T6 — exemple chiffré 12 t.",
     locale: "fr",
     jsonLd: [faqLd, appLd],
   });

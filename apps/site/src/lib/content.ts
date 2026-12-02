@@ -14,7 +14,7 @@ export function buildFaq(): FaqItem[] {
       a: i18n._({
         id: "site.faq.solver.a",
         message:
-          "Un solveur 3D Timoshenko à 6 DDL par nœud (statique linéaire, second ordre P-Δ, flambement d’Euler, analyse modale f₁..f₆, spectral CQC/SRSS et pushover non-linéaire à rotules plastiques) complété par un moteur éléments finis surfaciques 2D : mailleur Delaunay contraint (CDT), membrane CST et flexion de plaque mince DKT à 9 DDL (< 2 % d’erreur analytique de Navier). L’ensemble est compilé en Rust/WASM et vérifié contre 41 benchmarks analytiques.",
+          "Un solver 3D Timoshenko de 6 GDL por nudo (estático lineal, segundo orden P-Δ, pandeo de Euler, análisis modal f₁..f₆, espectral CQC/SRSS y pushover no lineal con rótulas plásticas) junto con un motor de elementos finitos 2D: mallador Delaunay restringido (CDT), membrana CST y flexión de placa delgada DKT de 9 GDL (< 2 % de error analítico de Navier), compilado en Rust/WASM y verificado con 41 benchmarks analíticos.",
       }),
     },
     {

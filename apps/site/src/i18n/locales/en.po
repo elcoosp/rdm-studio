@@ -638,7 +638,7 @@ msgstr "Offshore module skid"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.f3.body"
-msgstr "Local AES-256-GCM + Argon2id encryption, idle auto-lock, and offline Ed25519 license activation with zero egress."
+msgstr "Local XChaCha20-Poly1305 + Argon2id encryption, idle auto-lock, and offline Ed25519 license activation with zero egress."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1228,7 +1228,7 @@ msgstr "kmod (EN 1995-1-1 §3.1.3, Table 3.1) modifies strength for service clas
 #: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.a"
-msgstr "S355 steel provides 355 MPa yield strength and low-temperature toughness (J2/K2); 6082-T6 aluminium (EN 1999-1-1, fo = 250 MPa) excels when weight is critical. RDM Studio checks both in the same model (EN 1993-1-1 and EN 1999-1-1)."
+msgstr "S355 steel provides 355 MPa yield strength and low-temperature toughness (J2/K2); 6061-T6 aluminium (EN 1999-1-1, fo = 250 MPa) excels when weight is critical. RDM Studio checks both in the same model (EN 1993-1-1 and EN 1999-1-1)."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1277,7 +1277,7 @@ msgstr "3D structural engineering to Eurocodes, running 100% on your workstation
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s3.body2"
-msgstr "Here lateral-torsional buckling is restrained by the cradle longitudinal girders; on an unrestrained crossbeam, χLT (§6.3.2) is checked automatically. In 6082-T6 aluminium, EN 1999-1-1 applies directly."
+msgstr "Here lateral-torsional buckling is restrained by the cradle longitudinal girders; on an unrestrained crossbeam, χLT (§6.3.2) is checked automatically. In 6061-T6 aluminium, EN 1999-1-1 applies directly."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
@@ -1877,7 +1877,7 @@ msgstr "Steel-concrete composite beam"
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.compositeBeam.desc"
-msgstr "Composite beam IPE 300 + 150 mm concrete slab, headed studs. Partial connection, effective width and construction stages to EN 1994-1-1."
+msgstr "Composite beam IPE 300 + 150 mm concrete slab, headed studs. Partial connection, effective width and construction stages to EN 1993-1-1 & EN 1992-1-1."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -2134,7 +2134,7 @@ msgstr "Rust + WASM · < 20 ms"
 #: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.q"
-msgstr "S355 steel or 6082-T6 aluminium for a lifting cradle?"
+msgstr "S355 steel or 6061-T6 aluminium for a lifting cradle?"
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts
@@ -2238,7 +2238,7 @@ msgstr "WASM Cholesky solver"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.f1.title"
-msgstr "Multi-core solver, zero RAM cap"
+msgstr "Native Rust solver, zero RAM cap"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2342,7 +2342,7 @@ msgstr "All industry templates — launch in one click."
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.body"
-msgstr "Full Rust solver performance without a browser: multi-core execution with zero RAM ceiling, direct OS opening for .rdm projects and encrypted .rdmx vaults on your firm's network drive."
+msgstr "Full Rust solver performance without a browser: native execution with zero RAM ceiling, direct OS opening for .rdm projects and encrypted .rdmx vaults on your firm's network drive."
 
 #. js-lingui-explicit-id
 #: src/islands/faq-accordion.tsx
@@ -2392,7 +2392,7 @@ msgstr "A complete structural engineering office, from model to calculation note
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.multimaterial.body"
-msgstr "One model across materials: EN 10365 / 10210 / 10056 sections, S235–S460, 304L stainless, 6061/6082-T6 aluminium (EN 1999), GL24h glulam (EN 1995), reinforced concrete (EN 1992), bolted joints (EC3-1-8), and fire R30–R120 (EC3-1-2)."
+msgstr "One model across materials: EN 10365 / 10210 / 10056 sections, S235–S460, 304L stainless, 6061-T6 aluminium (EN 1999), GL24h glulam (EN 1995), reinforced concrete (EN 1992), bolted joints (EC3-1-8), and fire R30–R120 (EC3-1-2)."
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -2460,7 +2460,7 @@ msgstr "Check"
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.liability.p2"
-msgstr "Cross-verification. The 49 built-in analytical benchmarks verify the solver on every release, and every report carries the SHA-256 fingerprint of the solved model."
+msgstr "Cross-verification. The 41 built-in analytical benchmarks verify the solver on every release, and every report carries the SHA-256 fingerprint of the solved model."
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts

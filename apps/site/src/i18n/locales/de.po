@@ -638,7 +638,7 @@ msgstr "Offshore-Modulrahmen (Skid)"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.f3.body"
-msgstr "Lokale AES-256-GCM- + Argon2id-Verschlüsselung, Auto-Sperre und Offline-Ed25519-Lizenzprüfung ohne Netzwerk."
+msgstr "Lokale XChaCha20-Poly1305- + Argon2id-Verschlüsselung, Auto-Sperre und Offline-Ed25519-Lizenzprüfung ohne Netzwerk."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -829,7 +829,7 @@ msgstr "Sie haben « {role} » gewählt. Empfohlenes Template zum Start:"
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.cgu.p3"
-msgstr "Verfügbarkeit. Da der Löser lokal im Browser arbeitet, ist keine Serververfügbarkeit für Berechnungen erforderlich. Jede Version wird mit Änderungsprotokoll und 49 analytischen Validierungs-Benchmarks veröffentlicht."
+msgstr "Verfügbarkeit. Da der Löser lokal im Browser arbeitet, ist keine Serververfügbarkeit für Berechnungen erforderlich. Jede Version wird mit Änderungsprotokoll und 41 analytischen Validierungs-Benchmarks veröffentlicht."
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -1228,7 +1228,7 @@ msgstr "kmod (EN 1995-1-1 §3.1.3, Tabelle 3.1) berücksichtigt Nutzungsklasse u
 #: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.a"
-msgstr "Baustahl S355 bietet 355 MPa Streckgrenze und Kerbschlagzähigkeit (J2/K2); Aluminium 6082-T6 (EN 1999-1-1, fo = 250 MPa) punktet bei minimalem Eigengewicht. RDM Studio prüft beide Werkstoffe im selben Modell."
+msgstr "Baustahl S355 bietet 355 MPa Streckgrenze und Kerbschlagzähigkeit (J2/K2); Aluminium 6061-T6 (EN 1999-1-1, fo = 250 MPa) punktet bei minimalem Eigengewicht. RDM Studio prüft beide Werkstoffe im selben Modell."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1277,7 +1277,7 @@ msgstr "3D-Tragwerksplanung nach Eurocodes — zu 100 % lokal auf Ihrem Arbeitsp
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s3.body2"
-msgstr "Hier wird Biegedrillknicken durch die Längsträger des Gestells verhindert; bei freiem Querträger wird χLT (§6.3.2) automatisch ermittelt. Bei Aluminium 6082-T6 greift direkt EN 1999-1-1."
+msgstr "Hier wird Biegedrillknicken durch die Längsträger des Gestells verhindert; bei freiem Querträger wird χLT (§6.3.2) automatisch ermittelt. Bei Aluminium 6061-T6 greift direkt EN 1999-1-1."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
@@ -1877,7 +1877,7 @@ msgstr "Stahl-Beton-Verbundträger"
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.compositeBeam.desc"
-msgstr "Verbundträger IPE 300 + 150-mm-Betonplatte mit Kopfbolzendübeln. Teilverdübelung, mittragende Plattenbreite und Bauzustände nach EN 1994-1-1."
+msgstr "Verbundträger IPE 300 + 150-mm-Betonplatte mit Kopfbolzendübeln. Teilverdübelung, mittragende Plattenbreite und Bauzustände nach EN 1993-1-1 & EN 1992-1-1."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -2134,7 +2134,7 @@ msgstr "Rust + WASM · < 20 ms"
 #: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.q"
-msgstr "S355-Stahl oder Aluminium 6082-T6 für eine Hebetraverse?"
+msgstr "S355-Stahl oder Aluminium 6061-T6 für eine Hebetraverse?"
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts
@@ -2392,7 +2392,7 @@ msgstr "Ein komplettes Ingenieurbüro — vom 3D-Modell bis zur prüffähigen St
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.multimaterial.body"
-msgstr "Ein Modell über alle Werkstoffe hinweg: EN 10365 / 10210 / 10056 Profile, S235–S460, Edelstahl 304L, Aluminium 6061/6082-T6 (EN 1999), Brettschichtholz GL24h (EN 1995), Stahlbeton (EN 1992), Schraubanschlüsse (EC3-1-8) und Brand R30–R120 (EC3-1-2)."
+msgstr "Ein Modell über alle Werkstoffe hinweg: EN 10365 / 10210 / 10056 Profile, S235–S460, Edelstahl 304L, Aluminium 6061-T6 (EN 1999), Brettschichtholz GL24h (EN 1995), Stahlbeton (EN 1992), Schraubanschlüsse (EC3-1-8) und Brand R30–R120 (EC3-1-2)."
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts

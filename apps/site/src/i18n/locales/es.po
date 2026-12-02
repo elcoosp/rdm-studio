@@ -637,7 +637,7 @@ msgstr "Châssis offshore"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.f3.body"
-msgstr "Cifrado local AES-256-GCM + Argon2id, bloqueo por inactividad y activación Ed25519 offline sin telemetría."
+msgstr "Cifrado local XChaCha20-Poly1305 + Argon2id, bloqueo por inactividad y activación Ed25519 offline sin telemetría."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -949,7 +949,7 @@ msgstr "Eurocódigos EN 1990 → 1999 (acero, inoxidable, aluminio, madera, horm
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.b5"
-msgstr "Eurocodes EN 1990–1999 complets, vent/neige 3D & assemblages EC3-1-8"
+msgstr "Eurocódigos EN 1990–1998, viento/nieve 3D y uniones EC3-1-8"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1227,7 +1227,7 @@ msgstr "kmod (EN 1995-1-1 §3.1.3, tabla 3.1) reduce la resistencia según la cl
 #: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.a"
-msgstr "El acero S355 ofrece un límite elástico de 355 MPa y buena resiliencia en frío (J2/K2); el aluminio 6082-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) se impone cuando prima el peso embarcado (cubierta, estructura soldable TIG/MIG). RDM Studio comprueba ambos en el mismo modelo: EN 1993-1-1 para el acero y EN 1999-1-1 (clases de sección, soldabilidad, factores ω) para el aluminio."
+msgstr "El acero S355 ofrece un límite elástico de 355 MPa y buena resiliencia en frío (J2/K2); el aluminio 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) se impone cuando prima el peso embarcado (cubierta, estructura soldable TIG/MIG). RDM Studio comprueba ambos en el mismo modelo: EN 1993-1-1 para el acero y EN 1999-1-1 (clases de sección, soldabilidad, factores ω) para el aluminio."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
@@ -1276,7 +1276,7 @@ msgstr "Le calcul de structures 3D aux Eurocodes, entièrement sur votre poste."
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s3.body2"
-msgstr "En este caso el pandeo lateral está impedido por los largueros de la cuna; en una viga transversal libre se añade automáticamente la comprobación χLT (§6.3.2) en su lugar. En aluminio 6082-T6, la misma geometría se comprobaría según EN 1999-1-1 con fo = 250 MPa."
+msgstr "En este caso el pandeo lateral está impedido por los largueros de la cuna; en una viga transversal libre se añade automáticamente la comprobación χLT (§6.3.2) en su lugar. En aluminio 6061-T6, la misma geometría se comprobaría según EN 1999-1-1 con fo = 250 MPa."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
@@ -1876,7 +1876,7 @@ msgstr "Poutre mixte acier-béton"
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.compositeBeam.desc"
-msgstr "Poutre mixte IPE 300 + dalle béton 150 mm, goujons connecteurs. Connexion partielle, largeur participante et phasage de construction selon EN 1994-1-1."
+msgstr "Viga compuesta IPE 300 + losa de hormigón de 150 mm, conectores. Interacción parcial, ancho eficaz y fases constructivas según EN 1993-1-1 y EN 1992-1-1."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -2133,7 +2133,7 @@ msgstr "Rust + WASM · < 20 ms"
 #: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.q"
-msgstr "¿Acero S355 o aluminio 6082-T6 para una cuna de izado?"
+msgstr "¿Acero S355 o aluminio 6061-T6 para una cuna de izado?"
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts
@@ -2391,12 +2391,12 @@ msgstr "Un bureau d’études complet, du modèle à la note de calcul."
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.multimaterial.body"
-msgstr "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), studio assemblages boulonnés EC3-1-8 (Mj,Rd, Sj,ini) et feu R30–R120."
+msgstr "Un mismo modelo combina materiales: perfiles EN 10365 / 10210 / 10056, acero S235–S460, inoxidable 304L, aluminio 6061-T6 (EN 1999), madera laminada GL24h (EN 1995), hormigón armado (EN 1992), uniones atornilladas EC3-1-8 (Mj,Rd, Sj,ini) y fuego R30–R120."
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.solver.a"
-msgstr "Un solveur 3D Timoshenko à 6 DDL par nœud (statique linéaire, second ordre P-Δ, flambement d’Euler, analyse modale f₁..f₆, spectral CQC/SRSS et pushover non-linéaire à rotules plastiques) complété par un moteur éléments finis surfaciques 2D : mailleur Delaunay contraint (CDT), membrane CST et flexion de plaque mince DKT à 9 DDL (< 2 % d’erreur analytique de Navier). L’ensemble est compilé en Rust/WASM et vérifié contre 41 benchmarks analytiques."
+msgstr "Un solver 3D Timoshenko de 6 GDL por nudo (estático lineal, segundo orden P-Δ, pandeo de Euler, análisis modal f₁..f₆, espectral CQC/SRSS y pushover no lineal con rótulas plásticas) junto con un motor de elementos finitos 2D: mallador Delaunay restringido (CDT), membrana CST y flexión de placa delgada DKT de 9 GDL (< 2 % de error analítico de Navier), compilado en Rust/WASM y verificado con 41 benchmarks analíticos."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx

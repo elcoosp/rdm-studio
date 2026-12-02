@@ -25,6 +25,7 @@ fn e200() -> MaterialProperties {
         rho: 7850.0,
         fy: 235e6,
         fu: 360e6,
+        alpha_t: 1.2e-5,
     }
 }
 
@@ -226,6 +227,7 @@ fn rdm6_03_internal_hinge_double_triangular() {
             rho: 7850.0,
             fy: 235e6,
             fu: 360e6,
+            alpha_t: 1.2e-5,
         },
     );
     s.sections.insert(
@@ -381,6 +383,7 @@ fn rdm6_05_imposed_support_displacement() {
             rho: 7850.0,
             fy: 235e6,
             fu: 360e6,
+            alpha_t: 1.2e-5,
         },
     );
     s.sections.insert(
@@ -577,6 +580,7 @@ fn rdm6_08_self_weight_propped_cantilever() {
             rho: 8_000.0 * g_doc / STANDARD_GRAVITY,
             fy: 235e6,
             fu: 360e6,
+            alpha_t: 1.2e-5,
         },
     );
     let d = 0.107_49_f64;

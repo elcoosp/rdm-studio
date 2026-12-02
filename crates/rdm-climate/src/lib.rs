@@ -358,7 +358,11 @@ pub fn generate_climatic_loads(
     let along_wind = match params.wind.direction.to_ascii_uppercase().as_str() {
         "X" => [1.0, 0.0, 0.0],
         "Y" => [0.0, 1.0, 0.0],
-        _ => return Err(ClimateError::UnknownWindDirection(params.wind.direction.clone())),
+        _ => {
+            return Err(ClimateError::UnknownWindDirection(
+                params.wind.direction.clone(),
+            ));
+        }
     };
     let w_d = qp * walls.d * params.frame_spacing_m;
     let w_e = qp * walls.e.abs() * params.frame_spacing_m;

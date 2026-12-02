@@ -44,12 +44,11 @@ pub fn torsional_shear_stress(
         SectionShape::CircularHollow | SectionShape::RectangularHollow => {
             let h = props.h.ok_or_else(missing_dims)?;
             let t = props.tw.ok_or_else(missing_dims)?;
-            let a0 = match props.shape {
-                SectionShape::CircularHollow => std::f64::consts::PI * (h - t) * (h - t) / 4.0,
-                _ => {
-                    let b = props.b.ok_or_else(missing_dims)?;
-                    (h - t) * (b - t)
-                }
+            let a0 = if matches!(props.shape, SectionShape::CircularHollow) {
+                std::f64::consts::PI * (h - t) * (h - t) / 4.0
+            } else {
+                let b = props.b.ok_or_else(missing_dims)?;
+                (h - t) * (b - t)
             };
             if a0 <= 0.0 || t <= 0.0 {
                 return Err(missing_dims());

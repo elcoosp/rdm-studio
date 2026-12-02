@@ -355,4 +355,46 @@ mod tests {
         })
         .is_err());
     }
+
+    // MATH-101: the welded I warping constant matches the closed form.
+    #[test]
+    fn welded_i_warping_constant_matches_the_closed_form() {
+        let s = WeldedISection {
+            h: 0.5,
+            b: 0.2,
+            tw: 0.008,
+            tf: 0.016,
+        };
+        let p = welded_i_properties(&s).expect("prs");
+        let want = (0.016 * 0.2_f64.powi(3) / 12.0) * (0.5_f64 - 0.016).powi(2) / 2.0;
+        assert!((p.iw.expect("iw") / want - 1.0).abs() < 1e-12);
+    }
+
+    // MATH-102: a welded I is not tagged as a rolled section.
+    #[test]
+    fn welded_i_is_not_tagged_as_a_rolled_section() {
+        let p = welded_i_properties(&WeldedISection {
+            h: 0.5,
+            b: 0.2,
+            tw: 0.008,
+            tf: 0.016,
+        })
+        .expect("prs");
+        assert_eq!(p.shape, SectionShape::WeldedI);
+    }
+
+    // MATH-114: the welded box plastic modulus matches the closed form.
+    #[test]
+    fn welded_box_plastic_modulus_matches_the_closed_form() {
+        let p = welded_box_properties(&WeldedBoxSection {
+            h: 0.3,
+            b: 0.2,
+            t: 0.01,
+        })
+        .expect("box");
+        let want_y = (0.2 * 0.3_f64.powi(2) - (0.2 - 0.02) * (0.3_f64 - 0.02).powi(2)) / 4.0;
+        assert!((p.wpl_y.expect("wpl_y") / want_y - 1.0).abs() < 1e-12);
+        let want_z = (0.3 * 0.2_f64.powi(2) - (0.3 - 0.02) * (0.2_f64 - 0.02).powi(2)) / 4.0;
+        assert!((p.wpl_z.expect("wpl_z") / want_z - 1.0).abs() < 1e-12);
+    }
 }

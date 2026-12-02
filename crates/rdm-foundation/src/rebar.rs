@@ -74,21 +74,31 @@ pub struct RebarSelection {
 }
 
 impl RebarCatalog {
-    /// Minimum centre-to-centre spacing for one bar [`mm`]:
-    /// `max(phi; aggregate + 5)`.
+    /// Minimum centre-to-centre spacing [`mm`] derived from the
+    /// EN 1992-1-1 §8.2.2(2) CLEAR distance `max(phi; dg + 5; 20)`:
+    /// `s_cc = phi + max(phi; dg + 5; 20)` (MATH-100).
     #[must_use]
     pub fn s_min_mm(&self, diameter_mm: f64) -> f64 {
-        diameter_mm.max(self.aggregate_mm + 5.0)
+        diameter_mm + diameter_mm.max(self.aggregate_mm + 5.0).max(20.0)
     }
 
-    /// Maximum spacing for a member of depth `h` [`mm`]: `min(3h; 400)`.
+    /// Maximum spacing for a slab / foundation main bar of depth `h` [`mm`]:
+    /// `min(3h; 400)` (EN 1992-1-1 §9.3.1.1(3), MATH-118).
     #[must_use]
     pub fn s_max_mm(&self, h_mm: f64) -> f64 {
         (3.0 * h_mm).min(400.0)
     }
 
+    /// Maximum spacing for a secondary (distribution / transverse) bar of
+    /// depth `h` [`mm`]: `min(3.5h; 450)` (EN 1992-1-1 §9.3.1.1(3)).
+    #[must_use]
+    pub fn s_max_secondary_mm(&self, h_mm: f64) -> f64 {
+        (3.5 * h_mm).min(450.0)
+    }
+
     /// Selects the bar size and count minimising the oversupply while
-    /// keeping `As,prov >= As,req` and `s_min <= s <= s_max`.
+    /// keeping `As,prov >= As,req`, `As,prov <= as_max_mm2` and
+    /// `s_min <= s <= s_max`.
     ///
     /// Bars are distributed over `width_mm` (edge distance `cover_mm +
     /// phi/2`, usable span `width - 2 cover - phi`).
@@ -97,13 +107,15 @@ impl RebarCatalog {
     ///
     /// [`DesignError::InvalidGeometry`] on non-positive widths/heights or a
     /// cover that leaves no usable span, [`DesignError::RebarNotAvailable`]
-    /// when no catalogue entry satisfies the area and spacing constraints.
+    /// when no catalogue entry satisfies the area and spacing constraints
+    /// (including the `As,max = 0.04 Ac` ceiling, MATH-118).
     pub fn select_bars(
         &self,
         as_req_mm2: f64,
         width_mm: f64,
         h_mm: f64,
         cover_mm: f64,
+        as_max_mm2: f64,
     ) -> Result<RebarSelection, DesignError> {
         if !crate::f64_gt(width_mm, 0.0)
             || !crate::f64_gt(h_mm, 0.0)
@@ -152,6 +164,10 @@ impl RebarCatalog {
                 continue;
             }
             let as_prov = n as f64 * bar.area_mm2;
+            // MATH-118: As,max = 0.04 Ac ceiling.
+            if as_prov > as_max_mm2 {
+                continue;
+            }
             let candidate = (
                 as_prov,
                 -bar.diameter_mm,
@@ -187,7 +203,7 @@ mod tests {
     fn sel(as_req: f64, width: f64, h: f64, cover: f64) -> RebarSelection {
         catalog()
             .expect("catalogue parses")
-            .select_bars(as_req, width, h, cover)
+            .select_bars(as_req, width, h, cover, f64::INFINITY)
             .expect("feasible selection")
     }
 
@@ -260,16 +276,21 @@ mod tests {
         let cat = catalog().expect("catalogue");
         // Cover leaves no usable span.
         assert!(matches!(
-            cat.select_bars(500.0, 300.0, 300.0, 150.0),
+            cat.select_bars(500.0, 300.0, 300.0, 150.0, f64::INFINITY),
             Err(DesignError::RebarNotAvailable)
         ));
         // Huge As with tight width: s_min caps the bar count.
         assert!(matches!(
-            cat.select_bars(80_000.0, 400.0, 300.0, 40.0),
+            cat.select_bars(80_000.0, 400.0, 300.0, 40.0, f64::INFINITY),
+            Err(DesignError::RebarNotAvailable)
+        ));
+        // MATH-118: As,max = 0.04 Ac ceiling refuses an over-reinforced mesh.
+        assert!(matches!(
+            cat.select_bars(5000.0, 400.0, 300.0, 40.0, 4800.0),
             Err(DesignError::RebarNotAvailable)
         ));
         assert!(matches!(
-            cat.select_bars(-1.0, 1000.0, 300.0, 30.0),
+            cat.select_bars(-1.0, 1000.0, 300.0, 30.0, f64::INFINITY),
             Err(DesignError::InvalidGeometry { .. })
         ));
     }
@@ -290,7 +311,7 @@ mod tests {
             (12_000.0, 4000.0, 1000.0, 50.0),
         ];
         for &(as_req, width, h, cover) in &grid {
-            if let Ok(s) = cat.select_bars(as_req, width, h, cover) {
+            if let Ok(s) = cat.select_bars(as_req, width, h, cover, f64::INFINITY) {
                 assert!(
                     s.as_prov_mm2 >= as_req - 1e-9,
                     "As,prov {} < As,req {as_req}",
@@ -301,6 +322,21 @@ mod tests {
                     assert!(sp <= cat.s_max_mm(h) + 1e-9);
                 }
             }
+        }
+    }
+
+    // MATH-100: s_min is a clear distance + the bar diameter (EN 1992-1-1
+    // §8.2.2(2)), with the 20 mm floor.
+    #[test]
+    fn bar_spacing_respects_the_ec2_clear_distance() {
+        let cat = catalog().expect("catalogue");
+        for phi in [10.0, 16.0, 20.0, 25.0] {
+            let s = cat.s_min_mm(phi);
+            let clear = s - phi;
+            assert!(
+                clear >= phi.max(cat.aggregate_mm + 5.0).max(20.0) - 1e-9,
+                "phi {phi}: clear {clear} mm"
+            );
         }
     }
 }
@@ -322,7 +358,7 @@ mod proptests {
             cover in 20.0..75.0f64,
         ) {
             let cat = catalog().expect("catalogue parses");
-            let Ok(sel) = cat.select_bars(as_req, width, h, cover) else {
+            let Ok(sel) = cat.select_bars(as_req, width, h, cover, f64::INFINITY) else {
                 return Ok(());
             };
             prop_assert!(sel.as_prov_mm2 >= as_req - 1e-9);

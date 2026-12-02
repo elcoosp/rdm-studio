@@ -362,11 +362,12 @@ pub fn buckling_analysis_with(
             });
         }
     }
+    let reversal_count = modes.iter().filter(|m| m.lambda_cr < 0.0).count();
     modes.sort_by(|a, b| a.lambda_cr.total_cmp(&b.lambda_cr));
     for (index, mode) in modes.iter_mut().enumerate() {
         mode.mode_index = index + 1;
     }
-    Ok(BucklingReport { modes })
+    Ok(BucklingReport { modes, reversal_count })
 }
 
 // --- M14.2 — auto buckling lengths (EN 1993-1-1 §5.2.2) -----------------

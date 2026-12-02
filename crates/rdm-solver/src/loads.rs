@@ -33,7 +33,7 @@ pub fn shear_areas(section: &rdm_model::SectionProperties) -> (f64, f64) {
     use rdm_model::SectionShape;
     let a = section.a;
     let (av_y, av_z) = match section.shape {
-        SectionShape::DoubleSymmetricI | SectionShape::Channel => {
+        SectionShape::DoubleSymmetricI | SectionShape::WeldedI | SectionShape::Channel => {
             // R5-ratified: catalog I/channel sections always carry h/tw/b/tf; a
             // missing dim yields 0 shear area for that component (clamped to
             // [0.1A, A] below), which is the correct degenerate fallback rather

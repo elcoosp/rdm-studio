@@ -180,7 +180,7 @@ fn outline_rectangles(section: &SectionProperties) -> Vec<(f64, f64, f64, f64, b
     let tw = section.tw.unwrap_or(0.01);
     let tf = section.tf.unwrap_or(0.01);
     match section.shape {
-        SectionShape::DoubleSymmetricI | SectionShape::Channel => {
+        SectionShape::DoubleSymmetricI | SectionShape::WeldedI | SectionShape::Channel => {
             let flange_y_offset = if section.shape == SectionShape::Channel {
                 // UPN/UPE: single-sided flanges (web on the -y side).
                 -b / 4.0

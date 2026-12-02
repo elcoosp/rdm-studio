@@ -116,6 +116,8 @@ pub(crate) struct Triangulation {
     pub tris: Vec<Tri>,
     /// Constrained edges that retriangulation must never delete.
     pub constrained: BTreeSet<(usize, usize)>,
+    /// Segments recovered as chains of sub-edges (set during `recover_segment`).
+    pub recovered_segments: BTreeSet<(usize, usize)>,
     /// Index of the first of the three super-triangle vertices appended to
     /// `points` (they occupy exactly `super_start..super_start + 3`).
     pub super_start: usize,
@@ -153,6 +155,7 @@ impl Triangulation {
             points,
             tris,
             constrained: BTreeSet::new(),
+            recovered_segments: BTreeSet::new(),
             super_start: s0,
         })
     }
@@ -487,6 +490,7 @@ impl Triangulation {
             // The full segment is recovered as a chain: mark it so callers
             // can test presence and the flip sweep keeps protecting it.
             self.constrained.insert(edge_key(p, q));
+            self.recovered_segments.insert(edge_key(p, q));
             return Ok(());
         }
         let mut killed = self.walk_cavity(p, q);
@@ -520,6 +524,7 @@ impl Triangulation {
         // Mark the recovered segment first so the re-attachments below
         // work on the final constraint set.
         self.constrained.insert(edge_key(p, q));
+        self.recovered_segments.insert(edge_key(p, q));
         for v in swallowed {
             self.reattach_swallowed_vertex(v);
         }

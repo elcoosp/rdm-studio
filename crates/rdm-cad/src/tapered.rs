@@ -14,7 +14,7 @@
 //! `δ = 12·P/(E·b·k³)·[−h2²/(2u²) + 2·h2/u + ln u]` evaluated `h1 → h2`.
 
 use rdm_model::{
-    Beam, Direction, Load, LoadCase, LoadKind, Node, SectionProperties, SectionShape, Structure,
+    Beam, Load, LoadKind, Node, SectionProperties, SectionShape, Structure,
 };
 
 /// Tapered member errors.
@@ -320,6 +320,7 @@ fn remap_tapered_loads(structure: &mut Structure, member_id: u32, created: &[u32
 mod tests {
     use super::*;
     use approx::assert_abs_diff_eq;
+    use rdm_model::{Direction, LoadCase};
 
     fn spec() -> TaperedSpec {
         TaperedSpec {
@@ -557,18 +558,18 @@ mod tests {
     // MATH-96: near-prismatic tapers use the series, no cancellation blow-up.
     #[test]
     fn near_prismatic_taper_matches_the_series_without_cancellation() {
-        let (b, l, e, p) = (0.15_f64, 6.0_f64, 210e9_f64, 10e3_f64);
-        for d in [1e-5, 1e-7, 1e-9, 1e-13] {
-            let s = TaperedSpec {
+        let (width, length, modulus, load) = (0.15_f64, 6.0_f64, 210e9_f64, 10e3_f64);
+        for delta in [1e-5, 1e-7, 1e-9, 1e-13] {
+            let spec = TaperedSpec {
                 depth_start: 0.3,
-                depth_end: 0.3 + d,
-                width: b,
+                depth_end: 0.3 + delta,
+                width,
             };
-            let got = analytic_tip_deflection(&s, l, e, p).expect("ok");
-            let r = d / 0.3;
-            let i1 = b * 0.3_f64.powi(3) / 12.0;
-            let want = p * l.powi(3) / (3.0 * e * i1) * (1.0 - 1.5 * r + 1.5 * r * r);
-            assert!((got / want - 1.0).abs() < 1e-6, "delta={d}: {got} vs {want}");
+            let got = analytic_tip_deflection(&spec, length, modulus, load).expect("ok");
+            let ratio = delta / 0.3;
+            let i1 = width * 0.3_f64.powi(3) / 12.0;
+            let want = load * length.powi(3) / (3.0 * modulus * i1) * (1.0 - 1.5 * ratio + 1.5 * ratio * ratio);
+            assert!((got / want - 1.0).abs() < 1e-6, "delta={delta}: {got} vs {want}");
             assert!(got > 0.0 && got.is_finite());
         }
     }

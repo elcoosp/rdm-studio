@@ -180,10 +180,17 @@ pub fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
     ]
 }
 
-/// Rodrigues rotation of `p` about the axis through `origin` with unit
-/// direction `axis` by `angle` radians.
+/// Rodrigues rotation of `p` about the axis through `origin` with direction
+/// `axis` (normalized internally) by `angle` radians (MATH-119).
 #[must_use]
 pub fn rotate_about_axis(p: [f64; 3], origin: [f64; 3], axis: [f64; 3], angle: f64) -> [f64; 3] {
+    let axis = {
+        let l = dot(axis, axis).sqrt();
+        if l < 1e-12 {
+            return p;
+        }
+        [axis[0] / l, axis[1] / l, axis[2] / l]
+    };
     let rel = [p[0] - origin[0], p[1] - origin[1], p[2] - origin[2]];
     let cos_a = angle.cos();
     let sin_a = angle.sin();

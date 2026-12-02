@@ -704,7 +704,8 @@ pub fn triangulate_constrained(
     // segment through interior vertices is recovered as a chain of
     // collinear constrained sub-edges).
     for (idx, &(con_a, con_b)) in constraints.iter().enumerate() {
-        if !tri.constrained.contains(&cdt::edge_key(con_a, con_b)) {
+        let key = cdt::edge_key(con_a, con_b);
+        if !tri.constrained.contains(&key) && !tri.recovered_segments.contains(&key) {
             return Err(MeshError::Degenerate {
                 message: format!("constraint {idx} ({con_a}-{con_b}) could not be recovered"),
             });

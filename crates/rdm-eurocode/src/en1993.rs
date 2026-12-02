@@ -113,7 +113,7 @@ pub fn classify_section(
     };
 
     match props.shape {
-        SectionShape::DoubleSymmetricI | SectionShape::Channel => {
+        SectionShape::DoubleSymmetricI | SectionShape::WeldedI | SectionShape::Channel => {
             let b = props.b.ok_or_else(missing_dims)?;
             let tw = props.tw.ok_or_else(missing_dims)?;
             let tf = props.tf.ok_or_else(missing_dims)?;
@@ -277,6 +277,34 @@ pub fn buckling_curve_rolled(
                 Ok(BucklingCurve::D)
             }
         }
+        // MATH-102: welded I-sections have their own (more severe) Table 6.2
+        // rows: h/b > 1.2, tf <= 40 -> y-y b / z-z c; tf > 40 -> y-y c /
+        // z-z d; stocky welded I (h/b <= 1.2) -> c about both axes.
+        SectionShape::WeldedI => {
+            let b = props.b.ok_or_else(missing_dims)?;
+            let h = props.h.ok_or_else(missing_dims)?;
+            let tf = props.tf.ok_or_else(missing_dims)?;
+            if b <= 0.0 || h <= 0.0 || tf <= 0.0 {
+                return Err(missing_dims());
+            }
+            if h / b > 1.2 {
+                if tf <= 0.04 {
+                    Ok(if major_axis {
+                        BucklingCurve::B
+                    } else {
+                        BucklingCurve::C
+                    })
+                } else {
+                    Ok(if major_axis {
+                        BucklingCurve::C
+                    } else {
+                        BucklingCurve::D
+                    })
+                }
+            } else {
+                Ok(BucklingCurve::C)
+            }
+        }
         // Rolled channels and single angles: curve c about both axes
         // (Table 6.2, sheet 3).
         SectionShape::Channel | SectionShape::Angle => Ok(BucklingCurve::C),
@@ -318,7 +346,7 @@ pub fn lambda_bar(area: f64, fy: f64, n_cr: f64) -> f64 {
 /// data (e.g. single angles).
 pub fn shear_area_major(props: &SectionProperties) -> Result<f64, Ec3Error> {
     match props.shape {
-        SectionShape::DoubleSymmetricI => {
+        SectionShape::DoubleSymmetricI | SectionShape::WeldedI => {
             let b = props.b.ok_or_else(missing_dims)?;
             let tw = props.tw.ok_or_else(missing_dims)?;
             let tf = props.tf.ok_or_else(missing_dims)?;
@@ -358,7 +386,7 @@ pub fn shear_area_major(props: &SectionProperties) -> Result<f64, Ec3Error> {
 /// Returns [`Ec3Error::CheckUnavailable`] for shapes without a rule here.
 pub fn shear_area_minor(props: &SectionProperties) -> Result<f64, Ec3Error> {
     match props.shape {
-        SectionShape::DoubleSymmetricI | SectionShape::Channel => {
+        SectionShape::DoubleSymmetricI | SectionShape::WeldedI | SectionShape::Channel => {
             let b = props.b.ok_or_else(missing_dims)?;
             let tf = props.tf.ok_or_else(missing_dims)?;
             // Flange-set contribution for weak-axis shear.
@@ -404,7 +432,10 @@ pub fn lateral_torsional_buckling(
     length: f64,
     c1: f64,
 ) -> Result<Option<LtbResult>, Ec3Error> {
-    if props.shape != SectionShape::DoubleSymmetricI {
+    if !matches!(
+        props.shape,
+        SectionShape::DoubleSymmetricI | SectionShape::WeldedI
+    ) {
         return Ok(None);
     }
     let wpl_y = props

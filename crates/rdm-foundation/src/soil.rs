@@ -195,18 +195,29 @@ impl SoilProfile {
     /// Buoyant-corrected weight density of the ground just below the
     /// foundation base [`kN/m³`] (the `gamma'` of the Annex D `0.5 gamma' B'
     /// N_gamma` term).
+    ///
+    /// `b_prime_m` is the effective base width `B'`: EN 1997-1 Annex D.4
+    /// extends the failure zone ~`B'` below the base, so a water table within
+    /// `B'` of the base buoys the `gamma` term (MATH-103).
+    ///
     /// # Errors
     ///
     /// [`DesignError::InvalidGeometry`] when the base sits at (or beyond)
     /// the profile bottom.
-    pub fn gamma_below_base(&self, base_depth_m: f64) -> Result<f64, DesignError> {
+    pub fn gamma_below_base(
+        &self,
+        base_depth_m: f64,
+        b_prime_m: f64,
+    ) -> Result<f64, DesignError> {
         let gw = self.ground_water_depth_m.unwrap_or(f64::INFINITY);
         let mut top = 0.0;
         for layer in &self.layers {
             let bottom = layer.bottom_from(top);
-            if base_depth_m < bottom - 1e-9 || (bottom - base_depth_m).abs() <= 1e-9 {
-                // Founding layer found (base inside the layer or on its top).
-                if gw <= base_depth_m {
+            // MATH-104: the founding stratum is the layer strictly BELOW the
+            // base (a base on an interface belongs to the lower layer).
+            if base_depth_m < bottom - 1e-9 {
+                // MATH-103: the failure zone extends ~B' below the base.
+                if gw <= base_depth_m + b_prime_m {
                     return layer.gamma_prime();
                 }
                 return Ok(layer.gamma_kn_m3);
@@ -227,7 +238,8 @@ impl SoilProfile {
         let mut top = 0.0;
         for layer in &self.layers {
             let bottom = layer.bottom_from(top);
-            if base_depth_m < bottom - 1e-9 || (bottom - base_depth_m).abs() <= 1e-9 {
+            // MATH-104: strictly below the base.
+            if base_depth_m < bottom - 1e-9 {
                 return Ok(layer);
             }
             top = bottom;
@@ -380,17 +392,71 @@ mod tests {
             10.19,
             epsilon = 1e-12
         );
-        // Ground below a dry base keeps the bulk density.
+        // Ground below a dry base keeps the bulk density (b_prime = 0 here so
+        // the failure-zone buoyancy of MATH-103 is not triggered).
         assert_abs_diff_eq!(
-            profile.gamma_below_base(0.5).expect("in layer 1"),
+            profile.gamma_below_base(0.5, 0.0).expect("in layer 1"),
             18.0,
             epsilon = 1e-12
         );
         assert_abs_diff_eq!(
-            profile.gamma_below_base(2.0).expect("in layer 2"),
+            profile.gamma_below_base(2.0, 0.0).expect("in layer 2"),
             10.19,
             epsilon = 1e-12
         );
+    }
+
+    // MATH-103: a water table within B' below the base buoys the gamma term.
+    #[test]
+    fn water_table_within_b_prime_buoys_the_gamma_term() {
+        let p = SoilProfile {
+            layers: vec![SoilLayer {
+                name: "s".to_owned(),
+                thickness_m: 6.0,
+                gamma_kn_m3: 18.0,
+                gamma_sat_kn_m3: Some(20.0),
+                phi_prime_deg: Some(25.0),
+                c_prime_kpa: None,
+                cu_kpa: None,
+            }],
+            ground_water_depth_m: Some(2.1),
+            es_mpa: None,
+            nu: None,
+        };
+        let g = p.gamma_below_base(2.0, 2.5).expect("layer");
+        assert!((g - 10.19).abs() < 1e-12, "gamma = {g}");
+    }
+
+    // MATH-104: a base on an interface is founded in the layer below.
+    #[test]
+    fn founding_layer_at_an_interface_is_the_layer_below() {
+        let p = SoilProfile {
+            layers: vec![
+                SoilLayer {
+                    name: "a".to_owned(),
+                    thickness_m: 1.2,
+                    gamma_kn_m3: 18.0,
+                    gamma_sat_kn_m3: Some(20.0),
+                    phi_prime_deg: Some(30.0),
+                    c_prime_kpa: None,
+                    cu_kpa: None,
+                },
+                SoilLayer {
+                    name: "b".to_owned(),
+                    thickness_m: 3.0,
+                    gamma_kn_m3: 15.0,
+                    gamma_sat_kn_m3: Some(16.0),
+                    phi_prime_deg: Some(20.0),
+                    c_prime_kpa: None,
+                    cu_kpa: None,
+                },
+            ],
+            ground_water_depth_m: Some(1.0),
+            es_mpa: None,
+            nu: None,
+        };
+        assert_eq!(p.founding_layer(1.2).expect("layer").name, "b");
+        assert!((p.gamma_below_base(1.2, 2.0).expect("g") - 6.19).abs() < 1e-12);
     }
 
     /// M1 leaves strengths untouched; M2 factors `tan phi'` (not `phi'`),

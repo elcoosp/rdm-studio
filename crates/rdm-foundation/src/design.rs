@@ -436,7 +436,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
         let layer = input.soil.founding_layer(input.foundation_depth_m)?;
         let design_soil = factors.apply(layer)?;
         let q_eff = input.soil.effective_overburden(input.foundation_depth_m)?;
-        let gamma_below = input.soil.gamma_below_base(input.foundation_depth_m)?;
+        let gamma_below = input.soil.gamma_below_base(input.foundation_depth_m, ea.b_prime_m)?;
         let theta = a.hy_kn.atan2(a.hx_kn);
 
         let drained = design_soil
@@ -477,13 +477,20 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
                 })
             })
             .transpose()?;
-        let q_rd = drained
-            .as_ref()
-            .map(|d| d.q_rd_kpa)
-            .or(undrained.as_ref().map(|u| u.q_rd_kpa))
-            .ok_or(DesignError::NoBearingCapacity(
-                "founding layer exposes neither phi' nor cu".to_owned(),
-            ))?;
+        // MATH-97 / EN 1997-1 6.5.2(1)P: when the founding layer exposes BOTH
+        // drained (phi') and undrained (cu) parameters, BOTH the short-term
+        // (undrained) and long-term (drained) limit states must be verified —
+        // the governing resistance is the lower of the two.
+        let q_rd = match (drained.as_ref(), undrained.as_ref()) {
+            (Some(d), Some(u)) => d.q_rd_kpa.min(u.q_rd_kpa),
+            (Some(d), None) => d.q_rd_kpa,
+            (None, Some(u)) => u.q_rd_kpa,
+            (None, None) => {
+                return Err(DesignError::NoBearingCapacity(
+                    "founding layer exposes neither phi' nor cu".to_owned(),
+                ));
+            }
+        };
         let ratio = q_ed / q_rd;
         let set = if combo.kind == FootingCombinationKind::UlsGeoC1 {
             "M1"
@@ -715,6 +722,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
             dir.dist_width_mm,
             h_mm,
             cnom_first,
+            as_max_mm2(dir.dist_width_mm * h_mm),
         )?;
         for _ in 0..3 {
             if (sel.diameter_mm - phi_guess).abs() < 1e-9 {
@@ -731,6 +739,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
                 dir.dist_width_mm,
                 h_mm,
                 cover_g.cnom_mm,
+                as_max_mm2(dir.dist_width_mm * h_mm),
             )?;
         }
         let mut cover = nominal_cover(input.exposure, sel.diameter_mm);
@@ -744,6 +753,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
                 dir.dist_width_mm,
                 h_mm,
                 cover.cnom_mm,
+                as_max_mm2(dir.dist_width_mm * h_mm),
             )?;
             cover = nominal_cover(input.exposure, sel.diameter_mm);
             d_mm = h_mm - cover.cnom_mm - sel.diameter_mm / 2.0;
@@ -835,7 +845,8 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
     // Strip longitudinal distribution bars (indicative, As,min based).
     if matches!(input.kind, FootingKind::Strip { .. }) {
         let as_min_long = as_min_mm2(1000.0, d_first_mm, props.fctm, input.fyk_mpa);
-        let sel_long = cat.select_bars(as_min_long, b_m * 1000.0, h_mm, final_cnom)?;
+        let sel_long =
+            cat.select_bars(as_min_long, b_m * 1000.0, h_mm, final_cnom, as_max_mm2(b_m * 1000.0 * h_mm))?;
         let cover_long = nominal_cover(input.exposure, sel_long.diameter_mm);
         steel_mass_kg += bar_mass_kg(&sel_long, l_m * 1000.0, cover_long.cnom_mm);
         flexure.push(FlexureResultDir {
@@ -1558,5 +1569,27 @@ mod tests {
         assert_abs_diff_eq!(back.volume_m3, d.volume_m3, epsilon = 1e-12);
         assert_eq!(back.utilisations.len(), d.utilisations.len());
         assert_abs_diff_eq!(back.max_utilisation(), d.max_utilisation(), epsilon = 1e-15);
+    }
+
+    // MATH-97: bearing governs on the lower of drained and undrained.
+    #[test]
+    fn bearing_governs_on_the_lower_of_drained_and_undrained() {
+        let mut i = pad_input();
+        i.soil.layers[0].cu_kpa = Some(80.0);
+        let d = design_footing(&i).expect("design");
+        let b = &d.bearing[0];
+        let dr = b
+            .drained
+            .as_ref()
+            .map_or(f64::INFINITY, |x| x.q_rd_kpa);
+        let un = b
+            .undrained
+            .as_ref()
+            .map_or(f64::INFINITY, |x| x.q_rd_kpa);
+        assert!(
+            (b.q_rd_kpa - dr.min(un)).abs() < 1e-9,
+            "q_rd = {}, drained {dr}, undrained {un}",
+            b.q_rd_kpa
+        );
     }
 }

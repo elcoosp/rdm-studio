@@ -29,7 +29,19 @@ const BeamSchema = v.object({
 
 const SupportSchema = v.object({
   node_id: v.pipe(v.number(), v.integer()),
-  locked_dofs: v.array(v.boolean()),
+  // M22-audit R3: locked_dofs is a fixed 6-boolean tuple
+  // `[Ux, Uy, Uz, Rx, Ry, Rz]` — a 5- or 7-element array is a malformed
+  // support (rejected) instead of silently accepted and later indexing out
+  // of bounds. Valibot unknown-key passthrough keeps the rest of the
+  // persisted support intact.
+  locked_dofs: v.tuple([
+    v.boolean(),
+    v.boolean(),
+    v.boolean(),
+    v.boolean(),
+    v.boolean(),
+    v.boolean(),
+  ]),
   spring_stiffness: v.optional(v.array(v.number()), [0, 0, 0, 0, 0, 0]),
   /** v2.1.0 (M10.2, RDM 7): prescribed displacements `[Δux..Δrz]` (m, rad). */
   settlement: v.optional(v.array(v.number()), [0, 0, 0, 0, 0, 0]),
@@ -225,6 +237,22 @@ export const ProjectFileSchema = v.object({
   version: v.pipe(v.number(), v.integer()),
   name: v.string(),
   structure: StructureSchema,
+});
+
+/**
+ * M22-audit R3 — the persisted envelope (`{version: 1, saved_at, project}`).
+ * `projectStore.normalizePersisted` validates rehydrated payloads through
+ * this schema instead of a raw `as ProjectData` cast, so a malformed
+ * persisted project (short `locked_dofs`, dangling refs, missing
+ * `structure`) is rejected to `null` (fresh state) instead of crashing the
+ * store mid-rehydration. Unknown keys (e.g. `custom_sections`) pass through
+ * — the store returns the original raw object on success, so no fields are
+ * lost.
+ */
+export const PersistedEnvelopeSchema = v.object({
+  version: v.literal(1),
+  saved_at: v.number(),
+  project: ProjectFileSchema,
 });
 
 export type ProjectFileInput = v.InferInput<typeof ProjectFileSchema>;

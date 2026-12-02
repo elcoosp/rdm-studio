@@ -45,9 +45,7 @@ pub fn torsional_shear_stress(
             let h = props.h.ok_or_else(missing_dims)?;
             let t = props.tw.ok_or_else(missing_dims)?;
             let a0 = match props.shape {
-                SectionShape::CircularHollow => {
-                    std::f64::consts::PI * (h - t) * (h - t) / 4.0
-                }
+                SectionShape::CircularHollow => std::f64::consts::PI * (h - t) * (h - t) / 4.0,
                 _ => {
                     let b = props.b.ok_or_else(missing_dims)?;
                     (h - t) * (b - t)
@@ -134,7 +132,11 @@ mod tests {
         let a0_rhs = (h - rhs.tw.expect("t")) * (b - rhs.tw.expect("t2"));
         let rep2 = torsion_check(0.0, 0.0, 0.0, 0.0, 1e3, &rhs, 235e6).expect("torsion");
         assert!(rep2.closed_section);
-        assert_relative_eq!(rep2.tau_t, 1e3 / (2.0 * a0_rhs * rhs.tw.expect("t3")), max_relative = 2e-6);
+        assert_relative_eq!(
+            rep2.tau_t,
+            1e3 / (2.0 * a0_rhs * rhs.tw.expect("t3")),
+            max_relative = 2e-6
+        );
     }
 
     #[test]

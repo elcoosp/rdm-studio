@@ -20,11 +20,7 @@ export function Alert({
   return (
     <div
       role="status"
-      className={cn(
-        "rounded-sm border px-2.5 py-2 text-[12px] leading-4",
-        TONES[tone],
-        className,
-      )}
+      className={cn("rounded-sm border px-2.5 py-2 text-[12px] leading-4", TONES[tone], className)}
       {...props}
     />
   );

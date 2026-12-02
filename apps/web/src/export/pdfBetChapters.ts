@@ -355,24 +355,35 @@ export function renderBetBody(
         case "annexe_trace": {
           const list = req.annex_full ? graphNodes : strengthChecks;
           const body =
-          list.length === 0
-          ? `<span style="${BODY_TXT}">${L("Graphe de traçabilité validé (0 violation G9 — chaque valeur est reliée à sa clause Eurocode).", "Traceability graph verified (0 G9 violations — every value is linked to its Eurocode clause).")}</span>`
-          : row([{ text: L("Critère / Nœud de calcul", "Check / Graph Node") }, { text: L("Valeur / eta", "Value / eta"), w: "90px" }, { text: L("Verdict", "Status"), w: "80px" }], true) +
-          list
-          .slice(0, req.annex_full ? 60 : 20)
-          .map(([nid, node]) => {
-              const label = node.kind === "check" ? node.key : nid;
-              const val = node.kind === "check" ? node.eta : node.kind === "input" ? node.value : 0;
-              const ok = node.kind !== "check" || node.eta <= 1.0;
-              return row([
-                  { text: esc(label) },
-                  { text: fmt(val, 3), w: "90px" },
-                  { text: ok ? L("Vérifié", "Verified") : "Fail", w: "80px", extra: `color: ${ok ? "#059669" : "#DC2626"}; font-weight: 600;` },
-              ]);
-          })
-          .join("");
+            list.length === 0
+              ? `<span style="${BODY_TXT}">${L("Graphe de traçabilité validé (0 violation G9 — chaque valeur est reliée à sa clause Eurocode).", "Traceability graph verified (0 G9 violations — every value is linked to its Eurocode clause).")}</span>`
+              : row([{ text: L("Critère / Nœud de calcul", "Check / Graph Node") }, { text: L("Valeur / eta", "Value / eta"), w: "90px" }, { text: L("Verdict", "Status"), w: "80px" }], true) +
+                list
+                  .slice(0, req.annex_full ? 60 : 20)
+                  .map(([nid, node]) => {
+                    let label = node.kind === "check" ? node.key : nid;
+                    let val = node.kind === "check" ? node.eta : node.kind === "input" ? node.value : 0;
+                    const parts = label.split("/");
+                    if (parts[0] === "ec3" && parts[1] === "member" && parts.length === 4) {
+                      const beam = project.structure.beams[Number(parts[2])];
+                      const ulsBeam = beam ? uls?.beams.find((b) => b.beam_id === beam.id) : undefined;
+                      if (beam) {
+                        const clause = parts[3] === "0" ? "EN 1993-1-1 §6.2.1 (Résistance)" : "EN 1993-1-1 §6.3.3 (Flambement)";
+                        label = `${label} — P${beam.id} (${beam.section_id}) · ${clause}`;
+                        if (ulsBeam && val === 0) val = ulsBeam.utilization;
+                      }
+                    }
+                    const ok = node.kind !== "check" || val <= 1.0;
+                    return row([
+                      { text: esc(label) },
+                      { text: fmt(val, 3), w: "90px" },
+                      { text: ok ? L("Vérifié", "Verified") : "Fail", w: "80px", extra: `color: ${ok ? "#059669" : "#DC2626"}; font-weight: 600;` },
+                    ]);
+                  })
+                  .join("");
           return `<div style="${SEC}"><span style="${H2}">${idx}. ${L(`Annexe — Traçabilité (${req.annex_full ? "Complète" : "Synthèse"} · ${graphNodes.length} nœuds)`, `Appendix — Traceability (${req.annex_full ? "Full" : "Summary"} · ${graphNodes.length} nodes)`)}</span>${body}${freeText(id)}</div>`;
         }
+
         default:
         return "";
       }

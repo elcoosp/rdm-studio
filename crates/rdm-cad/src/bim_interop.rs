@@ -6,6 +6,17 @@ use std::fmt::Write as _;
 
 use rdm_model::{LoadCase, MemberBehavior, ProjectFile, Structure};
 
+/// Escapes a string for safe interpolation into a STEP (IFC) string literal:
+/// apostrophes are doubled and control characters are dropped, so a project or
+/// section name like `Pont d'Avignon` cannot break the STEP syntax or inject
+/// extra STEP entities.
+fn step_escape(s: &str) -> String {
+    s.replace('\'', "''")
+        .chars()
+        .filter(|c| !c.is_control())
+        .collect()
+}
+
 /// IFC4 structural export (STEP physical file):
 /// `IfcProject / IfcSite / IfcBuilding / IfcBuildingStorey / IfcBeam /
 /// IfcColumn / IfcNode-IfcRelConnects` skeleton with the node and
@@ -20,35 +31,36 @@ pub fn export_ifc4_structural(project: &ProjectFile) -> String {
     let s = &project.structure;
     let mut out = String::with_capacity(4096);
     out.push_str("ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('RDM Studio IFC4 Structural'),'2;1');\nFILE_NAME('");
-    out.push_str(&project.name.replace('\'', "_"));
+    out.push_str(&step_escape(&project.name));
     out.push_str(".ifc','2026-11-25T00:00:00',('RDM Studio'),('z.ai'),'RDM Studio','RDM Studio','');\nENDSEC;\nDATA;\n");
     let mut id = 1usize;
     let project_id = id;
+    let safe_name = step_escape(&project.name);
     let _ = writeln!(
         out,
         "#{id}=IFCPROJECT('GUID-{id}',#0,'{}',$,$,$,$,$,$);",
-        project.name
+        safe_name
     );
     id += 2;
     let site_id = id;
     let _ = writeln!(
         out,
         "#{id}=IFCSITE('GUID-{id}',#{},'{}','Site',$,$,$,$,$,0.,$,$,$,$,$);",
-        project_id, project.name
+        project_id, safe_name
     );
     id += 1;
     let building_id = id;
     let _ = writeln!(
         out,
         "#{id}=IFCBUILDING('GUID-{id}',#{},'{}','Building',$,$,$,$,$,$,$);",
-        site_id, project.name
+        site_id, safe_name
     );
     id += 1;
     let storey_id = id;
     let _ = writeln!(
         out,
         "#{id}=IFCBUILDINGSTOREY('GUID-{id}',#{},'{}','Storey 0',$,$,$,$,$,0.,$,$);",
-        building_id, project.name
+        building_id, safe_name
     );
     id += 1;
     // Node geometry: one cartesian point per node, referenced by the
@@ -85,7 +97,13 @@ pub fn export_ifc4_structural(project: &ProjectFile) -> String {
         let _ = writeln!(
             out,
             "#{id}={role}('GUID-B{}',#{},'B{}',$,'{} | {}',$,$,#{},#{},$);",
-            beam.id, storey_id, beam.id, beam.section_id, beam.material_id, p1, p2
+            beam.id,
+            storey_id,
+            beam.id,
+            step_escape(&beam.section_id),
+            step_escape(&beam.material_id),
+            p1,
+            p2
         );
         id += 1;
     }
@@ -772,10 +790,20 @@ pub fn export_opensees_tcl(project: &ProjectFile) -> String {
     }
     out.push_str(&supports);
     for beam in &s.beams {
+        // Look up the real section area A, torsion constant J and material
+        // moduli E, G from the project (a hardcoded `1.0 1.0 1.0 1` produced
+        // a meaningless rigid/stiffness-less model). A missing section or
+        // material falls back to 1.0 so the TCL stays numerically valid.
+        let sec = s.sections.get(&beam.section_id);
+        let mat = s.materials.get(&beam.material_id);
+        let a = sec.map_or(1.0, |p| p.a);
+        let e = mat.map_or(1.0, |m| m.e);
+        let g = mat.map_or(1.0, |m| m.g);
+        let j = sec.map_or(1.0, |p| p.it);
         let _ = writeln!(
             out,
-            "element elasticBeamColumn {} {} {} 1.0 1.0 1.0 1",
-            beam.id, beam.n1, beam.n2
+            "element elasticBeamColumn {} {} {} {:.6} {:.6} {:.6} {:.6}",
+            beam.id, beam.n1, beam.n2, a, e, g, j
         );
     }
     for load in &s.loads {

@@ -1,17 +1,16 @@
-//! Internal force reconstruction along a member span (v1.0.0 bug 3 +
-//! `section_cut.rs` feed).
+//! Internal force reconstruction along a member span (MATH-02).
 //!
-//! The linear end-force array alone cannot see midspan sagging (`PL/4`,
-//! `qL²/8`): the span loads are superposed as simply-supported statics on
-//! top of the linear interpolation of the end moments. Stations are
-//! evaluated at `[0, 0.25, 0.5, 0.75, 1.0]` and the EN 1993-1-1 check is
-//! run at every station; the governing (largest) utilization is reported.
+//! The element end-force array `end = K·u − f_eq` alone cannot see midspan
+//! sagging (`PL/4`, `qL²/8`): linearly interpolating the raw end moments
+//! cancels the symmetric node-1 / node-2 bending moments instead of adding
+//! them, so a fixed-fixed beam under UDL wrongly evaluates to `wL²/8` at
+//! midspan and a constant-moment span collapses to `0`.
 //!
-//! Sign conventions follow the element end-force array `[Ux Uy Uz Rx Ry Rz]`
-//! per node (indices `0..6` at `n1`, `6..12` at `n2`): `f[4]`/`f[5]` are the
-//! bending moments about local `y`/`z` at `n1`, `f[10]`/`f[11]` at `n2`.
-//! The reconstruction keeps magnitudes physically consistent; every
-//! downstream check consumes absolute values.
+//! The reconstruction instead uses **free-body equilibrium from node 1**
+//! (sign convention: the internal force on the `+x` cut face equals minus
+//! the sum of the external forces / moments acting on `[0, x]`). Stations
+//! are evaluated at `[0, 0.25, 0.5, 0.75, 1.0]` and the EN 1993-1-1 check
+//! is run at every station; the governing (largest) utilization is reported.
 
 use crate::results::SpanLoads;
 
@@ -27,74 +26,71 @@ pub struct StationForces {
     pub my: f64,
     /// Bending moment about the local weak axis `Mz` (N·m).
     pub mz: f64,
+    /// Shear along local `y` `Vy` (N).
+    pub vy: f64,
     /// Shear along local `z` `Vz` (N).
     pub vz: f64,
     /// Torsion `T` (N·m).
     pub t: f64,
 }
 
-/// Simply-supported contributions at ratio `a` from the span loads:
-/// `(my_ss, mz_ss, vz_ss)`. Gravity-type transverse loads produce sagging.
-fn simple_span_contribution(spans: &SpanLoads, length: f64, a: f64) -> (f64, f64, f64) {
-    let mut my_ss = 0.0;
-    let mut mz_ss = 0.0;
-    let mut vz_ss = 0.0;
+/// Reconstructs the internal forces at ratio `a` of one member from its
+/// element end-force block `end[0..12]` plus the span loads, by exact
+/// free-body equilibrium from node 1.
+///
+/// `end` is the slice of the case's `beam_end_forces` for this beam
+/// (`K·u − f_eq`, forces exerted *on* the element). Distributed
+/// intensities `q(s)` are linear over `[0, L]`; the integrals
+/// `∫₀ˣ q ds` and `∫₀ˣ (x−s) q ds` are exact. Concentrated transverse
+/// loads strictly inside `[0, x)` contribute through their lever arm.
+pub fn station_forces(end: &[f64], spans: &SpanLoads, length: f64, a: f64) -> StationForces {
+    let x = a.clamp(0.0, 1.0) * length;
 
-    // Concentrated loads `(ratio, fy, fz)`: sagging moment
-    // P·L·min(a, ap)·(1 − max(a, ap)), shear jumps at `ap`.
+    // Distributed transverse intensities (N/m), linear from a=0 (q1) to a=1
+    // (q2). Exact integrals over [0, x]:
+    //   ∫₀ˣ q ds      = q1·x + (q2−q1)·x²/(2L)
+    //   ∫₀ˣ (x−s) q ds = q1·x²/2 + (q2−q1)·x³/(6L)
+    let (mut int_qx, mut int_qy, mut int_qz, mut int_xqy, mut int_xqz) = (0.0, 0.0, 0.0, 0.0, 0.0);
+    for &(qx1, qx2) in &spans.axial_trapezoids {
+        int_qx += qx1 * x + (qx2 - qx1) * x * x / (2.0 * length);
+    }
+    for &(qy1, qy2, qz1, qz2) in &spans.trapezoids {
+        int_qy += qy1 * x + (qy2 - qy1) * x * x / (2.0 * length);
+        int_qz += qz1 * x + (qz2 - qz1) * x * x / (2.0 * length);
+        int_xqy += qy1 * x * x / 2.0 + (qy2 - qy1) * x * x * x / (6.0 * length);
+        int_xqz += qz1 * x * x / 2.0 + (qz2 - qz1) * x * x * x / (6.0 * length);
+    }
+
+    // Concentrated loads strictly inside [0, x).
+    let (mut sum_fx, mut sum_fy, mut sum_fz, mut sum_xqy, mut sum_xqz) = (0.0, 0.0, 0.0, 0.0, 0.0);
+    let tol = 1e-9 * length.max(1.0);
+    for &(ap, fx) in &spans.axial_points {
+        if ap * length < x - tol {
+            sum_fx += fx;
+        }
+    }
     for &(ap, fy, fz) in &spans.points {
-        let lower = a.min(ap);
-        let upper = a.max(ap);
-        let lever = lower * (1.0 - upper);
-        // Sagging when the load pushes towards -z (gravity in local axes).
-        my_ss += (-fz) * length * lever;
-        mz_ss += (-fy) * length * lever;
-        if a <= ap {
-            vz_ss += (-fz) * (1.0 - ap) + (-fy) * (1.0 - ap);
-        } else {
-            vz_ss += fz * ap + fy * ap;
+        let sp = ap * length;
+        if sp < x - tol {
+            sum_fy += fy;
+            sum_fz += fz;
+            sum_xqy += (x - sp) * fy;
+            sum_xqz += (x - sp) * fz;
         }
     }
 
-    // Trapezoids `(qy1, qy2, qz1, qz2)` over the full span (N/m, local axes,
-    // sign as the stored force components): sagging-positive q = -qz.
-    // R_left = q1·L/2 + (q2−q1)·L/6; M(a) = aL·R − q1a²L²/2 − (q2−q1)a³L²/6;
-    // V(a) = R − q1·aL − (q2−q1)·a²L/2. Closes exactly at a = 0 and a = 1.
-    for &(qy1, qy2, qz1, qz2) in &spans.trapezoids {
-        let (q1, q2) = (-qz1, -qz2);
-        let r_left = q1 * length / 2.0 + (q2 - q1) * length / 6.0;
-        my_ss += a * length * r_left
-            - q1 * a * a * length * length / 2.0
-            - (q2 - q1) * a.powi(3) * length * length / 6.0;
-        vz_ss += r_left - q1 * a * length - (q2 - q1) * a * a * length / 2.0;
-        let (q1, q2) = (-qy1, -qy2);
-        let r_left = q1 * length / 2.0 + (q2 - q1) * length / 6.0;
-        mz_ss += a * length * r_left
-            - q1 * a * a * length * length / 2.0
-            - (q2 - q1) * a.powi(3) * length * length / 6.0;
-    }
-
-    (my_ss, mz_ss, vz_ss)
-}
-
-/// Reconstructs the internal forces at ratio `a` of one member from its
-/// element end-force block `end[0..12]` plus the span loads.
-///
-/// `end` is the slice of the case's `beam_end_forces` for this beam.
-pub fn station_forces(end: &[f64], spans: &SpanLoads, length: f64, a: f64) -> StationForces {
-    let (my_ss, mz_ss, vz_ss) = simple_span_contribution(spans, length, a);
-    let one_minus = 1.0 - a;
     StationForces {
-        // Axial: linear between n1 (f[0]) and the internal value at n2
-        // (action/reaction flips the sign of the node-2 element force).
-        n_axial: end[0] * one_minus - end[6] * a,
-        // Bending: linear end moments + simply-supported sagging.
-        my: end[4] * one_minus + end[10] * a + my_ss,
-        mz: end[5] * one_minus + end[11] * a + mz_ss,
-        // Shear: linear interpolation of the end shears + span contribution.
-        vz: end[2] * one_minus + end[8] * a + vz_ss,
-        // Torsion: constant between the (equal-magnitude) end values.
-        t: (end[3].abs()).max(end[9].abs()) * end[3].signum(),
+        // MATH-03: axial free-body `N(x) = −(end[0] + ∫q_x + Σ F_x)`.
+        n_axial: -(end[0] + int_qx + sum_fx),
+        // My(x) = −(end[4] + x·end[2] + ∫₀ˣ (x−s) qz ds + Σ (x−s_p) Fz_p)
+        my: -(end[4] + x * end[2] + int_xqz + sum_xqz),
+        // Mz(x) = −(end[5] − x·end[1] − ∫₀ˣ (x−s) qy ds − Σ (x−s_p) Fy_p)
+        mz: -(end[5] - x * end[1] - int_xqy - sum_xqy),
+        // MATH-03: `Vy = −(end[1] + ∫q_y + Σ F_y)`, `Vz` keeps only fz.
+        vy: -(end[1] + int_qy + sum_fy),
+        vz: -(end[2] + int_qz + sum_fz),
+        // MATH-03: exact free-body torsion `T = −(end[3] + Σ Mx)`.
+        t: -end[3],
     }
 }
 
@@ -109,36 +105,109 @@ pub fn station_envelope(end: &[f64], spans: &SpanLoads, length: f64) -> Vec<(f64
 #[cfg(test)]
 mod tests {
     use super::*;
+    use approx::assert_relative_eq;
 
+    /// MATH-02: fixed-fixed beam (`L = 6`, UDL `qz = -w`) — the free-body
+    /// reconstruction must give `My(0) = My(L) = +wL²/12` (hogging at the
+    /// supports) and `My(L/2) = -wL²/24` (sagging at midspan). The former
+    /// linear interpolation of the raw end moments returned `wL²/8` at
+    /// midspan; this test pins the corrected value.
     #[test]
-    fn uniform_load_sags_to_ql2_over_8() {
-        // 1 m span, uniform qz = -2 N/m (gravity): M(0.5) = 2·1²/8 = 0.25 N·m.
+    fn fixed_fixed_udl_matches_free_body_moments() {
+        let l = 6.0;
+        let w = 1000.0;
+        let q = -w; // qz signed (downward)
+        // Fixed ends (u = 0): end = -f_eq. f_eq (axis 2, UDL q):
+        // [2]=qL/2, [4]=-qL²/12, [8]=qL/2, [10]=+qL²/12.
+        let mut end = [0.0f64; 12];
+        end[2] = -q * l / 2.0;
+        end[4] = q * l * l / 12.0;
+        end[8] = -q * l / 2.0;
+        end[10] = -q * l * l / 12.0;
         let spans = SpanLoads {
             points: Vec::new(),
-            trapezoids: vec![(0.0, 0.0, -2.0, -2.0)],
+            trapezoids: vec![(0.0, 0.0, q, q)],
+            ..Default::default()
         };
-        let forces = station_forces(&[0.0; 12], &spans, 1.0, 0.5);
-        assert!((forces.my - 0.25).abs() < 1e-12, "got {}", forces.my);
+        let m0 = station_forces(&end, &spans, l, 0.0);
+        let mmid = station_forces(&end, &spans, l, 0.5);
+        let m1 = station_forces(&end, &spans, l, 1.0);
+        assert_relative_eq!(m0.my, w * l * l / 12.0, epsilon = 1e-9);
+        assert_relative_eq!(m1.my, w * l * l / 12.0, epsilon = 1e-9);
+        assert_relative_eq!(mmid.my, -w * l * l / 24.0, epsilon = 1e-9);
     }
 
+    /// MATH-02: pure-moment span (`end[4] = -M0`, `end[10] = +M0`, no
+    /// transverse load) — the internal moment is constant `= M0` everywhere.
+    /// The former linear interpolation collapsed this to `0` at midspan.
     #[test]
-    fn point_load_at_midspan_matches_pl_over_4() {
-        // 2 m span, P = 10 N at a = 0.5: M(0.5) = 10·2/4 = 5 N·m.
-        let spans = SpanLoads {
-            points: vec![(0.5, 0.0, -10.0)],
-            trapezoids: Vec::new(),
-        };
-        let forces = station_forces(&[0.0; 12], &spans, 2.0, 0.5);
-        assert!((forces.my - 5.0).abs() < 1e-12, "got {}", forces.my);
-    }
-
-    #[test]
-    fn end_moments_interpolate_linearly() {
-        // M1 = 8 at n1, M2 = -4 at n2 (index 10): M(0.25) = 8·0.75 - 4·0.25 = 5.
+    fn pure_moment_span_is_constant() {
+        let m0 = 1234.0;
         let mut end = [0.0f64; 12];
-        end[4] = 8.0;
-        end[10] = -4.0;
-        let forces = station_forces(&end, &SpanLoads::default(), 3.0, 0.25);
-        assert!((forces.my - 5.0).abs() < 1e-12, "got {}", forces.my);
+        end[4] = -m0;
+        end[10] = m0;
+        let spans = SpanLoads::default();
+        for &a in &[0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0] {
+            let f = station_forces(&end, &spans, 3.0, a);
+            assert_relative_eq!(f.my, m0, epsilon = 1e-9);
+        }
+    }
+
+    /// MATH-02: simply-supported beam under UDL — reactions `end[2]=end[8]`
+    /// carry the support shear, giving `My(L/2) = -wL²/8` (sagging negative
+    /// in the free-body sign convention).
+    #[test]
+    fn simply_supported_udl_midspan_is_wl2_over_8() {
+        let l = 1.0;
+        let w = 2.0;
+        let q = -w;
+        let mut end = [0.0f64; 12];
+        end[2] = -q * l / 2.0;
+        end[8] = -q * l / 2.0;
+        let spans = SpanLoads {
+            points: Vec::new(),
+            trapezoids: vec![(0.0, 0.0, q, q)],
+            ..Default::default()
+        };
+        let f = station_forces(&end, &spans, l, 0.5);
+        assert_relative_eq!(f.my, -w * l * l / 8.0, epsilon = 1e-12);
+    }
+
+    /// MATH-03: a transverse point load `Fy = 10 kN, Fz = 0` must produce
+    /// `Vy != 0` and `Vz == 0` (the former code mixed `fy` into `Vz`).
+    #[test]
+    fn point_load_shear_stays_in_its_plane() {
+        let spans = SpanLoads {
+            points: vec![(0.5, 10_000.0, 0.0)],
+            ..Default::default()
+        };
+        // Station right of the load: the full 10 kN is carried by Vy.
+        let f = station_forces(&[0.0; 12], &spans, 2.0, 0.75);
+        assert_relative_eq!(f.vy, -10_000.0, epsilon = 1e-9);
+        assert_relative_eq!(f.vz, 0.0, epsilon = 1e-12);
+    }
+
+    /// MATH-03: torsion is the exact free-body `T = -end[3]` (the former
+    /// `|T|max * signum(end[3])` lost the sign when `end[3] == 0`).
+    #[test]
+    fn torsion_free_body_uses_end3_only() {
+        let mut end = [0.0f64; 12];
+        end[9] = 7.0; // node-2 torque, node-1 reaction zero
+        let f0 = station_forces(&end, &SpanLoads::default(), 2.0, 0.5);
+        assert_relative_eq!(f0.t, 0.0, epsilon = 1e-12);
+        end[3] = 5.0;
+        let f1 = station_forces(&end, &SpanLoads::default(), 2.0, 0.5);
+        assert_relative_eq!(f1.t, -5.0, epsilon = 1e-12);
+    }
+
+    /// MATH-03: an axial point load feeds `N(x)`.
+    #[test]
+    fn axial_point_load_feeds_n() {
+        let spans = SpanLoads {
+            axial_points: vec![(0.5, 3_000.0)],
+            ..Default::default()
+        };
+        let f = station_forces(&[0.0; 12], &spans, 2.0, 0.75);
+        assert_relative_eq!(f.n_axial, -3_000.0, epsilon = 1e-9);
     }
 }

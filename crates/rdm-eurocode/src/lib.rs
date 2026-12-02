@@ -10,7 +10,21 @@
 //! solver never touches normative data.
 
 pub mod annex;
+pub mod annex_ab;
+pub mod annex_bb;
+pub mod base_plate;
 pub mod catalog;
+pub mod class4;
+pub mod end_plate;
+pub mod fire;
+pub mod imperfections;
+pub mod ltb;
+pub mod moment_diagram;
+pub mod purlin;
+pub mod rhs_joints;
+pub mod serviceability;
+pub mod splices_gussets;
+pub mod torsion;
 pub mod custom_section;
 pub mod en1990;
 pub mod en1991;

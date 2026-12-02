@@ -81,23 +81,14 @@ describe("patch payload budget (< 2 KB, M19.10)", () => {
   });
 
   it("adds a load with arena allocation (`load_id 0`)", () => {
-    const patch = addLoadPatch({
-      case: "Q",
-      kind: "Nodal",
-      node_id: 3,
-      forces: { fx: 0, fy: 0, fz: -1e3, mx: 0, my: 0, mz: 0 },
-    });
+    const patch = addLoadPatch({ case: "Q", kind: "Nodal", node_id: 3, forces: { fx: 0, fy: 0, fz: -1e3, mx: 0, my: 0, mz: 0 } });
     expect(JSON.parse(JSON.stringify(patch))).toMatchObject({
       AddLoad: { load_id: 0 },
     });
   });
 
   it("replaces a support through DeleteSupport + AddSupport", () => {
-    const support = {
-      node_id: 2,
-      locked_dofs: [true, false, false, false, false, false],
-      spring_stiffness: [0, 0, 0, 0, 0, 0],
-    };
+    const support = { node_id: 2, locked_dofs: [true, false, false, false, false, false], spring_stiffness: [0, 0, 0, 0, 0, 0] };
     expect(JSON.parse(JSON.stringify(deleteSupportPatch(2)))).toEqual({
       DeleteSupport: { node_id: 2 },
     });

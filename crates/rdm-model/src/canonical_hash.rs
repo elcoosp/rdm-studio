@@ -33,12 +33,25 @@ fn ordinals(ids: &[u32]) -> std::collections::BTreeMap<u32, usize> {
 }
 
 /// Strips the entity id and translates id references to ordinals.
+///
+/// M22-audit R3: a non-numeric / out-of-map id reference is NOT silently
+/// translated to ordinal `0` (which would collide distinct malformed refs).
+/// Such a reference is left untouched in the canonical row, so a model
+/// with a dangling `n1` hashes differently from one that resolves it.
 fn canonical_row(mut value: Value, ords: [&std::collections::BTreeMap<u32, usize>; 3]) -> String {
     if let Value::Object(map) = &mut value {
         map.remove("id");
         for key in ID_REF_KEYS {
             if let Some(Value::Number(raw)) = map.get(key) {
-                let id = raw.as_u64().unwrap_or_default() as u32;
+                // A non-integer ref (e.g. a float or a string) is left as-is:
+                // translating it to `0` would merge distinct malformed refs.
+                let Some(id_u64) = raw.as_u64() else {
+                    continue;
+                };
+                if id_u64 > u64::from(u32::MAX) {
+                    continue;
+                }
+                let id = id_u64 as u32;
                 // Node ordinals for n1/n2/node_id, member ordinals for
                 // beam_id, surface ordinals for surface_id — the ordinal
                 // maps are passed in that order and the reference key
@@ -407,5 +420,38 @@ mod tests {
         c.loads.push(load(-1.0));
         c.loads.push(load(-3.0));
         assert_ne!(canonical_model_hash(&a), canonical_model_hash(&c));
+    }
+
+    /// M22-audit R3: a load referencing a node that does not exist must NOT
+    /// be silently normalized to ordinal `0` (which would collide it with a
+    /// load on the lowest-id node). The dangling ref stays untouched and
+    /// hashes distinctly from both a resolved ref and a different dangling ref.
+    #[test]
+    fn dangling_ref_does_not_collapse_to_ordinal_zero() {
+        use crate::loads::{GlobalForces, Load, LoadCase, LoadKind};
+        let load_on = |node_id: u32| Load {
+            case: LoadCase::Permanent,
+            kind: LoadKind::Nodal {
+                node_id,
+                forces: GlobalForces::vertical(-1.0),
+            },
+        };
+        let mut resolved = sample();
+        resolved.loads.push(load_on(2)); // existing node id
+        let mut dangling_low = sample();
+        dangling_low.loads.push(load_on(999)); // nonexistent, > max id
+        let mut dangling_other = sample();
+        dangling_other.loads.push(load_on(4242)); // different dangling id
+        let h_resolved = canonical_model_hash(&resolved);
+        let h_dangling_low = canonical_model_hash(&dangling_low);
+        let h_dangling_other = canonical_model_hash(&dangling_other);
+        assert_ne!(
+            h_resolved, h_dangling_low,
+            "dangling ref must not match resolved"
+        );
+        assert_ne!(
+            h_dangling_low, h_dangling_other,
+            "distinct dangling refs must not collide"
+        );
     }
 }

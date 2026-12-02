@@ -158,11 +158,7 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
         ? CATALOG_CANDIDATES.filter((c) => c.mass_per_m >= currentMass * (1 - 1e-9))
         : CATALOG_CANDIDATES;
     void feaClient
-      .engineCall(
-        "optimize_sections_json",
-        project,
-        candidates.length > 0 ? candidates : CATALOG_CANDIDATES,
-      )
+      .engineCall("optimize_sections_json", project, candidates.length > 0 ? candidates : CATALOG_CANDIDATES)
       .then((payload) => {
         const [optimizations, totalsValue] = payload as [OptimizedGroupDto[], { mass_kg: number }];
         setRows(
@@ -242,152 +238,152 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
       testId="optimizer-modal"
     >
       {totals !== null ? (
-        <p className="mb-3 text-sm" aria-live="polite">
-          <Trans>
-            Masse {totals.mass_kg.toFixed(1)} kg · Carbone {totals.carbon_kg.toFixed(0)} kg CO₂e ·
-            Coût {totals.cost_eur.toFixed(0)} € ({COST_EUR_PER_KG} €/kg)
-          </Trans>
-        </p>
-      ) : null}
-      {/* v2.0.1: interactive Pareto frontier (recharts ScatterChart) —
+          <p className="mb-3 text-sm" aria-live="polite">
+            <Trans>
+              Masse {totals.mass_kg.toFixed(1)} kg · Carbone {totals.carbon_kg.toFixed(0)} kg CO₂e ·
+              Coût {totals.cost_eur.toFixed(0)} € ({COST_EUR_PER_KG} €/kg)
+            </Trans>
+          </p>
+        ) : null}
+        {/* v2.0.1: interactive Pareto frontier (recharts ScatterChart) —
             mass_per_m (kg/m) vs utilization η with the η = 1.0 limit. */}
-      {paretoPoints.length > 0 ? (
-        <div className="mb-4 rounded-lg border border-hairline bg-panel-subtle p-3  ">
-          <h3 className="mb-1 text-xs font-semibold">
-            <Trans>Frontière de Pareto (masse vs taux de travail)</Trans>
-          </h3>
-          <div style={{ width: "100%", height: 240 }} data-testid="pareto-scatter">
-            <ResponsiveContainer width="100%" height="100%">
-              <ScatterChart margin={{ top: 8, right: 16, bottom: 18, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis
-                  type="number"
-                  dataKey="mass_per_m"
-                  name="Masse linéique"
-                  unit=" kg/m"
-                  domain={["auto", "auto"]}
-                  tick={{ fontSize: 11 }}
-                  label={{
-                    value: "mass_per_m (kg/m)",
-                    position: "insideBottom",
-                    offset: -8,
-                    fontSize: 11,
-                  }}
-                />
-                <YAxis
-                  type="number"
-                  dataKey="utilization"
-                  name="Taux de travail"
-                  domain={[0, (max: number) => Math.max(1.2, Math.round(max * 10) / 10)]}
-                  tick={{ fontSize: 11 }}
-                  width={44}
-                />
-                <ZAxis range={[60, 60]} />
-                <ReferenceLine
-                  y={1}
-                  stroke="#DC2626"
-                  strokeDasharray="4 4"
-                  label={{
-                    value: "η = 1.0",
-                    position: "insideTopRight",
-                    fontSize: 11,
-                    fill: "#DC2626",
-                  }}
-                />
-                <Tooltip
-                  cursor={{ strokeDasharray: "3 3" }}
-                  formatter={(value, name) => [
-                    name === "Masse linéique" ? `${String(value)} kg/m` : `η = ${value}`,
-                    String(name),
-                  ]}
-                />
-                <Scatter
-                  data={paretoPoints}
-                  fill="#1D4ED8"
-                  fillOpacity={0.75}
-                  name="Candidats EC3"
-                />
-              </ScatterChart>
-            </ResponsiveContainer>
+        {paretoPoints.length > 0 ? (
+          <div className="mb-4 rounded-lg border border-hairline bg-panel-subtle p-3  ">
+            <h3 className="mb-1 text-xs font-semibold">
+              <Trans>Frontière de Pareto (masse vs taux de travail)</Trans>
+            </h3>
+            <div style={{ width: "100%", height: 240 }} data-testid="pareto-scatter">
+              <ResponsiveContainer width="100%" height="100%">
+                <ScatterChart margin={{ top: 8, right: 16, bottom: 18, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis
+                    type="number"
+                    dataKey="mass_per_m"
+                    name="Masse linéique"
+                    unit=" kg/m"
+                    domain={["auto", "auto"]}
+                    tick={{ fontSize: 11 }}
+                    label={{
+                      value: "mass_per_m (kg/m)",
+                      position: "insideBottom",
+                      offset: -8,
+                      fontSize: 11,
+                    }}
+                  />
+                  <YAxis
+                    type="number"
+                    dataKey="utilization"
+                    name="Taux de travail"
+                    domain={[0, (max: number) => Math.max(1.2, Math.round(max * 10) / 10)]}
+                    tick={{ fontSize: 11 }}
+                    width={44}
+                  />
+                  <ZAxis range={[60, 60]} />
+                  <ReferenceLine
+                    y={1}
+                    stroke="#DC2626"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: "η = 1.0",
+                      position: "insideTopRight",
+                      fontSize: 11,
+                      fill: "#DC2626",
+                    }}
+                  />
+                  <Tooltip
+                    cursor={{ strokeDasharray: "3 3" }}
+                    formatter={(value, name) => [
+                      name === "Masse linéique" ? `${String(value)} kg/m` : `η = ${value}`,
+                      String(name),
+                    ]}
+                  />
+                  <Scatter
+                    data={paretoPoints}
+                    fill="#1D4ED8"
+                    fillOpacity={0.75}
+                    name="Candidats EC3"
+                  />
+                </ScatterChart>
+              </ResponsiveContainer>
+            </div>
           </div>
-        </div>
-      ) : null}
-      <div className="mb-4 overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
-            <tr className="border-b ">
-              <th className="py-1 pr-2">
-                <Trans>Membre</Trans>
-              </th>
-              <th className="py-1 pr-2">
-                <Trans>Choisi</Trans>
-              </th>
-              <th className="py-1 pr-2">
-                <Trans>Passes</Trans>
-              </th>
-              <th className="py-1">
-                <Trans>Pareto (masse, taux)</Trans>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows?.map((row) => (
-              <tr key={row.label} className="border-b border-hairline">
-                <td className="py-1 pr-2">
-                  {/* M13.0: grouped rows carry the user-defined group
-                   * name prominently, with the covered member badges. */}
-                  {row.is_group === true && row.group_name !== null ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="font-semibold text-accent">{row.group_name}</span>
-                      <span className="font-mono text-xs text-ink-secondary">
-                        {row.beam_ids.map((id) => `B${id}`).join(", ")}
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="font-mono">{row.label}</span>
-                  )}
-                </td>
-                <td className="py-1 pr-2 font-semibold">{row.chosen ?? "—"}</td>
-                <td className="py-1 pr-2">{row.passes}</td>
-                <td className="py-1 text-ink-secondary ">
-                  {row.pareto
-                    .map(([name, mass, util]) => `(${name}: ${mass} kg/m, ${util.toFixed(2)})`)
-                    .join(" · ")}
-                </td>
+        ) : null}
+        <div className="mb-4 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
+              <tr className="border-b ">
+                <th className="py-1 pr-2">
+                  <Trans>Membre</Trans>
+                </th>
+                <th className="py-1 pr-2">
+                  <Trans>Choisi</Trans>
+                </th>
+                <th className="py-1 pr-2">
+                  <Trans>Passes</Trans>
+                </th>
+                <th className="py-1">
+                  <Trans>Pareto (masse, taux)</Trans>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {worst !== undefined && worst > 1.0 ? (
-        <div className="mb-4 rounded-lg border border-fail-border bg-fail-bg p-3">
-          <h3 className="mb-2 text-sm font-bold text-fail-text">
-            <Trans>Pourquoi ça échoue ? — 3 remèdes 1-clic</Trans>
-          </h3>
-          <ul className="list-inside list-disc text-xs text-ink-secondary ">
-            {whyDoesThisFail(worst).map((item) => (
-              <li key={item.label}>
-                <strong>{item.label}</strong> — {item.impact}
-              </li>
-            ))}
-          </ul>
+            </thead>
+            <tbody>
+              {rows?.map((row) => (
+                <tr key={row.label} className="border-b border-hairline">
+                  <td className="py-1 pr-2">
+                    {/* M13.0: grouped rows carry the user-defined group
+                     * name prominently, with the covered member badges. */}
+                    {row.is_group === true && row.group_name !== null ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="font-semibold text-accent">{row.group_name}</span>
+                        <span className="font-mono text-xs text-ink-secondary">
+                          {row.beam_ids.map((id) => `B${id}`).join(", ")}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="font-mono">{row.label}</span>
+                    )}
+                  </td>
+                  <td className="py-1 pr-2 font-semibold">{row.chosen ?? "—"}</td>
+                  <td className="py-1 pr-2">{row.passes}</td>
+                  <td className="py-1 text-ink-secondary ">
+                    {row.pareto
+                      .map(([name, mass, util]) => `(${name}: ${mass} kg/m, ${util.toFixed(2)})`)
+                      .join(" · ")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      ) : null}
-      <button
-        type="button"
-        onClick={() => {
-          applyOptimized();
-          toast.success("Profilés optimisés appliqués (⌘Z pour annuler)");
-          onClose();
-        }}
-        className="mb-3 w-full rounded bg-accent py-2 text-sm font-bold text-white hover:bg-accent/90"
-      >
-        Appliquer les profilés optimisés (⌘Z)
-      </button>
-      <h3 className="mb-2 text-sm font-bold">
-        <Trans>Trace de vérification (KaTeX)</Trans>
-      </h3>
-      <CalcTrace nodes={trace} />
+        {worst !== undefined && worst > 1.0 ? (
+          <div className="mb-4 rounded-lg border border-fail-border bg-fail-bg p-3">
+            <h3 className="mb-2 text-sm font-bold text-fail-text">
+              <Trans>Pourquoi ça échoue ? — 3 remèdes 1-clic</Trans>
+            </h3>
+            <ul className="list-inside list-disc text-xs text-ink-secondary ">
+              {whyDoesThisFail(worst).map((item) => (
+                <li key={item.label}>
+                  <strong>{item.label}</strong> — {item.impact}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => {
+            applyOptimized();
+            toast.success("Profilés optimisés appliqués (⌘Z pour annuler)");
+            onClose();
+          }}
+          className="mb-3 w-full rounded bg-accent py-2 text-sm font-bold text-white hover:bg-accent/90"
+        >
+          Appliquer les profilés optimisés (⌘Z)
+        </button>
+        <h3 className="mb-2 text-sm font-bold">
+          <Trans>Trace de vérification (KaTeX)</Trans>
+        </h3>
+        <CalcTrace nodes={trace} />
     </StudioModal>
   );
 }

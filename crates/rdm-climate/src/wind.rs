@@ -234,7 +234,7 @@ pub fn monopitch_anchors_windward() -> Vec<(f64, ZoneCoefficient)> {
             60.0,
             ZoneCoefficient {
                 zone: 'F',
-                negative: 0.7,
+                negative: 0.0,
                 positive: 0.7,
             },
         ),
@@ -242,7 +242,7 @@ pub fn monopitch_anchors_windward() -> Vec<(f64, ZoneCoefficient)> {
             75.0,
             ZoneCoefficient {
                 zone: 'F',
-                negative: 0.8,
+                negative: 0.0,
                 positive: 0.8,
             },
         ),
@@ -401,9 +401,9 @@ pub fn duopitch_anchor_table() -> Vec<(f64, [ZoneCoefficient; 5])> {
         (
             60.0,
             [
-                coef('F', 0.7, 0.7),
-                coef('G', 0.7, 0.7),
-                coef('H', 0.7, 0.7),
+                coef('F', 0.0, 0.7),
+                coef('G', 0.0, 0.7),
+                coef('H', 0.0, 0.7),
                 coef('I', -0.2, 0.0),
                 coef('J', -0.3, 0.0),
             ],
@@ -411,9 +411,9 @@ pub fn duopitch_anchor_table() -> Vec<(f64, [ZoneCoefficient; 5])> {
         (
             75.0,
             [
-                coef('F', 0.8, 0.8),
-                coef('G', 0.8, 0.8),
-                coef('H', 0.8, 0.8),
+                coef('F', 0.0, 0.8),
+                coef('G', 0.0, 0.8),
+                coef('H', 0.0, 0.8),
                 coef('I', -0.2, 0.0),
                 coef('J', -0.3, 0.0),
             ],

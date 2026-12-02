@@ -29,22 +29,22 @@ const GITHUB_API = "https://api.github.com";
 //     down only — raise = regression) ----------------------------------------
 const BASELINE = {
   // TS boundary hygiene (apps/web/src, prod only)
-  tsAsCasts: 191, // `as X` (excl. `as const`, `as unknown as` double-casts)
+  tsAsCasts: 189, // `as X` (excl. `as const`, `as unknown as` double-casts)
   tsAsUnknownAs: 16, // `as unknown as` double-casts (boundary laundering)
-  tsNullishFallback: 743, // `??` fallbacks (silent data fabrication)
-  tsOptionalChain: 418, // `?.` optional chains (symptom of untyped payloads)
+  tsNullishFallback: 706, // `??` fallbacks (silent data fabrication)
+  tsOptionalChain: 415, // `?.` optional chains (symptom of untyped payloads)
   // Rust fabrication/panic hygiene (prod, lib targets only)
-  rustUnwrapOr: 165, // `unwrap_or*` silent defaults in WASM-reachable crates
+  rustUnwrapOr: 163, // `unwrap_or*` silent defaults in WASM-reachable crates
   rustMapErrToString: 40, // `map_err(|e| e.to_string())` stringly-typed errors
   // panic-family + .expect/.unwrap in WASM-reachable lib targets. The
   // hardening pass fixes the S1 audit sites; the clippy `deny` lints in
   // Cargo.toml enforce zero in non-test lib code. This budget ratchets the
   // residual test-adjacent count down as crates are cleaned.
-  rustPanicFamilyWasmReachable: 26, // panic!/unreachable!/todo! (incl. cfg(test) noise)
-  rustExpectWasmReachable: 536, // .expect() (incl. cfg(test) noise)
-  rustUnwrapWasmReachable: 28, // .unwrap() (incl. cfg(test) noise)
+  rustPanicFamilyWasmReachable: 24, // panic!/unreachable!/todo! (incl. cfg(test) noise)
+  rustExpectWasmReachable: 499, // .expect() (incl. cfg(test) noise)
+  rustUnwrapWasmReachable: 27, // .unwrap() (incl. cfg(test) noise)
   // Hardcoded-conversion budget in Web (M22-audit S3 "formatting/units anarchy")
-  webToFixed: 256, // `.toFixed(` raw numeric formatting
+  webToFixed: 251, // `.toFixed(` raw numeric formatting
   webRawMultipliers: 0, // bare `*1e3` / `*1000` / `*1e6` unit conversions
 };
 

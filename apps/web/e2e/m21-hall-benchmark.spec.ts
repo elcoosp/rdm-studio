@@ -32,8 +32,12 @@ test("M21.38 — 24 m duopitch hall built from scripted input in ≤ 90 s", asyn
   // Open the palette and run the array command (M21.28). Blur the command
   // input first: hotkeys are disabled on form tags by design.
   await page.locator('[data-testid="m21-command-input"]').blur();
-  await page.keyboard.press("ControlOrMeta+k");
+  await page.locator("body").focus();
+  await page.keyboard.press("Control+k");
   const palette = page.getByTestId("command-palette");
+  if (!(await palette.isVisible().catch(() => false))) {
+    await page.keyboard.press("Meta+k");
+  }
   await expect(palette).toBeVisible({ timeout: 15_000 });
   await palette.locator("input").fill("Répétition");
   await palette.getByText("Répétition linéaire", { exact: true }).click();

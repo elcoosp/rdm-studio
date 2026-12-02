@@ -199,6 +199,12 @@ pub struct ModelSettings {
     /// distribution until the displacement residual converges.
     #[serde(default)]
     pub p_delta: bool,
+    /// MATH-11: P-Δ tangent-loop iteration cap (default 8).
+    #[serde(default = "default_p_delta_max_passes")]
+    pub p_delta_max_passes: usize,
+    /// MATH-11: P-Δ relative displacement convergence tolerance (default 1e-9).
+    #[serde(default = "default_p_delta_tol")]
+    pub p_delta_tol: f64,
     /// Timoshenko shear deformation (`Φ = 12 EI / (G Av L²)`); default on,
     /// auto-disabled with a warning flag when `L / h < 8` (shear-dominated
     /// deep members still solve, but the flag marks the approximation).
@@ -213,12 +219,22 @@ fn default_true() -> bool {
     true
 }
 
+fn default_p_delta_max_passes() -> usize {
+    8
+}
+
+fn default_p_delta_tol() -> f64 {
+    1e-9
+}
+
 impl Default for ModelSettings {
     fn default() -> Self {
         Self {
             national_annex: NationalAnnex::FR,
             combination_method: CombinationMethod::Eq610,
             p_delta: false,
+            p_delta_max_passes: default_p_delta_max_passes(),
+            p_delta_tol: default_p_delta_tol(),
             shear_deformation: true,
             plane_frame_2d: false,
         }
@@ -471,6 +487,7 @@ mod tests {
                 rho: 7850.0,
                 fy: 235e6,
                 fu: 360e6,
+                alpha_t: 1.2e-5,
             },
         );
         ProjectFile::new("Demo frame", s)

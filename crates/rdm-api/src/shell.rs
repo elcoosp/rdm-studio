@@ -222,20 +222,29 @@ pub fn solve_surface_structure(spec_json: &str) -> Result<SurfaceReport, String>
         1,
         spec.material.alpha_t,
     )?;
-    for (node, locked) in &spec.supports {
-        if *node < mesh.nodes.len() {
-            model.lock_node(*node, *locked);
+    // M22-audit R3: surface supports are an explicit modelling decision,
+    // never a guess. An out-of-range node id is rejected (a typo'd support
+    // must not become a free node), and an empty support set is rejected
+    // rather than silently locking "the first four nodes" — the caller
+    // supplies a support template (e.g. the four corners) explicitly.
+    if spec.supports.is_empty() {
+        return Err(
+            "surface invalid: no supports supplied — the support set must be \
+             declared explicitly (auto-supports were removed in M22-audit R3)"
+                .to_owned(),
+        );
+    }
+    for (node, _locked) in &spec.supports {
+        if *node >= mesh.nodes.len() {
+            return Err(format!(
+                "surface invalid: support node {node} is out of range \
+                 (mesh has {} nodes)",
+                mesh.nodes.len()
+            ));
         }
     }
-    // Auto-supports for simply-supported slab when none are specified:
-    // fix uz at the four corners, all DOFs (except drilling) at corner 0.
-    if spec.supports.is_empty() && mesh.nodes.len() >= 4 {
-        let corner_lock = [false, false, true, false, false, false]; // uz only
-        let all_lock = [true, true, true, false, false, true]; // all except drilling
-        for i in 0..4usize {
-            model.lock_node(i, corner_lock);
-        }
-        model.lock_node(0, all_lock);
+    for (node, locked) in &spec.supports {
+        model.lock_node(*node, *locked);
     }
     let solution = model.solve().map_err(|e| e.to_string())?;
     let elements: Vec<ShellElementRef> = model.elements.clone();

@@ -250,7 +250,7 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
           <Trans>
             Masse {totals.mass_kg.toFixed(1)} kg · Carbone {totals.carbon_kg.toFixed(0)} kg CO₂e
           </Trans>
-          {totals.cost_eur !== null ? (
+          {typeof totals.cost_eur === "number" ? (
             <>
               {" · "}
               <Trans>Coût {totals.cost_eur.toFixed(0)} €</Trans>

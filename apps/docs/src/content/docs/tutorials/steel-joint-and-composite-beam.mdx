@@ -13,15 +13,12 @@ This tutorial walks the two "member-to-member" design loops of RDM Studio: the *
 ## Step 1 — The bolted end-plate joint (EN 1993-1-8)
 
 1. Load the **Portique industriel** gallery template and open **Assemblages (EC3-1-8)** from the Step 1 inspector (`open-connection-studio`).
-
 2. Pick an **extended end-plate** with 4 rows of `M20 8.8` bolts (`f_ub = 800 MPa`, `A_s = 245 mm²`).
-
 3. The studio solves the joint live: the bolt-group shear check evaluates
 
    $`F_{v,Rd} = n \cdot 0.6\,A\,f_{ub} / \gamma_{M2}`$
 
    per EN 1993-1-8 §3.6 (Table 3.4, `γ_M2 = 1.25`), while the **fillet weld** throat check uses `F_{w,Rd} = f_u / (\sqrt{3}\,\beta_w\,\gamma_{M2}) \cdot a \cdot L`.
-
 4. Unfold the **CalcTrace** rows to read every substituted value — the trace is the same `CalcTraceNode` tree the desktop shell and the `.docx` report embed, so a check verified here is reproducible in the exported note.
 
 <DocMedia id="connection-check-flow" type="video" />
@@ -33,7 +30,6 @@ The component method builds the initial stiffness `S_{j,ini} = E \cdot z^2 / \su
 ## Step 3 — Custom welded composite section
 
 1. Open **Studio sections composées** (`open-composite-section-studio`) on any selected beam.
-
 2. Start from the `PRS 300` preset, then edit or add welded plates, rolled profiles and CHS/RHS tubes. Every edit re-runs the exact engine:
 
    | Quantity | Engine computation |

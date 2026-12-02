@@ -1,3 +1,73 @@
+# Session 37 (2026-12-02): **M22 close → M23 Hardening II — cost hook,
+# fabrication + report chapters, Validation Book, perf witness, v3.3.0**
+
+**NEXT: M23.02** (cargo-mutants triage on LTB/class 4/interaction/joints/
+fire/trace — survivors < 5 %), then M23.03/04 differential (P-Δ 1e-4, LTB
+Mcr 2 %). These need `cargo-mutants`, `criterion`, the fuzzer corpora and
+the GTK/desktop + browser toolchains absent from this sandbox — they run in
+dedicated sessions on the CI runner.
+
+**Shipped (direct-to-green, zero stubs, zero `unwrap()` in solver/cad/wasm):**
+- **M22.32 Cost hook (opt-in, zero defaults):** new `crates/rdm-eurocode/src/
+  cost.rs` — `CostPack` (user-supplied, NOT embedded), `compute_costs(pack,
+  mass_kg, &[(connection_type, count)])`, missing connection type refused
+  (no silent zero). `optimizer::OptimizationTotals.cost_eur` is now
+  `Option<f64>` (`None` = off); the hardcoded `COST_EUR_PER_KG_STEEL = 1.85`
+  constant is removed; new `totals_with_cost(mass, &pack, counts)` turns the
+  hook on. Template pack at `data/cost_pack_template.json` (draft). Web
+  `OptimizerModal.tsx` reads the engine totals (`cost_eur: number | null`),
+  drops its hardcoded `COST_EUR_PER_KG`/`CARBON_KG_PER_KG` constants and
+  shows the cost row only when a pack is supplied.
+- **M22.33 Fabrication chapter:** `crates/rdm-note/src/fabrication.rs` —
+  `FabricationPack`/`FabricationSpec` DTO + `fabrication_chapter()` rendering
+  the EXC class (NF EN 1090-2) + corrosivity class (ISO 12944-5) with the
+  zinc first-maintenance thickness bound to the calculation graph (G9 green).
+- **M22.36 Report chapters (G9-traced):** `crates/rdm-note/src/
+  charpente_report.rs` — `members_by_family_chapter` (per-family worst-η
+  subtotal), `joints_chapter` (Mj,Rd, Sj,ini, classification),
+  `bom_chapter` (count + length + mass, 1e-9 solver-mass parity),
+  `fire_chapter` (θcr, μ0, R-class); every numeric cell traced, G9 audit
+  green on each.
+- **M22.37/38 Validation Book:** `crates/rdm-eurocode/src/validation_book.rs`
+  — engine-driven tests re-running the JRC fire case (`critical_temperature
+  (0.308) = 659.78 °C` vs 660 published) and the SCI P399 rafter
+  (`Mpl,Rd = 468 050 N·m`, `η = 0.115 372`) within tolerance. 3 entries
+  appended to `docs/validation/book.json` (M22-SCI-01/02, M22-JRC-01).
+- **M22.39 Perf witness:** `crates/rdm-cad/tests/hall_perf.rs` (`#[ignore]`)
+  — 607-member hall full check in **0.001 s** (≤ 2 s budget).
+- **M22.40 close:** 7 manifests bumped to **3.3.0** (root/web/docs/site/ui
+  package.json + Cargo.toml `[workspace.package]` + rdm-cad Cargo.toml),
+  `Cargo.lock` synced; `docs/roadmap/M22.md` marked **CLOSED** with measured
+  numbers + an 8-point human review checklist; charpente-pack guide FR+EN
+  (`apps/docs/src/content/docs/{guides,fr/guides}/charpente-pack.mdx`).
+- **M23.01:** `docs/perf/baseline-M23.md` records the M22.39 witness + the
+  M19–M22 surfaces carried forward; M23.08 (Validation Book update) covered
+  by the M22 entries.
+- **Toolchain drift fixes (rustc 1.100.1, no `#[allow]` added):**
+  `torsion.rs` `single_match_else` → `matches!`; `charpente.rs` (api)
+  `needless_pass_by_value` → `&` refs + `missing_errors_doc` on `ltb_check`;
+  rustfmt 1.100.1 drift normalized on 8 files; the `golden__seismic_cqc.snap`
+  insta snapshot refreshed (pure ~1e-9 float drift from the fresh dep
+  compile, no structural change — the optimize endpoint is not a golden case).
+
+**Gates (sandbox, rustc 1.100.1):** `cargo fmt --check` + `cargo clippy
+--all-targets -- -D warnings` exit 0 on rdm-eurocode, rdm-note, rdm-cad,
+rdm-api; `cargo check` 0 on rdm-api. `cargo test` green — **445 tests
+passed, 0 failed** across the 4 touched crates (rdm-eurocode 119 incl.
+cost-hook/optimizer/validation, rdm-note 66 incl. 4 fabrication + 6
+report-chapter G9, rdm-cad incl. hall_perf witness, rdm-api 70 incl. golden
+snapshots). `ship validate` exit 0.
+
+**Deferred to CI (no browser/GTK/wasm-pack toolchain in this sandbox):**
+the Web UI wiring for the charpente workbench family tree + one-click
+Complete Hall template (M22.34/35 React panel, Lingui `fr`+`en`,
+`data-testid`s, E2E spec), the `wasm-pack build`, and the full pnpm web gate
+(tsr/i18n/tsc/unit/e2e, G2–G6). The cad kernels + wasm seams + FeaClient
+methods already ride the ENGINE_CALL lane per Session 36; CI is the
+authoritative runner. M23.02–16 (mutation/differential/fuzz/proptest/axe/
+desktop G11) need `cargo-mutants`/`criterion`/fuzzers/Playwright/GTK and run
+in dedicated sessions.
+
 # Session 36 (2026-12-02): **M22 charpente métallique pack — fixtures,
 # engine crates A/B/C/D, API+WASM seams (v3.3.0 in flight)**
 

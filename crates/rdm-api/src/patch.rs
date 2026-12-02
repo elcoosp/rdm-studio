@@ -861,6 +861,7 @@ mod tests {
                 rho: 7850.0,
                 fy: 235e6,
                 fu: 360e6,
+                alpha_t: 1.2e-5,
             },
         );
         s.beams.push(Beam::frame(1, 1, 2, "IPE 200", "S235JR"));

@@ -66,9 +66,12 @@ pub fn interstorey_drift(
         })
         .collect();
     let (displacements, _reactions, _forces) = superimpose(&solved, &sls_weights)?;
-    let uz = |node_id: u32| -> Option<f64> {
+    let uxy = |node_id: u32| -> Option<(f64, f64)> {
         let position = structure.nodes.iter().position(|n| n.id == node_id)?;
-        displacements.get(6 * position + 2).copied()
+        Some((
+            *displacements.get(6 * position)?,
+            *displacements.get(6 * position + 1)?,
+        ))
     };
 
     let mut out = Vec::new();
@@ -88,8 +91,8 @@ pub fn interstorey_drift(
             }) else {
                 continue;
             };
-            if let (Some(u_top), Some(u_bottom)) = (uz(top_node.id), uz(bottom_node.id)) {
-                drift = drift.max((u_top - u_bottom).abs());
+            if let (Some(t), Some(b)) = (uxy(top_node.id), uxy(bottom_node.id)) {
+                drift = drift.max((t.0 - b.0).hypot(t.1 - b.1));
             }
         }
         let ratio = if h > 1.0e-9 {

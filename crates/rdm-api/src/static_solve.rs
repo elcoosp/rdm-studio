@@ -74,6 +74,11 @@ pub struct BeamCombinationResult {
     pub lambda_lt: Option<f64>,
     /// Member length (v1.6.0, m) for the SLS allowance readouts.
     pub length: f64,
+    /// (M22-audit R3) SLS vertical deflection limits (m) for the three EN
+    /// 1990 serviceability denominators — `[L/200, L/250, L/300]`. The
+    /// renderer selects the applicable one (cantilever → L/200, beam →
+    /// L/250, prestige/cladding → L/300) instead of hardcoding `L/250`.
+    pub sls_deflection_limits: [f64; 3],
 }
 
 /// One ULS/SLS combination result.
@@ -89,6 +94,34 @@ pub struct CombinationReport {
     pub multipliers: Vec<(String, f64)>,
     /// Per-beam results, aligned with the model beam order.
     pub beams: Vec<BeamCombinationResult>,
+    /// (M22-audit R3) Superposed support reactions `[6n]` (N / N·m),
+    /// aligned with the model node order — `reactions[node*6 + dof]`. The
+    /// report renderer reads this directly instead of recombining
+    /// `rx += factor * (r[ni] ?? 0)` from elementary-case arrays
+    /// client-side (a fabrication path when the case vector is short).
+    pub reactions: Vec<f64>,
+}
+
+/// (M22-audit R3) Per-beam governing internal-force envelope over all ULS
+/// combinations — `[min, max]` of each end-force component. The report
+/// renderer reads these directly instead of recombining elementary-case
+/// arrays client-side.
+#[derive(Debug, Clone, Serialize)]
+pub struct BeamEnvelope {
+    /// Beam id.
+    pub beam_id: u32,
+    /// `[min, max]` axial force `N` (N) over all ULS combinations.
+    pub n: [f64; 2],
+    /// `[min, max]` shear `Vy` (N).
+    pub vy: [f64; 2],
+    /// `[min, max]` shear `Vz` (N).
+    pub vz: [f64; 2],
+    /// `[min, max]` torsion `Mx` (N·m).
+    pub mx: [f64; 2],
+    /// `[min, max]` bending `My` (N·m).
+    pub my: [f64; 2],
+    /// `[min, max]` bending `Mz` (N·m).
+    pub mz: [f64; 2],
 }
 
 /// Complete typed report returned to the worker.
@@ -105,6 +138,10 @@ pub struct SolveReport {
     /// v2.1.0: ids of the TensionOnly / CompressionOnly members the
     /// behavior iteration deactivated (residual axial force < 1e-3 N).
     pub inactive_beam_ids: Vec<u32>,
+    /// (M22-audit R3) Per-beam governing internal-force envelope over all
+    /// ULS combinations. The report renderer reads these directly instead
+    /// of recombining elementary-case end-force arrays client-side.
+    pub governing_envelopes: Vec<BeamEnvelope>,
 }
 
 /// Builds the full report (validation + solve + combinations + EC3 checks).
@@ -156,13 +193,14 @@ fn report_from_parts(
         });
     }
 
-    let combinations = build_combination_reports(structure, solved)?;
+    let (combinations, governing_envelopes) = build_combination_reports(structure, solved)?;
     Ok(SolveReport {
         n_nodes: solved.n_nodes,
         n_beams: solved.n_beams,
         cases,
         combinations,
         inactive_beam_ids: solved.inactive_beam_ids.clone(),
+        governing_envelopes,
     })
 }
 
@@ -181,14 +219,58 @@ pub fn build_solve_report_json(project_json: &str) -> ApiResult<String> {
 fn build_combination_reports(
     structure: &rdm_model::Structure,
     solved: &SolvedModel,
-) -> ApiResult<Vec<CombinationReport>> {
+) -> ApiResult<(Vec<CombinationReport>, Vec<BeamEnvelope>)> {
     let present: Vec<LoadCase> = solved.cases.iter().map(|(c, _)| *c).collect();
     let combos = build_combinations(&present, &Factors::default());
     let mut reports = Vec::new();
     let elements = build_elements(structure)?;
 
+    // M22-audit R3: governing internal-force envelopes per beam, accumulated
+    // across ULS combinations. Initialized to `[+inf, -inf]` so the first
+    // ULS combo seeds both bounds; a beam with no ULS combo stays at the
+    // zero envelope (rendered as a fault indicator, never a fabricated 0).
+    let mut envelopes: Vec<BeamEnvelope> = structure
+        .beams
+        .iter()
+        .map(|beam| BeamEnvelope {
+            beam_id: beam.id,
+            n: [f64::INFINITY, f64::NEG_INFINITY],
+            vy: [f64::INFINITY, f64::NEG_INFINITY],
+            vz: [f64::INFINITY, f64::NEG_INFINITY],
+            mx: [f64::INFINITY, f64::NEG_INFINITY],
+            my: [f64::INFINITY, f64::NEG_INFINITY],
+            mz: [f64::INFINITY, f64::NEG_INFINITY],
+        })
+        .collect();
+
     for combo in &combos {
-        let (_u, _r, f) = superimpose(solved, &combo.multipliers)?;
+        let (_u, reactions, f) = superimpose(solved, &combo.multipliers)?;
+        let is_uls = combo.kind.code() == "ULS";
+        if is_uls {
+            for (index, _beam) in structure.beams.iter().enumerate() {
+                let base = 12 * index;
+                let block = &f[base..base + 12];
+                let env = &mut envelopes[index];
+                // End-i (0..6) and end-j (6..12): take min/max across both
+                // ends for each of the 6 components [N, Vy, Vz, Mx, My, Mz].
+                for k in 0..6 {
+                    let a = block[k];
+                    let b = block[k + 6];
+                    let lo = a.min(b);
+                    let hi = a.max(b);
+                    let slot = match k {
+                        0 => &mut env.n,
+                        1 => &mut env.vy,
+                        2 => &mut env.vz,
+                        3 => &mut env.mx,
+                        4 => &mut env.my,
+                        _ => &mut env.mz,
+                    };
+                    slot[0] = slot[0].min(lo);
+                    slot[1] = slot[1].max(hi);
+                }
+            }
+        }
         let multipliers: Vec<(String, f64)> = combo
             .multipliers
             .iter()
@@ -394,6 +476,7 @@ fn build_combination_reports(
                 m_cr,
                 lambda_lt,
                 length,
+                sls_deflection_limits: [length / 200.0, length / 250.0, length / 300.0],
             });
         }
         reports.push(CombinationReport {
@@ -401,9 +484,33 @@ fn build_combination_reports(
             label: combo.label(),
             multipliers,
             beams,
+            reactions,
         });
     }
-    Ok(reports)
+
+    // Beams with no ULS combination keep the `[+inf, -inf]` sentinel —
+    // collapse those to a zero envelope so the serialized payload is finite
+    // (the renderer treats a zero envelope as "no ULS check applies", never
+    // as a fabricated non-zero force).
+    for env in &mut envelopes {
+        for slot in [
+            &mut env.n,
+            &mut env.vy,
+            &mut env.vz,
+            &mut env.mx,
+            &mut env.my,
+            &mut env.mz,
+        ] {
+            if !slot[0].is_finite() {
+                slot[0] = 0.0;
+            }
+            if !slot[1].is_finite() {
+                slot[1] = 0.0;
+            }
+        }
+    }
+
+    Ok((reports, envelopes))
 }
 
 /// Position of one beam id in the model (`Sparse` fault when unknown).
@@ -1514,7 +1621,7 @@ mod tests {
     #[test]
     fn malformed_json_is_a_clean_fault() {
         let err = build_solve_report("nope").unwrap_err();
-        assert_eq!(err.kind, "invalid_model");
+        assert_eq!(err.kind, crate::support::ApiFaultKind::InvalidModel);
         assert!(err.message.contains("malformed"));
     }
 

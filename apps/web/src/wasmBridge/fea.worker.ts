@@ -556,11 +556,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           );
           break;
         case "fire_check_json":
-          result = fire_check_json(
-            args[0] as number,
-            args[1] as number,
-            args[2] as number,
-          );
+          result = fire_check_json(args[0] as number, args[1] as number, args[2] as number);
           break;
         case "hall_template_json":
           result = hall_template_json(
@@ -571,11 +567,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           );
           break;
         case "select_purlin_json":
-          result = select_purlin_json(
-            args[0] as number,
-            args[1] as number,
-            args[2] as number,
-          );
+          result = select_purlin_json(args[0] as number, args[1] as number, args[2] as number);
           break;
         case "semi_rigid_sway_stiffness_json":
           result = semi_rigid_sway_stiffness_json(

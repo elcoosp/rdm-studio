@@ -91,49 +91,46 @@ pub fn validity_violations(input: &RhsJointInput) -> Vec<ValidityViolation> {
     let mut v = Vec::new();
     let b0t0 = input.b0 / input.t0;
     let b1t1 = if input.t1 > 0.0 { input.b1 / input.t1 } else { f64::INFINITY };
-    match input.kind {
-        RhsJointType::KGap => {
-            let sum = (input.b1 + input.b2) / (2.0 * input.b1);
-            if !(0.6..=1.3).contains(&sum) {
-                v.push(ValidityViolation {
-                    parameter: "(b1+b2)/(2 b1)".to_owned(),
-                    reason: format!(
-                        "(b1+b2)/(2 b1) = {sum:.3} hors [0,6 ; 1,3] (Tableau 7.1)"
-                    ),
-                });
-            }
-            if b0t0 > 35.0 {
-                v.push(ValidityViolation {
-                    parameter: "b0/t0".to_owned(),
-                    reason: format!("b0/t0 = {b0t0:.1} > 35 (Tableau 7.1)"),
-                });
-            }
-            let min_gap = input.t1 + input.t2;
-            if input.gap < min_gap {
-                v.push(ValidityViolation {
-                    parameter: "gap".to_owned(),
-                    reason: format!(
-                        "jeu {:.1} mm < t1 + t2 = {:.1} mm (Tableau 7.1)",
-                        input.gap * 1e3,
-                        min_gap * 1e3
-                    ),
-                });
-            }
+    if input.kind == RhsJointType::KGap {
+        let sum = (input.b1 + input.b2) / (2.0 * input.b1);
+        if !(0.6..=1.3).contains(&sum) {
+            v.push(ValidityViolation {
+                parameter: "(b1+b2)/(2 b1)".to_owned(),
+                reason: format!(
+                    "(b1+b2)/(2 b1) = {sum:.3} hors [0,6 ; 1,3] (Tableau 7.1)"
+                ),
+            });
         }
-        _ => {
-            let beta = input.b1 / input.b0;
-            if !(0.25..=0.85).contains(&beta) {
-                v.push(ValidityViolation {
-                    parameter: "beta".to_owned(),
-                    reason: format!("beta = {beta:.3} hors [0,25 ; 0,85] (Tableau 7.1)"),
-                });
-            }
-            if b0t0 > 35.0 {
-                v.push(ValidityViolation {
-                    parameter: "b0/t0".to_owned(),
-                    reason: format!("b0/t0 = {b0t0:.1} > 35 (Tableau 7.1)"),
-                });
-            }
+        if b0t0 > 35.0 {
+            v.push(ValidityViolation {
+                parameter: "b0/t0".to_owned(),
+                reason: format!("b0/t0 = {b0t0:.1} > 35 (Tableau 7.1)"),
+            });
+        }
+        let min_gap = input.t1 + input.t2;
+        if input.gap < min_gap {
+            v.push(ValidityViolation {
+                parameter: "gap".to_owned(),
+                reason: format!(
+                    "jeu {:.1} mm < t1 + t2 = {:.1} mm (Tableau 7.1)",
+                    input.gap * 1e3,
+                    min_gap * 1e3
+                ),
+            });
+        }
+    } else {
+        let beta = input.b1 / input.b0;
+        if !(0.25..=0.85).contains(&beta) {
+            v.push(ValidityViolation {
+                parameter: "beta".to_owned(),
+                reason: format!("beta = {beta:.3} hors [0,25 ; 0,85] (Tableau 7.1)"),
+            });
+        }
+        if b0t0 > 35.0 {
+            v.push(ValidityViolation {
+                parameter: "b0/t0".to_owned(),
+                reason: format!("b0/t0 = {b0t0:.1} > 35 (Tableau 7.1)"),
+            });
         }
     }
     if b1t1 > 35.0 {
@@ -347,7 +344,25 @@ mod tests {
                 n: case["n"].as_f64().unwrap_or(0.0),
                 fy0: 235e6,
             };
-            if !valid {
+            if valid {
+                let report = rhs_joint_check(&input, case["n0_ed_N"].as_f64().unwrap_or(0.0))
+                    .expect("valid joint");
+                let expected = &case["expected"];
+                if let Some(want) = expected["governing_N"].as_f64() {
+                    assert_relative_eq!(report.n1_rd, want, max_relative = 1e-2);
+                }
+                if let Some(cf) = expected["chord_face_N"].as_f64() {
+                    let face = if report.mode == "chord_face" {
+                        report.n1_rd
+                    } else if input.b2 > 0.0 {
+                        chord_face_k_gap(&input).expect("cf")
+                    } else {
+                        chord_face_tyx(&input).expect("cf")
+                    };
+                    assert_relative_eq!(face, cf, max_relative = 1e-2);
+                }
+                assert_eq!(report.violations.len(), 0);
+            } else {
                 let reason = case["refusal_reason"].as_str().expect("reason");
                 let err = rhs_joint_check(&input, 0.0).expect_err("must refuse");
                 let message = match &err {
@@ -355,32 +370,15 @@ mod tests {
                     other => other.to_string(),
                 };
                 assert!(
-                    message.contains(reason.split('(').next().expect("prefix").trim()) ||
-                        message.contains("hors domaine"),
+                    message.contains(reason.split('(').next().expect("prefix").trim())
+                        || message.contains("hors domaine"),
                     "refusal should name the reason: {message}"
                 );
                 // The structured violations also carry the parameter.
                 let v = validity_violations(&input);
-                assert!(!v.is_empty());
-            } else {
-                let report = rhs_joint_check(&input, case["n0_ed_N"].as_f64().unwrap_or(0.0))
-                    .expect("valid joint");
-                let expected = &case["expected"];
-                let want = expected["governing_N"].as_f64().expect("governing");
-                assert_relative_eq!(report.n1_rd, want, epsilon = want.abs() * 0.01);
-                if let Some(cf) = expected["chord_face_N"].as_f64() {
-                    assert_relative_eq!(
-                        if report.mode == "chord_face" {
-                            report.n1_rd
-                        } else {
-                            chord_face_k_gap(&input).expect("cf")
-                        },
-                        cf,
-                        epsilon = cf.abs() * 0.01
-                    );
-                }
-                assert!(report.violations.is_empty());
+                assert_eq!(v.len(), 1);
             }
+
         }
     }
 

@@ -1,11 +1,5 @@
-import type {
-  ChapterLayoutEntryDto,
-  G9ViolationDto,
-  GraphDto,
-  TraceNodeDto,
-  VisaDto,
-  VisaKeypairDto,
-} from "./workerClient";
+import * as v from "valibot";
+import type { G9ViolationDto, GraphDto } from "./workerClient";
 
 /**
  * Copies a slice out of WebAssembly linear memory into a standalone JS-owned
@@ -15,6 +9,96 @@ import type {
 export function detachWasmBytes(view: Uint8Array): Uint8Array {
   return view.slice();
 }
+
+// --- M22-audit R2: real valibot shape schemas for the live boundary guards --
+//
+// The previous `isTraceNodeArray` / `isChapterLayoutArray` / `isG9ViolationArray`
+// guards were `Array.isArray(value)` theater — they asserted `TraceNodeDto[]`
+// on ANY array. The dead guards (`isTraceNodeArray`, `isChapterLayoutArray`,
+// `isVisaKeypair`, `isVisaDto` had zero callers) are deleted; the two live
+// guards (`isGraphDto`, `isG9ViolationArray`) now validate the full element
+// shape through valibot so a malformed payload fails fast at the bridge
+// instead of propagating as `undefined` into React.
+
+const SourceRefSchema = v.object({
+  pack: v.string(),
+  version: v.string(),
+  annex: v.optional(v.union([v.string(), v.null()])),
+  hash: v.optional(v.union([v.string(), v.null()])),
+  draft: v.boolean(),
+});
+
+const TraceNodeSchema = v.variant("kind", [
+  v.object({
+    kind: v.literal("input"),
+    id: v.string(),
+    key: v.string(),
+    label: v.string(),
+    value: v.number(),
+    unit: v.string(),
+    source: SourceRefSchema,
+  }),
+  v.object({
+    kind: v.literal("value"),
+    id: v.string(),
+    key: v.string(),
+    label: v.string(),
+    value: v.number(),
+    unit: v.string(),
+    origin: v.optional(v.union([v.string(), v.null()])),
+  }),
+  v.object({
+    kind: v.literal("formula"),
+    id: v.string(),
+    key: v.string(),
+    latex: v.string(),
+    ast: v.optional(v.unknown()),
+    substituted: v.string(),
+    result: v.string(),
+    operands: v.array(v.string()),
+    clause: v.optional(v.union([v.string(), v.null()])),
+  }),
+  v.object({
+    kind: v.literal("clause"),
+    id: v.string(),
+    reference: v.string(),
+    title: v.string(),
+    source: SourceRefSchema,
+  }),
+  v.object({
+    kind: v.literal("check"),
+    id: v.string(),
+    key: v.string(),
+    label: v.string(),
+    eta: v.number(),
+    limit: v.number(),
+    unit: v.string(),
+    passed: v.boolean(),
+    formula: v.string(),
+    clause: v.string(),
+  }),
+]);
+
+const GraphMetaSchema = v.object({
+  model_hash: v.string(),
+  stamp: v.string(),
+});
+
+const GraphDtoSchema = v.object({
+  nodes: v.record(v.string(), TraceNodeSchema),
+  roots: v.array(v.string()),
+  meta: GraphMetaSchema,
+});
+
+const G9ViolationSchema = v.object({
+  chapter: v.string(),
+  block_index: v.number(),
+  row: v.union([v.number(), v.null()]),
+  column: v.union([v.number(), v.null()]),
+  reason: v.string(),
+});
+
+const G9ViolationArraySchema = v.array(G9ViolationSchema);
 
 /**
  * Parses and runtime-validates any JSON-or-object payload crossing the
@@ -42,41 +126,14 @@ export function parseWasmJson<T>(
   return parsed;
 }
 
+/** Type guard: narrows a raw payload to a fully-validated `GraphDto`. */
 export function isGraphDto(value: unknown): value is GraphDto {
-  if (typeof value !== "object" || value === null) return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.nodes === "object" &&
-    candidate.nodes !== null &&
-    !Array.isArray(candidate.nodes) &&
-    Array.isArray(candidate.roots)
-  );
+  return v.safeParse(GraphDtoSchema, value).success;
 }
 
-export function isTraceNodeArray(value: unknown): value is TraceNodeDto[] {
-  return Array.isArray(value);
-}
-
-export function isChapterLayoutArray(value: unknown): value is ChapterLayoutEntryDto[] {
-  return Array.isArray(value);
-}
-
+/** Type guard: narrows a raw payload to a fully-validated `G9ViolationDto[]`. */
 export function isG9ViolationArray(value: unknown): value is G9ViolationDto[] {
-  return Array.isArray(value);
-}
-
-export function isVisaKeypair(value: unknown): value is VisaKeypairDto {
-  if (typeof value !== "object" || value === null) return false;
-  const candidate = value as Record<string, unknown>;
-  return typeof candidate.publicKey === "string" && typeof candidate.secretKey === "string";
-}
-
-export function isVisaDto(value: unknown): value is VisaDto {
-  if (typeof value !== "object" || value === null) return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.public_key_hex === "string" && typeof candidate.signature_hex === "string"
-  );
+  return v.safeParse(G9ViolationArraySchema, value).success;
 }
 
 /**

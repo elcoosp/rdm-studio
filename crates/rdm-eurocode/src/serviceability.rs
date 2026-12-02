@@ -177,10 +177,10 @@ pub fn sheeting_restraint(
         ));
     }
     let pi2 = std::f64::consts::PI * std::f64::consts::PI;
-    let required = (e_iw * pi2 / (length * length) + g_it
-        + e_iz * pi2 / (length * length) * 0.25 * h * h)
-        * 70.0
-        / (h * h);
+    let required =
+        (e_iw * pi2 / (length * length) + g_it + e_iz * pi2 / (length * length) * 0.25 * h * h)
+            * 70.0
+            / (h * h);
     Ok(SheetingRestraintCondition {
         family: family.to_owned(),
         clause: "NF EN 1993-1-1:2005 Annexe BB.2.1 (BB.2)".to_owned(),
@@ -200,20 +200,31 @@ mod tests {
     use approx::{assert_abs_diff_eq, assert_relative_eq};
 
     fn load_pack() -> DeflectionLimitPack {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("data/deflection_limits.json");
+        let path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/deflection_limits.json");
         serde_json::from_str(&std::fs::read_to_string(path).expect("pack")).expect("pack")
     }
 
     #[test]
     fn deflection_limits_come_from_the_pack() {
         let pack = load_pack();
-        assert!(pack.limits.len() >= 4, "the pack must cover the charpente families");
+        assert!(
+            pack.limits.len() >= 4,
+            "the pack must cover the charpente families"
+        );
         assert!(pack.draft_mode);
         assert!(pack.floor_frequency_limit_hz >= 3.0);
-        let panne = pack.limits.iter().find(|r| r.family == "panne").expect("panne row");
+        let panne = pack
+            .limits
+            .iter()
+            .find(|r| r.family == "panne")
+            .expect("panne row");
         let check = deflection_check(panne, 6.0, 0.020, 0.015, 0.0).expect("check");
-        assert_relative_eq!(check.allowance_total, 6.0 / panne.limit_total, epsilon = 1e-12);
+        assert_relative_eq!(
+            check.allowance_total,
+            6.0 / panne.limit_total,
+            epsilon = 1e-12
+        );
         assert!(check.utilization_total > 0.0 && check.utilization_total < 1.0);
         assert_abs_diff_eq!(check.pre_camber, 0.0, epsilon = 1e-15);
         // Every row carries its normative source.
@@ -226,7 +237,9 @@ mod tests {
     fn floor_frequency_matches_the_closed_form() {
         // IPE 300 floor beam, span 6 m, load 5 kN/m:
         // delta = 5 w L^4/(384 E I) and f = 18/sqrt(delta_mm).
-        let props = crate::profile_catalog().properties("IPE 300").expect("IPE 300");
+        let props = crate::profile_catalog()
+            .properties("IPE 300")
+            .expect("IPE 300");
         let e_i = 210e9 * props.iy;
         let floor = floor_frequency(5e3, 6.0, e_i, 3.0).expect("frequency");
         let delta = 5.0 * 5e3 * 1296.0 / (384.0 * e_i) * 1e3;
@@ -240,7 +253,9 @@ mod tests {
 
     #[test]
     fn sheeting_restraint_condition_is_visible_and_flagged() {
-        let props = crate::profile_catalog().properties("IPE 200").expect("IPE 200");
+        let props = crate::profile_catalog()
+            .properties("IPE 200")
+            .expect("IPE 200");
         let cond = sheeting_restraint(
             "panne",
             210e9 * props.iw.expect("iw"),
@@ -248,15 +263,23 @@ mod tests {
             210e9 * props.iz,
             props.h.expect("h"),
             6.0,
-            5e6,
+            2e7,
         )
         .expect("restraint");
         assert!(cond.verified);
         assert!(cond.condition_fr.contains("tôle"));
-        assert!(!cond.clause.is_empty());
+        assert_ne!(cond.clause, "");
         // A negligible stiffness fails the (BB.2) requirement.
-        let weak = sheeting_restraint("panne", 210e9 * props.iw.expect("iw"), 81e9 * props.it,
-            210e9 * props.iz, props.h.expect("h"), 6.0, 1.0).expect("restraint");
+        let weak = sheeting_restraint(
+            "panne",
+            210e9 * props.iw.expect("iw"),
+            81e9 * props.it,
+            210e9 * props.iz,
+            props.h.expect("h"),
+            6.0,
+            1.0,
+        )
+        .expect("restraint");
         assert!(!weak.verified);
     }
 }

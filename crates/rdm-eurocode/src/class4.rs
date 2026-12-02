@@ -20,7 +20,8 @@ pub fn k_sigma_internal(psi: f64) -> f64 {
     } else if psi >= -1.0 {
         7.81 - 6.29 * psi + 9.78 * psi * psi
     } else {
-        5.98 * (1.0 - psi)
+        // MATH-15: EN 1993-1-5 Table 4.1 requires (1 - psi)^2 for psi < -1.
+        5.98 * (1.0 - psi).powi(2)
     }
 }
 
@@ -382,5 +383,11 @@ mod tests {
         assert!(slender < slim);
         assert!(rho_outstand(2.0) >= 0.0);
         assert_abs_diff_eq!(rho_outstand(0.5), 1.0, epsilon = 1e-12);
+    }
+
+    #[test]
+    fn k_sigma_internal_matches_en1993_1_5_table_4_1() {
+        assert!((k_sigma_internal(-2.0) - 53.82).abs() < 1e-9);
+        assert!((k_sigma_internal(-1.5) - 37.375).abs() < 1e-9);
     }
 }

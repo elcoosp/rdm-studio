@@ -1,5 +1,14 @@
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
-import { expect, test } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
+
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+    await use(page);
+    expect(pageErrors, "Unexpected uncaught browser exception").toEqual([]);
+  },
+});
 import { readFileSync } from "node:fs";
 
 /**
@@ -13,7 +22,7 @@ test("the Why drawer resolves the full traceability chain of a check ratio", asy
   // Wait for the auto-solve to populate the EC3 rail (checks render with
   // the why-check-N triggers once a governing member is inspected).
   const trigger = page.getByTestId(/^why-check-\d+$/).first();
-  await expect(trigger).toBeVisible({ timeout: 45_000 });
+  await expect(trigger).toBeVisible({ timeout: 10_000 });
   // M20.10 keyboard path: focus + Enter opens the drawer too.
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -32,7 +41,7 @@ test("the Why drawer resolves the full traceability chain of a check ratio", asy
 test("the Why drawer opens from the report EC3 table", async ({ page }) => {
   await page.goto("/report");
   const trigger = page.getByTestId(/^why-(report|elu)-\d+$/).first();
-  await expect(trigger).toBeVisible({ timeout: 45_000 });
+  await expect(trigger).toBeVisible({ timeout: 10_000 });
   await trigger.click();
   await expect(page.getByTestId(TEST_IDS.whyDrawer)).toBeVisible();
   await expect(page.getByTestId(TEST_IDS.whyChain)).toBeVisible({ timeout: 30_000 });
@@ -44,8 +53,8 @@ test("BET note exports a native .docx with real OOXML bytes", async ({ page }) =
   await page.getByTestId(TEST_IDS.noteTabExport).click();
   // G9 gate first (the export is blocked while violations exist).
   await page.getByTestId(TEST_IDS.noteG9Run).click();
-  await expect(page.getByTestId(TEST_IDS.noteG9Result)).toBeVisible({ timeout: 45_000 });
-  const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
+  await expect(page.getByTestId(TEST_IDS.noteG9Result)).toBeVisible({ timeout: 10_000 });
+  const downloadPromise = page.waitForEvent("download", { timeout: 10_000 });
   await page.getByTestId(TEST_IDS.noteExportDocx).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.docx$/);
@@ -62,7 +71,7 @@ test("BET note exports PDF/A-oriented bytes", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabExport).click();
-  const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
+  const downloadPromise = page.waitForEvent("download", { timeout: 10_000 });
   await page.getByTestId(TEST_IDS.noteExportPdf).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);
@@ -75,7 +84,7 @@ test("Ed25519 visa signs the rendered bytes and detects a tampered note", async 
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabExport).click();
   // Render once so the visa signs real document bytes.
-  const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
+  const downloadPromise = page.waitForEvent("download", { timeout: 10_000 });
   await page.getByTestId(TEST_IDS.noteExportDocx).click();
   const download = await downloadPromise;
   const intactPath = await download.path();

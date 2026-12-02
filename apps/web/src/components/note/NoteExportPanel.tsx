@@ -65,31 +65,42 @@ export function NoteExportPanel(): ReactElement {
   };
 
   const exportNote = async (format: "docx" | "pdf"): Promise<void> => {
-    const requestJson = await buildNoteRequest(
-      await feaClient.solveModel(project).catch(() => null),
-      captureViewportPng(),
-    );
-    const violations = await runG9(requestJson);
-    if (violations.length > 0) {
-      toast.error(t`Export bloqué — audit G9`, {
-        description: t`Des nombres non tracés bloquent la note (onglet Export).`,
-      });
-      return;
+    try {
+      const requestJson = await buildNoteRequest(
+        await feaClient.solveModel(project).catch(() => null),
+        captureViewportPng(),
+      );
+      const violations = await runG9(requestJson);
+      if (violations.length > 0) {
+        toast.error(t`Export bloqué — audit G9`, {
+          description: t`Des nombres non tracés bloquent la note (onglet Export).`,
+        });
+        return;
+      }
+      const bytes =
+        format === "docx"
+          ? await feaClient.noteDocument("note_generate_docx", requestJson)
+          : await feaClient.noteDocument("note_generate_pdf", requestJson);
+      const base = (project.name.replace(/[^\w-]+/g, "_") || "note") + `-${cartouche.indice || "A"}`;
+      downloadBytes(
+        `${base}.${format}`,
+        bytes,
+        format === "docx"
+          ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          : "application/pdf",
+      );
+      toast.success(format === "docx" ? t`.docx téléchargé` : t`PDF/A téléchargé`);
+      signedBytesRef.current = bytes;
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err
+            ? String((err as { message: unknown }).message)
+            : String(err);
+      toast.error(msg);
+      throw err;
     }
-    const bytes =
-      format === "docx"
-        ? await feaClient.noteDocument("note_generate_docx", requestJson)
-        : await feaClient.noteDocument("note_generate_pdf", requestJson);
-    const base = (project.name.replace(/[^\w-]+/g, "_") || "note") + `-${cartouche.indice || "A"}`;
-    downloadBytes(
-      `${base}.${format}`,
-      bytes,
-      format === "docx"
-        ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        : "application/pdf",
-    );
-    toast.success(format === "docx" ? t`.docx téléchargé` : t`PDF/A téléchargé`);
-    signedBytesRef.current = bytes;
   };
 
   const signedBytesRef = useRef<Uint8Array | null>(null);

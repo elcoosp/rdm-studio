@@ -78,6 +78,7 @@ import init, {
   trace_member_graph,
   trace_why_chain,
 } from "../wasm-pkg/rdm_wasm.js";
+import * as wb from "./wasmBoundary";
 
 /**
  * fea.worker.ts (ARCHITECTURE.md section 4): every matrix computation runs
@@ -720,12 +721,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           break;
         // M20 — calculation graph & BET note endpoints (JSON lane).
         case "trace_graph_json":
-          result = unwrapWasm(trace_graph_json(serializeProjectForWasm(args[0])));
+          result = wb.parseWasmJson(unwrapWasm(trace_graph_json(serializeProjectForWasm(args[0]))), wb.isGraphDto, "trace_graph_json");
           break;
         case "trace_member_graph":
-          result = unwrapWasm(
-            trace_member_graph(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0),
-          );
+          result = wb.parseWasmJson(unwrapWasm(trace_member_graph(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0)), wb.isGraphDto, "trace_member_graph");
           break;
         case "trace_why_chain":
           result = unwrapWasm(
@@ -777,7 +776,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
               typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project,
             );
           }
-          result = unwrapWasm(note_g9_audit(JSON.stringify(rawReq)));
+          result = wb.parseWasmJson(unwrapWasm(note_g9_audit(JSON.stringify(rawReq))), wb.isG9ViolationArray, "note_g9_audit");
           break;
         }
         default:
@@ -928,8 +927,9 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         request.command === "note_generate_docx"
           ? note_generate_docx(normJson)
           : note_generate_pdf(normJson);
-      self.postMessage({ type: "NOTE_BYTES_RESULT", command: request.command, bytes }, [
-        bytes.buffer,
+      const safeBytes = wb.detachWasmBytes(bytes);
+      self.postMessage({ type: "NOTE_BYTES_RESULT", command: request.command, bytes: safeBytes }, [
+        safeBytes.buffer,
       ]);
     } catch (error) {
       self.postMessage({

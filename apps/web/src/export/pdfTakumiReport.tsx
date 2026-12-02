@@ -43,13 +43,99 @@ const fmt = (value: number, digits = 2): string =>
   Number.isFinite(value) ? value.toFixed(digits) : "—";
 
 /** Builds the full A4 report document (HTML string for takumi-pdf). */
+
+function buildBetChaptersHtml(noteRequestJson?: string): string {
+  if (!noteRequestJson) return "";
+  try {
+    const req = JSON.parse(noteRequestJson) as {
+      indice?: string;
+      modelHash?: string;
+      cartouche?: Record<string, string>;
+      packs?: Array<{ code: string; title: string; edition: string; draft?: boolean }>;
+      graph?: { nodes?: Array<{ id: string; kind: string; value?: number; limit?: number; unit?: string }> };
+      revisions?: Array<{ indice: string; date: string; summary?: string }>;
+    };
+    const c = req.cartouche ?? {};
+    const dash = (v?: string) => (v && v.trim() !== "" ? escape(v) : "—");
+    const cartoucheGrid = `
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #F8FAFC;">
+        <span style="font-size: 12px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">Cartouche BET — Indice ${dash(req.indice)}</span>
+        ${row("Maître d'ouvrage (MOA)", dash(c.moa))}
+        ${row("Maître d'œuvre (MOE)", dash(c.moe))}
+        ${row("Bureau d'études (BET)", dash(c.bet))}
+        ${row("Rédacteur / Vérificateur", `${dash(c.redacteur)} / ${dash(c.verificateur)}`)}
+        ${row("Référence document", dash(c.reference))}
+        ${req.modelHash ? row("Empreinte modèle SHA-256", `<span style="font-family: JetBrains Mono; font-size: 9px;">${escape(req.modelHash)}</span>`) : ""}
+      </div>`;
+
+    const packs = req.packs ?? [];
+    const normsSection = packs.length === 0 ? "" : `
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-size: 13px; font-weight: 600;">Normes et référentiel (EN 1990 / EN 1993)</span>
+        ${packs.map((p) => `<div style="display: flex; gap: 16px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+          <span style="width: 110px; font-weight: 600;">${escape(p.code)}</span>
+          <span style="flex: 1;">${escape(p.title)}</span>
+          <span style="width: 64px;">${escape(p.edition)}</span>
+          <span style="width: 80px;">${p.draft ? "Projet" : "Normatif"}</span>
+        </div>`).join("")}
+      </div>`;
+
+    const materialsSection = `
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-size: 13px; font-weight: 600;">Matériaux et coefficients partiels (EN 1993-1-1)</span>
+        <div style="display: flex; gap: 16px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+          <span style="width: 140px;">Acier S235</span>
+          <span>fy = 235,0 MPa | fu = 360,0 MPa | E = 210 000 MPa | gamma_M0 = 1,00 | gamma_M1 = 1,00 | gamma_M2 = 1,25</span>
+        </div>
+      </div>`;
+
+    const nodes = req.graph?.nodes ?? [];
+    const roots = nodes.filter((n) => n.kind === "RootCheck" && typeof n.value === "number");
+    const traceSection = roots.length === 0 ? "" : `
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-size: 13px; font-weight: 600;">Annexe — Traçabilité du graphe de calcul (${nodes.length} nœuds)</span>
+        ${roots.map((r) => {
+          const val = r.value ?? 0;
+          const lim = r.limit ?? 1;
+          const ok = val <= lim;
+          return `<div style="display: flex; gap: 12px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+            <span style="flex: 1;">${escape(r.id)}</span>
+            <span style="width: 90px;">eta = ${fmt(val, 3)}</span>
+            <span style="width: 90px;">lim = ${fmt(lim, 3)}</span>
+            <span style="width: 90px; color: ${ok ? "#10b981" : "#DC2626"}; font-weight: 600;">${ok ? "VERIFIE" : "NON VERIFIE"}</span>
+          </div>`;
+        }).join("")}
+      </div>`;
+
+    const revs = req.revisions ?? [];
+    const revSection = revs.length === 0 ? "" : `
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-size: 13px; font-weight: 600;">Historique des indices</span>
+        ${revs.map((rv) => `<div style="display: flex; gap: 12px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+          <span style="width: 64px; font-weight: 600;">Ind. ${escape(rv.indice)}</span>
+          <span style="width: 96px;">${escape(rv.date)}</span>
+          <span>${escape(rv.summary ?? "Émission")}</span>
+        </div>`).join("")}
+      </div>`;
+
+    return `${cartoucheGrid}${normsSection}${materialsSection}${traceSection}${revSection}`;
+  } catch {
+    return "";
+  }
+}
+
 export function buildReportHtml(
   project: ProjectData,
   report: SolveReport | null,
   meta: ReportMeta,
   qrPng?: { src: string; data: Uint8Array },
   stagePng?: { src: string; data: Uint8Array },
-  options?: { watermark?: boolean; modal?: ModalReport | null; firmLogoDataUrl?: string | null },
+  options?: {
+    watermark?: boolean;
+    modal?: ModalReport | null;
+    firmLogoDataUrl?: string | null;
+    noteRequestJson?: string;
+  },
 ): { html: string; images?: { src: string; data: Uint8Array }[] } {
   const uls = report?.combinations.find((c) => c.kind === "ULS");
   const sls = report?.combinations.find((c) => c.kind === "SLS");
@@ -226,6 +312,7 @@ export function buildReportHtml(
 		</div>
 	  </div>
 	  ${hypothesis}
+		  ${buildBetChaptersHtml(options?.noteRequestJson)}
 	  ${stageImage}
 	  <div style="display: flex; flex-direction: column; gap: 4px;">
 		<span style="font-size: 13px; font-weight: 600;">Profils (EN 10365 / 10210 / 10056)</span>

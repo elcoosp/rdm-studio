@@ -390,7 +390,10 @@ export async function renderNoteBytes(
     {
       watermark: useLicenseStore.getState().tier !== "pro",
       modal: options?.modal ?? getLastModalReport(),
-      firmLogoDataUrl: useLicenseStore.getState().tier === "pro" ? useLicenseStore.getState().firmLogoDataUrl : null,
+      firmLogoDataUrl:
+        useLicenseStore.getState().tier === "pro"
+          ? useLicenseStore.getState().firmLogoDataUrl
+          : null,
       noteRequestJson: requestJson,
     },
   );

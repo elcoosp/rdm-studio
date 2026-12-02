@@ -66,7 +66,7 @@ export function parseValidatedEngineJson<
       fault: {
         kind: "Fault",
         code: "SCHEMA_VALIDATION_ERROR",
-        message: first?.message.unwrap_or("Schema validation failed"),
+        message: first?.message ?? "Schema validation failed",
       },
     };
   }

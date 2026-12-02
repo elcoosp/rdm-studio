@@ -123,15 +123,6 @@ export function parseUnitValue(raw: string): number | null {
   }
 }
 
-/** Static registry lookup (the move command always exists). */
-function moveCommand(): CadCommand {
-  const command = CAD_COMMANDS.find((c) => c.id === "move");
-  if (command === undefined) {
-    throw new Error("move command missing from the registry");
-  }
-  return command;
-}
-
 /** Plan rotation of the Z-up model: about the vertical Z axis. */
 function rotateZ(p: Vec3, angle: number): Vec3 {
   return {

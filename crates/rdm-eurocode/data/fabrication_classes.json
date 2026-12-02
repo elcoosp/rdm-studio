@@ -1,0 +1,60 @@
+{
+ "source_pack": "NF EN 1090-2:2018 (classes d'exécution EXC1..EXC4, Tableau B.1) et ISO 12944-5 (classes de corrosivité C1..C5, CX). Pack brouillon jusqu'à signature humaine.",
+ "reviewer": "PROVISOIRE — à signer par un ingénieur structure avant tout usage en production",
+ "reviewed_on": "2026-12-01",
+ "draft_mode": true,
+ "exc_classes": [
+  {
+   "class": "EXC1",
+   "description": "Structures simples, bâtiments jusqu'à 15 m de hauteur avec Sb <= 0.5 kN/m2",
+   "reliability_class": "RC1"
+  },
+  {
+   "class": "EXC2",
+   "description": "Bâtiments courants à l'exception de ceux de l'EXC1 et de l'EXC3",
+   "reliability_class": "RC2"
+  },
+  {
+   "class": "EXC3",
+   "description": "Structures à conséquences élevées (grande portée, éléments tendus de classe S3+)",
+   "reliability_class": "RC2/RC3"
+  },
+  {
+   "class": "EXC4",
+   "description": "Structures à conséquences exceptionnelles (RC3)",
+   "reliability_class": "RC3"
+  }
+ ],
+ "corrosion_classes": [
+  {
+   "class": "C1",
+   "description": "très faible (intérieur sec)",
+   "zinc_first_maintenance_um": 100
+  },
+  {
+   "class": "C2",
+   "description": "faible (rural, intérieur humide)",
+   "zinc_first_maintenance_um": 150
+  },
+  {
+   "class": "C3",
+   "description": "moyenne (urbain, industriel léger)",
+   "zinc_first_maintenance_um": 200
+  },
+  {
+   "class": "C4",
+   "description": "élevée (industriel, côtier)",
+   "zinc_first_maintenance_um": 260
+  },
+  {
+   "class": "C5",
+   "description": "très élevée (industriel très humide, marin)",
+   "zinc_first_maintenance_um": 320
+  },
+  {
+   "class": "CX",
+   "description": "extrême (offshore)",
+   "zinc_first_maintenance_um": 420
+  }
+ ]
+}

@@ -8,9 +8,9 @@ expression: value
       "available_mm": 1015.0,
       "direction": "B",
       "fbd_mpa": 3.041291562,
-      "lb_rqd_mm": 428.8795729,
-      "phi_mm": 12.0,
-      "ratio": 0.4225414512
+      "lb_rqd_mm": 357.3996441,
+      "phi_mm": 10.0,
+      "ratio": 0.352117876
     },
     {
       "available_mm": 1015.0,
@@ -34,12 +34,12 @@ expression: value
           "ngamma": 9.01106198,
           "nq": 10.66214239
         },
-        "gamma_term_kpa": 54.32497415,
+        "gamma_term_kpa": 30.75397147,
         "ic": 0.9661108767,
         "igamma": 0.9492406107,
         "iq": 0.9692893302,
         "m": 1.492385787,
-        "q_rd_kpa": 607.9659254,
+        "q_rd_kpa": 584.3949227,
         "q_term_kpa": 524.5669859,
         "shape": {
           "sc": 1.452367128,
@@ -49,8 +49,8 @@ expression: value
       },
       "kind": "UlsGeoC1",
       "material_set": "M1",
-      "q_rd_kpa": 607.9659254,
-      "ratio": 0.4883616073,
+      "q_rd_kpa": 584.3949227,
+      "ratio": 0.5080591993,
       "undrained": null
     },
     {
@@ -65,12 +65,12 @@ expression: value
           "ngamma": 4.250929296,
           "nq": 6.697592059
         },
-        "gamma_term_kpa": 25.53016544,
+        "gamma_term_kpa": 14.45291033,
         "ic": 0.959586627,
         "igamma": 0.9432526593,
         "iq": 0.9656206423,
         "m": 1.49270073,
-        "q_rd_kpa": 353.7919351,
+        "q_rd_kpa": 342.71468,
         "q_term_kpa": 311.8584046,
         "shape": {
           "sc": 1.399039447,
@@ -80,8 +80,8 @@ expression: value
       },
       "kind": "UlsGeoC2",
       "material_set": "M2",
-      "q_rd_kpa": 353.7919351,
-      "ratio": 0.6472437807,
+      "q_rd_kpa": 342.71468,
+      "ratio": 0.6681640531,
       "undrained": null
     }
   ],
@@ -126,26 +126,26 @@ expression: value
   ],
   "flexure": [
     {
-      "as_min_mm2_m": 766.637191,
-      "as_req_mm2_m": 751.6346736,
+      "as_min_mm2_m": 768.1433544,
+      "as_req_mm2_m": 775.178694,
       "bars": {
-        "as_prov_mm2": 1922.7,
-        "count": 17.0,
-        "diameter_mm": 12.0,
-        "name": "HA12",
-        "spacing_mm": 151.125
+        "as_prov_mm2": 1962.5,
+        "count": 25.0,
+        "diameter_mm": 10.0,
+        "name": "HA10",
+        "spacing_mm": 100.8333333
       },
-      "d_mm": 509.0,
+      "d_mm": 510.0,
       "direction": "B",
       "explanation": "modele flexion: bloc de contrainte rectangulaire (0.8 x, eta = 1.0), z = d - 0.4x, As = MEd/(fyd z); deux passes (selection puis verification M_Rd).",
-      "m_ed_knm_m": 163.6701031,
-      "m_rd_knm_m": 408.0312869,
-      "m_triangular_knm_m": 153.0642804,
+      "m_ed_knm_m": 169.047648,
+      "m_rd_knm_m": 416.9616907,
+      "m_triangular_knm_m": 169.047648,
       "m_uniform_knm_m": 163.6701031,
       "method": "flexure",
       "width_mm": 2500.0,
-      "x_mm": 52.24728261,
-      "z_mm": 488.101087
+      "x_mm": 53.32880435,
+      "z_mm": 488.6684783
     },
     {
       "as_min_mm2_m": 766.637191,
@@ -162,7 +162,7 @@ expression: value
       "explanation": "modele flexion: bloc de contrainte rectangulaire (0.8 x, eta = 1.0), z = d - 0.4x, As = MEd/(fyd z); deux passes (selection puis verification M_Rd).",
       "m_ed_knm_m": 163.6701031,
       "m_rd_knm_m": 408.0312869,
-      "m_triangular_knm_m": 163.6701031,
+      "m_triangular_knm_m": 158.76,
       "m_uniform_knm_m": 163.6701031,
       "method": "flexure",
       "width_mm": 2500.0,
@@ -174,11 +174,11 @@ expression: value
   "name": "S1",
   "one_way_shear": [
     {
-      "a_crit_m": 0.541,
+      "a_crit_m": 0.54,
       "direction": "B",
-      "ratio": 0.7933314027,
-      "v_ed_kn_m": 160.6268041,
-      "v_rdc_kn_m": 202.4712542
+      "ratio": 0.7907605589,
+      "v_ed_kn_m": 160.3298969,
+      "v_rdc_kn_m": 202.7540386
     },
     {
       "a_crit_m": 0.541,
@@ -190,18 +190,18 @@ expression: value
   ],
   "punching": {
     "asw_mm2": 0.0,
-    "beta": 1.027769359,
+    "beta": 1.027747476,
     "requires_reinforcement": false,
-    "rho_l": 0.001510962672,
+    "rho_l": 0.001525023753,
     "u0_mm": 1600.0,
-    "u1_mm": 7996.282643,
-    "v_ed0_mpa": 0.3814372275,
+    "u1_mm": 8002.565828,
+    "v_ed0_mpa": 0.3780604445,
     "v_ed_kn": 1800.0,
-    "v_ed_mpa": 0.07632291044,
-    "v_ed_red_kn": 302.2492112,
-    "v_rdc_mpa": 0.3977824248,
+    "v_ed_mpa": 0.07558784573,
+    "v_ed_red_kn": 299.8741244,
+    "v_rdc_mpa": 0.3976695933,
     "v_rdmax_mpa": 4.224,
-    "w1_mm3": 6478952.529
+    "w1_mm3": 6489157.166
   },
   "sls": {
     "area_char_m2": 6.057692308,
@@ -210,14 +210,14 @@ expression: value
     "settlement_influence": 0.969047619,
     "settlement_mm": 15.40134052
   },
-  "steel_mass_kg": 73.3529277,
+  "steel_mass_kg": 74.1121326,
   "steel_mass_note": "estimation: barres pleine longueur (largeur - 2 cnom) x 7850 kg/m3, sans recouvrements ni minimes",
   "utilisations": [
     {
       "check": "Portance ULS-GEO-C1",
       "clause": "EN 1997-1 Annexe D (D.3/D.4)",
-      "limit": 607.9659254,
-      "ratio": 0.4883616073,
+      "limit": 584.3949227,
+      "ratio": 0.5080591993,
       "trace": "M1 drainé: Nq=10.6621 Nc=20.7205 Ngamma=9.0111 sq=1.4099 sc=1.4524 sgamma=0.29 dq=dgamma=1 (Annexe D sans facteurs de profondeur) iq=0.9693 ic=0.9661 igamma=0.9492 q'=36.00 kPa; ",
       "value": 296.9072165
     },
@@ -232,8 +232,8 @@ expression: value
     {
       "check": "Portance ULS-GEO-C2",
       "clause": "EN 1997-1 Annexe D (D.3/D.4)",
-      "limit": 353.7919351,
-      "ratio": 0.6472437807,
+      "limit": 342.71468,
+      "ratio": 0.6681640531,
       "trace": "M2 drainé: Nq=6.6976 Nc=15.2732 Ngamma=4.2509 sq=1.3395 sc=1.3990 sgamma=0.29 dq=dgamma=1 (Annexe D sans facteurs de profondeur) iq=0.9656 ic=0.9596 igamma=0.9433 q'=36.00 kPa; ",
       "value": 228.9896296
     },
@@ -264,9 +264,9 @@ expression: value
     {
       "check": "Portance SLS (INDICATIF)",
       "clause": "EN 1997-1 Annexe D (M1) — verification indicative",
-      "limit": 607.9659254,
-      "ratio": 0.3529855303,
-      "trace": "q_Ed,SLS = 214.60 kPa <= q_Rd(M1) = 607.97 kPa (indicatif)",
+      "limit": 584.3949227,
+      "ratio": 0.3672228595,
+      "trace": "q_Ed,SLS = 214.60 kPa <= q_Rd(M1) = 584.39 kPa (indicatif)",
       "value": 214.6031746
     },
     {
@@ -280,42 +280,42 @@ expression: value
     {
       "check": "Flexion B",
       "clause": "EN 1992-1-1 §6.1 (bloc rectangulaire) / §9.2.1.1",
-      "limit": 408.0312869,
-      "ratio": 0.401121454,
-      "trace": "M_Ed = 163.67 kNm/m (uniforme 163.67 / triangulaire 153.06) -> As = 766.6 mm2/m (min 766.6) -> HA12 x17 s=151 mm -> M_Rd = 408.03 kNm/m",
-      "value": 163.6701031
+      "limit": 416.9616907,
+      "ratio": 0.4054272893,
+      "trace": "M_Ed = 169.05 kNm/m (uniforme 163.67 / triangulaire 169.05) -> As = 775.2 mm2/m (min 768.1) -> HA10 x25 s=101 mm -> M_Rd = 416.96 kNm/m",
+      "value": 169.047648
     },
     {
       "check": "Flexion L",
       "clause": "EN 1992-1-1 §6.1 (bloc rectangulaire) / §9.2.1.1",
       "limit": 408.0312869,
       "ratio": 0.401121454,
-      "trace": "M_Ed = 163.67 kNm/m (uniforme 163.67 / triangulaire 163.67) -> As = 766.6 mm2/m (min 766.6) -> HA12 x17 s=151 mm -> M_Rd = 408.03 kNm/m",
+      "trace": "M_Ed = 163.67 kNm/m (uniforme 163.67 / triangulaire 158.76) -> As = 766.6 mm2/m (min 766.6) -> HA12 x17 s=151 mm -> M_Rd = 408.03 kNm/m",
       "value": 163.6701031
     },
     {
       "check": "Poinçonnement",
       "clause": "EN 1992-1-1 §6.4.4 (u1, beta, W1) / §6.4.5",
-      "limit": 0.3977824248,
-      "ratio": 0.191870997,
-      "trace": "beta=1.0278 (eq 6.43, k Table 6.1, W1 eq 6.41) u1=7996.3 mm VEd,red=302.2 kN -> vEd=beta VEd,red/(u1 d)=0.0763 MPa vs vRd,c=0.3978 MPa (k, rho_l=0.0015); Asw=0 mm2",
-      "value": 0.07632291044
+      "limit": 0.3976695933,
+      "ratio": 0.1900770061,
+      "trace": "beta=1.0277 (eq 6.43, k Table 6.1, W1 eq 6.41) u1=8002.6 mm VEd,red=299.9 kN -> vEd=beta VEd,red/(u1 d)=0.0756 MPa vs vRd,c=0.3977 MPa (k, rho_l=0.0015); Asw=0 mm2",
+      "value": 0.07558784573
     },
     {
       "check": "Poinçonnement face (vEd,0)",
       "clause": "EN 1992-1-1 §6.4.5(3) — vRd,max = 0.4 nu fcd",
       "limit": 4.224,
-      "ratio": 0.09030237393,
-      "trace": "vEd,0 = 0.3814 MPa <= vRd,max = 4.2240 MPa (nu = 0.6(1-fck/250))",
-      "value": 0.3814372275
+      "ratio": 0.08950294615,
+      "trace": "vEd,0 = 0.3781 MPa <= vRd,max = 4.2240 MPa (nu = 0.6(1-fck/250))",
+      "value": 0.3780604445
     },
     {
       "check": "Effort tranchant B",
       "clause": "EN 1992-1-1 §6.2.2 (section critique a d)",
-      "limit": 202.4712542,
-      "ratio": 0.7933314027,
-      "trace": "VEd = sigma (a - d) = 296.91 x 0.541 = 160.63 kN/m; VRd,c = 0.40 MPa x 509.0 mm = 202.47 kN/m (k = 1.627, rho_l = 0.0015)",
-      "value": 160.6268041
+      "limit": 202.7540386,
+      "ratio": 0.7907605589,
+      "trace": "VEd = sigma (a - d) = 296.91 x 0.540 = 160.33 kN/m; VRd,c = 0.40 MPa x 510.0 mm = 202.75 kN/m (k = 1.626, rho_l = 0.0015)",
+      "value": 160.3298969
     },
     {
       "check": "Effort tranchant L",

@@ -5,9 +5,7 @@
 //! no RNG and stays wasm-clean. A tampered note verifies as
 //! « visa invalide ».
 
-use ed25519_dalek::{
-    SECRET_KEY_LENGTH, SIGNATURE_LENGTH, Signature, Signer, VerifyingKey,
-};
+use ed25519_dalek::{SECRET_KEY_LENGTH, SIGNATURE_LENGTH, Signature, Signer, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fmt::Write as _;

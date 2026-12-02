@@ -1435,6 +1435,12 @@
    "scope": "required"
   },
   {
+   "name": "@tauri-apps/api",
+   "version": "2.13.0",
+   "type": "library",
+   "scope": "required"
+  },
+  {
    "name": "@trickfilm400/rollup-plugin-off-main-thread",
    "version": "3.0.0-pre1",
    "type": "library",

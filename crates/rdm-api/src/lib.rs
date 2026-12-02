@@ -15,6 +15,10 @@
 //! `Parametric`, `surface`, ...) and the pedagogical message, byte-for-byte
 //! the payload the wasm bridge serialized before the extraction.
 
+// M22-audit R1: panic-hygiene carve-out — `unwrap`/`expect`/`panic` are denied
+// in this crate's lib code; the test module may still use them.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 pub mod bim;
 pub mod buckling;
 pub mod catalog;

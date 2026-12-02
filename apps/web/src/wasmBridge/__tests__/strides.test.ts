@@ -56,7 +56,10 @@ describe("BeamForcesBuffer", () => {
   });
 
   it("throws on out-of-range beam index instead of fabricating zero", () => {
-    const buf = BeamForcesBuffer.decode(Array.from({ length: 12 }, () => 0), "forces");
+    const buf = BeamForcesBuffer.decode(
+      Array.from({ length: 12 }, () => 0),
+      "forces",
+    );
     expect(() => buf.endI(5)).toThrow(RangeError);
   });
 });

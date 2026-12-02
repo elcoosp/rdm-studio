@@ -1,7 +1,7 @@
 {
   "name": "site",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.3.0",
   "type": "module",
   "description": "RDM Studio marketing site — the v2.1.2 landing page ported to the Oxide static adapter (rdm-studio-site.vercel.app).",
   "scripts": {

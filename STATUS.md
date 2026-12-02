@@ -1,3 +1,47 @@
+# Session 36 (2026-12-02): **M22 charpente métallique pack — fixtures,
+# engine crates A/B/C/D, API+WASM seams (v3.3.0 in flight)**
+
+**NEXT: M22.32** (hook coût opt-in) — puis UI web, Validation Book
+FX-SCI/FX-JRC, bench 500 barres ≤ 2 s, close v3.3.0.
+
+**Shipped (direct-to-green):**
+- **Fixtures (13 paires md+json)** sous `docs/fixtures/{ec3,manuf}/`:
+  FX-EC3-LTB (forme fermée vérifiée par valeurs propres, C1/C2/zg, méthode
+  spéciale fz), FX-EC3-CLASS4 (itération 4.4 + voile §5), FX-EC3-ANNEX-AB
+  (Annexes A+B complètes, termes auxiliaires), FX-EC3-ANNEX-BB (BB.5/6/7/13,
+  NcrT SCI P399 C.4), FX-EC3-BASE, FX-EC3-ENDPLATE (**réplique JRC publiée :
+  Mj,Rd = 22,91 kN·m et Sj,ini = 6234 kN·m/rad à < 0,1 %**), FX-EC3-RHS-JOINTS
+  (refus motivés), FX-EC3-FIRE (IPE360 JRC, θcr(mu0)), FX-EC3-IMPERF,
+  FX-MANUF-ANCHOR, FX-MANUF-PURLIN (table réelle Steelway), FX-SCI-WORKED,
+  FX-JRC-EC3. Générateur N-version déterministe `tools/ref/m22_fixture_ref.py`.
+- **rdm-eurocode** : 13 nouveaux modules (ltb, moment_diagram — C1 modal
+  sinusoïdal validé contre les tables, class4, annex_ab, annex_bb,
+  base_plate, end_plate, rhs_joints, fire, imperfections, serviceability,
+  torsion, splices_gussets, purlin) + 4 packs de données
+  (source/reviewer/reviewed_on, mode brouillon). **105 tests verts,
+  clippy -D warnings 0** (tolérances fixture : 1 % résistances, 1e-4
+  facteurs, C1 tables aux ancres normatives).
+- **rdm-solver** : `semi_rigid.rs` (raideurs Sj,ini condensées par
+  inversion de flexibilité 2×2 — limites rigide/libre exactes, formule
+  fermée du portique à deux ressorts vérifiée), `second_order.rs`
+  (classification αcr + imperfections sans double comptage). 66 tests verts.
+- **rdm-cad** : `charpente.rs` (arbre de familles M22.34, équilibre des
+  contreventements M22.24, poteaux d'angle M22.25, crochet chariot M22.26,
+  **template hall complet M22.35** : 20 nœuds / 19 barres / 4 diagonales
+  tension seule). 169 tests verts.
+- **M22.31 Optimiseur v3** : `optimize_v3` multi-objectif déterministe
+  (masse, consolidation de sections distinctes à ±10 %, plafond SLS) avec
+  tests de déterminisme/consolidation/infaisabilité — 99 tests verts eurocode.
+- **Web lane** : 5 endpoints wasm + unions EngineFn/WorkerCallKind + méthodes
+  FeaClient typées (secondOrderWorkflow, fireCheck, hallTemplate,
+  selectPurlin, semiRigidSway) — `tsc --noEmit` 0.
+- **rdm-api + WASM** : domaine `charpente` (LTB, C1 diagramme, class4,
+  end-plate, feu, workflow 2nd ordre, hall, pannes, contreventements) +
+  5 endpoints wasm (semi-rigide, workflow, feu, template, pannes).
+  66 tests verts.
+- **Gates (sandbox)** : fmt/clippy/tests verts sur les 4 crates touchés ;
+  `cargo clean` requis (disque plein à 100 %) — le `wasm-pack build` et le
+  `pnpm` gate complet sont relancés à l'empaquetage (CI = référence).
 # Session 35 (2026-12-01): **M21 close (v3.2.0 in flight) — fixtures,
 # interchange round-trips, engine tail, web wiring, full gates**
 

@@ -137,11 +137,8 @@ fn allowed_scope_root(path: &str) -> bool {
 fn collect_scope_path_violations(value: &Value, out: &mut Vec<String>) {
     match value {
         Value::Object(map) => {
-            let is_scope =
-                map.get("identifier").and_then(Value::as_str) == Some("fs:scope");
-            if is_scope
-                && let Some(Value::Array(allow)) = map.get("allow")
-            {
+            let is_scope = map.get("identifier").and_then(Value::as_str) == Some("fs:scope");
+            if is_scope && let Some(Value::Array(allow)) = map.get("allow") {
                 for entry in allow {
                     if let Some(p) = entry.get("path").and_then(Value::as_str)
                         && (p.contains("**") || !allowed_scope_root(p))

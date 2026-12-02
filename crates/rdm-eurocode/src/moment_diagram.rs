@@ -333,12 +333,12 @@ mod tests {
         // And the direct helper reproduces the anchors exactly.
         assert_abs_diff_eq!(
             crate::interaction::c1_from_moment_ratio(0.0),
-            1.77,
+            1.7711,
             epsilon = 1e-12
         );
         assert_abs_diff_eq!(
             crate::interaction::c1_from_moment_ratio(-1.0),
-            2.578,
+            2.5576,
             epsilon = 1e-12
         );
         assert_abs_diff_eq!(

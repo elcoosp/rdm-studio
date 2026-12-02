@@ -13,20 +13,138 @@ use rdm_solver::{SolveError, SolvedModel};
 
 use rdm_eurocode::{Factors, build_combinations};
 
+/// Strongly-typed machine fault kind (M22-audit R2). Every variant
+/// serializes to its snake_case name, so the wire payload stays the exact
+/// `{kind: "snake_case", message: "..."}` contract the WASM bridge and the
+/// desktop shell already serialize — but the Rust side is now an exhaustive
+/// enum, not a `String`. A new fault domain adds one variant and the
+/// `from_kind` / `as_str` match arms; the compiler flags every missed site.
+///
+/// The `ApiFault` carrier remains a struct (`{ kind, message }`) rather than
+/// a `#[serde(tag = "kind")]` enum because `serde_wasm_bindgen::to_value`
+/// silently emits `{}` for tagged enums with struct-variant fields (the
+/// `Load` serialization bug documented in AGENTS.md §2.4). Keeping `kind`
+/// as a typed enum field on a plain struct preserves the wire shape AND
+/// gives compile-time exhaustiveness without that hazard.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ApiFaultKind {
+    InvalidModel,
+    InvalidGeometry,
+    InvalidPayload,
+    Mechanism,
+    Load,
+    Sparse,
+    Surface,
+    Cancelled,
+    Internal,
+    Solver,
+    CadParse,
+    Dynamics,
+    CheckUnavailable,
+    UnknownMaterial,
+    UnknownProfile,
+    PackParse,
+    EndPlate,
+    TimeHistory,
+    Progress,
+    Catalog,
+    Parametric,
+}
+
+impl ApiFaultKind {
+    /// Canonical snake_case wire string of this variant.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::InvalidModel => "invalid_model",
+            Self::InvalidGeometry => "invalid_geometry",
+            Self::InvalidPayload => "invalid_payload",
+            Self::Mechanism => "mechanism",
+            Self::Load => "load",
+            Self::Sparse => "sparse",
+            Self::Surface => "surface",
+            Self::Cancelled => "cancelled",
+            Self::Internal => "internal",
+            Self::Solver => "solver",
+            Self::CadParse => "cad_parse",
+            Self::Dynamics => "dynamics",
+            Self::CheckUnavailable => "check_unavailable",
+            Self::UnknownMaterial => "unknown_material",
+            Self::UnknownProfile => "unknown_profile",
+            Self::PackParse => "pack_parse",
+            Self::EndPlate => "end_plate",
+            Self::TimeHistory => "time_history",
+            Self::Progress => "progress",
+            Self::Catalog => "catalog",
+            Self::Parametric => "parametric",
+        }
+    }
+
+    /// Maps a runtime `kind` string (from `SolveError::fault_kind()` or a
+    /// legacy `ApiFault::new("...", ...)` site) to the typed variant. Unknown
+    /// strings collapse to [`ApiFaultKind::Internal`] so a forward-compatible
+    /// new kind from a not-yet-rebuilt dependency surfaces as a generic
+    /// internal fault instead of panicking; the `every_fault_kind_maps`
+    /// test pins every `fault_kind()` string to a non-`Internal` variant.
+    #[must_use]
+    pub fn from_kind_str(kind: &str) -> Self {
+        match kind {
+            "invalid_model" => Self::InvalidModel,
+            "invalid_geometry" => Self::InvalidGeometry,
+            "invalid_payload" => Self::InvalidPayload,
+            "mechanism" => Self::Mechanism,
+            "load" => Self::Load,
+            "sparse" => Self::Sparse,
+            "surface" => Self::Surface,
+            "cancelled" => Self::Cancelled,
+            "solver" => Self::Solver,
+            "cad_parse" => Self::CadParse,
+            "dynamics" => Self::Dynamics,
+            "check_unavailable" => Self::CheckUnavailable,
+            "unknown_material" => Self::UnknownMaterial,
+            "unknown_profile" => Self::UnknownProfile,
+            "pack_parse" => Self::PackParse,
+            "end_plate" => Self::EndPlate,
+            "time_history" => Self::TimeHistory,
+            "progress" => Self::Progress,
+            "catalog" => Self::Catalog,
+            "parametric" => Self::Parametric,
+            // `"internal"` and any unknown kind collapse to `Internal`
+            // (forward-compat) — the `every_solver_fault_kind_maps` test
+            // pins every `fault_kind()` string to a non-`Internal` variant.
+            _ => Self::Internal,
+        }
+    }
+}
+
+impl From<&str> for ApiFaultKind {
+    fn from(kind: &str) -> Self {
+        Self::from_kind_str(kind)
+    }
+}
+
+impl std::fmt::Display for ApiFaultKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 /// Machine-readable fault surfaced to both shells (the wasm bridge
 /// serialized this exact payload as `SolveFault` before M18.02).
 #[derive(Debug, Clone, Serialize)]
 pub struct ApiFault {
-    /// Machine-readable kind (`invalid_model`, `mechanism`, `sparse`,
-    /// `Cad`, `Fem2d`, `Parametric`, `surface`, ...).
-    pub kind: String,
+    /// Typed machine kind (serializes to its snake_case name).
+    pub kind: ApiFaultKind,
     /// Pedagogical message (EN).
     pub message: String,
 }
 
 impl ApiFault {
-    /// Builds a fault from a kind and a message.
-    pub fn new(kind: impl Into<String>, message: impl Into<String>) -> Self {
+    /// Builds a fault from a kind and a message. `kind` accepts the typed
+    /// [`ApiFaultKind`] (preferred) or a legacy `&str` (mapped via
+    /// [`ApiFaultKind::from_kind_str`]).
+    pub fn new(kind: impl Into<ApiFaultKind>, message: impl Into<String>) -> Self {
         Self {
             kind: kind.into(),
             message: message.into(),
@@ -35,7 +153,7 @@ impl ApiFault {
 
     /// The `invalid_model` fault of a malformed payload.
     pub fn invalid_model(message: impl Into<String>) -> Self {
-        Self::new("invalid_model", message)
+        Self::new(ApiFaultKind::InvalidModel, message)
     }
 }
 
@@ -197,4 +315,113 @@ pub fn cached_structure(project_json: &str) -> Result<Rc<Structure>, SolveError>
         *slot = Some((project_json.to_owned(), Rc::clone(&structure)));
         Ok(structure)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rdm_solver::{LoadVectorError, SolveError, stiffness::ElementError};
+
+    /// Every `ApiFaultKind` variant round-trips through `as_str` ↔
+    /// `from_kind_str` — a new variant added without a match arm fails here.
+    #[test]
+    fn api_fault_kind_round_trips() {
+        let all = [
+            ApiFaultKind::InvalidModel,
+            ApiFaultKind::InvalidGeometry,
+            ApiFaultKind::InvalidPayload,
+            ApiFaultKind::Mechanism,
+            ApiFaultKind::Load,
+            ApiFaultKind::Sparse,
+            ApiFaultKind::Surface,
+            ApiFaultKind::Cancelled,
+            ApiFaultKind::Internal,
+            ApiFaultKind::Solver,
+            ApiFaultKind::CadParse,
+            ApiFaultKind::Dynamics,
+            ApiFaultKind::CheckUnavailable,
+            ApiFaultKind::UnknownMaterial,
+            ApiFaultKind::UnknownProfile,
+            ApiFaultKind::PackParse,
+            ApiFaultKind::EndPlate,
+            ApiFaultKind::TimeHistory,
+            ApiFaultKind::Progress,
+            ApiFaultKind::Catalog,
+            ApiFaultKind::Parametric,
+        ];
+        for kind in all {
+            let s = kind.as_str();
+            assert_eq!(ApiFaultKind::from_kind_str(s), kind, "{s} round-trip");
+        }
+    }
+
+    /// An unknown kind string collapses to `Internal` (forward-compat) —
+    /// never panics.
+    #[test]
+    fn unknown_kind_collapses_to_internal() {
+        assert_eq!(
+            ApiFaultKind::from_kind_str("no_such_kind"),
+            ApiFaultKind::Internal
+        );
+        assert_eq!(ApiFaultKind::from_kind_str(""), ApiFaultKind::Internal);
+    }
+
+    /// The wire payload stays `{kind: "snake_case", message: "..."}` — the
+    /// exact contract the wasm bridge and desktop shell serialize.
+    #[test]
+    fn api_fault_serializes_to_kind_message() {
+        let fault = ApiFault::invalid_model("bad node");
+        let json = serde_json::to_value(&fault).expect("serialize");
+        assert_eq!(json["kind"], "invalid_model");
+        assert_eq!(json["message"], "bad node");
+    }
+
+    /// Every `fault_kind()` string the solver emits maps to a typed,
+    /// non-`Internal` variant — the "no silent collapse" guarantee (a
+    /// Eurocode fault must surface its real domain, not a generic internal).
+    #[test]
+    fn every_solver_fault_kind_maps_to_non_internal() {
+        let solve_errors = [
+            SolveError::InvalidModel {
+                message: "x".to_owned(),
+            },
+            SolveError::UnstableMechanism {
+                message: "x".to_owned(),
+            },
+            SolveError::Load(LoadVectorError::UnknownBeam(1)),
+            SolveError::Sparse {
+                message: "x".to_owned(),
+            },
+            SolveError::Cancelled,
+        ];
+        for err in &solve_errors {
+            let kind = ApiFaultKind::from(err.fault_kind());
+            assert_ne!(
+                kind,
+                ApiFaultKind::Internal,
+                "SolveError {:?} collapsed to Internal",
+                err
+            );
+        }
+        let load_errors = [
+            LoadVectorError::Element(ElementError::MemberMechanism { component: 0 }),
+            LoadVectorError::UnknownBeam(1),
+            LoadVectorError::UnknownProperty(1),
+        ];
+        for err in &load_errors {
+            let kind = ApiFaultKind::from(err.fault_kind());
+            assert_ne!(kind, ApiFaultKind::Internal, "{:?}", err);
+        }
+    }
+
+    /// `From<SolveError>` carries the typed kind + message end-to-end.
+    #[test]
+    fn from_solve_error_carries_typed_kind() {
+        let err = SolveError::UnstableMechanism {
+            message: "sway".to_owned(),
+        };
+        let fault = ApiFault::from(err);
+        assert_eq!(fault.kind, ApiFaultKind::Mechanism);
+        assert!(fault.message.contains("sway"));
+    }
 }

@@ -4,6 +4,10 @@
 
 use crate::support::{ApiFault, ApiResult};
 
+/// Hard ceiling (25 MiB) on an untrusted BIM/DXF import payload — a larger
+/// payload is rejected before parsing (memory/CPU DoS guard).
+pub const MAX_CAD_BYTES: usize = 25 * 1024 * 1024;
+
 /// v1.9.0: BIM export — `format` in
 /// `ifc4 | saf | opensees | solver | gltf` (string payload).
 ///
@@ -32,6 +36,11 @@ pub fn export_bim(project_json: &str, format: &str) -> ApiResult<String> {
 ///
 /// Returns an [`ApiFault`] on malformed payloads.
 pub fn import_bim(text: &str, format: &str, name: &str) -> ApiResult<String> {
+    if text.len() > MAX_CAD_BYTES {
+        return Err(ApiFault::invalid_model(format!(
+            "BIM payload exceeds {MAX_CAD_BYTES} byte import ceiling"
+        )));
+    }
     let structure = match format {
         "ifc" => Ok(rdm_cad::import_ifc4_structural(text)),
         "saf" | "saf_json" => rdm_cad::import_saf_json(text)

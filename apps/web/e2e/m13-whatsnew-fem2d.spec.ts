@@ -47,6 +47,7 @@ test("M13.1 Nouveautés dialog: timeline, GitHub pill, watermark & spotlight tou
   });
   await card.getByTestId(TEST_IDS.whatsNewCta).click();
   await expect(modal).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "⌘K" })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".driver-popover-rdm")).toBeVisible({ timeout: 20_000 });
   const popover = page.locator(".driver-popover-rdm");
   await expect(popover).toContainText("Étape 1 / 2");

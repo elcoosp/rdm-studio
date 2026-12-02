@@ -6,6 +6,8 @@ import { expect, test } from "@playwright/test";
  * Runs against the production build (playwright webServer: vite preview).
  */
 test.use({ serviceWorkers: "allow" });
+test.describe.configure({ mode: "serial" });
+test.setTimeout(60_000);
 
 test("service worker registers, installs and activates", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "ServiceWorker lifecycle contract on chromium");

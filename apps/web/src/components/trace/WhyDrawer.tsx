@@ -236,9 +236,7 @@ export function WhyDrawer({
         if (!open) onClose();
       }}
       title={
-        target?.beamId !== null && target?.beamId !== undefined
-          ? `? — P${target.beamId}`
-          : "?"
+        target?.beamId !== null && target?.beamId !== undefined ? `? — P${target.beamId}` : "?"
       }
       subtitle={t`Traçabilité complète du nombre cliqué (graphe de calcul)`}
       icon={<FileSearch size={16} strokeWidth={1.5} aria-hidden />}

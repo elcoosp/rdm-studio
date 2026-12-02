@@ -1,6 +1,9 @@
-// Vendored copy of three.module.js (pinned three 0.187.0) so the standalone
-// report is fully offline: bare "three" exports no single build file.
-import threeSource from "./vendor/three.module.js?raw";
+// M22-audit R5: import three from the pinned package (three@0.187.0) instead
+// of a vendored `vendor/three.module.js` copy that could drift from the
+// locked dependency. Vite resolves the package `module` entry
+// (`build/three.module.js`) and `?raw` inlines it so the standalone report
+// stays fully offline.
+import threeSource from "three?raw";
 import type { ProjectData } from "@/state/projectStore";
 import type { SolveReport } from "@/wasmBridge/workerClient";
 

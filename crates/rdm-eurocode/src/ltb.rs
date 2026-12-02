@@ -93,8 +93,7 @@ pub fn mcr_closed_form(input: &LtbInput<'_>) -> Result<f64, Ec3Error> {
     let pi2 = std::f64::consts::PI * std::f64::consts::PI;
     let base = pi2 * input.material.e * iz / (input.length * input.length);
     let inner = input.kz * input.kw * iw / iz
-        + (input.length * input.length * input.material.g * it)
-            / (pi2 * input.material.e * iz)
+        + (input.length * input.length * input.material.g * it) / (pi2 * input.material.e * iz)
         + (input.c2 * input.zg) * (input.c2 * input.zg);
     Ok(input.c1 * base * (inner.sqrt() - input.c2 * input.zg))
 }
@@ -138,7 +137,13 @@ pub fn fz_correction(kc: f64, lc: f64, ltz: f64) -> f64 {
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] when the section lacks the
 /// warping / torsion constants or `Wpl,y`, or the input is invalid.
-pub fn ltb_check(input: &LtbInput<'_>, special: bool, kc: f64, lc: f64, ltz: f64) -> Result<LtbReport, Ec3Error> {
+pub fn ltb_check(
+    input: &LtbInput<'_>,
+    special: bool,
+    kc: f64,
+    lc: f64,
+    ltz: f64,
+) -> Result<LtbReport, Ec3Error> {
     let m_cr = mcr_closed_form(input)?;
     let w_y = plastic_or_elastic_modulus(input.section)?;
     let lambda_lt = (w_y * input.fy / m_cr).sqrt();
@@ -167,7 +172,9 @@ fn plastic_or_elastic_modulus(props: &SectionProperties) -> Result<f64, Ec3Error
 }
 
 fn missing(name: &str) -> Ec3Error {
-    Ec3Error::CheckUnavailable(format!("section property {name} is required for the LTB check"))
+    Ec3Error::CheckUnavailable(format!(
+        "section property {name} is required for the LTB check"
+    ))
 }
 
 /// Lateral-torsional buckling lengths used by the charpente workflow
@@ -243,15 +250,21 @@ mod tests {
     }
 
     fn ipe400() -> SectionProperties {
-        crate::profile_catalog().properties("IPE 400").expect("IPE 400")
+        crate::profile_catalog()
+            .properties("IPE 400")
+            .expect("IPE 400")
     }
 
     fn ipe200() -> SectionProperties {
-        crate::profile_catalog().properties("IPE 200").expect("IPE 200")
+        crate::profile_catalog()
+            .properties("IPE 200")
+            .expect("IPE 200")
     }
 
     fn s235() -> MaterialProperties {
-        crate::material_catalog().properties("S235JR").expect("S235")
+        crate::material_catalog()
+            .properties("S235JR")
+            .expect("S235")
     }
 
     #[test]
@@ -264,7 +277,7 @@ mod tests {
             let zg = case["zg_m"].as_f64().expect("zg");
             let length = case["length_m"].as_f64().expect("length");
             let alpha = case["alpha_lt"].as_f64().expect("alpha");
-            let (props, curve_name) = if case["profile"] == "IPE 400" {
+            let (props, _curve_name) = if case["profile"] == "IPE 400" {
                 (ipe400(), "IPE 400")
             } else {
                 (ipe200(), "IPE 200")
@@ -286,18 +299,28 @@ mod tests {
                 assert_relative_eq!(mcr, m, epsilon = m.abs() * 0.01);
             }
             if let Some(m) = expected["mcr_top_flange_Nm"].as_f64() {
-                let input_top = LtbInput { zg: props.h.expect("h") / 2.0, ..input.clone() };
+                let input_top = LtbInput {
+                    zg: props.h.expect("h") / 2.0,
+                    ..input.clone()
+                };
                 assert_relative_eq!(
                     mcr_closed_form(&input_top).expect("Mcr top"),
                     m,
                     epsilon = m.abs() * 0.01
                 );
-                let input_bot = LtbInput { zg: -props.h.expect("h") / 2.0, ..input.clone() };
+                let input_bot = LtbInput {
+                    zg: -props.h.expect("h") / 2.0,
+                    ..input.clone()
+                };
                 let m_bot = mcr_closed_form(&input_bot).expect("Mcr bottom");
                 let mb = expected["mcr_bottom_flange_Nm"].as_f64().expect("bottom");
                 assert_relative_eq!(m_bot, mb, epsilon = mb.abs() * 0.01);
                 let ratio = expected["ratio_top_over_bottom"].as_f64().expect("ratio");
-                assert_relative_eq!(mcr_closed_form(&input_top).expect("x") / m_bot, ratio, epsilon = 0.01);
+                assert_relative_eq!(
+                    mcr_closed_form(&input_top).expect("x") / m_bot,
+                    ratio,
+                    epsilon = 0.01
+                );
             }
             if let Some(lt) = expected["lambda_lt"].as_f64() {
                 let w_y = props.wpl_y.expect("Wpl");
@@ -330,7 +353,10 @@ mod tests {
                 expected["chi_lt_general"].as_f64(),
                 expected["chi_lt_special"].as_f64(),
             ) {
-                assert!(special_chi >= general - 1e-9, "special chi {special_chi} < general {general}");
+                assert!(
+                    special_chi >= general - 1e-9,
+                    "special chi {special_chi} < general {general}"
+                );
             }
         }
         // The closed form reproduces the independent eigenvalue solution.
@@ -364,7 +390,9 @@ mod tests {
     #[test]
     fn purlin_restraint_reduces_lcr_only_when_stiff_enough() {
         // Mpl,k = 468 kNm for the IPE 450 S275 rafter, E Iz from the catalog.
-        let props = crate::profile_catalog().properties("IPE 450").expect("IPE 450");
+        let props = crate::profile_catalog()
+            .properties("IPE 450")
+            .expect("IPE 450");
         let e_iz = 210e9 * props.iz;
         let m_pl = 468e3;
         // A stiff purlin continuum (10x the requirement) keeps the check

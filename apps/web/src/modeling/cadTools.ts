@@ -116,7 +116,8 @@ export function parseUnitValue(raw: string): number | null {
     case "kn":
       return value * 1000;
     case "t":
-      return value * 1e6;
+      // tonne-force -> N (standard gravity).
+      return value * 1000 * 9.80665;
     default:
       return value;
   }
@@ -131,11 +132,12 @@ function moveCommand(): CadCommand {
   return command;
 }
 
-function rotateY(p: Vec3, angle: number): Vec3 {
+/** Plan rotation of the Z-up model: about the vertical Z axis. */
+function rotateZ(p: Vec3, angle: number): Vec3 {
   return {
-    x: p.x * Math.cos(angle) - p.z * Math.sin(angle),
-    y: p.y,
-    z: p.x * Math.sin(angle) + p.z * Math.cos(angle),
+    x: p.x * Math.cos(angle) - p.y * Math.sin(angle),
+    y: p.x * Math.sin(angle) + p.y * Math.cos(angle),
+    z: p.z,
   };
 }
 
@@ -235,7 +237,7 @@ export const CAD_COMMANDS: CadCommand[] = [
       const angle = (arg as { angle?: number })?.angle ?? 0;
       const clone = deepClone(model);
       for (const node of clone.nodes) {
-        Object.assign(node, rotateY(node, angle));
+        Object.assign(node, rotateZ(node, angle));
       }
       return clone;
     },
@@ -265,13 +267,30 @@ export const CAD_COMMANDS: CadCommand[] = [
         dy: number;
         dz: number;
       };
-      let current = model;
-      for (let step = 1; step < Math.max(count, 2); step += 1) {
-        const clone = deepClone(current);
-        const shift = { dx: dx * step, dy: dy * step, dz: dz * step, ids: [] as number[] };
-        current = moveCommand().apply(clone, shift);
+      const n = Math.max(Math.round(count), 1);
+      const out = deepClone(model);
+      for (let step = 1; step < n; step += 1) {
+        const nodeMap = new Map<number, number>();
+        for (const node of model.nodes) {
+          const id = nextId(out.nodes.map((x) => x.id));
+          nodeMap.set(node.id, id);
+          out.nodes.push({
+            id,
+            x: node.x + dx * step,
+            y: node.y + dy * step,
+            z: node.z + dz * step,
+          });
+        }
+        for (const b of model.beams) {
+          out.beams.push({
+            ...b,
+            id: nextId(out.beams.map((x) => x.id)),
+            n1: nodeMap.get(b.n1) ?? b.n1,
+            n2: nodeMap.get(b.n2) ?? b.n2,
+          });
+        }
       }
-      return current;
+      return out;
     },
   },
   {
@@ -310,12 +329,12 @@ export const CAD_COMMANDS: CadCommand[] = [
       const cursor = (arg as Vec3) ?? { x: 0, y: 0, z: 0 };
       const minX = Math.min(...model.nodes.map((n) => n.x), 0);
       const minY = Math.min(...model.nodes.map((n) => n.y), 0);
-      return moveCommand().apply(model, {
-        dx: cursor.x - minX,
-        dy: cursor.y - minY,
-        dz: cursor.z,
-        ids: model.nodes.map((n) => n.id),
-      });
+      const out = deepClone(model);
+      for (const node of out.nodes) {
+        node.x += cursor.x - minX;
+        node.y += cursor.y - minY;
+      }
+      return out;
     },
   },
   {

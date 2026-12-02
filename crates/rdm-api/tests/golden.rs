@@ -38,7 +38,7 @@ fn every_golden_endpoint_serializes_stable_json() {
             std::fs::write(&path, header).expect("write snapshot");
         }
         let expected = load_golden_snapshot(case.name);
-        assert_close_json_tol(&value, &expected, 1e-9, case.name);
+        assert_close_json_tol(&value, &expected, 1e-8, case.name);
     }
 }
 

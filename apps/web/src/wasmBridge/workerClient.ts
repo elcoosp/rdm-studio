@@ -194,7 +194,28 @@ export interface CombinationReport {
     lambda_lt: number | null;
     /** v1.6.0: member length (m) for the SLS allowance readouts. */
     length: number;
+    /** M22-audit R3: SLS vertical deflection limits (m) for the three EN
+     * 1990 serviceability denominators — `[L/200, L/250, L/300]`. The
+     * renderer selects the applicable one instead of hardcoding `L/250`. */
+    sls_deflection_limits: [number, number, number];
   }[];
+  /** M22-audit R3: superposed support reactions `[6n]` (N / N·m), aligned
+   * with the model node order — `reactions[node*6 + dof]`. The renderer
+   * reads this directly instead of recombining `rx += f * (r[ni] ?? 0)`
+   * from elementary-case arrays client-side. */
+  reactions: number[];
+}
+
+/** M22-audit R3: per-beam governing internal-force envelope over all ULS
+ * combinations — `[min, max]` of each end-force component. */
+export interface BeamEnvelope {
+  beam_id: number;
+  n: [number, number];
+  vy: [number, number];
+  vz: [number, number];
+  mx: [number, number];
+  my: [number, number];
+  mz: [number, number];
 }
 
 export interface CaseReport {
@@ -212,6 +233,10 @@ export interface SolveReport {
   /** M10.3: ids of the TensionOnly/CompressionOnly members the behavior
    * iteration deactivated (residual axial force < 1e-3 N). */
   inactive_beam_ids: number[];
+  /** M22-audit R3: per-beam governing internal-force envelope over all ULS
+   * combinations. The renderer reads these directly instead of recombining
+   * elementary-case end-force arrays client-side. */
+  governing_envelopes: BeamEnvelope[];
 }
 
 export interface SolveFault {

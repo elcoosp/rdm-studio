@@ -70,6 +70,18 @@ pub struct MaterialProperties {
     pub fy: f64,
     /// Nominal ultimate strength `f_u` (Pa).
     pub fu: f64,
+    /// Linear thermal expansion coefficient `alpha_t` (1/K, EN 1991-1-5).
+    /// MATH-07: the former solver hardcoded the steel value `1.2e-5`, giving
+    /// wrong thermal forces for aluminium (`2.3e-5`), concrete (`1.0e-5`) and
+    /// timber. Defaults to the steel value for backward compatibility.
+    #[serde(default = "default_alpha_t")]
+    pub alpha_t: f64,
+}
+
+/// Default linear thermal expansion coefficient (structural steel, 1/K).
+#[must_use]
+pub fn default_alpha_t() -> f64 {
+    1.2e-5
 }
 
 /// The complete calculation model handed to the solver.

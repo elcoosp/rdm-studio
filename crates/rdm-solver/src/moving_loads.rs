@@ -39,9 +39,12 @@ pub fn influence_line(
     response: ResponseKind,
     n_stations: usize,
 ) -> Result<Vec<f64>, SolveError> {
-    let mut out = Vec::with_capacity(n_stations + 1);
-    for station in 0..=n_stations {
-        let ratio = f64::from(station as u32) / f64::from(n_stations as u32);
+    let n_st = n_stations.max(1);
+    let mut out = Vec::with_capacity(n_st + 1);
+    let elements = crate::loads::build_elements(structure).map_err(SolveError::Load)?;
+    let span = elements.get(beam_index).map_or(0.0, |d| d.frame.length);
+    for station in 0..=n_st {
+        let ratio = f64::from(station as u32) / f64::from(n_st as u32);
         let mut s = structure.clone();
         s.loads.push(Load {
             case: LoadCase::Variable,
@@ -68,14 +71,12 @@ pub fn influence_line(
         let value = match response {
             ResponseKind::ReactionSupport => solution.reactions[2],
             ResponseKind::AxialEnd => solution.beam_end_forces.get(base).map_or(0.0, |f| -*f),
-            ResponseKind::MomentMy => solution
-                .beam_end_forces
-                .get(base + 4)
-                .map_or(0.0, |f| f.abs()),
-            ResponseKind::ShearVz => solution
-                .beam_end_forces
-                .get(base + 2)
-                .map_or(0.0, |f| f.abs()),
+            ResponseKind::MomentMy => {
+                let my1 = solution.beam_end_forces.get(base + 4).copied().map_or(0.0, |v| v);
+                let vz1 = solution.beam_end_forces.get(base + 2).copied().map_or(0.0, |v| v);
+                -my1 + vz1 * (ratio * span)
+            }
+            ResponseKind::ShearVz => solution.beam_end_forces.get(base + 2).copied().map_or(0.0, |v| v),
             ResponseKind::DisplacementUz => structure
                 .beams
                 .get(beam_index)
@@ -147,39 +148,52 @@ fn node_dof(structure: &Structure, node_id: u32, dof: usize) -> Option<usize> {
 /// shared `Direction::gravity()` constant (never zero).
 #[must_use]
 pub fn lm1_deck_loads(beam_id: u32, span_m: f64, position_ratio: f64) -> Vec<Load> {
-    let _ = span_m;
     let lm1 = Lm1Loads::default();
     let udl = lm1.udl_n_m2 * lm1.lane_width_m;
-    let tandem = 2.0 * lm1.ts_wheel_n;
-    vec![
-        Load {
-            case: LoadCase::Variable,
-            kind: LoadKind::Trapezoid {
-                beam_id,
-                q_start: -udl,
-                q_end: -udl,
-                direction: Direction::gravity(),
-                a_start: None,
-                a_end: None,
-                local_axes: None,
-            },
+    let axle_load = 2.0 * lm1.ts_wheel_n;
+    let half_spacing_ratio = if span_m > 1e-9 {
+        0.6 / span_m
+    } else {
+        0.0
+    };
+    let mut loads = vec![Load {
+        case: LoadCase::Variable,
+        kind: LoadKind::Trapezoid {
+            beam_id,
+            q_start: -udl,
+            q_end: -udl,
+            direction: Direction::gravity(),
+            a_start: None,
+            a_end: None,
+            local_axes: None,
         },
-        Load {
-            case: LoadCase::Variable,
-            kind: LoadKind::PointOnSpan {
-                beam_id,
-                position_ratio: position_ratio.clamp(0.0, 1.0),
-                forces: rdm_model::GlobalForces {
-                    fx: 0.0,
-                    fy: 0.0,
-                    fz: -tandem,
-                    mx: 0.0,
-                    my: 0.0,
-                    mz: 0.0,
+    }];
+    let offsets = if half_spacing_ratio > 0.0 {
+        vec![-half_spacing_ratio, half_spacing_ratio]
+    } else {
+        vec![0.0]
+    };
+    for off in offsets {
+        let r = position_ratio + off;
+        if (-1e-9..=1.0 + 1e-9).contains(&r) {
+            loads.push(Load {
+                case: LoadCase::Variable,
+                kind: LoadKind::PointOnSpan {
+                    beam_id,
+                    position_ratio: r.clamp(0.0, 1.0),
+                    forces: rdm_model::GlobalForces {
+                        fx: 0.0,
+                        fy: 0.0,
+                        fz: -axle_load,
+                        mx: 0.0,
+                        my: 0.0,
+                        mz: 0.0,
+                    },
                 },
-            },
-        },
-    ]
+            });
+        }
+    }
+    loads
 }
 
 /// Max response of a beam under the tandem crossing the span
@@ -193,25 +207,42 @@ pub fn tandem_envelope(
     beam_index: usize,
     n_positions: usize,
 ) -> Result<f64, SolveError> {
+    let n_pos = n_positions.max(1);
+    let span = structure
+        .beams
+        .get(beam_index)
+        .and_then(|b| {
+            let n1 = structure.nodes.iter().find(|n| n.id == b.n1)?;
+            let n2 = structure.nodes.iter().find(|n| n.id == b.n2)?;
+            Some(glam::DVec3::new(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z).length())
+        })
+        .map_or(0.0, |v| v);
+    let spacing_ratio = if span > 1e-9 { 1.2 / span } else { 0.0 };
     let mut max_abs = 0.0_f64;
-    for position in 0..=n_positions {
-        let ratio = f64::from(position as u32) / f64::from(n_positions as u32);
+    for position in 0..=n_pos {
+        let ratio = f64::from(position as u32) / f64::from(n_pos as u32);
         let mut s = structure.clone();
-        s.loads.push(Load {
-            case: LoadCase::Variable,
-            kind: LoadKind::PointOnSpan {
-                beam_id: structure.beams.get(beam_index).map_or(u32::MAX, |b| b.id),
-                position_ratio: ratio,
-                forces: rdm_model::GlobalForces {
-                    fx: 0.0,
-                    fy: 0.0,
-                    fz: -300_000.0,
-                    mx: 0.0,
-                    my: 0.0,
-                    mz: 0.0,
-                },
-            },
-        });
+        let beam_id = structure.beams.get(beam_index).map_or(u32::MAX, |b| b.id);
+        for off in [0.0, spacing_ratio] {
+            let r = ratio - off;
+            if (-1e-9..=1.0 + 1e-9).contains(&r) {
+                s.loads.push(Load {
+                    case: LoadCase::Variable,
+                    kind: LoadKind::PointOnSpan {
+                        beam_id,
+                        position_ratio: r.clamp(0.0, 1.0),
+                        forces: rdm_model::GlobalForces {
+                            fx: 0.0,
+                            fy: 0.0,
+                            fz: -300_000.0,
+                            mx: 0.0,
+                            my: 0.0,
+                            mz: 0.0,
+                        },
+                    },
+                });
+            }
+        }
         let solved = crate::static_sparse::solve_model(&s)?;
         let (_, sol, _) = superimpose(&solved, &[(LoadCase::Variable, 1.0)])?;
         let v = sol[2].abs();
@@ -247,9 +278,9 @@ impl AxleTrain {
     #[must_use]
     pub fn lm1_tandem() -> Self {
         Self {
-            wheel_loads_n: vec![300_000.0],
-            axle_spacings_m: Vec::new(),
-            wheel_spacing_m: 1.2,
+            wheel_loads_n: vec![300_000.0, 300_000.0],
+            axle_spacings_m: vec![1.2],
+            wheel_spacing_m: 2.0,
         }
     }
 
@@ -346,7 +377,7 @@ pub fn train_envelope(
     let mut rz_max = 0.0_f64;
     let mut uz_max = 0.0_f64;
     let mut governing_ratio = 0.0_f64;
-    let n_steps = n_positions.clamp(1, 96);
+    let n_steps = n_positions.max(1);
     let train_len = train.length_m();
     let total_travel = span + train_len;
     let mut x_leads: Vec<f64> = (0..=n_steps)

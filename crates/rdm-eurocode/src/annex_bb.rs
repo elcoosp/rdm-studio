@@ -92,8 +92,14 @@ pub fn stable_lengths(input: &StableLengthInput) -> Result<StableLengths, Ec3Err
         psi_t,
         c1,
     } = *input;
-    if a <= 0.0 || iz <= 0.0 || wpl_y <= 0.0 || it <= 0.0 || h <= 0.0 || tf <= 0.0
-        || fy <= 0.0 || l_t <= 0.0
+    if a <= 0.0
+        || iz <= 0.0
+        || wpl_y <= 0.0
+        || it <= 0.0
+        || h <= 0.0
+        || tf <= 0.0
+        || fy <= 0.0
+        || l_t <= 0.0
     {
         return Err(Ec3Error::CheckUnavailable(
             "stable lengths need positive section geometry".to_owned(),
@@ -105,7 +111,7 @@ pub fn stable_lengths(input: &StableLengthInput) -> Result<StableLengths, Ec3Err
     let lm = 38.0 * iz
         / (n_ed / (57.4 * a * 1e6)
             + (1.0 / 756.0) * c1 * c1 * (wpl_y * wpl_y / (a * it)) * (fy / 235e6).powi(2))
-            .sqrt();
+        .sqrt();
     // BB.6 — constant moment between torsional restraints.
     let depth_ratio = h / tf;
     let fy_over_e = fy / e;
@@ -169,7 +175,9 @@ mod tests {
         let case = &fx["case"];
         let inter = &fx["intermediate"];
         let expected = &fx["expected"];
-        let p = crate::profile_catalog().properties("IPE 450").expect("IPE 450");
+        let p = crate::profile_catalog()
+            .properties("IPE 450")
+            .expect("IPE 450");
         let input = StableLengthInput {
             n_ed: case["n_ed_N"].as_f64().expect("n"),
             a: p.a,
@@ -205,7 +213,11 @@ mod tests {
             expected["ls_mm"].as_f64().expect("ls"),
             epsilon = expected["ls_mm"].as_f64().expect("ls") * 0.01
         );
-        assert_relative_eq!(out.c_m, expected["cm"].as_f64().expect("cm"), max_relative = 1e-4);
+        assert_relative_eq!(
+            out.c_m,
+            expected["cm"].as_f64().expect("cm"),
+            max_relative = 1e-4
+        );
         assert_relative_eq!(
             out.n_cr_t,
             inter["ncr_t_N"].as_f64().expect("ncrt"),
@@ -232,7 +244,9 @@ mod tests {
     }
 
     fn base_input() -> StableLengthInput {
-        let p = crate::profile_catalog().properties("IPE 450").expect("IPE 450");
+        let p = crate::profile_catalog()
+            .properties("IPE 450")
+            .expect("IPE 450");
         StableLengthInput {
             n_ed: 120e3,
             a: p.a,

@@ -8,9 +8,7 @@ import { readFileSync } from "node:fs";
  * Ed25519 checker-visa signing and the tampered-note detection.
  */
 
-test("the Why drawer resolves the full traceability chain of a check ratio", async ({
-  page,
-}) => {
+test("the Why drawer resolves the full traceability chain of a check ratio", async ({ page }) => {
   await page.goto("/results");
   // Wait for the auto-solve to populate the EC3 rail (checks render with
   // the why-check-N triggers once a governing member is inspected).
@@ -86,9 +84,7 @@ test("Ed25519 visa signs the rendered bytes and detects a tampered note", async 
   await expect(page.getByTestId(TEST_IDS.noteVisaPubkey)).toBeVisible({ timeout: 30_000 });
 
   // Verify the INTACT note (drag & drop via the file input).
-  await page
-    .locator('input[type="file"][accept=".docx,.pdf"]')
-    .setInputFiles(intactPath!);
+  await page.locator('input[type="file"][accept=".docx,.pdf"]').setInputFiles(intactPath!);
   const result = page.getByTestId(TEST_IDS.noteVerifyResult);
   await expect(result).toBeVisible({ timeout: 30_000 });
   await expect(result).toContainText(/Note vérifiée/);
@@ -101,20 +97,18 @@ test("Ed25519 visa signs the rendered bytes and detects a tampered note", async 
   const tamperedPath = `${intactPath}-tampered.docx`;
   const { writeFileSync } = await import("node:fs");
   writeFileSync(tamperedPath, tampered);
-  await page
-    .locator('input[type="file"][accept=".docx,.pdf"]')
-    .setInputFiles(tamperedPath);
+  await page.locator('input[type="file"][accept=".docx,.pdf"]').setInputFiles(tamperedPath);
   await expect(result).toContainText(/Échec de vérification/, { timeout: 30_000 });
 });
 
-test("the chapter registry loads the engine layout and applies trade presets", async ({
-  page,
-}) => {
+test("the chapter registry loads the engine layout and applies trade presets", async ({ page }) => {
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabChapitres).click();
   // The canonical 13-chapter BET registry comes from note_layout_json.
   await expect(page.getByTestId(TEST_IDS.noteChapterList)).toBeVisible();
-  await expect(page.getByTestId(TEST_IDS.noteChapterList).getByTestId(/^note-chapter-/)).toHaveCount(13, {
+  await expect(
+    page.getByTestId(TEST_IDS.noteChapterList).getByTestId(/^note-chapter-/),
+  ).toHaveCount(13, {
     timeout: 30_000,
   });
   // Standards chapter carries the « en tête » (first) badge (M20.22).
@@ -124,8 +118,6 @@ test("the chapter registry loads the engine layout and applies trade presets", a
   // Applying the naval preset disables assemblages + fondations.
   await page.getByTestId(TEST_IDS.notePresetNaval).click();
   await expect(page.getByTestId(TEST_IDS.noteChapterAssemblages)).toBeVisible();
-  const checkbox = page
-    .getByTestId(TEST_IDS.noteChapterAssemblages)
-    .locator('[role="checkbox"]');
+  const checkbox = page.getByTestId(TEST_IDS.noteChapterAssemblages).locator('[role="checkbox"]');
   await expect(checkbox).not.toBeChecked({ timeout: 30_000 });
 });

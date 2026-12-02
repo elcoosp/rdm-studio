@@ -7,7 +7,9 @@
 //! witness pins the invariant: undo-all returns the empty model, redo-all
 //! restores it, and the canonical hash of a replayed sequence matches.
 
-use rdm_model::{canonical_model_hash, Structure};
+#[cfg(test)]
+use rdm_model::canonical_model_hash;
+use rdm_model::Structure;
 
 /// One committed group of the journal.
 #[derive(Debug, Clone, PartialEq)]
@@ -131,6 +133,7 @@ impl EditJournal {
 /// bulk paste, interleaved with undo/redo bursts; every invariant holds
 /// (undo-all → empty, redo-all → final, replay hash identity).
 #[must_use]
+#[cfg(test)]
 pub fn thirty_scripted_sequences() -> bool {
     use rdm_model::{Beam, MaterialProperties, Node, SectionProperties, SectionShape};
 

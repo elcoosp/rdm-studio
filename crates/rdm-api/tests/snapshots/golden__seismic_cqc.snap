@@ -1,5 +1,6 @@
 ---
 source: crates/rdm-api/tests/golden.rs
+assertion_line: 18
 expression: value
 ---
 {

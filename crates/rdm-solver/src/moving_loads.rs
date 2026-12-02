@@ -346,11 +346,37 @@ pub fn train_envelope(
     let mut rz_max = 0.0_f64;
     let mut uz_max = 0.0_f64;
     let mut governing_ratio = 0.0_f64;
-    for position in 0..=n_positions {
-        let ratio = f64::from(position as u32) / f64::from(n_positions.clamp(1, 96) as u32);
+    let n_steps = n_positions.clamp(1, 96);
+    let train_len = train.length_m();
+    let total_travel = span + train_len;
+    let mut x_leads: Vec<f64> = (0..=n_steps)
+        .map(|pos| -train_len + total_travel * (pos as f64 / n_steps as f64))
+        .collect();
+    if span > 1e-9 {
+        let eps = 1e-6 * span;
+        for &offset in &offsets {
+            for cand in [-offset + eps, 0.5 * span - offset, span - offset - eps] {
+                if cand >= -train_len - 1e-9 && cand <= span + 1e-9 {
+                    x_leads.push(cand.clamp(-train_len, span));
+                }
+            }
+        }
+    }
+    x_leads.sort_by(f64::total_cmp);
+    x_leads.dedup_by(|a, b| (*a - *b).abs() <= 1e-9 * total_travel.max(1.0));
+
+    for x_lead in x_leads {
+        let ratio = if total_travel > 1e-9 {
+            ((x_lead + train_len) / total_travel).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
         let mut s = structure.clone();
         for (load_n, offset) in train.wheel_loads_n.iter().zip(&offsets) {
-            let x = ratio * span + *offset;
+            let x = x_lead + *offset;
+            if span > 1e-9 && (x < -1e-9 || x > span + 1e-9) {
+                continue;
+            }
             let axle_ratio = if span > 1e-9 {
                 (x / span).clamp(0.0, 1.0)
             } else {

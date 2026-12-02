@@ -56,7 +56,7 @@ pub fn audit_note(document: &NoteDocument, graph: &Graph) -> Vec<G9Violation> {
                         for (column_index, cell) in row.iter().enumerate() {
                             match cell {
                                 Cell::Traced(value) => {
-                                    if graph.get(&value.trace_id).is_none() {
+                                    let Some(node) = graph.get(&value.trace_id) else {
                                         violations.push(G9Violation {
                                             chapter: format!("{:?}", chapter.id),
                                             block_index,
@@ -65,6 +65,29 @@ pub fn audit_note(document: &NoteDocument, graph: &Graph) -> Vec<G9Violation> {
                                             reason: format!(
                                                 "trace id {} absent from the graph",
                                                 value.trace_id
+                                            ),
+                                        });
+                                        continue;
+                                    };
+                                    // The traced number must agree with the
+                                    // graph node it claims to resolve to — a
+                                    // hand-edited value is a G9 violation.
+                                    if let Some((node_value, node_unit)) = node_numeric(node)
+                                        && !values_agree(
+                                            value.value,
+                                            &value.unit,
+                                            node_value,
+                                            &node_unit,
+                                        )
+                                    {
+                                        violations.push(G9Violation {
+                                            chapter: format!("{:?}", chapter.id),
+                                            block_index,
+                                            row: Some(row_index),
+                                            column: Some(column_index),
+                                            reason: format!(
+                                                "traced value {} {} disagrees with graph node {} {}",
+                                                value.value, value.unit, node_value, node_unit
                                             ),
                                         });
                                     }
@@ -120,6 +143,50 @@ pub fn audit_note(document: &NoteDocument, graph: &Graph) -> Vec<G9Violation> {
         }
     }
     violations
+}
+
+/// The numeric `(value, unit)` a graph node carries, when it has one.
+/// `Formula` / `Clause` nodes carry no number to compare against.
+fn node_numeric(node: &rdm_trace::Node) -> Option<(f64, String)> {
+    use rdm_trace::Node;
+    match node {
+        Node::Input { value, unit, .. } => Some((*value, unit.clone())),
+        Node::Value { value, unit, .. } => Some((*value, unit.clone())),
+        Node::Check { eta, unit, .. } => Some((*eta, unit.clone())),
+        Node::Formula { .. } | Node::Clause { .. } => None,
+    }
+}
+
+/// Relative closeness within `tol` (absolute floor of 1.0 so sub-unit
+/// utilizations keep a sane tolerance). Non-finite operands never fail.
+fn relative_close(a: f64, b: f64, tol: f64) -> bool {
+    if !a.is_finite() || !b.is_finite() {
+        return true;
+    }
+    let diff = (a - b).abs();
+    let scale = a.abs().max(b.abs()).max(1.0);
+    diff <= tol * scale
+}
+
+/// Whether a traced cell value agrees with its graph node, allowing for a
+/// display-unit scale (`1e3` / `1e6` / `1e-3`) when the units differ.
+fn values_agree(cell_value: f64, cell_unit: &str, node_value: f64, node_unit: &str) -> bool {
+    if !cell_value.is_finite() || !node_value.is_finite() {
+        return true;
+    }
+    if relative_close(cell_value, node_value, 1e-2) {
+        return true;
+    }
+    if cell_unit != node_unit {
+        for scale in [1e3_f64, 1e6, 1e-3] {
+            if relative_close(cell_value * scale, node_value, 1e-2)
+                || relative_close(cell_value, node_value * scale, 1e-2)
+            {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 /// Detects numeric-only strings (« 12,5 », « 0.87 » — numbers belong to

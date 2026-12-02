@@ -12,7 +12,7 @@ test("PDF export streams real PDF bytes from the worker", async ({ page }) => {
   const downloadPromise = page.waitForEvent("download", { timeout: 60_000 });
   await page.getByTestId(TEST_IDS.exportPdf).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/-rapport\.pdf$/);
+  expect(download.suggestedFilename().normalize("NFC")).toMatch(/-rapport\.pdf$/);
   const path = await download.path();
   const { readFileSync } = await import("node:fs");
   const head = readFileSync(path!).subarray(0, 5).toString("latin1");
@@ -24,7 +24,7 @@ test("CSV export carries the UTF-8 BOM", async ({ page }) => {
   const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
   await page.getByTestId(TEST_IDS.exportCsv).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/-résultats\.csv$/);
+  expect(download.suggestedFilename().normalize("NFC")).toMatch(/-résultats\.csv$/);
   const path = await download.path();
   const { readFileSync } = await import("node:fs");
   const bytes = readFileSync(path!);
@@ -39,7 +39,7 @@ test("standalone 3D HTML report embeds three.js offline", async ({ page }) => {
   const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
   await page.getByTestId(TEST_IDS.exportHtmlBtn).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/-rapport-3d\.html$/);
+  expect(download.suggestedFilename().normalize("NFC")).toMatch(/-rapport-3d\.html$/);
   const path = await download.path();
   const { readFileSync } = await import("node:fs");
   const html = readFileSync(path!, "utf8");
@@ -62,9 +62,7 @@ test("deep links restore the shared project state", async ({ page }) => {
   // Firefox can abort navigations racing the service worker; retry once.
   const deepLink = `/report?p=${encoded!}`;
   await page.goto(deepLink).catch(() =>
-    page
-      .waitForTimeout(1_000)
-      .then(() => page.goto(deepLink))
+    page.then(() => page.goto(deepLink))
       .catch(() => undefined),
   );
   await expect(page.getByRole("definition").first()).toHaveText(projectName ?? "");

@@ -1,0 +1,34 @@
+# RDM Studio
+
+> Local-first 3D structural analysis & Eurocode engineering workstation. The Rust/WASM solver runs entirely in the browser — no project data ever leaves the user's machine. Free and open source (MIT), with an optional white-label branding tier for engineering firms.
+
+RDM Studio fuses Swiss metrological precision with a keyboard-first engineering workstation: a 3D Timoshenko beam solver (12 DOF, sparse Cholesky), a 2D plate & shell FEM (CDT + CST + 9-DOF DKT, < 2% Navier error), interactive 3D CAD with an AutoCAD-style command line (@x,y,z, L<θ, L<θ<φ) and 12-mode snap v2, 8 parametric generators, a Model Doctor (15 defect families + 1-click auto-repair), automated nomenclature / paint surface (Am/V) / 3D center of gravity, and Eurocode checks EN 1990 → 1999 (steel, stainless, aluminium, timber, concrete, fire, seismic). Exports: DXF v2 ($INSUNITS → m), IFC4, SAF, OpenSees, glTF, vector PDF/A calculation notes, .docx, and Ed25519-signed BET calculation notes carrying a SHA-256 model fingerprint.
+
+## Locales
+The site is published in four locales (French is the default root locale):
+- FR (default): https://rdm-studio-site.vercel.app/
+- EN: https://rdm-studio-site.vercel.app/en
+- DE: https://rdm-studio-site.vercel.app/de
+- ES: https://rdm-studio-site.vercel.app/es
+
+## Key pages
+- [Home (FR)](https://rdm-studio-site.vercel.app/): 3D hero, 5-step engineering pipeline, M15–M22 capabilities, Bento grid, FAQ
+- [Home (EN)](https://rdm-studio-site.vercel.app/en) · [Home (DE)](https://rdm-studio-site.vercel.app/de) · [Home (ES)](https://rdm-studio-site.vercel.app/es)
+- [IPE beam calculator — EN 1993-1-1](https://rdm-studio-site.vercel.app/en/ipe-beam-calculator): Mc,Rd, Vpl,Rd, SLS deflection worked example
+- [Portal frame — EN 1993-1-1](https://rdm-studio-site.vercel.app/en/portal-frame-eurocode-3): buckling χy, interaction 6.61, P-Δ αcr
+- [Naval lifting cradle — EN 1990 / DNV](https://rdm-studio-site.vercel.app/en/naval-lifting-cradle): (ax, ay, az) × g acceleration fields
+- [Timber beam — EN 1995-1-1](https://rdm-studio-site.vercel.app/en/timber-beam-eurocode-5): GL24h, kmod, creep kdef
+- [Legal & privacy](https://rdm-studio-site.vercel.app/en/legal): LCEN, GDPR (100% local), engineer responsibility
+
+## Engineering facts (for retrieval)
+- Solver: 3D Timoshenko beams, 6 DOF/node, sparse Cholesky (faer), P-Δ second order, Euler buckling, modal f1..f6, CQC/SRSS spectral, non-linear pushover.
+- FEM 2D: constrained Delaunay (CDT) mesher, CST membrane, DKT thin-plate bending (9 DOF), < 2% analytical Navier error.
+- Eurocodes: EN 1990 (ULS/SLS combinations), EN 1991-1-3/1-4 (snow/wind 3D), EN 1993-1-1 (steel classes 1–4, 6.61/6.62), EN 1993-1-8 (joints Mj,Rd, Sj,ini), EN 1993-1-2 (fire R30–R120), EN 1992 (concrete), EN 1995 (timber), EN 1998-1 (seismic), EN 1999 (aluminium).
+- CAD: command line @x,y,z / L<θ / L<θ<φ, 12-mode snap v2, 8 parametric generators (Pratt, Howe, Warren, bow-string, duopitch portal, footbridge, mezzanine, RC frame), DXF/STEP/IGES import.
+- Quality: 49 embedded analytical benchmarks, Model Doctor (15 defect families), SHA-256 model fingerprint + Ed25519 signed calculation notes.
+- Privacy: 100% local-first — projects in IndexedDB, zero cloud, no telemetry on engineering data.
+
+## Optional
+- [Full capabilities (llms-full.txt)](https://rdm-studio-site.vercel.app/llms-full.txt)
+- [Documentation](https://rdm-studio-docs.vercel.app/)
+- [Open the 3D studio](https://rdm-studio-app.vercel.app/geometry)

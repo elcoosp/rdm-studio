@@ -15,10 +15,7 @@ describe("cn class composer", () => {
   });
 
   it("preserves text-white across all @theme --text-* tokens (primary CTA contrast)", () => {
-    const tokensCss = readFileSync(
-      join(REPO_ROOT, "packages", "ui", "src", "tokens.css"),
-      "utf8",
-    );
+    const tokensCss = readFileSync(join(REPO_ROOT, "packages", "ui", "src", "tokens.css"), "utf8");
     const textTokens = Array.from(
       new Set(Array.from(tokensCss.matchAll(/--text-([a-z0-9-]+)\s*:/g), (m) => m[1])),
     );
@@ -235,9 +232,7 @@ describe("Design System hygiene (Swiss Metrology Daylight)", () => {
   it("contains zero ad-hoc rounded-[Npx] radii", () => {
     // Exclude this file itself (its own regex literals match the pattern).
     expect(
-      dsOffenders(/rounded-\[[^\]]+\]/).filter(
-        (file) => !file.endsWith("lib/cn.test.ts"),
-      ),
+      dsOffenders(/rounded-\[[^\]]+\]/).filter((file) => !file.endsWith("lib/cn.test.ts")),
     ).toEqual([]);
   });
 });

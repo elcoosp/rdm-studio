@@ -15,8 +15,7 @@ test("mobile screenshot set of the M14–M16 panels", async ({ page }) => {
   const rail = page.locator(`[data-testid="${TEST_IDS.railTabAdvanced}"]`).first();
   if (await rail.count()) {
     await rail.click();
-    await page.waitForTimeout(400);
-  }
+}
   await page.screenshot({ path: `${SHOTS}/02-advanced.png`, fullPage: false });
   // Share lens.
   const share = page
@@ -24,8 +23,7 @@ test("mobile screenshot set of the M14–M16 panels", async ({ page }) => {
     .first();
   if (await share.count()) {
     await share.click();
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: `${SHOTS}/03-share.png`, fullPage: false });
+await page.screenshot({ path: `${SHOTS}/03-share.png`, fullPage: false });
     await page.keyboard.press("Escape");
   }
   // Dynamics lens.
@@ -36,8 +34,7 @@ test("mobile screenshot set of the M14–M16 panels", async ({ page }) => {
     .first();
   if (await dyn.count()) {
     await dyn.click();
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: `${SHOTS}/04-dynamics.png`, fullPage: false });
+await page.screenshot({ path: `${SHOTS}/04-dynamics.png`, fullPage: false });
     await page.keyboard.press("Escape");
   }
 });

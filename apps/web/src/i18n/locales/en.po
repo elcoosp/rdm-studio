@@ -857,6 +857,10 @@ msgid "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le
 msgstr "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte. Seule la personnalisation marque blanche de vos résultats, notes PDF A4 et exports clients est proposée à 29 €/mois."
 
 #: src/export/pdfBetChapters.ts
+msgid "Aucun calcul — lancer l'étape 4 pour générer les combinaisons EN 1990."
+msgstr "No analysis run — launch step 4 to generate EN 1990 combinations."
+
+#: src/export/pdfBetChapters.ts
 msgid "Aucun calcul — lancer l'étape 4."
 msgstr "No calculation — run Step 4."
 
@@ -879,6 +883,10 @@ msgstr "No rendered document"
 #: src/components/StudioM12Panels.tsx
 msgid "Aucun groupe — sélectionnez plusieurs barres (Maj+clic) puis créez un groupe nommé."
 msgstr "No group yet — multi-select beams (Shift+Click) then create a named group."
+
+#: src/export/pdfBetChapters.ts
+msgid "Aucun matériau déclaré — lancer le calcul pour résoudre le catalogue."
+msgstr "No material declared — run the analysis to resolve the catalog."
 
 #: src/components/StudioM12Panels.tsx
 msgid "Aucun niveau — les déplacements inter-étages ne sont pas encore disponibles."
@@ -3820,6 +3828,10 @@ msgstr "Supports"
 #: src/routes/_studio/supports.tsx
 msgid "Liaisons (RDM 7)"
 msgstr "Supports (RDM 7)"
+
+#: src/export/pdfBetChapters.ts
+msgid "libre"
+msgstr "free"
 
 #: src/export/pdfBetChapters.ts
 msgid "Libre"
@@ -6779,7 +6791,3 @@ msgstr "ΣF = {totalForce} kN"
 #: src/routes/_studio/loads.tsx
 msgid "ΣF = {totalForce} N"
 msgstr "ΣF = {totalForce} N"
-
-#: src/export/pdfBetChapters.ts
-msgid "libre"
-msgstr "free"

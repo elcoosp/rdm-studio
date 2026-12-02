@@ -36,6 +36,7 @@ import { FootingReportChapter } from "@/export/footingReportChapter";
 import { buildLiveNoteRequest, renderNoteBytes } from "@/components/note/noteRequest";
 import type {
   AutoBucklingReport,
+  CombinationReport,
   CompositeSectionResult,
   StoreyDriftResult,
 } from "@/wasmBridge/workerClient";
@@ -1222,80 +1223,54 @@ function ReportTables() {
     fr(b.utilization),
     b.utilization > 1 ? t`NON VÉRIFIÉ` : t`vérifié`,
   ]);
+  // M22-audit R3: peak ULS end forces read directly from the Rust-side
+  // governing envelope (`report.governing_envelopes`), not recombined
+  // client-side via `f[k] = (f[k] ?? 0) + factor * (forces[base+k] ?? 0)`
+  // with a hardcoded `[["G",1.35],["Q",1.5]]` fallback. A beam with no ULS
+  // envelope renders "—" (a fault indicator), never a fabricated 0 kN.
+  const ulsEnvelopes = report?.governing_envelopes;
   const ulsForceRows = project.structure.beams.map((beam, beamIdx) => {
-    const multipliers = uls?.multipliers ?? [
-      ["G", 1.35],
-      ["Q", 1.5],
-    ];
-    const byCode = new Map(
-      (report?.cases ?? []).map((c) => [c.code, c.beam_end_forces as number[] | undefined]),
-    );
-    const f: number[] = Array.from({ length: 12 }, () => 0);
-    const base = beamIdx * 12;
-    for (const [code, factor] of multipliers) {
-      const forces = byCode.get(code);
-      if (forces === undefined) continue;
-      for (let k = 0; k < 12; k++) {
-        f[k] = (f[k] ?? 0) + factor * (forces[base + k] ?? 0);
-      }
+    const env = ulsEnvelopes?.at(beamIdx);
+    if (env === undefined) {
+      return [`P${beam.id}`, "—", "—", "—", "—", "—", "—"];
     }
-    const peak = (a: number, b: number): number => (Math.abs(a) >= Math.abs(b) ? a : b);
+    const peakAbs = (slot: readonly [number, number]): number => {
+      const [lo, hi] = slot;
+      return Math.abs(lo) >= Math.abs(hi) ? lo : hi;
+    };
+    const fmtForce = (v: number): string => (Number.isFinite(v) ? fr(v / 1000, 2) : "—");
     return [
       `P${beam.id}`,
-      fr(peak(f.at(0) ?? 0, f.at(6) ?? 0) / 1000, 2),
-      fr(peak(f.at(1) ?? 0, f.at(7) ?? 0) / 1000, 2),
-      fr(peak(f.at(2) ?? 0, f.at(8) ?? 0) / 1000, 2),
-      fr(peak(f.at(3) ?? 0, f.at(9) ?? 0) / 1000, 2),
-      fr(peak(f.at(4) ?? 0, f.at(10) ?? 0) / 1000, 2),
-      fr(peak(f.at(5) ?? 0, f.at(11) ?? 0) / 1000, 2),
+      fmtForce(peakAbs(env.n)),
+      fmtForce(peakAbs(env.vy)),
+      fmtForce(peakAbs(env.vz)),
+      fmtForce(peakAbs(env.mx)),
+      fmtForce(peakAbs(env.my)),
+      fmtForce(peakAbs(env.mz)),
     ];
   });
-  // v1.6.0: ELU reactions superpose the ACTUAL ULS multipliers of every
-  // elementary case (G, Q, W, S) — the hardcoded 1.35/1.50 ignored the
-  // combination table and double-counted wind/snow leading variants.
-  const buildReactionRows = (multipliers: readonly (readonly [string, number])[]) =>
+  // M22-audit R3: support reactions read directly from the Rust-side
+  // superposed combination (`combo.reactions`), not recombined client-side
+  // via `rx += factor * (reactions[i] ?? 0)` from elementary-case arrays
+  // (a short case vector fabricated 0 kN). A missing combination renders
+  // "—" (a fault indicator), never a fabricated zero.
+  const buildReactionRows = (combo: CombinationReport | undefined) =>
     project.structure.nodes
       .filter((n) => project.structure.supports.some((sp) => sp.node_id === n.id))
       .map((n) => {
-        const nodeIndex = project.structure.nodes.findIndex((x) => x.id === n.id);
-        const byCode = new Map(
-          (report?.cases ?? []).map((c) => [c.code, c.reactions as number[] | undefined]),
-        );
-        let rx = 0;
-        let ry = 0;
-        let rz = 0;
-        let mx = 0;
-        let my = 0;
-        let mz = 0;
-        const i = nodeIndex * 6;
-        for (const [code, factor] of multipliers) {
-          const reactions = byCode.get(code);
-          if (reactions === undefined) {
-            continue;
-          }
-          rx += factor * (reactions[i] ?? 0);
-          ry += factor * (reactions[i + 1] ?? 0);
-          rz += factor * (reactions[i + 2] ?? 0);
-          mx += factor * (reactions[i + 3] ?? 0);
-          my += factor * (reactions[i + 4] ?? 0);
-          mz += factor * (reactions[i + 5] ?? 0);
+        if (combo === undefined) {
+          return [`N${n.id}`, "—", "—", "—", "—", "—", "—"];
         }
-        return [
-          `N${n.id}`,
-          fr(rx / 1000, 2),
-          fr(ry / 1000, 2),
-          fr(rz / 1000, 2),
-          fr(mx / 1000, 2),
-          fr(my / 1000, 2),
-          fr(mz / 1000, 2),
-        ];
+        const nodeIndex = project.structure.nodes.findIndex((x) => x.id === n.id);
+        const i = nodeIndex * 6;
+        const r = combo.reactions;
+        const at = (k: number): string => {
+          const v = r[i + k];
+          return v === undefined || !Number.isFinite(v) ? "—" : fr(v / 1000, 2);
+        };
+        return [`N${n.id}`, at(0), at(1), at(2), at(3), at(4), at(5)];
       });
-  const slsReactionRows = buildReactionRows(
-    sls?.multipliers ?? [
-      ["G", 1],
-      ["Q", 1],
-    ],
-  );
+  const slsReactionRows = buildReactionRows(sls);
   const slsTotalRx = slsReactionRows.reduce(
     (m, r) => m + Number((r[1] ?? "0").replace(",", ".")),
     0,
@@ -1320,12 +1295,7 @@ function ReportTables() {
     (m, r) => m + Number((r[6] ?? "0").replace(",", ".")),
     0,
   );
-  const reactionRows = buildReactionRows(
-    uls?.multipliers ?? [
-      ["G", 1.35],
-      ["Q", 1.5],
-    ],
-  );
+  const reactionRows = buildReactionRows(uls ?? undefined);
   const totalRx = reactionRows.reduce((m, r) => m + Number((r[1] ?? "0").replace(",", ".")), 0);
   const totalRy = reactionRows.reduce((m, r) => m + Number((r[2] ?? "0").replace(",", ".")), 0);
   const totalRz = reactionRows.reduce((m, r) => m + Number((r[3] ?? "0").replace(",", ".")), 0);

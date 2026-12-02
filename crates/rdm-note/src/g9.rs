@@ -171,8 +171,9 @@ pub fn audit_note(document: &NoteDocument, graph: &Graph) -> Vec<G9Violation> {
 fn node_numeric(node: &rdm_trace::Node) -> Option<(f64, String)> {
     use rdm_trace::Node;
     match node {
-        Node::Input { value, unit, .. } => Some((*value, unit.clone())),
-        Node::Value { value, unit, .. } => Some((*value, unit.clone())),
+        Node::Input { value, unit, .. } | Node::Value { value, unit, .. } => {
+            Some((*value, unit.clone()))
+        }
         Node::Check { eta, unit, .. } => Some((*eta, unit.clone())),
         Node::Formula { .. } | Node::Clause { .. } => None,
     }

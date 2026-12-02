@@ -24,8 +24,10 @@ pub const THERMAL_ALPHA_STEEL: f64 = 1.2e-5;
 /// Timoshenko shear areas `(Av,y, Av,z)` of a cross-section (m², v1.7.0).
 ///
 /// First-order shapes: I/channel → flange pair / web; solid rectangle →
-/// `5A/6`; solid round → `0.9A`; hollow sections → `0.6A`; angle/general →
-/// `2A/3`. Clamped to `[0.1A, A]` so the factors stay physical.
+/// `5A/6`; solid round → `0.9A`; angle/general → `2A/3`. Hollow sections
+/// follow EN 1993-1-1 §6.2.6(3)(e) (MATH-10): rectangular hollow →
+/// `A·b/(b+h)` (minor) and `A·h/(b+h)` (major), circular hollow →
+/// `2A/π`. Clamped to `[0.1A, A]` so the factors stay physical.
 #[must_use]
 pub fn shear_areas(section: &rdm_model::SectionProperties) -> (f64, f64) {
     use rdm_model::SectionShape;
@@ -40,8 +42,23 @@ pub fn shear_areas(section: &rdm_model::SectionProperties) -> (f64, f64) {
             let flanges = 2.0 * b * tf;
             (flanges, web)
         }
-        SectionShape::RectangularHollow => (0.6 * a, 0.6 * a),
-        SectionShape::CircularHollow => (0.53 * a, 0.53 * a),
+        SectionShape::RectangularHollow => {
+            // EN 1993-1-1 §6.2.6(3)(e): Av,z = A·h/(b+h) (strong axis),
+            // Av,y = A·b/(b+h) (minor axis). A square (b == h) gives A/2.
+            let h = section.h.unwrap_or(0.0);
+            let b = section.b.unwrap_or(0.0);
+            let s = b + h;
+            if s > 0.0 {
+                (a * b / s, a * h / s)
+            } else {
+                (0.6 * a, 0.6 * a)
+            }
+        }
+        SectionShape::CircularHollow => {
+            // EN 1993-1-1 §6.2.6(3)(e): Av = 2A/π for circular hollow.
+            let av = 2.0 * a / std::f64::consts::PI;
+            (av, av)
+        }
         // Angle and General share the 2/3 default shear factor.
         SectionShape::Angle | SectionShape::General => (2.0 * a / 3.0, 2.0 * a / 3.0),
     };
@@ -49,6 +66,18 @@ pub fn shear_areas(section: &rdm_model::SectionProperties) -> (f64, f64) {
     // 5/6 shape factor from the aspect ratio when no web geometry exists.
     let clamp = |v: f64| v.clamp(0.1 * a, a);
     (clamp(av_y), clamp(av_z))
+}
+
+/// Flexibility-equivalent taper factors `(I_eq/I0, A_eq/A0)` for a linear
+/// depth taper `h(x) = h0·(1 + (s−1)x/L)` (MATH-08): `I ∝ h³` integrates to
+/// `I_eq = 2·s²/(s+1)·I0`, and the area-equivalent is `A_eq = (1+s)/2·A0`.
+fn taper_factors(taper_end_scale: Option<f64>) -> (f64, f64) {
+    let s = taper_end_scale.unwrap_or(1.0).max(0.05);
+    if (s - 1.0).abs() < 1e-9 {
+        (1.0, 1.0)
+    } else {
+        (2.0 * s * s / (s + 1.0), (1.0 + s) / 2.0)
+    }
 }
 
 /// Load assembly errors.
@@ -119,16 +148,16 @@ pub fn build_elements(structure: &Structure) -> Result<Vec<BeamElementData>, Loa
         let frame = beam_local_frame(p1, p2, beam.roll_angle_rad)
             .map_err(|_| LoadVectorError::UnknownProperty(beam.id))?;
         let rotation = rotation_matrix(&frame);
-        // v1.7.0: linear depth taper — the member stiffness uses the exact
-        // mean of the cubic depth law (`Iy ∝ h³`, `Wel ∝ h²`).
-        let taper_scale = beam.taper_end_scale.unwrap_or(1.0).max(0.05);
-        let mean_cubic = if (taper_scale - 1.0).abs() < 1e-9 {
-            1.0
-        } else {
-            (taper_scale.powi(4) - 1.0) / (4.0 * (taper_scale - 1.0))
-        };
-        let iy_eff = section.iy * mean_cubic;
-        let iz_eff = section.iz * mean_cubic;
+        // MATH-08: linear depth taper `h(x) = h0·(1 + (s−1)x/L)` with
+        // `I ∝ h³`. The flexibility-equivalent inertia is
+        // `I_eq = 2·s²/(s+1)·I0` (integrating `∫₀ᴸ dx/I(x)`), NOT the
+        // arithmetic mean `(s⁴−1)/(4(s−1))` which overestimated stiffness by
+        // ~40% at `s = 2` (3.75 vs 2.667). Axial stiffness, torsion and
+        // self-weight use the area-equivalent `A_eq = A0·(1+s)/2`.
+        let (i_eq, a_eq) = taper_factors(beam.taper_end_scale);
+        let iy_eff = section.iy * i_eq;
+        let iz_eff = section.iz * i_eq;
+        let a_eff = section.a * a_eq;
         // v1.7.0: Timoshenko shear flexibility
         // `Φ = 12 E I / (G Av L²)` per bending plane (0 = Euler-Bernoulli).
         let (av_y, av_z) = shear_areas(section);
@@ -141,8 +170,8 @@ pub fn build_elements(structure: &Structure) -> Result<Vec<BeamElementData>, Loa
             (0.0, 0.0)
         };
         let k_local = local_stiffness_matrix_shear(
-            material.e * section.a,
-            material.g * section.it,
+            material.e * a_eff,
+            material.g * section.it * a_eq,
             material.e * iy_eff,
             material.e * iz_eff,
             frame.length,
@@ -248,11 +277,16 @@ fn trapezoid_in_local_axes(
     q_end: f64,
     direction: glam::DVec3,
     l: f64,
+    phi_y: f64,
+    phi_z: f64,
 ) -> SMatrix<f64, ELEMENT_DOFS, 1> {
-    trapezoid_in_local_axes_partial(rotation, q_start, q_end, 0.0, 1.0, direction, l)
+    trapezoid_in_local_axes_partial(
+        rotation, q_start, q_end, 0.0, 1.0, direction, l, phi_y, phi_z,
+    )
 }
 
 /// v1.7.0: partial-span variant of [`trapezoid_in_local_axes`].
+#[allow(clippy::too_many_arguments)]
 fn trapezoid_in_local_axes_partial(
     rotation: &SMatrix<f64, ELEMENT_DOFS, ELEMENT_DOFS>,
     q_start: f64,
@@ -261,6 +295,8 @@ fn trapezoid_in_local_axes_partial(
     a2: f64,
     direction: glam::DVec3,
     l: f64,
+    phi_y: f64,
+    phi_z: f64,
 ) -> SMatrix<f64, ELEMENT_DOFS, 1> {
     let ex = DVec3::new(rotation[(0, 0)], rotation[(0, 1)], rotation[(0, 2)]);
     let ey = DVec3::new(rotation[(1, 0)], rotation[(1, 1)], rotation[(1, 2)]);
@@ -272,6 +308,8 @@ fn trapezoid_in_local_axes_partial(
         a2,
         0,
         l,
+        phi_y,
+        phi_z,
     );
     f += partial_trapezoid_local_vector(
         q_start * ey.dot(direction),
@@ -280,6 +318,8 @@ fn trapezoid_in_local_axes_partial(
         a2,
         1,
         l,
+        phi_y,
+        phi_z,
     );
     f += partial_trapezoid_local_vector(
         q_start * ez.dot(direction),
@@ -288,6 +328,8 @@ fn trapezoid_in_local_axes_partial(
         a2,
         2,
         l,
+        phi_y,
+        phi_z,
     );
     f
 }
@@ -339,7 +381,13 @@ pub fn beam_case_load_local_indexed(
                 forces,
             } if beam_id == data.beam_id => {
                 let local = global_to_local_forces(&data.rotation, &forces);
-                f_local += point_local_vector(&local, position_ratio, data.frame.length);
+                f_local += point_local_vector(
+                    &local,
+                    position_ratio,
+                    data.frame.length,
+                    data.phi_y,
+                    data.phi_z,
+                );
             }
             LoadKind::Trapezoid {
                 a_start,
@@ -353,10 +401,41 @@ pub fn beam_case_load_local_indexed(
                 let a1 = a_start.unwrap_or(0.0);
                 let a2 = a_end.unwrap_or(1.0);
                 if local_axes.unwrap_or(false) {
-                    // v1.7.0: the direction components ARE local axes.
-                    f_local += partial_trapezoid_local_vector(q_start, q_end, a1, a2, 0, l);
-                    f_local += partial_trapezoid_local_vector(q_start, q_end, a1, a2, 1, l);
-                    f_local += partial_trapezoid_local_vector(q_start, q_end, a1, a2, 2, l);
+                    // MATH-01: the direction components ARE local axes — scale
+                    // q by each component so a `(0, 0, 1)` load applies q to the
+                    // local z axis only (the former code added q to x, y and z
+                    // simultaneously, i.e. applied it three times).
+                    let d = DVec3::new(direction.x, direction.y, direction.z);
+                    f_local += partial_trapezoid_local_vector(
+                        q_start * d.x,
+                        q_end * d.x,
+                        a1,
+                        a2,
+                        0,
+                        l,
+                        data.phi_y,
+                        data.phi_z,
+                    );
+                    f_local += partial_trapezoid_local_vector(
+                        q_start * d.y,
+                        q_end * d.y,
+                        a1,
+                        a2,
+                        1,
+                        l,
+                        data.phi_y,
+                        data.phi_z,
+                    );
+                    f_local += partial_trapezoid_local_vector(
+                        q_start * d.z,
+                        q_end * d.z,
+                        a1,
+                        a2,
+                        2,
+                        l,
+                        data.phi_y,
+                        data.phi_z,
+                    );
                 } else {
                     f_local += trapezoid_in_local_axes_partial(
                         &data.rotation,
@@ -366,6 +445,8 @@ pub fn beam_case_load_local_indexed(
                         a2,
                         DVec3::new(direction.x, direction.y, direction.z),
                         l,
+                        data.phi_y,
+                        data.phi_z,
                     );
                 }
             }
@@ -383,10 +464,15 @@ pub fn beam_case_load_local_indexed(
                 let section = structure.sections.get(&beam.section_id);
                 let material = structure.materials.get(&beam.material_id);
                 if let (Some(section), Some(material)) = (section, material) {
-                    let ea = material.e * section.a;
+                    // MATH-07: use the material's thermal expansion coefficient
+                    // (steel 1.2e-5, aluminium 2.3e-5, concrete 1.0e-5, ...).
+                    // MATH-08: axial stiffness / self-weight use A_eq.
+                    let alpha_t = material.alpha_t;
+                    let a_eff = section.a * taper_factors(beam.taper_end_scale).1;
+                    let ea = material.e * a_eff;
                     if delta_t.abs() > 0.0 {
-                        f_local[(0, 0)] += -ea * THERMAL_ALPHA_STEEL * delta_t;
-                        f_local[(6, 0)] += ea * THERMAL_ALPHA_STEEL * delta_t;
+                        f_local[(0, 0)] += -ea * alpha_t * delta_t;
+                        f_local[(6, 0)] += ea * alpha_t * delta_t;
                     }
                     let depth = section.h.unwrap_or_else(|| section.a.sqrt());
                     let width = section.b.unwrap_or(depth);
@@ -394,16 +480,14 @@ pub fn beam_case_load_local_indexed(
                     let depth_eff = depth * 1.0_f64.midpoint(taper_scale);
                     let width_eff = width * 1.0_f64.midpoint(taper_scale);
                     if delta_tz.abs() > 0.0 && depth_eff > 0.0 {
-                        let ei_kappa =
-                            material.e * section.iy * THERMAL_ALPHA_STEEL * delta_tz / depth_eff;
+                        let ei_kappa = material.e * section.iy * alpha_t * delta_tz / depth_eff;
                         // x-z plane (uz=2, ry=4, uz2=8, ry2=10): free
                         // curvature load = [0, EIκ, 0, -EIκ].
                         f_local[(4, 0)] += ei_kappa;
                         f_local[(10, 0)] += -ei_kappa;
                     }
                     if delta_ty.abs() > 0.0 && width_eff > 0.0 {
-                        let ei_kappa =
-                            material.e * section.iz * THERMAL_ALPHA_STEEL * delta_ty / width_eff;
+                        let ei_kappa = material.e * section.iz * alpha_t * delta_ty / width_eff;
                         // x-y plane (uy=1, rz=5, uy2=7, rz2=11): free
                         // curvature load = [0, -EIκ, 0, +EIκ].
                         f_local[(5, 0)] += -ei_kappa;
@@ -426,6 +510,8 @@ pub fn beam_case_load_local_indexed(
                             q,
                             DVec3::new(ax_g, ay_g, az_g),
                             l,
+                            data.phi_y,
+                            data.phi_z,
                         );
                     }
                 }
@@ -443,8 +529,10 @@ pub fn beam_case_load_local_indexed(
             .materials
             .get(&beam.material_id)
             .ok_or(LoadVectorError::UnknownProperty(beam.id))?;
-        let q = -material.rho * section.a * STANDARD_GRAVITY;
-        f_local += trapezoid_in_local_axes(&data.rotation, q, q, DVec3::Z, l);
+        let q =
+            -material.rho * section.a * taper_factors(beam.taper_end_scale).1 * STANDARD_GRAVITY;
+        f_local +=
+            trapezoid_in_local_axes(&data.rotation, q, q, DVec3::Z, l, data.phi_y, data.phi_z);
     }
     Ok(f_local)
 }
@@ -476,5 +564,145 @@ pub fn scatter_element_load(data: &BeamElementData, element: &Element, rhs: &mut
     for &local_dof in &element.retained_local_dof[..element.n_retained] {
         let global = data.local_to_global[local_dof];
         rhs[global] += f_global[(local_dof, 0)];
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use approx::assert_relative_eq;
+    use rdm_model::{
+        Beam, Direction, Load, LoadKind, MaterialProperties, Node, SectionProperties, SectionShape,
+    };
+
+    fn steel() -> MaterialProperties {
+        MaterialProperties {
+            e: 210e9,
+            g: 81e9,
+            nu: 0.3,
+            rho: 7850.0,
+            fy: 235e6,
+            fu: 360e6,
+            alpha_t: 1.2e-5,
+        }
+    }
+
+    fn section() -> SectionProperties {
+        SectionProperties {
+            shape: SectionShape::General,
+            a: 0.01,
+            iy: 8.33e-6,
+            iz: 8.33e-6,
+            it: 2.29e-7,
+            iw: None,
+            wel_y: 1.666e-4,
+            wel_z: 1.666e-4,
+            wpl_y: Some(2.5e-4),
+            wpl_z: Some(2.5e-4),
+            h: Some(0.1),
+            b: Some(0.1),
+            tw: Some(0.1),
+            tf: Some(0.1),
+            r: Some(0.0),
+        }
+    }
+
+    /// Single beam along global X (local axes == global axes), one load.
+    fn structure_with_load(kind: LoadKind) -> Structure {
+        let mut s = Structure::default();
+        s.materials.insert("M".to_owned(), steel());
+        s.sections.insert("S".to_owned(), section());
+        s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
+        s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+        s.beams.push(Beam::frame(1, 1, 2, "S", "M"));
+        s.self_weight_enabled = false;
+        s.loads.push(Load {
+            case: LoadCase::Variable,
+            kind,
+        });
+        s
+    }
+
+    /// MATH-01: a local-axes trapezoid with `direction = (0, 0, 1)` must load
+    /// the local z axis only (not all three axes at once).
+    #[test]
+    fn local_axes_trapezoid_respects_direction() {
+        let s = structure_with_load(LoadKind::Trapezoid {
+            beam_id: 1,
+            a_start: None,
+            a_end: None,
+            local_axes: Some(true),
+            q_start: 1000.0,
+            q_end: 1000.0,
+            direction: Direction::normalized(0.0, 0.0, 1.0).expect("unit direction"),
+        });
+        let elements = build_elements(&s).expect("elements");
+        let f = beam_case_load_local(&s, &elements[0], LoadCase::Variable).expect("load");
+        assert_relative_eq!(f[(2, 0)], 2000.0, epsilon = 1e-9);
+        assert_relative_eq!(f[(0, 0)], 0.0, epsilon = 1e-12);
+        assert_relative_eq!(f[(1, 0)], 0.0, epsilon = 1e-12);
+        assert_relative_eq!(f[(4, 0)], -1000.0 * 16.0 / 12.0, epsilon = 1e-9);
+    }
+
+    /// MATH-08: the flexibility-equivalent inertia factor for a linear depth
+    /// taper `s = 2` is `I_eq/I0 = 2·s²/(s+1) = 8/3` (the former arithmetic
+    /// mean `(s⁴−1)/(4(s−1))` gave 3.75, ~40% too stiff), and `A_eq/A0 = 1.5`.
+    #[test]
+    fn taper_factors_match_flexibility_equivalent() {
+        let (i_eq, a_eq) = taper_factors(Some(2.0));
+        assert_relative_eq!(i_eq, 8.0 / 3.0, epsilon = 1e-12);
+        assert_relative_eq!(a_eq, 1.5, epsilon = 1e-12);
+        // No taper → unit factors.
+        assert_relative_eq!(taper_factors(None).0, 1.0, epsilon = 1e-12);
+        assert_relative_eq!(taper_factors(Some(1.0)).1, 1.0, epsilon = 1e-12);
+    }
+
+    /// MATH-07: a restrained bar with `alpha_t = 2.3e-5` (aluminium) under a
+    /// uniform `ΔT` develops the axial fixed-end force `f[6] = E·A·α·ΔT`
+    /// (the former code hardcoded the steel `1.2e-5`).
+    #[test]
+    fn thermal_uses_material_alpha_t() {
+        let mut s = structure_with_load(LoadKind::Thermal {
+            beam_id: 1,
+            delta_t: 10.0,
+            delta_ty: 0.0,
+            delta_tz: 0.0,
+        });
+        s.materials.get_mut("M").expect("material").alpha_t = 2.3e-5;
+        let elements = build_elements(&s).expect("elements");
+        let f = beam_case_load_local(&s, &elements[0], LoadCase::Variable).expect("load");
+        let ea: f64 = 210e9 * 0.01;
+        let expected: f64 = ea * 2.3e-5 * 10.0;
+        assert_relative_eq!(f[(6, 0)], expected, epsilon = 1e-6 * expected.abs());
+        assert_relative_eq!(f[(0, 0)], -expected, epsilon = 1e-6 * expected.abs());
+    }
+
+    /// MATH-10: EN 1993-1-1 §6.2.6(3)(e) shear areas. A square rectangular
+    /// hollow (b == h) gives `Av = A/2` on both axes; a circular hollow gives
+    /// `2A/π` (the former flat `0.6A`/`0.53A` were wrong).
+    #[test]
+    fn shear_areas_follow_ec3_hollow_formulas() {
+        let a = 0.01;
+        // Square RHS: b == h → A·h/(b+h) = A/2 on both axes.
+        let sq = SectionProperties {
+            shape: SectionShape::RectangularHollow,
+            a,
+            h: Some(0.1),
+            b: Some(0.1),
+            ..section()
+        };
+        let (av_y, av_z) = shear_areas(&sq);
+        assert_relative_eq!(av_y, 0.5 * a, epsilon = 1e-12);
+        assert_relative_eq!(av_z, 0.5 * a, epsilon = 1e-12);
+        // Circular hollow → 2A/π.
+        let chs = SectionProperties {
+            shape: SectionShape::CircularHollow,
+            a,
+            ..section()
+        };
+        let (cy, cz) = shear_areas(&chs);
+        let expected = 2.0 * a / std::f64::consts::PI;
+        assert_relative_eq!(cy, expected, epsilon = 1e-12);
+        assert_relative_eq!(cz, expected, epsilon = 1e-12);
     }
 }

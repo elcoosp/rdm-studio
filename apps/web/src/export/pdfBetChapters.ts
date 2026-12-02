@@ -129,11 +129,10 @@ export function renderBetBody(
       entry[1].kind === "check",
   );
   const strengthChecks = checkNodes.filter(
-    ([, n]) => !n.key.includes("alpha-cr") && !n.key.includes("/combo"),
+    ([, n]) => n.key.startsWith("ec3/"),
   );
   const maxEta = Math.max(
     ...(uls?.beams ?? []).map((b) => b.utilization),
-    ...strengthChecks.map(([, n]) => n.eta),
     0,
   );
   const allOk = maxEta <= 1.0;

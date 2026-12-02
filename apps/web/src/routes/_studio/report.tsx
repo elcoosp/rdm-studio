@@ -32,6 +32,7 @@ import {
   useLastModalReport,
   useLastReport,
 } from "@/wasmBridge/workerClient";
+import { buildReportHtml } from "@/export/pdfTakumiReport";
 import { downloadDocx, type DocxBlock, type DocxTable, type CoverMeta } from "@/export/docxExport";
 // M16.35: footing chapter (session registry + docx blocks) — module NEW file.
 import { FootingReportChapter, footingDocxBlocks } from "@/export/footingReportChapter";
@@ -64,7 +65,6 @@ import { trackProductEvent } from "@/lib/productTelemetry";
 // M20 — "Why?" trace explorer + BET-grade note de calcul studio.
 import { WhyDrawerHost, openWhyDrawer } from "@/components/trace/WhyDrawer";
 import { BetNoteStudio } from "@/components/note/BetNoteStudio";
-import { buildLiveNoteRequest, renderNoteBytes } from "@/components/note/noteRequest";
 
 export const Route = createFileRoute("/_studio/report")({
   staticData: {
@@ -80,13 +80,14 @@ export const Route = createFileRoute("/_studio/report")({
   component: ReportPage,
 });
 
+async function dataUrlToBytes(dataUrl: string): Promise<Uint8Array> {
+  const response = await fetch(dataUrl);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 const sessionStartMs = Date.now();
 
-function downloadBytes(
-  filename: string,
-  bytes: Uint8Array,
-  mime = "application/pdf",
-): void {
+function downloadBytes(filename: string, bytes: Uint8Array, mime = "application/pdf"): void {
   const blob = new Blob([bytes.buffer as ArrayBuffer], { type: mime });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
@@ -140,6 +141,7 @@ function ReportPage() {
   // M11.3: cover title block reads the licensed engineer / checker names.
   const licenseEngineer = useLicenseStore((s) => s.engineerName);
   const licenseChecker = useLicenseStore((s) => s.checkerName);
+  const firmLogoDataUrl = useLicenseStore((s) => s.firmLogoDataUrl);
   const [busy, setBusy] = useState(false);
   const [hasSolved, setHasSolved] = useState(false);
   const [hasExported, setHasExported] = useState(false);
@@ -255,45 +257,10 @@ function ReportPage() {
       .catch(() => undefined);
   };
 
-  /**
-   * M20 unified document export — the Step 5 rail `PDF Takumi` and
-   * `Word (.docx)` buttons, the ⌘K commands and the BET export panel all
-   * ride the SAME BET note pipeline (G9 gate → engine-rendered bytes).
-   */
-  const exportNoteDocument = async (format: "pdf" | "docx"): Promise<void> => {
-    setBusy(true);
-    try {
-      const requestJson = await buildLiveNoteRequest();
-      const violations = await feaClient.noteG9Audit(requestJson);
-      if (Array.isArray(violations) && violations.length > 0) {
-        toast.error(t`Export bloqué — audit G9`, {
-          description: t`Des nombres non tracés bloquent la note (onglet Export).`,
-        });
-        return;
-      }
-      const bytes = await renderNoteBytes(format, requestJson);
-      const base = project.name.replace(/[^\w-]+/g, "_") || "note";
-      downloadBytes(
-        `${base}-rapport.${format}`,
-        bytes,
-        format === "docx"
-          ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          : "application/pdf",
-      );
-      void trackProductEvent("export_completed", { format });
-      setHasExported(true);
-      tryFireWasem();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   // v2.1.1: ⌘K palette export commands ride window events.
   useEffect(() => {
     const onExportRdm = () => exportRdm();
-    const onExportDocx = () => void exportNoteDocument("docx");
+    const onExportDocx = () => docxExportRef.current();
     const onExportBim = (event: Event) => {
       const format = (event as CustomEvent<string>).detail;
       if (typeof format === "string") {
@@ -310,6 +277,39 @@ function ReportPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project]);
+
+  const exportPdf = async () => {
+    setBusy(true);
+    try {
+      let report = getLastReport();
+      report ??= await feaClient.solveModel(project);
+      const qrPng = qrDataUrl
+        ? { src: "share-qr.png", data: await dataUrlToBytes(qrDataUrl) }
+        : undefined;
+      // v1.6.0: live 3D snapshot from the persistent stage (hidden on
+      // Step 5 but still rendering — captureViewportPng stays available).
+      const snapshot = captureViewportPng();
+      const stagePng =
+        snapshot !== null
+          ? { src: "stage-3d.png", data: await dataUrlToBytes(snapshot) }
+          : undefined;
+      const { html, images } = buildReportHtml(
+        project,
+        report,
+        { shareUrl, fresh: true },
+        qrPng,
+        stagePng,
+        { watermark: licenseTier === "free", modal: getLastModalReport(), firmLogoDataUrl },
+      );
+      const pdf = await feaClient.renderReportPdf(html, images);
+      downloadBytes(`${project.name.replace(/[^\w-]+/g, "_")}-rapport.pdf`, pdf);
+      void trackProductEvent("export_completed", { format: "pdf" });
+      setHasExported(true);
+      tryFireWasem();
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const tryFireWasem = useCallback(() => {
     if (wasemEmitted) return;
@@ -468,7 +468,7 @@ function ReportPage() {
               testId="export-pdf"
               className="min-h-11 w-full"
               disabled={busy}
-              onAction={() => exportNoteDocument("pdf")}
+              onAction={() => exportPdf()}
               pendingLabel={t`Génération…`}
               successLabel={t`PDF téléchargé`}
             >
@@ -478,7 +478,7 @@ function ReportPage() {
               testId="export-docx-btn"
               className="min-h-11 w-full border-accent bg-panel text-accent hover:bg-accent-tint mt-2"
               disabled={busy}
-              onAction={() => exportNoteDocument("docx")}
+              onAction={() => docxExportRef.current()}
               successLabel={t`.docx téléchargé`}
             >
               {t`Word (.docx)`}

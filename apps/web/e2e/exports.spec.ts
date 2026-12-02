@@ -56,7 +56,8 @@ test("deep links restore the shared project state", async ({ page }) => {
   // M14.0: the payload rides the hash fragment (#p=). Extract with regex
   // (NOT URLSearchParams, which decodes `+` → space and corrupts lz-string).
   const encoded =
-    url.hash.match(/(?:^|[#&])p=([^&]+)/)?.[1] ?? url.search.match(/(?:^|[?&])p=([^&]+)/)?.[1];
+    url.hash.match(/(?:^|[#&])p=([^&]+)/)?.[1] ??
+    url.search.match(/(?:^|[?&])p=([^&]+)/)?.[1];
   expect(encoded).not.toBeNull();
   // Fresh navigation — the encoded model must restore from the URL alone.
   // Firefox can abort navigations racing the service worker; retry once.

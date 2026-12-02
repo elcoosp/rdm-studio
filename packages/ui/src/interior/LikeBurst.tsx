@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
 
@@ -13,8 +7,7 @@ const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as cons
 const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
 const INSTANT = { duration: 0 } as const;
 
-const HEART =
-  "M12 20.3 4.3 12.6a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z";
+const HEART = "M12 20.3 4.3 12.6a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z";
 
 const SPARKS = Array.from({ length: 8 }, (_, i) => {
   const h = (((i + 1) * 2654435761) % 997) / 997;
@@ -28,13 +21,9 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   };
 });
 
-const DEFAULT_FORMAT = (value: number) =>
-  new Intl.NumberFormat("fr-FR").format(value);
+const DEFAULT_FORMAT = (value: number) => new Intl.NumberFormat("fr-FR").format(value);
 
-export type LikeCommit = (
-  liked: boolean,
-  signal: AbortSignal,
-) => Promise<unknown>;
+export type LikeCommit = (liked: boolean, signal: AbortSignal) => Promise<unknown>;
 
 export type LikeBurstHandle = {
   toggle: () => void;
@@ -207,8 +196,13 @@ export function LikeBurst({
   testId,
 }: LikeBurstProps) {
   const reduced = useReducedMotion();
-  const { liked, count, base, pending, burst, toggle } =
-    useOptimisticLike({ initialLiked, initialCount, onCommit, onError, settle });
+  const { liked, count, base, pending, burst, toggle } = useOptimisticLike({
+    initialLiked,
+    initialCount,
+    onCommit,
+    onError,
+    settle,
+  });
 
   const low = format(base);
   const high = format(base + 1);
@@ -303,10 +297,7 @@ export function LikeBurst({
           </motion.span>
         </span>
 
-        <span
-          aria-hidden
-          className="grid overflow-hidden text-[12px] tabular-nums text-ink-muted"
-        >
+        <span aria-hidden className="grid overflow-hidden text-[12px] tabular-nums text-ink-muted">
           <span className="invisible col-start-1 row-start-1">{widest}</span>
           <AnimatePresence initial={false}>
             <motion.span
@@ -324,9 +315,7 @@ export function LikeBurst({
       </button>
 
       <span role="status" aria-live="polite" className="sr-only">
-        {liked
-          ? `${format(count)} soutiens, dont le vôtre`
-          : `${format(count)} soutiens`}
+        {liked ? `${format(count)} soutiens, dont le vôtre` : `${format(count)} soutiens`}
       </span>
     </span>
   );

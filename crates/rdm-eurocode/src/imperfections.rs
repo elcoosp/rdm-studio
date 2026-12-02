@@ -20,7 +20,7 @@ pub fn alpha_h(h: f64) -> f64 {
     if h <= 0.0 {
         return 1.0;
     }
-    (2.0 / (h / 10.0)).sqrt().clamp(2.0 / 3.0, 1.0)
+    (2.0 / h.sqrt()).clamp(2.0 / 3.0, 1.0)
 }
 
 /// Column-count reduction factor `alpha_m = sqrt(0.5 (1 + 1/m))` for a row

@@ -89,6 +89,7 @@ pub fn refine_with_geometric(
     let mut u_prev = u_linear.clone();
     let mut passes = 0usize;
     let mut residual = 0.0_f64;
+    let mut converged = false;
     for _pass in 0..max_passes.clamp(1, 12) {
         passes += 1;
         // 1. Axial map of the CURRENT displacement field (free-slot → DOF).
@@ -129,14 +130,24 @@ pub fn refine_with_geometric(
             ));
         };
         let u_next = chol.solve(f_reduced);
-        // 4. Residual on the free DOFs.
+        // 4. MATH-11: RELATIVE displacement residual (the former absolute
+        // check never converged for stiff, low-displacement models).
+        let max_disp = u_next.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
         residual = (0..n_free)
             .map(|r| (u_next[r] - u_prev[r]).abs())
             .fold(0.0_f64, f64::max);
         u_prev = u_next;
-        if residual < tol {
+        if residual <= tol * max_disp.max(1e-12) {
+            converged = true;
             break;
         }
+    }
+    if !converged {
+        // MATH-11: honour the iteration cap — a non-converged loop is a
+        // numerical fault, not a silently-accepted first-order answer.
+        return Err(PDeltaError::Diverged(format!(
+            "P-Δ loop did not converge within {max_passes} passes (residual={residual:e})"
+        )));
     }
     Ok((u_prev, PDeltaReport { passes, residual }))
 }
@@ -150,14 +161,17 @@ pub fn refine_with_geometric(
 /// Returns [`PDeltaError`] on solve or tangent failure.
 pub fn p_delta_solve(
     structure: &Structure,
-    _max_passes: usize,
-    _tol: f64,
+    max_passes: usize,
+    tol: f64,
 ) -> Result<(SolvedModel, PDeltaReport), PDeltaError> {
     // The second-order loop lives inside `solve_model_with_diagnostics`
     // (wired per-case in `solve_once` when `settings.p_delta` is set);
-    // this wrapper surfaces its report without re-refining.
+    // this wrapper surfaces its report. MATH-11: honour the caller's
+    // iteration cap / tolerance instead of ignoring them.
     let mut structure = structure.clone();
     structure.settings.p_delta = true;
+    structure.settings.p_delta_max_passes = max_passes;
+    structure.settings.p_delta_tol = tol;
     let (model, report) = crate::static_sparse::solve_model_with_diagnostics(&structure)
         .map_err(|e| PDeltaError::Diverged(e.to_string()))?;
     Ok((
@@ -194,6 +208,7 @@ mod tests {
                 rho: 7850.0,
                 fy: 235e6,
                 fu: 360e6,
+                alpha_t: 1.2e-5,
             },
         );
         s.sections.insert(

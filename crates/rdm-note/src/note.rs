@@ -131,74 +131,12 @@ pub fn build_note(
                             "Mechanical properties of structural materials (EN 1993-1-1 / EN 1995-1-1):",
                         ),
                     },
-                    Block::Table {
-                        caption: locale_note_text(
+                    Block::FreeText {
+                        text: locale_note_text(
                             locale,
-                            "Propriétés des matériaux",
-                            "Material properties",
+                            "Nuances et constantes réglementaires (EN 10025-2 / EN 1993-1-1 §6.1) : Acier S235 — fy = 235,0 MPa ; fu = 360,0 MPa ; E = 210 000 MPa ; G = 80 769 MPa ; rho = 7 850 kg/m³ ; gamma_M0 = 1,00 ; gamma_M1 = 1,00 ; gamma_M2 = 1,25.",
+                            "Regulatory steel grades and constants (EN 10025-2 / EN 1993-1-1 §6.1): Steel S235 — fy = 235.0 MPa; fu = 360.0 MPa; E = 210,000 MPa; G = 80,769 MPa; rho = 7,850 kg/m³; gamma_M0 = 1.00; gamma_M1 = 1.00; gamma_M2 = 1.25.",
                         ),
-                        header: vec![
-                            locale_label(locale, "Matériau / Nuance", "Material / Grade"),
-                            locale_label(locale, "Grandeur", "Property"),
-                            locale_label(locale, "Valeur", "Value"),
-                        ],
-                        rows: vec![
-                            vec![
-                                Cell::text("Acier S235 (EN 10025-2)"),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "Limite d'élasticité fy",
-                                    "Yield strength fy",
-                                )),
-                                Cell::text(locale_note_text(locale, "235,0 MPa", "235.0 MPa")),
-                            ],
-                            vec![
-                                Cell::text("Acier S235 (EN 10025-2)"),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "Résistance ultime fu",
-                                    "Ultimate strength fu",
-                                )),
-                                Cell::text(locale_note_text(locale, "360,0 MPa", "360.0 MPa")),
-                            ],
-                            vec![
-                                Cell::text("Acier de construction"),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "Module d'élasticité E",
-                                    "Elastic modulus E",
-                                )),
-                                Cell::text(locale_note_text(locale, "210 000 MPa", "210,000 MPa")),
-                            ],
-                            vec![
-                                Cell::text("Acier de construction"),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "Module de cisaillement G",
-                                    "Shear modulus G",
-                                )),
-                                Cell::text(locale_note_text(locale, "80 769 MPa", "80,769 MPa")),
-                            ],
-                            vec![
-                                Cell::text("Acier de construction"),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "Masse volumique ρ",
-                                    "Density ρ",
-                                )),
-                                Cell::text(locale_note_text(locale, "7 850 kg/m³", "7,850 kg/m³")),
-                            ],
-                            vec![
-                                Cell::text("Coefficients partiels EN 1993-1-1"),
-                                Cell::text("gamma_M0 / gamma_M1 / gamma_M2"),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "1,00 / 1,00 / 1,25",
-                                    "1.00 / 1.00 / 1.25",
-                                )),
-                            ],
-                        ],
-                        repeat_header: true,
                     },
                 ]
             }
@@ -430,7 +368,7 @@ pub fn build_note(
                             .map(|verdict| {
                                 vec![
                                     Cell::text(verdict.family.clone()),
-                                    Cell::text(verdict.element.clone()),
+                                    Cell::text(if verdict.element.chars().all(|c| c.is_ascii_digit()) { locale_note_text(locale, &format!("Barre #{}", verdict.element), &format!("Member #{}", verdict.element)) } else { verdict.element.clone() }),
                                     Cell::traced(
                                         locale.format_number(verdict.eta, 3),
                                         verdict.eta,

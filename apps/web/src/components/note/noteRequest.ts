@@ -1,5 +1,7 @@
+import { buildReportHtml } from "@/export/pdfTakumiReport";
 import type { ProjectData } from "@/state/projectStore";
 import { useProjectStore } from "@/state/projectStore";
+import { useLicenseStore } from "@/state/licenseStore";
 import { useNoteSettingsStore, type NoteCartoucheData } from "@/state/noteStore";
 import { computeModelMassKg } from "@/lib/resultsMath";
 import { captureViewportPng } from "@/state/stageStore";
@@ -337,8 +339,26 @@ export async function renderNoteBytes(
   format: "docx" | "pdf",
   requestJson: string,
 ): Promise<Uint8Array> {
-  return feaClient.noteDocument(
-    format === "docx" ? "note_generate_docx" : "note_generate_pdf",
-    requestJson,
+  if (format === "docx") {
+    return feaClient.noteDocument("note_generate_docx", requestJson);
+  }
+  const project = useProjectStore.getState().project;
+  const report = await feaClient.solveModel(project).catch(() => null);
+  const stageDataUrl = captureViewportPng();
+  const stagePng = stageDataUrl
+    ? { src: "stage.png", data: await dataUrlToBytes(stageDataUrl) }
+    : undefined;
+  const { html, images } = buildReportHtml(
+    project,
+    report,
+    { shareUrl: typeof window !== "undefined" ? window.location.href : "", fresh: report !== null },
+    undefined,
+    stagePng,
+    {
+      watermark: useLicenseStore.getState().tier !== "pro",
+      firmLogoDataUrl: useLicenseStore.getState().firmLogoDataUrl,
+      noteRequestJson: requestJson,
+    },
   );
+  return feaClient.renderReportPdf(html, images);
 }

@@ -269,6 +269,7 @@ impl MaterialCatalog {
                     rho: m.rho,
                     fy: m.fy,
                     fu: m.fu,
+                    alpha_t: 1.2e-5,
                 },
             );
         }

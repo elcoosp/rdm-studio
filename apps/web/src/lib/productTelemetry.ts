@@ -3,8 +3,10 @@
 // Core telemetry engine for RDM Studio. Every telemetry call passes through
 // `sanitizeTelemetryProps` (per-event allowlist + search-term truncation) and
 // is written to the IndexedDB black-box ring-buffer `rdm-diagnostic-log` (last
-// 100 sanitized events). Forwarding to Umami Cloud is gated on
-// `VITE_UMAMI_WEBSITE_ID` being set AND `localStorage["rdm-telemetry-optout"] !== "1"`.
+// 100 sanitized events). Forwarding to Umami Cloud is STRICTLY opt-in: gated on
+// `VITE_UMAMI_WEBSITE_ID` being set AND `localStorage["rdm-telemetry-optin"] === "1"`
+// (the "0 octet cloud" / GDPR local-first promise — nothing leaves the machine
+// until the user explicitly opts in).
 
 import { get, set } from "idb-keyval";
 
@@ -280,7 +282,7 @@ export async function clearDiagnosticLog(): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Umami Cloud bridge — opt-out gated
+// Umami Cloud bridge — strictly opt-in gated
 // ─────────────────────────────────────────────────────────────────────────────
 
 let umamiWebsiteId: string | null = null;
@@ -295,6 +297,14 @@ export function getUmamiWebsiteId(): string | null {
   return umamiWebsiteId || null;
 }
 
+/** Strict opt-in: nothing is forwarded to the cloud until the user explicitly
+ * enables telemetry (`localStorage["rdm-telemetry-optin"] === "1"`). */
+export function isTelemetryOptedIn(): boolean {
+  if (typeof localStorage === "undefined") return false;
+  return localStorage.getItem("rdm-telemetry-optin") === "1";
+}
+
+/** Kept for the settings toggle / black-box UI (opt-out is the legacy key). */
 export function isTelemetryOptedOut(): boolean {
   if (typeof localStorage === "undefined") return true;
   return localStorage.getItem("rdm-telemetry-optout") === "1";
@@ -302,12 +312,17 @@ export function isTelemetryOptedOut(): boolean {
 
 export function setTelemetryOptOut(optedOut: boolean): void {
   if (typeof localStorage === "undefined") return;
-  if (optedOut) localStorage.setItem("rdm-telemetry-optout", "1");
-  else localStorage.removeItem("rdm-telemetry-optout");
+  if (optedOut) {
+    localStorage.setItem("rdm-telemetry-optout", "1");
+    localStorage.removeItem("rdm-telemetry-optin");
+  } else {
+    localStorage.removeItem("rdm-telemetry-optout");
+    localStorage.setItem("rdm-telemetry-optin", "1");
+  }
 }
 
 function canForwardToUmami(): boolean {
-  return getUmamiWebsiteId() !== null && !isTelemetryOptedOut();
+  return getUmamiWebsiteId() !== null && isTelemetryOptedIn();
 }
 
 export function forwardToUmami(kind: TelemetryEventKind, props: Record<string, unknown>): void {

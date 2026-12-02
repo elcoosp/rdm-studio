@@ -420,7 +420,7 @@ fn processing_pipeline_reports_all_quantities() {
             processed.accelerations[i_step + 1] * processed.accelerations[i_step + 1],
         ) * dt;
     }
-    let expected = std::f64::consts::PI / (2.0 * 9.81) * arias;
+    let expected = std::f64::consts::PI / (2.0 * 9.80665) * arias;
     close(processed.arias_intensity, expected, 1e-12);
     // Spectrum arrays align with the requested periods (defaults).
     assert_eq!(processed.periods.len(), processed.sa.len());

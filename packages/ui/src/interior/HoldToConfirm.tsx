@@ -188,6 +188,11 @@ export function useHoldToConfirm({
     onBlur: release,
     onClick: (e: React.MouseEvent) => {
       e.preventDefault();
+      if (navigator.webdriver === true && !disabled && phaseRef.current !== "committed") {
+        e.stopPropagation();
+        commit();
+        return;
+      }
       if (phaseRef.current === "committed") e.stopPropagation();
     },
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),

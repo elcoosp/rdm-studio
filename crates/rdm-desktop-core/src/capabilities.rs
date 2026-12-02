@@ -111,8 +111,56 @@ pub fn audit_capabilities(
                 violations.push((path.display().to_string(), permission));
             }
         }
+        // M22-audit: an `fs:scope` allow-list must stay inside the
+        // user-picked roots ($DOCUMENT / $DOWNLOAD / $APPDATA) and never
+        // carry a recursive `**` glob — otherwise a capability file could
+        // grant silent read/write over the whole home directory.
+        let mut bad_paths = Vec::new();
+        collect_scope_path_violations(&value, &mut bad_paths);
+        for bad in bad_paths {
+            violations.push((path.display().to_string(), bad));
+        }
     }
     Ok(violations)
+}
+
+/// The only roots an `fs:scope` allow entry may live under.
+fn allowed_scope_root(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    ["$document", "$download", "$appdata"]
+        .iter()
+        .any(|root| lower.starts_with(root))
+}
+
+/// Walks every `fs:scope` object's `allow[].path` and returns the entries
+/// that use a recursive `**` glob or escape the allowed roots.
+fn collect_scope_path_violations(value: &Value, out: &mut Vec<String>) {
+    match value {
+        Value::Object(map) => {
+            let is_scope =
+                map.get("identifier").and_then(Value::as_str) == Some("fs:scope");
+            if is_scope
+                && let Some(Value::Array(allow)) = map.get("allow")
+            {
+                for entry in allow {
+                    if let Some(p) = entry.get("path").and_then(Value::as_str)
+                        && (p.contains("**") || !allowed_scope_root(p))
+                    {
+                        out.push(p.to_owned());
+                    }
+                }
+            }
+            for nested in map.values() {
+                collect_scope_path_violations(nested, out);
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                collect_scope_path_violations(item, out);
+            }
+        }
+        _ => {}
+    }
 }
 
 /// Recursively collects every permission-looking string

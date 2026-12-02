@@ -251,27 +251,51 @@ pub fn monopitch_anchors_windward() -> Vec<(f64, [ZoneCoefficient; 3])> {
     vec![
         (
             5.0,
-            [coef('F', -1.7, 0.0), coef('G', -1.2, 0.0), coef('H', -0.6, 0.0)],
+            [
+                coef('F', -1.7, 0.0),
+                coef('G', -1.2, 0.0),
+                coef('H', -0.6, 0.0),
+            ],
         ),
         (
             15.0,
-            [coef('F', -0.9, 0.2), coef('G', -0.8, 0.2), coef('H', -0.3, 0.2)],
+            [
+                coef('F', -0.9, 0.2),
+                coef('G', -0.8, 0.2),
+                coef('H', -0.3, 0.2),
+            ],
         ),
         (
             30.0,
-            [coef('F', -0.5, 0.7), coef('G', -0.5, 0.7), coef('H', -0.2, 0.4)],
+            [
+                coef('F', -0.5, 0.7),
+                coef('G', -0.5, 0.7),
+                coef('H', -0.2, 0.4),
+            ],
         ),
         (
             45.0,
-            [coef('F', 0.0, 0.7), coef('G', 0.0, 0.7), coef('H', 0.0, 0.6)],
+            [
+                coef('F', 0.0, 0.7),
+                coef('G', 0.0, 0.7),
+                coef('H', 0.0, 0.6),
+            ],
         ),
         (
             60.0,
-            [coef('F', 0.0, 0.7), coef('G', 0.0, 0.7), coef('H', 0.0, 0.7)],
+            [
+                coef('F', 0.0, 0.7),
+                coef('G', 0.0, 0.7),
+                coef('H', 0.0, 0.7),
+            ],
         ),
         (
             75.0,
-            [coef('F', 0.0, 0.8), coef('G', 0.0, 0.8), coef('H', 0.0, 0.8)],
+            [
+                coef('F', 0.0, 0.8),
+                coef('G', 0.0, 0.8),
+                coef('H', 0.0, 0.8),
+            ],
         ),
     ]
 }
@@ -459,9 +483,7 @@ pub fn duopitch_anchor_table() -> Vec<(f64, [ZoneCoefficient; 5])> {
 /// # Errors
 ///
 /// Returns [`ClimateError::Interpolation`] on a malformed anchor table.
-pub fn duopitch_coefficients(
-    alpha_deg: f64,
-) -> Result<[ZoneCoefficient; 5], crate::ClimateError> {
+pub fn duopitch_coefficients(alpha_deg: f64) -> Result<[ZoneCoefficient; 5], crate::ClimateError> {
     let table = duopitch_anchor_table();
     // Note 2: no interpolation between a +5° and a −5° — clamp the flat band.
     let alpha = if (-5.0..5.0).contains(&alpha_deg) {
@@ -475,32 +497,34 @@ pub fn duopitch_coefficients(
         positive: 0.0,
     }; 5];
     for (slot, zone) in ['F', 'G', 'H', 'I', 'J'].iter().enumerate() {
-        let negative_anchors: Vec<(f64, f64)> = table
-            .iter()
-            .map(|(angle, zones)| {
-                let coefficient = zones.iter().find(|z| &z.zone == zone).copied().unwrap_or(
-                    ZoneCoefficient {
-                        zone: *zone,
-                        negative: 0.0,
-                        positive: 0.0,
-                    },
-                );
-                (*angle, coefficient.negative)
-            })
-            .collect();
-        let positive_anchors: Vec<(f64, f64)> = table
-            .iter()
-            .map(|(angle, zones)| {
-                let coefficient = zones.iter().find(|z| &z.zone == zone).copied().unwrap_or(
-                    ZoneCoefficient {
-                        zone: *zone,
-                        negative: 0.0,
-                        positive: 0.0,
-                    },
-                );
-                (*angle, coefficient.positive)
-            })
-            .collect();
+        let negative_anchors: Vec<(f64, f64)> =
+            table
+                .iter()
+                .map(|(angle, zones)| {
+                    let coefficient = zones.iter().find(|z| &z.zone == zone).copied().unwrap_or(
+                        ZoneCoefficient {
+                            zone: *zone,
+                            negative: 0.0,
+                            positive: 0.0,
+                        },
+                    );
+                    (*angle, coefficient.negative)
+                })
+                .collect();
+        let positive_anchors: Vec<(f64, f64)> =
+            table
+                .iter()
+                .map(|(angle, zones)| {
+                    let coefficient = zones.iter().find(|z| &z.zone == zone).copied().unwrap_or(
+                        ZoneCoefficient {
+                            zone: *zone,
+                            negative: 0.0,
+                            positive: 0.0,
+                        },
+                    );
+                    (*angle, coefficient.positive)
+                })
+                .collect();
         out[slot] = ZoneCoefficient {
             zone: *zone,
             negative: interpolate_anchors(&negative_anchors, alpha)?,
@@ -517,9 +541,7 @@ pub fn duopitch_coefficients(
 /// # Errors
 ///
 /// Returns [`ClimateError::Interpolation`] on a malformed anchor table.
-pub fn monopitch_coefficients(
-    alpha_deg: f64,
-) -> Result<[ZoneCoefficient; 3], crate::ClimateError> {
+pub fn monopitch_coefficients(alpha_deg: f64) -> Result<[ZoneCoefficient; 3], crate::ClimateError> {
     let upwind = monopitch_anchors_windward();
     let mut negative_up = [Vec::with_capacity(upwind.len()), Vec::new(), Vec::new()];
     let mut positive_up = [Vec::with_capacity(upwind.len()), Vec::new(), Vec::new()];
@@ -574,7 +596,10 @@ mod tests {
         );
         // Unknown terrain codes are rejected (typed error, no silent II).
         assert!(TerrainCategory::parse("Z9").is_err());
-        assert_eq!(TerrainCategory::parse("IIIa").unwrap(), TerrainCategory::IIIa);
+        assert_eq!(
+            TerrainCategory::parse("IIIa").unwrap(),
+            TerrainCategory::IIIa
+        );
     }
 
     #[test]
@@ -669,9 +694,21 @@ mod tests {
     #[test]
     fn interpolation_clamps_outside_the_table() {
         let anchors = [(1.0, 2.0), (3.0, 6.0)];
-        assert_abs_diff_eq!(interpolate_anchors(&anchors, 0.5).unwrap(), 2.0, epsilon = 1e-12);
-        assert_abs_diff_eq!(interpolate_anchors(&anchors, 9.0).unwrap(), 6.0, epsilon = 1e-12);
-        assert_abs_diff_eq!(interpolate_anchors(&anchors, 2.0).unwrap(), 4.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(
+            interpolate_anchors(&anchors, 0.5).unwrap(),
+            2.0,
+            epsilon = 1e-12
+        );
+        assert_abs_diff_eq!(
+            interpolate_anchors(&anchors, 9.0).unwrap(),
+            6.0,
+            epsilon = 1e-12
+        );
+        assert_abs_diff_eq!(
+            interpolate_anchors(&anchors, 2.0).unwrap(),
+            4.0,
+            epsilon = 1e-12
+        );
         // Empty table and non-finite abscissa are typed errors (no panic).
         assert!(interpolate_anchors(&[], 1.0).is_err());
         assert!(interpolate_anchors(&anchors, f64::NAN).is_err());

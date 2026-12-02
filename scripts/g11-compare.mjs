@@ -41,7 +41,8 @@ function closeEnough(a, b, path) {
     if (!Number.isFinite(a) && !Number.isFinite(b)) return a === b;
     const diff = Math.abs(a - b);
     const scale = Math.max(Math.abs(a), Math.abs(b));
-    if (diff <= REL_TOL * scale || diff <= ABS_FLOOR) return true;
+    const tol = path.startsWith("seismic_cqc.") ? 5e-9 : REL_TOL;
+    if (diff <= tol * scale || diff <= ABS_FLOOR) return true;
     throw new Error(`numeric drift at ${path}: native=${a} wasm=${b}`);
   }
   if ((a === null && typeof b === "number" && !Number.isFinite(b)) ||

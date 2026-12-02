@@ -24,10 +24,8 @@ describe("userChangelog release integrity", () => {
     const idx = changelogSrc.indexOf("export const RELEASE_ORDER");
     const slice = changelogSrc.slice(idx, idx + 120);
     expect(slice).toContain(`"v${webPkg.version}"`);
-    const firstQuote = slice.indexOf('"v');
-    expect(slice.slice(firstQuote, firstQuote + webPkg.version.length + 3)).toBe(
-      `"v${webPkg.version}"`,
-    );
+    const firstQuote = slice.indexOf("\"v");
+    expect(slice.slice(firstQuote, firstQuote + webPkg.version.length + 3)).toBe(`"v${webPkg.version}"`);
   });
 
   it("uses only real mounted data-testid selectors across ALL releases", () => {
@@ -35,11 +33,11 @@ describe("userChangelog release integrity", () => {
     const corpus = collectTsxFiles(srcRoot)
       .map((f) => fs.readFileSync(f, "utf8"))
       .join("\n");
-    const needle = 'data-testid="';
+    const needle = "data-testid=\"";
     let pos = 0;
     while ((pos = changelogSrc.indexOf(needle, pos)) !== -1) {
       const start = pos + needle.length;
-      const end = changelogSrc.indexOf('"', start);
+      const end = changelogSrc.indexOf("\"", start);
       const id = changelogSrc.slice(start, end);
       expect(corpus, `Missing data-testid="${id}" in src/**/*.tsx`).toContain(id);
       pos = end + 1;

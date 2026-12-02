@@ -856,6 +856,10 @@ msgid "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le
 msgstr "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte. Seule la personnalisation marque blanche de vos résultats, notes PDF A4 et exports clients est proposée à 29 €/mois."
 
 #: src/export/pdfBetChapters.ts
+msgid "Aucun calcul — lancer l'étape 4 pour générer les combinaisons EN 1990."
+msgstr "Aucun calcul — lancer l'étape 4 pour générer les combinaisons EN 1990."
+
+#: src/export/pdfBetChapters.ts
 msgid "Aucun calcul — lancer l'étape 4."
 msgstr "Aucun calcul — lancer l'étape 4."
 
@@ -878,6 +882,10 @@ msgstr "Aucun document rendu"
 #: src/components/StudioM12Panels.tsx
 msgid "Aucun groupe — sélectionnez plusieurs barres (Maj+clic) puis créez un groupe nommé."
 msgstr "Aucun groupe — sélectionnez plusieurs barres (Maj+clic) puis créez un groupe nommé."
+
+#: src/export/pdfBetChapters.ts
+msgid "Aucun matériau déclaré — lancer le calcul pour résoudre le catalogue."
+msgstr "Aucun matériau déclaré — lancer le calcul pour résoudre le catalogue."
 
 #: src/components/StudioM12Panels.tsx
 msgid "Aucun niveau — les déplacements inter-étages ne sont pas encore disponibles."

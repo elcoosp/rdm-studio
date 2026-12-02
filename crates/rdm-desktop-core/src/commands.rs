@@ -14,11 +14,11 @@
 //! in the sandbox, so the shell crate stays outside the workspace
 //! members while this crate carries all the logic).
 
+use std::sync::Arc;
+use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Relaxed;
-use std::sync::Arc;
-use std::sync::Mutex;
 
 use rdm_api::support::{ApiFault, ApiResult};
 use rdm_solver::progress::CancelToken;

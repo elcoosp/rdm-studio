@@ -1703,11 +1703,18 @@ pub fn compute_composite_section(
     // (where all elements have shear centre = centroid) or single catalog
     // profiles. For mixed catalog-profile + cover-plate sections the simple
     // parallel-axis sum is incorrect; return None instead of a wrong value.
-    let has_catalog_profile = elements.iter().any(|e| matches!(e.tag, ElementTag::Profile { .. }));
-    let has_plates = elements.iter().any(|e| matches!(e.tag, ElementTag::Plate { .. }));
+    let has_catalog_profile = elements
+        .iter()
+        .any(|e| matches!(e.tag, ElementTag::Profile { .. }));
+    let has_plates = elements
+        .iter()
+        .any(|e| matches!(e.tag, ElementTag::Plate { .. }));
     let iw = if has_catalog_profile && has_plates {
         None // Mixed: catalog profile + plates — invalid superposition
-    } else if elements.iter().all(|e| matches!(e.tag, ElementTag::Plate { .. })) {
+    } else if elements
+        .iter()
+        .all(|e| matches!(e.tag, ElementTag::Plate { .. }))
+    {
         // Pure plate section: all elements have shear centre = centroid.
         // Compute via exact parallel-axis theorem on the flange/plate elements.
         let mut iw_val = 0.0;
@@ -1722,7 +1729,11 @@ pub fn compute_composite_section(
                 iw_val += element.i_width_z * (element.centroid[0] - y_g).powi(2);
             }
         }
-        if iw_val > 0.0 { Some(iw_val) } else { None }
+        if iw_val > 0.0 {
+            Some(iw_val)
+        } else {
+            None
+        }
     } else if elements.len() == 1 && has_catalog_profile {
         // Single catalog profile: use its tabulated Iw (iw_own).
         Some(elements[0].iw_own)

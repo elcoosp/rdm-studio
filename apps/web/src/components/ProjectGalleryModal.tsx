@@ -383,438 +383,444 @@ export function ProjectGalleryModal({
       testId="project-gallery-modal"
     >
       <div>
-        {/* v1.6.0: parametric configurator (moteur Rust rdm-cad). */}
-        <div
-          className="rounded-md border border-accent-ring bg-accent-tint/45 p-2.5"
-          data-testid="parametric-configurator"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[12px] font-semibold text-accent">
-              <Trans>Générateur paramétrique (Rust)</Trans>
+          {/* v1.6.0: parametric configurator (moteur Rust rdm-cad). */}
+          <div
+            className="rounded-md border border-accent-ring bg-accent-tint/45 p-2.5"
+            data-testid="parametric-configurator"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[12px] font-semibold text-accent">
+                <Trans>Générateur paramétrique (Rust)</Trans>
+              </h3>
+              <button
+                type="button"
+                data-testid="generate-parametric-btn"
+                className="rounded-sm bg-accent px-3 py-1 text-[11px] font-semibold text-white hover:bg-accent/90 disabled:opacity-60"
+                disabled={paramBusy}
+                onClick={generateParametric}
+              >
+                {paramBusy ? <Trans>Génération…</Trans> : <Trans>Générer la structure</Trans>}
+              </button>
+            </div>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              <div className="flex flex-col gap-1">
+                <label
+                  className="text-[10px] font-medium text-ink-secondary"
+                  htmlFor="param-template"
+                >
+                  <Trans>Gabarit</Trans>
+                </label>
+                <SelectRoot
+                  id="param-template"
+                  value={paramTemplate}
+                  onValueChange={(next) =>
+                    setParamTemplate(next as ParametricParamsInput["template"])
+                  }
+                >
+                  <SelectTrigger aria-label={t`Gabarit`} data-testid="param-template-select">
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      {templateIcon(paramTemplate)}
+                      <span className="min-w-0 truncate text-[11px]">
+                        {TEMPLATE_LABELS[paramTemplate] ?? paramTemplate}
+                      </span>
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="WarrenTruss">
+                      <span className="flex items-center gap-1.5">
+                        <WarrenTrussIcon size={16} />
+                        Treillis Warren
+                      </span>
+                    </SelectItem>
+                    <SelectItem value="PortalFrame">
+                      <span className="flex items-center gap-1.5">
+                        <PortalFrameIcon size={16} />
+                        Portique
+                      </span>
+                    </SelectItem>
+                    <SelectItem value="Cantilever">
+                      <span className="flex items-center gap-1.5">
+                        <CantileverBracketIcon size={16} />
+                        Potence (cantilever)
+                      </span>
+                    </SelectItem>
+                    <SelectItem value="ContinuousBeam">
+                      <span className="flex items-center gap-1.5">
+                        <ContinuousBeamIcon size={16} />
+                        Poutre continue multi-travées
+                      </span>
+                    </SelectItem>
+                  </SelectContent>
+                </SelectRoot>
+              </div>
+              <div className="flex flex-col gap-1">
+                <label
+                  className="text-[10px] font-medium text-ink-secondary"
+                  htmlFor="param-primary"
+                >
+                  <Trans>Profilé principal</Trans>
+                </label>
+                <ComboboxRoot
+                  items={[...PROFILE_CHOICES]}
+                  value={paramSection}
+                  onValueChange={(next: string | null) => {
+                    if (next !== null) setParamSection(next);
+                  }}
+                >
+                  <ComboboxInput id="param-primary" className="h-7" />
+                  <ComboboxContent
+                    className="min-w-[300px]"
+                    renderItem={(designation: string) => (
+                      <ComboboxItem key={designation} value={designation}>
+                        <span className="font-data flex-1 whitespace-nowrap">{designation}</span>
+                        <span className="font-data whitespace-nowrap text-right text-[10px] text-ink-muted">
+                          {profileMeta(designation)}
+                        </span>
+                      </ComboboxItem>
+                    )}
+                  >
+                    <ComboboxEmpty>Aucun profilé trouvé</ComboboxEmpty>
+                  </ComboboxContent>
+                </ComboboxRoot>
+              </div>
+              <div className="flex flex-col gap-1">
+                <label
+                  className="text-[10px] font-medium text-ink-secondary"
+                  htmlFor="param-secondary"
+                >
+                  <Trans>Profilé secondaire</Trans>
+                </label>
+                <ComboboxRoot
+                  items={[...PROFILE_CHOICES]}
+                  value={paramSecondary}
+                  onValueChange={(next: string | null) => {
+                    if (next !== null) setParamSecondary(next);
+                  }}
+                >
+                  <ComboboxInput id="param-secondary" className="h-7" />
+                  <ComboboxContent
+                    className="min-w-[300px]"
+                    renderItem={(designation: string) => (
+                      <ComboboxItem key={designation} value={designation}>
+                        <span className="font-data flex-1 whitespace-nowrap">{designation}</span>
+                        <span className="font-data whitespace-nowrap text-right text-[10px] text-ink-muted">
+                          {profileMeta(designation)}
+                        </span>
+                      </ComboboxItem>
+                    )}
+                  >
+                    <ComboboxEmpty>Aucun profilé trouvé</ComboboxEmpty>
+                  </ComboboxContent>
+                </ComboboxRoot>
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="text-[10px] font-medium text-ink-secondary" htmlFor="param-span">
+                  <Trans>Portée L (m)</Trans>
+                </label>
+                <NumberFieldRoot
+                  value={paramSpan}
+                  min={0.5}
+                  step={0.5}
+                  onValueChange={(v) => setParamSpan(v)}
+                >
+                  <NumberFieldInput
+                    id="param-span"
+                    className="font-data h-7 w-full px-1.5 text-[12px]"
+                  />
+                </NumberFieldRoot>
+              </div>
+              <div className="flex flex-col gap-1">
+                <label
+                  className="text-[10px] font-medium text-ink-secondary"
+                  htmlFor="param-height"
+                >
+                  <Trans>Hauteur H (m)</Trans>
+                </label>
+                <NumberFieldRoot
+                  value={paramHeight}
+                  min={0}
+                  step={0.25}
+                  onValueChange={(v) => setParamHeight(v)}
+                >
+                  <NumberFieldInput
+                    id="param-height"
+                    className="font-data h-7 w-full px-1.5 text-[12px]"
+                  />
+                </NumberFieldRoot>
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="text-[10px] font-medium text-ink-secondary" htmlFor="param-bays">
+                  <Trans>Travées / panneaux</Trans>
+                </label>
+                <NumberFieldRoot
+                  value={paramBays}
+                  min={1}
+                  max={24}
+                  step={1}
+                  onValueChange={(v) => setParamBays(v)}
+                >
+                  <NumberFieldInput
+                    id="param-bays"
+                    className="font-data h-7 w-full px-1.5 text-[12px]"
+                  />
+                </NumberFieldRoot>
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between">
+            <h3 className="text-[12px] text-ink-secondary">
+              <Trans>Modèles types</Trans>
             </h3>
+            {/* v1.4.0: fresh 0-node project. */}
             <button
               type="button"
-              data-testid="generate-parametric-btn"
-              className="rounded-sm bg-accent px-3 py-1 text-[11px] font-semibold text-white hover:bg-accent/90 disabled:opacity-60"
-              disabled={paramBusy}
-              onClick={generateParametric}
-            >
-              {paramBusy ? <Trans>Génération…</Trans> : <Trans>Générer la structure</Trans>}
-            </button>
-          </div>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            <div className="flex flex-col gap-1">
-              <label
-                className="text-[10px] font-medium text-ink-secondary"
-                htmlFor="param-template"
-              >
-                <Trans>Gabarit</Trans>
-              </label>
-              <SelectRoot
-                id="param-template"
-                value={paramTemplate}
-                onValueChange={(next) =>
-                  setParamTemplate(next as ParametricParamsInput["template"])
-                }
-              >
-                <SelectTrigger aria-label={t`Gabarit`} data-testid="param-template-select">
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    {templateIcon(paramTemplate)}
-                    <span className="min-w-0 truncate text-[11px]">
-                      {TEMPLATE_LABELS[paramTemplate] ?? paramTemplate}
-                    </span>
-                  </span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="WarrenTruss">
-                    <span className="flex items-center gap-1.5">
-                      <WarrenTrussIcon size={16} />
-                      Treillis Warren
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="PortalFrame">
-                    <span className="flex items-center gap-1.5">
-                      <PortalFrameIcon size={16} />
-                      Portique
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="Cantilever">
-                    <span className="flex items-center gap-1.5">
-                      <CantileverBracketIcon size={16} />
-                      Potence (cantilever)
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="ContinuousBeam">
-                    <span className="flex items-center gap-1.5">
-                      <ContinuousBeamIcon size={16} />
-                      Poutre continue multi-travées
-                    </span>
-                  </SelectItem>
-                </SelectContent>
-              </SelectRoot>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-medium text-ink-secondary" htmlFor="param-primary">
-                <Trans>Profilé principal</Trans>
-              </label>
-              <ComboboxRoot
-                items={[...PROFILE_CHOICES]}
-                value={paramSection}
-                onValueChange={(next: string | null) => {
-                  if (next !== null) setParamSection(next);
-                }}
-              >
-                <ComboboxInput id="param-primary" className="h-7" />
-                <ComboboxContent
-                  className="min-w-[300px]"
-                  renderItem={(designation: string) => (
-                    <ComboboxItem key={designation} value={designation}>
-                      <span className="font-data flex-1 whitespace-nowrap">{designation}</span>
-                      <span className="font-data whitespace-nowrap text-right text-[10px] text-ink-muted">
-                        {profileMeta(designation)}
-                      </span>
-                    </ComboboxItem>
-                  )}
-                >
-                  <ComboboxEmpty>Aucun profilé trouvé</ComboboxEmpty>
-                </ComboboxContent>
-              </ComboboxRoot>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label
-                className="text-[10px] font-medium text-ink-secondary"
-                htmlFor="param-secondary"
-              >
-                <Trans>Profilé secondaire</Trans>
-              </label>
-              <ComboboxRoot
-                items={[...PROFILE_CHOICES]}
-                value={paramSecondary}
-                onValueChange={(next: string | null) => {
-                  if (next !== null) setParamSecondary(next);
-                }}
-              >
-                <ComboboxInput id="param-secondary" className="h-7" />
-                <ComboboxContent
-                  className="min-w-[300px]"
-                  renderItem={(designation: string) => (
-                    <ComboboxItem key={designation} value={designation}>
-                      <span className="font-data flex-1 whitespace-nowrap">{designation}</span>
-                      <span className="font-data whitespace-nowrap text-right text-[10px] text-ink-muted">
-                        {profileMeta(designation)}
-                      </span>
-                    </ComboboxItem>
-                  )}
-                >
-                  <ComboboxEmpty>Aucun profilé trouvé</ComboboxEmpty>
-                </ComboboxContent>
-              </ComboboxRoot>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-medium text-ink-secondary" htmlFor="param-span">
-                <Trans>Portée L (m)</Trans>
-              </label>
-              <NumberFieldRoot
-                value={paramSpan}
-                min={0.5}
-                step={0.5}
-                onValueChange={(v) => setParamSpan(v)}
-              >
-                <NumberFieldInput
-                  id="param-span"
-                  className="font-data h-7 w-full px-1.5 text-[12px]"
-                />
-              </NumberFieldRoot>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-medium text-ink-secondary" htmlFor="param-height">
-                <Trans>Hauteur H (m)</Trans>
-              </label>
-              <NumberFieldRoot
-                value={paramHeight}
-                min={0}
-                step={0.25}
-                onValueChange={(v) => setParamHeight(v)}
-              >
-                <NumberFieldInput
-                  id="param-height"
-                  className="font-data h-7 w-full px-1.5 text-[12px]"
-                />
-              </NumberFieldRoot>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-medium text-ink-secondary" htmlFor="param-bays">
-                <Trans>Travées / panneaux</Trans>
-              </label>
-              <NumberFieldRoot
-                value={paramBays}
-                min={1}
-                max={24}
-                step={1}
-                onValueChange={(v) => setParamBays(v)}
-              >
-                <NumberFieldInput
-                  id="param-bays"
-                  className="font-data h-7 w-full px-1.5 text-[12px]"
-                />
-              </NumberFieldRoot>
-            </div>
-          </div>
-        </div>
-        <div className="mt-3 flex items-center justify-between">
-          <h3 className="text-[12px] text-ink-secondary">
-            <Trans>Modèles types</Trans>
-          </h3>
-          {/* v1.4.0: fresh 0-node project. */}
-          <button
-            type="button"
-            className="rounded border border-hairline px-2 py-0.5 text-[11px] text-ink-secondary hover:border-accent hover:text-accent"
-            data-testid="new-blank-project"
-            onClick={() => {
-              loadProject({
-                version: 1,
-                name: "Nouveau projet",
-                structure: {
-                  nodes: [],
-                  beams: [],
-                  supports: [],
-                  loads: [],
-                  sections: {},
-                  materials: {},
-                  self_weight_enabled: false,
-                },
-              });
-              onClose();
-            }}
-          >
-            <Trans>+ Nouveau projet vierge</Trans>
-          </button>
-        </div>
-        <div className="mt-2.5 grid grid-cols-2 gap-2">
-          {PARAMETRIC_TEMPLATES.map((tpl) => {
-            const preview = buildTemplate(tpl.kind);
-            const nodeCount = preview.structure.nodes.length;
-            const beamCount = preview.structure.beams.length;
-            const xs = preview.structure.nodes.map((n) => n.x);
-            const zs = preview.structure.nodes.map((n) => n.z);
-            const span = xs.length > 0 ? Math.max(...xs) - Math.min(...xs) : 0;
-            const height = zs.length > 0 ? Math.max(...zs) - Math.min(...zs) : 0;
-            return (
-              <button
-                key={tpl.kind}
-                type="button"
-                className="flex flex-col justify-between rounded-md border border-hairline bg-panel p-2.5 text-left transition-colors hover:border-accent hover:bg-accent-tint/50"
-                data-testid={`gallery-${tpl.kind}`}
-                onClick={() => {
-                  loadProject(preview);
-                  void trackProductEvent("template_opened", {
-                    kind: "parametric_preset",
-                    template: tpl.kind,
-                  });
-                  onClose();
-                }}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
-                    {templateIcon(tpl.kind)}
-                    {tpl.label}
-                  </span>
-                  <span className="font-data shrink-0 rounded border border-hairline bg-canvas px-1.5 py-0.5 text-[10px] text-accent">
-                    EN 1993
-                  </span>
-                </div>
-                <span className="font-data mt-1.5 block text-[11px] text-ink-muted">
-                  {nodeCount} nœuds · {beamCount} poutres · portée {span.toFixed(0)} m
-                  {height > 0 ? ` · h ${height.toFixed(1)} m` : ""}
-                </span>
-                <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-secondary">
-                  {tpl.description}
-                </span>
-              </button>
-            );
-          })}
-          {ENGINEERING_TEMPLATES.map((template) => {
-            const xs = template.nodes.map((n) => n.x);
-            const zs = template.nodes.map((n) => n.z);
-            const span = xs.length > 0 ? Math.max(...xs) - Math.min(...xs) : 0;
-            const height = zs.length > 0 ? Math.max(...zs) - Math.min(...zs) : 0;
-            const normTag = template.id.includes("naval")
-              ? "DNV / EC3"
-              : template.id.includes("glulam") || template.id.includes("timber")
-                ? "EN 1995"
-                : template.id.includes("concrete")
-                  ? "EN 1992"
-                  : "EN 1993";
-            return (
-              <button
-                key={template.id}
-                type="button"
-                data-testid={`gallery-engineering-${template.id}`}
-                className="flex flex-col justify-between rounded-md border border-hairline bg-panel p-2.5 text-left transition-colors hover:border-accent hover:bg-accent-tint/50"
-                onClick={() => {
-                  const structure = {
-                    nodes: template.nodes,
-                    beams: template.beams.map((beam) => ({
-                      ...beam,
-                      roll_angle_rad: 0,
-                      releases_start: [false, false, false, false, false, false],
-                      releases_end: [false, false, false, false, false, false],
-                      k_buckling_y: 1.0,
-                      k_buckling_z: 1.0,
-                    })),
-                    supports: (template.supports ?? canonicalSupports(template)).map((sup) => ({
-                      ...sup,
-                      spring_stiffness: [0, 0, 0, 0, 0, 0] as number[],
-                    })),
-                    loads: template.loads.map((load) =>
-                      load.kind === "AccelerationField"
-                        ? {
-                            case: load.case,
-                            kind: "AccelerationField" as const,
-                            ax_g: load.ax_g,
-                            ay_g: load.ay_g,
-                            az_g: load.az_g,
-                          }
-                        : {
-                            case: load.case,
-                            kind: load.kind,
-                            beam_id: load.beam_id ?? 0,
-                            node_id: load.node_id ?? 0,
-                            position_ratio: load.position_ratio ?? 0.5,
-                            q_start: load.q_start ?? 0,
-                            q_end: load.q_end ?? 0,
-                            forces: {
-                              fx: load.fx ?? 0,
-                              fy: load.fy ?? 0,
-                              fz: load.fz ?? 0,
-                              mx: 0,
-                              my: 0,
-                              mz: 0,
-                            },
-                            direction: load.direction ?? { x: 0, y: 0, z: -1 },
-                          },
-                    ),
+              className="rounded border border-hairline px-2 py-0.5 text-[11px] text-ink-secondary hover:border-accent hover:text-accent"
+              data-testid="new-blank-project"
+              onClick={() => {
+                loadProject({
+                  version: 1,
+                  name: "Nouveau projet",
+                  structure: {
+                    nodes: [],
+                    beams: [],
+                    supports: [],
+                    loads: [],
                     sections: {},
                     materials: {},
                     self_weight_enabled: false,
-                  };
-                  loadProject({ version: 2, name: template.name, structure });
-                  void trackProductEvent("template_opened", {
-                    kind: "engineering",
-                    template: template.id,
-                  });
-                  toast.info(t`Modèle chargé`, {
-                    description: t`${template.name} — ${structure.beams.length} poutre(s) prête(s) à calculer.`,
-                    duration: 4_000,
-                  });
-                  onClose();
-                }}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
-                    {templateIcon(template.id)}
-                    {template.name}
-                  </span>
-                  <span className="font-data shrink-0 rounded border border-hairline bg-canvas px-1.5 py-0.5 text-[10px] text-accent">
-                    {normTag}
-                  </span>
-                </div>
-                <span className="font-data mt-1 block text-[11px] text-ink-muted">
-                  {template.nodes.length} nœuds · {template.beams.length} poutres · portée{" "}
-                  {span.toFixed(0)} m{height > 0 ? ` · h ${height.toFixed(1)} m` : ""}
-                </span>
-                <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-secondary">
-                  {template.why}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-4 rounded-md border border-hairline bg-canvas/50 p-2.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[11px] font-semibold text-ink-secondary">Enregistrés en local</h3>
-            {entries.length === 0 ? (
-              <span className="text-[11px] text-ink-muted">Aucun projet enregistré</span>
-            ) : (
-              <span className="font-data text-[10px] text-ink-muted">{entries.length} / 12</span>
-            )}
-          </div>
-          {entries.length > 0 ? (
-            <ul className="mt-1.5 max-h-36 divide-y divide-hairline overflow-auto rounded-sm border border-hairline bg-panel">
-              {entries.map((e) => (
-                <li key={e.id}>
-                  <button
-                    type="button"
-                    className="flex w-full items-center justify-between px-2.5 py-1.5 text-left text-[12px] hover:bg-accent-tint/60"
-                    onClick={() => {
-                      loadProject(e.project);
-                      void trackProductEvent("template_opened", {
-                        kind: "gallery_saved",
-                        template: e.id,
-                      });
-                      onClose();
-                    }}
-                  >
-                    <span className="font-data font-medium text-ink-primary">{e.name}</span>
-                    <span className="font-data text-[10px] text-ink-muted">
-                      {new Date(e.savedAt).toLocaleString("fr-FR")}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
-        {/* v1.4.0: direct file import (.rdm / CAD). */}
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
-          Importer (.rdm, .dxf, .step, .igs)
-          <input
-            type="file"
-            accept=".rdm,.dxf,.step,.stp,.igs,.iges"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.currentTarget.files?.[0];
-              if (file !== undefined) {
-                onImportFile?.(file);
+                  },
+                });
                 onClose();
-              }
-              e.currentTarget.value = "";
-            }}
-          />
-        </label>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="rounded-sm border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
-            onClick={() => {
-              void saveToGallery(useProjectStore.getState().project);
-              onClose();
-            }}
-          >
-            <Trans>Enregistrer le projet courant</Trans>
-          </button>
-          {/* v1.6.0: header project menu `Exporter (.rdm)` surface. */}
-          <button
-            type="button"
-            className="rounded-sm border border-accent bg-accent-tint/50 px-2.5 py-1.5 text-[12px] font-semibold text-accent transition-colors hover:bg-accent-tint"
-            data-testid="gallery-export-rdm"
-            onClick={() => {
-              downloadText(
-                `${project.name.replace(/[^\w-]+/g, "_")}.rdm`,
-                JSON.stringify(project, null, 2),
-                "application/json;charset=utf-8",
+              }}
+            >
+              <Trans>+ Nouveau projet vierge</Trans>
+            </button>
+          </div>
+          <div className="mt-2.5 grid grid-cols-2 gap-2">
+            {PARAMETRIC_TEMPLATES.map((tpl) => {
+              const preview = buildTemplate(tpl.kind);
+              const nodeCount = preview.structure.nodes.length;
+              const beamCount = preview.structure.beams.length;
+              const xs = preview.structure.nodes.map((n) => n.x);
+              const zs = preview.structure.nodes.map((n) => n.z);
+              const span = xs.length > 0 ? Math.max(...xs) - Math.min(...xs) : 0;
+              const height = zs.length > 0 ? Math.max(...zs) - Math.min(...zs) : 0;
+              return (
+                <button
+                  key={tpl.kind}
+                  type="button"
+                  className="flex flex-col justify-between rounded-md border border-hairline bg-panel p-2.5 text-left transition-colors hover:border-accent hover:bg-accent-tint/50"
+                  data-testid={`gallery-${tpl.kind}`}
+                  onClick={() => {
+                    loadProject(preview);
+                    void trackProductEvent("template_opened", {
+                      kind: "parametric_preset",
+                      template: tpl.kind,
+                    });
+                    onClose();
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
+                      {templateIcon(tpl.kind)}
+                      {tpl.label}
+                    </span>
+                    <span className="font-data shrink-0 rounded border border-hairline bg-canvas px-1.5 py-0.5 text-[10px] text-accent">
+                      EN 1993
+                    </span>
+                  </div>
+                  <span className="font-data mt-1.5 block text-[11px] text-ink-muted">
+                    {nodeCount} nœuds · {beamCount} poutres · portée {span.toFixed(0)} m
+                    {height > 0 ? ` · h ${height.toFixed(1)} m` : ""}
+                  </span>
+                  <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-secondary">
+                    {tpl.description}
+                  </span>
+                </button>
               );
-              toast.info(t`Modèle .rdm exporté`);
-              void trackProductEvent("template_exported");
-              onClose();
-            }}
-          >
-            <Trans>Exporter (.rdm)</Trans>
-          </button>
+            })}
+            {ENGINEERING_TEMPLATES.map((template) => {
+              const xs = template.nodes.map((n) => n.x);
+              const zs = template.nodes.map((n) => n.z);
+              const span = xs.length > 0 ? Math.max(...xs) - Math.min(...xs) : 0;
+              const height = zs.length > 0 ? Math.max(...zs) - Math.min(...zs) : 0;
+              const normTag = template.id.includes("naval")
+                ? "DNV / EC3"
+                : template.id.includes("glulam") || template.id.includes("timber")
+                  ? "EN 1995"
+                  : template.id.includes("concrete")
+                    ? "EN 1992"
+                    : "EN 1993";
+              return (
+                <button
+                  key={template.id}
+                  type="button"
+                  data-testid={`gallery-engineering-${template.id}`}
+                  className="flex flex-col justify-between rounded-md border border-hairline bg-panel p-2.5 text-left transition-colors hover:border-accent hover:bg-accent-tint/50"
+                  onClick={() => {
+                    const structure = {
+                      nodes: template.nodes,
+                      beams: template.beams.map((beam) => ({
+                        ...beam,
+                        roll_angle_rad: 0,
+                        releases_start: [false, false, false, false, false, false],
+                        releases_end: [false, false, false, false, false, false],
+                        k_buckling_y: 1.0,
+                        k_buckling_z: 1.0,
+                      })),
+                      supports: (template.supports ?? canonicalSupports(template)).map((sup) => ({
+                        ...sup,
+                        spring_stiffness: [0, 0, 0, 0, 0, 0] as number[],
+                      })),
+                      loads: template.loads.map((load) =>
+                        load.kind === "AccelerationField"
+                          ? {
+                              case: load.case,
+                              kind: "AccelerationField" as const,
+                              ax_g: load.ax_g,
+                              ay_g: load.ay_g,
+                              az_g: load.az_g,
+                            }
+                          : {
+                              case: load.case,
+                              kind: load.kind,
+                              beam_id: load.beam_id ?? 0,
+                              node_id: load.node_id ?? 0,
+                              position_ratio: load.position_ratio ?? 0.5,
+                              q_start: load.q_start ?? 0,
+                              q_end: load.q_end ?? 0,
+                              forces: {
+                                fx: load.fx ?? 0,
+                                fy: load.fy ?? 0,
+                                fz: load.fz ?? 0,
+                                mx: 0,
+                                my: 0,
+                                mz: 0,
+                              },
+                              direction: load.direction ?? { x: 0, y: 0, z: -1 },
+                            },
+                      ),
+                      sections: {},
+                      materials: {},
+                      self_weight_enabled: false,
+                    };
+                    loadProject({ version: 2, name: template.name, structure });
+                    void trackProductEvent("template_opened", {
+                      kind: "engineering",
+                      template: template.id,
+                    });
+                    toast.info(t`Modèle chargé`, {
+                      description: t`${template.name} — ${structure.beams.length} poutre(s) prête(s) à calculer.`,
+                      duration: 4_000,
+                    });
+                    onClose();
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
+                      {templateIcon(template.id)}
+                      {template.name}
+                    </span>
+                    <span className="font-data shrink-0 rounded border border-hairline bg-canvas px-1.5 py-0.5 text-[10px] text-accent">
+                      {normTag}
+                    </span>
+                  </div>
+                  <span className="font-data mt-1 block text-[11px] text-ink-muted">
+                    {template.nodes.length} nœuds · {template.beams.length} poutres · portée{" "}
+                    {span.toFixed(0)} m{height > 0 ? ` · h ${height.toFixed(1)} m` : ""}
+                  </span>
+                  <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-secondary">
+                    {template.why}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-4 rounded-md border border-hairline bg-canvas/50 p-2.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[11px] font-semibold text-ink-secondary">Enregistrés en local</h3>
+              {entries.length === 0 ? (
+                <span className="text-[11px] text-ink-muted">Aucun projet enregistré</span>
+              ) : (
+                <span className="font-data text-[10px] text-ink-muted">{entries.length} / 12</span>
+              )}
+            </div>
+            {entries.length > 0 ? (
+              <ul className="mt-1.5 max-h-36 divide-y divide-hairline overflow-auto rounded-sm border border-hairline bg-panel">
+                {entries.map((e) => (
+                  <li key={e.id}>
+                    <button
+                      type="button"
+                      className="flex w-full items-center justify-between px-2.5 py-1.5 text-left text-[12px] hover:bg-accent-tint/60"
+                      onClick={() => {
+                        loadProject(e.project);
+                        void trackProductEvent("template_opened", {
+                          kind: "gallery_saved",
+                          template: e.id,
+                        });
+                        onClose();
+                      }}
+                    >
+                      <span className="font-data font-medium text-ink-primary">{e.name}</span>
+                      <span className="font-data text-[10px] text-ink-muted">
+                        {new Date(e.savedAt).toLocaleString("fr-FR")}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         </div>
-      </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
+          {/* v1.4.0: direct file import (.rdm / CAD). */}
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
+            Importer (.rdm, .dxf, .step, .igs)
+            <input
+              type="file"
+              accept=".rdm,.dxf,.step,.stp,.igs,.iges"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.currentTarget.files?.[0];
+                if (file !== undefined) {
+                  onImportFile?.(file);
+                  onClose();
+                }
+                e.currentTarget.value = "";
+              }}
+            />
+          </label>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="rounded-sm border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+              onClick={() => {
+                void saveToGallery(useProjectStore.getState().project);
+                onClose();
+              }}
+            >
+              <Trans>Enregistrer le projet courant</Trans>
+            </button>
+            {/* v1.6.0: header project menu `Exporter (.rdm)` surface. */}
+            <button
+              type="button"
+              className="rounded-sm border border-accent bg-accent-tint/50 px-2.5 py-1.5 text-[12px] font-semibold text-accent transition-colors hover:bg-accent-tint"
+              data-testid="gallery-export-rdm"
+              onClick={() => {
+                downloadText(
+                  `${project.name.replace(/[^\w-]+/g, "_")}.rdm`,
+                  JSON.stringify(project, null, 2),
+                  "application/json;charset=utf-8",
+                );
+                toast.info(t`Modèle .rdm exporté`);
+                void trackProductEvent("template_exported");
+                onClose();
+              }}
+            >
+              <Trans>Exporter (.rdm)</Trans>
+            </button>
+          </div>
+        </div>
     </StudioModal>
   );
 }

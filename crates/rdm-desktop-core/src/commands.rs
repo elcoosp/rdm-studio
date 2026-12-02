@@ -746,7 +746,10 @@ fn dispatch(
         "note_verify_bytes" => {
             let document = arg_bytes(endpoint, args, 0)?;
             let hash = rdm_api::export::project_fingerprint(&arg_json(endpoint, args, 1)?)?;
-            serialize(&rdm_note::integrity::verify_note(&document, &hash).is_ok())
+            serialize(&matches!(
+                rdm_note::integrity::verify_note(&document, &hash),
+                Ok(true)
+            ))
         }
         "note_revision_diff" => {
             let from: rdm_note::revisions::NoteSnapshot =

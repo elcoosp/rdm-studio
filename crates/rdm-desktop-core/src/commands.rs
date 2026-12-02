@@ -20,7 +20,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Relaxed;
 
-use rdm_api::support::{ApiFault, ApiResult};
+use rdm_api::support::{ApiFault, ApiFaultKind, ApiResult};
 use rdm_solver::progress::CancelToken;
 use rdm_solver::progress::ProgressSink;
 use serde_json::Value;
@@ -1035,7 +1035,7 @@ mod tests {
                 &cancel,
             )
             .unwrap_err();
-        assert_eq!(fault.kind, "cancelled");
+        assert_eq!(fault.kind, ApiFaultKind::Cancelled);
     }
 
     /// Wrapper so the test satisfies the `&dyn CancelToken` seam.

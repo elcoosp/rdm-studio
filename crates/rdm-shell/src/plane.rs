@@ -79,7 +79,8 @@ impl ElementKernel<6> for CstPlaneKernel {
         *k_e = [[0.0_f64; 6]; 6];
         // Constant flattened B (3×6) over the element.
         // Signed doubled area for correct orientation handling in B matrix.
-        let doubled = (self.coords[1][0] - self.coords[0][0]) * (self.coords[2][1] - self.coords[0][1])
+        let doubled = (self.coords[1][0] - self.coords[0][0])
+            * (self.coords[2][1] - self.coords[0][1])
             - (self.coords[2][0] - self.coords[0][0]) * (self.coords[1][1] - self.coords[0][1]);
         let bx = [
             self.coords[1][1] - self.coords[2][1],
@@ -129,7 +130,8 @@ impl ElementKernel<6> for CstPlaneKernel {
 
     fn recover_stress(&self, u_e: &[f64; 6]) -> MembraneStress {
         // Signed doubled area for correct orientation handling in B matrix.
-        let doubled = (self.coords[1][0] - self.coords[0][0]) * (self.coords[2][1] - self.coords[0][1])
+        let doubled = (self.coords[1][0] - self.coords[0][0])
+            * (self.coords[2][1] - self.coords[0][1])
             - (self.coords[2][0] - self.coords[0][0]) * (self.coords[1][1] - self.coords[0][1]);
         let bx = [
             self.coords[1][1] - self.coords[2][1],
@@ -216,9 +218,7 @@ impl LstPlaneKernel {
             let dy = actual[1] - expected[1];
             if (dx * dx + dy * dy).sqrt() > tol {
                 return Err(KernelError::Degenerate {
-                    message: format!(
-                        "LST mid-side node {i} deviates from straight edge midpoint"
-                    ),
+                    message: format!("LST mid-side node {i} deviates from straight edge midpoint"),
                 });
             }
         }
@@ -366,12 +366,19 @@ pub(crate) fn mat3_vec3(d: &[[f64; 3]; 3], v: &[f64; 3]) -> [f64; 3] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use approx::assert_abs_diff_eq;
     use crate::kernel::ElasticMaterial;
+    use approx::assert_abs_diff_eq;
 
     #[test]
     fn lst_lumped_mass_and_load_equal_rho_t_a_and_p_a() {
-        let coords = [[0., 0.], [1., 0.], [0., 1.], [0.5, 0.], [0.5, 0.5], [0., 0.5]];
+        let coords = [
+            [0., 0.],
+            [1., 0.],
+            [0., 1.],
+            [0.5, 0.],
+            [0.5, 0.5],
+            [0., 0.5],
+        ];
         let mat = ElasticMaterial {
             e: 210e9,
             nu: 0.3,

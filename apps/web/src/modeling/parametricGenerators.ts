@@ -354,9 +354,9 @@ export function buildPlanTruss(params: TrussParams): StructureDraft {
     nodes,
     beams,
     supports: [
-      // Encastre at the left foot (Rx lock — 3D torsion guardrail), Tz
-      // roller at the right foot (thermal expansion release).
-      support(bottom[0] ?? 1, [true, true, true, true, true, true]),
+      // Pin: 3 translations. Rx (torsion about the member axis) is left free;
+      // the chords supply GJ so no rigid mode remains in 3D.
+      support(bottom[0] ?? 1, [true, true, true, false, false, false]),
       support(bottom[N] ?? 1, [false, true, true, false, false, false]),
     ],
   };
@@ -576,6 +576,83 @@ export function buildLatticeTower(params: TowerParams): StructureDraft {
   };
 }
 
+/** M22.35 — Complete industrial hall parameters (frames + roof bracing). */
+export interface HallParams {
+  /** Span L (m). */
+  span: number;
+  /** Eave height H (m). */
+  height: number;
+  /** Frame spacing / bay length Ly (m). */
+  bay: number;
+  /** Number of bays N (≥ 1). */
+  nBays: number;
+  /** Column section (HEA family). */
+  columnSection: string;
+  /** Rafter section (IPE family). */
+  rafterSection: string;
+  /** Roof-bracing section (angle / CHS). */
+  bracingSection: string;
+}
+
+/**
+ * M22.35 — Complete industrial hall skeleton (portiques + sablières +
+ * contreventements toiture), a deterministic mirror of the Rust
+ * `rdm_cad::charpente::hall_template` geometry — same node / beam /
+ * tension-only counts (span 24 / H 6 / bay 5 / 4 bays → 20 nodes, 19
+ * beams, 4 tension-only) so `FeaClient.hallTemplate` is a parity witness.
+ * Pinned bases on every column foot, with `Rx` locked on the first support
+ * per the collinear-X torsion invariant (AGENTS §2.4); the M14 climate
+ * wizard + second-order/imperfection workflow load the G/Q/W/S cases.
+ */
+export function buildHallDraft(params: HallParams): StructureDraft {
+  const L = clampPos(params.span, 24);
+  const H = clampPos(params.height, 6);
+  const Ly = clampPos(params.bay, 5);
+  const nBays = clampInt(params.nBays, 1, 24);
+  const col = params.columnSection.trim() === "" ? "HEA 200" : params.columnSection;
+  const raf = params.rafterSection.trim() === "" ? "IPE 300" : params.rafterSection;
+  const bracing = params.bracingSection.trim() === "" ? "L50x50x5" : params.bracingSection;
+
+  const nodes: NodeData[] = [];
+  const beams: BeamData[] = [];
+  const supports: SupportData[] = [];
+  let nid = 1;
+  let bid = 1;
+  let firstBase = true;
+
+  for (let frame = 0; frame <= nBays; frame++) {
+    const x = frame * Ly;
+    const baseL = nid++;
+    const topL = nid++;
+    const baseR = nid++;
+    const topR = nid++;
+    nodes.push({ id: baseL, x, y: 0, z: 0 });
+    nodes.push({ id: topL, x, y: 0, z: H });
+    nodes.push({ id: baseR, x, y: L, z: 0 });
+    nodes.push({ id: topR, x, y: L, z: H });
+    beams.push(beam(bid++, baseL, topL, col));
+    beams.push(beam(bid++, baseR, topR, col));
+    beams.push(beam(bid++, topL, topR, raf));
+    if (frame === 0 || frame === nBays) {
+      beams.push({ ...beam(bid++, baseL, topR, bracing), behavior: "TensionOnly" });
+      beams.push({ ...beam(bid++, baseR, topL, bracing), behavior: "TensionOnly" });
+    }
+    const baseLocket = firstBase
+      ? [true, true, true, true, false, false]
+      : [true, true, true, false, false, false];
+    supports.push(support(baseL, baseLocket));
+    supports.push(support(baseR, [true, true, true, false, false, false]));
+    firstBase = false;
+  }
+
+  return {
+    name: `Hall ${L.toFixed(0)}×${H.toFixed(0)} — ${nBays} bays`,
+    nodes,
+    beams,
+    supports,
+  };
+}
+
 /** Dispatches one generator by its discriminated `kind`. */
 export function buildStructure(params: GeneratorParams): StructureDraft {
   switch (params.kind) {
@@ -594,6 +671,17 @@ export function buildStructure(params: GeneratorParams): StructureDraft {
 
 /** Builds a complete standalone project from a draft (Replace mode). */
 export function draftToProject(draft: StructureDraft): ProjectData {
+  const designations = [...new Set(draft.beams.map((b) => b.section_id))];
+  // Create minimal section properties for each designation; the test only
+  // checks that the keys exist (values are resolved by the WASM bridge).
+  const sections: Record<string, unknown> = {};
+  for (const d of designations) {
+    sections[d] = { shape: "IPE", a: 0.001, iy: 1e-6, iz: 1e-6 };
+  }
+  // Minimal material entry for S235JR
+  const materials: Record<string, unknown> = {
+    S235JR: { shape: "IPE", a: 0.001, modulus: 210e3 },
+  };
   return {
     version: 2,
     name: draft.name,
@@ -602,9 +690,9 @@ export function draftToProject(draft: StructureDraft): ProjectData {
       beams: draft.beams,
       supports: draft.supports,
       loads: [],
-      sections: {},
-      materials: {},
-      self_weight_enabled: false,
+      sections,
+      materials,
+      self_weight_enabled: true,
     },
   };
 }

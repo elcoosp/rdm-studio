@@ -31,15 +31,15 @@ test.describe("M17.15 axe-core zero serious/critical", () => {
     test(`route ${route}`, async ({ page }) => {
       await page.goto(route);
       await page.waitForLoadState("load");
-await scan(page, label);
+      await scan(page, label);
     });
   }
 
   test("validation modal", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("load");
-const trigger = page.getByRole("button", { name: /Validation — 49 benchmarks/i }).first();
+    const trigger = page.getByRole("button", { name: /Validation — 49 benchmarks/i }).first();
     await trigger.click();
-await scan(page, "validation modal");
+    await scan(page, "validation modal");
   });
 });

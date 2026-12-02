@@ -96,6 +96,7 @@ impl Demo {
                 rho: 7850.0,
                 fy: 235e6,
                 fu: 360e6,
+                alpha_t: 1.2e-5,
             },
         );
         structure.sections.insert(
@@ -842,9 +843,12 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             };
             let delta = solved.cases[0].1.displacements[6 + 2].abs();
             let inertia1 = 0.15 * 0.3_f64.powi(3) / 12.0;
-            // Member-average first order: between the prismatic bounds.
-            let mean_cubic = (2.0_f64.powi(4) - 1.0) / (4.0 * 1.0);
-            let inertia_eff = inertia1 * mean_cubic;
+            // MATH-08: flexibility-equivalent inertia `I_eq = 2·s²/(s+1)·I0`
+            // (s = 2 → 8/3). The former arithmetic mean `(s⁴−1)/(4(s−1))` = 3.75
+            // overestimated stiffness by ~40%; this assertion is updated to the
+            // corrected flexibility-equivalent the solver now uses.
+            let i_eq = 2.0 * 2.0_f64.powi(2) / (2.0 + 1.0);
+            let inertia_eff = inertia1 * i_eq;
             let expected = 5_000.0 * 3.0_f64.powi(3) / (3.0 * modulus * inertia_eff);
             out.push(score(
                 "R16",
@@ -1575,6 +1579,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     rho: 7850.0,
                     fy: 235e6,
                     fu: 360e6,
+                    alpha_t: 1.2e-5,
                 },
             );
             let step = 0.175_f64;
@@ -1636,6 +1641,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     rho: 7850.0,
                     fy: 235e6,
                     fu: 360e6,
+                    alpha_t: 1.2e-5,
                 },
             );
             s.sections.insert(
@@ -1833,6 +1839,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     rho: 7850.0,
                     fy: 235e6,
                     fu: 360e6,
+                    alpha_t: 1.2e-5,
                 },
             );
             s.sections.insert(
@@ -1931,6 +1938,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     rho: 7850.0,
                     fy: 235e6,
                     fu: 360e6,
+                    alpha_t: 1.2e-5,
                 },
             );
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
@@ -1989,6 +1997,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     rho: 7850.0,
                     fy: 235e6,
                     fu: 360e6,
+                    alpha_t: 1.2e-5,
                 },
             );
             s.sections.insert(
@@ -2080,6 +2089,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     rho: 7850.0,
                     fy: 235e6,
                     fu: 360e6,
+                    alpha_t: 1.2e-5,
                 },
             );
             let t = 0.01_f64;
@@ -2159,6 +2169,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     rho: 8_000.0 * g_doc / crate::stiffness::STANDARD_GRAVITY,
                     fy: 235e6,
                     fu: 360e6,
+                    alpha_t: 1.2e-5,
                 },
             );
             let d = 0.107_49_f64;

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { StatusBadge } from "@rdm-studio/ui/interior";
-import type { DocxBlock, DocxTable } from "@/export/docxExport";
 
 /**
  * M16.35 — «Semelles / Fondations» report chapter (HTML/PDF sheet +
@@ -278,41 +277,4 @@ export function FootingReportChapter(): React.ReactElement | null {
       })}
     </section>
   );
-}
-
-/** .docx payload blocks of the footing chapter (M11.3 table pattern). */
-export function footingDocxBlocks(): (DocxBlock | DocxTable)[] {
-  const session = getFootingSession();
-  if (session === null || session.designs.length === 0) {
-    return [];
-  }
-  const out: (DocxBlock | DocxTable)[] = [
-    { kind: "heading", text: "Semelles / Fondations" },
-    {
-      kind: "paragraph",
-      text: `Descente de charges et dimensionnement EC2/EC7 — ${session.label}. Réactions issues du solveur; pressions EN 1997-1 Annexe D, flexion et poinçonnement EN 1992-1-1.`,
-    },
-  ];
-  for (const design of session.designs) {
-    out.push({
-      kind: "table",
-      caption: `${design.name} — ${design.kind} ${fr(design.dims_m?.[0] ?? 0, 2)} × ${fr(
-        design.dims_m?.[1] ?? 0,
-        2,
-      )} × ${fr(design.dims_m?.[2] ?? 0, 2)} m · ${design.concrete} · V = ${fr(
-        design.volume_m3,
-        2,
-      )} m³ · acier ≈ ${fr(design.steel_mass_kg, 0)} kg`,
-      header: ["Clause", "Vérification", "Valeur", "Capacité", "η (%)", "Statut"],
-      rows: (design.utilisations ?? []).map((u) => [
-        u.clause,
-        u.check,
-        fr(u.value, 1),
-        fr(u.limit, 1),
-        fr(u.ratio * 100, 1),
-        u.ratio <= 1 ? "vérifié" : "NON VERIFIÉ",
-      ]),
-    });
-  }
-  return out;
 }

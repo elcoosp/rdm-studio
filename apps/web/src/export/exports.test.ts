@@ -223,7 +223,7 @@ describe("takumi-pdf report pipeline (M8/e1)", () => {
       qrPng,
     );
     expect(html).toContain("Rapport de calcul");
-    expect(html).toContain("eta = 1.020");
+    expect(html).toContain("η = 1.020");
 
     const renderer = new PdfRenderer();
     const pdf = await renderer.render(html, {
@@ -236,6 +236,10 @@ describe("takumi-pdf report pipeline (M8/e1)", () => {
         font("Inter", "inter-latin-700-normal.ttf", 700),
         font("JetBrains Mono", "jetbrains-mono-latin-400-normal.ttf", 400),
         font("JetBrains Mono", "jetbrains-mono-latin-600-normal.ttf", 600),
+        font("KaTeX_Main", "katex-main-400.ttf", 400),
+        font("KaTeX_Main", "katex-main-700.ttf", 700),
+        font("KaTeX_Math", "katex-math-400.ttf", 400),
+        font("KaTeX_Math", "katex-math-700.ttf", 700),
       ],
     });
     const magic = Buffer.from(pdf.slice(0, 5)).toString("latin1");

@@ -1071,6 +1071,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       loadFont("Inter", 700, "inter-latin-700-normal.ttf"),
       loadFont("JetBrains Mono", 400, "jetbrains-mono-latin-400-normal.ttf"),
       loadFont("JetBrains Mono", 600, "jetbrains-mono-latin-600-normal.ttf"),
+      loadFont("KaTeX_Main", 400, "katex-main-400.ttf"),
+      loadFont("KaTeX_Main", 700, "katex-main-700.ttf"),
+      loadFont("KaTeX_Math", 400, "katex-math-400.ttf"),
+      loadFont("KaTeX_Math", 700, "katex-math-700.ttf"),
     ]);
     const renderer = new PdfRenderer();
     const pdf = await renderer.render(request.html, {

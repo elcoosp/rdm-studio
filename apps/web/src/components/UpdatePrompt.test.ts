@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseHTML } from "linkedom";
 import { createRoot } from "react-dom/client";
 import { act, createElement, type ReactNode } from "react";
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+i18n.load("fr", {});
+i18n.activate("fr");
 
 vi.mock("@lingui/react/macro", () => ({
   Trans: ({ children }: { children: ReactNode }) => createElement("span", null, children),
@@ -130,7 +134,7 @@ function mountWithRealWorkbox(withInitialController: boolean) {
   const container = dom.window.document.getElementById("root")!;
   const root = createRoot(container);
   act(() => {
-    root.render(createElement(UpdatePrompt));
+    root.render(createElement(I18nProvider, { i18n }, createElement(UpdatePrompt)));
   });
 
   return {

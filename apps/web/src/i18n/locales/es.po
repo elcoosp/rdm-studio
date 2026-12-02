@@ -21,6 +21,10 @@ msgstr " Mécanisme à λ = {collapseLabel}"
 msgid ".docx téléchargé"
 msgstr ".docx téléchargé"
 
+#: src/components/M21StudioPanels.tsx
+msgid "({x}, {y}, {z}) m"
+msgstr ""
+
 #. placeholder {0}: template.name
 #. placeholder {1}: structure.beams.length
 #: src/components/ProjectGalleryModal.tsx
@@ -474,6 +478,7 @@ msgstr "Accueil"
 #: src/components/CompositeSectionStudio.tsx
 #: src/components/FootingStudioModal.tsx
 #: src/components/FoundationTablePanel.tsx
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "Acier"
 msgstr "Acero"
@@ -497,6 +502,14 @@ msgstr "Acier, inox, alu, bois, béton, boulons, feu"
 #: src/components/CadImportDialog.tsx
 msgid "Action annulable (Ctrl+Z)"
 msgstr "Action annulable (Ctrl+Z)"
+
+#: src/export/pdfBetChapters.ts
+msgid "Actions — Poids propres et charges d'exploitation"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Actions (EN 1990 / EN 1991)"
+msgstr ""
 
 #: src/components/OnboardingTour.tsx
 msgid "Actions & Combinaisons EN 1990"
@@ -538,6 +551,10 @@ msgstr "Activer Plan 2D & recalculer"
 msgid "Adresse / contact"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Adresse du chantier"
+msgstr ""
+
 #: src/components/StudioM12Panels.tsx
 msgid "affecter la sélection"
 msgstr "affecter la sélection"
@@ -545,6 +562,10 @@ msgstr "affecter la sélection"
 #: src/routes/_marketing/privacy.tsx
 msgid "Affirmation couverte"
 msgstr "Afirmación cubierta\""
+
+#: src/export/pdfBetChapters.ts
+msgid "Aire"
+msgstr ""
 
 #: src/components/StudioM12Panels.tsx
 msgid "Ajouter"
@@ -634,6 +655,10 @@ msgstr "Anchor: node {0}"
 msgid "Angle d'appui incliné α"
 msgstr "Angle d'appui incliné α"
 
+#: src/export/pdfBetChapters.ts
+msgid "Annexe — Traçabilité"
+msgstr ""
+
 #: src/components/SettingsPopover.tsx
 msgid "Annexe nationale"
 msgstr "Annexe nationale"
@@ -721,6 +746,7 @@ msgstr "Appliqués aux charges nodales et ponctuelles de travée du cas <0>{0}</
 
 #: src/components/FootingStudioModal.tsx
 #: src/components/FoundationTablePanel.tsx
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "Appui"
 msgstr "Support"
@@ -732,6 +758,10 @@ msgstr "Support (node)"
 #: src/routes/_studio/supports.tsx
 msgid "Appui élastique (k)"
 msgstr "Appui élastique (k)"
+
+#: src/export/pdfBetChapters.ts
+msgid "appuis"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Appuis 6 DDL RDM 7"
@@ -768,6 +798,10 @@ msgstr "Articuler les diagonales (barres de treillis)"
 #: src/viewport3d/PersistentStage.tsx
 msgid "Articuler N1/N2"
 msgstr "Articuler N1/N2"
+
+#: src/export/pdfBetChapters.ts
+msgid "Assemblages (EN 1993-1-8)"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Assemblages EC3-1-8"
@@ -821,12 +855,20 @@ msgstr "No support under this node — pick an existing support."
 msgid "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte. Seule la personnalisation marque blanche de vos résultats, notes PDF A4 et exports clients est proposée à 29 €/mois."
 msgstr "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte. Seule la personnalisation marque blanche de vos résultats, notes PDF A4 et exports clients est proposée à 29 €/mois."
 
+#: src/export/pdfBetChapters.ts
+msgid "Aucun calcul — lancer l'étape 4."
+msgstr ""
+
 #: src/components/ReviewPanel.tsx
 msgid "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire est signé (Ed25519) et lié à l'empreinte du modèle."
 msgstr "No comments yet — pick a node or member, then publish: the comment is Ed25519-signed and bound to the model hash."
 
 #: src/components/M21StudioPanels.tsx
-msgid "Aucun défaut détecté."
+#~ msgid "Aucun défaut détecté."
+#~ msgstr ""
+
+#: src/components/M21StudioPanels.tsx
+msgid "Aucun défaut topologique détecté."
 msgstr ""
 
 #: src/components/note/NoteExportPanel.tsx
@@ -851,6 +893,7 @@ msgid "Aucun résultat — lancez un calcul sur l'étape 4."
 msgstr "No results — run a solve on Step 4."
 
 #: src/components/CommandPalette.tsx
+#: src/export/pdfBetChapters.ts
 msgid "Aucun résultat."
 msgstr "Aucun résultat."
 
@@ -959,7 +1002,12 @@ msgstr "Auteur"
 msgid "Auto-découpe"
 msgstr "Auto-découpe"
 
+#: src/export/pdfBetChapters.ts
+#~ msgid "Auto-flambement EC3 (alpha_cr)"
+#~ msgstr ""
+
 #: src/components/M14Panels.tsx
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "Auto-flambement EC3 (α_cr)"
 msgstr "Auto-flambement EC3 (α_cr)"
@@ -981,8 +1029,13 @@ msgid "barre"
 msgstr "barra"
 
 #: src/components/DynamicsLensModal.tsx
+#: src/export/pdfBetChapters.ts
 msgid "Barre"
 msgstr "Barra"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Barre de commande CAO"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Barre de titre intégrée et raccourcis clavier unifiés sur poste de travail."
@@ -991,6 +1044,10 @@ msgstr ""
 #: src/routes/_studio/geometry.tsx
 msgid "Barre de treillis (articuler N1/N2)"
 msgstr "Barre de treillis (articuler N1/N2)"
+
+#: src/export/pdfBetChapters.ts
+msgid "barres"
+msgstr ""
 
 #: src/components/CommandPalette.tsx
 msgid "Basculer FR / EN"
@@ -1011,6 +1068,10 @@ msgstr "Basculez entre combinaisons ELU/ELS : tous les diagrammes se recalculent
 #: src/components/DynamicsLensModal.tsx
 msgid "Base modale indisponible — lancez un calcul sur l'étape 4."
 msgstr "Modal basis unavailable — run a solve on Step 4."
+
+#: src/export/pdfBetChapters.ts
+msgid "Bases de calcul des structures"
+msgstr ""
 
 #: src/components/ValidationModal.tsx
 msgid "Benchmark"
@@ -1093,8 +1154,16 @@ msgstr "Branding enregistré"
 msgid "brouillon"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Brouillon"
+msgstr ""
+
 #: src/components/FeedbackModal.tsx
 msgid "Bug / Anomalie"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Bureau d'études (BET)"
 msgstr ""
 
 #: src/routes/_studio/geometry.tsx
@@ -1130,6 +1199,14 @@ msgstr "Calcul 3D & Vérification Eurocode 3"
 msgid "Calcul automatique de qp(z), coefficients cpe,10 parois/toitures et charges de neige μ1/μ2 injectées en kN/m."
 msgstr "Calcul automatique de qp(z), coefficients cpe,10 parois/toitures et charges de neige μ1/μ2 injectées en kN/m."
 
+#: src/export/pdfBetChapters.ts
+msgid "Calcul des assemblages"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Calcul des structures en acier — Bâtiments"
+msgstr ""
+
 #: src/components/CompositeSectionStudio.tsx
 #: src/components/Fem2dStudioModal.tsx
 #: src/routes/_studio/results.tsx
@@ -1142,6 +1219,10 @@ msgstr "Calcul en lot… ({progress} %)"
 
 #: src/routes/_studio/report.tsx
 msgid "Calcul exact en cours…"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Calcul géotechnique — Règles générales"
 msgstr ""
 
 #: src/routes/_studio/report.tsx
@@ -1209,6 +1290,7 @@ msgstr ""
 msgid "Cartouche, indices de révision, visa vérificateur et traçabilité G9 — chaque nombre du document résout vers le graphe de calcul."
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/loads.tsx
 msgid "Cas"
 msgstr "Cas"
@@ -1251,6 +1333,10 @@ msgstr "CGU & CGV"
 
 #: src/releases/userChangelog.ts
 msgid "Chaîne de justification complète"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Champ d'accélération az = {az} g"
 msgstr ""
 
 #: src/components/Fem2dStudioModal.tsx
@@ -1333,9 +1419,19 @@ msgstr ""
 msgid "Charge de neige s = μ1·Ce·Ct·sk"
 msgstr ""
 
+#. placeholder {0}: ld.node_id
+#: src/export/pdfBetChapters.ts
+msgid "Charge nodale sur N{0} : Fx = {fx} kN, Fy = {fy} kN, Fz = {fz} kN"
+msgstr ""
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Charge ponctuelle Fz (kN)"
 msgstr "Charge ponctuelle Fz (kN)"
+
+#. placeholder {0}: ld.beam_id
+#: src/export/pdfBetChapters.ts
+msgid "Charge ponctuelle sur P{0} (x/L = {ratio}) : Fy = {fy} kN, Fz = {fz} kN"
+msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "Charge q"
@@ -1344,6 +1440,11 @@ msgstr "Charge q"
 #: src/routes/_marketing/index.tsx
 msgid "Charge répartie (kN)"
 msgstr "Charge répartie (kN)"
+
+#. placeholder {0}: ld.beam_id
+#: src/export/pdfBetChapters.ts
+msgid "Charge répartie sur P{0} : q = {qs} .. {qe} kN/m"
+msgstr ""
 
 #: src/routes/_studio/geometry.tsx
 msgid "Charge surfacique"
@@ -1566,9 +1667,14 @@ msgstr "Cliquez une poutre pour la supprimer — Échap pour quitter"
 msgid "Cochez les DDL bloqués par appui. Les rotations libres laissent la flexion passer (rotule)."
 msgstr "Cochez les DDL bloqués par appui. Les rotations libres laissent la flexion passer (rotule)."
 
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/loads.tsx
 msgid "Code"
 msgstr "Code"
+
+#: src/export/pdfBetChapters.ts
+msgid "Coefficients partiels"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Coffre chiffré .rdmx & noyau natif Tauri"
@@ -1590,6 +1696,10 @@ msgstr "Paste the shared link (#k=…&e=…)"
 msgid "Colonnes de boulons"
 msgstr "Colonnes de boulons"
 
+#: src/export/pdfBetChapters.ts
+msgid "Comb."
+msgstr ""
+
 #: src/routes/_studio/results.tsx
 msgid "Combinaison affichée"
 msgstr "Combinaison affichée"
@@ -1609,6 +1719,10 @@ msgstr "Combinaison modale"
 #: src/releases/userChangelog.ts
 msgid "Combinaisons & ratios"
 msgstr "Combinaisons & ratios"
+
+#: src/export/pdfBetChapters.ts
+msgid "Combinaisons d'actions (EN 1990)"
+msgstr ""
 
 #: src/components/SettingsPopover.tsx
 #: src/routes/_studio/report.tsx
@@ -1645,6 +1759,10 @@ msgstr "Comparateur de scénarios"
 msgid "Comparer"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Complète"
+msgstr ""
+
 #: src/components/note/NoteChapters.tsx
 msgid "Complète (chaînes)"
 msgstr ""
@@ -1668,6 +1786,18 @@ msgstr "Composez plusieurs profilés (HEA + PLT…) : l'inertie équivalente est
 #: src/components/Fem2dStudioModal.tsx
 msgid "Concentration Kt (Kirsch)"
 msgstr "Concentration Kt (Kirsch)"
+
+#: src/export/pdfBetChapters.ts
+msgid "Conclusions"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Condition d'appui"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Conditions aux limites"
+msgstr ""
 
 #: src/components/OnboardingTour.tsx
 msgid "Conditions aux limites RDM 7"
@@ -1717,6 +1847,10 @@ msgstr ""
 #: src/components/DynamicsLensModal.tsx
 msgid "Conforme au pic"
 msgstr "Pass at peak"
+
+#: src/export/pdfBetChapters.ts
+msgid "Connectivité"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Consultez le 1er mode propre et les déformées modales."
@@ -1771,6 +1905,7 @@ msgid "Contrôlez la capacité portante au sol et le cisaillement de poinçonnem
 msgstr ""
 
 #: src/components/MovingLoadPanel.tsx
+#: src/export/pdfBetChapters.ts
 msgid "Convoi"
 msgstr "Convoi"
 
@@ -1829,6 +1964,7 @@ msgstr "Copy TSV"
 msgid "Coques & dalles"
 msgstr "Láminas y losas"
 
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 #: src/routes/_studio/results.tsx
 msgid "Coques & dalles — Moments Wood–Armer"
@@ -1898,8 +2034,21 @@ msgstr "Créez d'abord des barres."
 msgid "Créez une barre pour étudier les convois mobiles."
 msgstr "Créez une barre pour étudier les convois mobiles."
 
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "Critère"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Critère / Nœud de calcul"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Critère de vérification"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Critères contrôlés"
 msgstr ""
 
 #: src/routes/_studio/results.tsx
@@ -1976,10 +2125,19 @@ msgstr "Exaggerated deformation ×"
 msgid "Déformation plane"
 msgstr "Déformation plane"
 
+#: src/export/pdfBetChapters.ts
+#~ msgid "Déformation verticale maximale delta <= L/250"
+#~ msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Déformation verticale maximale δ ≤ L/250"
+msgstr ""
+
 #: src/components/OnboardingTour.tsx
 msgid "Déformée amplifiée, diagnostic de flambement/déversement, coupe 2D σvM, curseur x ∈ [0, L] à crans aimantés et diagrammes synchronisés."
 msgstr "Déformée amplifiée, diagnostic de flambement/déversement, coupe 2D σvM, curseur x ∈ [0, L] à crans aimantés et diagrammes synchronisés."
 
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "Déformée ELS"
 msgstr "Déformée ELS"
@@ -2012,6 +2170,15 @@ msgstr "Déplacement Inter-Étages"
 msgid "Déplacement inter-étages (ELS)"
 msgstr "Déplacement inter-étages (ELS)"
 
+#: src/export/pdfBetChapters.ts
+#~ msgid "Déplacement inter-étages (SLS d_r / h <= 1/300)"
+#~ msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Déplacement inter-étages (SLS d_r / h ≤ 1/300)"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "Déplacements extrêmes ELS"
 msgstr "Déplacements extrêmes ELS"
@@ -2052,6 +2219,10 @@ msgstr "Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en �
 msgid "Des nombres non tracés bloquent la note (onglet Export)."
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Descente de charges aux appuis selon l'EN 1997-1 : les efforts verticaux Rz, horizontaux Rx/Ry et moments d'encastrement Mx/My/Mz transmis aux fondations sont détaillés par combinaison ELU et ELS au chapitre Résultats."
+msgstr ""
+
 #. placeholder {0}: session.label
 #: src/export/footingReportChapter.tsx
 msgid "Descente de charges et dimensionnement EC2/EC7 — {0}. Réactions issues du solveur; pressions de calcul EN 1997-1 Annexe D, flexion et poinçonnement EN 1992-1-1."
@@ -2059,6 +2230,14 @@ msgstr "Descente de charges et dimensionnement EC2/EC7 — {0}. Réactions issue
 
 #: src/components/FeedbackModal.tsx
 msgid "Description & étapes de reproduction"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Description & intensité"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Description de l'ouvrage"
 msgstr ""
 
 #: src/releases/userChangelog.ts
@@ -2169,6 +2348,10 @@ msgstr "Dirección"
 msgid "Direction du vent"
 msgstr "Direction du vent"
 
+#: src/export/pdfBetChapters.ts
+msgid "Discrétisation : éléments finis poutres Euler-Bernoulli / Timoshenko 3D (6 DDL/nœud)."
+msgstr ""
+
 #: src/routes/_studio/geometry.tsx
 msgid "Discrétiser"
 msgstr "Discrétiser"
@@ -2192,6 +2375,10 @@ msgstr "Distance au bord (e₂)"
 #: src/components/ConnectionStudioModal.tsx
 msgid "Distance d'about (e₁)"
 msgstr "Distance d'about (e₁)"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Docteur"
+msgstr ""
 
 #: src/components/M21StudioPanels.tsx
 msgid "Docteur du modèle"
@@ -2273,6 +2460,10 @@ msgstr "Écosystème 3 applications & diagnostics pédagogiques"
 msgid "Écosystème documentaire"
 msgstr "Écosystème documentaire"
 
+#: src/export/pdfBetChapters.ts
+msgid "Édition"
+msgstr ""
+
 #: src/components/CommandPalette.tsx
 #: src/components/LicenseModal.tsx
 #: src/releases/userChangelog.ts
@@ -2309,6 +2500,10 @@ msgstr "Efforts internes (6 courbes)"
 msgid "Efforts internes 3D"
 msgstr "Efforts internes 3D"
 
+#: src/export/pdfBetChapters.ts
+msgid "Efforts internes 3D ELU"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Efforts internes N, V, T, M rendus en 3D avec signe réel (Z-up SI) et coloration par intensité."
 msgstr "Efforts internes N, V, T, M rendus en 3D avec signe réel (Z-up SI) et coloration par intensité."
@@ -2319,6 +2514,10 @@ msgstr "élastique"
 
 #: src/routes/_studio/results.tsx
 msgid "Elément"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "élément(s)"
 msgstr ""
 
 #: src/routes/_studio/report.tsx
@@ -2368,6 +2567,10 @@ msgstr "Hashing…"
 #: src/components/ReviewPanel.tsx
 msgid "Empreinte modèle"
 msgstr "Model hash"
+
+#: src/export/pdfBetChapters.ts
+msgid "EN 1990 – EN 1999 · 49 / 49 benchmarks analytiques RDM6/RDM7 · 0 octet cloud"
+msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "EN 1990 (combinaisons), EN 1991 (actions), EN 1993-1-1 (acier, vérifications 6.61/6.62 + C1), EN 1992 / 1995 / 1998 / 1999 pour béton, bois, alu et mixte. Les 49 benchmarks analytiques intégrés vérifient le solveur à chaque mise à jour."
@@ -2513,6 +2716,10 @@ msgstr "Étape 5"
 msgid "État dans l'URL"
 msgstr "État dans l'URL"
 
+#: src/export/pdfBetChapters.ts
+msgid "État limite"
+msgstr ""
+
 #: src/components/ValidationModal.tsx
 msgid "Eurocode 3"
 msgstr "Eurocode 3"
@@ -2546,7 +2753,11 @@ msgid "Ex. : Flèche maximale incorrecte sur console avec charge répartie"
 msgstr ""
 
 #: src/components/M21StudioPanels.tsx
-msgid "Exécuter"
+#~ msgid "Exécuter"
+#~ msgstr ""
+
+#: src/components/M21StudioPanels.tsx
+msgid "Exécuter la commande"
 msgstr ""
 
 #: src/releases/userChangelog.ts
@@ -2679,6 +2890,7 @@ msgid "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 msgstr "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 
 #: src/components/CadToolbar.tsx
+#: src/components/M21StudioPanels.tsx
 msgid "Fermer"
 msgstr "Fermer"
 
@@ -2709,6 +2921,10 @@ msgstr ""
 
 #: src/components/note/NoteRevisionsPanel.tsx
 msgid "Figer un indice de révision (A, B, C…)"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Figure 1 — Vue 3D du modèle structurel, profilés et conditions d'appuis"
 msgstr ""
 
 #: src/components/CadImportDialog.tsx
@@ -2787,6 +3003,10 @@ msgstr "fonctionne entièrement sur votre poste."
 msgid "Fondations"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Fondations et descente de charges"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Format .rdm"
 msgstr "Format .rdm"
@@ -2807,12 +3027,20 @@ msgstr "Formulaire de charge"
 msgid "Formule"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Formule réglementaire"
+msgstr ""
+
 #: src/i18n/directorCatalog.ts
 msgid "Formules détaillées EN 1993-1-1 §6.61 / §6.62"
 msgstr ""
 
 #: src/components/EncryptProjectModal.tsx
 msgid "Fort"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Fréquences propres (EN 1998-1 §3.2.4)"
 msgstr ""
 
 #: src/routes/_studio/report.tsx
@@ -2872,6 +3100,10 @@ msgstr "Galet (kN)"
 #: src/routes/_marketing/privacy.tsx
 msgid "Garanties zéro fuite"
 msgstr "Garantías de cero fugas\""
+
+#: src/export/pdfBetChapters.ts
+msgid "Généralités et hypothèses"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Générateur de rapport"
@@ -3007,6 +3239,7 @@ msgid "Graine"
 msgstr "Seed"
 
 #: src/components/trace/WhyDrawer.tsx
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "Grandeur"
 msgstr "Grandeur"
@@ -3022,6 +3255,10 @@ msgstr ""
 #: src/releases/userChangelog.ts
 #~ msgid "Graphe de calcul traçable, Note BET PDF/A & Visa Ed25519"
 #~ msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Graphe de traçabilité validé (0 violation G9 — chaque valeur est reliée à sa clause Eurocode)."
+msgstr ""
 
 #: src/components/LicenseModal.tsx
 msgid "Gratuit — illimité"
@@ -3077,6 +3314,10 @@ msgstr "Hauteur b (mm)"
 #: src/components/ProjectGalleryModal.tsx
 msgid "Hauteur H (m)"
 msgstr "Hauteur H (m)"
+
+#: src/export/pdfBetChapters.ts
+msgid "Historique des indices"
+msgstr ""
 
 #: src/components/WhatsNewModal.tsx
 msgid "Historique des versions, nouveautés ingénierie & visites guidées"
@@ -3157,6 +3398,15 @@ msgstr "Inactif (comprimé)"
 #. placeholder {0}: chapter.label
 #: src/routes/_studio/report.tsx
 msgid "Inclure {0}"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "inclus"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+#: src/export/pdfTakumiReport.tsx
+msgid "Ind."
 msgstr ""
 
 #: src/components/note/NoteRevisionsPanel.tsx
@@ -3272,6 +3522,10 @@ msgstr "Incorpore su logotipo y las firmas de ingeniero y revisor en la memoria 
 msgid "Interdiction réseau au niveau du noyau"
 msgstr "Prohibición de red a nivel de kernel\""
 
+#: src/export/pdfBetChapters.ts
+msgid "Intitulé normatif"
+msgstr ""
+
 #: src/components/CommandPalette.tsx
 msgid "Inverser la sélection"
 msgstr "Inverser la sélection"
@@ -3303,6 +3557,10 @@ msgstr "Journal des nouveautés & partage #p="
 #: src/components/ReviewPanel.tsx
 msgid "JSON illisible."
 msgstr "Unreadable JSON."
+
+#: src/export/pdfBetChapters.ts
+msgid "kN, m, mm, MPa — repère global Z ascendant (g = 9,81 m/s²)"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "L'action proposée corrige le modèle (appui manquant, section indéfinie…) immédiatement."
@@ -3569,6 +3827,10 @@ msgstr ""
 msgid "Liaisons (RDM 7)"
 msgstr "Liaisons (RDM 7)"
 
+#: src/export/pdfBetChapters.ts
+msgid "Libre"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Licence"
 msgstr "Licence"
@@ -3585,6 +3847,10 @@ msgstr "Licence Offline Pro"
 #: src/routes/_studio/report.tsx
 msgid "Lien chiffré"
 msgstr "Encrypted link"
+
+#: src/export/pdfTakumiReport.tsx
+msgid "Lien interactif 3D & contrôle d'intégrité"
+msgstr ""
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Lien sans charge utile #k=…&e=…"
@@ -3609,6 +3875,10 @@ msgstr "Limite de drift"
 #: src/routes/_studio/results.tsx
 msgid "Limite de flèche ELS"
 msgstr "Limite de flèche ELS"
+
+#: src/export/pdfBetChapters.ts
+msgid "limite L/250"
+msgstr ""
 
 #: src/i18n/directorCatalog.ts
 msgid "Lire My, Vz et N exacts à la section critique"
@@ -3654,6 +3924,10 @@ msgstr ""
 msgid "Longueur de soudure"
 msgstr "Longueur de soudure"
 
+#: src/export/pdfBetChapters.ts
+msgid "Longueur L (m)"
+msgstr ""
+
 #: src/routes/_studio/geometry.tsx
 msgid "Longueurs de flambement"
 msgstr "Longueurs de flambement"
@@ -3694,6 +3968,14 @@ msgstr ""
 msgid "Maintien latéral mi-travée (kz = 0,5)"
 msgstr "Maintien latéral mi-travée (kz = 0,5)"
 
+#: src/export/pdfBetChapters.ts
+msgid "Maître d'œuvre (MOE)"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Maître d'ouvrage (MOA)"
+msgstr ""
+
 #: src/routes/_marketing/privacy.tsx
 msgid "Manifeste de mise à jour signé à importer manuellement, jamais consulté automatiquement"
 msgstr "Manifiesto de actualización firmado importado manualmente, nunca consultado automáticamente\""
@@ -3706,6 +3988,7 @@ msgstr "Masquer"
 msgid "Masquer ce commentaire"
 msgstr "Hide this comment"
 
+#: src/components/M21StudioPanels.tsx
 #: src/components/ScenarioCompareModal.tsx
 #: src/routes/_marketing/index.tsx
 msgid "Masse"
@@ -3717,6 +4000,10 @@ msgstr "Masse"
 #: src/components/OptimizerModal.tsx
 msgid "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
 msgstr "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
+
+#: src/export/pdfBetChapters.ts
+msgid "Masse totale acier"
+msgstr ""
 
 #: src/components/M21StudioPanels.tsx
 msgid "Masse totale nomenclature"
@@ -3731,6 +4018,7 @@ msgid "Masses modales effectives (EN 1998-1 §4.3.3.3)"
 msgstr "Masses modales effectives (EN 1998-1 §4.3.3.3)"
 
 #: src/components/Fem2dStudioModal.tsx
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/geometry.tsx
 msgid "Matériau"
 msgstr "Matériau"
@@ -3755,6 +4043,10 @@ msgstr "Matériau personnalisé"
 #: src/components/StudioM12Panels.tsx
 msgid "Matériau personnalisé…"
 msgstr "Matériau personnalisé…"
+
+#: src/export/pdfBetChapters.ts
+msgid "Matériaux"
+msgstr ""
 
 #: src/routes/_studio/supports.tsx
 msgid "Matrice 6 DDL des appuis"
@@ -3838,6 +4130,7 @@ msgid "Modales flottantes portalisées, contrôles segmentés adaptatifs, cube d
 msgstr ""
 
 #: src/components/AdvancedPanels.tsx
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "Mode"
 msgstr "Mode"
@@ -3885,6 +4178,10 @@ msgstr "Modèle chargé : {0}"
 msgid "Modèle compacté : {0} poutre(s) découpée(s), {1} nœud(s) fusionné(s)"
 msgstr "Modèle compacté : {0} poutre(s) découpée(s), {1} nœud(s) fusionné(s)"
 
+#: src/export/pdfBetChapters.ts
+msgid "Modèle de calcul"
+msgstr ""
+
 #: src/routes/_marketing/index.tsx
 msgid "Modèle du hero"
 msgstr "Modèle du hero"
@@ -3892,6 +4189,10 @@ msgstr "Modèle du hero"
 #: src/components/M14Panels.tsx
 msgid "Modèle indisponible — vérifiez les appuis."
 msgstr "Modèle indisponible — vérifiez les appuis."
+
+#: src/export/pdfTakumiReport.tsx
+msgid "Modèle modifié — relancer le calcul"
+msgstr ""
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Modèle rejeté par la validation Valibot."
@@ -3977,6 +4278,10 @@ msgstr "N"
 msgid "Nappe (m)"
 msgstr "Water table (m)"
 
+#: src/export/pdfBetChapters.ts
+msgid "Nature"
+msgstr ""
+
 #: src/routes/_marketing/index.tsx
 msgid "Naval, levage & dynamique"
 msgstr "Naval, levage & dynamique"
@@ -4003,6 +4308,7 @@ msgid "nœud"
 msgstr "nudo"
 
 #: src/components/M14Panels.tsx
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/loads.tsx
 #: src/routes/_studio/supports.tsx
 msgid "Nœud"
@@ -4013,6 +4319,7 @@ msgid "Nœud sélectionné"
 msgstr "Nœud sélectionné"
 
 #: src/components/trace/WhyDrawer.tsx
+#: src/export/pdfBetChapters.ts
 msgid "nœuds"
 msgstr ""
 
@@ -4060,17 +4367,38 @@ msgstr "Nommez un groupe (ex. Poteaux) : l'optimiseur EC3 choisit UN profilé un
 msgid "non"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "non inclus"
+msgstr ""
+
 #: src/components/ValidationModal.tsx
 msgid "Non validé"
 msgstr "Non validé"
 
+#: src/export/pdfBetChapters.ts
+msgid "Non vérifié"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "NON VÉRIFIÉ"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "NON VÉRIFIÉ — RENFORCEMENT REQUIS"
 msgstr ""
 
 #: src/components/ClimaticLoadsModal.tsx
 msgid "Non-drangé (μ1 | μ1)"
 msgstr "Non-drangé (μ1 | μ1)"
+
+#: src/export/pdfBetChapters.ts
+#~ msgid "Non-sway (alpha_cr >= 10)"
+#~ msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Non-sway (α_cr ≥ 10)"
+msgstr ""
 
 #: src/components/M14Panels.tsx
 #: src/routes/_studio/report.tsx
@@ -4081,6 +4409,10 @@ msgstr "Non-sway (αcr ≥ 10)"
 msgid "Non. La clé RDM-PRO- est vérifiée localement : une licence perpétuelle reste active sans connexion. L'édition Pro ajoute le branding du bureau d'études sur les notes de calcul, le multi-matériaux étendu et le BIM IFC4 / SAF."
 msgstr "Non. La clé RDM-PRO- est vérifiée localement : une licence perpétuelle reste active sans connexion. L'édition Pro ajoute le branding du bureau d'études sur les notes de calcul, le multi-matériaux étendu et le BIM IFC4 / SAF."
 
+#: src/export/pdfBetChapters.ts
+msgid "Normatif"
+msgstr ""
+
 #: src/components/SettingsPopover.tsx
 msgid "Normative settings"
 msgstr "Normative settings"
@@ -4089,9 +4421,17 @@ msgstr "Normative settings"
 msgid "Norme"
 msgstr "Norme"
 
+#: src/export/pdfBetChapters.ts
+msgid "Norme européenne Eurocode"
+msgstr ""
+
 #: src/routes/_studio/report.tsx
 msgid "Normes"
 msgstr "Normes"
+
+#: src/export/pdfBetChapters.ts
+msgid "Normes et référentiel"
+msgstr ""
 
 #: src/components/note/NoteExportPanel.tsx
 msgid "Note .docx"
@@ -4180,6 +4520,10 @@ msgstr ""
 
 #: src/routes/_studio/geometry.tsx
 msgid "Nouvelle surface"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Nuance"
 msgstr ""
 
 #: src/components/CompositeSectionStudio.tsx
@@ -4504,9 +4848,17 @@ msgstr "PDF vectoriel Takumi, .docx structuré, CSV Excel, maquette 3D HTML auto
 msgid "PDF/A téléchargé"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Périmètre & validation"
+msgstr ""
+
 #: src/routes/_studio/report.tsx
 msgid "Périmètre normatif"
 msgstr "Périmètre normatif"
+
+#: src/export/pdfBetChapters.ts
+msgid "Permanente"
+msgstr ""
 
 #: src/components/FamilyPills.tsx
 #: src/components/MovingLoadPanel.tsx
@@ -4615,13 +4967,21 @@ msgstr "Poids propre automatique"
 msgid "Poids propre automatique (1g −Z)"
 msgstr "Poids propre automatique (1g −Z)"
 
+#: src/export/pdfBetChapters.ts
+#~ msgid "Poids propre automatique des profilés acier (rho = 7 850 kg/m³)"
+#~ msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Poids propre automatique des profilés acier (ρ = 7 850 kg/m³)"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Poids propre, auto-élevage de scénarios et champs d'accélération 3 axes sur chaque cas."
 msgstr "Poids propre, auto-élevage de scénarios et champs d'accélération 3 axes sur chaque cas."
 
 #: src/components/M21StudioPanels.tsx
-msgid "Point résolu : ({x}, {y}, {z}) m"
-msgstr ""
+#~ msgid "Point résolu : ({x}, {y}, {z}) m"
+#~ msgstr ""
 
 #: src/routes/_marketing/legal.tsx
 msgid "Politique de confidentialité détaillée et preuve automatisée « zéro fuite » : voir la page <0>Confidentialité — aucune donnée ne quitte cette machine</0>."
@@ -4689,8 +5049,8 @@ msgstr "pour toujours — 100 % des calculs sans bridage"
 
 #: src/components/trace/WhyDrawer.tsx
 #: src/routes/_studio/report.tsx
-msgid "Pourquoi ?"
-msgstr ""
+#~ msgid "Pourquoi ?"
+#~ msgstr ""
 
 #: src/routes/_studio/report.tsx
 #: src/routes/_studio/results.tsx
@@ -4796,6 +5156,7 @@ msgstr "Productivité clavier ⌘K"
 msgid "Produit"
 msgstr "Produit"
 
+#: src/components/M21StudioPanels.tsx
 #: src/routes/_studio/report.tsx
 msgid "Profil"
 msgstr "Profile"
@@ -4805,6 +5166,7 @@ msgid "Profil BET pré-rempli depuis la licence (hors-ligne, zéro cloud)."
 msgstr ""
 
 #: src/components/CompositeSectionStudio.tsx
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/geometry.tsx
 msgid "Profilé"
 msgstr "Profilé"
@@ -4826,6 +5188,7 @@ msgid "Profils utilisés"
 msgstr "Profils utilisés"
 
 #: src/components/note/BetNoteStudio.tsx
+#: src/export/pdfBetChapters.ts
 msgid "Projet"
 msgstr ""
 
@@ -4868,6 +5231,10 @@ msgstr "Pushover plastique (EN 1998-1)"
 #: src/routes/_studio/loads.tsx
 msgid "Q"
 msgstr "Q"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Qté"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Qualité — angle min"
@@ -4925,6 +5292,10 @@ msgstr ""
 msgid "Rapport d'acceptation EN 1998-1 §3.2.3.1.2"
 msgstr "EN 1998-1 §3.2.3.1.2 acceptance report"
 
+#: src/export/pdfTakumiReport.tsx
+msgid "Rapport de calcul"
+msgstr ""
+
 #: src/routes/_studio/results.tsx
 msgid "Rapport PDF"
 msgstr "Rapport PDF"
@@ -4937,6 +5308,7 @@ msgstr "Rapport vectoriel A4"
 msgid "RDM & Stabilité"
 msgstr "RDM & Stabilité"
 
+#: src/export/pdfTakumiReport.tsx
 #: src/routes/_studio/report.tsx
 msgid "RDM Studio — Édition Open Source"
 msgstr "RDM Studio — Édition Open Source"
@@ -5009,12 +5381,20 @@ msgstr ""
 msgid "Rédacteur"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Rédacteur / Vérificateur"
+msgstr ""
+
 #: src/components/OptimizerModal.tsx
 msgid "Réduire la portée ou ajouter un appui"
 msgstr "Réduire la portée ou ajouter un appui"
 
 #: src/components/note/BetNoteStudio.tsx
 msgid "Référence"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Référence / Indice"
 msgstr ""
 
 #: src/components/note/NoteChapters.tsx
@@ -5129,6 +5509,14 @@ msgstr "Réponse"
 msgid "Réponse combinée ({0})"
 msgstr "Réponse combinée ({0})"
 
+#: src/export/pdfBetChapters.ts
+#~ msgid "Résistance des sections & flambement (eta <= 1,00)"
+#~ msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Résistance des sections & flambement (η ≤ 1,00)"
+msgstr ""
+
 #: src/routes/_studio/results.tsx
 msgid "Résistances EN 1993-1-1"
 msgstr "Résistances EN 1993-1-1"
@@ -5174,8 +5562,16 @@ msgstr "Résultantes globales"
 msgid "Résultats"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Résultats — Réactions d'appuis ELU & ELS (kN / kN·m)"
+msgstr ""
+
 #: src/routes/_studio/report.tsx
 msgid "Résultats & enveloppes"
+msgstr ""
+
+#: src/export/pdfTakumiReport.tsx
+msgid "Résultats à jour"
 msgstr ""
 
 #: src/routes/_studio/results.tsx
@@ -5224,8 +5620,8 @@ msgid "Rust + WASM · < 20 ms"
 msgstr "Rust + WASM · < 20 ms"
 
 #: src/components/M21StudioPanels.tsx
-msgid "Saisie invalide — le séparateur décimal est le point."
-msgstr ""
+#~ msgid "Saisie invalide — le séparateur décimal est le point."
+#~ msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "sans engagement — marque blanche sur résultats & exports"
@@ -5280,6 +5676,10 @@ msgstr "Sections construites résolues nativement par le solveur WASM — mécan
 #: src/components/CompositeSectionStudio.tsx
 msgid "Sections droites — mécanique exacte EN 1993-1-1"
 msgstr "Sections droites — mécanique exacte EN 1993-1-1"
+
+#: src/export/pdfBetChapters.ts
+msgid "Sections droites composées"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Sections Droites Composées"
@@ -5534,6 +5934,7 @@ msgstr "Statistiques d'usage anonymes (sans cookie)"
 #: src/components/FoundationTablePanel.tsx
 #: src/components/ValidationModal.tsx
 #: src/export/footingReportChapter.tsx
+#: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 #: src/routes/_studio/results.tsx
 msgid "Statut"
@@ -5542,6 +5943,10 @@ msgstr "Statut"
 #: src/components/ProjectGalleryModal.tsx
 msgid "Structure paramétrique générée"
 msgstr "Structure paramétrique générée"
+
+#: src/export/pdfBetChapters.ts
+msgid "STRUCTURE VÉRIFIÉE (EN 1993-1-1)"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Studio Assemblages"
@@ -5691,7 +6096,12 @@ msgstr ""
 msgid "Surface #{0}"
 msgstr ""
 
+#: src/components/M21StudioPanels.tsx
+msgid "Syntaxe invalide (point décimal requis)"
+msgstr ""
+
 #: src/components/note/NoteChapters.tsx
+#: src/export/pdfBetChapters.ts
 msgid "Synthèse"
 msgstr ""
 
@@ -5764,6 +6174,14 @@ msgstr "Taux EC3 η"
 msgid "Taux max"
 msgstr "Taux max"
 
+#: src/export/pdfBetChapters.ts
+msgid "Taux max assemblage"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Taux maximal global"
+msgstr ""
+
 #: src/components/FeedbackModal.tsx
 msgid "Télécharger .rdm-bug.json"
 msgstr ""
@@ -5811,6 +6229,10 @@ msgstr "Prueba\""
 
 #: src/components/note/NoteChapters.tsx
 msgid "Texte du bloc libre"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Texte libre — hors traçabilité"
 msgstr ""
 
 #: src/components/Fem2dStudioModal.tsx
@@ -5987,6 +6409,10 @@ msgstr "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10
 msgid "Une nouvelle version est disponible."
 msgstr "Une nouvelle version est disponible."
 
+#: src/export/pdfBetChapters.ts
+msgid "Unités & conventions"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Unités SI strictes"
 msgstr "Unités SI strictes"
@@ -6024,6 +6450,10 @@ msgstr "v (mm/s)"
 msgid "Valeur"
 msgstr "Valeur"
 
+#: src/export/pdfBetChapters.ts
+msgid "Valeur / eta"
+msgstr ""
+
 #: src/components/CadToolbar.tsx
 msgid "Valeur unitaire"
 msgstr "Valeur unitaire"
@@ -6060,6 +6490,10 @@ msgstr "Vent — EN 1991-1-4"
 msgid "Vente. Les commandes d'abonnement mensuel Branding Bureau d'Études sont conclues directement avec l'éditeur au moment de l'ouverture de la boutique ; le droit de rétractation de 14 jours s'applique aux consommateurs pour tout contenu numérique non encore activé, conformément aux articles L221-18 et suivants du Code de la consommation. Les clés activées avant la rétractation donnent lieu à un remboursement au prorata des fonctions déjà utilisées."
 msgstr "Vente. Les commandes d'abonnement mensuel Branding Bureau d'Études sont conclues directement avec l'éditeur au moment de l'ouverture de la boutique ; le droit de rétractation de 14 jours s'applique aux consommateurs pour tout contenu numérique non encore activé, conformément aux articles L221-18 et suivants du Code de la consommation. Les clés activées avant la rétractation donnent lieu à un remboursement au prorata des fonctions déjà utilisées."
 
+#: src/export/pdfBetChapters.ts
+msgid "Verdict"
+msgstr ""
+
 #: src/components/LicenseModal.tsx
 #: src/routes/_studio/report.tsx
 msgid "Vérificateur"
@@ -6085,6 +6519,10 @@ msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifi
 
 #: src/i18n/directorCatalog.ts
 msgid "Vérification de portance et poinçonnement"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Vérification des assemblages boulonnés (classe 8.8 / 10.9) et soudés (cordons d'angle a >= 4 mm) selon l'EN 1993-1-8 : cisaillement des boulons (§3.6.1), pression diamétrale, résistance des platines d'about (§6.2.6) et rigidité rotationnelle."
 msgstr ""
 
 #: src/routes/_studio/results.tsx
@@ -6123,6 +6561,10 @@ msgstr "Clause-by-clause verification"
 msgid "Vérification par un service informatique"
 msgstr "Verificación por el departamento de TI\""
 
+#: src/export/pdfTakumiReport.tsx
+msgid "Vérification réglementaire Eurocodes EN 1990 / EN 1993-1-1 — Indice"
+msgstr ""
+
 #: src/components/DynamicsLensModal.tsx
 msgid "Vérifications des barres aux pics (EN 1993-1-1)"
 msgstr "Member checks on peaks (EN 1993-1-1)"
@@ -6139,12 +6581,20 @@ msgstr "Vérifications EC3"
 msgid "Vérifications EC3 / EC2 / EC5 / EC9"
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "Vérifications ELU / ELS"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Vérifications réglementaires béton, bois GL24h, aluminium 6082-T6 et feu R60."
 msgstr "Vérifications réglementaires béton, bois GL24h, aluminium 6082-T6 et feu R60."
 
 #: src/routes/_studio/report.tsx
 msgid "vérifié"
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Vérifié"
 msgstr ""
 
 #: src/i18n/directorCatalog.ts
@@ -6211,6 +6661,14 @@ msgstr ""
 
 #: src/viewport3d/SurfaceContourLegend.tsx
 msgid "VM sup."
+msgstr ""
+
+#: src/export/pdfBetChapters.ts
+#~ msgid "Voilement de portique (alpha_cr < 10)"
+#~ msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "Voilement de portique (α_cr < 10)"
 msgstr ""
 
 #: src/components/M14Panels.tsx

@@ -237,8 +237,8 @@ export function WhyDrawer({
       }}
       title={
         target?.beamId !== null && target?.beamId !== undefined
-          ? `Pourquoi ? — P${target.beamId}`
-          : t`Pourquoi ?`
+          ? `? — P${target.beamId}`
+          : "?"
       }
       subtitle={t`Traçabilité complète du nombre cliqué (graphe de calcul)`}
       icon={<FileSearch size={16} strokeWidth={1.5} aria-hidden />}

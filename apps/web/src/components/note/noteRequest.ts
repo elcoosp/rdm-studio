@@ -10,6 +10,8 @@ import {
   feaClient,
   type GraphDto,
   type NoteSnapshotDto,
+  getLastModalReport,
+  type ModalReport,
   type SolveReport,
 } from "@/wasmBridge/workerClient";
 
@@ -247,6 +249,11 @@ export async function buildNoteRequest(
   for (const entry of settings.freeTexts) {
     (freeTexts[entry.chapter] ??= []).push(entry.text);
   }
+  for (const cs of project.structure.custom_sections ?? []) {
+    (freeTexts.description_ouvrage ??= []).push(
+      `Section composée ${cs.name} — acier ${cs.grade} (${cs.elements.length} élément(s))`,
+    );
+  }
   // M20.19 — the live 3D view rides the note as a print-resolution figure.
   const figures: { png: number[]; caption: string; alt_text: string; width_mm: number }[] = [];
   if (stagePngDataUrl !== null) {
@@ -346,6 +353,11 @@ export async function buildLiveNoteRequest(): Promise<string> {
 export async function renderNoteBytes(
   format: "docx" | "pdf",
   requestJson: string,
+  options?: {
+    qrPng?: { src: string; data: Uint8Array };
+    shareUrl?: string;
+    modal?: ModalReport | null;
+  },
 ): Promise<Uint8Array> {
   if (format === "docx") {
     return feaClient.noteDocument("note_generate_docx", requestJson);
@@ -359,11 +371,15 @@ export async function renderNoteBytes(
   const { html, images } = buildReportHtml(
     project,
     report,
-    { shareUrl: typeof window !== "undefined" ? window.location.href : "", fresh: report !== null },
-    undefined,
+    {
+      shareUrl: options?.shareUrl ?? (typeof window !== "undefined" ? window.location.href : ""),
+      fresh: report !== null,
+    },
+    options?.qrPng,
     stagePng,
     {
       watermark: useLicenseStore.getState().tier !== "pro",
+      modal: options?.modal ?? getLastModalReport(),
       firmLogoDataUrl: useLicenseStore.getState().firmLogoDataUrl,
       noteRequestJson: requestJson,
     },

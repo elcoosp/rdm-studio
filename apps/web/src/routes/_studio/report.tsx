@@ -33,9 +33,8 @@ import {
   useLastReport,
 } from "@/wasmBridge/workerClient";
 import { buildReportHtml } from "@/export/pdfTakumiReport";
-import { downloadDocx, type DocxBlock, type DocxTable, type CoverMeta } from "@/export/docxExport";
-// M16.35: footing chapter (session registry + docx blocks) — module NEW file.
-import { FootingReportChapter, footingDocxBlocks } from "@/export/footingReportChapter";
+import { FootingReportChapter } from "@/export/footingReportChapter";
+import { buildLiveNoteRequest, renderNoteBytes } from "@/components/note/noteRequest";
 import type {
   AutoBucklingReport,
   CompositeSectionResult,
@@ -288,20 +287,12 @@ function ReportPage() {
         : undefined;
       // v1.6.0: live 3D snapshot from the persistent stage (hidden on
       // Step 5 but still rendering — captureViewportPng stays available).
-      const snapshot = captureViewportPng();
-      const stagePng =
-        snapshot !== null
-          ? { src: "stage-3d.png", data: await dataUrlToBytes(snapshot) }
-          : undefined;
-      const { html, images } = buildReportHtml(
-        project,
-        report,
-        { shareUrl, fresh: true },
+      const requestJson = await buildLiveNoteRequest();
+      const pdf = await renderNoteBytes("pdf", requestJson, {
         qrPng,
-        stagePng,
-        { watermark: licenseTier === "free", modal: getLastModalReport(), firmLogoDataUrl },
-      );
-      const pdf = await feaClient.renderReportPdf(html, images);
+        shareUrl,
+        modal: getLastModalReport(),
+      });
       downloadBytes(`${project.name.replace(/[^\w-]+/g, "_")}-rapport.pdf`, pdf);
       void trackProductEvent("export_completed", { format: "pdf" });
       setHasExported(true);
@@ -1493,7 +1484,7 @@ function ReportTables() {
                   })
                 }
               >
-                {t`Pourquoi ?`}
+                ?
               </button>
             );
           },
@@ -1534,7 +1525,7 @@ function ReportTables() {
                   })
                 }
               >
-                {t`Pourquoi ?`}
+                ?
               </button>
             );
           },
@@ -1708,233 +1699,18 @@ function ReportBuilder({
     });
   };
 
-  const blocks = (): (DocxBlock | DocxTable)[] => {
-    const out: (DocxBlock | DocxTable)[] = [];
-    const enabled = new Set(chapters.filter((c) => c.on).map((c) => c.id));
-    const uls = report?.combinations?.find((c) => c.kind === "ULS");
-    const sls = report?.combinations?.find((c) => c.kind === "SLS");
-    const beamById = new Map(project.structure.beams.map((b) => [b.id, b]));
-    for (const chapter of chapters.filter((c) => c.on)) {
-      out.push({ kind: "heading", text: chapter.label });
-      const suffix = language === "en" ? " (EN output)" : "";
-      out.push({
-        kind: "paragraph",
-        text: `${chapter.label}${suffix} — modèle ${project.name}, version ${project.version}.`,
-      });
-      if (chapter.id === "model" && enabled.has("model")) {
-        out.push({
-          kind: "table",
-          caption: "Membres et sections",
-          header: ["Poutre", "N1", "N2", "Section", "Matière"],
-          rows: project.structure.beams.map((b) => [
-            `P${b.id}`,
-            String(b.n1),
-            String(b.n2),
-            b.section_id,
-            b.material_id,
-          ]),
-        });
-        // M11.3: embedded composite section metadata (exact properties).
-        for (const def of customDefs) {
-          const res = compositeResults[def.name];
-          out.push({
-            kind: "table",
-            caption: `Section composée ${def.name} — acier ${def.grade} (${def.elements.length} élément(s))`,
-            header: ["Grandeur", "Valeur", "Unité"],
-            rows:
-              res === undefined
-                ? [["Calcul exact en cours", "—", "—"]]
-                : [
-                    ["A", (res.a * 1e6).toFixed(0).replace(".", ","), "mm²"],
-                    ["m (linéique)", res.mass_per_m.toFixed(2).replace(".", ","), "kg/m"],
-                    ["yG", (res.y_g * 1000).toFixed(1).replace(".", ","), "mm"],
-                    ["zG", (res.z_g * 1000).toFixed(1).replace(".", ","), "mm"],
-                    ["Iy", (res.iy * 1e8).toFixed(1).replace(".", ","), "cm⁴"],
-                    ["Iz", (res.iz * 1e8).toFixed(1).replace(".", ","), "cm⁴"],
-                    ["Wel,y", (res.wel_y * 1e6).toFixed(1).replace(".", ","), "cm³"],
-                    ["Wpl,y", (res.wpl_y * 1e6).toFixed(1).replace(".", ","), "cm³"],
-                    ["It", (res.it * 1e8).toFixed(2).replace(".", ","), "cm⁴"],
-                    ["Iw", (res.iw * 1e12).toFixed(2).replace(".", ","), "cm⁶"],
-                    ["Classe flexion", String(res.class_bending), ""],
-                    ["Classe compression", String(res.class_compression), ""],
-                  ],
-          });
-        }
-      }
-      if (chapter.id === "results" && enabled.has("results")) {
-        const modalSnap = getLastModalReport();
-        if (modalSnap !== null && modalSnap.modes.length > 0) {
-          out.push({
-            kind: "table",
-            caption:
-              language === "en"
-                ? "Natural frequencies & effective modal masses (EN 1998-1)"
-                : "Fréquences propres & masses modales effectives (EN 1998-1)",
-            header: ["Mode", "f (Hz)", "T (s)", "Mx (%)", "My (%)", "Mz (%)"],
-            rows: modalSnap.modes
-              .slice(0, 6)
-              .map((m) => [
-                `Mode ${m.mode_index}`,
-                m.frequency_hz.toFixed(2).replace(".", ","),
-                (1 / Math.max(m.frequency_hz, 1e-9)).toFixed(2).replace(".", ","),
-                ((m.effective_mass_ratios?.at(0) ?? 0) * 100).toFixed(1).replace(".", ","),
-                ((m.effective_mass_ratios?.at(1) ?? 0) * 100).toFixed(1).replace(".", ","),
-                ((m.effective_mass_ratios?.at(2) ?? 0) * 100).toFixed(1).replace(".", ","),
-              ]),
-          });
-        }
-        out.push({
-          kind: "table",
-          caption: `Enveloppe ELU ${uls?.label ?? "1.35G + 1.50Q"} — vérification par membre`,
-          header: ["Membre", "Section", "η ELU", "Statut"],
-          rows: (uls?.beams ?? []).map((b) => [
-            `P${b.beam_id}`,
-            beamById.get(b.beam_id)?.section_id ?? "—",
-            b.utilization.toFixed(3).replace(".", ","),
-            b.utilization > 1 ? "NON VÉRIFIÉ" : "vérifié",
-          ]),
-        });
-        out.push({
-          kind: "table",
-          caption: `Enveloppe ELS ${sls?.label ?? "G + Q"} — flèches à mi-travée`,
-          header: ["Membre", "Flèche (mm)"],
-          rows: (sls?.beams ?? []).map((b) => [
-            `P${b.beam_id}`,
-            (b.midspan_deflection * 1000).toFixed(1).replace(".", ","),
-          ]),
-        });
-        // M12.5: Enveloppe Convois Mobiles — the last train envelope.
-        if (sessionMoving !== null) {
-          out.push({
-            kind: "table",
-            caption: `Enveloppe Convois Mobiles — ${sessionMoving.trainLabel} sur P${sessionMoving.beamId}`,
-            header: [
-              "M max (kN·m)",
-              "M min (kN·m)",
-              "V max (kN)",
-              "Rz max (kN)",
-              "uz max (mm)",
-              "x gov.",
-            ],
-            rows: [
-              [
-                (sessionMoving.envelope.my_max / 1000).toFixed(1).replace(".", ","),
-                (sessionMoving.envelope.my_min / 1000).toFixed(1).replace(".", ","),
-                (sessionMoving.envelope.vz_max / 1000).toFixed(1).replace(".", ","),
-                (sessionMoving.envelope.rz_max / 1000).toFixed(1).replace(".", ","),
-                (sessionMoving.envelope.uz_max * 1000).toFixed(2).replace(".", ","),
-                `${sessionMoving.envelope.governing_ratio.toFixed(2).replace(".", ",")} L`,
-              ],
-            ],
-          });
-        }
-        // M12.5: Déplacement Inter-Étages — SLS storey drift.
-        if (driftReport !== null && driftReport.levels.length > 0) {
-          out.push({
-            kind: "table",
-            caption: "Déplacement Inter-Étages (SLS, d_r / h ≤ 1/300)",
-            header: ["Niveau", "h (m)", "d_r (mm)", "d_r / h", "Statut"],
-            rows: driftReport.levels.map((level) => [
-              level.name,
-              level.storey_height_m.toFixed(2).replace(".", ","),
-              (level.drift_m * 1000).toFixed(2).replace(".", ","),
-              `1/${Math.max(1, Math.round(1 / Math.max(level.ratio / level.limit_denominator, 1e-9)))}`,
-              level.passed ? "vérifié" : "NON VERIFIÉ",
-            ]),
-          });
-        }
-      }
-      // M15 Part 2: Coques & dalles — Wood–Armer moments in .docx.
-      if (chapter.id === "coques" && enabled.has("coques") && surfaceResult !== null) {
-        const wa = surfaceResult.wood_armer ?? [];
-        out.push({
-          kind: "table",
-          caption:
-            language === "en"
-              ? "Slabs / walls — Wood–Armer moments (first element)"
-              : "Coques & dalles — Moments Wood–Armer (1er élément)",
-          header: ["Grandeur", "Valeur", "Unité"],
-          rows: [
-            [
-              "Von Mises max (face sup.)",
-              (Math.max(...surfaceResult.element_von_mises, 1e-12) / 1e6)
-                .toFixed(1)
-                .replace(".", ","),
-              "MPa",
-            ],
-            ["Flèche |uz| max", (surfaceResult.peak_uz * 1000).toFixed(2).replace(".", ","), "mm"],
-            ["ΣF (charge totale)", surfaceResult.load_total[2].toFixed(0).replace(".", ","), "N"],
-            ["Qualité — élancement", surfaceResult.quality[0].toFixed(1).replace(".", ","), "—"],
-            ["Qualité — angle min", surfaceResult.quality[1].toFixed(1).replace(".", ","), "deg"],
-            ...(wa.length > 0
-              ? [
-                  [
-                    "Moment Wood–Armer mxt (él. 1)",
-                    wa[0]?.toFixed(0).replace(".", ",") ?? "0",
-                    "N·m/m",
-                  ],
-                ]
-              : []),
-          ],
-        });
-      }
-      if (chapter.id === "checks" && enabled.has("checks")) {
-        out.push({
-          kind: "table",
-          caption: "Vérifications EN 1993-1-1 membre par membre",
-          header: ["Membre", "σvM (MPa)", "χy", "χz", "χLT", "η", "Statut"],
-          rows: (uls?.beams ?? []).map((b) => [
-            `P${b.beam_id}`,
-            (b.max_sigma_vm / 1e6).toFixed(1).replace(".", ","),
-            b.chi_y == null ? "—" : b.chi_y.toFixed(2).replace(".", ","),
-            b.chi_z == null ? "—" : b.chi_z.toFixed(2).replace(".", ","),
-            b.chi_lt == null ? "—" : b.chi_lt.toFixed(2).replace(".", ","),
-            b.utilization.toFixed(3).replace(".", ","),
-            b.utilization > 1 ? "NON VERIFIÉ" : "vérifié",
-          ]),
-        });
-        // M12.5: Assemblages EC3-1-8 — the last connection verification.
-        if (sessionConnection !== null) {
-          out.push({
-            kind: "table",
-            caption: `Assemblages EC3-1-8 — ${sessionConnection.beamLabel} (${sessionConnection.result.n_bolts} boulons ${sessionConnection.result.grade}, ${sessionConnection.result.topology_label})`,
-            header: ["Clause", "Vérification", "η (%)", "Statut"],
-            rows: sessionConnection.result.trace.map((n) => [
-              n.clause,
-              n.title,
-              (n.value * 100).toFixed(1).replace(".", ","),
-              n.passed ? "vérifié" : "NON VERIFIÉ",
-            ]),
-          });
-        }
-      }
-    }
-    // M16.35: the footing chapter rides the .docx payload whenever present.
-    out.push(...footingDocxBlocks());
-    out.push({
-      kind: "paragraph",
-      text: `Empreinte SHA-256 du modèle : ${fingerprint ?? "…"} — document généré par RDM Studio v2.0.0.`,
-    });
-    return out;
-  };
-
-  const meta: CoverMeta = {
-    firm,
-    engineer,
-    checker,
-    revision,
-    disclaimer:
-      "Ce document est établi par un ingénieur structure. Les hypothèses, normes et résultats restent sous sa responsabilité.",
-    // v2.1.1: Édition Découverte watermark on the .docx cover (Pro: none).
-    evaluation: useLicenseStore.getState().tier === "free",
-  };
-
-  // v2.1.1: the rail-top `Word (.docx)` button executes THIS payload —
-  // re-registered every render so chapters/cover edits always apply.
   useEffect(() => {
-    registerDocxExport(() =>
-      downloadDocx(blocks(), meta, `rapport-${project.name.replace(/[^\w-]+/g, "_")}.docx`),
-    );
+    registerDocxExport(() => {
+      void (async () => {
+        const requestJson = await buildLiveNoteRequest();
+        const bytes = await renderNoteBytes("docx", requestJson, { modal: getLastModalReport() });
+        downloadBytes(
+          `rapport-${project.name.replace(/[^\w-]+/g, "_")}.docx`,
+          bytes,
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        );
+      })();
+    });
   });
 
   return (

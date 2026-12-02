@@ -8,6 +8,8 @@ import {
   type TemplateSeed,
 } from "@/lib/engineeringTemplates";
 import { subdivideBeam as subdivideBeamModel } from "@/modeling/modelCleanup";
+import * as v from "valibot";
+import { PersistedEnvelopeSchema, ProjectFileSchema } from "@/schemas/project.schema";
 import {
   addBeamPatch,
   addLoadPatch,
@@ -1451,22 +1453,27 @@ function envelope(project: ProjectData): PersistedEnvelope {
   return { version: 1, saved_at: nowStamp(), project };
 }
 
-/** Legacy raw project (pre-M14.0) → stamp 0; envelope → verbatim. */
+/** Legacy raw project (pre-M14.0) → stamp 0; envelope → verbatim.
+ *
+ * M22-audit R3: rehydration is validated through the canonical
+ * `project.schema.ts` (`PersistedEnvelopeSchema` / `ProjectFileSchema`)
+ * instead of a raw `as ProjectData` cast. A malformed persisted project
+ * (short `locked_dofs`, dangling refs, missing `structure`) is rejected to
+ * `null` (fresh state) instead of crashing the store mid-rehydration. On
+ * success the ORIGINAL raw object is returned (unknown keys like
+ * `custom_sections` pass through valibot), so no fields are lost.
+ */
 function normalizePersisted(raw: unknown): PersistedEnvelope | null {
   if (raw === null || typeof raw !== "object") {
     return null;
   }
-  const candidate = raw as Partial<PersistedEnvelope> & { structure?: unknown };
-  if (
-    candidate.version === 1 &&
-    typeof candidate.saved_at === "number" &&
-    candidate.project !== null &&
-    typeof candidate.project === "object" &&
-    candidate.project.structure !== undefined
-  ) {
+  const envelopeParse = v.safeParse(PersistedEnvelopeSchema, raw);
+  if (envelopeParse.success) {
     return raw as PersistedEnvelope;
   }
-  if (candidate.structure !== undefined) {
+  // Legacy raw project (pre-M14.0 envelope): validate as a bare project file.
+  const projectParse = v.safeParse(ProjectFileSchema, raw);
+  if (projectParse.success) {
     return { version: 1, saved_at: 0, project: raw as ProjectData };
   }
   return null;

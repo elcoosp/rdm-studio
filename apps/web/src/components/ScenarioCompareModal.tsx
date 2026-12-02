@@ -5,6 +5,7 @@ import { deleteSnapshot, listSnapshots, loadSnapshot, saveSnapshot } from "../st
 import { useProjectStore, type ProjectData } from "../state/projectStore";
 import { computeModelMassKg } from "../lib/resultsMath";
 import { Input } from "@rdm-studio/ui/primitives";
+import { formatNumber } from "@rdm-studio/ui";
 import { StudioModal } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
@@ -75,7 +76,7 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
       }`}
     >
       {label}: {value >= 0 ? "+" : ""}
-      {value.toFixed(2)} {unit}
+      {formatNumber(value, 2)} {unit}
     </span>
   );
 
@@ -151,13 +152,13 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
             {value !== null ? (
               <ul className="mt-2 text-xs text-ink-secondary ">
                 <li>
-                  {t`Masse`}: {value.meta.massKg.toFixed(1)} kg
+                  {t`Masse`}: {formatNumber(value.meta.massKg, 1)} kg
                 </li>
                 <li>
-                  {t`Taux max`}: {value.meta.maxUtilization.toFixed(2)}
+                  {t`Taux max`}: {formatNumber(value.meta.maxUtilization, 2)}
                 </li>
                 <li>
-                  {t`Flèche max`}: {(value.meta.maxDeflectionM * 1000).toFixed(1)} mm
+                  {t`Flèche max`}: {formatNumber(value.meta.maxDeflectionM * 1000, 1)} mm
                 </li>
               </ul>
             ) : null}

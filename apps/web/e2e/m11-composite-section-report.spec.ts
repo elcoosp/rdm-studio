@@ -159,10 +159,6 @@ test("the ⌘K palette opens the composite studio", async ({ page }) => {
   await page.locator("#rdm-cmdk").click({ force: true });
   await expect(page.getByTestId(TEST_IDS.commandPalette)).toBeVisible();
   await page.keyboard.type("compos");
-  await page
-    .getByTestId(TEST_IDS.commandPalette)
-    .getByText("Studio Sections Composées", { exact: false })
-    .first()
-    .click();
+  await page.getByTestId(TEST_IDS.commandPalette).getByText("Studio Sections Composées", { exact: false }).first().click();
   await expect(page.getByTestId(TEST_IDS.compositeSectionSvg)).toBeVisible({ timeout: 15_000 });
 });

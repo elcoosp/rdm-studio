@@ -123,161 +123,69 @@ pub fn build_note(
             }
             ChapterId::NormesPacks => Vec::new(), // rendered from `packs` by both engines (M20.22)
             ChapterId::Materiaux => {
-                vec![
-                    Block::Paragraph {
-                        text: locale_note_text(
-                            locale,
-                            "Caractéristiques mécaniques des matériaux de structure (EN 1993-1-1 / EN 1995-1-1) :",
-                            "Mechanical properties of structural materials (EN 1993-1-1 / EN 1995-1-1):",
-                        ),
-                    },
-                    Block::FreeText {
-                        text: locale_note_text(
-                            locale,
-                            "Nuances et constantes réglementaires (EN 10025-2 / EN 1993-1-1 §6.1) : Acier S235 — fy = 235,0 MPa ; fu = 360,0 MPa ; E = 210 000 MPa ; G = 80 769 MPa ; rho = 7 850 kg/m³ ; gamma_M0 = 1,00 ; gamma_M1 = 1,00 ; gamma_M2 = 1,25.",
-                            "Regulatory steel grades and constants (EN 10025-2 / EN 1993-1-1 §6.1): Steel S235 — fy = 235.0 MPa; fu = 360.0 MPa; E = 210,000 MPa; G = 80,769 MPa; rho = 7,850 kg/m³; gamma_M0 = 1.00; gamma_M1 = 1.00; gamma_M2 = 1.25.",
-                        ),
-                    },
-                ]
-            }
-            ChapterId::DescriptionOuvrage => {
-                let input_count = graph
+                let mut blocks: Vec<Block> = graph
                     .nodes
                     .values()
-                    .filter(|n| matches!(n, rdm_trace::Node::Input { .. }))
-                    .count();
-                let mut blocks = vec![
-                    Block::Paragraph {
-                        text: locale_note_text(
-                            locale,
-                            "Description de l'ouvrage et de son environnement structural (trame, appuis, portées).",
-                            "Description of the works and their structural context (grid, supports, spans).",
-                        ),
-                    },
-                    Block::Paragraph {
-                        text: if locale == NoteLocale::Fr {
-                            format!(
-                                "Graphe de calcul : {} nœuds enregistrés dont {} paramètres d'entrée.",
-                                graph.nodes.len(),
-                                input_count
-                            )
-                        } else {
-                            format!(
-                                "Calculation graph: {} registered nodes including {} input parameters.",
-                                graph.nodes.len(),
-                                input_count
-                            )
+                    .filter(|node| matches!(node, rdm_trace::Node::Input { .. }))
+                    .take(24)
+                    .map(|node| match node {
+                        rdm_trace::Node::Input {
+                            key,
+                            label,
+                            value,
+                            unit,
+                            ..
+                        } => Block::Table {
+                            caption: label.clone(),
+                            header: vec![
+                                locale_label(locale, "Paramètre", "Parameter"),
+                                locale_label(locale, "Valeur", "Value"),
+                            ],
+                            rows: vec![vec![
+                                Cell::text(key.clone()),
+                                Cell::traced(
+                                    locale.format_value(*value, unit, 3),
+                                    *value,
+                                    unit,
+                                    node.id().clone(),
+                                ),
+                            ]],
+                            repeat_header: false,
                         },
-                    },
-                ];
+                        _ => unreachable!(),
+                    })
+                    .collect();
+                blocks.extend(free_text_blocks(&inputs.free_texts, ChapterId::Materiaux));
+                blocks
+            }
+            ChapterId::DescriptionOuvrage => {
+                let mut blocks = vec![Block::Paragraph {
+                    text: locale_note_text(
+                        locale,
+                        "Description de l'ouvrage et de son environnement structural (trame, appuis, portées).",
+                        "Description of the works and their structural context (grid, supports, spans).",
+                    ),
+                }];
                 blocks.extend(free_text_blocks(
                     &inputs.free_texts,
                     ChapterId::DescriptionOuvrage,
                 ));
                 blocks
             }
-            ChapterId::Actions => {
-                vec![
-                    Block::Paragraph {
-                        text: locale_note_text(
-                            locale,
-                            "Inventaire des actions permanentes et variables appliquées au modèle (EN 1990 / EN 1991) :",
-                            "Inventory of permanent and variable actions applied to the model (EN 1990 / EN 1991):",
-                        ),
-                    },
-                    Block::Table {
-                        caption: locale_note_text(
-                            locale,
-                            "Cas de charges élémentaires",
-                            "Elementary load cases",
-                        ),
-                        header: vec![
-                            locale_label(locale, "Code", "Code"),
-                            locale_label(locale, "Catégorie EN 1990", "EN 1990 Category"),
-                            locale_label(locale, "Description", "Description"),
-                        ],
-                        rows: vec![
-                            vec![
-                                Cell::text("G"),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "Action permanente",
-                                    "Permanent action",
-                                )),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    &format!(
-                                        "Poids propre de la structure ({:.1} kg) et charges permanentes",
-                                        inputs.mass_kg
-                                    ),
-                                    &format!(
-                                        "Structure self-weight ({:.1} kg) and permanent loads",
-                                        inputs.mass_kg
-                                    ),
-                                )),
-                            ],
-                            vec![
-                                Cell::text("Q"),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "Action variable",
-                                    "Variable action",
-                                )),
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "Charges d'exploitation / surcharges appliquées",
-                                    "Imposed / live variable loads",
-                                )),
-                            ],
-                        ],
-                        repeat_header: true,
-                    },
-                ]
-            }
-            ChapterId::Combinaisons => {
-                vec![
-                    Block::Paragraph {
-                        text: locale_note_text(
-                            locale,
-                            "Combinaisons d'actions réglementaires conformément à l'EN 1990 §6.4.3 (ELU) et §6.5.3 (ELS) :",
-                            "Regulatory action combinations per EN 1990 §6.4.3 (ULS) and §6.5.3 (SLS):",
-                        ),
-                    },
-                    Block::Table {
-                        caption: locale_note_text(
-                            locale,
-                            "Combinaisons d'actions EN 1990",
-                            "EN 1990 action combinations",
-                        ),
-                        header: vec![
-                            locale_label(locale, "État limite", "Limit state"),
-                            locale_label(locale, "Formule", "Combination formula"),
-                            locale_label(locale, "Coefficients partiels", "Partial factors"),
-                        ],
-                        rows: vec![
-                            vec![
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "ELU — Fondamental (STR/GEO)",
-                                    "ULS — Fundamental (STR/GEO)",
-                                )),
-                                Cell::text("1,35 G + 1,50 Q"),
-                                Cell::text("gamma_G = 1,35 ; gamma_Q = 1,50"),
-                            ],
-                            vec![
-                                Cell::text(locale_note_text(
-                                    locale,
-                                    "ELS — Caractéristique",
-                                    "SLS — Characteristic",
-                                )),
-                                Cell::text("1,00 G + 1,00 Q"),
-                                Cell::text("gamma_G = 1,00 ; gamma_Q = 1,00"),
-                            ],
-                        ],
-                        repeat_header: true,
-                    },
-                ]
-            }
+            ChapterId::Actions => vec![Block::Paragraph {
+                text: locale_note_text(
+                    locale,
+                    "Actions issues du modèle et des packs climatiques (EN 1990 / EN 1991) — voir chapitre normes.",
+                    "Actions from the model and the climate packs (EN 1990 / EN 1991) — see the standards chapter.",
+                ),
+            }],
+            ChapterId::Combinaisons => vec![Block::Paragraph {
+                text: locale_note_text(
+                    locale,
+                    "Combinaisons ELU/ELS avec coefficients partiels γ et ψ conformément à l'EN 1990.",
+                    "ULS/SLS combinations with γ and ψ partial factors according to EN 1990.",
+                ),
+            }],
             ChapterId::ModeleCalcul => vec![Block::Paragraph {
                 text: format!(
                     "{} {}",
@@ -320,74 +228,32 @@ pub fn build_note(
                         repeat_header: true,
                     });
                 }
-                blocks.push(Block::Paragraph {
-                    text: if locale == NoteLocale::Fr {
-                        format!(
-                            "Synthèse modèle : {} nœuds de trace, {} vérifications racines, masse totale {:.1} kg.",
-                            graph.nodes.len(),
-                            graph.roots.len(),
-                            inputs.mass_kg
-                        )
-                    } else {
-                        format!(
-                            "Model summary: {} trace nodes, {} root checks, total mass {:.1} kg.",
-                            graph.nodes.len(),
-                            graph.roots.len(),
-                            inputs.mass_kg
-                        )
-                    },
-                });
                 blocks.extend(free_text_blocks(&inputs.free_texts, ChapterId::Resultats));
                 blocks
             }
             ChapterId::VerificationsEluEls => {
                 let mut blocks: Vec<Block> = Vec::new();
-                blocks.push(Block::Paragraph {
-                    text: locale_note_text(
-                        locale,
-                        "Synthèse des vérifications réglementaires ELU/ELS (taux de travail eta = Ed / Rd <= 1,000) :",
-                        "Summary of ULS/SLS code checks (utilization ratio eta = Ed / Rd <= 1.000):",
-                    ),
-                });
-                if !inputs.verdicts.is_empty() {
+                for verdict in &inputs.verdicts {
                     blocks.push(Block::Table {
-                        caption: locale_note_text(
-                            locale,
-                            "Vérifications réglementaires ELU / ELS",
-                            "ULS / SLS regulatory checks",
-                        ),
+                        caption: format!("{} — {}", verdict.family, verdict.element),
                         header: vec![
-                            locale_label(locale, "Famille", "Family"),
-                            locale_label(locale, "Élément / Critère", "Element / Criterion"),
-                            locale_label(locale, "Taux η", "Ratio η"),
+                            locale_label(locale, "Taux de travail", "Utilization"),
                             locale_label(locale, "Verdict", "Verdict"),
                         ],
-                        rows: inputs
-                            .verdicts
-                            .iter()
-                            .map(|verdict| {
-                                vec![
-                                    Cell::text(verdict.family.clone()),
-                                    Cell::text(if verdict.element.chars().all(|c| c.is_ascii_digit()) { locale_note_text(locale, &format!("Barre #{}", verdict.element), &format!("Member #{}", verdict.element)) } else { verdict.element.clone() }),
-                                    Cell::traced(
-                                        locale.format_number(verdict.eta, 3),
-                                        verdict.eta,
-                                        "-",
-                                        if !verdict.trace_id.is_empty() && graph.get(&verdict.trace_id).is_some() {
-                                            verdict.trace_id.clone()
-                                        } else {
-                                            graph.roots.first().cloned().unwrap_or_else(|| verdict.trace_id.clone())
-                                        },
-                                    ),
-                                    Cell::text(if verdict.passed {
-                                        locale_label(locale, "Vérifié", "OK")
-                                    } else {
-                                        locale_label(locale, "Non vérifié", "Fail")
-                                    }),
-                                ]
-                            })
-                            .collect(),
-                        repeat_header: true,
+                        rows: vec![vec![
+                            Cell::traced(
+                                locale.format_number(verdict.eta, 3),
+                                verdict.eta,
+                                "-",
+                                verdict.trace_id.clone(),
+                            ),
+                            Cell::text(if verdict.passed {
+                                locale.label("verdict_ok")
+                            } else {
+                                locale.label("verdict_ko")
+                            }),
+                        ]],
+                        repeat_header: false,
                     });
                 }
                 blocks.extend(free_text_blocks(

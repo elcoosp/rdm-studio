@@ -186,7 +186,7 @@ function OfflinePill() {
     return null;
   }
   return (
-    <span className="rounded border border-fea-warn/50 bg-fea-warn/10 px-1.5 py-0.5 font-data text-[11px] text-ink-secondary">
+    <span className="rounded border border-warn-border bg-warn-bg px-1.5 py-0.5 font-data text-[11px] text-warn-text">
       Mode hors-ligne actif
     </span>
   );
@@ -380,8 +380,8 @@ function StudioLayout() {
   useEffect(() => {
     void trackProductEvent("studio_opened");
     dwellStartRef.current = Date.now();
-    prevPathRef.current = pathname;
-  }, [pathname]);
+    prevPathRef.current = window.location.pathname;
+  }, []);
   useEffect(() => {
     const step = steps.find((s) => s.path === pathname);
     if (step === undefined || prevPathRef.current === null) return;

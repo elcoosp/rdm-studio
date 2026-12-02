@@ -29,12 +29,23 @@ describe("studio search params (v2.1.0 URL-first)", () => {
     expect(parsed.template).toBe("warren-truss");
   });
   it("accepts the naval & lifting flagship slugs and legacy aliases", () => {
-    for (const template of ["naval-cradle", "lifting-beam", "workshop-jib", "warren-truss", "portal-frame"]) {
+    for (const template of [
+      "naval-cradle",
+      "lifting-beam",
+      "workshop-jib",
+      "warren-truss",
+      "portal-frame",
+    ]) {
       expect(v.parse(StudioBaseSearchSchema, { template }).template).toBe(template);
     }
   });
   it("accepts engineering template ids", () => {
-    for (const template of ["simply-supported-beam", "continuous-beam-3-spans", "glulam-beam", "composite-beam"]) {
+    for (const template of [
+      "simply-supported-beam",
+      "continuous-beam-3-spans",
+      "glulam-beam",
+      "composite-beam",
+    ]) {
       expect(v.parse(StudioBaseSearchSchema, { template }).template).toBe(template);
     }
   });

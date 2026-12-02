@@ -599,27 +599,11 @@ pub fn note_document_from_request(
         "en" => NoteLocale::En,
         _ => NoteLocale::Fr,
     };
-    let mut cartouche: rdm_note::cartouche::Cartouche =
+    let cartouche: rdm_note::cartouche::Cartouche =
         serde_json::from_value(request["cartouche"].clone())
             .map_err(|e| rdm_note::NoteError::Serialization(e.to_string()))?;
-    let parsed_project: Option<serde_json::Value> = request["project"]
-        .as_str()
-        .and_then(|raw| serde_json::from_str(raw).ok());
-    if cartouche.projet.trim().is_empty() {
-        cartouche.projet = parsed_project
-            .as_ref()
-            .and_then(|v| v["name"].as_str())
-            .unwrap_or("Modèle RDM Studio")
-            .to_owned();
-    }
-    if cartouche.date.trim().is_empty() {
-        cartouche.date = "2026-12-02".to_owned();
-    }
-    let mut layout: NoteLayout = serde_json::from_value(request["layout"].clone())
+    let layout: NoteLayout = serde_json::from_value(request["layout"].clone())
         .unwrap_or_else(|_| NoteLayout::default_layout());
-    if layout.chapters.is_empty() {
-        layout = NoteLayout::default_layout();
-    }
     let mut inputs = NoteInputs {
         reactions: serde_json::from_value(request["reactions"].clone()).unwrap_or_default(),
         verdicts: serde_json::from_value(request["verdicts"].clone()).unwrap_or_default(),

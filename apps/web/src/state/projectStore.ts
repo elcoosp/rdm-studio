@@ -224,6 +224,22 @@ export interface ProjectData {
     custom_sections?: CompositeSectionDefData[];
     /** M15 Part 2: surfaces (slabs / walls). */
     surfaces?: SurfaceData[];
+    /**
+     * M22.33/M22.34 — fabrication meta (NF EN 1090-2 execution class `EXC1`
+     * …`EXC4` + ISO 12944-5 corrosivity `C1`…`CX`), captured by the Charpente
+     * workbench and consumed by the note's fabrication chapter. Optional:
+     * absent until the user sets it (no hardcoded default).
+     */
+    fabrication?: { exc_class: string; corrosivity_class: string };
+    /**
+     * M22.32/M22.34 — user-supplied cost pack (off by default; the engine
+     * never invents €/kg). Captured by the Charpente workbench and consumed
+     * by the optimiser's cost objective.
+     */
+    cost_pack?: {
+      steel_cost_per_kg: number;
+      connection_costs: { connection_type: string; unit_cost: number }[];
+    };
   };
 }
 
@@ -291,6 +307,8 @@ interface ProjectState {
   }) => void;
   toggleBeamSelection: (id: number) => void;
   selectAllBeams: () => void;
+  /** M22.34 — replaces the batch selection with the given beam ids (charpente family batch-select). */
+  setBeamSelection: (ids: number[]) => void;
   invertBeamSelection: () => void;
   clearBeamSelection: () => void;
   setSupport: (nodeId: number, lockedDofs: boolean[]) => void;
@@ -333,6 +351,19 @@ interface ProjectState {
    * beam ids (`Poteaux`, `Traverses`, `Diagonales`, ...).
    */
   upsertMemberGroup: (name: string, beamIds: number[], groupId?: number) => void;
+  /**
+   * M22.34 — sets the charpente fabrication meta (NF EN 1090-2 execution
+   * class + ISO 12944-5 corrosivity class) and the user-supplied cost pack
+   * (off by default; the engine never invents €/kg). Either field may be
+   * omitted to keep the existing value.
+   */
+  setCharpenteMeta: (meta: {
+    fabrication?: { exc_class: string; corrosivity_class: string };
+    cost_pack?: {
+      steel_cost_per_kg: number;
+      connection_costs: { connection_type: string; unit_cost: number }[];
+    };
+  }) => void;
   /** M12.3: removes one member group by id. */
   removeMemberGroup: (groupId: number) => void;
   /** M12.3: replaces the storey level table (elevations Z in m). */
@@ -1009,6 +1040,8 @@ export const useProjectStore = create<ProjectState>()(
         set((st) => ({
           batch: { selectedBeamIds: st.project.structure.beams.map((b) => b.id) },
         })),
+      // M22.34: charpente family batch-select — replace the batch with a family's ids.
+      setBeamSelection: (ids) => set(() => ({ batch: { selectedBeamIds: ids } })),
       invertBeamSelection: () =>
         set((st) => ({
           batch: {
@@ -1196,6 +1229,18 @@ export const useProjectStore = create<ProjectState>()(
             },
           };
         }),
+      // M22.34: charpente fabrication + cost-pack meta (no hardcoded defaults).
+      setCharpenteMeta: (meta) =>
+        set((st) => ({
+          project: {
+            ...st.project,
+            structure: {
+              ...st.project.structure,
+              ...(meta.fabrication !== undefined ? { fabrication: meta.fabrication } : {}),
+              ...(meta.cost_pack !== undefined ? { cost_pack: meta.cost_pack } : {}),
+            },
+          },
+        })),
       removeMemberGroup: (groupId) =>
         set((st) => ({
           project: {

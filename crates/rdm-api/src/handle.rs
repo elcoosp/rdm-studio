@@ -19,11 +19,11 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use rdm_model::{LoadCase, ProjectFile, Structure};
-use rdm_solver::static_sparse::{CaseSolution, StaticFactorization};
 use rdm_solver::SolveError;
+use rdm_solver::static_sparse::{CaseSolution, StaticFactorization};
 use sha2::Digest as _;
 
-use crate::patch::{apply_patch, DirtyKind, LoadArena, Patch, PatchError, PatchOutcome};
+use crate::patch::{DirtyKind, LoadArena, Patch, PatchError, PatchOutcome, apply_patch};
 use crate::support::{ApiFault, ApiResult};
 
 /// Canonical SHA-256 of the normative data packs (compile-time embedded
@@ -397,8 +397,8 @@ impl ProjectHandle {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rdm_model::geometry::{Beam, Node, SectionProperties, SectionShape};
     use rdm_model::MaterialProperties;
+    use rdm_model::geometry::{Beam, Node, SectionProperties, SectionShape};
     use rdm_model::{GlobalForces, Load, LoadKind};
 
     fn sample_project() -> ProjectFile {

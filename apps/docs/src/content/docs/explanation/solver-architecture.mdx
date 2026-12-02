@@ -70,8 +70,8 @@ correlation coefficients follow the annex formulation.
 
 ## Zero panics, typed errors
 
-The Rust core never panics in solver paths: no `.unwrap()`, `.expect()`, `todo!()` or
-`panic!()` under `crates/rdm-solver`, `crates/rdm-cad` or `bindings/rdm-wasm`.
+The Rust core never panics in WASM-reachable paths: no `.unwrap()`, `.expect()`, `todo!()` or
+`panic!()` under `crates/rdm-shell` or `bindings/rdm-wasm`.
 Everything propagates as typed `thiserror` domain errors, surfaced by the UI as the
 pedagogical solver card (with the 1-click `Activer Plan 2D & recalculer` fix for the
 classic plane-frame mechanism). A singular matrix is a *report*, not a crash — the

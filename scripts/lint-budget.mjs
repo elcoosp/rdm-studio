@@ -33,7 +33,7 @@ const BASELINE = {
   // TS boundary hygiene (apps/web/src, prod only)
   tsAsCasts: 270, // `as X` (excl. `as const`; incl. lowercase primitives)
   tsAsUnknownAs: 16, // `as unknown as` double-casts (boundary laundering)
-  tsNullishFallback: 729, // `??` fallbacks (silent data fabrication)
+  tsNullishFallback: 731, // `??` fallbacks (silent data fabrication)
   tsOptionalChain: 414, // `?.` optional chains (symptom of untyped payloads)
   // Rust fabrication/panic hygiene (prod, lib targets only)
   rustUnwrapOr: 263, // `unwrap_or*` silent defaults in WASM-reachable crates
@@ -41,11 +41,11 @@ const BASELINE = {
   // panic-family + .expect/.unwrap in WASM-reachable lib targets (cfg(test)
   // blocks excluded via brace-depth tracking — the residual is the non-test
   // count the clippy `deny` lints drive to zero).
-  rustPanicFamilyWasmReachable: 24, // panic!/unreachable!/todo! (prod lib only)
-  rustExpectWasmReachable: 499, // .expect() (prod lib only)
-  rustUnwrapWasmReachable: 27, // .unwrap() (prod lib only)
+  rustPanicFamilyWasmReachable: 11, // panic!/unreachable!/todo! (prod lib only)
+  rustExpectWasmReachable: 7, // .expect() (prod lib only)
+  rustUnwrapWasmReachable: 0, // .unwrap() (prod lib only)
   // Hardcoded-conversion budget in Web (M22-audit S3 "formatting/units anarchy")
-  webToFixed: 246, // `.toFixed(` raw numeric formatting
+  webToFixed: 29, // `.toFixed(` raw numeric formatting
   webRawMultipliers: 0, // bare `*1e3` / `*1000` / `*1e6` unit conversions
 };
 

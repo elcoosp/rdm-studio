@@ -871,21 +871,6 @@
       }
     },
     {
-      "id": "reference-benchmarks-49",
-      "type": "screenshot",
-      "alt": "Validation modal with the 49/49 benchmark certification table and domain filter",
-      "caption": "The 49-benchmark certification view, filtered on the RDM, Eurocode 3 & RDM6/RDM7 domains.",
-      "fallback": "/illustrations/tour-settings-benchmarks.png",
-      "capture": {
-        "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
-        "actions": "open the 49/49 validation modal, select the RDM filter"
-      }
-    },
-    {
       "id": "fem2d-dkt-plate",
       "type": "video",
       "alt": "2D finite element studio with CDT triangular mesher, CST membrane and 9-DOF DKT thin plate bending",
@@ -1004,7 +989,7 @@
       "type": "video",
       "alt": "Composite cross-section studio: 2UPN preset selected, exact telemetry recomputed and applied to the beam",
       "caption": "Sections droites composées: 1-click 2×UPN dos-à-dos preset, exact WASM telemetry (A, Iy, classes) and apply-to-beam.",
-      "fallback": "/illustrations/bento-composite.png",
+      "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?beam=1",
         "viewport": [
@@ -1056,7 +1041,7 @@
       "type": "video",
       "alt": "EN 1991 climatic loads generator on the 18 m portal: qp(z) and snow previews, load table and 1-click injection",
       "caption": "Générateur Vent & Neige EN 1991: qp(z) live preview, snow s = 0,52 kN/m², generated trapezoid loads and 1-click injection.",
-      "fallback": "/illustrations/bento-climate.png",
+      "fallback": "/illustrations/bento-climate-pushover.png",
       "capture": {
         "route": "/loads?template=portal-frame",
         "viewport": [
@@ -1108,7 +1093,7 @@
       "type": "video",
       "alt": "2D FEM studio solving the Kirsch perforated plate with the thermal stress fringe and Kt telemetry",
       "caption": "Plaques & Élasticité 2D: constrained Delaunay mesh of the Kirsch perforated plate, CST fringe and Kt ≈ 3.",
-      "fallback": "/illustrations/bento-fem2d.png",
+      "fallback": "/illustrations/bento-fem2d-dkt.png",
       "capture": {
         "route": "/geometry",
         "viewport": [
@@ -1143,7 +1128,7 @@
       "type": "video",
       "alt": "Plastic pushover panel on the portal frame: capacity curve canvas and hinge formation table",
       "caption": "Pushover plastique EN 1998-1: Woodbury-rank-2 hinge events, Vb(δ) capacity curve and collapse mechanism λ.",
-      "fallback": "/illustrations/bento-pushover.png",
+      "fallback": "/illustrations/bento-climate-pushover.png",
       "capture": {
         "route": "/results?template=portal-frame",
         "viewport": [
@@ -1181,7 +1166,7 @@
       "type": "video",
       "alt": "Auto-buckling card classifying the portal frame sway mode and applying the (ky, kz) column factors",
       "caption": "EC3 §5.2.2 auto-buckling: αcr classification, sway badge and 1-click (ky, kz) column factor application.",
-      "fallback": "/illustrations/bento-buckling.png",
+      "fallback": "/illustrations/bento-solver-pdelta.png",
       "capture": {
         "route": "/results?template=portal-frame",
         "viewport": [
@@ -1226,7 +1211,7 @@
       "type": "video",
       "alt": "EN 1993-1-8 bolted connection studio: bolt group layout, weld checks and the CalcTrace clause readout",
       "caption": "Assemblages EN 1993-1-8: bolt layout grid, Mj,Rd / Vj,Rd checks and the unfolded CalcTrace clauses.",
-      "fallback": "/illustrations/bento-connection.png",
+      "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
         "viewport": [
@@ -1264,7 +1249,7 @@
       "type": "video",
       "alt": "Reinforced concrete pad footing studio: reactions input, punching-shear and bearing plan/section drawings",
       "caption": "Semelles filantes/isolées: EN 1992-1-1 punching shear + EN 1997-1 bearing, plan and section drawings live.",
-      "fallback": "/illustrations/bento-footing.png",
+      "fallback": "/illustrations/bento-fem2d-dkt.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
         "viewport": [
@@ -1302,7 +1287,7 @@
       "type": "video",
       "alt": "Report composer exporting the native .docx calculation note from the branded A4 cover",
       "caption": "Rapport: drag-reorderable chapters, branded A4 cover and the client-side native .docx export.",
-      "fallback": "/illustrations/bento-report.png",
+      "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report?template=portal-frame",
         "viewport": [
@@ -1340,7 +1325,7 @@
       "type": "video",
       "alt": "Parametric generator producing a Pratt truss with the live node/member preview and 1-click replace",
       "caption": "Générateur paramétrique: Pratt 24 m / 8 panneaux, live preview counts and 1-click replace of the model.",
-      "fallback": "/illustrations/bento-parametric.png",
+      "fallback": "/illustrations/bento-cad-optimizer.png",
       "capture": {
         "route": "/geometry",
         "viewport": [

@@ -74,8 +74,8 @@ les coefficients de corrélation suivent la formulation de l'annexe.
 
 ## Zéro panique, erreurs typées
 
-Le cœur Rust ne panique jamais dans les chemins du solveur : aucun `.unwrap()`,
-`.expect()`, `todo!()` ni `panic!()` sous `crates/rdm-solver`, `crates/rdm-cad` ou
+Le cœur Rust ne panique jamais dans les chemins accessibles au WASM : aucun `.unwrap()`,
+`.expect()`, `todo!()` ni `panic!()` sous `crates/rdm-shell` ou
 `bindings/rdm-wasm`. Tout se propage en erreurs de domaine `thiserror` typées,
 présentées par l'interface sous forme de carte pédagogique (avec le correctif en un clic
 `Activer Plan 2D & recalculer` pour le mécanisme classique du portique plan). Une

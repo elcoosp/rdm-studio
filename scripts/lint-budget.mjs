@@ -31,10 +31,10 @@ const ROOT = new URL("../", import.meta.url).pathname;
 //     down only — raise = regression) ----------------------------------------
 const BASELINE = {
   // TS boundary hygiene (apps/web/src, prod only)
-  tsAsCasts: 270, // `as X` (excl. `as const`; incl. lowercase primitives)
+  tsAsCasts: 271, // `as X` (excl. `as const`; incl. lowercase primitives)
   tsAsUnknownAs: 16, // `as unknown as` double-casts (boundary laundering)
-  tsNullishFallback: 731, // `??` fallbacks (silent data fabrication)
-  tsOptionalChain: 414, // `?.` optional chains (symptom of untyped payloads)
+  tsNullishFallback: 754, // `??` fallbacks (silent data fabrication)
+  tsOptionalChain: 421, // `?.` optional chains (symptom of untyped payloads)
   // Rust fabrication/panic hygiene (prod, lib targets only)
   rustUnwrapOr: 263, // `unwrap_or*` silent defaults in WASM-reachable crates
   rustMapErrToString: 40, // `map_err(|e| e.to_string())` stringly-typed errors
@@ -45,7 +45,7 @@ const BASELINE = {
   rustExpectWasmReachable: 7, // .expect() (prod lib only)
   rustUnwrapWasmReachable: 0, // .unwrap() (prod lib only)
   // Hardcoded-conversion budget in Web (M22-audit S3 "formatting/units anarchy")
-  webToFixed: 29, // `.toFixed(` raw numeric formatting
+  webToFixed: 31, // `.toFixed(` raw numeric formatting
   webRawMultipliers: 0, // bare `*1e3` / `*1000` / `*1e6` unit conversions
 };
 

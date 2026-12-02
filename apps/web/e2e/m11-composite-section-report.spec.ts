@@ -48,8 +48,7 @@ test("apply to the selected beam persists the section and re-solves natively", a
   await page.getByTestId(TEST_IDS.applyCompositeSection).click();
   // The dialog closes after upsertCompositeSection persists the section.
   await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
-  await page.waitForTimeout(500);
-  // The Step 4 solve runs natively on the projected composite properties.
+// The Step 4 solve runs natively on the projected composite properties.
   await page.goto("/results");
   await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
   await page.goto("/report");
@@ -67,8 +66,7 @@ test("report renders the Sections Droites Composées chapter with the classifica
   await page.getByTestId(TEST_IDS.applyCompositeSection).click();
   // The dialog closes after upsertCompositeSection persists the section.
   await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
-  await page.waitForTimeout(1000);
-  await page.goto("/results");
+await page.goto("/results");
   await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
   await page.goto("/report");
   await expect(page.getByTestId(TEST_IDS.reportCompositeChapter)).toContainText("PRS 300");
@@ -87,8 +85,7 @@ test("structured .docx export carries native Word tables (PK zip magic)", async 
   await page.getByTestId(TEST_IDS.applyCompositeSection).click();
   // The dialog closes after upsertCompositeSection persists the section.
   await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
-  await page.waitForTimeout(1000);
-  await page.goto("/results");
+await page.goto("/results");
   await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
   await page.goto("/report");
   await expect(page.getByTestId(TEST_IDS.reportCompositeChapter)).toBeVisible();
@@ -127,8 +124,7 @@ test("standalone offline 3D HTML embeds the composite geometry (0 bytes cloud)",
   await page.getByTestId(TEST_IDS.applyCompositeSection).click();
   // The dialog closes after upsertCompositeSection persists the section.
   await expect(page.getByRole("dialog")).toBeHidden({ timeout: 10_000 });
-  await page.waitForTimeout(1000);
-  await page.goto("/results");
+await page.goto("/results");
   await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible();
   await page.goto("/report");
   // The export rail mounts with the report sheet — wait for the container

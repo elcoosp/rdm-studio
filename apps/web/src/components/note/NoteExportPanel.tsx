@@ -69,7 +69,8 @@ export function NoteExportPanel(): ReactElement {
         return;
       }
       const bytes = await renderNoteBytes(format, requestJson);
-      const base = (project.name.replace(/[^\w-]+/g, "_") || "note") + `-${cartouche.indice || "A"}`;
+      const base =
+        (project.name.replace(/[^\w-]+/g, "_") || "note") + `-${cartouche.indice || "A"}`;
       downloadBytes(
         `${base}.${format}`,
         bytes,

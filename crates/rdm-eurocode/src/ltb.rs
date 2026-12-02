@@ -226,7 +226,7 @@ fn section_modulus(
 ) -> Result<f64, Ec3Error> {
     use crate::en1993::Classification;
     match class {
-        Some(Classification::Class1) | Some(Classification::Class2) | None => props
+        Some(Classification::Class1 | Classification::Class2) | None => props
             .wpl_y
             .filter(|w| *w > 0.0)
             .or(Some(props.wel_y))

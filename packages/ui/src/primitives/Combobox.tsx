@@ -7,7 +7,10 @@ import { cn } from "../lib/cn";
  * Searchable picker (Base UI Combobox) for the EN 10365/10210/10056
  * catalog with live SVG cross-section icons and mono designations.
  */
-export function ComboboxRoot<T>({ autoHighlight = true, ...props }: ComboboxPrimitive.Root.Props<T>) {
+export function ComboboxRoot<T>({
+  autoHighlight = true,
+  ...props
+}: ComboboxPrimitive.Root.Props<T>) {
   return <ComboboxPrimitive.Root autoHighlight={autoHighlight} {...props} />;
 }
 

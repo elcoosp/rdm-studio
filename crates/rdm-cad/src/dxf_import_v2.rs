@@ -200,7 +200,8 @@ pub fn import_dxf_v2(bytes: &[u8]) -> Result<DxfImportReport, crate::CadError> {
                 };
                 blocks_exploded += 1;
                 layers_used.insert(layer.clone());
-                let mut transforms: Vec<InsertTransform> = vec![InsertTransform::from_insert(insert, scale)];
+                let mut transforms: Vec<InsertTransform> =
+                    vec![InsertTransform::from_insert(insert, scale)];
                 let mut chords: Vec<RawSegment> = Vec::new();
                 explode_block_segments(
                     block_entities,

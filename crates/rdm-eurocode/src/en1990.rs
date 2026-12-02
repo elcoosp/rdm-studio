@@ -119,13 +119,14 @@ pub fn build_combinations(present: &[LoadCase], factors: &Factors) -> Vec<Combin
     };
 
     for leader in leaders {
-        // ULS 6.10: 1.35G + 1.50 V_lead + sum psi0 V_j
+        // ULS 6.10: 1.35G + 1.50 V_lead + sum gamma_Q·psi0 V_j (MATH-14:
+        // accompanying variables carry gamma_Q·psi0, not the bare psi0).
         let mut uls = vec![(LoadCase::Permanent, factors.gamma_g)];
         for &v in &variables {
             let factor = if Some(v) == leader {
                 factors.gamma_q
             } else {
-                factors.psi0.of(v)
+                factors.gamma_q * factors.psi0.of(v)
             };
             uls.push((v, factor));
         }
@@ -203,6 +204,8 @@ pub fn build_combinations_v2(
             .join(" + ")
     };
     // Expression 6.10: every variable case takes one turn as leading.
+    // MATH-14: accompanying variable actions carry `gamma_Q * psi0` (1.5·psi0,
+    // EN 1990 Eq. 6.10), not the bare `psi0`.
     if variables.is_empty() {
         let w: Vec<(String, f64)> = permanents.iter().map(|c| (c.code.clone(), 1.35)).collect();
         out.push(("ULS".to_owned(), label_of(&w), w));
@@ -212,28 +215,35 @@ pub fn build_combinations_v2(
         w.push((lead.code.clone(), 1.5));
         for other in &variables {
             if other.id != lead.id {
-                w.push((other.code.clone(), other.psi0));
+                w.push((other.code.clone(), 1.5 * other.psi0));
             }
         }
         out.push(("ULS".to_owned(), label_of(&w), w));
     }
     // 6.10a + 6.10b alternatives.
+    // MATH-14: Eq. 6.10a uses `1.5 * psi0,1` for the leading variable (not
+    // `1.5 * max(psi0, 1.0)`), `1.5 * psi0` for the accompanying variables,
+    // and Eq. 6.10b applies the reduction factor `xi = 0.85` to the
+    // unfavourable permanent actions (`0.85 * 1.35 = 1.1475`) with the
+    // accompanying variables at `1.5 * psi0`.
     for lead in &variables {
         let mut wa: Vec<(String, f64)> =
             permanents.iter().map(|c| (c.code.clone(), 1.35)).collect();
-        wa.push((lead.code.clone(), 1.5 * lead.psi0.max(1.0)));
+        wa.push((lead.code.clone(), 1.5 * lead.psi0));
         for other in &variables {
             if other.id != lead.id {
-                wa.push((other.code.clone(), other.psi0));
+                wa.push((other.code.clone(), 1.5 * other.psi0));
             }
         }
         out.push(("ULS".to_owned(), format!("6.10a: {}", label_of(&wa)), wa));
-        let mut wb: Vec<(String, f64)> =
-            permanents.iter().map(|c| (c.code.clone(), 1.15)).collect();
+        let mut wb: Vec<(String, f64)> = permanents
+            .iter()
+            .map(|c| (c.code.clone(), 1.1475))
+            .collect();
         wb.push((lead.code.clone(), 1.5));
         for other in &variables {
             if other.id != lead.id {
-                wb.push((other.code.clone(), 0.0));
+                wb.push((other.code.clone(), 1.5 * other.psi0));
             }
         }
         out.push(("ULS".to_owned(), format!("6.10b: {}", label_of(&wb)), wb));
@@ -335,8 +345,11 @@ mod tests {
                 .map_or(0.0, |(_, f)| *f)
         };
         assert_abs_diff_eq!(factor_of(LoadCase::Wind), 1.5);
-        assert_abs_diff_eq!(factor_of(LoadCase::Variable), 0.7);
-        assert_abs_diff_eq!(factor_of(LoadCase::Snow), 0.5);
+        // MATH-14: accompanying variable actions carry gamma_Q·psi0 (1.5·0.7
+        // = 1.05 for imposed, 1.5·0.5 = 0.75 for snow) — the former code used
+        // the bare psi0 (0.7 / 0.5), which was unconservative by 1.5x.
+        assert_abs_diff_eq!(factor_of(LoadCase::Variable), 1.05);
+        assert_abs_diff_eq!(factor_of(LoadCase::Snow), 0.75);
     }
 
     #[test]
@@ -350,12 +363,10 @@ mod tests {
             &Factors::default(),
         );
         for combo in &combos {
-            assert!(
-                combo
-                    .multipliers
-                    .iter()
-                    .all(|(c, _)| *c != LoadCase::Acceleration)
-            );
+            assert!(combo
+                .multipliers
+                .iter()
+                .all(|(c, _)| *c != LoadCase::Acceleration));
         }
     }
 
@@ -365,6 +376,50 @@ mod tests {
         assert_eq!(combos.len(), 2);
         assert_eq!(combos[0].label(), "1.35G");
         assert_eq!(combos[1].label(), "1.00G");
+    }
+
+    /// MATH-14: EN 1990 Eq. 6.10 / 6.10a / 6.10b factors for `G + Q1 + Q2`
+    /// with `psi0 = 0.7` (both variables). The accompanying variables carry
+    /// `gamma_Q·psi0 = 1.05`, the 6.10a lead uses `1.5·psi0,1 = 1.05`, and
+    /// 6.10b reduces the unfavourable permanents to `0.85·1.35 = 1.1475`.
+    #[test]
+    fn v2_610_610a_610b_apply_gamma_q_psi0_and_xi() {
+        use rdm_model::{CaseCategory, LoadCaseDef};
+        let cases = vec![
+            LoadCaseDef::new(1, "G", CaseCategory::Permanent, 0.0, 0.0, 0.0),
+            LoadCaseDef::new(2, "Q1", CaseCategory::Variable, 0.7, 0.5, 0.3),
+            LoadCaseDef::new(3, "Q2", CaseCategory::Variable, 0.7, 0.5, 0.3),
+        ];
+        let recipes = build_combinations_v2(&cases, rdm_model::CombinationMethod::Eq610ab);
+        let factor_of = |prefix: &str, code: &str| -> f64 {
+            recipes
+                .iter()
+                .find(|(_, label, _)| label.starts_with(prefix))
+                .and_then(|(_, _, w)| w.iter().find(|(c, _)| c == code).map(|(_, f)| *f))
+                .unwrap_or(f64::NAN)
+        };
+        // 6.10 (label has no "6.10a"/"6.10b" prefix): G=1.35, lead=1.5, other=1.05.
+        let uls = recipes
+            .iter()
+            .find(|(_, label, _)| !label.starts_with("6.10"))
+            .map(|(_, _, w)| w.clone())
+            .expect("6.10 recipe");
+        let get = |w: &[(String, f64)], code: &str| {
+            w.iter()
+                .find(|(c, _)| c == code)
+                .map_or(f64::NAN, |(_, f)| *f)
+        };
+        assert_abs_diff_eq!(get(&uls, "G"), 1.35);
+        assert_abs_diff_eq!(get(&uls, "Q1"), 1.5);
+        assert_abs_diff_eq!(get(&uls, "Q2"), 1.05);
+        // 6.10a: G=1.35, lead=1.05, other=1.05.
+        assert_abs_diff_eq!(factor_of("6.10a", "G"), 1.35);
+        assert_abs_diff_eq!(factor_of("6.10a", "Q1"), 1.05);
+        assert_abs_diff_eq!(factor_of("6.10a", "Q2"), 1.05);
+        // 6.10b: G=1.1475, lead=1.5, other=1.05.
+        assert_abs_diff_eq!(factor_of("6.10b", "G"), 1.1475);
+        assert_abs_diff_eq!(factor_of("6.10b", "Q1"), 1.5);
+        assert_abs_diff_eq!(factor_of("6.10b", "Q2"), 1.05);
     }
 }
 

@@ -16,7 +16,9 @@ use thiserror::Error;
 
 pub mod cartouche;
 pub mod chapters;
+pub mod charpente_report;
 pub mod docx;
+pub mod fabrication;
 pub mod g9;
 pub mod i18n;
 pub mod icc;

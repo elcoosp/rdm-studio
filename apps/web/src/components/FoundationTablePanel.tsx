@@ -224,132 +224,133 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
       size="lg"
     >
       <div className="flex flex-col">
-        <div className="mb-2 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
-            data-testid="foundation-batch-design"
-            disabled={running || rows.length === 0}
-            onClick={() => void runBatch()}
-          >
-            {running
-              ? t`Calcul en lot… (${progress} %)`
-              : t`Dimensionner toutes les semelles (${rows.length})`}
-          </button>
-          {batch.length > 0 ? <CopyButton value={tsv} label={t`Copier TSV`} /> : null}
-          {lastReport === null ? (
-            <span className="text-[12px] text-ink-muted">
-              <Trans>Aucun résultat — lancez un calcul sur l'étape 4.</Trans>
-            </span>
-          ) : null}
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full font-mono text-[11px]">
-            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-              <tr>
-                <th className="py-1 pr-2">
-                  <Trans>Appui</Trans>
-                </th>
-                <th className="py-1 pr-2">N_G (kN)</th>
-                <th className="py-1 pr-2">N_Q (kN)</th>
-                <th className="py-1 pr-2">Vx (kN)</th>
-                <th className="py-1 pr-2">Vy (kN)</th>
-                <th className="py-1 pr-2">My (kN·m)</th>
-                <th className="py-1 pr-2">Mz (kN·m)</th>
-                <th className="py-1 pr-2">η</th>
-                <th className="py-1 pr-2">
-                  <Trans>Volume</Trans>
-                </th>
-                <th className="py-1 pr-2">
-                  <Trans>Acier</Trans>
-                </th>
-                <th className="py-1 pr-2">
-                  <Trans>Statut</Trans>
-                </th>
-              </tr>
-            </thead>
-            <tbody data-testid="foundation-table-body">
-              {rows.map((row) => {
-                const b = batch.find((x) => x.nodeId === row.nodeId);
-                const eta =
-                  b?.design !== null && b !== undefined
-                    ? Math.max(...b.design.utilisations.map((u) => u.ratio), 0)
-                    : null;
-                return (
-                  <tr key={row.nodeId} className="border-t border-hairline">
-                    <td className="py-1 pr-2">N{row.nodeId}</td>
-                    <td className="py-1 pr-2">{row.nG !== null ? fr(row.nG, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.nQ !== null ? fr(row.nQ, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.vx !== null ? fr(row.vx, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.vy !== null ? fr(row.vy, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.my !== null ? fr(row.my, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.mz !== null ? fr(row.mz, 1) : "—"}</td>
-                    <td
-                      className={`py-1 pr-2 font-semibold ${
-                        eta === null ? "" : eta > 1 ? "text-red-600" : "text-pass-text"
-                      }`}
-                    >
-                      {eta !== null ? fr(eta, 2) : "—"}
-                    </td>
-                    <td className="py-1 pr-2">
-                      {b?.design !== null && b !== undefined
-                        ? `${fr(b.design.volume_m3, 2)} m³`
-                        : "—"}
-                    </td>
-                    <td className="py-1 pr-2">
-                      {b?.design !== null && b !== undefined
-                        ? `${fr(b.design.steel_mass_kg, 1)} kg`
-                        : "—"}
-                    </td>
-                    <td className="py-1 pr-2">
-                      {b === undefined ? (
-                        "—"
-                      ) : b.error !== null ? (
-                        <span className="text-red-600">{b.error.slice(0, 40)}</span>
-                      ) : (
-                        <span className="text-pass-text">OK</span>
-                      )}
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+              data-testid="foundation-batch-design"
+              disabled={running || rows.length === 0}
+              onClick={() => void runBatch()}
+            >
+              {running
+                ? t`Calcul en lot… (${progress} %)`
+                : t`Dimensionner toutes les semelles (${rows.length})`}
+            </button>
+            {batch.length > 0 ? <CopyButton value={tsv} label={t`Copier TSV`} /> : null}
+            {lastReport === null ? (
+              <span className="text-[12px] text-ink-muted">
+                <Trans>Aucun résultat — lancez un calcul sur l'étape 4.</Trans>
+              </span>
+            ) : null}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full font-mono text-[11px]">
+              <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
+                <tr>
+                  <th className="py-1 pr-2">
+                    <Trans>Appui</Trans>
+                  </th>
+                  <th className="py-1 pr-2">N_G (kN)</th>
+                  <th className="py-1 pr-2">N_Q (kN)</th>
+                  <th className="py-1 pr-2">Vx (kN)</th>
+                  <th className="py-1 pr-2">Vy (kN)</th>
+                  <th className="py-1 pr-2">My (kN·m)</th>
+                  <th className="py-1 pr-2">Mz (kN·m)</th>
+                  <th className="py-1 pr-2">η</th>
+                  <th className="py-1 pr-2">
+                    <Trans>Volume</Trans>
+                  </th>
+                  <th className="py-1 pr-2">
+                    <Trans>Acier</Trans>
+                  </th>
+                  <th className="py-1 pr-2">
+                    <Trans>Statut</Trans>
+                  </th>
+                </tr>
+              </thead>
+              <tbody data-testid="foundation-table-body">
+                {rows.map((row) => {
+                  const b = batch.find((x) => x.nodeId === row.nodeId);
+                  const eta =
+                    b?.design !== null && b !== undefined
+                      ? Math.max(...b.design.utilisations.map((u) => u.ratio), 0)
+                      : null;
+                  return (
+                    <tr key={row.nodeId} className="border-t border-hairline">
+                      <td className="py-1 pr-2">N{row.nodeId}</td>
+                      <td className="py-1 pr-2">{row.nG !== null ? fr(row.nG, 1) : "—"}</td>
+                      <td className="py-1 pr-2">{row.nQ !== null ? fr(row.nQ, 1) : "—"}</td>
+                      <td className="py-1 pr-2">{row.vx !== null ? fr(row.vx, 1) : "—"}</td>
+                      <td className="py-1 pr-2">{row.vy !== null ? fr(row.vy, 1) : "—"}</td>
+                      <td className="py-1 pr-2">{row.my !== null ? fr(row.my, 1) : "—"}</td>
+                      <td className="py-1 pr-2">{row.mz !== null ? fr(row.mz, 1) : "—"}</td>
+                      <td
+                        className={`py-1 pr-2 font-semibold ${
+                          eta === null ? "" : eta > 1 ? "text-red-600" : "text-pass-text"
+                        }`}
+                      >
+                        {eta !== null ? fr(eta, 2) : "—"}
+                      </td>
+                      <td className="py-1 pr-2">
+                        {b?.design !== null && b !== undefined
+                          ? `${fr(b.design.volume_m3, 2)} m³`
+                          : "—"}
+                      </td>
+                      <td className="py-1 pr-2">
+                        {b?.design !== null && b !== undefined
+                          ? `${fr(b.design.steel_mass_kg, 1)} kg`
+                          : "—"}
+                      </td>
+                      <td className="py-1 pr-2">
+                        {b === undefined ? (
+                          "—"
+                        ) : b.error !== null ? (
+                          <span className="text-red-600">{b.error.slice(0, 40)}</span>
+                        ) : (
+                          <span className="text-pass-text">OK</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {rows.length === 0 ? (
+                  <tr className="border-t border-hairline">
+                    <td colSpan={11} className="py-2 text-ink-muted">
+                      <Trans>Aucun appui dans le modèle courant.</Trans>
                     </td>
                   </tr>
-                );
-              })}
-              {rows.length === 0 ? (
-                <tr className="border-t border-hairline">
-                  <td colSpan={11} className="py-2 text-ink-muted">
-                    <Trans>Aucun appui dans le modèle courant.</Trans>
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
-        {batch.length > 0 ? (
-          <div
-            className="font-data mt-3 flex flex-wrap gap-4 rounded-lg border border-hairline p-2 text-[11px]"
-            data-testid="foundation-summary"
-          >
-            <span>
-              <Trans>Semelles calculées</Trans>: {summary.count}
-              {summary.failed > 0 ? ` (${summary.failed} échec(s))` : ""}
-            </span>
-            <span>
-              <Trans>Volume total</Trans>: {fr(summary.volume, 2)} m³
-            </span>
-            <span>
-              <Trans>Acier total</Trans>: {fr(summary.steel, 1)} kg
-            </span>
-            <StatusBadge tone={summary.eta <= 1 ? "pass" : "fail"} mono>
-              {`η_max = ${fr(summary.eta, 2)}`}
-            </StatusBadge>
+                ) : null}
+              </tbody>
+            </table>
           </div>
-        ) : null}
-        <p className="mt-2 text-[10px] text-ink-muted">
-          <Trans>
-            Pré-dimensionnement documenté : B = L = √(N_max / 250 kPa) borné à [1 ; 4] m, h = 0,5 m,
-            C25/30, sol φ' = 25° — le moteur revérifie tout (portance, flexion, poinçonnement, ELS).
-          </Trans>
-        </p>
-      </div>
+          {batch.length > 0 ? (
+            <div
+              className="font-data mt-3 flex flex-wrap gap-4 rounded-lg border border-hairline p-2 text-[11px]"
+              data-testid="foundation-summary"
+            >
+              <span>
+                <Trans>Semelles calculées</Trans>: {summary.count}
+                {summary.failed > 0 ? ` (${summary.failed} échec(s))` : ""}
+              </span>
+              <span>
+                <Trans>Volume total</Trans>: {fr(summary.volume, 2)} m³
+              </span>
+              <span>
+                <Trans>Acier total</Trans>: {fr(summary.steel, 1)} kg
+              </span>
+              <StatusBadge tone={summary.eta <= 1 ? "pass" : "fail"} mono>
+                {`η_max = ${fr(summary.eta, 2)}`}
+              </StatusBadge>
+            </div>
+          ) : null}
+          <p className="mt-2 text-[10px] text-ink-muted">
+            <Trans>
+              Pré-dimensionnement documenté : B = L = √(N_max / 250 kPa) borné à [1 ; 4] m, h = 0,5
+              m, C25/30, sol φ' = 25° — le moteur revérifie tout (portance, flexion, poinçonnement,
+              ELS).
+            </Trans>
+          </p>
+        </div>
     </StudioModal>
   );
 }

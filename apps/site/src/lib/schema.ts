@@ -18,7 +18,7 @@
  * one `<script type="application/ld+json">` per entry.
  */
 import { i18n } from "@lingui/core";
-import { SITE_URL, APP_URL, CONTACT_URL } from "./env";
+import { SITE_URL, APP_URL, CONTACT_URL, SITE_VERSION } from "./env";
 import { buildFaq } from "./content";
 import {
   buildGuideSchemaData,
@@ -27,8 +27,8 @@ import {
 } from "./guideContent";
 import { type SiteLocale } from "./i18nRoutes";
 
-/** JSON-LD softwareVersion (kept in lockstep with the existing emission). */
-const SOFTWARE_VERSION = "2.8.0";
+/** JSON-LD softwareVersion (driven by root package.json via SITE_VERSION). */
+const SOFTWARE_VERSION = SITE_VERSION;
 const DATE_PUBLISHED = "2026-11-01";
 const ORG_LOGO = `${SITE_URL}/logo-rdm-studio.png`;
 
@@ -55,7 +55,7 @@ function featureList(): string[] {
     }),
     i18n._({
       id: "site.schema.feature.benchmarks",
-      message: "49 benchmarks analytiques embarqués + Model Doctor (15 défauts)",
+      message: "41 benchmarks analytiques embarqués + Model Doctor (15 défauts)",
     }),
     i18n._({
       id: "site.schema.feature.exports",
@@ -120,11 +120,6 @@ export function homeJsonLd(
       },
     ],
     featureList: featureList(),
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "49",
-    },
   };
   const webSite = {
     "@context": "https://schema.org",
@@ -292,7 +287,7 @@ export function guideKeywords(key: GuideKey): string {
       return i18n._({
         id: "site.keywords.guide.naval",
         message:
-          "berceau levage naval, accélération ax ay az, S355, EN 1990, DNV-ST-N001, aluminium 6082-T6",
+          "berceau levage naval, accélération ax ay az, S355, EN 1990, DNV-ST-N001, aluminium 6061-T6",
       });
     case "timber":
       return i18n._({

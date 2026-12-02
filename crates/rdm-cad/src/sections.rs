@@ -566,14 +566,19 @@ struct ElementMechanics {
 }
 
 /// Roark Table 10.1 interpolated Saint-Venant coefficient of a rectangle.
+/// As a/b → ∞, β → 1/3 (0.333...).
 fn beta_rect(long: f64, short: f64) -> f64 {
-    let ratio = (long / short).clamp(1.0, 10.0);
-    let table: [(f64, f64); 5] = [
+    let ratio = long / short;
+    if ratio <= 1.0 {
+        return 0.141;
+    }
+    let table: [(f64, f64); 6] = [
         (1.0, 0.141),
         (1.5, 0.196),
         (2.0, 0.229),
         (4.0, 0.281),
         (10.0, 0.313),
+        (f64::INFINITY, 1.0 / 3.0),
     ];
     for pair in table.windows(2) {
         let (x0, y0) = pair[0];
@@ -583,7 +588,7 @@ fn beta_rect(long: f64, short: f64) -> f64 {
             return y0 + (y1 - y0) * k;
         }
     }
-    0.313
+    1.0 / 3.0
 }
 
 /// Applies the element placement transform (raw -> composite frame):
@@ -1136,12 +1141,20 @@ fn build_element(
                     area_raw * width / (depth + width),
                     area_raw * depth / (depth + width),
                 ),
-                ProfileFamily::L => (width * flange_t * 2.0, depth * web_t),
-                ProfileFamily::Upn | ProfileFamily::Upe => {
-                    // Channel: web-direction shear per the conservative
-                    // web-only rule of EN 1993-1-1 §6.2.6, flange-set minor.
+                ProfileFamily::L => {
+                    // Angle: the leg parallel to the shear carries it; the
+                    // corner square belongs to ONE leg only. Cap by A.
                     (
-                        (depth - 2.0 * flange_t).max(0.0) * web_t,
+                        (width * flange_t).min(area_raw),
+                        (depth * web_t).min(area_raw),
+                    )
+                }
+                ProfileFamily::Upn | ProfileFamily::Upe => {
+                    // Channel: web-direction shear per EN 1993-1-1 §6.2.6(3)(b)
+                    // Av = A − 2·b·tf + (tw + r)·tf
+                    (
+                        (area_raw - 2.0 * width * flange_t + (web_t + root_r) * flange_t)
+                            .max(1.2 * (depth - 2.0 * flange_t).max(0.0) * web_t),
                         2.0 * width * flange_t,
                     )
                 }
@@ -1250,7 +1263,7 @@ fn classify_composite(
         let y_span = (element.bounds[0], element.bounds[1]);
         match &element.tag {
             ElementTag::Chs { d, t } => {
-                // Sheet 3: d/t <= 50 eps² bending, <= 42 eps² compression.
+                // Sheet 3: d/t <= 50 eps² bending, <= 50/70/90 eps² compression.
                 let ratio = d / (t * eps * eps);
                 let bending = if ratio <= 50.0 {
                     1
@@ -1261,7 +1274,15 @@ fn classify_composite(
                 } else {
                     4
                 };
-                let compression = if ratio <= 42.0 { 1 } else { 4 };
+                let compression = if ratio <= 50.0 {
+                    1
+                } else if ratio <= 70.0 {
+                    2
+                } else if ratio <= 90.0 {
+                    3
+                } else {
+                    4
+                };
                 parts.push(ClassificationPart {
                     label: format!("{label} CHS d/t"),
                     c_over_t: d / t,
@@ -1273,7 +1294,7 @@ fn classify_composite(
                 parts.push(ClassificationPart {
                     label: format!("{label} CHS d/t"),
                     c_over_t: d / t,
-                    limit_class1: 42.0,
+                    limit_class1: 50.0,
                     class: compression,
                     internal: true,
                     pure_compression: true,
@@ -1660,9 +1681,9 @@ pub fn compute_composite_section(
             }
         } else {
             // Rotate the element-local pair into the global axes.
-            let (cos, sin) = (element.theta.cos().abs(), element.theta.sin().abs());
+            let (cos, sin) = (element.theta.cos(), element.theta.sin());
             let (ly, lz) = (element.a_v_local_y, element.a_v_local_z);
-            (cos * ly + sin * lz, sin * ly + cos * lz)
+            (cos * ly + sin * lz, -sin * ly + cos * lz)
         };
         a_vy += av_y;
         a_vz += av_z;

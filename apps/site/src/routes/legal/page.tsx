@@ -104,7 +104,7 @@ export default function LegalPage(): React.ReactElement {
               <p>
                 <Trans
                   id="site.legal.editeur.p1"
-                  message="Ce site et le logiciel RDM Studio sont édités dans le cadre d'un projet open source. Le logiciel est gratuit et libre : il n'y a ni boutique, ni vente, ni abonnement. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro d'immatriculation et adresse de courrier électronique — seront publiées sur la présente page dès la création de la structure éditrice, conformément à l'article 6 III 1° de la LCEN."
+                  message="Ce site et le logiciel RDM Studio sont édités dans le cadre d'un projet open source. Le moteur de calcul est gratuit et libre. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro d'immatriculation et adresse de courrier électronique — seront publiées sur la présente page dès la création de la structure éditrice, conformément à l'article 6 III 1° de la LCEN."
                 />
               </p>
               <p>
@@ -149,7 +149,7 @@ export default function LegalPage(): React.ReactElement {
               <p>
                 <Trans
                   id="site.legal.cgu.p3"
-                  message="Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 49 benchmarks de validation."
+                  message="Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 41 benchmarks de validation."
                 />
               </p>
             </div>
@@ -164,24 +164,30 @@ export default function LegalPage(): React.ReactElement {
               <p>
                 <Trans
                   id="site.legal.rgpd.p1"
-                  message="Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
+                  message="Moteur de calcul local : aucune donnée d'ingénierie envoyée. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). Le moteur de calcul n'émet aucune télémétrie, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
                 />
               </p>
               <p>
                 <Trans
                   id="site.legal.rgpd.p2"
-                  message="Données traitées localement : le projet courant (géométrie, profilés, charges, résultats), vos préférences d'affichage (perspective, calques, accrochage — conservées dans l'URL), votre préférence de langue et, si vous les saisissez, les métadonnées de branding de la couverture de rapport. Effacer les données du navigateur efface définitivement l'ensemble — aucune copie existe ailleurs."
+                  message="Site web : le site vitrine rdm-studio.fr n'utilise que les services nécessaires à ses fonctions. Le paiement de l'option Branding Bureau d'Études est opéré par Stripe (checkout et portail de facturation) ; les e-mails transactionnels (clé de licence, confirmations) sont acheminés par Resend ; la mesure d'audience anonyme est assurée par Umami, sans cookie publicitaire. Aucune de ces données n'est recoupée avec vos modèles de calcul, qui restent sur votre poste."
                 />
               </p>
               <p>
                 <Trans
                   id="site.legal.rgpd.p3"
-                  message="Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de RDM Studio, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
+                  message="Données traitées localement : le projet courant (géométrie, profilés, charges, résultats), vos préférences d'affichage (perspective, calques, accrochage — conservées dans l'URL), votre préférence de langue et, si vous les saisissez, les métadonnées de branding de la couverture de rapport. Effacer les données du navigateur efface définitivement l'ensemble — aucune copie existe ailleurs."
                 />
               </p>
               <p>
                 <Trans
                   id="site.legal.rgpd.p4"
+                  message="Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de RDM Studio, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
+                />
+              </p>
+              <p>
+                <Trans
+                  id="site.legal.rgpd.p5"
                   message="Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
                 />
               </p>
@@ -206,7 +212,7 @@ export default function LegalPage(): React.ReactElement {
               <p>
                 <Trans
                   id="site.legal.liability.p2"
-                  message="Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+                  message="Vérification croisée. Les 41 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
                 />
               </p>
               <p>
@@ -219,7 +225,7 @@ export default function LegalPage(): React.ReactElement {
           </section>
 
           <p className="font-data border-t border-hairline pt-4 text-[11px] text-ink-muted">
-            <Trans id="site.legal.updated" message="Dernière mise à jour : novembre 2026 — v2.7.0." />
+            <Trans id="site.legal.updated" message="Dernière mise à jour : novembre 2026 — v3.0.0." />
           </p>
         </div>
       </div>

@@ -195,6 +195,72 @@ pub fn parse_payload_unverified(payload: &[u8]) -> Result<Value, LicenceError> {
     serde_json::from_slice(payload).map_err(|e| LicenceError::BadPayload(e.to_string()))
 }
 
+/// Claims carried by an `RDM-PRO` licence key (the pipe-delimited format
+/// minted by the Stripe webhook and e-mailed to the subscriber).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LicenceKeyClaims {
+    /// Licensee e-mail.
+    pub email: String,
+    /// Stripe customer id.
+    pub customer: String,
+    /// Stripe subscription id.
+    pub subscription: String,
+    /// Issuance time (UNIX epoch seconds).
+    pub issued_at: i64,
+    /// Expiry time (UNIX epoch seconds) — A3-H6.
+    pub expires_at: i64,
+}
+
+/// Verifies an `RDM-PRO|email|customer|subscription|issuedAt|expiresAt`
+/// licence key against the embedded Ed25519 public key and rejects it once
+/// `now_epoch` reaches `expiresAt` (A3-H6). The signature covers the exact
+/// UTF-8 payload bytes before the `.` separator.
+///
+/// # Errors
+///
+/// Returns [`LicenceError`] on a malformed key, a bad signature, or an
+/// expired timestamp.
+pub fn verify_licence_key(
+    public_key_hex: &str,
+    key: &str,
+    now_epoch: i64,
+) -> Result<LicenceKeyClaims, LicenceError> {
+    // The e-mail field may contain dots, so split on the LAST '.' — the
+    // hex signature never contains one.
+    let (payload, signature_b64) = key.rsplit_once('.').ok_or(LicenceError::Malformed)?;
+    let signature_bytes = hex::decode(signature_b64).map_err(|_| LicenceError::Malformed)?;
+    let signature: [u8; SIGNATURE_LEN] = signature_bytes
+        .try_into()
+        .map_err(|_| LicenceError::Malformed)?;
+    let key_bytes = hex::decode(public_key_hex).map_err(|_| LicenceError::BadKey)?;
+    let verifying = VerifyingKey::from_bytes(&key_bytes.try_into().map_err(|_| LicenceError::BadKey)?)
+        .map_err(|_| LicenceError::BadKey)?;
+    verifying
+        .verify_strict(payload.as_bytes(), &Signature::from_bytes(&signature))
+        .map_err(|_| LicenceError::BadSignature)?;
+
+    let fields: Vec<&str> = payload.split('|').collect();
+    if fields.len() != 6 || fields[0] != "RDM-PRO" {
+        return Err(LicenceError::BadPayload("bad RDM-PRO header".to_owned()));
+    }
+    let issued_at: i64 = fields[4]
+        .parse()
+        .map_err(|_| LicenceError::BadPayload("bad issuedAt".to_owned()))?;
+    let expires_at: i64 = fields[5]
+        .parse()
+        .map_err(|_| LicenceError::BadPayload("bad expiresAt".to_owned()))?;
+    if now_epoch >= expires_at {
+        return Err(LicenceError::Expired(expires_at.to_string()));
+    }
+    Ok(LicenceKeyClaims {
+        email: fields[1].to_owned(),
+        customer: fields[2].to_owned(),
+        subscription: fields[3].to_owned(),
+        issued_at,
+        expires_at,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -346,6 +412,32 @@ mod tests {
         assert_eq!(
             sign_licence("not-hex", &payload),
             Err(LicenceError::Malformed)
+        );
+    }
+
+    #[test]
+    fn rdm_pro_key_expiry_is_verified() {
+        let (pk, signing) = vendor_keypair();
+        // Mint an RDM-PRO key with a 35-day window, mirroring the webhook.
+        let issued_at: i64 = 1_700_000_000;
+        let expires_at = issued_at + 35 * 24 * 60 * 60;
+        let payload = format!("RDM-PRO|a@b.fr|cus_123|sub_456|{issued_at}|{expires_at}");
+        let signature = signing.sign(payload.as_bytes());
+        let key = format!("{payload}.{}", hex::encode(signature.to_bytes()));
+        // Valid before expiry.
+        let claims = verify_licence_key(&pk, &key, issued_at + 1).expect("valid key");
+        assert_eq!(claims.customer, "cus_123");
+        assert_eq!(claims.expires_at, expires_at);
+        // Rejected once now reaches expiresAt (A3-H6).
+        assert_eq!(
+            verify_licence_key(&pk, &key, expires_at),
+            Err(LicenceError::Expired(expires_at.to_string()))
+        );
+        // A tampered key fails signature verification.
+        let bad = format!("{payload}x.{}", hex::encode(signature.to_bytes()));
+        assert_eq!(
+            verify_licence_key(&pk, &bad, issued_at + 1),
+            Err(LicenceError::BadSignature)
         );
     }
 }

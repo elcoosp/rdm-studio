@@ -18,12 +18,12 @@ pub fn mu1(alpha_deg: f64) -> f64 {
 
 /// Snow load shape coefficient `μ2(α)` of Table 5.2 (used by the
 /// drifted valley arrangements and reported for the roof summary):
-/// `0.8 + 0.8·α/30` up to 30°, `1.6` up to 60°, `0` beyond.
+/// `0.8 + 0.8·α/30` up to 30°, `1.6` up to and including 60°, `0` beyond.
 #[must_use]
 pub fn mu2(alpha_deg: f64) -> f64 {
     if alpha_deg <= 30.0 {
         0.8 + 0.8 * alpha_deg / 30.0
-    } else if alpha_deg < 60.0 {
+    } else if alpha_deg <= 60.0 {
         1.6
     } else {
         0.0
@@ -44,6 +44,41 @@ pub fn zone_ground_snow_load(zone: &str) -> Option<f64> {
         "E" => Some(1400.0),
         _ => None,
     }
+}
+
+/// French NA Table NA.2 altitude increment `Δs1(A)` (zones A1–D) or
+/// `Δs2(A)` (zone E), in N/m², for a site altitude `altitude_m` above
+/// 200 m. Returns `0.0` at or below 200 m.
+#[must_use]
+pub fn altitude_increment(zone: &str, altitude_m: f64) -> f64 {
+    let a = altitude_m;
+    if a <= 200.0 {
+        return 0.0;
+    }
+    // (slope_200_500, base_500, slope_500_1000, base_1000, slope_1000_2000)
+    let (s0, b1, s1, b2, s2) = if zone == "E" {
+        (0.40, 1.20, 0.80, 5.20, 1.40)
+    } else {
+        (0.20, 0.60, 0.40, 2.60, 0.70)
+    };
+    if a <= 500.0 {
+        s0 * (a - 200.0) / 100.0
+    } else if a <= 1000.0 {
+        b1 + s1 * (a - 500.0) / 100.0
+    } else if a <= 2000.0 {
+        b2 + s2 * (a - 1000.0) / 100.0
+    } else {
+        b2 + s2 * 10.0
+    }
+}
+
+/// Ground snow load `sk` (N/m²) with the French NA altitude ramp applied
+/// on top of the zone base value.
+#[must_use]
+pub fn ground_snow_load_with_altitude(zone: &str, altitude_m: Option<f64>) -> Option<f64> {
+    let base = zone_ground_snow_load(zone)?;
+    let ramp = altitude_m.map_or(0.0, |a| altitude_increment(zone, a));
+    Some(base + ramp)
 }
 
 /// Roof snow load `s = μi·Ce·Ct·sk` (§5.2(3)(5), Pa).
@@ -119,7 +154,27 @@ mod tests {
         assert_abs_diff_eq!(mu2(15.0), 0.8 + 0.4, epsilon = 1e-12);
         assert_abs_diff_eq!(mu2(30.0), 1.6, epsilon = 1e-12);
         assert_abs_diff_eq!(mu2(45.0), 1.6, epsilon = 1e-12);
-        assert_abs_diff_eq!(mu2(60.0), 0.0, epsilon = 1e-12);
+        // Boundary fix: 60.0° still carries 1.6, beyond drops to 0.
+        assert_abs_diff_eq!(mu2(60.0), 1.6, epsilon = 1e-12);
+        assert_abs_diff_eq!(mu2(60.1), 0.0, epsilon = 1e-12);
+    }
+
+    #[test]
+    fn french_altitude_ramps_match_table_na_2() {
+        // ≤ 200 m: no increment.
+        assert_abs_diff_eq!(altitude_increment("C1", 200.0), 0.0, epsilon = 1e-12);
+        // 200 < A ≤ 500: Δs1 = 0.20·(A−200)/100.
+        assert_abs_diff_eq!(altitude_increment("C1", 350.0), 0.30, epsilon = 1e-12);
+        // 500 < A ≤ 1000: Δs1 = 0.60 + 0.40·(A−500)/100.
+        assert_abs_diff_eq!(altitude_increment("C1", 750.0), 1.60, epsilon = 1e-12);
+        // Zone E uses the Δs2 branch.
+        assert_abs_diff_eq!(altitude_increment("E", 350.0), 0.60, epsilon = 1e-12);
+        // The ramp adds on top of the zone base value.
+        assert_abs_diff_eq!(
+            ground_snow_load_with_altitude("C1", Some(350.0)).unwrap(),
+            650.0 + 0.30,
+            epsilon = 1e-9
+        );
     }
 
     #[test]

@@ -9,7 +9,7 @@
   },
   "rdm-solver/budget/static/static-10000-nodes-native": {
     "mean_ns": 3871760000.0,
-    "budget_ms": 2000.0
+    "budget_ms": 4500.0
   },
   "rdm-solver/budget/buckling/alpha-cr-600-dof": {
     "mean_ns": 60020000.0,

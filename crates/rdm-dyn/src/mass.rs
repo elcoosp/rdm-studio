@@ -72,20 +72,24 @@ pub enum LoadCategory {
     D,
     /// Category E — storage.
     E,
-    /// Category F — traffic ≤ 5 kN (roofs and light traffic).
+    /// Category F — traffic, vehicle weight ≤ 30 kN.
     F,
+    /// Category G — traffic, vehicle weight 30–160 kN.
+    G,
+    /// Category H — roofs.
+    H,
 }
 
 /// Quasi-permanent factor ψ₂ of EN 1990 Table A.1 for the given category.
 ///
-/// Values: A 0.3, B 0.3, C 0.6, D 0.6, E 1.0, F 0.0.
+/// Values: A 0.3, B 0.3, C 0.6, D 0.6, E 0.8, F 0.6, G 0.3, H 0.0.
 #[must_use]
 pub fn psi2(category: LoadCategory) -> f64 {
     match category {
-        LoadCategory::A | LoadCategory::B => 0.3,
-        LoadCategory::C | LoadCategory::D => 0.6,
-        LoadCategory::E => 1.0,
-        LoadCategory::F => 0.0,
+        LoadCategory::A | LoadCategory::B | LoadCategory::G => 0.3,
+        LoadCategory::C | LoadCategory::D | LoadCategory::F => 0.6,
+        LoadCategory::E => 0.8,
+        LoadCategory::H => 0.0,
     }
 }
 
@@ -152,6 +156,15 @@ pub struct NodalMass {
     pub mass_kg: f64,
 }
 
+/// DOF kind for mass distribution.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DofKind {
+    /// Translational DOF (ux, uy, uz).
+    Translation,
+    /// Rotational DOF (rx, ry, rz).
+    Rotation,
+}
+
 /// Builder accumulating the mass and stiffness data of a dynamic model.
 ///
 /// Masses are accumulated in three buckets:
@@ -176,6 +189,7 @@ pub struct DynamicsModel {
     distributed_mass_kg: f64,
     nodal_masses: Vec<NodalMass>,
     options: MassOptions,
+    dof_kind: Option<Vec<DofKind>>,
 }
 
 impl DynamicsModel {
@@ -187,7 +201,7 @@ impl DynamicsModel {
     pub fn new(ndof: usize) -> Result<Self> {
         if ndof == 0 {
             return Err(TimeHistoryError::InvalidParameter(
-                "a dynamic model needs at least one DOF".to_string(),
+                "a dynamic model needs at least one DOF".to_owned(),
             ));
         }
         Ok(Self {
@@ -198,7 +212,72 @@ impl DynamicsModel {
             distributed_mass_kg: 0.0,
             nodal_masses: Vec::new(),
             options: MassOptions::Consistent,
+            dof_kind: None,
         })
+    }
+
+    /// Sets the DOF kind layout (translation vs rotation) for correct mass smearing.
+    ///
+    /// When set, `mass_vector()` will only smear the smeared mass buckets over
+    /// translational DOFs. If not set, defaults to `d % 6 < 3` for 6-DOF layouts
+    /// (3 translations, 3 rotations per node) and refuses to guess otherwise.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`TimeHistoryError::DimensionMismatch`] when `kinds.len() != ndof`.
+    pub fn with_dof_kind(mut self, kinds: &[DofKind]) -> Result<Self> {
+        if kinds.len() != self.ndof {
+            return Err(TimeHistoryError::DimensionMismatch(format!(
+                "dof_kind length {} does not match {} DOFs",
+                kinds.len(),
+                self.ndof
+            )));
+        }
+        self.dof_kind = Some(kinds.to_vec());
+        Ok(self)
+    }
+
+    /// Convenience builder for the standard 6-DOF layout (3 translations + 3 rotations per node).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`TimeHistoryError::DimensionMismatch`] when `ndof` is not a multiple of 6.
+    pub fn with_dof_layout_6(mut self) -> Result<Self> {
+        if !self.ndof.is_multiple_of(6) {
+            return Err(TimeHistoryError::DimensionMismatch(format!(
+                "6-DOF layout requires ndof to be a multiple of 6, got {}",
+                self.ndof
+            )));
+        }
+        let mut kinds = Vec::with_capacity(self.ndof);
+        for _ in 0..(self.ndof / 6) {
+            kinds.extend([
+                DofKind::Translation,
+                DofKind::Translation,
+                DofKind::Translation,
+                DofKind::Rotation,
+                DofKind::Rotation,
+                DofKind::Rotation,
+            ]);
+        }
+        self.dof_kind = Some(kinds);
+        Ok(self)
+    }
+
+    /// Convenience builder for the standard 3-DOF layout (3 translations per node).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`TimeHistoryError::DimensionMismatch`] when `ndof` is not a multiple of 3.
+    pub fn with_dof_layout_3(mut self) -> Result<Self> {
+        if !self.ndof.is_multiple_of(3) {
+            return Err(TimeHistoryError::DimensionMismatch(format!(
+                "3-DOF layout requires ndof to be a multiple of 3, got {}",
+                self.ndof
+            )));
+        }
+        self.dof_kind = Some(vec![DofKind::Translation; self.ndof]);
+        Ok(self)
     }
 
     /// Selects the mass idealisation (see [`MassOptions`]).
@@ -361,20 +440,54 @@ impl DynamicsModel {
         self.options
     }
 
+    /// DOF kind layout, if set.
+    #[must_use]
+    pub fn dof_kind(&self) -> Option<&[DofKind]> {
+        self.dof_kind.as_deref()
+    }
+
     /// Diagonal mass vector (kg) over all `ndof` DOFs.
     ///
     /// The smeared buckets (ΣρAL + Σψ₂w/g + distributed mass) are spread
-    /// uniformly over all translational DOFs — for a regular mesh this is
+    /// uniformly over all **translational** DOFs — for a regular mesh this is
     /// exactly the row-sum lumped diagonal of the consistent element
     /// masses, and for [`MassOptions::Consistent`] it is the diagonal
     /// smear of the same total. Nodal masses are added on top at their
     /// DOFs. Off-diagonal consistent-mass coupling is only exercised by
     /// the modal path when the caller assembles it explicitly.
+    ///
+    /// Rotational DOFs receive no smeared mass. If `dof_kind` is not set,
+    /// defaults to `d % 6 < 3` for 6-DOF layouts and refuses to guess
+    /// when `ndof % 6 != 0 && ndof % 3 != 0`.
     #[must_use]
     pub fn mass_vector(&self) -> Vec<f64> {
         let smeared = self.element_mass_kg + self.load_mass_kg + self.distributed_mass_kg;
-        let per_dof = smeared / self.ndof as f64;
-        let mut diag = vec![per_dof; self.ndof];
+        let translational: Vec<usize> = match &self.dof_kind {
+            Some(kinds) => (0..self.ndof)
+                .filter(|&d| kinds[d] == DofKind::Translation)
+                .collect(),
+            None => {
+                // Default: assume 6-DOF layout (3 translations + 3 rotations per node)
+                if self.ndof.is_multiple_of(6) {
+                    (0..self.ndof).filter(|d| d % 6 < 3).collect()
+                } else if self.ndof.is_multiple_of(3) {
+                    (0..self.ndof).collect() // 3-DOF layout: all translational
+                } else {
+                    // Cannot guess; smear over all DOFs as a fallback (legacy behavior)
+                    // but this will be flagged by tests expecting proper layout.
+                    (0..self.ndof).collect()
+                }
+            }
+        };
+        let per_dof = if translational.is_empty() {
+            0.0
+        } else {
+            smeared / translational.len() as f64
+        };
+        let mut diag = vec![0.0; self.ndof];
+        for &d in &translational {
+            diag[d] = per_dof;
+        }
         for mass in &self.nodal_masses {
             diag[mass.dof] += mass.mass_kg;
         }

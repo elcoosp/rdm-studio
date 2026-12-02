@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
-    "build:wasm": "wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg",
+    "build:wasm": "RUSTFLAGS='-C panic=abort -C strip=symbols' wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg",
     "test:unit": "pnpm --filter web test:unit",
     "test:e2e": "pnpm --filter web test:e2e",
     "test:all": "cargo test --workspace && pnpm --filter web test:unit && pnpm --filter web test:e2e",

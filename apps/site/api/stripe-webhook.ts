@@ -12,6 +12,14 @@ const LICENSE_PRIVATE_KEY_B64 = process.env.LICENSE_PRIVATE_KEY_B64;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "RDM Studio <onboarding@rdm-studio.app>";
 
+/// Fallback site origin for customer-facing links (never `vercel.app`).
+function siteOrigin(): string {
+  return process.env.SITE_URL ?? "https://rdm-studio.fr";
+}
+
+/// Licence validity window (seconds): 35 days after issuance/renewal.
+const LICENCE_TTL_SECONDS = 35 * 24 * 60 * 60;
+
 function loadPrivateKey() {
   if (!LICENSE_PRIVATE_KEY_B64) {
     throw new Error("LICENSE_PRIVATE_KEY_B64 not configured");
@@ -40,9 +48,17 @@ export function verifyLicense(payload: string, signatureB64: string, publicKeyB6
   }
 }
 
-export function generateLicenseKey(email: string, customerId: string, subscriptionId: string): string {
-  const issuedAt = Math.floor(Date.now() / 1000);
-  const payload = `RDM-PRO|${email}|${customerId}|${subscriptionId}|${issuedAt}`;
+export function generateLicenseKey(
+  email: string,
+  customerId: string,
+  subscriptionId: string,
+  issuedAtSeconds?: number,
+): string {
+  const issuedAt = issuedAtSeconds ?? Math.floor(Date.now() / 1000);
+  // A3-H6: the payload carries an explicit expiry (UNIX epoch seconds) so
+  // the desktop verifier can reject stale offline licences.
+  const expiresAt = issuedAt + LICENCE_TTL_SECONDS;
+  const payload = `RDM-PRO|${email}|${customerId}|${subscriptionId}|${issuedAt}|${expiresAt}`;
   const signature = signLicense(payload);
   return `${payload}.${signature}`;
 }
@@ -93,8 +109,7 @@ export const POST: APIRoute = async ({ request }) => {
 
             if (RESEND_API_KEY) {
               const resend = new Resend(RESEND_API_KEY);
-              const siteOrigin = process.env.PUBLIC_SITE_URL || "https://vercel.app";
-              const customerPortalUrl = `${siteOrigin}/api/billing-portal?customer=${encodeURIComponent(customer.id)}`;
+              const customerPortalUrl = `${siteOrigin()}/api/billing-portal`;
               const emailHtml = await import("react-email").then(({ render }) =>
                 render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl })),
               );
@@ -107,7 +122,26 @@ export const POST: APIRoute = async ({ request }) => {
                 }),
                 html: emailHtml,
               });
+              console.log("Pro licence email sent to", customer.email);
+            } else {
+              console.warn("RESEND_API_KEY not configured — licence email not sent for", customer.email);
             }
+          }
+        }
+        break;
+      }
+      case "invoice.paid": {
+        // A3-H6: renew the licence on every paid invoice so an active
+        // subscription never presents an expired offline key.
+        const invoice = event.data.object as Stripe.Invoice;
+        const subscriptionId = (invoice as { subscription?: string | string[] | null }).subscription;
+        const subId = Array.isArray(subscriptionId) ? subscriptionId[0] : subscriptionId;
+        if (subId && invoice.customer) {
+          const subscription = await stripe.subscriptions.retrieve(subId);
+          const customer = await stripe.customers.retrieve(invoice.customer as string);
+          if (!customer.deleted && customer.email) {
+            const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
+            console.log("Pro licence renewed for", customer.email, "→", licenseKey.slice(0, 24) + "…");
           }
         }
         break;

@@ -302,10 +302,54 @@ impl MaterialCatalog {
             .cloned()
             .ok_or_else(|| Ec3Error::UnknownMaterial(designation.to_owned()))
     }
+
+    /// Resolves a designation and applies the EN 1993-1-1 Table 3.1
+    /// thickness step-down to `fy` for a nominal `thickness_m` (m). Use
+    /// this for thick plates / flanges so the `t <= 16 mm` yield strength
+    /// is not used unconservatively.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Ec3Error::UnknownMaterial`] for an unregistered designation.
+    pub fn properties_for_thickness(
+        &self,
+        designation: &str,
+        thickness_m: f64,
+    ) -> Result<MaterialProperties, Ec3Error> {
+        let mut props = self.properties(designation)?;
+        props.fy = thickness_reduced_fy(props.fy, thickness_m);
+        Ok(props)
+    }
 }
 
 /// Marker used by tests to keep error naming consistent.
 pub const EC3_ERROR_PREFIX: &str = "ec3";
+
+/// EN 1993-1-1 Table 3.1 nominal thickness step-down of the yield strength
+/// for hot-rolled steel plates / flanges thicker than 16 mm. Returns the
+/// reduced `fy` (Pa) for the given nominal `thickness_m`; the `t <= 16 mm`
+/// value is returned unchanged. Unknown grades fall back to the input `fy`.
+#[must_use]
+pub fn thickness_reduced_fy(fy: f64, thickness_m: f64) -> f64 {
+    // (fy_16, fy_16_40, fy_40_63) in Pa for S235/S275/S355/S460.
+    let table: [(f64, f64, f64); 4] = [
+        (235e6, 225e6, 215e6),
+        (275e6, 265e6, 255e6),
+        (355e6, 335e6, 325e6),
+        (460e6, 430e6, 410e6),
+    ];
+    let Some(&(_, mid, thick)) = table.iter().find(|(base, _, _)| (fy - base).abs() < 1e3) else {
+        return fy;
+    };
+    if thickness_m <= 0.016 {
+        fy
+    } else if thickness_m <= 0.040 {
+        mid
+    } else {
+        // 40 < t <= 63 mm and above: the Table 3.1 thick value.
+        thick
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -379,5 +423,24 @@ mod tests {
         assert_abs_diff_eq!(s235.fy, 235e6, epsilon = 1.0);
         let alu = mat.properties("6061-T6").unwrap();
         assert_abs_diff_eq!(alu.fy, 240e6, epsilon = 1.0);
+    }
+
+    #[test]
+    fn thickness_step_down_matches_table_3_1() {
+        // t <= 16 mm: unchanged.
+        assert_abs_diff_eq!(thickness_reduced_fy(355e6, 0.016), 355e6, epsilon = 1.0);
+        // 16 < t <= 40 mm: S355 → 335 MPa.
+        assert_abs_diff_eq!(thickness_reduced_fy(355e6, 0.030), 335e6, epsilon = 1.0);
+        // 40 < t <= 63 mm: S355 → 325 MPa.
+        assert_abs_diff_eq!(thickness_reduced_fy(355e6, 0.050), 325e6, epsilon = 1.0);
+        // S235 step-downs.
+        assert_abs_diff_eq!(thickness_reduced_fy(235e6, 0.030), 225e6, epsilon = 1.0);
+        assert_abs_diff_eq!(thickness_reduced_fy(235e6, 0.050), 215e6, epsilon = 1.0);
+        // Unknown grade is returned unchanged.
+        assert_abs_diff_eq!(thickness_reduced_fy(200e6, 0.050), 200e6, epsilon = 1.0);
+        // The catalog method wires the helper in.
+        let mat = material_catalog();
+        let thick = mat.properties_for_thickness("S355J2", 0.050).unwrap();
+        assert_abs_diff_eq!(thick.fy, 325e6, epsilon = 1.0);
     }
 }

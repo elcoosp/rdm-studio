@@ -228,7 +228,7 @@ pub fn largest_eigenpairs_of_kinv_b(
         // basis vector (`T[·][j] = ⟨v_i, A v_j⟩_B`, one shift-invert
         // solve — skipped when the restart just rebuilt everything).
         if !engine.images_current {
-            engine.image_of_last();
+            engine.image_of(engine.basis.len() - 1);
         }
         engine.images_current = false;
         let m = engine.basis.len();
@@ -371,9 +371,8 @@ impl LanczosRun<'_> {
     }
 
     /// Computes the cached images `A·v_j` / `B·A·v_j` and the projection
-    /// column of the newest basis vector (one shift-invert solve).
-    fn image_of_last(&mut self) {
-        let j = self.basis.len() - 1;
+    /// column of basis vector `j` (one shift-invert solve).
+    fn image_of(&mut self, j: usize) {
         let bv = self.b.mul(&self.basis[j].v);
         let av = (self.solve_k)(&bv);
         let bav = self.b.mul(&av);
@@ -550,8 +549,10 @@ impl LanczosRun<'_> {
                 bav: Vec::new(),
             })
             .collect();
-        for _slot_index in 0..self.basis.len() {
-            self.image_of_last();
+        // Rebuild EVERY slot's image and the whole projection from scratch.
+        self.projection.iter_mut().for_each(|v| *v = 0.0);
+        for j in 0..self.basis.len() {
+            self.image_of(j);
         }
         rebuilt
     }
@@ -784,9 +785,9 @@ pub fn modal_sparse_report(
     let largest = pairs.iter().map(|p| p.target).fold(0.0_f64, f64::max);
     let certified = count_eigenvalues_below(k_map, m_map, n_free, largest * 1.000_001)
         .map_err(|e| crate::modal::ModalError::Factorization(format!("sturm: {e}")))?;
-    if certified < requested {
+    if certified != requested {
         return Err(crate::modal::ModalError::Factorization(format!(
-            "sturm certificate failed: {certified} eigenvalues below the shift, {requested} extracted"
+            "sturm certificate failed: {certified} eigenvalues below the shift, {requested} extracted (missed mode)"
         )));
     }
     let m = RowMat::from_map(m_map, n_free);
@@ -865,9 +866,9 @@ pub fn buckling_sparse_report(
     let largest = pairs.iter().map(|p| p.target).fold(0.0_f64, f64::max);
     let certified = count_eigenvalues_below(k_map, &b_map, n_free, largest * 1.000_001)
         .map_err(|e| crate::static_sparse::BucklingError::Assembly(format!("sturm: {e}")))?;
-    if certified < requested {
+    if certified != requested {
         return Err(crate::static_sparse::BucklingError::Assembly(format!(
-            "sturm certificate failed: {certified} below shift, {requested} extracted"
+            "sturm certificate failed: {certified} below shift, {requested} extracted (missed mode)"
         )));
     }
     let mut modes = Vec::with_capacity(pairs.len());
@@ -1183,5 +1184,66 @@ mod tests {
                 );
             }
         }
+    }
+
+    type SpdMap = BTreeMap<(usize, usize), f64>;
+
+    /// SPD pencil with known spectrum for Sturm certificate tests.
+    fn spd_pencil_with_known_spectrum(eigvals: &[f64]) -> (SpdMap, SpdMap) {
+        let n = eigvals.len();
+        let mut k = BTreeMap::new();
+        let mut m = BTreeMap::new();
+        for i in 0..n {
+            k.insert((i, i), eigvals[i]);
+            m.insert((i, i), 1.0);
+        }
+        (k, m)
+    }
+
+    /// Creates a diagonal SPD pencil with the given eigenvalues.
+    fn spd_pencil(n: usize) -> (SpdMap, SpdMap) {
+        let mut k = BTreeMap::new();
+        let mut m = BTreeMap::new();
+        for i in 0..n {
+            k.insert((i, i), (i + 1) as f64);
+            m.insert((i, i), 1.0);
+        }
+        (k, m)
+    }
+
+    #[test]
+    fn projection_equals_vtbav_after_a_thick_restart() {
+        let (k, m) = spd_pencil(40);
+        let mut run = LanczosRun {
+            basis: Vec::with_capacity(120),
+            projection: vec![0.0; 120 * 120],
+            solve_k: &|rhs: &[f64]| rhs.to_vec(), // K = I for this test
+            b: &RowMat::from_map(&m, 40),
+            k: &RowMat::from_map(&k, 40),
+            cap: 120,
+            images_current: false,
+        };
+        run.push_random(0x9E37);
+        for _ in 0..8 {
+            run.image_of(run.basis.len() - 1);
+            run.expand();
+        }
+        let c = run.ritz_candidates(4).unwrap();
+        run.restart(&c, 3);
+        for i in 0..run.basis.len() {
+            for j in 0..run.basis.len() {
+                let want = run.b_dot(&run.basis[i].v, &run.basis[j].av);
+                let got = run.projection[i * run.cap + j];
+                assert_abs_diff_eq!(got, want, epsilon = 1e-10 * want.abs().max(1.0));
+            }
+        }
+    }
+
+    #[test]
+    fn sturm_certificate_detects_a_deliberately_dropped_mode() {
+        // Spectrum: 1.0, 2.0, 3.0, 4.0. Shift at 3.000001 should count 3 eigenvalues below.
+        let (k, m) = spd_pencil_with_known_spectrum(&[1.0, 2.0, 3.0, 4.0]);
+        let n = count_eigenvalues_below(&k, &m, 4, 3.0 * 1.000001).unwrap();
+        assert_eq!(n, 3);
     }
 }

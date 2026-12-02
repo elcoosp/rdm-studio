@@ -27,4 +27,13 @@ if (app === "docs") {
     );
     if (next !== raw) fs.writeFileSync(siteEnv, next);
   }
+  // A3-H5: schema.ts now derives SOFTWARE_VERSION from SITE_VERSION, so a
+  // stale hardcoded literal there would drift — assert none remains.
+  const schemaTs = path.join(path.resolve(__dirname, "../../.."), "apps/site/src/lib/schema.ts");
+  if (fs.existsSync(schemaTs)) {
+    const raw = fs.readFileSync(schemaTs, "utf8");
+    if (/const SOFTWARE_VERSION = "\d+\.\d+\.\d+"/.test(raw)) {
+      throw new Error("schema.ts still hardcodes SOFTWARE_VERSION — import SITE_VERSION from ./env instead");
+    }
+  }
 })();

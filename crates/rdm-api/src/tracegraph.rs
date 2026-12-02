@@ -576,6 +576,25 @@ fn request_note_graph(
             unit: "-".to_owned(),
             origin: None,
         });
+    // A1-H6: surface draft packs (brouillon) consumed by the note as
+    // trace-graph clauses so every draft `draft_mode: true` pack is
+    // visible in the calculation note tracegraph (never silently
+    // presented as a validated normative source).
+    if let Some(packs) = request["packs"].as_array() {
+        for pack in packs {
+            if pack["draft"].as_bool() == Some(true) {
+                let id = pack["pack"].as_str().unwrap_or("pack");
+                let version = pack["version"].as_str().unwrap_or("");
+                let node = rdm_trace::clause_node(
+                    &format!("Brouillon — {id} {version}"),
+                    "Pack de données en brouillon (à valider par un ingénieur)",
+                    rdm_trace::SourceRef::draft(id, version),
+                );
+                let key = node.id().clone();
+                graph.nodes.entry(key).or_insert(node);
+            }
+        }
+    }
     Ok(graph)
 }
 
@@ -769,7 +788,7 @@ mod tests {
             "annex_full": true,
             "packs": [
                 { "pack": "EN 1993-1-1", "version": "2005", "draft": false },
-                { "pack": "NF EN 1991-1-3/NA", "version": "NA 2014", "draft": true },
+                { "pack": "NF EN 1991-1-3/NA", "version": "NA 2014", "draft": true, "hash": "3f786850e387550fdab836ed7e6dc881de23001b2c24a1f2c0a6b0e0e0a0b0c" },
             ],
         });
         let violations = g9_audit_request(&request.to_string()).expect("audit runs");

@@ -18,10 +18,10 @@ export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
   {
     version: "v2.8.0",
     title: "3D Shells & Wood–Armer, 49/49 Validation Book & Native Core",
-    subtitle: "EAS-7 MITC4 Slabs · Parallel faer/rayon · .rdmx Vault & Tauri v2",
+    subtitle: "EAS-7 MITC4 Slabs · Sparse Cholesky · .rdmx Vault & Tauri v2",
     tags: ["MITC4 & Wood–Armer", "49/49 Validation", "Tauri v2 & .rdmx"],
     stitchIllustrationPrompt:
-      "Name the screen \"v2.8.0\". Square 1:1 composition, pure isometric architectural engineering illustration centered on a solid #FFFFFF background with generous white margins, zero rendered text, zero labels, zero numbers, zero watermarks, zero logos inside the artwork: an elevated reinforced-concrete flat slab supported on four steel HEA columns with pinned baseplates, displaying a smooth 5-tier FEA Von Mises thermal stress contour gradient (cobalt to cyan, emerald, amber, crimson) across the top surface and crisp orthogonal #1D4ED8 cobalt Wood–Armer principal bending moment trajectories beneath, paired with a multi-threaded parallel compute prism and an armored #1D4ED8 cobalt vault key cube, Swiss metrology daylight studio render with soft contact shadows.",
+      "Name the screen \"v2.8.0\". Square 1:1 composition, pure isometric architectural engineering illustration centered on a solid #FFFFFF background with generous white margins, zero rendered text, zero labels, zero numbers, zero watermarks, zero logos inside the artwork: an elevated reinforced-concrete flat slab supported on four steel HEA columns with pinned baseplates, displaying a smooth 5-tier FEA Von Mises thermal stress contour gradient (cobalt to cyan, emerald, amber, crimson) across the top surface and crisp orthogonal #1D4ED8 cobalt Wood–Armer principal bending moment trajectories beneath, paired with a sparse compute prism and an armored #1D4ED8 cobalt vault key cube, Swiss metrology daylight studio render with soft contact shadows.",
   },
   {
     version: "2.6.0",
@@ -43,7 +43,7 @@ export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
     version: "v1.0.0",
     title: "3D Timoshenko Solver & Eurocode 3",
     subtitle: "5-step local-first workshop · EN 1993-1-1 · Sparse Cholesky WASM",
-    tags: ["3D Timoshenko", "EN 1993-1-1", "WASM < 20 ms"],
+    tags: ["3D Timoshenko", "EN 1993-1-1", "WASM"],
     stitchIllustrationPrompt:
       "Isometric 3D architectural engineering illustration on a pure solid #FFFFFF background, zero text, zero labels, zero numbers, zero logos: a steel portal frame (HEA columns, IPE rafter) on a subtle millimeter grid with fixed/pinned support triangles, vertical red distributed load arrows, a translucent #1D4ED8 cobalt section-cut plane, and smooth 5-tier FEA thermal stress gradients (cobalt to cyan, emerald, amber, crimson), studio daylight lighting.",
   },

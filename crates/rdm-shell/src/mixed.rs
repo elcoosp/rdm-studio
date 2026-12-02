@@ -112,6 +112,16 @@ impl Beam12 {
                 k[dof][dof] = 1.0e-12;
             }
         }
+        // Shell library stores rotations as -physical: K_stored = S K S with
+        // S = diag(1,1,1,-1,-1,-1) per node. frames.rs T = blockdiag(R,R)
+        // then applies unchanged.
+        for a in 0..12 {
+            let sa = if a % 6 >= 3 { -1.0 } else { 1.0 };
+            for b in 0..12 {
+                let sb = if b % 6 >= 3 { -1.0 } else { 1.0 };
+                k[a][b] *= sa * sb;
+            }
+        }
         k
     }
 }

@@ -78,7 +78,9 @@ impl ElementKernel<6> for CstPlaneKernel {
     fn stiffness(&self, k_e: &mut [[f64; 6]; 6]) {
         *k_e = [[0.0_f64; 6]; 6];
         // Constant flattened B (3×6) over the element.
-        let doubled = self.area * 2.0;
+        // Signed doubled area for correct orientation handling in B matrix.
+        let doubled = (self.coords[1][0] - self.coords[0][0]) * (self.coords[2][1] - self.coords[0][1])
+            - (self.coords[2][0] - self.coords[0][0]) * (self.coords[1][1] - self.coords[0][1]);
         let bx = [
             self.coords[1][1] - self.coords[2][1],
             self.coords[2][1] - self.coords[0][1],
@@ -126,7 +128,9 @@ impl ElementKernel<6> for CstPlaneKernel {
     }
 
     fn recover_stress(&self, u_e: &[f64; 6]) -> MembraneStress {
-        let doubled = self.area * 2.0;
+        // Signed doubled area for correct orientation handling in B matrix.
+        let doubled = (self.coords[1][0] - self.coords[0][0]) * (self.coords[2][1] - self.coords[0][1])
+            - (self.coords[2][0] - self.coords[0][0]) * (self.coords[1][1] - self.coords[0][1]);
         let bx = [
             self.coords[1][1] - self.coords[2][1],
             self.coords[2][1] - self.coords[0][1],
@@ -173,7 +177,9 @@ impl LstPlaneKernel {
     ///
     /// # Errors
     ///
-    /// Returns [`KernelError::Degenerate`] for (near) zero-area triangles.
+    /// Returns [`KernelError::Degenerate`] for (near) zero-area triangles
+    /// or when mid-side nodes deviate from straight-edge midpoints by more
+    /// than `1e-6 * char_len`.
     pub fn new(
         coords: [[f64; 2]; 6],
         d: [[f64; 3]; 3],
@@ -185,6 +191,36 @@ impl LstPlaneKernel {
             return Err(KernelError::Degenerate {
                 message: "LST triangle has zero area".to_owned(),
             });
+        }
+        // Mid-side validation: nodes 3,4,5 must lie on the straight edges
+        // between corners (0,1), (1,2), (2,0) within tolerance.
+        let char_len = (area * 2.0).sqrt().max(1.0);
+        let tol = 1e-6 * char_len;
+        let mid_expected = [
+            [
+                f64::midpoint(coords[0][0], coords[1][0]),
+                f64::midpoint(coords[0][1], coords[1][1]),
+            ],
+            [
+                f64::midpoint(coords[1][0], coords[2][0]),
+                f64::midpoint(coords[1][1], coords[2][1]),
+            ],
+            [
+                f64::midpoint(coords[2][0], coords[0][0]),
+                f64::midpoint(coords[2][1], coords[0][1]),
+            ],
+        ];
+        for (i, expected) in mid_expected.iter().enumerate() {
+            let actual = coords[3 + i];
+            let dx = actual[0] - expected[0];
+            let dy = actual[1] - expected[1];
+            if (dx * dx + dy * dy).sqrt() > tol {
+                return Err(KernelError::Degenerate {
+                    message: format!(
+                        "LST mid-side node {i} deviates from straight edge midpoint"
+                    ),
+                });
+            }
         }
         Ok(Self {
             coords,
@@ -202,19 +238,19 @@ impl ElementKernel<12> for LstPlaneKernel {
     fn stiffness(&self, k_e: &mut [[f64; 12]; 12]) {
         *k_e = [[0.0_f64; 12]; 12];
         // 3-point edge-midpoint quadrature (exact for the quadratic B).
+        // Use absolute Jacobian determinant for integration weights.
         let gps = [(0.5, 0.0), (0.5, 0.5), (0.0, 0.5)];
         for (r, s) in gps {
             let (b, det_j) = lst_b_matrix(&self.coords, r, s);
-            accumulate_btb_dbb(k_e, &b, &self.d, self.thickness * det_j / 6.0);
+            accumulate_btb_dbb(k_e, &b, &self.d, self.thickness * det_j.abs() / 6.0);
         }
     }
 
     fn mass(&self, m_e: &mut [[f64; 12]; 12]) {
         *m_e = [[0.0_f64; 12]; 12];
-        // Consistent T6 mass: corners 0, mid-sides A/3 each (standard
-        // diagonal approximation of the quadratic mass integral).
+        // T6 row-sum lumping: int N_corner dA = 0, int N_mid dA = A/3.
         let value = self.rho * self.thickness * self.area / 3.0;
-        for i in 0..6 {
+        for i in 3..6 {
             m_e[2 * i][2 * i] = value;
             m_e[2 * i + 1][2 * i + 1] = value;
         }
@@ -224,7 +260,7 @@ impl ElementKernel<12> for LstPlaneKernel {
         *f_e = [0.0_f64; 12];
         // Quadratic edges take the consistent corner 0 + mid-side A/3 split.
         let share = self.area / 3.0;
-        for i in 0..6 {
+        for i in 3..6 {
             f_e[2 * i] = load[0] * share;
             f_e[2 * i + 1] = load[1] * share;
         }
@@ -254,7 +290,7 @@ impl ElementKernel<12> for LstPlaneKernel {
 }
 
 /// LST shape-function derivative matrix (flattened 3×12) at `(r, s)` plus
-/// the absolute Jacobian determinant. (Moved from `fem2d.rs`.)
+/// the signed Jacobian determinant. (Moved from `fem2d.rs`.)
 #[must_use]
 pub fn lst_b_matrix(coords: &[[f64; 2]; 6], r: f64, s: f64) -> ([f64; 36], f64) {
     let l1 = 1.0 - r - s;
@@ -293,7 +329,7 @@ pub fn lst_b_matrix(coords: &[[f64; 2]; 6], r: f64, s: f64) -> ([f64; 36], f64) 
         b_flat[24 + 2 * i] = dn_y;
         b_flat[24 + 2 * i + 1] = dn_x;
     }
-    (b_flat, det.abs())
+    (b_flat, det)
 }
 
 /// Accumulates `k += scale · Bᵀ·D·B` for a flattened row-major `B`.
@@ -325,4 +361,59 @@ pub(crate) fn mat3_vec3(d: &[[f64; 3]; 3], v: &[f64; 3]) -> [f64; 3] {
         *o = d[r][0] * v[0] + d[r][1] * v[1] + d[r][2] * v[2];
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use approx::assert_abs_diff_eq;
+    use crate::kernel::ElasticMaterial;
+
+    #[test]
+    fn lst_lumped_mass_and_load_equal_rho_t_a_and_p_a() {
+        let c = [[0., 0.], [1., 0.], [0., 1.], [0.5, 0.], [0.5, 0.5], [0., 0.5]];
+        let d = ElasticMaterial {
+            e: 210e9,
+            nu: 0.3,
+            rho: 7850.,
+        }
+        .plane_stress_matrix();
+        let k = LstPlaneKernel::new(c, d, 0.01, 7850.).unwrap();
+        let mut m = [[0.0; 12]; 12];
+        k.mass(&mut m);
+        let tot: f64 = (0..6).map(|i| m[2 * i][2 * i]).sum();
+        assert_abs_diff_eq!(tot, 7850. * 0.01 * 0.5, epsilon = 1e-9);
+        for i in 0..3 {
+            assert_abs_diff_eq!(m[2 * i][2 * i], 0.0, epsilon = 1e-12);
+        }
+        let mut f = [0.0; 12];
+        k.consistent_load([1000., 0., 0.], &mut f);
+        let sx: f64 = (0..6).map(|i| f[2 * i]).sum();
+        assert_abs_diff_eq!(sx, 1000. * 0.5, epsilon = 1e-9);
+    }
+
+    #[test]
+    fn cst_recover_stress_parity_cw_vs_ccw() {
+        let d = ElasticMaterial {
+            e: 210e9,
+            nu: 0.3,
+            rho: 7850.,
+        }
+        .plane_stress_matrix();
+        // CCW triangle
+        let c_ccw = [[0., 0.], [1., 0.], [0., 1.]];
+        let k_ccw = CstPlaneKernel::new(c_ccw, d, 0.01, 7850.).unwrap();
+        // CW triangle (same geometry, reversed orientation)
+        let c_cw = [[0., 0.], [0., 1.], [1., 0.]];
+        let k_cw = CstPlaneKernel::new(c_cw, d, 0.01, 7850.).unwrap();
+        // Unit displacement field: ux = x, uy = y -> constant strain (1, 1, 0)
+        let u_ccw = [0., 0., 1., 0., 0., 1.]; // node 0: (0,0), node 1: (1,0), node 2: (0,1)
+        let u_cw = [0., 0., 0., 1., 1., 0.]; // node 0: (0,0), node 1: (0,1), node 2: (1,0)
+        let stress_ccw = k_ccw.recover_stress(&u_ccw);
+        let stress_cw = k_cw.recover_stress(&u_cw);
+        // The stress should be identical (material is isotropic, strain is same)
+        assert_abs_diff_eq!(stress_ccw.sigma[0], stress_cw.sigma[0], epsilon = 1e-12);
+        assert_abs_diff_eq!(stress_ccw.sigma[1], stress_cw.sigma[1], epsilon = 1e-12);
+        assert_abs_diff_eq!(stress_ccw.sigma[2], stress_cw.sigma[2], epsilon = 1e-12);
+    }
 }

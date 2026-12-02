@@ -26,25 +26,25 @@ const LABELS: Record<OgLocale, { kicker: string; pill1: string; pill2: string; p
   fr: {
     kicker: "ATELIER DE CALCUL DE STRUCTURES 3D",
     pill1: "100% Local-First · Zéro Cloud",
-    pill2: "49/49 Benchmarks Analytiques",
+    pill2: "41/41 Benchmarks Analytiques",
     pill3: "EN 1990 - EN 1999",
   },
   en: {
     kicker: "3D STRUCTURAL ENGINEERING WORKSTATION",
     pill1: "100% Local-First · Zero Cloud",
-    pill2: "49/49 Analytical Benchmarks",
+    pill2: "41/41 Analytical Benchmarks",
     pill3: "EN 1990 - EN 1999",
   },
   de: {
     kicker: "3D-TRAGWERKSPLANUNG & EUROCODES",
     pill1: "100% Local-First · Keine Cloud",
-    pill2: "49/49 Analytische Benchmarks",
+    pill2: "41/41 Analytische Benchmarks",
     pill3: "EN 1990 - EN 1999",
   },
   es: {
     kicker: "ESTACIÓN DE CÁLCULO ESTRUCTURAL 3D",
     pill1: "100% Local-First · Cero Nube",
-    pill2: "49/49 Benchmarks Analíticos",
+    pill2: "41/41 Benchmarks Analíticos",
     pill3: "EN 1990 - EN 1999",
   },
 };

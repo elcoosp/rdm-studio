@@ -23,8 +23,10 @@ fn psi2_matches_en_1990_table_a1() {
     close(psi2(LoadCategory::B), 0.3, 0.0);
     close(psi2(LoadCategory::C), 0.6, 0.0);
     close(psi2(LoadCategory::D), 0.6, 0.0);
-    close(psi2(LoadCategory::E), 1.0, 0.0);
-    close(psi2(LoadCategory::F), 0.0, 0.0);
+    close(psi2(LoadCategory::E), 0.8, 0.0);
+    close(psi2(LoadCategory::F), 0.6, 0.0);
+    close(psi2(LoadCategory::G), 0.3, 0.0);
+    close(psi2(LoadCategory::H), 0.0, 0.0);
 }
 
 #[test]

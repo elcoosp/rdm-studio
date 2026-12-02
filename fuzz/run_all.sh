@@ -8,7 +8,12 @@ SECS="${1:-60}"
 cd "$(dirname "$0")"
 export RUSTFLAGS=""
 status=0
-for target in $(cargo fuzz list 2>/dev/null); do
+targets="$(cargo fuzz list 2>/dev/null)"
+if [ -z "$targets" ]; then
+  echo "error: cargo fuzz list returned 0 targets" >&2
+  exit 1
+fi
+for target in $targets; do
   echo "== fuzz target: $target (${SECS}s) =="
   if ! cargo fuzz run "$target" -- -max_total_time="$SECS" -rss_limit_mb=4096; then
     echo "CRASH in $target"

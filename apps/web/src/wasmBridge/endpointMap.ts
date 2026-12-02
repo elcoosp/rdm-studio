@@ -739,6 +739,11 @@ export interface EndpointMap {
     result: string;
     schema: typeof StringSchema;
   };
+  family_tree_json: {
+    args: [project: unknown, groups: unknown];
+    result: string;
+    schema: typeof StringSchema;
+  };
   select_purlin_json: {
     args: [a: number, b: number, c: number];
     result: string;
@@ -878,6 +883,7 @@ const ENDPOINT_SCHEMAS: { [K in TypedEndpoint]: EndpointMap[K]["schema"] } = {
   second_order_workflow_json: StringSchema,
   fire_check_json: StringSchema,
   hall_template_json: StringSchema,
+  family_tree_json: StringSchema,
   select_purlin_json: StringSchema,
   semi_rigid_sway_stiffness_json: StringSchema,
   seismic_spectrum_json: StringSchema,

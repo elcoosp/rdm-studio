@@ -3,6 +3,7 @@ import { useProjectStore } from "@/state/projectStore";
 import { useLicenseStore } from "@/state/licenseStore";
 import { useNoteSettingsStore, type NoteCartoucheData } from "@/state/noteStore";
 import { computeModelMassKg } from "@/lib/resultsMath";
+import { captureViewportPng } from "@/state/stageStore";
 import {
   feaClient,
   type GraphDto,
@@ -228,9 +229,12 @@ export async function buildNoteRequest(
   const graph = await feaClient.traceGraph(project);
   const packs = packsFromGraph(graph);
   // Cartouche: note-specific fields win, empties prefill from the firm
-  // profile (M20.13).
+  // profile (M20.13). The project name and today's ISO date seed the title
+  // block so a fresh note never ships with blank « Projet » / « Date ».
   const cartouche = mergeCartouche(
     {
+      projet: project.name,
+      date: new Date().toISOString().slice(0, 10),
       bet: license.firmName,
       redacteur: license.engineerName,
       verificateur: license.checkerName,
@@ -281,14 +285,17 @@ export async function buildNoteRequest(
       reactions[`${row.key}/Mz`] = row.values[5];
     }
   }
+  // M20.12/28 — the user's chapter overrides. When the registry has not
+  // been hydrated yet (`chapters: []`), omit the field entirely so the
+  // engine falls back to `NoteLayout::default_layout()` (all 13 BET
+  // chapters) instead of rendering an empty cover sheet.
+  const chapters = settings.layout.map((entry) => ({ id: entry.id, enabled: entry.enabled }));
   const request = {
     project: JSON.stringify(project),
     locale: settings.noteLanguage,
     indice: cartouche.indice === "" ? "A" : cartouche.indice,
     cartouche,
-    layout: {
-      chapters: settings.layout.map((entry) => ({ id: entry.id, enabled: entry.enabled })),
-    },
+    layout: chapters.length > 0 ? { chapters } : undefined,
     annex_full: settings.annexMode === "full",
     packs,
     reactions,
@@ -312,4 +319,26 @@ async function catalogAreas(): Promise<Map<string, number>> {
     // Worker-less env: the mass falls back to the resultsMath default.
   }
   return areas;
+}
+
+/**
+ * Single source of truth for document export: solve the live project,
+ * capture the persistent 3D stage and assemble the M20 BET request. Shared
+ * by the Step 5 rail and the BET export panel so both buttons (PDF Takumi
+ * and Word) ride the identical note pipeline.
+ */
+export async function buildLiveNoteRequest(): Promise<string> {
+  const project = useProjectStore.getState().project;
+  const report = await feaClient.solveModel(project).catch(() => null);
+  return buildNoteRequest(report, captureViewportPng());
+}
+
+/** Render the exact note bytes for the requested document format. */
+export async function renderNoteBytes(
+  format: "docx" | "pdf",
+  requestJson: string,
+): Promise<Uint8Array> {
+  return format === "docx"
+    ? feaClient.noteDocument("note_generate_docx", requestJson)
+    : feaClient.noteDocument("note_generate_pdf", requestJson);
 }

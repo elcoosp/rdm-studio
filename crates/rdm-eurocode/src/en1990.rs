@@ -363,10 +363,12 @@ mod tests {
             &Factors::default(),
         );
         for combo in &combos {
-            assert!(combo
-                .multipliers
-                .iter()
-                .all(|(c, _)| *c != LoadCase::Acceleration));
+            assert!(
+                combo
+                    .multipliers
+                    .iter()
+                    .all(|(c, _)| *c != LoadCase::Acceleration)
+            );
         }
     }
 

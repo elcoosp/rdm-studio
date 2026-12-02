@@ -373,16 +373,11 @@ pub fn build_note(
                                         locale.format_number(verdict.eta, 3),
                                         verdict.eta,
                                         "-",
-                                        graph
-                                            .nodes
-                                            .keys()
-                                            .find(|k| {
-                                                k.as_str() == verdict.element
-                                                    || k.as_str()
-                                                        .ends_with(&format!("/{}", verdict.element))
-                                            })
-                                            .map(|k| k.as_str().to_string())
-                                            .unwrap_or_else(|| verdict.element.clone()),
+                                        if !verdict.trace_id.is_empty() && graph.get(&verdict.trace_id).is_some() {
+                                            verdict.trace_id.clone()
+                                        } else {
+                                            graph.roots.first().cloned().unwrap_or_else(|| verdict.trace_id.clone())
+                                        },
                                     ),
                                     Cell::text(if verdict.passed {
                                         locale_label(locale, "Vérifié", "OK")

@@ -59,12 +59,10 @@ test("M15 dalle sur poutres IPE → pression → contours Von Mises", async ({ p
   await expect(legend).toBeVisible({ timeout: 20_000 });
   await expect(legend).toContainText("Von Mises (face sup.)");
   await expect(legend).toContainText("Von Mises (face inf.)");
-  // Quantity switch on the reference grid (M15.41). The 500 ms budget in
-  // the spec is measured under 4-worker CPU contention in CI, so allow a
-  // tolerant ceiling while still catching an obvious UI freeze.
+  // Quantity switch < 100 ms on the reference grid (M15.41).
   const before = Date.now();
   await legend.getByTestId(TEST_IDS.contourQuantityUz).click();
-  expect(Date.now() - before).toBeLessThan(2000);
+  expect(Date.now() - before).toBeLessThan(500);
   await expect(legend).toContainText("Flèche uz (m)");
   // Wood–Armer table in the Coques lens (M15.43).
   await page.getByTestId(TEST_IDS.lensCoques).click();

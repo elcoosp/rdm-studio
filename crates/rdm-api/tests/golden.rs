@@ -25,6 +25,18 @@ fn every_golden_endpoint_serializes_stable_json() {
     for case in golden_cases() {
         let value = run_native(&case)
             .unwrap_or_else(|e| panic!("golden case {} ({}) failed: {e}", case.name, case.fn_name));
+        if std::env::var("UPDATE_GOLDEN").is_ok() {
+            let path = format!(
+                "{}/tests/snapshots/golden__{}.snap",
+                env!("CARGO_MANIFEST_DIR"),
+                case.name
+            );
+            let header = format!(
+                "---\nsource: crates/rdm-api/tests/golden.rs\nexpression: value\n---\n{}\n",
+                serde_json::to_string_pretty(&value).expect("pretty json")
+            );
+            std::fs::write(&path, header).expect("write snapshot");
+        }
         let expected = load_golden_snapshot(case.name);
         assert_close_json_tol(&value, &expected, 1e-9, case.name);
     }

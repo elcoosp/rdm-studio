@@ -317,7 +317,17 @@ export async function buildNoteRequest(
     revisions: settings.ledger,
     connectionCheck: getConnectionCheck(),
     movingEnvelope: getMovingEnvelope(),
-    footingSession: (() => { try { const r = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("rdm-footing-session") : null; return r ? JSON.parse(r) : null; } catch { return null; } })(),
+    footingSession: (() => {
+      try {
+        const r =
+          typeof sessionStorage !== "undefined"
+            ? sessionStorage.getItem("rdm-footing-session")
+            : null;
+        return r ? JSON.parse(r) : null;
+      } catch {
+        return null;
+      }
+    })(),
   };
   return JSON.stringify(request);
 }

@@ -1,0 +1,46 @@
+{
+ "source_pack": "NF EN 1990 A1.4 Tableau 4.1 (limites recommandées) via NF EN 1993-1-1 §7.2 (NOTE); annexes France (usuelles BET). Pack brouillon jusqu'à signature humaine.",
+ "reviewer": "PROVISOIRE — à signer par un ingénieur structure avant tout usage en production",
+ "reviewed_on": "2026-12-01",
+ "draft_mode": true,
+ "limits": [
+  {
+   "family": "panne",
+   "limit_total": 200,
+   "limit_live": 250,
+   "source": "NF EN 1990 A1.4 Tableau 4.1 (toitures, pannes), usuel BET charpente"
+  },
+  {
+   "family": "chevron",
+   "limit_total": 200,
+   "limit_live": 250,
+   "source": "NF EN 1990 A1.4 Tableau 4.1 (toitures, chevrons)"
+  },
+  {
+   "family": "poutre_plancher",
+   "limit_total": 250,
+   "limit_live": 300,
+   "source": "NF EN 1990 A1.4 Tableau 4.1 (planchers, delta_max L/250, delta_w L/300)"
+  },
+  {
+   "family": "lisse_bardage",
+   "limit_total": 150,
+   "limit_live": 200,
+   "source": "NF EN 1990 A1.4 Tableau 4.1 (bardage, apparence: L/150 sous wper) — usuel BET"
+  },
+  {
+   "family": "traverse_mezzanine",
+   "limit_total": 250,
+   "limit_live": 300,
+   "source": "NF EN 1990 A1.4 Tableau 4.1 (planchers)"
+  },
+  {
+   "family": "poteau",
+   "limit_total": 150,
+   "limit_live": 150,
+   "source": "NF EN 1990 A1.4 Tableau 4.1 (hauteur d'étage en console/portique: h/150)"
+  }
+ ],
+ "floor_frequency_limit_hz": 3.0,
+ "floor_frequency_source": "valeur d'écran usuelle (SCI P354 / EN 1990 A1.4 note) — f >= 3 Hz pour planchers courants"
+}

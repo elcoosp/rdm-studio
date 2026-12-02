@@ -26,9 +26,9 @@ pub fn spectrum_parameters(ground: GroundType, spectrum: SpectrumType) -> (f64, 
         SpectrumType::Type1 => match ground {
             GroundType::A => (1.0, 0.15, 0.4, 2.0),
             GroundType::B => (1.2, 0.15, 0.5, 2.0),
-            GroundType::C => (1.35, 0.15, 0.6, 2.0),
+            GroundType::C => (1.15, 0.20, 0.6, 2.0),
             GroundType::D => (1.35, 0.20, 0.8, 2.0),
-            GroundType::E => (1.35, 0.15, 0.5, 2.0),
+            GroundType::E => (1.4, 0.15, 0.5, 2.0),
         },
         SpectrumType::Type2 => match ground {
             GroundType::A => (1.0, 0.05, 0.25, 1.2),

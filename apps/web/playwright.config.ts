@@ -1,7 +1,7 @@
 import os from "node:os";
 import { defineConfig } from "@playwright/test";
 
-const localWorkers = Math.min(4, Math.max(2, Math.floor(os.cpus().length / 2)));
+const localWorkers = Math.max(4, os.cpus().length);
 const isMac = process.platform === "darwin";
 
 export default defineConfig({
@@ -13,6 +13,7 @@ export default defineConfig({
   workers: process.env.CI ? 2 : localWorkers,
   use: {
     baseURL: "http://localhost:5173",
+    serviceWorkers: "block",
   },
   webServer: {
     command: "pnpm exec vite preview --port 5173 --strictPort",
@@ -36,7 +37,14 @@ export default defineConfig({
     },
     {
       name: "firefox",
-      use: { browserName: "firefox" },
+      use: {
+        browserName: "firefox",
+        launchOptions: {
+          firefoxUserPrefs: {
+            "webgl.disabled": true,
+          },
+        },
+      },
       testIgnore: /mobile\.spec\.ts/,
     },
     {

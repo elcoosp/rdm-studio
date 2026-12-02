@@ -181,9 +181,7 @@ export function WhyDrawer({
             nodes: Record<string, TraceNodeDto> | Map<string, TraceNodeDto>;
           };
           const nodesRecord =
-            parsed.nodes instanceof Map
-              ? Object.fromEntries(parsed.nodes.entries())
-              : parsed.nodes;
+            parsed.nodes instanceof Map ? Object.fromEntries(parsed.nodes.entries()) : parsed.nodes;
           return { ...parsed, nodes: nodesRecord };
         };
         let memberGraph = normalizeGraph(

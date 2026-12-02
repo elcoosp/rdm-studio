@@ -233,8 +233,9 @@ pub fn verify_licence_key(
         .try_into()
         .map_err(|_| LicenceError::Malformed)?;
     let key_bytes = hex::decode(public_key_hex).map_err(|_| LicenceError::BadKey)?;
-    let verifying = VerifyingKey::from_bytes(&key_bytes.try_into().map_err(|_| LicenceError::BadKey)?)
-        .map_err(|_| LicenceError::BadKey)?;
+    let verifying =
+        VerifyingKey::from_bytes(&key_bytes.try_into().map_err(|_| LicenceError::BadKey)?)
+            .map_err(|_| LicenceError::BadKey)?;
     verifying
         .verify_strict(payload.as_bytes(), &Signature::from_bytes(&signature))
         .map_err(|_| LicenceError::BadSignature)?;

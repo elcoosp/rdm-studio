@@ -12,7 +12,7 @@ expression: value
     "substituted": "|NEd| = 0.0 N · Nb,Rd,y = 615295.0 N · MyEd = 0.0 N·m · McRd = 51841.0 N·m · MzEd = 0.0 N·m · McRd,z = 6690.4 N·m",
     "title": "Interaxion N + My + Mz — flambement en plan",
     "unit": "-",
-    "value": 0.00000000000000004736860197
+    "value": 4.736860197e-17
   },
   {
     "children": [],
@@ -23,6 +23,6 @@ expression: value
     "substituted": "|NEd| = 0.0 N · Nb,Rd,z = 152824.1 N · Mb,Rd = 27689.2 N·m · kLT = 0.900",
     "title": "Interaxion N + My + Mz — déversement hors plan",
     "unit": "-",
-    "value": 0.00000000000000008868582362
+    "value": 8.868582362e-17
   }
 ]

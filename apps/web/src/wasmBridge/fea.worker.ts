@@ -9,7 +9,6 @@ import init, {
   buckling_analysis_json,
   fire_check_json,
   hall_template_json,
-  second_order_workflow_json,
   select_purlin_json,
   semi_rigid_sway_stiffness_json,
   build_combinations_v2_json,
@@ -585,12 +584,6 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
             args[2] as number,
           );
           break;
-        case "buckling_analysis_json":
-          result = buckling_analysis_json(
-            serializeProjectForWasm(args[0]),
-            (args[1] as number) ?? 4,
-          );
-          break;
         case "seismic_spectrum_json":
           result = seismic_spectrum_json(
             args[0] as number,
@@ -956,7 +949,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     self.postMessage({ type: "PARAMETRIC_RESULT", json });
     return;
   }
-  function unwrapWasm(v: unknown): any {
+  function unwrapWasm(v: unknown): unknown {
     if (v instanceof Map) {
       const o: Record<string, unknown> = {};
       for (const [k, val] of v.entries()) o[String(k)] = unwrapWasm(val);

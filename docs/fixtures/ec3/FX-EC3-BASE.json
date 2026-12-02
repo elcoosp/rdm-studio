@@ -1,0 +1,56 @@
+{
+ "cases": [
+  {
+   "description": "Pied articule HEA 200, NEd = 500 kN, semelle 320x240x20",
+   "expected": {
+    "beff_zone_m": 0.279309,
+    "c_m": 0.0446547,
+    "fc_pl_rd_N": 1837290.0,
+    "fjd_Pa": 15713500.0,
+    "leff_zone_m": 0.209309,
+    "m_cant_Nm": 1850.09,
+    "m_pl_plate_Nm": 23500.0,
+    "util_plate": 0.0787274
+   },
+   "id": "pinned_base",
+   "m_ed_Nm": 0.0,
+   "n_ed_N": 500000.0
+  },
+  {
+   "description": "Pied encastre HEA 200, MEd = 120 kN.m, NEd = 250 kN, 2 ancrages M24",
+   "expected": {
+    "beff_f_m": 0.289309,
+    "ft_anchors_N": 516121.0,
+    "ft_b_rd_N": 203328.0,
+    "ft_per_anchor_N": 258060.0,
+    "ft_plate_rd_N": 679877.0,
+    "fv_b_rd_N": -43376500000.0,
+    "util_anchor": 1.26918,
+    "y_m": 0.0549927,
+    "z_m": 0.232504
+   },
+   "id": "fixed_base",
+   "m_ed_Nm": 120000.0,
+   "n_ed_N": 250000.0
+  }
+ ],
+ "fixture": "FX-EC3-BASE",
+ "gamma_m0": 1.0,
+ "gamma_m1": 1.0,
+ "gamma_m2": 1.25,
+ "geometry": {
+  "column": "HEA 200",
+  "plate_bl_m": 0.24,
+  "plate_bp_m": 0.32,
+  "plate_tp_m": 0.02
+ },
+ "materials": {
+  "anchor": "M24 8.8 (ISO 898-1)",
+  "beta_j": 0.666667,
+  "concrete": "C25/30",
+  "fcd_MPa": 16666700.0,
+  "steel_plate": "S235"
+ },
+ "method": "Resistances recalculees par tools/ref/m22_fixture_ref.py",
+ "standard": "NF EN 1993-1-8:2005 6.2.2 (6.2)/(6.3), 6.2.4 Table 6.2, 6.2.5 (6.4)-(6.6), 6.2.6.9-6.2.6.12"
+}

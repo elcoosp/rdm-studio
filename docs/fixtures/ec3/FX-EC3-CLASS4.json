@@ -1,0 +1,50 @@
+{
+ "expected": {
+  "a_eff_m2": 0.0107114,
+  "a_gross_m2": 0.0108,
+  "be1_m": 0.14878,
+  "be2_m": 0.14878,
+  "beff_flange_m": 0.141572,
+  "beff_web_m": 0.29756,
+  "c_flange_m": 0.146,
+  "c_flange_over_tf": 14.6,
+  "c_web_m": 0.6,
+  "c_web_over_tw_at_psi1": 75.0,
+  "e_n_m": 0.0025216,
+  "i_eff_m4": 0.000671085,
+  "i_gross_m4": 0.000558226,
+  "lam_bar_p_flange": 0.783972,
+  "lam_bar_p_web": 0.760508,
+  "psi_web": -1.0164,
+  "rho_flange": 0.969672,
+  "rho_web": 1.0,
+  "w_eff_compression_m3": 0.00214732,
+  "w_eff_tension_m3": 0.00218254,
+  "z_na_from_top_m": 0.312522
+ },
+ "fixture": "FX-EC3-CLASS4",
+ "gamma_m0": 1.0,
+ "method": "Itération 4.4(4) jusqu'à |Delta psi| < 1e-14 (tools/ref/m22_fixture_ref.py)",
+ "section": {
+  "b_m": 0.3,
+  "description": "I soudé 620x300x8x10 (sans rayon, section soudée)",
+  "eps": 1.0,
+  "fy_MPa": 235.0,
+  "h_m": 0.62,
+  "tf_m": 0.01,
+  "tw_m": 0.008
+ },
+ "shear_buckling_1993_1_5_s5": {
+  "end_post": "rigide",
+  "eta": 1.2,
+  "expected": {
+   "chi_w": 0.95616,
+   "lam_bar_w": 0.868056,
+   "v_limit_N": 781501.0,
+   "vb_rd_c_N": 622700.0
+  },
+  "hw_m": 0.6,
+  "tw_m": 0.008
+ },
+ "standard": "NF EN 1993-1-5:2006 §4.4 (4.1)-(4.4), Tableaux 4.1/4.2, §4.3(3) eN, §4.6 (4.14)"
+}

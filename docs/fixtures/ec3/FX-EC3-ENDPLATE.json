@@ -1,0 +1,68 @@
+{
+ "case": {
+  "alpha": 5.5,
+  "avc_mm2": 1307.6,
+  "beam": "IPE220",
+  "beam_Lb_mm": 4800.0,
+  "bolt": "M16 8.8 (2 per row)",
+  "bolt_elongation_lb_mm": 47.4,
+  "column": "HEB140",
+  "e_mm": 30.0,
+  "end_plate_tp_mm": 15.0,
+  "ep_edge_mm": 30.0,
+  "hwc_mm": 92.0,
+  "lever_arm_z_mm": 165.4,
+  "m_mm": 26.9,
+  "mp_mm": 33.66,
+  "omega_assumption": 1.0
+ },
+ "expected": {
+  "bt_rd_kN": 90.432,
+  "classification": "semi-rigide",
+  "frd4_kN": 138.506,
+  "frd5_kN": 162.116,
+  "frd_governing_kN": 138.506,
+  "limit_pinned_kNm_per_rad": 264.469,
+  "limit_rigid_kNm_per_rad": 13223.4,
+  "m_j_rd_Nm": 22909.0,
+  "s_j_ini_Nm_per_rad": 6234660.0
+ },
+ "fixture": "FX-EC3-ENDPLATE",
+ "gamma_m0": 1.0,
+ "gamma_m1": 1.0,
+ "gamma_m2": 1.25,
+ "intermediate": {
+  "beff_cwc_mm": 161.271,
+  "frd4_modes_kN": {
+   "mode_1": 182.535,
+   "mode_2": 138.506,
+   "mode_3": 180.864
+  },
+  "frd5_modes_kN": {
+   "mode_1": 290.813,
+   "mode_2": 162.116,
+   "mode_3": 180.864
+  },
+  "inv_sum_1_over_mm": 0.921463,
+  "k10_mm": 5.29958,
+  "k1_mm": 3.00416,
+  "k2_mm": 8.58944,
+  "k3_mm": 7.72815,
+  "k4_mm": 11.593,
+  "k5_mm": 14.7452,
+  "leff_ep_cp_mm": 185.746,
+  "leff_ep_mm": 185.13,
+  "leff_ep_nc_mm": 118.357,
+  "leff_fl_cp_mm": 169.018,
+  "leff_fl_mm": 145.1,
+  "leff_fl_nc_mm": 145.1,
+  "mpl_fc_Nmm_per_mm": 8460.0,
+  "mpl_p_Nmm_per_mm": 13218.8
+ },
+ "published_expected": {
+  "m_j_rd_kNm": 22.91,
+  "s_j_ini_kNm_per_rad": 6234
+ },
+ "source": "JRC workshop 'Design of steel buildings with worked examples' (Weynand et al.), Brussels 16-17 Oct 2014, joints module worked example",
+ "standard": "NF EN 1993-1-8:2005 6.2.4 (Table 6.2), Tableaux 6.4/6.6, 6.2.6.1-6.2.6.7, Tableau 6.11, 6.3.3 (6.29)-(6.31), 5.2.2.5"
+}

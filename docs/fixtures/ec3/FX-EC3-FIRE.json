@@ -1,0 +1,38 @@
+{
+ "case": {
+  "alpha_c_W_m2K": 25.0,
+  "am_v_box_m1": 146.0,
+  "am_v_m1": 186.0,
+  "ca_J_kgK": 600.0,
+  "dt_s": 3.0,
+  "eps_res": 0.7,
+  "ksh": 0.706452,
+  "phi": 1.0,
+  "profile": "IPE 360",
+  "protection": {
+   "am_v_protected_m1": 163.0,
+   "cp_J_kgK": 1200.0,
+   "dp_m": 0.01,
+   "lambda_p_W_mK": 0.12,
+   "phi_factor": 0.14535,
+   "rho_p_kg_m3": 350.0
+  },
+  "rho_a_kg_m3": 7850.0
+ },
+ "expected": {
+  "mu0": 0.308,
+  "t_critical_min": 16.0,
+  "theta_cr_C": 659.783,
+  "theta_g_30_C": 841.796,
+  "theta_g_60_C": 945.34,
+  "theta_g_90_C": 1005.99,
+  "theta_protected_60_C": 598.9,
+  "theta_unprotected_15_C": 632.93,
+  "theta_unprotected_30_C": 827.26,
+  "theta_unprotected_60_C": 940.38,
+  "theta_unprotected_90_C": 1003.17
+ },
+ "fixture": "FX-EC3-FIRE",
+ "method": "Integration pas a pas dt = 3 s (tools/ref/m22_fixture_ref.py), valeurs de reference JRC Workshop fire design 2012 (exemple IPE 360)",
+ "standard": "NF EN 1993-1-2:2004 4.2.4 (4.22), 4.2.5.1 (4.25), 4.2.5.2 (4.27), courbe ISO 834"
+}

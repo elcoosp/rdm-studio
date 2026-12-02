@@ -1,0 +1,53 @@
+{
+ "bow_imperfections_table_51": {
+  "a": {
+   "elastic": 0.0033333333333333335,
+   "plastic": 0.004
+  },
+  "a0": {
+   "elastic": 0.002857142857142857,
+   "plastic": 0.0033333333333333335
+  },
+  "b": {
+   "elastic": 0.004,
+   "plastic": 0.005
+  },
+  "c": {
+   "elastic": 0.005,
+   "plastic": 0.006666666666666667
+  },
+  "d": {
+   "elastic": 0.006666666666666667,
+   "plastic": 0.01
+  }
+ },
+ "cases": [
+  {
+   "expected": {
+    "alpha_h": 1.0,
+    "alpha_m": 0.755929,
+    "h_ed_N": 11905.9,
+    "h_ed_kN": 11.9059,
+    "phi": 0.00377964
+   },
+   "h_m": 8.0,
+   "id": "hall_8m_7columns",
+   "m_columns": 7,
+   "n_ed_total_N": 3150000.0
+  },
+  {
+   "expected": {
+    "alpha_h": 1.0,
+    "alpha_m": 0.816497,
+    "phi": 0.00408248
+   },
+   "h_m": 14.0,
+   "id": "tall_frame_14m_3columns",
+   "m_columns": 3,
+   "n_ed_total_N": 1350000.0
+  }
+ ],
+ "fixture": "FX-EC3-IMPERF",
+ "method": "Recalcul direct par tools/ref/m22_fixture_ref.py",
+ "standard": "NF EN 1993-1-1:2005 5.3.2 (5.5)-(5.7), Tableau 5.1"
+}

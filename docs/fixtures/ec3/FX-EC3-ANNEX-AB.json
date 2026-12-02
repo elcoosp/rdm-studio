@@ -1,0 +1,63 @@
+{
+ "case": {
+  "buckling_curves": "c/c",
+  "fy_MPa": 235.0,
+  "length_m": 4.0,
+  "ltb_curve": "a",
+  "my_ed_Nm": 120000.0,
+  "mz_ed_Nm": 12000.0,
+  "n_ed_N": -800000.0,
+  "profile": "HEA 240",
+  "psi": 1.0,
+  "sway_mode": false
+ },
+ "expected": {
+  "annex_a": {
+   "eq_6_61": 1.49703,
+   "eq_6_62": 1.62,
+   "kyy": 1.31474,
+   "kyz": 0.653806,
+   "kzy": 0.951378,
+   "kzz": 1.91229
+  },
+  "annex_b": {
+   "eq_6_61": 1.39424,
+   "eq_6_62": 1.56459,
+   "kyy": 1.11209,
+   "kyz": 0.902742,
+   "kzy": 0.956276,
+   "kzz": 1.50457
+  }
+ },
+ "fixture": "FX-EC3-ANNEX-AB",
+ "gamma_m0": 1.0,
+ "gamma_m1": 1.0,
+ "intermediate": {
+  "a_lt": 0.994575,
+  "chi_lt": 0.898114,
+  "chi_y": 0.8847,
+  "chi_z": 0.718979,
+  "cmlt_annex_a": 1.22162,
+  "cmlt_annex_b": 1.0,
+  "cmy_annex_a": 1.00835,
+  "cmy_annex_b": 1.0,
+  "cmz_annex_a": 1.05378,
+  "cmz_annex_b": 1.0,
+  "cyy": 1.0079,
+  "czy_yz": 0.992213,
+  "czy_zy": 0.844767,
+  "czz": 0.65625,
+  "lambda_bar_lt": 0.57808,
+  "lambda_bar_y": 0.423725,
+  "lambda_bar_z": 0.70921,
+  "mcr_Nm": 523901.0,
+  "n_cr_t_N": 726424000.0,
+  "n_cr_y_N": 10052200.0,
+  "n_cr_z_N": 3588220.0,
+  "n_pl_ratio": 0.443262,
+  "wy": 1.1037,
+  "wz": 1.5
+ },
+ "method": "Facteurs recalculés par tools/ref/m22_fixture_ref.py, indépendamment du Rust",
+ "standard": "NF EN 1993-1-1:2005 Annexe A (Tableaux A.1/A.2) et Annexe B (Tableaux B.1-B.3), §6.3.3 (6.61)/(6.62)"
+}

@@ -1,0 +1,95 @@
+{
+ "cases": [
+  {
+   "alpha_lt": 0.34,
+   "buckling_curve": "b",
+   "c1": 1.0,
+   "c2": 0.0,
+   "description": "IPE 400, L = 6,0 m, moment uniforme psi = 1,0, charge au centre de cisaillement",
+   "expected": {
+    "chi_lt": 0.499952,
+    "lambda_lt": 1.16062,
+    "mb_rd_Nm": 153558.0,
+    "mcr_Nm": 228016.0,
+    "mcr_closed_over_eigen": 1.0,
+    "mcr_eigenvalue_Nm": 228016.0
+   },
+   "fy_MPa": 235.0,
+   "id": "C1_uniform_moment",
+   "length_m": 6.0,
+   "profile": "IPE 400",
+   "psi": 1.0,
+   "zg_m": 0.0
+  },
+  {
+   "alpha_lt": 0.34,
+   "buckling_curve": "b",
+   "c1": 1.77,
+   "c2": 0.0,
+   "description": "IPE 400, L = 5,0 m, diagramme linéaire psi = 0 (C1 = 1,77)",
+   "expected": {
+    "chi_lt": 0.746189,
+    "lambda_lt": 0.764322,
+    "mcr_Nm": 525764.0
+   },
+   "fy_MPa": 235.0,
+   "id": "C2_end_moment_psi0",
+   "length_m": 5.0,
+   "profile": "IPE 400",
+   "psi": 0.0,
+   "zg_m": 0.0
+  },
+  {
+   "alpha_lt": 0.34,
+   "buckling_curve": "b",
+   "c1": 1.13,
+   "c2": 0.45,
+   "description": "IPE 400, L = 6,0 m, charge répartie (C1 = 1,13, C2 = 0,45), effet de position de charge",
+   "expected": {
+    "mcr_bottom_flange_Nm": 346137.0,
+    "mcr_top_flange_Nm": 191796.0,
+    "ratio_top_over_bottom": 0.554103
+   },
+   "fy_MPa": 235.0,
+   "id": "C3_udl_load_position",
+   "length_m": 6.0,
+   "profile": "IPE 400",
+   "psi": 0.0,
+   "zg_m": 0.2
+  },
+  {
+   "alpha_lt": 0.21,
+   "buckling_curve": "a",
+   "c1": 1.0,
+   "c2": 0.0,
+   "description": "IPE 200, L = 3,0 m, méthode spéciale 6.3.2.3 (lambda0 = 0,4, beta = 0,75, fz)",
+   "expected": {
+    "chi_lt_general": 0.671231,
+    "chi_lt_special": 0.885681,
+    "lambda_lt": 0.991943,
+    "mb_rd_special_Nm": 45914.6,
+    "mcr_Nm": 52686.6
+   },
+   "fy_MPa": 235.0,
+   "fz": 0.875,
+   "id": "C4_special_method",
+   "kc": 1.0,
+   "lc_m": 3.0,
+   "length_m": 3.0,
+   "ltz_m": 3.0,
+   "profile": "IPE 200",
+   "psi": 1.0,
+   "zg_m": 0.0
+  }
+ ],
+ "fixture": "FX-EC3-LTB",
+ "gamma_m0": 1.0,
+ "gamma_m1": 1.0,
+ "method": "Formes fermées recalculées par tools/ref/m22_fixture_ref.py ; cas C1 vérifié par valeurs propres (Galerkin sinusoïdal, numpy)",
+ "standard": "NF EN 1993-1-1:2005 §6.3.2.2 (6.56), §6.3.2.3 (6.57)-(6.58), Tableaux 6.3-6.6",
+ "units": {
+  "length": "m",
+  "mb_rd": "N·m",
+  "mcr": "N·m"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "case": {
+  "a_offset_mm": 30.0,
+  "fy_MPa": 275.0,
+  "hinge_restraint": "semelle tendue (pannes) + refent lateral au niveau de la rotule plastique",
+  "lt_torsional_spacing_mm": 2100.0,
+  "n_ed_N": 120000.0,
+  "profile": "IPE 450",
+  "psi_t": 0.0
+ },
+ "expected": {
+  "cm": 1.87129,
+  "lk_m": 3.2836,
+  "lk_mm": 3283.6,
+  "lm_m": 1.55298,
+  "lm_mm": 1552.98,
+  "ls_m": 4.52562,
+  "ls_mm": 4525.62
+ },
+ "fixture": "FX-EC3-ANNEX-BB",
+ "intermediate": {
+  "b0": 0.53439,
+  "b1": 0.36184,
+  "b2": 0.105087,
+  "eta": 0.676965,
+  "i_s2_mm2": 36738.9,
+  "iz_gyr_mm": 41.1827,
+  "m_n_y_rk_Nmm": 457483000.0,
+  "m_pl_y_rk_Nmm": 468050000.0,
+  "n_ratio": 0.0441574,
+  "ncr_e_N": 7876880.0,
+  "ncr_t_N": 11635600.0
+ },
+ "method": "Stable lengths recalculees par tools/ref/m22_fixture_ref.py",
+ "standard": "NF EN 1993-1-1:2005 Annexe BB.3.1.1 (BB.5), BB.3.1.2 (BB.6)-(BB.7), BB.3.3.1 (BB.13); NcrT verifie SCI P399 Annexe C.4"
+}

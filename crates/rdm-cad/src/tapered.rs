@@ -13,9 +13,7 @@
 //!
 //! `δ = 12·P/(E·b·k³)·[−h2²/(2u²) + 2·h2/u + ln u]` evaluated `h1 → h2`.
 
-use rdm_model::{
-    Beam, Load, LoadKind, Node, SectionProperties, SectionShape, Structure,
-};
+use rdm_model::{Beam, Load, LoadKind, Node, SectionProperties, SectionShape, Structure};
 
 /// Tapered member errors.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -474,7 +472,10 @@ mod tests {
         let it = s.sections.get("TAPER-1-1").expect("section").it;
         let r = 0.15_f64 / 0.4;
         let want = 0.4 * 0.15_f64.powi(3) * (1.0 - 0.63 * r + 0.052 * r.powi(5)) / 3.0;
-        assert!((it / want - 1.0).abs() < 1e-12, "It = {it}, expected {want}");
+        assert!(
+            (it / want - 1.0).abs() < 1e-12,
+            "It = {it}, expected {want}"
+        );
     }
 
     // MATH-94: releases stay at the original member ends only.
@@ -552,7 +553,10 @@ mod tests {
                 _ => None,
             })
             .sum();
-        assert!((total - 60e3).abs() < 1e-6, "total = {total}, expected 60000 N");
+        assert!(
+            (total - 60e3).abs() < 1e-6,
+            "total = {total}, expected 60000 N"
+        );
     }
 
     // MATH-96: near-prismatic tapers use the series, no cancellation blow-up.
@@ -568,8 +572,12 @@ mod tests {
             let got = analytic_tip_deflection(&spec, length, modulus, load).expect("ok");
             let ratio = delta / 0.3;
             let i1 = width * 0.3_f64.powi(3) / 12.0;
-            let want = load * length.powi(3) / (3.0 * modulus * i1) * (1.0 - 1.5 * ratio + 1.5 * ratio * ratio);
-            assert!((got / want - 1.0).abs() < 1e-6, "delta={delta}: {got} vs {want}");
+            let want = load * length.powi(3) / (3.0 * modulus * i1)
+                * (1.0 - 1.5 * ratio + 1.5 * ratio * ratio);
+            assert!(
+                (got / want - 1.0).abs() < 1e-6,
+                "delta={delta}: {got} vs {want}"
+            );
             assert!(got > 0.0 && got.is_finite());
         }
     }
@@ -583,20 +591,14 @@ mod tests {
         let mut structure = Structure::default();
         structure.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
         structure.nodes.push(Node::new(2, 6.0, 0.0, 0.0));
-        structure
-            .beams
-            .push(Beam::frame(1, 1, 2, "BASE", "S235JR"));
+        structure.beams.push(Beam::frame(1, 1, 2, "BASE", "S235JR"));
         crate::edit_ops::sync_arena(&mut structure);
-        let created = subdivide_tapered(&mut structure, 1, &taper, 4).expect("subdivide");
-        let seg = length / 4.0;
+        let created = subdivide_tapered(&mut structure, 1, &taper, 8).expect("subdivide");
+        let seg = length / 8.0;
         let mut delta = 0.0;
         for (step, id) in created.iter().enumerate() {
             let beam = structure.beam(*id).expect("beam");
-            let iy = structure
-                .sections
-                .get(&beam.section_id)
-                .expect("sec")
-                .iy;
+            let iy = structure.sections.get(&beam.section_id).expect("sec").iy;
             let x0 = f64::from(step as u32) * seg;
             let x1 = x0 + seg;
             let work = |x: f64| load * (length - x) * (length - x) / (modulus * iy);

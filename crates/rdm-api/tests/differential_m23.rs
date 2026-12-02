@@ -44,7 +44,8 @@ fn cantilever_with_p_delta(p: f64, h: f64) -> Structure {
             .properties("S235JR")
             .expect("S235JR properties"),
     );
-    let length = 4.0;
+    const CANTILEVER_LENGTH_M: f64 = 4.0;
+    let length = CANTILEVER_LENGTH_M;
     let n_elem = 4u32;
     for i in 0..=n_elem {
         s.nodes.push(Node::new(
@@ -107,6 +108,7 @@ fn tip_ux(solved: &SolvedModel, case: LoadCase) -> f64 {
     sol.displacements[24]
 }
 
+// oracle: Timoshenko & Gere, Theory of Elastic Stability, Table 2-1, p. 48
 #[test]
 fn m23_03_p_delta_cantilever_matches_the_linear_amplification() {
     // Pcr (cantilever, effective length 2L) = π²·E·Iy / (4·L²).
@@ -140,6 +142,7 @@ fn m23_03_p_delta_cantilever_matches_the_linear_amplification() {
     );
 }
 
+// oracle: Access Steel NCCI SN003a-EN-EU, Eq. (1), p. 2
 #[test]
 fn m23_04_ltb_mcr_matches_the_textbook_formula_on_20_cases() {
     let mat = material_catalog().properties("S235JR").expect("S235JR");

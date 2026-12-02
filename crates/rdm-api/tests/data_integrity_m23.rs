@@ -26,6 +26,8 @@ use rdm_model::{
 /// A minimal valid structure (2 nodes, 1 IPE 200 beam, fixed base, one
 /// permanent tip load) parameterised by the tip position — the round-trip
 /// and migration invariants must hold for every position.
+const TIP_LOAD_N: f64 = 1_000.0;
+
 fn sample_structure(tip: [f64; 3]) -> Structure {
     let mut s = Structure::default();
     s.sections.insert(
@@ -50,7 +52,7 @@ fn sample_structure(tip: [f64; 3]) -> Structure {
         case: LoadCase::Permanent,
         kind: LoadKind::Nodal {
             node_id: 2,
-            forces: GlobalForces::vertical(-1_000.0),
+            forces: GlobalForces::vertical(-TIP_LOAD_N),
         },
     });
     s

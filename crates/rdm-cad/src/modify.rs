@@ -509,7 +509,10 @@ pub fn merge_members(structure: &mut Structure, member_ids: &[u32]) -> Result<u3
                         *local_axes,
                         current.case,
                     ),
-                    _ => unreachable!("pending is always a trapezoid"),
+                    // `pending` is built only from `trapezoid_parts`; a
+                    // non-trapezoid would be a programming error, so skip it
+                    // defensively instead of panicking the WASM shell.
+                    _ => continue,
                 };
                 let touches = (ce - ps).abs() < 1e-9;
                 let continuous = (pq_start - cq_end).abs() <= 1e-6

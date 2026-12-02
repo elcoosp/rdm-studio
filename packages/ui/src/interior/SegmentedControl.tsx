@@ -50,7 +50,9 @@ export function SegmentedControl({
   testId,
 }: SegmentedControlProps): React.ReactElement {
   const count = Math.max(1, options.length);
-  const template = fullWidth ? `repeat(${count}, minmax(0, 1fr))` : `repeat(${count}, minmax(max-content, 1fr))`;
+  const template = fullWidth
+    ? `repeat(${count}, minmax(0, 1fr))`
+    : `repeat(${count}, minmax(max-content, 1fr))`;
   const segClass =
     size === "sm"
       ? "min-w-0 truncate px-1.5 py-[3px] text-center text-[11px] font-medium leading-[18px] tracking-[-0.01em] whitespace-nowrap"

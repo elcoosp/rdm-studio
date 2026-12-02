@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import * as THREE from "three";
-import { SVG_ACCENT, SVG_ACCENT_SOFT, SVG_DANGER, SVG_GRID, SVG_INK, SVG_LOW, SVG_OK, SVG_SURFACE, SVG_WARN } from "@rdm-studio/ui/viewport";
+import { SVG_ACCENT, SVG_DANGER } from "@rdm-studio/ui/viewport";
 import { create } from "zustand";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";

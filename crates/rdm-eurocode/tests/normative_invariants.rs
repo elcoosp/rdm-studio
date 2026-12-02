@@ -1,6 +1,9 @@
 //! Gate G3: Formula-independent mechanical invariants (docs/INVARIANTS.md).
 
 use proptest::prelude::*;
+use rdm_eurocode::custom_section::{
+    circular_hollow, rectangular_hollow, solid_rect, solid_round, welded_i,
+};
 use rdm_eurocode::en1993::{
     BucklingCurve, MemberCheckInput, euler_critical_force, flexural_buckling_chi, lambda_bar,
     lateral_torsional_buckling, member_check, shear_area_major, shear_area_minor,
@@ -24,6 +27,14 @@ const MAX_AXIAL_N: f64 = 200_000.0;
 const MAX_DELTA_AXIAL_N: f64 = 150_000.0;
 const MAX_MOMENT_NM: f64 = 25_000.0;
 const MAX_DELTA_MOMENT_NM: f64 = 20_000.0;
+const MIN_SEC_H_M: f64 = 0.12;
+const MAX_SEC_H_M: f64 = 0.60;
+const MIN_SEC_B_M: f64 = 0.08;
+const MAX_SEC_B_M: f64 = 0.35;
+const MIN_WEB_T_M: f64 = 0.005;
+const MAX_WEB_T_M: f64 = 0.020;
+const MIN_FLG_T_M: f64 = 0.008;
+const MAX_FLG_T_M: f64 = 0.030;
 
 fn load_catalogs() -> (ProfileCatalog, MaterialCatalog) {
     let profiles = ProfileCatalog::parse_catalog_strs(
@@ -146,5 +157,55 @@ proptest! {
         let u_base = max_eta(n1, m1);
         let u_higher = max_eta(n1 + dn, m1 + dm);
         prop_assert!(u_higher >= u_base - UTILIZATION_TOL, "u_higher={u_higher} vs u_base={u_base}");
+    }
+
+    // oracle: docs/INVARIANTS.md 2.1 & 3.1 — Custom parametric sections satisfy A > 0, 0 < Av <= A, Wpl >= Wel, and eta(0) == 0.
+    #[test]
+    fn prop_custom_sections_satisfy_plastic_modulus_and_shear_area_invariants(
+        h in MIN_SEC_H_M..MAX_SEC_H_M,
+        b in MIN_SEC_B_M..MAX_SEC_B_M,
+        tw in MIN_WEB_T_M..MAX_WEB_T_M,
+        tf in MIN_FLG_T_M..MAX_FLG_T_M,
+    ) {
+        let (_, materials) = load_catalogs();
+        let steel = materials.properties(materials.designations()[0]).expect("steel");
+        let h1 = (h - 2.0 * tf).max(tf);
+        let sections = [
+            welded_i(h1, b, tw, tf),
+            rectangular_hollow(h, b, tw),
+            circular_hollow(h, tw),
+            solid_rect(h, b),
+            solid_round(h),
+        ];
+        for p in sections {
+            prop_assert!(p.a.gt(&0.0) && p.iy.gt(&0.0) && p.iz.gt(&0.0) && p.it.gt(&0.0));
+            if let Some(wpl) = p.wpl_y {
+                prop_assert!(wpl + MODULUS_TOL_M3 >= p.wel_y, "Wely={} exceeds Wply={wpl}", p.wel_y);
+            }
+            if let Some(wpl) = p.wpl_z {
+                prop_assert!(wpl + MODULUS_TOL_M3 >= p.wel_z, "Welz={} exceeds Wplz={wpl}", p.wel_z);
+            }
+            if let Ok(av_y) = shear_area_major(&p) {
+                prop_assert!(av_y.gt(&0.0) && p.a + AREA_TOL_M2 >= av_y);
+            }
+            if let Ok(av_z) = shear_area_minor(&p) {
+                prop_assert!(av_z.gt(&0.0) && p.a + AREA_TOL_M2 >= av_z);
+            }
+            if let Ok(res) = member_check(MemberCheckInput {
+                beam_id: 1,
+                length: TEST_MEMBER_LENGTH_M,
+                k_buckling: (1.0, 1.0),
+                section: &p,
+                material: &steel,
+                forces: (0.0, 0.0, 0.0, 0.0, 0.0),
+                moment_ratio_psi: 1.0,
+                national_annex: NationalAnnex::EN,
+                combination: "ZERO".to_owned(),
+            }) {
+                for (_, eta) in res.utilizations {
+                    prop_assert!(ZERO_DEMAND_TOL >= eta.abs());
+                }
+            }
+        }
     }
 }

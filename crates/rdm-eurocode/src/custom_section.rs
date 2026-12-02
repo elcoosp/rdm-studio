@@ -15,9 +15,8 @@ pub fn welded_i(h1: f64, b: f64, tw: f64, tf: f64) -> SectionProperties {
     let iz = (2.0 * tf * b.powi(3) + h1 * tw.powi(3)) / 12.0;
     let wel_y = iy / z_f;
     let wel_z = iz / (b / 2.0);
-    let alpha = (h1 / (2.0 * (b - tw))).min(1.0);
-    let wpl_y = tf * b * (h - tf) / 2.0 + (h1.powi(2) * tw) / 8.0 * (4.0 * alpha - 1.0).max(0.0);
-    let wpl_z = tf * b.powi(2) / 4.0 + h1 * tw.powi(2) / 4.0;
+    let wpl_y = b * tf * (h - tf) + tw * h1.powi(2) / 4.0;
+    let wpl_z = tf * b.powi(2) / 2.0 + h1 * tw.powi(2) / 4.0;
     let it = (2.0 * b * tf.powi(3) + h1 * tw.powi(3)) / 3.0;
     let iw = tf * b.powi(3) * h1.powi(2) / 24.0;
     SectionProperties {
@@ -168,15 +167,18 @@ fn beta_rect(long: f64, short: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use approx::{assert_abs_diff_eq, assert_relative_eq};
+    use approx::assert_abs_diff_eq;
 
+    // oracle: Roark Formulas for Stress and Strain Table A.1 — doubly-symmetric I-section area & plastic moduli.
     #[test]
     fn welded_i_area_matches_plate_sum() {
         let s = welded_i(0.19, 0.1, 0.006, 0.01);
         assert_abs_diff_eq!(s.a, 2.0 * 0.1 * 0.01 + 0.19 * 0.006, epsilon = 1e-12);
-        assert_relative_eq!(s.iy, s.iy, epsilon = 1e-12);
+        assert!(s.wpl_y.expect("wpl_y") >= s.wel_y);
+        assert!(s.wpl_z.expect("wpl_z") >= s.wel_z);
     }
 
+    // oracle: EN 10210-2 / EN 10219-2 hollow section shape tags.
     #[test]
     fn hollow_sections_keep_their_shape_tag() {
         assert_eq!(
@@ -189,6 +191,7 @@ mod tests {
         );
     }
 
+    // oracle: Roark Formulas for Stress and Strain Table A.1 — solid circle A = pi*r^2, I = pi*r^4/4.
     #[test]
     fn solid_round_matches_pi_formulas() {
         let s = solid_round(0.1);
@@ -196,6 +199,7 @@ mod tests {
         assert_abs_diff_eq!(s.iy, std::f64::consts::PI * 1.5625e-6, epsilon = 1e-12);
     }
 
+    // oracle: Roark Formulas for Stress and Strain Table 10.1 — rectangular Saint-Venant torsion factor.
     #[test]
     fn solid_rect_beta_is_bounded() {
         let s = solid_rect(0.2, 0.1);

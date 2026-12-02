@@ -26,8 +26,7 @@ fn has_cfg_test(attrs: &[Attribute]) -> bool {
     attrs.iter().any(|a| {
         a.path().is_ident("cfg")
             && a.parse_args::<Meta>()
-                .map(|m| m.path().is_ident("test"))
-                .unwrap_or(false)
+                .is_ok_and(|m| m.path().is_ident("test"))
     })
 }
 
@@ -55,8 +54,13 @@ fn extract_str_arg(attr: &Attribute, key: &str) -> Option<String> {
 }
 
 fn is_allowed_float(raw: &str) -> bool {
-    let cleaned = raw.trim_end_matches("f64").trim_end_matches("f32").replace('_', "");
-    let Ok(v) = cleaned.parse::<f64>() else { return false };
+    let cleaned = raw
+        .trim_end_matches("f64")
+        .trim_end_matches("f32")
+        .replace('_', "");
+    let Ok(v) = cleaned.parse::<f64>() else {
+        return false;
+    };
     [0.0, 1.0, 2.0, 0.5].iter().any(|&a| (v - a).abs() < 1e-15)
 }
 
@@ -94,7 +98,9 @@ impl<'ast> Visit<'ast> for FileVisitor<'_> {
                     }
                 }
             } else if last.as_deref() == Some("unverified") {
-                self.audit.unverified.push(format!("{}:{}", self.path, fn_name));
+                self.audit
+                    .unverified
+                    .push(format!("{}:{}", self.path, fn_name));
             }
         }
         let prev = self.in_test;
@@ -147,13 +153,24 @@ fn check_oracle_comments(path: &str, src: &str, audit: &mut Audit) {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let deny = args.iter().any(|a| a == "--deny");
-    let budget: Option<usize> = args.windows(2).find(|w| w[0] == "--budget").and_then(|w| w[1].parse().ok());
+    let budget: Option<usize> = args
+        .windows(2)
+        .find(|w| w[0] == "--budget")
+        .and_then(|w| w[1].parse().ok());
     let mut targets = Vec::new();
     let mut skip_next = false;
     for a in &args {
-        if skip_next { skip_next = false; continue; }
-        if a == "--budget" { skip_next = true; continue; }
-        if !a.starts_with("--") { targets.push(PathBuf::from(a)); }
+        if skip_next {
+            skip_next = false;
+            continue;
+        }
+        if a == "--budget" {
+            skip_next = true;
+            continue;
+        }
+        if !a.starts_with("--") {
+            targets.push(PathBuf::from(a));
+        }
     }
     let roots = if targets.is_empty() {
         vec![PathBuf::from("crates")]
@@ -167,11 +184,17 @@ fn main() -> ExitCode {
             if p.extension().is_some_and(|e| e == "rs")
                 && !p.to_string_lossy().contains("rdm-lint-physics")
             {
-                let Ok(src) = fs::read_to_string(p) else { continue };
+                let Ok(src) = fs::read_to_string(p) else {
+                    continue;
+                };
                 let p_str = p.to_string_lossy().to_string();
                 check_oracle_comments(&p_str, &src, &mut audit);
                 if let Ok(file) = syn::parse_file(&src) {
-                    let mut v = FileVisitor { path: p_str, in_test: false, audit: &mut audit };
+                    let mut v = FileVisitor {
+                        path: p_str,
+                        in_test: false,
+                        audit: &mut audit,
+                    };
                     v.visit_file(&file);
                 }
             }
@@ -189,8 +212,13 @@ fn main() -> ExitCode {
     for v in &audit.violations {
         println!("  {v}");
     }
-    if let Some(max_v) = budget && audit.violations.len() > max_v {
-        eprintln!("rdm-lint-physics budget exceeded: {} > {max_v}", audit.violations.len());
+    if let Some(max_v) = budget
+        && audit.violations.len() > max_v
+    {
+        eprintln!(
+            "rdm-lint-physics budget exceeded: {} > {max_v}",
+            audit.violations.len()
+        );
         return ExitCode::from(1);
     }
     if deny && (!audit.violations.is_empty() || !audit.unverified.is_empty()) {

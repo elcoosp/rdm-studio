@@ -61,10 +61,7 @@ test("deep links restore the shared project state", async ({ page }) => {
   // Fresh navigation — the encoded model must restore from the URL alone.
   // Firefox can abort navigations racing the service worker; retry once.
   const deepLink = `/report?p=${encoded!}`;
-  await page.goto(deepLink).catch(() =>
-    page.goto(deepLink)
-      .catch(() => undefined),
-  );
+  await page.goto(deepLink).catch(() => page.goto(deepLink).catch(() => undefined));
   await expect(page.getByRole("definition").first()).toHaveText(projectName ?? "");
   await expect(page.getByTestId(TEST_IDS.exportPdf)).toBeVisible();
   await expect(page.getByTestId(TEST_IDS.shareQr)).toBeVisible();

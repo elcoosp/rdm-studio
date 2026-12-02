@@ -15,6 +15,7 @@ import webPkg from "../../package.json" with { type: "json" };
 
 /** The five releases surfaced in the `Nouveautés` timeline (newest first). */
 export type ReleaseVersion =
+  | "v3.3.0"
   | "v3.0.0"
   | "v2.8.0"
   | "v2.7.0"
@@ -76,6 +77,35 @@ export interface UserReleaseEntry {
 export const COMMAND_PALETTE_SELECTOR = "#rdm-cmdk";
 
 export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
+  "v3.3.0": {
+    version: "v3.3.0",
+    title: msg`Pack charpente métallique — atelier, hall complet & fabrication`,
+    cards: [
+      {
+        icon: "frame",
+        step: msg`Étape 1`,
+        standard: "EN 1993-1-1 · EN 1090-2",
+        title: msg`Atelier charpente & hall industriel complet`,
+        summary: msg`Arbre des familles (poteaux, traverses, pannes, contreventements), hall industrial one-click, classes EXC/corrosivité et coût opt-in.`,
+        stop: {
+          route: "/geometry",
+          clickSelector: '[data-testid="open-complete-hall"]',
+          selector: '[data-testid="charpente-workbench"]',
+          selector2: '[data-testid="complete-hall-modal"]',
+        },
+        tour: [
+          {
+            title: msg`Arbre des familles charpente`,
+            text: msg`Poteaux, traverses, pannes et contreventements sont classés automatiquement depuis le modèle, avec sélection par lot.`,
+          },
+          {
+            title: msg`Hall complet en un clic`,
+            text: msg`Générez le squelette (portiques, sablières, contreventements, bases rotulées) prêt pour l'assistant climatique M14.`,
+          },
+        ],
+      },
+    ],
+  },
   "v3.0.0": {
     version: "v3.0.0",
     title: msg`Graphe de calcul traçable, Note BET PDF/A & Application Desktop v3`,
@@ -1293,6 +1323,7 @@ export function releaseMetaFor(version: ReleaseVersion) {
 
 /** Ordered newest-first version list driving the sidebar timeline. */
 export const RELEASE_ORDER: readonly ReleaseVersion[] = [
+  "v3.3.0",
   "v3.0.0",
   "v2.8.0",
   "v2.7.0",

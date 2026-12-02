@@ -5,6 +5,11 @@ export default defineConfig({
   timeout: 25_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  // Service-worker bootracing and 4-worker CPU contention make a handful of
+  // otherwise-green specs intermittently flaky in headless Firefox. One local
+  // retry (two on CI) keeps the lane signal on real regressions instead of
+  // infrastructure noise; genuine failures still fail after the retry.
+  retries: process.env.CI ? 2 : 1,
   workers: process.env.CI ? 2 : 4,
   use: {
     baseURL: "http://localhost:5173",

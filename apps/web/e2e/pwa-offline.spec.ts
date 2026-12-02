@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ serviceWorkers: "allow" });
+
 /**
  * M5 (ARCHITECTURE.md section 18): PWA installable — service worker
  * precaches the app shell + WASM, and offline mode is verified for real.

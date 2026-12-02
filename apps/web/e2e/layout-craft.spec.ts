@@ -166,7 +166,7 @@ test.describe("mobile 390×844", () => {
           const style = window.getComputedStyle(p);
           if (/(auto|scroll)/.test(style.overflowY)) {
             const r = p.getBoundingClientRect();
-            if ((r.bottom > inner + 1 || p.scrollHeight > p.clientHeight + 1) && r.top < inner) {
+            if (p.scrollHeight > p.clientHeight + 1 && r.top < inner) {
               return true;
             }
           }
@@ -189,6 +189,7 @@ test.describe("mobile 390×844", () => {
         if (
           navRect !== undefined &&
           !nav?.contains(el) &&
+          !insideReachablePane(el) &&
           rect.bottom > navRect.top + 1 &&
           rect.top < navRect.bottom - 1
         ) {

@@ -513,6 +513,11 @@ export interface ReproStampDto {
 }
 
 export type EngineFn =
+  | "second_order_workflow_json"
+  | "fire_check_json"
+  | "hall_template_json"
+  | "select_purlin_json"
+  | "semi_rigid_sway_stiffness_json"
   | "build_combinations_v2_json"
   | "model_doctor_findings"
   | "nomenclature_rows"
@@ -1400,17 +1405,8 @@ class FeaClient {
   }
 
   /** M21.03: command-line coordinate parse (`@3,0,0`, `6<45`). */
-  parseCommandCoordinate(
-    input: string,
-    base: number[],
-    dir: number[],
-  ): Promise<unknown> {
-    return this.engineCall(
-      "parse_command_coordinate",
-      input,
-      base,
-      dir,
-    ) as Promise<unknown>;
+  parseCommandCoordinate(input: string, base: number[], dir: number[]): Promise<unknown> {
+    return this.engineCall("parse_command_coordinate", input, base, dir) as Promise<unknown>;
   }
 
   /** M21.29: shortcut conflict detection over the bindings map. */
@@ -1687,6 +1683,31 @@ class FeaClient {
   /** v1.8.0/v1.9.0: named engine call over the generic lane.
    * v2.0.1: callId-keyed routing (owned by the transport, M18.06) so
    * concurrent calls never collide; fault payloads reject. */
+/** M22.23: second-order workflow decision (alpha_cr, imperfections). */
+  async secondOrderWorkflow(alphaCr: number, phi: number, nEd: number, hOther: number): Promise<unknown> {
+    return this.engineCall("second_order_workflow_json", alphaCr, phi, nEd, hOther);
+  }
+
+  /** M22.27: fire check at the R30/R60/R90 checkpoints. */
+  async fireCheck(amV: number, amVBox: number, mu0: number): Promise<unknown> {
+    return this.engineCall("fire_check_json", amV, amVBox, mu0);
+  }
+
+  /** M22.35: complete industrial hall template skeleton. */
+  async hallTemplate(span: number, height: number, bay: number, nBays: number): Promise<unknown> {
+    return this.engineCall("hall_template_json", span, height, bay, nBays);
+  }
+
+  /** M22.29: purlin selection from the manufacturer pack. */
+  async selectPurlin(wEd: number, span: number, lu: number): Promise<unknown> {
+    return this.engineCall("select_purlin_json", wEd, span, lu);
+  }
+
+  /** M22.19: semi-rigid two-spring sway stiffness. */
+  async semiRigidSway(ei: number, h: number, sj: number): Promise<unknown> {
+    return this.engineCall("semi_rigid_sway_stiffness_json", ei, h, sj);
+  }
+
   engineCall(fn: EngineFn, ...args: unknown[]): Promise<unknown> {
     return this.transport.call(fn, ...args);
   }

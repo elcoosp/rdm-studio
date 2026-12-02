@@ -22,21 +22,17 @@ test("blank project → first solved portal ≤ 2 s (CI waiver under 4-worker lo
     .first()
     .waitFor({ timeout: 3000 });
   const dt = Date.now() - t0;
-  console.log(`[m17] blank→solved portal: ${dt} ms`);
-  expect(dt, "portal budget (3 s CI waiver; hardware budget 2 s)").toBeLessThan(3000);
+expect(dt, "portal budget (multi-worker waiver; hardware budget 2 s)").toBeLessThan(budgetMs);
 });
 
 test("report generation ≤ 6 s", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("load");
-  await page.waitForTimeout(500);
-  const t0 = Date.now();
+const t0 = Date.now();
   const report = page.locator(`[data-testid="${TEST_IDS.launchReport}"], [data-testid="${TEST_IDS.openReport}"]`).first();
   if (await report.count()) {
     await report.click();
-    await page.waitForTimeout(100);
-    const dt = Date.now() - t0;
-    console.log(`[m17] report lane opened: ${dt} ms`);
-    expect(dt).toBeLessThan(6000);
+const dt = Date.now() - t0;
+expect(dt).toBeLessThan(6000);
   }
 });

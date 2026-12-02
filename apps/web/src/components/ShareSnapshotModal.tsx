@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
+import { Input, Textarea } from "@rdm-studio/ui/primitives";
 import { useNavigate } from "@tanstack/react-router";
 import { useProjectStore } from "@/state/projectStore";
 import { useSelectedIds, useViewportParams } from "@/hooks/useStudioQuery";
@@ -282,10 +283,10 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
               </button>
             ) : null}
           </div>
-          <textarea
+          <Textarea
             data-testid="share-link-output"
             readOnly
-            className="font-data mt-2 min-h-12 w-full rounded-sm border border-hairline bg-canvas p-2 text-[11px] text-ink-secondary"
+            className="mt-2 min-h-12 bg-canvas p-2 text-[11px] text-ink-secondary"
             placeholder={t`Le lien apparaîtra ici — il contient le modèle chiffré + la vue`}
             value={link ?? ""}
           />
@@ -297,9 +298,10 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
             <Trans>Fichier .rdmshare (phrase de passe optionnelle)</Trans>
           </h3>
           <div className="flex flex-wrap items-center gap-2">
-            <input
+            <Input
               type="password"
-              className="font-data h-7 w-48 rounded-sm border border-hairline bg-panel px-1.5 text-[12px]"
+              size="sm"
+              wrapperClassName="w-48"
               placeholder={t`Phrase de passe (optionnelle)`}
               value={passphrase}
               onChange={(e) => setPassphrase(e.target.value)}
@@ -341,9 +343,10 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
                 e.target.value = "";
               }}
             />
-            <input
+            <Input
               type="password"
-              className="font-data h-7 w-48 rounded-sm border border-hairline bg-panel px-1.5 text-[12px]"
+              size="sm"
+              wrapperClassName="w-48"
               placeholder={t`Phrase de passe à l'ouverture`}
               value={importPassphrase}
               onChange={(e) => setImportPassphrase(e.target.value)}

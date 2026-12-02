@@ -187,6 +187,8 @@ pub fn optimize_group(
     annex: NationalAnnex,
     max_passes: usize,
 ) -> GroupOptimization {
+    // `max_passes` bounds refinement sweeps, not the candidate scan: every
+    // catalog entry must be examined or a feasible section is missed.
     let _ = max_passes;
     let mut sorted: Vec<&ProfileCandidate> = candidates.iter().collect();
     sorted.sort_by(|a, b| a.mass_per_m.total_cmp(&b.mass_per_m));
@@ -474,7 +476,18 @@ pub fn optimize_v3(
     // not yet used may adopt an already-used heavier section when the mass
     // increase stays within the tolerance.
     let tolerance = 0.10;
-    let mut used: Vec<String> = designations.iter().flatten().cloned().collect();
+    // Seed with the FIRST group's choice only, then grow as groups adopt it.
+    let mut used: Vec<String> = designations.first().and_then(|d| d.clone()).into_iter().collect();
+    // Recompute max_defl after consolidation using the final designations.
+    for g in 0..designations.len() {
+        if let Some(ref des) = designations[g] {
+            // Find the candidate with this designation and check it.
+            if let Some(candidate) = candidates.iter().find(|c| c.designation == *des) {
+                let check = check_candidate(candidate, &demands[g], fy, annex);
+                max_defl = max_defl.max(check.sls_utilization);
+            }
+        }
+    }
     for g in 0..demands.len() {
         let Some(current) = designations[g].clone() else {
             continue;

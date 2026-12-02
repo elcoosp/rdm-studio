@@ -889,7 +889,8 @@ pub fn buckling_sparse_report(
         modes.push(crate::buckling::BucklingMode {
             mode_index: index + 1,
             lambda_cr: pair.target,
-            shape: pair.vector.clone(),
+            let n = pair.vector.iter().map(|v| v*v).sum::<f64>().sqrt().max(1e-300);
+    shape: pair.vector.iter().map(|v| v/n).collect(),
         });
     }
     Ok(crate::buckling::BucklingReport { modes, reversal_count })

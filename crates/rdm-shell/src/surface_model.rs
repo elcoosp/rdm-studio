@@ -385,6 +385,25 @@ fn grid_divisions(corners: &[[f64; 3]; 4], h: f64) -> (usize, usize) {
 pub fn mesh_surface(surface: &Surface) -> Result<MeshedSurface, String> {
     let h = mesh_size_h(surface);
     let mut quality = MeshQuality::default();
+    if !surface.holes.is_empty() {
+        // Route multiply-connected surfaces through the CDT mesher, which
+        // carves the openings, instead of filling them.
+        let region = rdm_mesh::MeshRegion {
+            outer: surface.polygon.iter().map(|p| [p[0], p[1]]).collect(),
+            holes: surface.holes.iter()
+                .map(|h| h.iter().map(|p| [p[0], p[1]]).collect()).collect(),
+        };
+        let mesh = rdm_mesh::triangulate(&region,
+            &rdm_mesh::MeshParams { h_max: h, seed_margin_ratio: 0.45, h_refine: None })
+            .map_err(|e| e.to_string())?;
+        let nodes: Vec<[f64; 3]> = mesh.vertices.iter().map(|v| [v[0], v[1], 0.0]).collect();
+        let tris = mesh.triangles;
+        for t in &tris {
+            let pts = [nodes[t[0]], nodes[t[1]], nodes[t[2]]];
+            record_quality(&mut quality, &pts);
+        }
+        return Ok(MeshedSurface { nodes, quads: Vec::new(), tris, quality });
+    }
     if surface.polygon.len() == 4 {
         // The grid requires the vertices in ring order; use as given (the
         // validator guarantees a simple polygon).
@@ -602,18 +621,21 @@ pub fn assemble_surface_loads(
         match load.kind {
             SurfaceLoadKind::UniformPressure { p } => {
                 for element in 0..model.elements.len() {
-                    model.set_pressure(element, p);
+                    let prev = model.pressure_of(element);
+                    model.set_pressure(element, prev + p);
                 }
             }
             SurfaceLoadKind::UniformGlobalZ { q } => {
                 for element in 0..model.elements.len() {
-                    model.set_surface_load(element, [0.0, 0.0, -q]);
+                    let prev = model.surface_load_of(element);
+                    model.set_surface_load(element, [prev[0], prev[1], prev[2] - q]);
                 }
             }
             SurfaceLoadKind::SelfWeight => {
                 let q = material.rho * thickness * g;
                 for element in 0..model.elements.len() {
-                    model.set_surface_load(element, [0.0, 0.0, -q]);
+                    let prev = model.surface_load_of(element);
+                    model.set_surface_load(element, [prev[0], prev[1], prev[2] - q]);
                 }
             }
             SurfaceLoadKind::Hydrostatic { rho, z_ref } => {
@@ -893,19 +915,8 @@ pub struct BeamLineLoad {
 #[must_use]
 pub fn distribute_to_beams(q: f64, lx: f64, ly: f64, span: SlabSpan) -> Vec<BeamLineLoad> {
     match span {
+        // Span along x => supports at x = 0 and x = lx => edges 3 and 1.
         SlabSpan::OneWayX => vec![
-            BeamLineLoad {
-                edge: 0,
-                q_start: q * ly / 2.0,
-                q_end: q * ly / 2.0,
-            },
-            BeamLineLoad {
-                edge: 2,
-                q_start: q * ly / 2.0,
-                q_end: q * ly / 2.0,
-            },
-        ],
-        SlabSpan::OneWayY => vec![
             BeamLineLoad {
                 edge: 1,
                 q_start: q * lx / 2.0,
@@ -915,6 +926,18 @@ pub fn distribute_to_beams(q: f64, lx: f64, ly: f64, span: SlabSpan) -> Vec<Beam
                 edge: 3,
                 q_start: q * lx / 2.0,
                 q_end: q * lx / 2.0,
+            },
+        ],
+        SlabSpan::OneWayY => vec![
+            BeamLineLoad {
+                edge: 0,
+                q_start: q * ly / 2.0,
+                q_end: q * ly / 2.0,
+            },
+            BeamLineLoad {
+                edge: 2,
+                q_start: q * ly / 2.0,
+                q_end: q * ly / 2.0,
             },
         ],
         SlabSpan::TwoWay => {
@@ -935,55 +958,26 @@ pub fn distribute_to_beams(q: f64, lx: f64, ly: f64, span: SlabSpan) -> Vec<Beam
                 // strip of length ly. The equivalent uniform intensity is
                 // the tributary area divided by the edge length; the
                 // triangular short edges carry the peak/2 intensity.
-                let a_long = q * (ly / 2.0 * lx - ly * ly / 4.0);
-                let q_equiv = a_long / l_long;
-                loads.push(BeamLineLoad {
-                    edge: 0,
-                    q_start: q_equiv,
-                    q_end: q_equiv,
-                });
-                loads.push(BeamLineLoad {
-                    edge: 2,
-                    q_start: q_equiv,
-                    q_end: q_equiv,
-                });
-                let q_tri = peak / 2.0;
-                loads.push(BeamLineLoad {
-                    edge: 1,
-                    q_start: q_tri,
-                    q_end: q_tri,
-                });
-                loads.push(BeamLineLoad {
-                    edge: 3,
-                    q_start: q_tri,
-                    q_end: q_tri,
-                });
+                for edge in [0usize, 2] {
+                    loads.push(BeamLineLoad { edge, q_start: 0.0, q_end: peak });
+                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: peak });
+                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: 0.0 });
+                }
+                for edge in [1usize, 3] {
+                    loads.push(BeamLineLoad { edge, q_start: 0.0, q_end: peak });
+                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: 0.0 });
+                }
             } else {
-                // Mirror for ly > lx.
-                let a_long = q * (lx / 2.0 * ly - lx * lx / 4.0);
-                let q_equiv = a_long / l_long;
-                loads.push(BeamLineLoad {
-                    edge: 1,
-                    q_start: q_equiv,
-                    q_end: q_equiv,
-                });
-                loads.push(BeamLineLoad {
-                    edge: 3,
-                    q_start: q_equiv,
-                    q_end: q_equiv,
-                });
-                let peak = q * lx / 2.0;
-                let q_tri = peak / 2.0;
-                loads.push(BeamLineLoad {
-                    edge: 0,
-                    q_start: q_tri,
-                    q_end: q_tri,
-                });
-                loads.push(BeamLineLoad {
-                    edge: 2,
-                    q_start: q_tri,
-                    q_end: q_tri,
-                });
+                # Mirror for ly > lx: long edges are 1 and 3, short edges are 0 and 2.
+                for edge in [1usize, 3] {
+                    loads.push(BeamLineLoad { edge, q_start: 0.0, q_end: peak });
+                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: peak });
+                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: 0.0 });
+                }
+                for edge in [0usize, 2] {
+                    loads.push(BeamLineLoad { edge, q_start: 0.0, q_end: peak });
+                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: 0.0 });
+                }
             }
             loads
         }

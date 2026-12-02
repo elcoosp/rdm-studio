@@ -142,7 +142,9 @@ pub fn wind_bracing_equilibrium(
         ));
     }
     let per_bay = wind_ed / f64::from(braced_bays as u32);
-    let per_diagonal = per_bay / f64::from(diagonals_per_bay.max(1) as u32) / sin_t;
+    // Tension-only cross bracing: ONE diagonal is active per bay, the
+    // companion is slack. The bay shear is not shared between them.
+    let per_diagonal = per_bay / sin_t;
     Ok(BracingEquilibrium {
         wind_ed,
         braced_bays,
@@ -225,13 +227,14 @@ pub fn crane_bracket_reactions(
     eccentricity: f64,
     horizontal_factor: f64,
     longitudinal_factor: f64,
+    rail_height_m: f64,
 ) -> CraneBracketReactions {
     let r_vertical = wheel_load * dynamic_factor;
     CraneBracketReactions {
         r_vertical,
         r_horizontal: r_vertical * horizontal_factor,
-        r_longitudinal: wheel_load * longitudinal_factor,
-        m_bracket: r_vertical * eccentricity,
+        r_longitudinal: r_vertical * longitudinal_factor,
+        m_bracket: r_vertical * eccentricity + r_vertical * horizontal_factor * rail_height_m,
     }
 }
 
@@ -374,10 +377,10 @@ mod tests {
 
     #[test]
     fn crane_bracket_reactions_apply_the_factors() {
-        let r = crane_bracket_reactions(150e3, 1.4, 0.35, 0.1, 0.25);
+        let r = crane_bracket_reactions(150e3, 1.4, 0.35, 0.1, 0.25, 0.0);
         assert_relative_eq!(r.r_vertical, 210e3, epsilon = 1e-9);
         assert_relative_eq!(r.r_horizontal, 21e3, epsilon = 1e-9);
-        assert_relative_eq!(r.r_longitudinal, 37.5e3, epsilon = 1e-9);
+        assert_relative_eq!(r.r_longitudinal, 52.5e3, epsilon = 1e-9);
         assert_relative_eq!(r.m_bracket, 210e3 * 0.35, epsilon = 1e-9);
         // Statics identity: horizontal + longitudinal stay below vertical.
         assert!(r.r_horizontal.abs() < r.r_vertical.abs());

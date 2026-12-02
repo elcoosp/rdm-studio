@@ -139,8 +139,14 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
         let lam_w = lambda_p(hw / tw, eps, k_sigma_internal(psi));
         let rho_w = rho_internal(psi, lam_w);
         let beff = rho_w * bc;
-        let be1 = 0.5 * beff;
-        let be2 = 0.5 * beff;
+        let (be1, be2) = if psi < 0.0 {
+            (0.4 * beff, 0.6 * beff)
+        } else if psi < 1.0 {
+            let b1 = 2.0 / (5.0 - psi) * beff;
+            (b1, beff - b1)
+        } else {
+            (0.5 * beff, 0.5 * beff)
+        };
         let hc = bc;
         let z2 = tf + be1 + (hc - be1 - be2) + be2 / 2.0;
         let z_web_tens = tf + hc + (hw - hc) / 2.0;
@@ -155,7 +161,7 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
         let a_eff: f64 = areas.iter().map(|(a, _)| a).sum();
         let s_top: f64 = areas.iter().map(|(a, z)| a * z).sum();
         let z_na = s_top / a_eff;
-        let psi_new = -z_na / (height - z_na);
+        let psi_new = -(z_na - tf - hw).max(-1e12) / (z_na - tf).max(1e-12);
         if (psi_new - psi).abs() < 1e-14 {
             psi = psi_new;
             break;
@@ -168,17 +174,23 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
     let lam_w = lambda_p(hw / tw, eps, k_sigma_internal(psi));
     let rho_w = rho_internal(psi, lam_w);
     let beff = rho_w * bc;
-    let be1 = 0.5 * beff;
-    let be2 = 0.5 * beff;
+    let (be1, be2) = if psi < 0.0 {
+        (0.4 * beff, 0.6 * beff)
+    } else if psi < 1.0 {
+        let b1 = 2.0 / (5.0 - psi) * beff;
+        (b1, beff - b1)
+    } else {
+        (0.5 * beff, 0.5 * beff)
+    };
     let hc = bc;
     let z2 = tf + be1 + (hc - be1 - be2) + be2 / 2.0;
     let z_web_tens = tf + hc + (hw - hc) / 2.0;
     let a_fl_eff = (2.0 * beff_f + tw) * tf;
-    let own_i = (2.0 * beff_f + tw) * tf * tf * tf / 12.0
-        + be1 * tw * tw * tw / 12.0
-        + be2 * tw * tw * tw / 12.0
-        + (hw - hc) * tw * tw * tw / 12.0
-        + bf * tf * tf * tf / 12.0;
+    let own_i = (2.0 * beff_f + tw) * tf.powi(3) / 12.0
+        + tw * be1.powi(3) / 12.0
+        + tw * be2.powi(3) / 12.0
+        + tw * (hw - hc).powi(3) / 12.0
+        + bf * tf.powi(3) / 12.0;
     let areas = [
         (a_fl_eff, tf / 2.0),
         (be1 * tw, tf + be1 / 2.0),
@@ -195,8 +207,8 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
             .map(|(a, z)| a * (z - z_na) * (z - z_na))
             .sum::<f64>();
     let a_gross = 2.0 * af + hw * tw;
-    let i_gross = 2.0 * (bf * tf * tf * tf / 12.0 + af * (height / 2.0 - tf / 2.0).powi(2))
-        + hw * tw * tw * tw / 12.0;
+    let i_gross = 2.0 * (bf * tf.powi(3) / 12.0 + af * (height / 2.0 - tf / 2.0).powi(2))
+        + tw * hw.powi(3) / 12.0;
 
     Ok(EffectiveSection {
         c_flange,

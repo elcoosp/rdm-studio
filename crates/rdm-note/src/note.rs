@@ -159,109 +159,92 @@ pub fn build_note(
                 blocks
             }
             ChapterId::DescriptionOuvrage => {
-                let mut blocks = vec![Block::Paragraph {
-                    text: locale_note_text(
-                        locale,
-                        "Description de l'ouvrage et de son environnement structural (trame, appuis, portées).",
-                        "Description of the works and their structural context (grid, supports, spans).",
-                    ),
-                }];
+                let input_count = graph
+                    .nodes
+                    .values()
+                    .filter(|n| matches!(n, rdm_trace::Node::Input { .. }))
+                    .count();
+                let mut blocks = vec![
+                    Block::Paragraph {
+                        text: locale_note_text(
+                            locale,
+                            "Description de l'ouvrage et de son environnement structural (trame, appuis, portées).",
+                            "Description of the works and their structural context (grid, supports, spans).",
+                        ),
+                    },
+                    Block::Paragraph {
+                        text: if locale == NoteLocale::Fr {
+                            format!(
+                                "Graphe de calcul : {} nœuds enregistrés dont {} paramètres d'entrée.",
+                                graph.nodes.len(),
+                                input_count
+                            )
+                        } else {
+                            format!(
+                                "Calculation graph: {} registered nodes including {} input parameters.",
+                                graph.nodes.len(),
+                                input_count
+                            )
+                        },
+                    },
+                ];
                 blocks.extend(free_text_blocks(
                     &inputs.free_texts,
                     ChapterId::DescriptionOuvrage,
                 ));
                 blocks
-                // Concrete model data: node/beam/support/load counts.
-                let node_count = graph
-                    .nodes
-                    .keys()
-                    .count();
-                let beam_count = graph
-                    .nodes
-                    .values()
-                    .filter(|n| matches!(n, rdm_trace::Node::Input { .. }))
-                    .count();
-                let support_count = 0; // graph supports not directly exposed here
-                let load_count = graph
-                    .loads
-                    .as_ref()
-                    .map(|l| l.len(), 0)
-                    .unwrap_or(0);
-                let data_block = Block::Paragraph {
-                    text: if locale == NoteLocale::Fr {
-                        format!(
-                            "Modèle contenant {} noeud(s), {} poutre(s), {} appui(s) et {} charge(s).",
-                            node_count, beam_count, support_count, load_count
-                        )
-                    } else {
-                        format!(
-                            "Model with {} nodes, {} beams, {} supports and {} loads.",
-                            node_count, beam_count, support_count, load_count
-                        )
-                    },
-                };
-                blocks.push(data_block);
             }
             ChapterId::Actions => {
-                let load_case_count = graph
-                    .loads
-                    .as_ref()
-                    .map(|l| l.len(), 0)
-                    .unwrap_or(0);
-                let mut blocks = vec![Block::Paragraph {
-                    text: locale_note_text(
-                        locale,
-                        "Actions issues du modèle et des packs climatiques (EN 1990 / EN 1991) — voir chapitre normes.",
-                        "Actions from the model and the climate packs (EN 1990 / EN 1991) — see the standards chapter.",
-                    ),
-                };
-                // Concrete model data: list load cases.
-                let actions_text = if locale == NoteLocale::Fr {
-                    format!(
-                        "{} carg(s) du modèle ({} kg au total)",
-                        load_case_count, inputs.mass_kg
-                    )
-                } else {
-                    format!(
-                        "{} load case(s) from the model (total {} kg)",
-                        load_case_count, inputs.mass_kg
-                    )
-                };
-                let data_block = Block::Paragraph {
-                    text: actions_text,
-                };
-                blocks.push(data_block);
-                blocks
+                let action_count = graph
+                    .nodes
+                    .keys()
+                    .filter(|k| k.starts_with("actions/"))
+                    .count();
+                vec![
+                    Block::Paragraph {
+                        text: locale_note_text(
+                            locale,
+                            "Actions issues du modèle et des packs climatiques (EN 1990 / EN 1991) — voir chapitre normes.",
+                            "Actions from the model and the climate packs (EN 1990 / EN 1991) — see the standards chapter.",
+                        ),
+                    },
+                    Block::Paragraph {
+                        text: if locale == NoteLocale::Fr {
+                            format!(
+                                "{} nœud(s) d'actions enregistrés — masse totale {:.1} kg.",
+                                action_count, inputs.mass_kg
+                            )
+                        } else {
+                            format!(
+                                "{} action node(s) registered — total mass {:.1} kg.",
+                                action_count, inputs.mass_kg
+                            )
+                        },
+                    },
+                ]
             }
             ChapterId::Combinaisons => {
                 let combo_count = graph
-                    .combinations
-                    .as_ref()
-                    .map(|c| c.len(), 0)
-                    .unwrap_or(0);
-                let mut blocks = vec![Block::Paragraph {
-                    text: locale_note_text(
-                        locale,
-                        "Combinaisons ELU/ELS avec coefficients partiels γ et ψ conformément à l'EN 1990.",
-                        "ULS/SLS combinations with γ and ψ partial factors according to EN 1990.",
-                    ),
-                };
-                // Concrete model data: list combinations.
-                let data_block = Block::Paragraph {
-                    text: if locale == NoteLocale::Fr {
-                        format!(
-                            "{} combinaisons (ULS/ELU et SLS/ELS) générées selon EN 1990",
-                            combo_count
-                        )
-                    } else {
-                        format!(
-                            "{} combinations (ULS/SLS) generated per EN 1990",
-                            combo_count
-                        )
+                    .roots
+                    .iter()
+                    .filter(|r| r.starts_with("actions/"))
+                    .count();
+                vec![
+                    Block::Paragraph {
+                        text: locale_note_text(
+                            locale,
+                            "Combinaisons ELU/ELS avec coefficients partiels γ et ψ conformément à l'EN 1990.",
+                            "ULS/SLS combinations with γ and ψ partial factors according to EN 1990.",
+                        ),
                     },
-                };
-                blocks.push(data_block);
-                blocks
+                    Block::Paragraph {
+                        text: if locale == NoteLocale::Fr {
+                            format!("{} combinaison(s) fondamentale(s) EN 1990 enregistrée(s).", combo_count)
+                        } else {
+                            format!("{} EN 1990 fundamental combination(s) registered.", combo_count)
+                        },
+                    },
+                ]
             }
             ChapterId::ModeleCalcul => vec![Block::Paragraph {
                 text: format!(
@@ -305,67 +288,23 @@ pub fn build_note(
                         repeat_header: true,
                     });
                 }
-                // Model summary data.
-                let node_count = graph
-                    .nodes
-                    .keys()
-                    .count();
-                let beam_count = graph
-                    .nodes
-                    .values()
-                    .filter(|n| matches!(n, rdm_trace::Node::Input { .. }))
-                    .count();
-                let combo_count = graph
-                    .combinations
-                    .as_ref()
-                    .map(|c| c.len(), 0)
-                    .unwrap_or(0);
-                // Reactions table if available.
-                if !inputs.reactions.is_empty() {
-                    blocks.push(Block::Table {
-                        caption: locale_note_text(
-                            locale,
-                            "Réactions d'appui (ELU/ELS)",
-                            "Support reactions (ULS/SLS)",
-                        ),
-                        header: vec![
-                            locale_label(locale, "Appui / Combinaison", "Support / Combination"),
-                            locale_label(locale, "Rz (kN)", "Rz (kN)",
-                        ],
-                        rows: inputs
-                            .reactions
-                            .iter()
-                            .map(|(key, reaction)| {
-                                vec![
-                                    Cell::text(key.clone()),
-                                    Cell::traced(
-                                        locale.format_number(reaction / 1000.0, 1),
-                                        *reaction / 1000.0,
-                                        "kN",
-                                        key.clone(),
-                                    ),
-                                ]
-                            })
-                            .collect(),
-                        repeat_header: true,
-                    });
-                }
-                // Model summary paragraph (computed value first).
-                let summary_text = if locale == NoteLocale::Fr {
-                    format!(
-                        "Modèle résumé : {} noeud(s), {} poutre(s), {} combinaison(s) {}, {} charge(s) au total",
-                        node_count, beam_count, combo_count, inputs.mass_kg
-                    )
-                } else {
-                    format!(
-                        "Model summary: {} nodes, {} beams, {} combinations, total mass {} kg",
-                        node_count, beam_count, combo_count, inputs.mass_kg
-                    )
-                };
-                let summary_block = Block::Paragraph {
-                    text: summary_text,
-                };
-                blocks.push(summary_block);
+                blocks.push(Block::Paragraph {
+                    text: if locale == NoteLocale::Fr {
+                        format!(
+                            "Synthèse modèle : {} nœuds de trace, {} vérifications racines, masse totale {:.1} kg.",
+                            graph.nodes.len(),
+                            graph.roots.len(),
+                            inputs.mass_kg
+                        )
+                    } else {
+                        format!(
+                            "Model summary: {} trace nodes, {} root checks, total mass {:.1} kg.",
+                            graph.nodes.len(),
+                            graph.roots.len(),
+                            inputs.mass_kg
+                        )
+                    },
+                });
                 blocks.extend(free_text_blocks(&inputs.free_texts, ChapterId::Resultats));
                 blocks
             }

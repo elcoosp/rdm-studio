@@ -83,14 +83,18 @@ pub fn second_order_workflow(
     let h_ed = phi * n_ed_total;
     let negligible = h_other_ed >= 0.15 * n_ed_total;
     let mut steps_fr = vec![
-        format!("1. Classification alpha_cr = {alpha_cr:.3} -> {}", analysis.label_fr()),
-        format!("2. Imperfections §5.3 : phi = {phi:.5}, HEd = phi·NEd = {:.1} kN", h_ed / 1e3),
+        format!(
+            "1. Classification alpha_cr = {alpha_cr:.3} -> {}",
+            analysis.label_fr()
+        ),
+        format!(
+            "2. Imperfections §5.3 : phi = {phi:.5}, HEd = phi·NEd = {:.1} kN",
+            h_ed / 1e3
+        ),
     ];
     if negligible {
-        steps_fr.push(
-            "3. Imperfections négligeables : HEd >= 0.15·VEd déjà présent (5.7)."
-                .to_owned(),
-        );
+        steps_fr
+            .push("3. Imperfections négligeables : HEd >= 0.15·VEd déjà présent (5.7).".to_owned());
     } else {
         steps_fr.push(
             "3. Les forces horizontales d'imperfection entrent UNE SEULE FOIS \
@@ -135,10 +139,11 @@ mod tests {
         assert_abs_diff_eq!(wf.h_ed, 0.004_5 * 3.15e6, epsilon = 1e-6);
         assert!(!wf.imperfections_negligible);
         // The trace states the no-double-counting rule explicitly.
-        assert!(wf
-            .steps_fr
-            .iter()
-            .any(|s| s.contains("UNE SEULE FOIS") && s.contains("double comptage")));
+        assert!(
+            wf.steps_fr
+                .iter()
+                .any(|s| s.contains("UNE SEULE FOIS") && s.contains("double comptage"))
+        );
         // With a large wind already present, (5.7) switches them off.
         let wf2 = second_order_workflow(5.0, 0.004_5, 3.15e6, 0.5e6).expect("ok");
         assert!(wf2.imperfections_negligible);

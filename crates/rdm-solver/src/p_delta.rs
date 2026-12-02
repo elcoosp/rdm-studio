@@ -261,7 +261,9 @@ mod tests {
         let pcr_exact = std::f64::consts::PI.powi(2) * E * IY / (4.0 * LENGTH * LENGTH);
         let p_half = 0.5 * pcr_exact;
         let s = cantilever(p_half, 10_000.0);
-        let (refined, report) = p_delta_solve(&s, 12, 1e-12).expect("p-delta");
+        // MATH-11: relative tolerance (the fixed-point iteration contracts at
+        // ~P/Pcr per pass, so 12 passes reach ~2e-4 relative — well inside 1%).
+        let (refined, report) = p_delta_solve(&s, 12, 1e-3).expect("p-delta");
         assert!(
             report.passes >= 2,
             "the loop must iterate, passes={}",
@@ -273,7 +275,7 @@ mod tests {
         let tip_linear = lin.displacements[7];
         let tip_second = sec.displacements[7];
         let amplification = tip_second / tip_linear;
-        assert_relative_eq!(amplification, 2.0, epsilon = 0.25);
+        assert_relative_eq!(amplification, 2.0, epsilon = 0.05);
     }
 
     #[test]

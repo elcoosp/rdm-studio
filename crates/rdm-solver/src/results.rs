@@ -29,6 +29,8 @@ pub struct SpanLoads {
     pub axial_points: Vec<(f64, f64)>,
     /// MATH-03: distributed axial trapezoids `(qx1, qx2)` (N/m) for `N(x)`.
     pub axial_trapezoids: Vec<(f64, f64)>,
+    /// MATH-08: concentrated moments/torques `(ratio, mx, my, mz)` (N·m), local axes.
+    pub moment_points: Vec<(f64, f64, f64, f64)>,
 }
 
 /// Collects the span loads (in local axes) of one beam under one case,
@@ -66,6 +68,10 @@ pub fn span_loads_local(
                 out.points.push((position_ratio, ey.dot(dir), ez.dot(dir)));
                 // MATH-03: axial component feeds N(x).
                 out.axial_points.push((position_ratio, ex.dot(dir)));
+                let mom = glam::DVec3::new(forces.mx, forces.my, forces.mz);
+                if mom.length_squared() > 0.0 {
+                    out.moment_points.push((position_ratio, ex.dot(mom), ey.dot(mom), ez.dot(mom)));
+                }
             }
             LoadKind::Trapezoid {
                 beam_id,
@@ -225,6 +231,12 @@ fn moment_poly(
             poly.c1 += p;
         }
     }
+    for &(ratio, _mx, my, mz) in &span_loads.moment_points {
+        let m = if plane == 0 { mz } else { -my };
+        if ratio * length <= upto + 1e-12 {
+            poly.c0 -= m;
+        }
+    }
     poly
 }
 
@@ -312,9 +324,11 @@ fn particular_part(
     let mut cuts: Vec<f64> = vec![0.0, x];
     for &(ratio, _, _) in &span_loads.points {
         let a = ratio * length;
-        if a > 1e-12 && a < x - 1e-12 {
-            cuts.push(a);
-        }
+        if a > 1e-12 && a < x - 1e-12 { cuts.push(a); }
+    }
+    for &(ratio, _, _, _) in &span_loads.moment_points {
+        let a = ratio * length;
+        if a > 1e-12 && a < x - 1e-12 { cuts.push(a); }
     }
     // R5-ratified: partial_cmp returns None only for NaN; treating NaN as
     // Equal keeps the cut-coordinate sort total and stable (math identity).

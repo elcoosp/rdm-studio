@@ -92,6 +92,67 @@ pub fn epsilon(material: &MaterialProperties) -> Result<f64, Ec3Error> {
     Ok((235e6 / material.fy).sqrt())
 }
 
+/// Classifies a section under combined axial force `n_ed` (tension-positive)
+/// and strong-axis bending `my_ed` per EN 1993-1-1 Table 5.2.
+///
+/// # Errors
+///
+/// Returns [`Ec3Error::CheckUnavailable`] when required dimensions are absent.
+pub fn classify_section_combined(
+    props: &SectionProperties,
+    material: &MaterialProperties,
+    n_ed: f64,
+    my_ed: f64,
+) -> Result<Option<Classification>, Ec3Error> {
+    if n_ed >= 0.0 {
+        return classify_section(props, material, false);
+    }
+    if my_ed.abs() <= 1e-9 {
+        return classify_section(props, material, true);
+    }
+    let base = classify_section(props, material, false)?;
+    if !matches!(props.shape, SectionShape::DoubleSymmetricI | SectionShape::WeldedI | SectionShape::Channel) {
+        return classify_section(props, material, true);
+    }
+    let eps = epsilon(material)?;
+    let tw = props.tw.ok_or_else(missing_dims)?;
+    let tf = props.tf.ok_or_else(missing_dims)?;
+    let h = props.h.ok_or_else(missing_dims)?;
+    let b = props.b.ok_or_else(missing_dims)?;
+    let r = props.r.unwrap_or(0.0);
+    if tw <= 0.0 || tf <= 0.0 || props.a <= 0.0 || props.wel_y <= 0.0 {
+        return Err(missing_dims());
+    }
+    let c_flange = (b - tw - 2.0 * r) / 2.0;
+    let flange = classify_outstand(c_flange / tf, eps);
+    let c_web = h - 2.0 * tf - 2.0 * r;
+    let slenderness = c_web / tw;
+    // Elastic edge stresses on the clear web (compression-positive).
+    let n_comp = -n_ed;
+    let sigma_n = n_comp / props.a;
+    let z_web = (c_web / 2.0).max(0.0);
+    let sigma_m = my_ed.abs() * z_web / props.iy.max(1e-18);
+    let sigma_1 = sigma_n + sigma_m;
+    let sigma_2 = sigma_n - sigma_m;
+    let psi = if sigma_1.abs() > 1e-12 { (sigma_2 / sigma_1).clamp(-2.0, 1.0) } else { 1.0 };
+    // Plastic neutral axis compression fraction alpha on the clear web.
+    let alpha = (0.5 + n_comp / (2.0 * c_web.max(1e-9) * tw * material.fy)).clamp(0.0, 1.0);
+    let c1_lim = if alpha > 0.5 { 396.0 * eps / (13.0 * alpha - 1.0) } else { 36.0 * eps / alpha.max(0.05) };
+    let c2_lim = if alpha > 0.5 { 456.0 * eps / (13.0 * alpha - 1.0) } else { 41.5 * eps / alpha.max(0.05) };
+    let c3_lim = if psi > -1.0 { 42.0 * eps / (0.67 + 0.33 * psi) } else { 62.0 * eps * (1.0 - psi) * (-psi).max(0.0).sqrt() };
+    let web = if slenderness <= c1_lim {
+        Classification::Class1
+    } else if slenderness <= c2_lim {
+        Classification::Class2
+    } else if slenderness <= c3_lim {
+        Classification::Class3
+    } else {
+        Classification::Class4
+    };
+    let _ = base;
+    Ok(Some(if flange.index() >= web.index() { flange } else { web }))
+}
+
 /// Classifies a section for bending + axial compression (EN 1993-1-1
 /// Table 5.2). Returns the governing (worst) class.
 ///
@@ -162,16 +223,10 @@ pub fn classify_section(
             if t <= 0.0 {
                 return Err(missing_dims());
             }
+            // EN 1993-1-1 Table 5.2 sheet 3: CHS limits are 50/70/90 eps^2 for both bending and compression.
+            let _ = pure_compression;
             let ratio = d / (t * eps * eps);
-            let cls = if pure_compression {
-                // Table 5.2 sheet 3, compression row: d/t <= 42 eps^2 is
-                // fully effective; beyond it the section is Class 4.
-                if ratio <= 42.0 {
-                    Classification::Class1
-                } else {
-                    Classification::Class4
-                }
-            } else if ratio <= 50.0 {
+            let cls = if ratio <= 50.0 {
                 Classification::Class1
             } else if ratio <= 70.0 {
                 Classification::Class2
@@ -586,8 +641,8 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
     let (n_ed, my_ed, mz_ed, vz_ed, t_ed) = input.forces;
     let material = input.material;
     let props = input.section;
-    let compression_only = n_ed >= 0.0;
-    let class = classify_section(props, material, compression_only)?;
+    // MATH-31: Table 5.2 combined N + M web stress ratio classification (N tension-positive).
+    let class = classify_section_combined(props, material, n_ed, my_ed)?;
 
     let n_pl_rd = props.a * material.fy / GAMMA_M0;
     let v_pl_rd = shear_area_major(props)? * material.fy / (3.0f64.sqrt() * GAMMA_M0);
@@ -652,9 +707,23 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
     if class.is_some_and(|c| c.index() <= 2)
         && let Some(wpl_y) = props.wpl_y
     {
+        let mut mpl_y_rd = wpl_y * material.fy / GAMMA_M0;
+        // MATH-25: EN 1993-1-1 §6.2.8(3) shear-moment interaction when VEd > 0.5 Vpl,Rd.
+        if vz_ed.abs() > 0.5 * v_pl_rd {
+            let rho_v = (2.0 * vz_ed.abs() / v_pl_rd - 1.0).powi(2);
+            if let (Some(h), Some(tw), Some(tf)) = (props.h, props.tw, props.tf)
+                && matches!(props.shape, SectionShape::DoubleSymmetricI | SectionShape::WeldedI)
+            {
+                let aw = (h - 2.0 * tf).max(0.0) * tw;
+                let wpl_red = (wpl_y - rho_v * aw * aw / (4.0 * tw)).max(0.0);
+                mpl_y_rd = wpl_red * material.fy / GAMMA_M0;
+            } else {
+                mpl_y_rd = reduce_to_bending_shear(vz_ed.abs(), v_pl_rd, mpl_y_rd);
+            }
+        }
         utilizations.push((
             "Mpl,Rd,y".to_owned(),
-            my_ed.abs() / (wpl_y * material.fy / GAMMA_M0),
+            my_ed.abs() / mpl_y_rd.max(1e-9),
         ));
     }
     let mc_z_rd = rho * props.wel_z * material.fy / GAMMA_M0;
@@ -685,6 +754,7 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
         chi_lt,
         lambda_bar_y_sq,
         lambda_bar_z_sq,
+        moment_ratio_psi: input.moment_ratio_psi,
     };
     let annex = if input.national_annex == rdm_model::NationalAnnex::EN {
         crate::interaction::InteractionAnnex::B
@@ -756,7 +826,7 @@ pub fn von_mises_stress(
     let sigma_n = n_ed / props.a;
     let sigma_my = my_ed / props.wel_y;
     let sigma_mz = mz_ed / props.wel_z;
-    let sigma = sigma_n + sigma_my.abs() + sigma_mz.abs();
+    let sigma = sigma_n.abs() + sigma_my.abs() + sigma_mz.abs();
 
     let av = shear_area_major(props)?;
     let tau_v = (vz_ed / av).abs();
@@ -780,10 +850,11 @@ pub fn von_mises_stress(
         }
         _ => {
             let tw = props.tw.ok_or_else(missing_dims)?;
-            if props.it <= 0.0 || tw <= 0.0 {
+            let t_max = tw.max(props.tf.unwrap_or(tw));
+            if props.it <= 0.0 || t_max <= 0.0 {
                 return Err(missing_dims());
             }
-            t_ed.abs() * tw / props.it
+            t_ed.abs() * t_max / props.it
         }
     };
 

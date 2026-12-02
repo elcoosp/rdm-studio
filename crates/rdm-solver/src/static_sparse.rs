@@ -765,6 +765,13 @@ pub(crate) fn case_response(
         }
         let u_local = data.rotation * u_global;
         let mut f_end = element.end_forces(&u_local);
+        if structure.settings.p_delta && active[b] {
+            let axials = crate::p_delta::axial_from_displacements(structure, displacements);
+            if let Some(&n_comp) = axials.get(b) {
+                let g = crate::buckling::geometric_stiffness_local(n_comp, data.frame.length);
+                f_end += g * u_local;
+            }
+        }
         if !active[b] {
             // Deactivated members keep only their residual force.
             f_end *= 1.0e-6;

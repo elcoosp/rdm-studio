@@ -57,10 +57,11 @@ pub fn torsional_shear_stress(
         }
         _ => {
             let tw = props.tw.ok_or_else(missing_dims)?;
-            if props.it <= 0.0 || tw <= 0.0 {
+            let t_max = tw.max(props.tf.unwrap_or(tw));
+            if props.it <= 0.0 || t_max <= 0.0 {
                 return Err(missing_dims());
             }
-            Ok(t_ed.abs() * tw / props.it)
+            Ok(t_ed.abs() * t_max / props.it)
         }
     }
 }
@@ -147,7 +148,7 @@ mod tests {
         // St-Venant tau = T tw / It.
         assert_relative_eq!(
             report.tau_t,
-            1e3 * ipe.tw.expect("tw") / ipe.it,
+            1e3 * ipe.tw.expect("tw").max(ipe.tf.unwrap_or(0.0)) / ipe.it,
             epsilon = 1e-12
         );
         // The utilization mixes bending and torsion.

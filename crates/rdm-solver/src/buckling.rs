@@ -280,87 +280,59 @@ pub fn buckling_analysis_with(
         );
     }
     // Generalized symmetric-definite pencil: smallest λ of K φ = −λ G φ.
-    // Inverse iteration on A = K⁻¹(−G), eigenvalues λ = 1/μ.
-    let k_cholesky = nalgebra::linalg::Cholesky::new(k * 1.0).ok_or_else(|| {
+    // Cholesky reduction K = L Lᵀ transforms K φ = −λ G φ into M y = μ y
+    // with M = L⁻¹ (−G) L⁻ᵀ symmetric, φ = L⁻ᵀ y, and λ = 1/μ.
+    let k_cholesky = nalgebra::linalg::Cholesky::new(k.clone()).ok_or_else(|| {
         BucklingError::Assembly("elastic stiffness not positive definite".to_owned())
     })?;
-    let a = {
-        let rhs = -&g;
-        k_cholesky.solve(&rhs)
-    };
     let requested = n_modes.clamp(1, 8);
     let mut modes: Vec<BucklingMode> = Vec::with_capacity(requested);
-    let mut rng_state: u64 = 0x9E37_79B9_7F4A_7C15;
-    let mut next_random = move || {
-        rng_state ^= rng_state >> 12;
-        rng_state ^= rng_state << 25;
-        rng_state ^= rng_state >> 27;
-        (rng_state.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11) as f64 / (1u64 << 53) as f64 - 0.5
-    };
-    for mode_index in 1..=requested {
+    if cancel.is_cancelled() {
+        return Err(BucklingError::Cancelled);
+    }
+    progress.on_progress(0, u64::try_from(requested).unwrap_or(u64::MAX));
+    let l_mat = k_cholesky.l();
+    let l_inv_neg_g = l_mat
+        .solve_lower_triangular(&g)
+        .ok_or_else(|| BucklingError::Assembly("lower-triangular solve failed".to_owned()))?;
+    let l_inv_neg_g_t = l_inv_neg_g.transpose();
+    let m_unsym = l_mat
+        .solve_lower_triangular(&l_inv_neg_g_t)
+        .ok_or_else(|| BucklingError::Assembly("lower-triangular transpose solve failed".to_owned()))?;
+    let m_sym = (&m_unsym + m_unsym.transpose()) * 0.5;
+    let eig = nalgebra::SymmetricEigen::new(m_sym);
+    let mut indexed: Vec<(usize, f64)> = eig
+        .eigenvalues
+        .iter()
+        .copied()
+        .enumerate()
+        .filter(|(_, mu)| mu.is_finite() && mu.abs() > 1e-12)
+        .collect();
+    // Sort by smallest |λ| = largest |μ| first, keeping top requested modes.
+    indexed.sort_by(|a, b| b.1.abs().total_cmp(&a.1.abs()));
+    let l_t = l_mat.transpose();
+    for (slot, (col_idx, mu)) in indexed.into_iter().take(requested).enumerate() {
         if cancel.is_cancelled() {
             return Err(BucklingError::Cancelled);
         }
         progress.on_progress(
-            // R5-ratified: u64::try_from saturates to u64::MAX on overflow;
-            // progress numerator/denominator are advisory counts, not physics.
-            u64::try_from(mode_index - 1).unwrap_or(u64::MAX),
+            u64::try_from(slot + 1).unwrap_or(u64::MAX),
             u64::try_from(requested).unwrap_or(u64::MAX),
         );
-        let mut phi: Vec<f64> = (0..n_free).map(|_| next_random()).collect();
-        // Deflate against the found modes.
-        for found in &modes {
-            let dot: f64 = (0..n_free).map(|r| found.shape[r] * phi[r]).sum();
-            for (r, phi_r) in phi.iter_mut().enumerate().take(n_free) {
-                *phi_r -= dot * found.shape[r];
-            }
-        }
-        let mut eigen = 1.0_f64;
-        let mut converged = false;
-        for _iteration in 0..80 {
-            // Inverse iteration on A = K⁻¹(−G): x = A·φ, dominant μ = 1/λ.
-            let rhs_vec = nalgebra::DVector::from_vec(phi.clone());
-            let x = &a * rhs_vec;
-            let norm = x.norm();
-            if norm < 1e-14 || !norm.is_finite() {
-                break;
-            }
-            let mut next: Vec<f64> = x.iter().copied().collect();
-            for found in &modes {
-                let dot: f64 = (0..n_free).map(|r| found.shape[r] * next[r]).sum();
-                for (r, next_r) in next.iter_mut().enumerate().take(n_free) {
-                    *next_r -= dot * found.shape[r];
-                }
-            }
-            let next_norm = nalgebra::DVector::from_vec(next.clone()).norm();
-            if next_norm < 1e-14 || !next_norm.is_finite() {
-                break;
-            }
-            for value in &mut next {
-                *value /= next_norm;
-            }
-            let delta: f64 = (0..n_free)
-                .map(|r| (next[r] - phi[r]).abs())
-                .fold(0.0_f64, f64::max);
-            phi = next;
-            eigen = next_norm;
-            if delta < 1e-9 {
-                converged = true;
-                break;
-            }
-        }
-        let _ = converged;
-        if eigen <= 1e-12 || !eigen.is_finite() {
+        let y = eig.eigenvectors.column(col_idx).into_owned();
+        let Some(phi_vec) = l_t.solve_upper_triangular(&y) else {
+            continue;
+        };
+        let norm = phi_vec.norm();
+        if norm < 1e-14 || !norm.is_finite() {
             continue;
         }
-        let lambda = 1.0 / eigen;
-        if lambda > 0.0 && lambda.is_finite() {
-            modes.push(BucklingMode {
-                mode_index,
-                lambda_cr: lambda,
-                shape: phi,
-            });
-        }
+        let shape: Vec<f64> = (phi_vec / norm).iter().copied().collect();
+        modes.push(BucklingMode {
+            mode_index: slot + 1,
+            lambda_cr: 1.0 / mu,
+            shape,
+        });
     }
     let reversal_count = modes.iter().filter(|m| m.lambda_cr < 0.0).count();
     modes.sort_by(|a, b| a.lambda_cr.total_cmp(&b.lambda_cr));
@@ -768,7 +740,7 @@ mod tests {
             kind: rdm_model::LoadKind::Nodal {
                 node_id: 2,
                 forces: rdm_model::GlobalForces {
-                    fx: -load,
+                    fx: load,
                     fy: 0.0,
                     fz: 0.0,
                     mx: 0.0,

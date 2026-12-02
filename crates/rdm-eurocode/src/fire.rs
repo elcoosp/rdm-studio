@@ -188,7 +188,7 @@ pub fn heat_protected(
             / (C_A * RHO_A * (1.0 + phi / 3.0))
             * (g0 - theta)
             * DT_SECONDS
-            - ((phi / 10.0).exp() - 1.0 + phi) * dg;
+            - ((phi / 10.0).exp() - 1.0) * dg;
         t_min += DT_SECONDS / 60.0;
     }
     Ok(history)

@@ -94,17 +94,12 @@ pub fn refine_with_geometric(
     let mut converged = false;
     for _pass in 0..max_passes.clamp(1, 12) {
         passes += 1;
-        // 1. Axial map of the CURRENT displacement field (free-slot → DOF).
+        let zero_axials = vec![0.0_f64; structure.beams.len()];
+        let template = assemble_geometric_with_axials(structure, &zero_axials)
+            .map_err(|e| PDeltaError::Diverged(e.to_string()))?;
         let mut full = vec![0.0_f64; 6 * structure.nodes.len()];
-        let free_list = {
-            let locked = crate::static_sparse::locked_dofs(structure)
-                .map_err(|e| PDeltaError::Diverged(e.to_string()))?;
-            (0..6 * structure.nodes.len())
-                .filter(|&d| !locked[d])
-                .collect::<Vec<usize>>()
-        };
         for (slot, value) in u_prev.iter().enumerate() {
-            if let Some(&dof) = free_list.get(slot) {
+            if let Some(&dof) = template.free.get(slot) {
                 full[dof] = *value;
             }
         }

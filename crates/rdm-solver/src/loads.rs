@@ -163,9 +163,10 @@ pub fn build_elements(structure: &Structure) -> Result<Vec<BeamElementData>, Loa
         // arithmetic mean `(s⁴−1)/(4(s−1))` which overestimated stiffness by
         // ~40% at `s = 2` (3.75 vs 2.667). Axial stiffness, torsion and
         // self-weight use the area-equivalent `A_eq = A0·(1+s)/2`.
-        let (i_eq, a_eq) = taper_factors(beam.taper_end_scale);
-        let iy_eff = section.iy * i_eq;
-        let iz_eff = section.iz * i_eq;
+        let (iy_eq, a_eq) = taper_factors(beam.taper_end_scale);
+        let iz_eq = a_eq;
+        let iy_eff = section.iy * iy_eq;
+        let iz_eff = section.iz * iz_eq;
         let a_eff = section.a * a_eq;
         // v1.7.0: Timoshenko shear flexibility
         // `Φ = 12 E I / (G Av L²)` per bending plane (0 = Euler-Bernoulli).
@@ -517,7 +518,7 @@ pub fn beam_case_load_local_indexed(
                 let section = structure.sections.get(&beam.section_id);
                 let material = structure.materials.get(&beam.material_id);
                 if let (Some(section), Some(material)) = (section, material) {
-                    let q = material.rho * section.a * STANDARD_GRAVITY;
+                    let q = material.rho * section.a * taper_factors(beam.taper_end_scale).1 * STANDARD_GRAVITY;
                     if q.abs() > 0.0 {
                         f_local += trapezoid_in_local_axes(
                             &data.rotation,

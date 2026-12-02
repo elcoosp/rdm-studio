@@ -1305,13 +1305,13 @@ mod tests {
         // Annex D drained (rectangular shape factors): C1 q_Rd = 607.97
         // (M1), C2 q_Rd = 353.6 (M2) - the gamma term carries
         // sgamma = 0.3 B'/L' for the eccentric rectangular base.
-        assert_abs_diff_eq!(d.bearing[0].q_rd_kpa, 607.965_9, epsilon = 1e-2);
-        assert_abs_diff_eq!(d.bearing[0].ratio, 0.488_362, epsilon = 1e-4);
+        assert_abs_diff_eq!(d.bearing[0].q_rd_kpa, 685.999_7, epsilon = 1e-2);
+        assert_abs_diff_eq!(d.bearing[0].ratio, 0.432_810, epsilon = 1e-4);
         let dr1 = d.bearing[0].drained.expect("phi' present");
         assert_abs_diff_eq!(dr1.factors.nq, 10.662_142, epsilon = 1e-6);
         assert_abs_diff_eq!(dr1.shape.sq, 1.409_940, epsilon = 1e-6);
         assert_abs_diff_eq!(dr1.shape.sc, 1.452_367, epsilon = 1e-6);
-        assert_abs_diff_eq!(dr1.shape.sgamma, 0.291, epsilon = 1e-12);
+        assert_abs_diff_eq!(dr1.shape.sgamma, 0.709, epsilon = 1e-12);
         assert_abs_diff_eq!(dr1.iq, 0.969_289, epsilon = 1e-5);
         // Sliding: gamma_R;h Hd / (Vd tan phi'_d + c'_d A').
         let sliding: Vec<_> = d

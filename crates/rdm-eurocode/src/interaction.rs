@@ -97,6 +97,8 @@ pub struct InteractionInput {
     pub lambda_bar_y_sq: f64,
     /// Squared slenderness about z `λ̄z²`.
     pub lambda_bar_z_sq: f64,
+    /// End-moment ratio `ψ = M_min / M_max` in `[-1, 1]` (Annex B Table B.3).
+    pub moment_ratio_psi: f64,
 }
 
 /// Interaction factors of the selected Annex.
@@ -117,7 +119,11 @@ pub fn annex_a_factors(input: &InteractionInput) -> InteractionFactors {
     let n_ratio_z = (input.n_ed.abs() / input.n_b_rd_z).clamp(0.0, 1.2);
     let lambda_y = input.lambda_bar_y_sq.max(0.0).sqrt();
     let lambda_z = input.lambda_bar_z_sq.max(0.0).sqrt();
-    let cm = 0.9;
+    let cm = if input.moment_ratio_psi.is_finite() {
+        (0.6 + 0.4 * input.moment_ratio_psi.clamp(-1.0, 1.0)).max(0.4)
+    } else {
+        0.9
+    };
     // MATH-18: slenderness-dependent EN 1993-1-1 interaction factors instead
     // of assuming lambda_bar >= 1.0 for stocky columns.
     let ky_y = cm * (1.0 + (lambda_y - 0.2).clamp(0.0, 0.8) * n_ratio_y);
@@ -141,7 +147,11 @@ pub fn annex_b_factors(input: &InteractionInput) -> InteractionFactors {
     let n_ratio_z = (input.n_ed.abs() / input.n_b_rd_z).clamp(0.0, 1.2);
     let lambda_y = input.lambda_bar_y_sq.max(0.0).sqrt();
     let lambda_z = input.lambda_bar_z_sq.max(0.0).sqrt();
-    let cm = 0.9;
+    let cm = if input.moment_ratio_psi.is_finite() {
+        (0.6 + 0.4 * input.moment_ratio_psi.clamp(-1.0, 1.0)).max(0.4)
+    } else {
+        0.9
+    };
     // MATH-18: EN 1993-1-1 Table B.1 (Class 1/2 I-sections):
     // k_yy = C_my * (1 + min(lambda_y - 0.2, 0.8) * N_Ed / N_b,Rd,y)
     // k_zz = C_mz * (1 + min(2*lambda_z - 0.6, 1.4) * N_Ed / N_b,Rd,z)
@@ -176,12 +186,11 @@ pub fn interaction_6_61_6_62(
     };
     let my_rd = input.mc_y_rd.max(1e-9);
     let mz_rd = input.mc_z_rd.max(1e-9);
-    let my_lt_rd = (input.chi_lt * input.mc_y_rd).max(1e-9);
     let n_ratio = input.n_ed.abs();
     // Eq. 6.61 — in-plane buckling with N + My + Mz.
     let n61_y = n_ratio / input.n_b_rd_y.max(1e-9)
         + factors.ky_y * input.my_ed.abs() / my_rd
-        + factors.kz_y * input.mz_ed.abs() / mz_rd;
+        + factors.ky_z * input.mz_ed.abs() / mz_rd;
     let n61 = CalcTraceNode::leaf(
         "EN 1993-1-1 §6.3.3 (6.61)",
         "Interaxion N + My + Mz — flambement en plan",
@@ -196,7 +205,7 @@ pub fn interaction_6_61_6_62(
     );
     // Eq. 6.62 — out-of-plane buckling incl. LTB.
     let n62 = n_ratio / input.n_b_rd_z.max(1e-9)
-        + factors.k_lt * input.my_ed.abs() / my_lt_rd
+        + factors.kz_y * input.my_ed.abs() / my_rd
         + factors.kz_z * input.mz_ed.abs() / mz_rd;
     let n62_node = CalcTraceNode::leaf(
         "EN 1993-1-1 §6.3.3 (6.62)",
@@ -204,7 +213,7 @@ pub fn interaction_6_61_6_62(
         "\\frac{N_{Ed}}{N_{b,Rd,z}} + k_{LT}\\frac{M_{y,Ed}}{M_{b,Rd}} + k_{zz}\\frac{M_{z,Ed}}{M_{c,Rd,z}} \\le 1",
         format!(
             "|NEd| = {:.1} N · Nb,Rd,z = {:.1} N · Mb,Rd = {:.1} N·m · kLT = {:.3}",
-            n_ratio, input.n_b_rd_z, my_lt_rd, factors.k_lt
+            n_ratio, input.n_b_rd_z, my_rd, factors.kz_y
         ),
         n62,
         1.0,
@@ -289,6 +298,7 @@ mod tests {
             chi_lt: 0.8,
             lambda_bar_y_sq: 0.4,
             lambda_bar_z_sq: 0.6,
+            moment_ratio_psi: 0.75,
         }
     }
 
@@ -298,7 +308,7 @@ mod tests {
         assert_eq!(nodes.len(), 2);
         let f = annex_a_factors(&input());
         let expected =
-            100_000.0 / 500_000.0 + f.ky_y * 20_000.0 / 60_000.0 + f.kz_y * 5_000.0 / 15_000.0;
+            100_000.0 / 500_000.0 + f.ky_y * 20_000.0 / 60_000.0 + f.ky_z * 5_000.0 / 15_000.0;
         assert_relative_eq!(nodes[0].value, expected, epsilon = 1e-12);
     }
 

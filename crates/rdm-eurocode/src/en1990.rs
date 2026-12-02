@@ -179,7 +179,7 @@ pub type CombinationRecipe = (String, String, Vec<(String, f64)>);
 #[must_use]
 pub fn build_combinations_v2(
     cases: &[rdm_model::LoadCaseDef],
-    _method: rdm_model::CombinationMethod,
+    method: rdm_model::CombinationMethod,
 ) -> Vec<CombinationRecipe> {
     use rdm_model::CaseCategory;
     let mut out: Vec<CombinationRecipe> = Vec::new();
@@ -209,6 +209,7 @@ pub fn build_combinations_v2(
     if variables.is_empty() {
         let w: Vec<(String, f64)> = permanents.iter().map(|c| (c.code.clone(), 1.35)).collect();
         out.push(("ULS".to_owned(), label_of(&w), w));
+        return out;
     }
     for lead in &variables {
         let mut w: Vec<(String, f64)> = permanents.iter().map(|c| (c.code.clone(), 1.35)).collect();
@@ -220,6 +221,7 @@ pub fn build_combinations_v2(
         }
         out.push(("ULS".to_owned(), label_of(&w), w));
     }
+    if method == rdm_model::CombinationMethod::Eq610ab {
     // 6.10a + 6.10b alternatives.
     // MATH-14: Eq. 6.10a uses `1.5 * psi0,1` for the leading variable (not
     // `1.5 * max(psi0, 1.0)`), `1.5 * psi0` for the accompanying variables,
@@ -247,6 +249,7 @@ pub fn build_combinations_v2(
             }
         }
         out.push(("ULS".to_owned(), format!("6.10b: {}", label_of(&wb)), wb));
+    }
     }
     // SLS characteristic (6.14b) & frequent (6.15b): every variable leads in turn.
     for lead in &variables {

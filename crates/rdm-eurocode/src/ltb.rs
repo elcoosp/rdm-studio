@@ -131,7 +131,7 @@ pub fn chi_lt_general(lambda_lt: f64, alpha_lt: f64) -> f64 {
     let phi = 0.5 * (1.0 + alpha_lt * (lambda_lt - 0.2) + lambda_lt * lambda_lt);
     let disc = (phi * phi - lambda_lt * lambda_lt).max(0.0);
     let chi = (1.0 / (phi + disc.sqrt())).min(1.0);
-    // MATH-17: EN 1993-1-1 §6.3.2.2(4) mandates chi_LT <= 1 / lambda_LT^2.
+    // EN 1993-1-1 §6.3.2.3(1) upper bound chi_LT <= 1 / lambda_LT^2.
     if lambda_lt > 0.0 {
         chi.min(1.0 / (lambda_lt * lambda_lt))
     } else {
@@ -300,8 +300,7 @@ pub fn purlin_torsional_restraint(
     // (BB.4): the continuum, connection and distortion stiffnesses add in
     // series; the distortion term is neglected for usual rolled profiles.
     let c_theta_k = 1.0 / (1.0 / c_theta_r.max(1e-9) + 1.0 / c_theta_c.max(1e-9));
-    // The reduced segment length shrinks with the stiffness surplus, capped
-    // at the raw segment (a stiffer restraint never lengthens Lcr).
+    // Engineering heuristic: segment effective length shrinks with rotational stiffness surplus (clamped [1, 4]).
     let surplus = (c_theta_k / c_theta_req).clamp(1.0, 4.0);
     let l_cr = l_cr_raw / surplus;
     Ok(RestraintReport {

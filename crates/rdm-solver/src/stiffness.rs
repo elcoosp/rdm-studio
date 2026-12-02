@@ -574,15 +574,17 @@ pub fn point_local_vector(
     v[(4, 0)] = -local[2] * nz2;
     v[(10, 0)] = -local[2] * nz4;
     let dnz = timoshenko_hermite_derivative(a, phi_z, length);
-    v[(1, 0)] += local[5] * dnz[0];
-    v[(5, 0)] += local[5] * dnz[1];
-    v[(7, 0)] += local[5] * dnz[2];
-    v[(11, 0)] += local[5] * dnz[3];
+    let cz = phi_z / (1.0 + phi_z);
+    v[(1, 0)] += local[5] * (dnz[0] + cz / length);
+    v[(5, 0)] += local[5] * (dnz[1] + cz / 2.0);
+    v[(7, 0)] += local[5] * (dnz[2] - cz / length);
+    v[(11, 0)] += local[5] * (dnz[3] + cz / 2.0);
     let dny = timoshenko_hermite_derivative(a, phi_y, length);
-    v[(2, 0)] -= local[4] * dny[0];
-    v[(4, 0)] -= local[4] * dny[1];
-    v[(8, 0)] -= local[4] * dny[2];
-    v[(10, 0)] -= local[4] * dny[3];
+    let cy = phi_y / (1.0 + phi_y);
+    v[(2, 0)] -= local[4] * (dny[0] + cy / length);
+    v[(4, 0)] -= local[4] * (dny[1] + cy / 2.0);
+    v[(8, 0)] -= local[4] * (dny[2] - cy / length);
+    v[(10, 0)] -= local[4] * (dny[3] + cy / 2.0);
     v
 }
 

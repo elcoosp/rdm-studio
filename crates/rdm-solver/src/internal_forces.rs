@@ -63,6 +63,7 @@ pub fn station_forces(end: &[f64], spans: &SpanLoads, length: f64, a: f64) -> St
 
     // Concentrated loads strictly inside [0, x).
     let (mut sum_fx, mut sum_fy, mut sum_fz, mut sum_xqy, mut sum_xqz) = (0.0, 0.0, 0.0, 0.0, 0.0);
+    let (mut sum_mx, mut sum_my, mut sum_mz) = (0.0, 0.0, 0.0);
     let tol = 1e-9 * length.max(1.0);
     for &(ap, fx) in &spans.axial_points {
         if ap * length < x - tol {
@@ -78,28 +79,47 @@ pub fn station_forces(end: &[f64], spans: &SpanLoads, length: f64, a: f64) -> St
             sum_xqz += (x - sp) * fz;
         }
     }
+    for &(ap, mx, my, mz) in &spans.moment_points {
+        if ap * length < x - tol {
+            sum_mx += mx;
+            sum_my += my;
+            sum_mz += mz;
+        }
+    }
 
     StationForces {
         // MATH-03: axial free-body `N(x) = −(end[0] + ∫q_x + Σ F_x)`.
         n_axial: -(end[0] + int_qx + sum_fx),
         // My(x) = −(end[4] + x·end[2] + ∫₀ˣ (x−s) qz ds + Σ (x−s_p) Fz_p)
-        my: -(end[4] + x * end[2] + int_xqz + sum_xqz),
-        // Mz(x) = −(end[5] − x·end[1] − ∫₀ˣ (x−s) qy ds − Σ (x−s_p) Fy_p)
-        mz: -(end[5] - x * end[1] - int_xqy - sum_xqy),
-        // MATH-03: `Vy = −(end[1] + ∫q_y + Σ F_y)`, `Vz` keeps only fz.
+        my: -(end[4] + x * end[2] + int_xqz + sum_xqz + sum_my),
+        mz: -(end[5] - x * end[1] - int_xqy - sum_xqy + sum_mz),
         vy: -(end[1] + int_qy + sum_fy),
         vz: -(end[2] + int_qz + sum_fz),
-        // MATH-03: exact free-body torsion `T = −(end[3] + Σ Mx)`.
-        t: -end[3],
+        t: -(end[3] + sum_mx),
     }
 }
 
 /// Internal forces at every [`STATIONS`] entry.
+#[must_use]
+pub fn member_stations(spans: &SpanLoads) -> Vec<f64> {
+    const STEP_EPS: f64 = 1e-6;
+    let mut ratios: Vec<f64> = STATIONS.to_vec();
+    let mut push_r = |r: f64| {
+        let c = r.clamp(0.0, 1.0);
+        if c > STEP_EPS { ratios.push((c - STEP_EPS).max(0.0)); }
+        ratios.push(c);
+        if c < 1.0 - STEP_EPS { ratios.push((c + STEP_EPS).min(1.0)); }
+    };
+    for &(r, _, _) in &spans.points { push_r(r); }
+    for &(r, _) in &spans.axial_points { push_r(r); }
+    for &(r, _, _, _) in &spans.moment_points { push_r(r); }
+    ratios.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    ratios.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
+    ratios
+}
+
 pub fn station_envelope(end: &[f64], spans: &SpanLoads, length: f64) -> Vec<(f64, StationForces)> {
-    STATIONS
-        .iter()
-        .map(|&a| (a, station_forces(end, spans, length, a)))
-        .collect()
+    member_stations(spans).into_iter().map(|a| (a, station_forces(end, spans, length, a))).collect()
 }
 
 #[cfg(test)]

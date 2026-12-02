@@ -34,23 +34,23 @@ expression: value
           "ngamma": 9.01106198,
           "nq": 10.66214239
         },
-        "gamma_term_kpa": 30.75397147,
+        "gamma_term_kpa": 74.9297793,
         "ic": 0.9661108767,
         "igamma": 0.9492406107,
         "iq": 0.9692893302,
         "m": 1.492385787,
-        "q_rd_kpa": 584.3949227,
+        "q_rd_kpa": 628.5707305,
         "q_term_kpa": 524.5669859,
         "shape": {
           "sc": 1.452367128,
-          "sgamma": 0.291,
+          "sgamma": 0.709,
           "sq": 1.409939714
         }
       },
       "kind": "UlsGeoC1",
       "material_set": "M1",
-      "q_rd_kpa": 584.3949227,
-      "ratio": 0.5080591993,
+      "q_rd_kpa": 628.5707305,
+      "ratio": 0.4723529144,
       "undrained": null
     },
     {
@@ -65,23 +65,23 @@ expression: value
           "ngamma": 4.250929296,
           "nq": 6.697592059
         },
-        "gamma_term_kpa": 14.45291033,
+        "gamma_term_kpa": 35.15090536,
         "ic": 0.959586627,
         "igamma": 0.9432526593,
         "iq": 0.9656206423,
         "m": 1.49270073,
-        "q_rd_kpa": 342.71468,
+        "q_rd_kpa": 363.412675,
         "q_term_kpa": 311.8584046,
         "shape": {
           "sc": 1.399039447,
-          "sgamma": 0.2913669065,
+          "sgamma": 0.7086330935,
           "sq": 1.339459908
         }
       },
       "kind": "UlsGeoC2",
       "material_set": "M2",
-      "q_rd_kpa": 342.71468,
-      "ratio": 0.6681640531,
+      "q_rd_kpa": 363.412675,
+      "ratio": 0.6301090892,
       "undrained": null
     }
   ],
@@ -216,9 +216,9 @@ expression: value
     {
       "check": "Portance ULS-GEO-C1",
       "clause": "EN 1997-1 Annexe D (D.3/D.4)",
-      "limit": 584.3949227,
-      "ratio": 0.5080591993,
-      "trace": "M1 drainé: Nq=10.6621 Nc=20.7205 Ngamma=9.0111 sq=1.4099 sc=1.4524 sgamma=0.29 dq=dgamma=1 (Annexe D sans facteurs de profondeur) iq=0.9693 ic=0.9661 igamma=0.9492 q'=36.00 kPa; ",
+      "limit": 628.5707305,
+      "ratio": 0.4723529144,
+      "trace": "M1 drainé: Nq=10.6621 Nc=20.7205 Ngamma=9.0111 sq=1.4099 sc=1.4524 sgamma=0.71 dq=dgamma=1 (Annexe D sans facteurs de profondeur) iq=0.9693 ic=0.9661 igamma=0.9492 q'=36.00 kPa; ",
       "value": 296.9072165
     },
     {
@@ -232,9 +232,9 @@ expression: value
     {
       "check": "Portance ULS-GEO-C2",
       "clause": "EN 1997-1 Annexe D (D.3/D.4)",
-      "limit": 342.71468,
-      "ratio": 0.6681640531,
-      "trace": "M2 drainé: Nq=6.6976 Nc=15.2732 Ngamma=4.2509 sq=1.3395 sc=1.3990 sgamma=0.29 dq=dgamma=1 (Annexe D sans facteurs de profondeur) iq=0.9656 ic=0.9596 igamma=0.9433 q'=36.00 kPa; ",
+      "limit": 363.412675,
+      "ratio": 0.6301090892,
+      "trace": "M2 drainé: Nq=6.6976 Nc=15.2732 Ngamma=4.2509 sq=1.3395 sc=1.3990 sgamma=0.71 dq=dgamma=1 (Annexe D sans facteurs de profondeur) iq=0.9656 ic=0.9596 igamma=0.9433 q'=36.00 kPa; ",
       "value": 228.9896296
     },
     {
@@ -264,9 +264,9 @@ expression: value
     {
       "check": "Portance SLS (INDICATIF)",
       "clause": "EN 1997-1 Annexe D (M1) — verification indicative",
-      "limit": 584.3949227,
-      "ratio": 0.3672228595,
-      "trace": "q_Ed,SLS = 214.60 kPa <= q_Rd(M1) = 584.39 kPa (indicatif)",
+      "limit": 628.5707305,
+      "ratio": 0.3414145206,
+      "trace": "q_Ed,SLS = 214.60 kPa <= q_Rd(M1) = 628.57 kPa (indicatif)",
       "value": 214.6031746
     },
     {

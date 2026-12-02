@@ -17,7 +17,9 @@ pub struct BeamEnvelope {
     pub my: (f64, f64),
     /// Weak-axis bending envelope (N·m).
     pub mz: (f64, f64),
-    /// Shear envelope (N).
+    /// Weak-axis shear envelope `Vy` (N).
+    pub vy: (f64, f64),
+    /// Strong-axis shear envelope `Vz` (N).
     pub vz: (f64, f64),
     /// Torsion envelope (N·m).
     pub t: (f64, f64),
@@ -41,6 +43,7 @@ pub fn compute_envelopes(
         let mut n = (f64::INFINITY, f64::NEG_INFINITY);
         let mut my = (f64::INFINITY, f64::NEG_INFINITY);
         let mut mz = (f64::INFINITY, f64::NEG_INFINITY);
+        let mut vy = (f64::INFINITY, f64::NEG_INFINITY);
         let mut vz = (f64::INFINITY, f64::NEG_INFINITY);
         let mut t = (f64::INFINITY, f64::NEG_INFINITY);
         for (_, weights) in combinations {
@@ -50,12 +53,12 @@ pub fn compute_envelopes(
             // Permanent case and re-ran `build_elements` per station).
             let state =
                 crate::section_cut::superimposed_beam_state(structure, solved, weights, index)?;
-            for station in 0..5usize {
+            for ratio in crate::internal_forces::member_stations(&state.spans) {
                 let forces = crate::internal_forces::station_forces(
                     &state.end_forces,
                     &state.spans,
                     state.length,
-                    f64::from(station as u32) / 4.0,
+                    ratio,
                 );
                 n.0 = n.0.min(forces.n_axial);
                 n.1 = n.1.max(forces.n_axial);
@@ -63,6 +66,8 @@ pub fn compute_envelopes(
                 my.1 = my.1.max(forces.my);
                 mz.0 = mz.0.min(forces.mz);
                 mz.1 = mz.1.max(forces.mz);
+                vy.0 = vy.0.min(forces.vy);
+                vy.1 = vy.1.max(forces.vy);
                 vz.0 = vz.0.min(forces.vz);
                 vz.1 = vz.1.max(forces.vz);
                 t.0 = t.0.min(forces.t);
@@ -74,6 +79,7 @@ pub fn compute_envelopes(
             n,
             my,
             mz,
+            vy,
             vz,
             t,
         });

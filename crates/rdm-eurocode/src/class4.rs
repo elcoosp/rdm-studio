@@ -161,7 +161,7 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
         let a_eff: f64 = areas.iter().map(|(a, _)| a).sum();
         let s_top: f64 = areas.iter().map(|(a, z)| a * z).sum();
         let z_na = s_top / a_eff;
-        let psi_new = -(z_na - tf - hw).max(-1e12) / (z_na - tf).max(1e-12);
+        let psi_new = (z_na - tf - hw).max(-1e12) / (z_na - tf).max(1e-12);
         if (psi_new - psi).abs() < 1e-14 {
             psi = psi_new;
             break;

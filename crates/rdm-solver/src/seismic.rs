@@ -114,9 +114,13 @@ pub fn combine_srss(responses: &[ModalResponse]) -> f64 {
 /// the EN 1998-1 Annex B practice):
 /// `ρ(β) = 8ξ²(1+β)·β^1.5 / [(1−β²)² + 4ξ²·β·(1+β)²]` with `β = ωi/ωj ≤ 1`.
 /// `ρ → 1` as the modes become identical, `ρ → 0` for separated modes.
+#[cfg(test)]
 #[must_use]
 fn correlation(beta: f64) -> f64 {
-    let zeta = 0.05_f64;
+    correlation_with_damping(beta, 0.05)
+}
+
+fn correlation_with_damping(beta: f64, zeta: f64) -> f64 {
     if beta <= 0.0 {
         return 0.0;
     }
@@ -136,6 +140,12 @@ fn correlation(beta: f64) -> f64 {
 /// `R = √(ΣΣ ρij·Mi·Mj)` with `Mi = mi·Se,i`.
 #[must_use]
 pub fn combine_cqc(responses: &[ModalResponse]) -> f64 {
+    combine_cqc_damping(responses, 0.05)
+}
+
+/// Combined response via CQC with explicit viscous damping ratio `zeta`.
+#[must_use]
+pub fn combine_cqc_damping(responses: &[ModalResponse], zeta: f64) -> f64 {
     let n = responses.len();
     let mut total = 0.0_f64;
     for i in 0..n {
@@ -148,7 +158,7 @@ pub fn combine_cqc(responses: &[ModalResponse]) -> f64 {
                 let ratio = (wi / wj).abs();
                 ratio.min(1.0 / ratio)
             };
-            let rho = if i == j { 1.0 } else { correlation(beta) };
+            let rho = if i == j { 1.0 } else { correlation_with_damping(beta, zeta) };
             total += rho
                 * responses[i].mass_ratio
                 * responses[i].spectral_g

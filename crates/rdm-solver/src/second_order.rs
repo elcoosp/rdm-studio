@@ -73,6 +73,7 @@ pub fn second_order_workflow(
             message: "invalid stiffness or load input".to_owned(),
         });
     }
+    // Software policy threshold (alpha_cr < 3.0 -> redesign recommended; EN 1993-1-1 §5.2.1 defines alpha_cr >= 10 elastic / 15 plastic).
     let analysis = if alpha_cr < 3.0 {
         AnalysisClass::RedesignRequired
     } else if alpha_cr < 10.0 {

@@ -390,7 +390,7 @@ fn build_combination_reports(
                     let mut governing_check = String::from("-");
                     let mut governing_detail: Option<rdm_eurocode::MemberCheck> = None;
                     let mut max_sigma_vm = 0.0f64;
-                    for ratio in rdm_solver::STATIONS {
+                    for ratio in rdm_solver::member_stations(&spans) {
                         let forces = station_forces(block, &spans, length, ratio);
                         // v1.3.0: von Mises stress (Pa) at every station.
                         if let Ok(sigma_vm) = rdm_eurocode::von_mises_stress(
@@ -821,6 +821,7 @@ pub fn member_calc_trace(
         chi_lt,
         lambda_bar_y_sq,
         lambda_bar_z_sq,
+        moment_ratio_psi: 0.75,
     };
     let annex = if structure.settings.national_annex == rdm_model::NationalAnnex::EN {
         rdm_eurocode::InteractionAnnex::B

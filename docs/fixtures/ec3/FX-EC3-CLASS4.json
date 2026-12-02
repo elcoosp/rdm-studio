@@ -1,33 +1,33 @@
 {
  "expected": {
-  "a_eff_m2": 0.00895681824263346,
+  "a_eff_m2": 0.010711442747556962,
   "a_gross_m2": 0.0108,
-  "be1_m": 0.18933313298104326,
-  "be2_m": 0.19133880390351904,
+  "be1_m": 0.12100863955049518,
+  "be2_m": 0.18151295932574274,
   "beff_flange_m": 0.14157213737784802,
-  "beff_web_m": 0.3806719368845623,
+  "beff_web_m": 0.3025215988762379,
   "c_flange_m": 0.146,
   "c_flange_over_tf": 14.6,
   "c_web_m": 0.6,
   "c_web_over_tw_at_psi1": 75,
-  "e_n_m": 0.0032120291927864586,
-  "i_eff_m4": 0.0006868332287198578,
+  "e_n_m": 0.002521598876237874,
+  "i_eff_m4": 0.0006938931153245684,
   "i_gross_m4": 0.0007022,
   "lam_bar_p_flange": 0.783971523540855,
-  "lam_bar_p_web": 1.3135815507726691,
-  "psi_web": 0.9788133129062353,
+  "lam_bar_p_web": 0.5453244571537451,
+  "psi_web": -0.9833294621897756,
   "rho_flange": 0.9696721738208769,
-  "rho_web": 0.6344532281409372,
-  "w_eff_compression_m3": 0.002192869892289808,
-  "w_eff_tension_m3": 0.0022387880036908807,
-  "z_na_from_top_m": 0.31321202919278646
+  "rho_web": 1.0,
+  "w_eff_compression_m3": 0.002220304509575218,
+  "w_eff_tension_m3": 0.002256721489342179,
+  "z_na_from_top_m": 0.31252159887623787
  },
  "fixture": "FX-EC3-CLASS4",
  "gamma_m0": 1,
- "method": "Itération 4.4(4) jusqu'à |Delta psi| < 1e-14 (tools/ref/m22_fixture_ref.py)",
+ "method": "It\u00e9ration 4.4(4) jusqu'\u00e0 |Delta psi| < 1e-14 (tools/ref/m22_fixture_ref.py)",
  "section": {
   "b_m": 0.3,
-  "description": "I soudé 620x300x8x10 (sans rayon, section soudée)",
+  "description": "I soud\u00e9 620x300x8x10 (sans rayon, section soud\u00e9e)",
   "eps": 1,
   "fy_MPa": 235,
   "h_m": 0.62,
@@ -46,5 +46,5 @@
   "hw_m": 0.6,
   "tw_m": 0.008
  },
- "standard": "NF EN 1993-1-5:2006 §4.4 (4.1)-(4.4), Tableaux 4.1/4.2, §4.3(3) eN, §4.6 (4.14)"
+ "standard": "NF EN 1993-1-5:2006 \u00a74.4 (4.1)-(4.4), Tableaux 4.1/4.2, \u00a74.3(3) eN, \u00a74.6 (4.14)"
 }

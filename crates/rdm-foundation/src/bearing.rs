@@ -98,7 +98,7 @@ pub fn drained_shape_factors(
     } else {
         1.0 + (b_min / l_max) * sin_phi
     };
-    let sgamma = if square { 0.7 } else { 0.3 * (b_min / l_max) };
+    let sgamma = if square { 0.7 } else { 1.0 - 0.3 * (b_min / l_max) };
     let sc = (sq * nq - 1.0) / (nq - 1.0);
     DrainedShapeFactors { sc, sq, sgamma }
 }
@@ -554,7 +554,7 @@ mod tests {
             1.0 + 0.5 * 25f64.to_radians().sin(),
             epsilon = TOL
         );
-        assert_abs_diff_eq!(shape.sgamma, 0.15, epsilon = TOL);
+        assert_abs_diff_eq!(shape.sgamma, 0.85, epsilon = TOL);
         assert_abs_diff_eq!(shape.sc, (shape.sq * nq - 1.0) / (nq - 1.0), epsilon = TOL);
         let und = undrained_bearing(UndrainedInput {
             b_prime_m: 2.0,

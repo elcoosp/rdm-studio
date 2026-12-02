@@ -20,9 +20,9 @@ expression: value
     "formula_latex": "\\frac{N_{Ed}}{N_{b,Rd,z}} + k_{LT}\\frac{M_{y,Ed}}{M_{b,Rd}} + k_{zz}\\frac{M_{z,Ed}}{M_{c,Rd,z}} \\le 1",
     "limit": 1.0,
     "passed": true,
-    "substituted": "|NEd| = 0.0 N · Nb,Rd,z = 152824.1 N · Mb,Rd = 27689.2 N·m · kLT = 0.900",
+    "substituted": "|NEd| = 0.0 N · Nb,Rd,z = 152824.1 N · Mb,Rd = 51841.0 N·m · kLT = 0.540",
     "title": "Interaxion N + My + Mz — déversement hors plan",
     "unit": "-",
-    "value": 8.868582362e-17
+    "value": 2.842116118e-17
   }
 ]

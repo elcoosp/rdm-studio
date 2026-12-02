@@ -162,6 +162,7 @@ pub fn check_candidate(
         chi_lt: chi_z,
         lambda_bar_y_sq: lb_y * lb_y,
         lambda_bar_z_sq: lb_z * lb_z,
+        moment_ratio_psi: 0.75,
     };
     let trace = interaction_6_61_6_62(&input, InteractionAnnex::A);
     let uls = trace.iter().map(|n| n.value).fold(0.0_f64, f64::max);

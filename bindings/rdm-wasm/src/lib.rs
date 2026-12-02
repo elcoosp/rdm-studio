@@ -531,6 +531,27 @@ pub fn hall_template_json(
     to_js(rdm_api::charpente::hall_template(span, height, bay, n_bays))
 }
 
+/// M22.34: charpente family tree (poteaux / traverses / pannes /
+/// contreventements) from the project JSON + named member groups.
+///
+/// `group_ids` and `group_names` are parallel arrays (wasm-bindgen cannot
+/// cross the boundary with a `Vec<(u32, String)>`); they are zipped in
+/// Rust so the typed `&[(u32, String)]` contract of
+/// [`rdm_api::charpente::family_tree`] is preserved.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` on a malformed project payload.
+#[wasm_bindgen]
+pub fn family_tree_json(
+    project_json: &str,
+    group_ids: Vec<u32>,
+    group_names: Vec<String>,
+) -> Result<JsValue, JsValue> {
+    let groups: Vec<(u32, String)> = group_ids.into_iter().zip(group_names).collect();
+    to_js(rdm_api::charpente::family_tree(project_json, &groups))
+}
+
 /// M22.29: purlin selection from the manufacturer pack, as JSON.
 ///
 /// # Errors

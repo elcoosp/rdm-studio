@@ -23,6 +23,10 @@
 //! - **Model assembly**: [`solver::ShellModel`] assembles arbitrary
 //!   quad/triangle shell meshes and solves the sparse `LLᵀ` system.
 
+// M22-audit R1: panic-hygiene carve-out — `unwrap`/`expect`/`panic` are denied
+// in this crate's lib code; the test module may still use them.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 pub mod dkt;
 pub mod frames;
 pub mod kernel;

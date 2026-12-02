@@ -1400,8 +1400,17 @@ class FeaClient {
   }
 
   /** M21.03: command-line coordinate parse (`@3,0,0`, `6<45`). */
-  parseCommandCoordinate(input: string, base: number[], dir: number[]): Promise<unknown> {
-    return this.engineCall("parse_command_coordinate", input, base, dir) as Promise<unknown>;
+  parseCommandCoordinate(
+    input: string,
+    base: number[],
+    dir: number[],
+  ): Promise<unknown> {
+    return this.engineCall(
+      "parse_command_coordinate",
+      input,
+      base,
+      dir,
+    ) as Promise<unknown>;
   }
 
   /** M21.29: shortcut conflict detection over the bindings map. */

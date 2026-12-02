@@ -837,20 +837,55 @@ fn emit_pdf(
             )
             .into_bytes(),
         );
-        // ToUnicode CMap: map GIDs to Unicode code points so PDF viewers can render text.
+        let cmap_stream = concat!(
+            "/CIDInit /ProcSet findresource begin
+",
+            "12 dict begin
+",
+            "begincmap
+",
+            "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+",
+            "/CMapName /Adobe-Identity-UCS def
+",
+            "/CMapType 2 def
+",
+            "1 begincodespacerange
+",
+            "<0000> <FFFF>
+",
+            "endcodespacerange
+",
+            "1 beginbfrange
+",
+            "<0001> <FFFF> <0001>
+",
+            "endbfrange
+",
+            "endcmap
+",
+            "CMapName currentdict /CMap defineresource pop
+",
+            "end
+",
+            "end
+",
+        );
         let to_unicode_cmap = alloc(
             &mut objects,
             &mut next_id,
-            b"/CMapName /Adobe-Identity-U 0 beginbfrange
-                <0 65535> <0 65535>
-endbfrange
-0 endcmap"
-                .to_vec(),
+            stream_object(
+                &format!("/Length {}", cmap_stream.len()),
+                cmap_stream.as_bytes(),
+            ),
         );
         let font = alloc(
             &mut objects,
             &mut next_id,
-            format!("<< /Type /Font /Subtype /Type0 /BaseFont /{base} /Encoding /Identity-H /DescendantFonts [{descendant} 0 R] /ToUnicode {} 0 R", to_unicode_cmap).into_bytes()
+            format!(
+                "<< /Type /Font /Subtype /Type0 /BaseFont /{base} /Encoding /Identity-H /DescendantFonts [{descendant} 0 R] /ToUnicode {to_unicode_cmap} 0 R >>"
+            )
+            .into_bytes(),
         );
         font_ids.insert(kind.id(), font);
     }

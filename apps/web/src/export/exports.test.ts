@@ -95,6 +95,7 @@ const report: SolveReport = {
       mz: [0, 0],
     },
   ],
+  materials: [],
   cases: [
     {
       code: "G",
@@ -279,19 +280,22 @@ describe("csv export (M8/e2)", () => {
     const csv = buildResultsCsv(project, report);
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv).toContain("eta ELU;fleche mid SLS (mm)");
-    expect(csv).toContain("IPE 300;S235JR;1.020;2.9");
+    // French Excel: decimal comma, so numeric cells are quoted.
+    expect(csv).toContain('IPE 300;S235JR;"1,020";"2,9"');
   });
 });
 
 describe("standalone html 3d (M8/e2)", () => {
-  it("embeds three.js, the model data and is fully self-contained", () => {
+  it("embeds the model data and is fully self-contained (zero deps)", () => {
     const html = buildStandaloneHtml3d(project, report);
     expect(html).toContain("<!doctype html>");
     expect(html).toContain("const MODEL =");
-    expect(html).toContain("new THREE.Scene()");
+    // Dependency-free Canvas2D renderer (no three.module.js import).
+    expect(html).toContain('getContext("2d")');
+    expect(html).not.toContain("three?raw");
     // No external fetches: no http(s):// resource references in tags.
     expect(html).not.toMatch(/src="https?:\/\//);
-    expect(html.length).toBeGreaterThan(400_000); // three.js embedded
+    expect(html.length).toBeGreaterThan(1_000);
   });
 
   it("escapes stored XSS in the project name (v1.6.0 audit A)", () => {

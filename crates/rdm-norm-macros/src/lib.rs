@@ -18,8 +18,14 @@ impl Parse for KvArgs {
                 .get_ident()
                 .map(ToString::to_string)
                 .ok_or_else(|| syn::Error::new_spanned(&item.path, "expected identifier"))?;
-            let Expr::Lit(ExprLit { lit: Lit::Str(s), .. }) = &item.value else {
-                return Err(syn::Error::new_spanned(&item.value, "expected string literal"));
+            let Expr::Lit(ExprLit {
+                lit: Lit::Str(s), ..
+            }) = &item.value
+            else {
+                return Err(syn::Error::new_spanned(
+                    &item.value,
+                    "expected string literal",
+                ));
             };
             pairs.push((key, s.value()));
         }
@@ -28,7 +34,7 @@ impl Parse for KvArgs {
 }
 
 fn req<'a>(args: &'a KvArgs, key: &str, attr: &str) -> Result<&'a str, TokenStream> {
-    match args.pairs.iter().find(|(k, _)| k == key) {
+    match args.0.iter().find(|(k, _)| k == key) {
         Some((_, v)) if !v.trim().is_empty() => Ok(v.as_str()),
         _ => {
             let msg = format!("#[{attr}] requires non-empty `{key} = \"...\"`");

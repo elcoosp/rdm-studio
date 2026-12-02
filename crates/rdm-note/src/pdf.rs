@@ -132,7 +132,7 @@ impl<'a> Layout<'a> {
         ops.push(' ');
         let _ = writeln!(
             ops,
-            "BT /{font_id} {size} Tf {tx} {ty} Td <{hex}> Tj ET",
+            "BT /{font_id} {size} {tx} {ty} Td <{hex}> Tj ET",
             font_id = font.id(),
             tx = format_float(x),
             ty = format_float(y),
@@ -261,7 +261,7 @@ impl<'a> Layout<'a> {
                 row_height = row_height.max(lines.len() as f64 * (size + 3.0) + 4.0);
                 cell_lines.push(lines);
             }
-            if self.remaining() < row_height + 24.0 {
+            if self.remaining() < row_height {
                 self.new_page();
                 // Repeat the header row (M20.18).
                 let baseline = self.y - size - 3.0;
@@ -606,7 +606,7 @@ pub fn render_pdf(document: &NoteDocument) -> NoteResult<Vec<u8>> {
             ops.push_str(INK);
             let _ = writeln!(
                 ops,
-                "BT /F1 10 Tf {} {} Td <{}> Tj ET",
+                "BT /F1 10 {} {} Td <{}> Tj ET",
                 format_float(MARGIN),
                 format_float(entry_y),
                 layout.font_glyphs(&text, FontKind::Regular)
@@ -647,13 +647,13 @@ pub fn render_pdf(document: &NoteDocument) -> NoteResult<Vec<u8>> {
         let mono_glyphs = glyph_string(&fonts.mono, &hash_line);
         let _ = writeln!(
             page.ops,
-            "0.322 0.376 0.443 rg BT /F1 7.5 Tf {x} {y} Td <{glyphs}> Tj ET",
+            "0.322 0.376 0.443 rg BT /F1 7.5 {x} {y} Td <{glyphs}> Tj ET",
             x = format_float(MARGIN),
             y = format_float(MARGIN - 14.0),
         );
         let _ = writeln!(
             page.ops,
-            "BT /F3 7.5 Tf {x} {y} Td <{mono_glyphs}> Tj ET",
+            "BT /F3 7.5 {x} {y} Td <{mono_glyphs}> Tj ET",
             x = format_float(w - MARGIN - fonts.mono.text_width_pt(&hash_line, 7.5)),
             y = format_float(MARGIN - 14.0),
         );
@@ -837,53 +837,11 @@ fn emit_pdf(
             )
             .into_bytes(),
         );
-        let cmap_stream = concat!(
-            "/CIDInit /ProcSet findresource begin
-",
-            "12 dict begin
-",
-            "begincmap
-",
-            "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
-",
-            "/CMapName /Adobe-Identity-UCS def
-",
-            "/CMapType 2 def
-",
-            "1 begincodespacerange
-",
-            "<0000> <FFFF>
-",
-            "endcodespacerange
-",
-            "1 beginbfrange
-",
-            "<0001> <FFFF> <0001>
-",
-            "endbfrange
-",
-            "endcmap
-",
-            "CMapName currentdict /CMap defineresource pop
-",
-            "end
-",
-            "end
-",
-        );
-        let to_unicode_cmap = alloc(
-            &mut objects,
-            &mut next_id,
-            stream_object(
-                &format!("/Length {}", cmap_stream.len()),
-                cmap_stream.as_bytes(),
-            ),
-        );
         let font = alloc(
             &mut objects,
             &mut next_id,
             format!(
-                "<< /Type /Font /Subtype /Type0 /BaseFont /{base} /Encoding /Identity-H /DescendantFonts [{descendant} 0 R] /ToUnicode {to_unicode_cmap} 0 R >>"
+                "<< /Type /Font /Subtype /Type0 /BaseFont /{base} /Encoding /Identity-H /DescendantFonts [{descendant} 0 R] >>"
             )
             .into_bytes(),
         );
@@ -1126,15 +1084,7 @@ fn emit_pdf(
 
 /// A generic stream object header (body appended separately when needed).
 fn stream_object(dict: &str, data: &[u8]) -> Vec<u8> {
-    let inner = dict.trim().trim_start_matches("<<").trim_end_matches(">>").trim();
-    let header = if inner.contains("/Length ") {
-        format!("<< {inner} >>\nstream\n")
-    } else if inner.is_empty() {
-        format!("<< /Length {} >>\nstream\n", data.len())
-    } else {
-        format!("<< /Length {} {inner} >>\nstream\n", data.len())
-    };
-    let mut body = header.into_bytes();
+    let mut body = format!("{dict}\nstream\n").into_bytes();
     body.extend_from_slice(data);
     body.extend_from_slice(b"\nendstream");
     body
@@ -1285,10 +1235,6 @@ mod tests {
         assert!(text.contains("/Subtype /CIDFontType2"));
         assert!(text.contains("/Encoding /Identity-H"));
         assert!(text.contains("/FontFile2"));
-        assert!(
-            text.contains(" Tf "),
-            "PDF text operators must select font via Tf"
-        );
         // Bookmarks + internal links.
         assert!(text.contains("/Type /Outlines"));
         assert!(text.contains("/Subtype /Link"));

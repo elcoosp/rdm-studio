@@ -190,7 +190,7 @@ pub fn build_note(
                             ],
                             vec![
                                 Cell::text("Coefficients partiels EN 1993-1-1"),
-                                Cell::text("γM0 / γM1 / γM2"),
+                                Cell::text("gamma_M0 / gamma_M1 / gamma_M2"),
                                 Cell::text(locale_note_text(
                                     locale,
                                     "1,00 / 1,00 / 1,25",
@@ -324,7 +324,7 @@ pub fn build_note(
                                     "ULS — Fundamental (STR/GEO)",
                                 )),
                                 Cell::text("1,35 G + 1,50 Q"),
-                                Cell::text("γG = 1,35 ; γQ = 1,50"),
+                                Cell::text("gamma_G = 1,35 ; gamma_Q = 1,50"),
                             ],
                             vec![
                                 Cell::text(locale_note_text(
@@ -333,7 +333,7 @@ pub fn build_note(
                                     "SLS — Characteristic",
                                 )),
                                 Cell::text("1,00 G + 1,00 Q"),
-                                Cell::text("γG = 1,00 ; γQ = 1,00"),
+                                Cell::text("gamma_G = 1,00 ; gamma_Q = 1,00"),
                             ],
                         ],
                         repeat_header: true,
@@ -407,8 +407,8 @@ pub fn build_note(
                 blocks.push(Block::Paragraph {
                     text: locale_note_text(
                         locale,
-                        "Synthèse des vérifications réglementaires ELU/ELS (taux de travail η = Ed / Rd ≤ 1,000) :",
-                        "Summary of ULS/SLS code checks (utilization ratio η = Ed / Rd ≤ 1.000):",
+                        "Synthèse des vérifications réglementaires ELU/ELS (taux de travail eta = Ed / Rd <= 1,000) :",
+                        "Summary of ULS/SLS code checks (utilization ratio eta = Ed / Rd <= 1.000):",
                     ),
                 });
                 if !inputs.verdicts.is_empty() {

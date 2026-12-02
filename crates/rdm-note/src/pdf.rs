@@ -261,7 +261,7 @@ impl<'a> Layout<'a> {
                 row_height = row_height.max(lines.len() as f64 * (size + 3.0) + 4.0);
                 cell_lines.push(lines);
             }
-            if self.remaining() < row_height {
+            if self.remaining() < row_height + 24.0 {
                 self.new_page();
                 // Repeat the header row (M20.18).
                 let baseline = self.y - size - 3.0;

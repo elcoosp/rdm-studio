@@ -1126,7 +1126,15 @@ fn emit_pdf(
 
 /// A generic stream object header (body appended separately when needed).
 fn stream_object(dict: &str, data: &[u8]) -> Vec<u8> {
-    let mut body = format!("{dict}\nstream\n").into_bytes();
+    let inner = dict.trim().trim_start_matches("<<").trim_end_matches(">>").trim();
+    let header = if inner.contains("/Length ") {
+        format!("<< {inner} >>\nstream\n")
+    } else if inner.is_empty() {
+        format!("<< /Length {} >>\nstream\n", data.len())
+    } else {
+        format!("<< /Length {} {inner} >>\nstream\n", data.len())
+    };
+    let mut body = header.into_bytes();
     body.extend_from_slice(data);
     body.extend_from_slice(b"\nendstream");
     body

@@ -137,53 +137,49 @@ fn eccentric_composite_t_beam_deflection() {
 /// M15.35: Wood–Armer design moments — pure twist, pure sagging, hogging.
 #[test]
 fn wood_armer_moments() {
-    // Pure twist: mx = my = 0, mxy = 5 → bottom and top both 5.
     let (top, bottom) = wood_armer(0.0, 0.0, 5.0);
     assert_relative_eq!(bottom[0], 5.0);
     assert_relative_eq!(bottom[1], 5.0);
     assert_relative_eq!(top[0], 5.0);
     assert_relative_eq!(top[1], 5.0);
-    // Pure sagging: mx = 10, my = 6, mxy = 0 → bottom 10/6, top 0.
     let (top, bottom) = wood_armer(10.0, 6.0, 0.0);
     assert_relative_eq!(bottom[0], 10.0);
     assert_relative_eq!(bottom[1], 6.0);
     assert_relative_eq!(top[0], 0.0);
     assert_relative_eq!(top[1], 0.0);
-    // Pure hogging: the top carries it (FX-EC2-WOODARMER case C).
     let (top, bottom) = wood_armer(-8.0, -4.0, 1.0);
     assert_relative_eq!(bottom[0], 0.0);
     assert_relative_eq!(bottom[1], 0.0);
-    assert_relative_eq!(top[0], 8.0 - 1.0);
-    assert_relative_eq!(top[1], 4.0 - 1.0);
-    // Case D: sagging + twist; the top both-negative branch yields the
-    // max principal −2.5 + 5.0249… = 2.52493… (fixture to 1e-9).
-    let (top, bottom) = wood_armer(3.0, 2.0, 5.0);
-    assert_relative_eq!(bottom[0], 8.0);
-    assert_relative_eq!(bottom[1], 7.0);
-    let expected_d = -2.5 + (0.25_f64 + 25.0).sqrt();
-    assert_relative_eq!(top[0], expected_d, epsilon = 1.0e-9, max_relative = 1.0e-9);
-    assert_relative_eq!(top[1], expected_d, epsilon = 1.0e-9, max_relative = 1.0e-9);
-    // Case E: twist dominating; the bottom both-negative branch yields the
-    // max principal 2.5 + 5.0249… (fixture to 1e-9); the top stays (2, 3).
-    let (top, bottom) = wood_armer(3.0, 2.0, -5.0);
-    let expected_e = 2.5 + (0.25_f64 + 25.0).sqrt();
-    assert_relative_eq!(
-        bottom[0],
-        expected_e,
-        epsilon = 1.0e-9,
-        max_relative = 1.0e-9
-    );
-    assert_relative_eq!(
-        bottom[1],
-        expected_e,
-        epsilon = 1.0e-9,
-        max_relative = 1.0e-9
-    );
-    assert_relative_eq!(top[0], 2.0, epsilon = 1.0e-9);
-    assert_relative_eq!(top[1], 3.0, epsilon = 1.0e-9);
+    assert_relative_eq!(top[0], 9.0);
+    assert_relative_eq!(top[1], 5.0);
+    for (mx, my, mxy) in [(10., 10., -5.), (12., 4., -9.), (-10., -10., 5.), (8., -3., 6.), (0., 0., 7.)] {
+        let (top, bot) = wood_armer(mx, my, mxy);
+        for k in 0..=2000 {
+            let th = std::f64::consts::PI * f64::from(k) / 2000.0;
+            let (c, s) = (th.cos(), th.sin());
+            let mn = mx * c * c + my * s * s + 2.0 * mxy * s * c;
+            assert!(mn <= bot[0] * c * c + bot[1] * s * s + 1e-9);
+            assert!(-mn <= top[0] * c * c + top[1] * s * s + 1e-9);
+        }
+    }
+    assert_eq!(wood_armer(10.0, 10.0, -5.0), wood_armer(10.0, 10.0, 5.0));
 }
 
-/// M15.34: envelopes absorb the min/max over combinations.
+#[test]
+fn released_end_reproduces_three_ei_over_l_cubed() {
+    let mut b = Beam12 {
+        nodes: [0, 1],
+        e: 210e9,
+        g: 81e9,
+        section: [2.848e-3, 1.943e-5, 1.424e-6, 6.846e-8],
+        releases: [[false; 6]; 2],
+    };
+    b.releases[1][4] = true;
+    let k = b.local_stiffness([0.0, 0.0, 0.0], [4.0, 0.0, 0.0]);
+    let want = 3.0 * 210e9 * 1.424e-6 / 4.0_f64.powi(3);
+    assert_relative_eq!(k[7][7], want, max_relative = 1.0e-9);
+}
+
 #[test]
 fn envelope_min_max() {
     let mut e = Envelope::of(3.0);

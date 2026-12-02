@@ -42,7 +42,6 @@ const modalSizes = {
   full: "h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] rounded-lg",
 };
 
-
 class ModalErrorBoundary extends Component<
   { children: ReactNode; onClose: () => void },
   { error: Error | null }
@@ -82,12 +81,7 @@ class ModalErrorBoundary extends Component<
             >
               Réessayer
             </Button>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={this.props.onClose}
-            >
+            <Button type="button" variant="primary" size="sm" onClick={this.props.onClose}>
               Fermer l&apos;outil
             </Button>
           </div>
@@ -199,14 +193,7 @@ export function StudioModal({
 }
 
 /** Surface tones (DESIGN.md §2 daylight surfaces + status tones). */
-export type SurfaceTone =
-  | "panel"
-  | "canvas"
-  | "subtle"
-  | "accent"
-  | "pass"
-  | "warn"
-  | "fail";
+export type SurfaceTone = "panel" | "canvas" | "subtle" | "accent" | "pass" | "warn" | "fail";
 
 const surfaceTones: Record<SurfaceTone, string> = {
   panel: "bg-panel border-hairline",
@@ -304,9 +291,7 @@ export function KpiTile({
         "rounded-sm",
       )}
     >
-      <div className="text-caption uppercase tracking-wide text-ink-muted">
-        {label}
-      </div>
+      <div className="text-caption uppercase tracking-wide text-ink-muted">{label}</div>
       <div
         className={cn(
           "font-data tabular-nums leading-tight",
@@ -315,9 +300,7 @@ export function KpiTile({
         )}
       >
         {formatKpiValue(value, precision)}
-        {unit !== undefined && (
-          <span className="ml-1 text-caption text-ink-muted">{unit}</span>
-        )}
+        {unit !== undefined && <span className="ml-1 text-caption text-ink-muted">{unit}</span>}
       </div>
     </div>
   );
@@ -383,10 +366,7 @@ export function InspectorSection({
           {collapsible && (
             <svg
               viewBox="0 0 24 24"
-              className={cn(
-                "h-3.5 w-3.5 text-ink-muted transition-transform",
-                open && "rotate-90",
-              )}
+              className={cn("h-3.5 w-3.5 text-ink-muted transition-transform", open && "rotate-90")}
               aria-hidden="true"
             >
               <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.5" fill="none" />
@@ -602,11 +582,7 @@ export function SvgDiagramFrame({
   children: ReactNode;
 }) {
   return (
-    <figure
-      data-testid={testId}
-      className="border border-hairline bg-panel"
-      style={{ minHeight }}
-    >
+    <figure data-testid={testId} className="border border-hairline bg-panel" style={{ minHeight }}>
       {(title !== undefined || actions !== undefined) && (
         <figcaption className="flex items-center justify-between gap-2 border-b border-hairline px-3 py-2">
           <div className="min-w-0">
@@ -642,7 +618,12 @@ const exportIcons: Record<ExportFormat, ReactNode> = {
   ),
   json: (
     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-      <path d="M9 4H6v6l-2 2 2 2v6h3M15 4h3v6l2 2-2 2v6h-3" stroke="currentColor" strokeWidth="1.5" fill="none" />
+      <path
+        d="M9 4H6v6l-2 2 2 2v6h3M15 4h3v6l2 2-2 2v6h-3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        fill="none"
+      />
     </svg>
   ),
   csv: (
@@ -652,7 +633,15 @@ const exportIcons: Record<ExportFormat, ReactNode> = {
   ),
   dxf: (
     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-      <rect x="4" y="4" width="16" height="16" stroke="currentColor" strokeWidth="1.5" fill="none" />
+      <rect
+        x="4"
+        y="4"
+        width="16"
+        height="16"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        fill="none"
+      />
       <path d="M4 4l16 16" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   ),
@@ -699,4 +688,3 @@ export function ExportActionButton({
     </Button>
   );
 }
-

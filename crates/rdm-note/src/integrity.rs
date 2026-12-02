@@ -21,10 +21,18 @@ pub fn extract_docx_repro_stamp(docx_bytes: &[u8]) -> Option<String> {
 }
 
 /// Extracts the model hash from a PDF (XMP `RdmModelHash=` keyword).
+/// A second marker means a fake comment was prepended to spoof the
+/// fingerprint — rejected outright (`None`).
 #[must_use]
 pub fn extract_pdf_model_hash(pdf_bytes: &[u8]) -> Option<String> {
     let text = String::from_utf8_lossy(pdf_bytes);
-    let start = text.find("RdmModelHash=")? + "RdmModelHash=".len();
+    let marker = "RdmModelHash=";
+    let first = text.find(marker)?;
+    let start = first + marker.len();
+    // A duplicate marker anywhere after the first is a spoofing attempt.
+    if text[start..].contains(marker) {
+        return None;
+    }
     let rest = &text[start..];
     let end = rest.find([';', '<', '>', '\n']).unwrap_or(rest.len());
     let value = rest[..end].trim();
@@ -56,8 +64,13 @@ pub fn verify_note(document_bytes: &[u8], project_model_hash: &str) -> NoteResul
 }
 
 /// Reads one file out of the STORE zip (the DOCX engine's own format).
+/// Untrusted `name_len` / `extra_len` / `compressed_size` are bounds-checked
+/// before any slice (no WASM-reachable panic); a duplicate entry of the
+/// requested name (e.g. two `docProps/custom.xml`) is rejected so a fake
+/// comment cannot be prepended to spoof verification.
 fn extract_zip_entry(zip: &[u8], name: &str) -> Option<String> {
     let mut cursor = 0usize;
+    let mut found: Option<String> = None;
     while cursor + 30 <= zip.len() {
         let signature = u32::from_le_bytes([
             zip[cursor],
@@ -76,17 +89,29 @@ fn extract_zip_entry(zip: &[u8], name: &str) -> Option<String> {
             zip[cursor + 20],
             zip[cursor + 21],
         ]) as usize;
-        let entry_name =
-            String::from_utf8_lossy(&zip[cursor + 30..(cursor + 30 + name_len).min(zip.len())])
-                .into_owned();
-        let data_start = cursor + 30 + name_len + extra_len;
-        let data_end = (data_start + compressed_size).min(zip.len());
+        let name_end = cursor.checked_add(30)?.checked_add(name_len)?;
+        if name_end > zip.len() {
+            return None;
+        }
+        let entry_name = String::from_utf8_lossy(&zip[cursor + 30..name_end]).into_owned();
+        let data_start = cursor
+            .checked_add(30)?
+            .checked_add(name_len)?
+            .checked_add(extra_len)?;
+        let data_end = data_start.checked_add(compressed_size)?;
+        if data_start > data_end || data_end > zip.len() {
+            return None;
+        }
         if entry_name == name {
-            return Some(String::from_utf8_lossy(&zip[data_start..data_end]).into_owned());
+            if found.is_some() {
+                // Duplicate entry — ambiguous, reject.
+                return None;
+            }
+            found = Some(String::from_utf8_lossy(&zip[data_start..data_end]).into_owned());
         }
         cursor = data_end;
     }
-    None
+    found
 }
 
 /// Reads `<property name="X" ...><vt:lpwstr>VALUE</vt:lpwstr>` values.

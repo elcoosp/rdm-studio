@@ -100,7 +100,7 @@ function formatLoadDescription(ld: ProjectData["structure"]["loads"][number], is
 
 function formatSupportDofs(sp: ProjectData["structure"]["supports"][number]): string {
   const dofNames = ["Ux", "Uy", "Uz", "Rx", "Ry", "Rz"] as const;
-  const flags = [sp.ux, sp.uy, sp.uz, sp.rx, sp.ry, sp.rz];
+  const flags = sp.locked_dofs;
   const active = dofNames.filter((_, idx) => Boolean(flags[idx]));
   return `N${sp.node_id} (${active.length > 0 ? active.join(", ") : "Ux, Uy, Uz"})`;
 }
@@ -237,7 +237,7 @@ export function renderBetBody(
           ? row([
               { text: "QM", w: "56px", extra: "font-weight: 600; color: #1D4ED8;" },
               { text: L("Convoi", "Moving"), w: "96px" },
-              { text: esc(`${req.movingEnvelope.trainLabel} (P${req.movingEnvelope.beamId}) : My,max = ${fmt(req.movingEnvelope.envelope.m_max / 1000, 2)} kN·m, Vz,max = ${fmt(req.movingEnvelope.envelope.v_max / 1000, 2)} kN`) },
+              { text: esc(`${req.movingEnvelope.trainLabel} (P${req.movingEnvelope.beamId}) : My,max = ${fmt(req.movingEnvelope.envelope.my_max / 1000, 2)} kN·m, Vz,max = ${fmt(req.movingEnvelope.envelope.vz_max / 1000, 2)} kN`) },
           ])
           : "";
           return `<div style="${SEC_PAGE}"><span style="${H2}">${idx}. ${L("Actions (EN 1990 / EN 1991)", "Actions (EN 1990 / EN 1991)")}</span>${row([{ text: L("Cas", "Case"), w: "56px" }, { text: L("Nature", "Category"), w: "96px" }, { text: L("Description & intensité", "Description & Intensity") }], true)}${row([{ text: "G", w: "56px", extra: "font-weight: 600;" }, { text: L("Permanente", "Permanent"), w: "96px" }, { text: `${L("Poids propre automatique des profilés acier (rho = 7 850 kg/m3)", "Automatic steel self-weight (rho = 7,850 kg/m3)")} : ${caseG ? L("inclus", "included") : L("non inclus", "excluded")}` }])}${loadRows}${convoyRow}${freeText(id)}</div>`;
@@ -322,7 +322,7 @@ export function renderBetBody(
         case "assemblages": {
           const conn = req.connectionCheck;
           const body = conn
-          ? `<span style="${MONO_TXT}">${esc(conn.beamLabel)} — ${L("Taux max assemblage", "Max connection ratio")} : eta = ${fmt(conn.result.governing_ratio, 3)}</span>`
+          ? `<span style="${MONO_TXT}">${esc(conn.beamLabel)} — ${L("Taux max assemblage", "Max connection ratio")} : eta = ${fmt(conn.result.utilization, 3)}</span>`
           : `<span style="${BODY_TXT} padding: 4px 10px; background: #F8FAFC; border-radius: 4px;">${L("Vérification des assemblages boulonnés (classe 8.8 / 10.9) et soudés (cordons d'angle a >= 4 mm) selon l'EN 1993-1-8 : cisaillement des boulons (§3.6.1), pression diamétrale, résistance des platines d'about (§6.2.6) et rigidité rotationnelle.", "Bolted (grade 8.8 / 10.9) and fillet-welded (a >= 4 mm) connection checks per EN 1993-1-8: bolt shear resistance (§3.6.1), bearing resistance, end-plate bending (§6.2.6) and rotational stiffness.")}</span>`;
           return `<div style="${SEC}"><span style="${H2}">${idx}. ${L("Assemblages (EN 1993-1-8)", "Connections (EN 1993-1-8)")}</span>${body}${freeText(id)}</div>`;
         }

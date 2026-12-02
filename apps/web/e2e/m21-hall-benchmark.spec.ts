@@ -14,7 +14,7 @@ test("M21.38 — 24 m duopitch hall built from scripted input in ≤ 90 s", asyn
   page,
 }, testInfo) => {
   test.setTimeout(120_000);
-  await page.goto("/studio/geometry");
+  await page.goto("/geometry");
   await page.waitForSelector('[data-testid="m21-command-input"]', {
     timeout: 30_000,
   });

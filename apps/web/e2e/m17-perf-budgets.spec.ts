@@ -20,7 +20,7 @@ test("blank project → first solved portal ≤ 2 s (CI waiver under 4-worker lo
   await page
     .locator(`[data-testid="${TEST_IDS.solveFault}"], [data-testid="${TEST_IDS.resultsRail}"], [data-testid="${TEST_IDS.combinationSelector}"]`)
     .first()
-    .waitFor({ timeout: 3000 });
+    .waitFor({ timeout: budgetMs });
   const dt = Date.now() - t0;
 expect(dt, "portal budget (multi-worker waiver; hardware budget 2 s)").toBeLessThan(budgetMs);
 });

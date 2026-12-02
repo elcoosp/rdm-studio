@@ -167,14 +167,13 @@ pub fn heat_unprotected(
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for non-positive protection.
 pub fn heat_protected(
-    exposure: &Exposure,
+    _exposure: &Exposure,
     protection: &Protection,
     minutes_limit: f64,
 ) -> Result<Vec<(f64, f64)>, Ec3Error> {
     if protection.d_p <= 0.0 || protection.lambda_p <= 0.0 || protection.a_p_over_v <= 0.0 {
         return Err(Ec3Error::CheckUnavailable(
-            "the insulation needs positive conductivity, thickness and section factor"
-                .to_owned(),
+            "the insulation needs positive conductivity, thickness and section factor".to_owned(),
         ));
     }
     let phi = protection.phi_factor();
@@ -335,8 +334,12 @@ mod tests {
             prot["phi_factor"].as_f64().expect("phi"),
             max_relative = 2e-4
         );
-        let protected = fire_check(&exposure, Some(&protection), expected["mu0"].as_f64().expect("mu0"))
-            .expect("protected check");
+        let protected = fire_check(
+            &exposure,
+            Some(&protection),
+            expected["mu0"].as_f64().expect("mu0"),
+        )
+        .expect("protected check");
         let want60 = expected["theta_protected_60_C"].as_f64().expect("th60");
         assert_relative_eq!(protected.theta_60, want60, epsilon = want60.abs() * 0.05);
     }
@@ -352,7 +355,10 @@ mod tests {
     #[test]
     fn fire_combination_label_lists_the_cases() {
         let comb = fire_combination(&["Q_exploitation", "S_neige"], &[0.3, 0.0]);
-        assert!(comb.label.contains("0,30 Q_exploitation".replace(',', ".").as_str()));
+        assert!(
+            comb.label
+                .contains("0,30 Q_exploitation".replace(',', ".").as_str())
+        );
         assert!(comb.label.contains("S_neige"));
         assert_abs_diff_eq!(comb.gamma_g, 1.0, epsilon = 1e-12);
     }

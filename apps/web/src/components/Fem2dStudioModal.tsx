@@ -40,13 +40,7 @@ const MATERIALS: Record<string, { e: number; nu: number }> = {
 };
 
 /** The 5-tier thermal spectrum (cobalt → cyan → emerald → amber → crimson). */
-const FRINGE_TIERS = [
-  "var(--color-accent)",
-  "#0891B2",
-  "var(--color-svg-ok)",
-  "var(--color-svg-warn)",
-  "var(--color-svg-danger)",
-];
+const FRINGE_TIERS = ["var(--color-accent)", "#0891B2", "var(--color-svg-ok)", "var(--color-svg-warn)", "var(--color-svg-danger)"];
 
 interface PresetDef {
   id: string;
@@ -170,10 +164,7 @@ function fieldsFor(theory: Theory): { value: string; label: string; slot: number
 /** Fringe tier color for a normalized value in [0, 1]. */
 function tierColor(v: number): string {
   const clamped = Math.min(1, Math.max(0, v));
-  return (
-    FRINGE_TIERS[Math.min(FRINGE_TIERS.length - 1, Math.floor(clamped * 5))] ??
-    "var(--color-svg-ok)"
-  );
+  return FRINGE_TIERS[Math.min(FRINGE_TIERS.length - 1, Math.floor(clamped * 5))] ?? "var(--color-svg-ok)";
 }
 
 interface Fem2dSpecPayload {
@@ -377,361 +368,368 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
       testId="fem2d-studio"
     >
       <div className="flex h-[600px] max-h-[78vh]">
-        {/* Left column: presets, theory, geometry, material, edges, loads. */}
-        <aside className="flex w-full flex-col gap-3 border-b border-hairline bg-canvas/60 px-4 py-3 md:w-[300px] md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
-          <div className="flex flex-col gap-1">
-            <span className="font-data text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              {t`Préconfigurations`}
-            </span>
-            <SelectRoot
-              value={presetId}
-              onValueChange={(v) => {
-                if (v !== null) {
-                  setPresetId(v);
-                }
-              }}
-            >
-              <SelectTrigger className="h-8 text-[12px]" data-testid="fem2d-preset">
-                <span className="min-w-0 truncate">
-                  {PRESETS.find((p) => p.id === presetId)?.label ?? presetId}
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                {PRESETS.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </SelectRoot>
-          </div>
-          <SegmentedControl
-            value={theory}
-            onValueChange={(v) => setTheory(v as Theory)}
-            options={THEORY_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-            data-testid="fem2d-theory"
-          />
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
-              {t`Largeur a (mm)`}
-              <Input
-                type="number"
-                className="h-8 text-[12px]"
-                value={dims.aMm}
-                min={20}
-                data-testid="fem2d-dim-a"
-                onChange={(e) => setDims((d) => ({ ...d, aMm: Number(e.target.value) }))}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
-              {t`Hauteur b (mm)`}
-              <Input
-                type="number"
-                className="h-8 text-[12px]"
-                value={dims.bMm}
-                min={20}
-                data-testid="fem2d-dim-b"
-                onChange={(e) => setDims((d) => ({ ...d, bMm: Number(e.target.value) }))}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
-              {t`Ø trou (mm, 0 = sans)`}
-              <Input
-                type="number"
-                className="h-8 text-[12px]"
-                value={dims.holeMm}
-                min={0}
-                data-testid="fem2d-dim-hole"
-                onChange={(e) => setDims((d) => ({ ...d, holeMm: Number(e.target.value) }))}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
-              {t`Épaisseur t (mm)`}
-              <Input
-                type="number"
-                className="h-8 text-[12px]"
-                value={tMm}
-                min={1}
-                data-testid="fem2d-thickness"
-                onChange={(e) => setTMm(Number(e.target.value))}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
-              {t`Maillage h_max (mm)`}
-              <Input
-                type="number"
-                className="h-8 text-[12px]"
-                value={hMaxMm}
-                min={1}
-                data-testid="fem2d-hmax"
-                onChange={(e) => setHMaxMm(Number(e.target.value))}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
-              {t`Matériau`}
+          {/* Left column: presets, theory, geometry, material, edges, loads. */}
+          <aside className="flex w-full flex-col gap-3 border-b border-hairline bg-canvas/60 px-4 py-3 md:w-[300px] md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
+            <div className="flex flex-col gap-1">
+              <span className="font-data text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                {t`Préconfigurations`}
+              </span>
               <SelectRoot
-                value={material}
+                value={presetId}
                 onValueChange={(v) => {
                   if (v !== null) {
-                    setMaterial(v);
+                    setPresetId(v);
                   }
                 }}
               >
-                <SelectTrigger className="h-8 text-[12px]" data-testid="fem2d-material">
-                  <span className="min-w-0 truncate">{material}</span>
+                <SelectTrigger className="h-8 text-[12px]" data-testid="fem2d-preset">
+                  <span className="min-w-0 truncate">
+                    {PRESETS.find((p) => p.id === presetId)?.label ?? presetId}
+                  </span>
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.keys(MATERIALS).map((m) => (
-                    <SelectItem key={m} value={m}>
-                      {m}
+                  {PRESETS.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </SelectRoot>
-            </label>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="font-data text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              {t`Appuis de bord (Sud · Est · Nord · Ouest)`}
-            </span>
-            <div className="grid grid-cols-2 gap-2">
-              {(["Sud", "Est", "Nord", "Ouest"] as const).map((side, idx) => (
-                <label key={side} className="flex flex-col gap-1 text-[10px] text-ink-secondary">
-                  {side}
-                  <SelectRoot
-                    value={edges[idx]}
-                    onValueChange={(v) => {
-                      setEdges((prev) => {
-                        const next = [...prev] as [EdgeKind, EdgeKind, EdgeKind, EdgeKind];
-                        next[idx] = v as EdgeKind;
-                        return next;
-                      });
-                    }}
-                  >
-                    <SelectTrigger className="h-7 text-[11px]" data-testid={`fem2d-edge-${idx}`}>
-                      <span className="min-w-0 truncate">
-                        {EDGE_OPTIONS.find((o) => o.value === edges[idx])?.label ?? edges[idx]}
-                      </span>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EDGE_OPTIONS.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          {o.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </SelectRoot>
-                </label>
-              ))}
             </div>
-          </div>
-          <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
-            {theory === "plate_bending"
-              ? preset.id === "baseplate"
-                ? t`Charge ponctuelle Fz (kN)`
-                : t`Pression répartie q (kPa)`
-              : t`Champ de charge (kN ou MPa)`}
-            <Input
-              type="number"
-              className="h-8 text-[12px]"
-              value={loadKn}
-              data-testid="fem2d-load"
-              onChange={(e) => setLoadKn(Number(e.target.value))}
+            <SegmentedControl
+              value={theory}
+              onValueChange={(v) => setTheory(v as Theory)}
+              options={THEORY_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+              data-testid="fem2d-theory"
             />
-          </label>
-          <div className="mt-auto flex flex-col gap-2 border-t border-hairline pt-3">
-            <label className="flex items-center justify-between text-[12px] text-ink-secondary">
-              <Trans>Maillage (wireframe)</Trans>
-              <Switch
-                checked={wireframe}
-                onCheckedChange={setWireframe}
-                data-testid="fem2d-wireframe"
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
+                {t`Largeur a (mm)`}
+                <Input
+                  type="number"
+                  className="h-8 text-[12px]"
+                  value={dims.aMm}
+                  min={20}
+                  data-testid="fem2d-dim-a"
+                  onChange={(e) => setDims((d) => ({ ...d, aMm: Number(e.target.value) }))}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
+                {t`Hauteur b (mm)`}
+                <Input
+                  type="number"
+                  className="h-8 text-[12px]"
+                  value={dims.bMm}
+                  min={20}
+                  data-testid="fem2d-dim-b"
+                  onChange={(e) => setDims((d) => ({ ...d, bMm: Number(e.target.value) }))}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
+                {t`Ø trou (mm, 0 = sans)`}
+                <Input
+                  type="number"
+                  className="h-8 text-[12px]"
+                  value={dims.holeMm}
+                  min={0}
+                  data-testid="fem2d-dim-hole"
+                  onChange={(e) => setDims((d) => ({ ...d, holeMm: Number(e.target.value) }))}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
+                {t`Épaisseur t (mm)`}
+                <Input
+                  type="number"
+                  className="h-8 text-[12px]"
+                  value={tMm}
+                  min={1}
+                  data-testid="fem2d-thickness"
+                  onChange={(e) => setTMm(Number(e.target.value))}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
+                {t`Maillage h_max (mm)`}
+                <Input
+                  type="number"
+                  className="h-8 text-[12px]"
+                  value={hMaxMm}
+                  min={1}
+                  data-testid="fem2d-hmax"
+                  onChange={(e) => setHMaxMm(Number(e.target.value))}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
+                {t`Matériau`}
+                <SelectRoot
+                  value={material}
+                  onValueChange={(v) => {
+                    if (v !== null) {
+                      setMaterial(v);
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-8 text-[12px]" data-testid="fem2d-material">
+                    <span className="min-w-0 truncate">{material}</span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.keys(MATERIALS).map((m) => (
+                      <SelectItem key={m} value={m}>
+                        {m}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </SelectRoot>
+              </label>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="font-data text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                {t`Appuis de bord (Sud · Est · Nord · Ouest)`}
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {(["Sud", "Est", "Nord", "Ouest"] as const).map((side, idx) => (
+                  <label key={side} className="flex flex-col gap-1 text-[10px] text-ink-secondary">
+                    {side}
+                    <SelectRoot
+                      value={edges[idx]}
+                      onValueChange={(v) => {
+                        setEdges((prev) => {
+                          const next = [...prev] as [EdgeKind, EdgeKind, EdgeKind, EdgeKind];
+                          next[idx] = v as EdgeKind;
+                          return next;
+                        });
+                      }}
+                    >
+                      <SelectTrigger className="h-7 text-[11px]" data-testid={`fem2d-edge-${idx}`}>
+                        <span className="min-w-0 truncate">
+                          {EDGE_OPTIONS.find((o) => o.value === edges[idx])?.label ?? edges[idx]}
+                        </span>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {EDGE_OPTIONS.map((o) => (
+                          <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </SelectRoot>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <label className="flex flex-col gap-1 text-[11px] text-ink-secondary">
+              {theory === "plate_bending"
+                ? preset.id === "baseplate"
+                  ? t`Charge ponctuelle Fz (kN)`
+                  : t`Pression répartie q (kPa)`
+                : t`Champ de charge (kN ou MPa)`}
+              <Input
+                type="number"
+                className="h-8 text-[12px]"
+                value={loadKn}
+                data-testid="fem2d-load"
+                onChange={(e) => setLoadKn(Number(e.target.value))}
               />
             </label>
-            <label className="flex items-center justify-between text-[12px] text-ink-secondary">
-              <Trans>Croix de contraintes principales</Trans>
-              <Switch checked={crosses} onCheckedChange={setCrosses} data-testid="fem2d-crosses" />
-            </label>
-          </div>
-        </aside>
-        {/* Right column: fringe viewport + legend + telemetry. */}
-        <div className="relative flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-2 border-b border-hairline px-4 py-2">
-            <SelectRoot
-              value={activeField?.value}
-              onValueChange={(v) => {
-                if (v !== null) {
-                  setField(v);
-                }
-              }}
-            >
-              <SelectTrigger className="h-7 w-[220px] text-[12px]" data-testid="fem2d-field">
-                <span className="min-w-0 truncate">
-                  {fields.find((f) => f.value === activeField?.value)?.label ?? activeField?.value}
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                {fields.map((f) => (
-                  <SelectItem key={f.value} value={f.value}>
-                    {f.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </SelectRoot>
-            <span className="ml-auto font-data text-[11px] text-ink-muted">
-              {busy
-                ? t`Calcul en cours…`
-                : `${result?.telemetry.n_nodes ?? 0} nœuds · ${result?.telemetry.n_elements ?? 0} triangles`}
-            </span>
-          </div>
-          <div className="relative min-h-0 flex-1 bg-canvas" data-testid="fem2d-viewport">
-            {result !== null && bounds !== null && fringe !== null ? (
-              <svg
-                width="100%"
-                height="100%"
-                viewBox={`0 0 ${(bounds.maxX - bounds.minX) * 1e3} ${(bounds.maxY - bounds.minY) * 1e3}`}
-                preserveAspectRatio="xMidYMid meet"
+            <div className="mt-auto flex flex-col gap-2 border-t border-hairline pt-3">
+              <label className="flex items-center justify-between text-[12px] text-ink-secondary">
+                <Trans>Maillage (wireframe)</Trans>
+                <Switch
+                  checked={wireframe}
+                  onCheckedChange={setWireframe}
+                  data-testid="fem2d-wireframe"
+                />
+              </label>
+              <label className="flex items-center justify-between text-[12px] text-ink-secondary">
+                <Trans>Croix de contraintes principales</Trans>
+                <Switch
+                  checked={crosses}
+                  onCheckedChange={setCrosses}
+                  data-testid="fem2d-crosses"
+                />
+              </label>
+            </div>
+          </aside>
+          {/* Right column: fringe viewport + legend + telemetry. */}
+          <div className="relative flex min-w-0 flex-1 flex-col">
+            <div className="flex items-center gap-2 border-b border-hairline px-4 py-2">
+              <SelectRoot
+                value={activeField?.value}
+                onValueChange={(v) => {
+                  if (v !== null) {
+                    setField(v);
+                  }
+                }}
               >
-                {result.triangles.map((tri, k) => {
-                  const nodePx = (n: number): [number, number] => {
-                    const v = result.vertices[n] ?? [0, 0];
-                    const p = toSvg(v[0], v[1]) ?? [0, 0];
-                    return [p[0] * 1e3, p[1] * 1e3];
-                  };
-                  const nodeField = (n: number): number => {
-                    const row = result.nodal_fields[n] ?? [];
-                    return Math.abs(row[fringe.slot] ?? 0);
-                  };
-                  const pts = tri
-                    .map(nodePx)
-                    .map(([x, y]) => `${x},${y}`)
-                    .join(" ");
-                  const avg = tri.reduce((acc, n) => acc + nodeField(n), 0) / 3;
-                  const fill = tierColor(avg / fringe.max);
-                  return (
-                    <polygon
-                      key={k}
-                      points={pts}
-                      fill={fill}
-                      stroke={wireframe ? "rgba(255,255,255,0.55)" : "none"}
-                      strokeWidth={wireframe ? 6 : 0}
-                    />
-                  );
-                })}
-                {crosses && theory !== "plate_bending"
-                  ? result.vertices.map((v, n) => {
-                      const row = result.nodal_fields[n] ?? [];
-                      const s1 = row[1] ?? 0;
-                      const theta = row[3] ?? 0;
-                      const c = toSvg(v[0], v[1]);
-                      if (c === null) {
-                        return null;
-                      }
-                      const len = (Math.abs(s1) / Math.max(fringe.max, 1e-12)) * 0.018 * 1e3;
-                      const dx = Math.cos(theta) * len;
-                      const dy = -Math.sin(theta) * len;
-                      return (
-                        <g key={n} stroke="var(--color-ink-primary)" strokeWidth={5} opacity={0.7}>
-                          <line
-                            x1={c[0] * 1e3 - dx}
-                            y1={c[1] * 1e3 - dy}
-                            x2={c[0] * 1e3 + dx}
-                            y2={c[1] * 1e3 + dy}
-                          />
-                          <line
-                            x1={c[0] * 1e3 + dy}
-                            y1={c[1] * 1e3 - dx}
-                            x2={c[0] * 1e3 - dy}
-                            y2={c[1] * 1e3 + dx}
-                          />
-                        </g>
-                      );
-                    })
-                  : null}
-              </svg>
-            ) : (
-              <div className="flex h-full items-center justify-center text-[12px] text-ink-muted">
+                <SelectTrigger className="h-7 w-[220px] text-[12px]" data-testid="fem2d-field">
+                  <span className="min-w-0 truncate">
+                    {fields.find((f) => f.value === activeField?.value)?.label ??
+                      activeField?.value}
+                  </span>
+                </SelectTrigger>
+                <SelectContent>
+                  {fields.map((f) => (
+                    <SelectItem key={f.value} value={f.value}>
+                      {f.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </SelectRoot>
+              <span className="ml-auto font-data text-[11px] text-ink-muted">
                 {busy
-                  ? t`Maillage & factorisation en cours…`
-                  : (error ?? t`Configurez la géométrie pour lancer le calcul.`)}
-              </div>
-            )}
-            {/* Legend colorbar (5-tier thermal spectrum). */}
-            <div
-              className="pointer-events-none absolute bottom-3 right-3 rounded-md border border-hairline bg-panel/95 p-2"
-              data-testid="fem2d-legend"
-            >
+                  ? t`Calcul en cours…`
+                  : `${result?.telemetry.n_nodes ?? 0} nœuds · ${result?.telemetry.n_elements ?? 0} triangles`}
+              </span>
+            </div>
+            <div className="relative min-h-0 flex-1 bg-canvas" data-testid="fem2d-viewport">
+              {result !== null && bounds !== null && fringe !== null ? (
+                <svg
+                  width="100%"
+                  height="100%"
+                  viewBox={`0 0 ${(bounds.maxX - bounds.minX) * 1e3} ${(bounds.maxY - bounds.minY) * 1e3}`}
+                  preserveAspectRatio="xMidYMid meet"
+                >
+                  {result.triangles.map((tri, k) => {
+                    const nodePx = (n: number): [number, number] => {
+                      const v = result.vertices[n] ?? [0, 0];
+                      const p = toSvg(v[0], v[1]) ?? [0, 0];
+                      return [p[0] * 1e3, p[1] * 1e3];
+                    };
+                    const nodeField = (n: number): number => {
+                      const row = result.nodal_fields[n] ?? [];
+                      return Math.abs(row[fringe.slot] ?? 0);
+                    };
+                    const pts = tri
+                      .map(nodePx)
+                      .map(([x, y]) => `${x},${y}`)
+                      .join(" ");
+                    const avg = tri.reduce((acc, n) => acc + nodeField(n), 0) / 3;
+                    const fill = tierColor(avg / fringe.max);
+                    return (
+                      <polygon
+                        key={k}
+                        points={pts}
+                        fill={fill}
+                        stroke={wireframe ? "rgba(255,255,255,0.55)" : "none"}
+                        strokeWidth={wireframe ? 6 : 0}
+                      />
+                    );
+                  })}
+                  {crosses && theory !== "plate_bending"
+                    ? result.vertices.map((v, n) => {
+                        const row = result.nodal_fields[n] ?? [];
+                        const s1 = row[1] ?? 0;
+                        const theta = row[3] ?? 0;
+                        const c = toSvg(v[0], v[1]);
+                        if (c === null) {
+                          return null;
+                        }
+                        const len = (Math.abs(s1) / Math.max(fringe.max, 1e-12)) * 0.018 * 1e3;
+                        const dx = Math.cos(theta) * len;
+                        const dy = -Math.sin(theta) * len;
+                        return (
+                          <g key={n} stroke="var(--color-ink-primary)" strokeWidth={5} opacity={0.7}>
+                            <line
+                              x1={c[0] * 1e3 - dx}
+                              y1={c[1] * 1e3 - dy}
+                              x2={c[0] * 1e3 + dx}
+                              y2={c[1] * 1e3 + dy}
+                            />
+                            <line
+                              x1={c[0] * 1e3 + dy}
+                              y1={c[1] * 1e3 - dx}
+                              x2={c[0] * 1e3 - dy}
+                              y2={c[1] * 1e3 + dx}
+                            />
+                          </g>
+                        );
+                      })
+                    : null}
+                </svg>
+              ) : (
+                <div className="flex h-full items-center justify-center text-[12px] text-ink-muted">
+                  {busy
+                    ? t`Maillage & factorisation en cours…`
+                    : (error ?? t`Configurez la géométrie pour lancer le calcul.`)}
+                </div>
+              )}
+              {/* Legend colorbar (5-tier thermal spectrum). */}
               <div
-                className="flex h-3 w-40 overflow-hidden rounded-sm"
-                data-testid="fem2d-legend-tiers"
+                className="pointer-events-none absolute bottom-3 right-3 rounded-md border border-hairline bg-panel/95 p-2"
+                data-testid="fem2d-legend"
               >
-                {FRINGE_TIERS.map((c) => (
-                  <span key={c} className="flex-1" style={{ background: c }} />
-                ))}
-              </div>
-              <div className="font-data flex justify-between text-[9px] text-ink-secondary">
-                <span>0</span>
-                <span>
-                  {fringe !== null ? `${displayValue(fringe.max)} ${activeField?.label ?? ""}` : ""}
-                </span>
+                <div
+                  className="flex h-3 w-40 overflow-hidden rounded-sm"
+                  data-testid="fem2d-legend-tiers"
+                >
+                  {FRINGE_TIERS.map((c) => (
+                    <span key={c} className="flex-1" style={{ background: c }} />
+                  ))}
+                </div>
+                <div className="font-data flex justify-between text-[9px] text-ink-secondary">
+                  <span>0</span>
+                  <span>
+                    {fringe !== null
+                      ? `${displayValue(fringe.max)} ${activeField?.label ?? ""}`
+                      : ""}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-          {/* Tabular telemetry readout. */}
-          <div className="border-t border-hairline px-4 py-2" data-testid="fem2d-telemetry">
-            {result !== null ? (
-              <table className="w-full text-[12px]">
-                <tbody>
-                  <tr className="border-b border-hairline">
-                    <td className="py-0.5 pr-3 text-ink-secondary">
-                      <Trans>Déplacement crête u_max</Trans>
-                    </td>
-                    <td className="py-0.5 font-data font-medium">
-                      {theory === "plate_bending"
-                        ? fmtLen(result.telemetry.u_max)
-                        : fmtLen(result.telemetry.u_max)}
-                    </td>
-                    <td className="py-0.5 pr-3 text-ink-secondary">
-                      {theory === "plate_bending" ? (
-                        <Trans>Moment crête m_max</Trans>
-                      ) : (
-                        <Trans>Von Mises crête σvM,max</Trans>
-                      )}
-                    </td>
-                    <td className="py-0.5 font-data font-medium">
-                      {theory === "plate_bending"
-                        ? `${result.telemetry.m_max.toFixed(2)} N·m/m`
-                        : `${(result.telemetry.sigma_vm_max / 1e6).toFixed(2)} MPa`}
-                    </td>
-                    <td className="py-0.5 pr-3 text-ink-secondary">
-                      {/* serde_wasm_bindgen maps Option::None to undefined
+            {/* Tabular telemetry readout. */}
+            <div className="border-t border-hairline px-4 py-2" data-testid="fem2d-telemetry">
+              {result !== null ? (
+                <table className="w-full text-[12px]">
+                  <tbody>
+                    <tr className="border-b border-hairline">
+                      <td className="py-0.5 pr-3 text-ink-secondary">
+                        <Trans>Déplacement crête u_max</Trans>
+                      </td>
+                      <td className="py-0.5 font-data font-medium">
+                        {theory === "plate_bending"
+                          ? fmtLen(result.telemetry.u_max)
+                          : fmtLen(result.telemetry.u_max)}
+                      </td>
+                      <td className="py-0.5 pr-3 text-ink-secondary">
+                        {theory === "plate_bending" ? (
+                          <Trans>Moment crête m_max</Trans>
+                        ) : (
+                          <Trans>Von Mises crête σvM,max</Trans>
+                        )}
+                      </td>
+                      <td className="py-0.5 font-data font-medium">
+                        {theory === "plate_bending"
+                          ? `${result.telemetry.m_max.toFixed(2)} N·m/m`
+                          : `${(result.telemetry.sigma_vm_max / 1e6).toFixed(2)} MPa`}
+                      </td>
+                      <td className="py-0.5 pr-3 text-ink-secondary">
+                        {/* serde_wasm_bindgen maps Option::None to undefined
                             — the guard must accept both null and undefined. */}
-                      {result.telemetry.kt != null ? (
-                        <Trans>Concentration Kt (Kirsch)</Trans>
-                      ) : (
-                        <Trans>Théorie</Trans>
-                      )}
-                    </td>
-                    <td className="py-0.5 font-data font-medium">
-                      {result.telemetry.kt != null
-                        ? result.telemetry.kt.toFixed(3)
-                        : result.theory === "plane_strain"
-                          ? t`Déformation plane`
-                          : t`Contrainte plane`}
-                    </td>
-                    <td className="py-0.5 pr-3 text-ink-secondary">
-                      <Trans>Éléments</Trans>
-                    </td>
-                    <td className="py-0.5 font-data font-medium">
-                      {result.telemetry.n_elements} ({result.element.toUpperCase()})
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            ) : null}
+                        {result.telemetry.kt != null ? (
+                          <Trans>Concentration Kt (Kirsch)</Trans>
+                        ) : (
+                          <Trans>Théorie</Trans>
+                        )}
+                      </td>
+                      <td className="py-0.5 font-data font-medium">
+                        {result.telemetry.kt != null
+                          ? result.telemetry.kt.toFixed(3)
+                          : result.theory === "plane_strain"
+                            ? t`Déformation plane`
+                            : t`Contrainte plane`}
+                      </td>
+                      <td className="py-0.5 pr-3 text-ink-secondary">
+                        <Trans>Éléments</Trans>
+                      </td>
+                      <td className="py-0.5 font-data font-medium">
+                        {result.telemetry.n_elements} ({result.element.toUpperCase()})
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              ) : null}
+            </div>
           </div>
         </div>
-      </div>
     </StudioModal>
   );
 }

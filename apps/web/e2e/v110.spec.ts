@@ -15,9 +15,7 @@ test("supports mounts the 3D viewport and applies RDM 7 presets", async ({ page 
   await expect(page.getByTestId(TEST_IDS.presetAppuiSimpleZ)).toBeVisible();
   await expect(page.getByTestId(TEST_IDS.presetGlissiere)).toBeVisible();
   // The demo project starts isostatic: 2 supports x 3 locked DOFs = 6.
-  await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText(
-    /Isostatique|Hyperstatique/,
-  );
+  await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText(/Isostatique|Hyperstatique/);
   // v2.1.2: the DOF matrix rides Base UI Checkboxes (role=checkbox
   // buttons). Toggling any DOF flips the kinematic degree (6 is isostatic).
   const unchecked = page.locator('table tbody [role="checkbox"][aria-checked="false"]').first();
@@ -26,9 +24,7 @@ test("supports mounts the 3D viewport and applies RDM 7 presets", async ({ page 
   } else {
     await page.locator('table tbody [role="checkbox"]').first().click();
   }
-  await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText(
-    /Hyperstatique|Hypostatique/,
-  );
+  await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText(/Hyperstatique|Hypostatique/);
 });
 
 test("loads mounts the viewport, distributed beam loads and resultants", async ({ page }) => {

@@ -27,6 +27,7 @@ pub mod index;
 pub mod loads;
 pub mod project;
 pub mod surface;
+pub mod units;
 pub mod validator;
 
 pub use arena::{Arena, IdAllocator, LoadId, MemberId, NodeId, SurfaceId};

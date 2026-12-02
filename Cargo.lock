@@ -4349,6 +4349,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rdm-norm-macros"
+version = "3.0.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "rdm-note"
 version = "3.0.0"
 dependencies = [

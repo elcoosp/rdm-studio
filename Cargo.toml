@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/rdm-norm-macros",
     "crates/rdm-model",
     "crates/rdm-eurocode",
     "crates/rdm-trace",

@@ -6,7 +6,7 @@
 //! « visa invalide ».
 
 use ed25519_dalek::{
-    SECRET_KEY_LENGTH, SIGNATURE_LENGTH, Signature, Signer, Verifier, VerifyingKey,
+    SECRET_KEY_LENGTH, SIGNATURE_LENGTH, Signature, Signer, VerifyingKey,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -114,7 +114,7 @@ pub fn verify(visa: &Visa, content_hash: &str) -> NoteResult<()> {
     compact.copy_from_slice(&signature_bytes);
     let signature = Signature::from_bytes(&compact);
     public_key
-        .verify(&visa.payload.message_bytes(), &signature)
+        .verify_strict(&visa.payload.message_bytes(), &signature)
         .map_err(|_| NoteError::InvalidVisa)
 }
 

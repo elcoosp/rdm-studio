@@ -1011,4 +1011,27 @@ mod tests {
         assert!(chi_y > 0.0 && chi_y <= 1.0);
         assert!(chi_z < chi_y || chi_z > 0.0);
     }
+
+    /// MATH-12: EN 1993-1-1 Table 6.4 rolled-I curve selection. IPE 400 has
+    /// `h/b = 400/180 = 2.22 > 2.0` → curve b (alpha_lt = 0.34), NOT the former
+    /// curve d (alpha_lt = 0.76) that the old `h/b > 3.1` break selected.
+    #[test]
+    fn ltb_curve_follows_table_64_rolled() {
+        let props = profile_catalog().properties("IPE 400").unwrap();
+        let mat = s235();
+        let res = lateral_torsional_buckling(&props, &mat, 6.0, 1.0)
+            .unwrap()
+            .expect("rolled I-section LTB");
+        // Recompute chi_LT with curve b (alpha = 0.34).
+        let alpha = 0.34;
+        let phi = 0.5 * (1.0 + alpha * (res.lambda_lt - 0.2) + res.lambda_lt * res.lambda_lt);
+        let disc = (phi * phi - res.lambda_lt * res.lambda_lt).max(0.0);
+        let chi_b = (1.0 / (phi + disc.sqrt())).min(1.0);
+        assert_relative_eq!(res.chi_lt, chi_b, epsilon = 1e-9);
+        // Sanity: curve b is less conservative than the old curve d (0.76).
+        let phi_d = 0.5 * (1.0 + 0.76 * (res.lambda_lt - 0.2) + res.lambda_lt * res.lambda_lt);
+        let disc_d = (phi_d * phi_d - res.lambda_lt * res.lambda_lt).max(0.0);
+        let chi_d = (1.0 / (phi_d + disc_d.sqrt())).min(1.0);
+        assert!(res.chi_lt > chi_d, "curve b must beat the old curve d");
+    }
 }

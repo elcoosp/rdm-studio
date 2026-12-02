@@ -254,6 +254,7 @@ mod tests {
             wpl_y: p.wpl_y.expect("wpl"),
             it: p.it,
             h: p.h.expect("h"),
+            b: p.b.expect("b"),
             tf: p.tf.expect("tf"),
             fy: 275e6,
             e: 210e9,
@@ -266,5 +267,35 @@ mod tests {
             psi_t: 0.0,
             c1: 1.0,
         }
+    }
+
+    /// MATH-13: Eq. (6.36) reduced plastic moment — continuous across
+    /// `n = 0.25`, equals `Mpl` for `n <= 0.5·a`, and matches the closed form
+    /// at `n = 0.6, a = 0.4` (`Mpl·0.4/0.8 = 0.5·Mpl`).
+    #[test]
+    fn reduced_moment_matches_eq_636() {
+        let m_pl = 1.0;
+        let a_web = 0.4;
+        // n = 0.6 → (1 − 0.6)/(1 − 0.2) = 0.5.
+        assert_relative_eq!(
+            reduced_plastic_moment(m_pl, 0.6, a_web),
+            0.5,
+            epsilon = 1e-12
+        );
+        // n <= 0.5·a = 0.2 → capped at Mpl.
+        assert_relative_eq!(
+            reduced_plastic_moment(m_pl, 0.1, a_web),
+            1.0,
+            epsilon = 1e-12
+        );
+        assert_relative_eq!(
+            reduced_plastic_moment(m_pl, 0.2, a_web),
+            1.0,
+            epsilon = 1e-12
+        );
+        // Continuity across the former n = 0.25 branch: no jump.
+        let below = reduced_plastic_moment(m_pl, 0.25 - 1e-9, a_web);
+        let above = reduced_plastic_moment(m_pl, 0.25 + 1e-9, a_web);
+        assert_relative_eq!(below, above, epsilon = 1e-6);
     }
 }

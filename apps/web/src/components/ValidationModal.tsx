@@ -357,98 +357,98 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
       }
     >
       <div className="border-b border-hairline bg-panel p-3 grid grid-cols-2 md:grid-cols-5 gap-3 text-center">
-        <SummaryCard
-          label={t`RDM & Stabilité`}
-          value={`${structuralPassed}/30`}
-          subLabel={t`repères analytiques`}
-          tone={structuralPassed === 30 ? "pass" : "fail"}
-        />
-        <SummaryCard
-          label={t`Eurocode 3`}
-          value={`${ec3Passed}/11`}
-          subLabel={t`clauses EN 1993-1-1`}
-          tone={ec3Passed === 11 ? "pass" : "fail"}
-        />
-        <SummaryCard
-          label={t`RDM6 / RDM7 (Debard)`}
-          value={`${rdm6Passed}/8`}
-          subLabel={t`exemples RDM – Flexion §6`}
-          tone={rdm6Passed === 8 ? "pass" : "fail"}
-        />
-        <SummaryCard
-          label={t`Tolérance max`}
-          value={`${maxTolerance.toFixed(2)} %`}
-          subLabel={t`seuil 3 %`}
-          tone={maxTolerance <= 3 ? "pass" : "warn"}
-        />
-        <SummaryCard
-          label={t`Temps WASM`}
-          value={avgWasmTime}
-          subLabel={t`par pas de solve`}
-          tone="accent"
-        />
-      </div>
-
-      <div className="border-b border-hairline bg-panel p-3 sticky top-[calc(44px+var(--header-height))] z-10">
-        <div className="flex flex-col sm:flex-row items-stretch gap-3">
-          <SegmentedControl
-            value={activeFilter}
-            onValueChange={(v) => setActiveFilter(v as TierId)}
-            options={[
-              { value: "all", label: `Tous (${total})`, testId: "filter-all" },
-              {
-                value: "structural",
-                label: `RDM & Flambement (${structuralRows.length})`,
-                testId: "filter-structural",
-              },
-              { value: "ec3", label: `Eurocode 3 (${ec3Rows.length})`, testId: "filter-ec3" },
-              { value: "rdm6", label: `RDM6 / RDM7 (${rdm6Rows.length})`, testId: "filter-rdm6" },
-            ]}
-            size="sm"
-            className="flex-1"
+          <SummaryCard
+            label={t`RDM & Stabilité`}
+            value={`${structuralPassed}/30`}
+            subLabel={t`repères analytiques`}
+            tone={structuralPassed === 30 ? "pass" : "fail"}
           />
-          <div className="relative flex-1 max-w-md">
-            <Search
-              className="absolute left-2 top-1/2 -translate-y-1/2 text-ink-muted"
-              size={16}
-              aria-hidden
+          <SummaryCard
+            label={t`Eurocode 3`}
+            value={`${ec3Passed}/11`}
+            subLabel={t`clauses EN 1993-1-1`}
+            tone={ec3Passed === 11 ? "pass" : "fail"}
+          />
+          <SummaryCard
+            label={t`RDM6 / RDM7 (Debard)`}
+            value={`${rdm6Passed}/8`}
+            subLabel={t`exemples RDM – Flexion §6`}
+            tone={rdm6Passed === 8 ? "pass" : "fail"}
+          />
+          <SummaryCard
+            label={t`Tolérance max`}
+            value={`${maxTolerance.toFixed(2)} %`}
+            subLabel={t`seuil 3 %`}
+            tone={maxTolerance <= 3 ? "pass" : "warn"}
+          />
+          <SummaryCard
+            label={t`Temps WASM`}
+            value={avgWasmTime}
+            subLabel={t`par pas de solve`}
+            tone="accent"
+          />
+        </div>
+
+        <div className="border-b border-hairline bg-panel p-3 sticky top-[calc(44px+var(--header-height))] z-10">
+          <div className="flex flex-col sm:flex-row items-stretch gap-3">
+            <SegmentedControl
+              value={activeFilter}
+              onValueChange={(v) => setActiveFilter(v as TierId)}
+              options={[
+                { value: "all", label: `Tous (${total})`, testId: "filter-all" },
+                {
+                  value: "structural",
+                  label: `RDM & Flambement (${structuralRows.length})`,
+                  testId: "filter-structural",
+                },
+                { value: "ec3", label: `Eurocode 3 (${ec3Rows.length})`, testId: "filter-ec3" },
+                { value: "rdm6", label: `RDM6 / RDM7 (${rdm6Rows.length})`, testId: "filter-rdm6" },
+              ]}
+              size="sm"
+              className="flex-1"
             />
-            <Input
-              type="search"
-              placeholder={t`Rechercher ID, titre, valeur…`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 pr-2 h-8"
-              aria-label={t`Filtrer les benchmarks`}
-              data-testid="benchmark-search"
-            />
+            <div className="relative flex-1 max-w-md">
+              <Search
+                className="absolute left-2 top-1/2 -translate-y-1/2 text-ink-muted"
+                size={16}
+                aria-hidden
+              />
+              <Input
+                type="search"
+                placeholder={t`Rechercher ID, titre, valeur…`}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-8 pr-2 h-8"
+                aria-label={t`Filtrer les benchmarks`}
+                data-testid="benchmark-search"
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex-1 overflow-auto p-4">
-        {results === null ? (
-          <div className="flex flex-col items-center justify-center h-64 text-ink-secondary">
-            <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent border-t-transparent mb-4" />
-            <Trans>Exécution de la suite de validation…</Trans>
-          </div>
-        ) : fault !== null ? (
-          <div className="rounded-sm border border-rose-200 bg-rose-50 p-4 text-rose-600 text-[13px]">
-            {fault}
-          </div>
-        ) : (
-          <ResultsTable
-            rows={
-              activeFilter === "all"
-                ? enrichedRows
-                : enrichedRows.filter((r) => r.tier === activeFilter)
-            }
-            searchQuery={searchQuery}
-            locale={locale}
-            _onExportTsv={() => {}}
-          />
-        )}
-      </div>
+        <div className="flex-1 overflow-auto p-4">
+          {results === null ? (
+            <div className="flex flex-col items-center justify-center h-64 text-ink-secondary">
+              <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent border-t-transparent mb-4" />
+              <Trans>Exécution de la suite de validation…</Trans>
+            </div>
+          ) : fault !== null ? (
+            <div className="rounded-sm border border-rose-200 bg-rose-50 p-4 text-rose-600 text-[13px]">
+              {fault}
+            </div>
+          ) : (
+            <ResultsTable
+              rows={
+                activeFilter === "all"
+                  ? enrichedRows
+                  : enrichedRows.filter((r) => r.tier === activeFilter)
+              }
+              searchQuery={searchQuery}
+              locale={locale}
+              _onExportTsv={() => {}}
+            />
+          )}
+        </div>
     </StudioModal>
   );
 }

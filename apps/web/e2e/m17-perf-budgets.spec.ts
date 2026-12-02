@@ -18,21 +18,25 @@ test("blank project → first solved portal ≤ 2 s (CI waiver under 4-worker lo
   await page.goto("/geometry?template=portal-frame");
   await page.goto("/results");
   await page
-    .locator(`[data-testid="${TEST_IDS.solveFault}"], [data-testid="${TEST_IDS.resultsRail}"], [data-testid="${TEST_IDS.combinationSelector}"]`)
+    .locator(
+      `[data-testid="${TEST_IDS.solveFault}"], [data-testid="${TEST_IDS.resultsRail}"], [data-testid="${TEST_IDS.combinationSelector}"]`,
+    )
     .first()
     .waitFor({ timeout: budgetMs });
   const dt = Date.now() - t0;
-expect(dt, "portal budget (multi-worker waiver; hardware budget 2 s)").toBeLessThan(budgetMs);
+  expect(dt, "portal budget (multi-worker waiver; hardware budget 2 s)").toBeLessThan(budgetMs);
 });
 
 test("report generation ≤ 6 s", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("load");
-const t0 = Date.now();
-  const report = page.locator(`[data-testid="${TEST_IDS.launchReport}"], [data-testid="${TEST_IDS.openReport}"]`).first();
+  const t0 = Date.now();
+  const report = page
+    .locator(`[data-testid="${TEST_IDS.launchReport}"], [data-testid="${TEST_IDS.openReport}"]`)
+    .first();
   if (await report.count()) {
     await report.click();
-const dt = Date.now() - t0;
-expect(dt).toBeLessThan(6000);
+    const dt = Date.now() - t0;
+    expect(dt).toBeLessThan(6000);
   }
 });

@@ -316,7 +316,12 @@ pub fn buckling_curve_rolled(
 
 /// Flexural buckling reduction factor `chi` (EN 1993-1-1 §6.3.1.2,
 /// expression 6.49), capped at 1.0.
-#[rdm_norm_macros::verified(clause = "EN1993-1-1:6.50", oracle = "EN 1993-1-1:2005 §6.3.1.3 Eq. (6.49)-(6.50)", by = "human-signoff-pending", on = "2026-12-02")]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.50",
+    oracle = "EN 1993-1-1:2005 §6.3.1.3 Eq. (6.49)-(6.50)",
+    by = "human-signoff-pending",
+    on = "2026-12-02"
+)]
 pub fn flexural_buckling_chi(curve: BucklingCurve, lambda_bar: f64) -> f64 {
     let alpha = curve.alpha_imp();
     let phi = 0.5 * (1.0 + alpha * (lambda_bar - 0.2) + lambda_bar * lambda_bar);

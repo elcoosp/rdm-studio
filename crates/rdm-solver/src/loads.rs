@@ -76,7 +76,7 @@ fn taper_factors(taper_end_scale: Option<f64>) -> (f64, f64) {
     if (s - 1.0).abs() < 1e-9 {
         (1.0, 1.0)
     } else {
-        (2.0 * s * s / (s + 1.0), (1.0 + s) / 2.0)
+        (2.0 * s * s / (s + 1.0), 1.0_f64.midpoint(s))
     }
 }
 

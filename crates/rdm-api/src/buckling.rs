@@ -77,7 +77,12 @@ pub fn auto_buckling_structure(project_json: &str) -> Result<AutoBucklingReportD
         if length <= 1.0e-9 || dz.abs() / length < 0.85 {
             continue;
         }
-        let n_ed = axials.get(index).copied().unwrap_or(0.0);
+        let n_ed = axials.get(index).copied().ok_or_else(|| {
+            // M22-audit R5: a short `axials` vector must surface as a fault,
+            // not fabricate 0 N — a zero `n_ed` reports "no compression" for
+            // a column that IS compressed (a wrong buckling answer).
+            format!("axial force missing for beam {}", data.beam_id)
+        })?;
         let lengths = rdm_solver::column_buckling_lengths(&structure, beam.id, n_ed)
             .map_err(|e| e.to_string())?;
         columns.push(lengths);

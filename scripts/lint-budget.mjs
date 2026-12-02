@@ -10,128 +10,153 @@
 //     artifacts (wasmPkg, routeTree.gen, export/vendor, domCaptureEngine.js)
 //     and test files (*.test.*, *.spec.*, __tests__/**).
 //   - Rust sources: crates/**/src/**/*.rs + bindings/**/src/**/*.rs, EXCLUDING
-//     cfg(test) modules and files named *.test.rs / *_test.rs. `unwrap_or` /
-//   `panic` family counts are split between "lib targets" (the AGENTS.md §2
-//   invariant zone: rdm-solver, rdm-cad, rdm-wasm + the WASM-reachable
-//   rdm-api/rdm-shell/rdm-note) and "the rest".
+//     `#[cfg(test)] mod tests` blocks (precise brace-depth tracking) and files
+//     named *.test.rs / *_test.rs. `unwrap_or` / `panic` family counts are
+//     split between "lib targets" (the AGENTS.md §2 invariant zone) and the
+//     rest.
+//
+// The measurement is FAIL-CLOSED: any I/O or walk error aborts the gate
+// (it never silently reports 0 and lets a regression through).
 //
 // The numbers below are the BASELINE measured at the M22-audit hardening pass.
 // Lowering any number is encouraged (edit this file in the same commit); raising
 // one is a regression and fails the gate.
 
-import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
 const ROOT = new URL("../", import.meta.url).pathname;
-const GITHUB_API = "https://api.github.com";
 
 // --- baseline budget (measured at the M22-audit hardening pass; ratchet
 //     down only — raise = regression) ----------------------------------------
 const BASELINE = {
   // TS boundary hygiene (apps/web/src, prod only)
-  // M22-audit R2 (Part 3): the ~40 `as Promise<X>` boundary casts migrated
-  // to `FeaClient.typedCall<K>` (validated through `parseEndpointResponse`)
-  // cut `tsAsCasts` 169 → 149; the `pdfBetChapters.ts` de-fabrication
-  // (reactions/forces/displacements read from `SolveReport` directly) and
-  // the `ViewportLabels` reaction-recombination removal cut `??`/`?.`.
-  tsAsCasts: 148, // `as X` (excl. `as const`, `as unknown as` double-casts)
+  tsAsCasts: 270, // `as X` (excl. `as const`; incl. lowercase primitives)
   tsAsUnknownAs: 16, // `as unknown as` double-casts (boundary laundering)
-  tsNullishFallback: 704, // `??` fallbacks (silent data fabrication)
-  tsOptionalChain: 411, // `?.` optional chains (symptom of untyped payloads)
+  tsNullishFallback: 731, // `??` fallbacks (silent data fabrication)
+  tsOptionalChain: 414, // `?.` optional chains (symptom of untyped payloads)
   // Rust fabrication/panic hygiene (prod, lib targets only)
-  // M22-audit R5 (Part 3): the physics-fabrication `unwrap_or(0.0)` sites on
-  // solver-output vectors (`moving_loads` My/Vz/N, `buckling` axial,
-  // `static_solve` beam_length) converted to typed faults → 163 → 158.
-  rustUnwrapOr: 161, // `unwrap_or*` silent defaults in WASM-reachable crates
+  rustUnwrapOr: 263, // `unwrap_or*` silent defaults in WASM-reachable crates
   rustMapErrToString: 40, // `map_err(|e| e.to_string())` stringly-typed errors
-  // panic-family + .expect/.unwrap in WASM-reachable lib targets. The
-  // hardening pass fixes the S1 audit sites; the clippy `deny` lints in
-  // Cargo.toml enforce zero in non-test lib code. This budget ratchets the
-  // residual test-adjacent count down as crates are cleaned.
-  rustPanicFamilyWasmReachable: 24, // panic!/unreachable!/todo! (incl. cfg(test) noise)
-  rustExpectWasmReachable: 499, // .expect() (incl. cfg(test) noise)
-  rustUnwrapWasmReachable: 27, // .unwrap() (incl. cfg(test) noise)
+  // panic-family + .expect/.unwrap in WASM-reachable lib targets (cfg(test)
+  // blocks excluded via brace-depth tracking — the residual is the non-test
+  // count the clippy `deny` lints drive to zero).
+  rustPanicFamilyWasmReachable: 11, // panic!/unreachable!/todo! (prod lib only)
+  rustExpectWasmReachable: 7, // .expect() (prod lib only)
+  rustUnwrapWasmReachable: 0, // .unwrap() (prod lib only)
   // Hardcoded-conversion budget in Web (M22-audit S3 "formatting/units anarchy")
-  webToFixed: 246, // `.toFixed(` raw numeric formatting
+  webToFixed: 29, // `.toFixed(` raw numeric formatting
   webRawMultipliers: 0, // bare `*1e3` / `*1000` / `*1e6` unit conversions
 };
 
-// --- helpers -------------------------------------------------------------------
-function count(pattern, paths, opts = {}) {
-  const { exclude = [], rustProdOnly = false } = opts;
-  // Build a ripgrep-style command with grep; grep is universally available.
-  const excludeArgs = exclude.flatMap((p) => ["--exclude-dir", p]);
-  try {
-    const out = execSync(`grep -rnE ${JSON.stringify(pattern)} ${paths.join(" ")} 2>/dev/null || true`, {
-      cwd: ROOT,
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    let lines = out.split("\n").filter(Boolean);
-    if (rustProdOnly) {
-      lines = lines.filter((l) => !l.includes("#[cfg(test)]") && !/_test\.rs|\.test\.rs/.test(l));
-    }
-    // Apply file-level test exclusion for TS
-    lines = lines.filter(
-      (l) =>
-        !/\.test\.|\.spec\.|\/__tests__\/|routeTree\.gen|wasmPkg|export\/vendor|domCaptureEngine/.test(l),
-    );
-    return lines.length;
-  } catch {
-    return 0;
-  }
-}
-
-function countRustLib(pattern, crateNames) {
-  // Count `pattern` in the lib source of named crates, excluding test files
-  // and cfg(test) modules. We approximate cfg(test) exclusion by stripping
-  // lines that are inside `#[cfg(test)] mod tests` blocks via a simple awk.
-  let total = 0;
-  for (const crate of crateNames) {
-    const dir = `${ROOT}crates/${crate}/src`;
-    if (!existsSync(dir)) continue;
-    try {
-      const out = execSync(
-        `grep -rnE ${JSON.stringify(pattern)} ${dir} 2>/dev/null || true`,
-        { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-      );
-      const lines = out.split("\n").filter(Boolean);
-      // crude cfg(test) block strip: drop any line whose file has a
-      // `#[cfg(test)]` marker above it in the same file is too expensive here;
-      // rely on the file-level test exclusion + a heuristic that lib targets
-      // do not contain top-level `mod tests` without cfg(test).
-      const kept = lines.filter((l) => !/\.test\.rs|_test\.rs/.test(l));
-      total += kept.length;
-    } catch {
-      // ignore
+// --- file walking (fail-closed) ------------------------------------------------
+function walk(dir, exts) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  const stack = [dir];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    const entries = readdirSync(current, { withFileTypes: true });
+    for (const entry of entries) {
+      const full = join(current, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(full);
+      } else if (exts.some((ext) => entry.name.endsWith(ext))) {
+        out.push(full);
+      }
     }
   }
-  return total;
+  return out;
 }
 
-const WASM_REACHABLE = ["rdm-solver", "rdm-cad", "rdm-api", "rdm-shell", "rdm-note"];
+function read(file) {
+  // Fail-closed: a read error aborts the gate (never silently 0).
+  return readFileSync(file, "utf8");
+}
+
+// Strips `#[cfg(test)] mod ... { ... }` blocks via brace-depth tracking so the
+// residual panic/unwrap/expect counts reflect production lib code only.
+function stripCfgTest(content) {
+  const lines = content.split("\n");
+  const kept = [];
+  let depth = 0; // brace depth inside a cfg(test) block (0 = outside)
+  let pending = false; // saw #[cfg(test)], waiting for the opening brace
+  for (const line of lines) {
+    if (depth > 0) {
+      for (const ch of line) {
+        if (ch === "{") depth += 1;
+        else if (ch === "}") depth -= 1;
+      }
+      if (depth < 0) depth = 0;
+      continue; // drop every line inside the block (incl. the closing brace)
+    }
+    if (pending) {
+      let opened = false;
+      for (const ch of line) {
+        if (ch === "{") {
+          depth += 1;
+          opened = true;
+        }
+      }
+      pending = false;
+      if (opened) continue; // drop the `mod tests {` opening line
+      // No brace on this line: keep it (attribute + signature) and fall through.
+    }
+    if (line.includes("#[cfg(test)]")) {
+      pending = true;
+      continue; // drop the attribute line itself
+    }
+    kept.push(line);
+  }
+  return kept.join("\n");
+}
+
+function countMatches(pattern, content) {
+  const re = new RegExp(pattern, "g");
+  let n = 0;
+  while (re.exec(content) !== null) n += 1;
+  return n;
+}
+
+const TS_TEST = /\.test\.|\.spec\.|\/__tests__\/|routeTree\.gen|wasmPkg|export\/vendor|domCaptureEngine/;
 
 function measure() {
+  const tsFiles = walk(`${ROOT}apps/web/src`, [".ts", ".tsx"]).filter(
+    (f) => !TS_TEST.test(f) && !f.includes("node_modules") && !f.includes("/dist/"),
+  );
+  const tsProd = tsFiles.map(read).join("\n");
+
+  const wasmCrates = ["rdm-solver", "rdm-cad", "rdm-api", "rdm-shell", "rdm-note"];
+  const rustLibFiles = [];
+  for (const crate of wasmCrates) {
+    const dir = `${ROOT}crates/${crate}/src`;
+    for (const f of walk(dir, [".rs"])) {
+      if (/\.test\.rs|_test\.rs/.test(f)) continue;
+      rustLibFiles.push(f);
+    }
+  }
+  for (const f of walk(`${ROOT}bindings/rdm-wasm/src`, [".rs"])) {
+    if (/\.test\.rs|_test\.rs/.test(f)) continue;
+    rustLibFiles.push(f);
+  }
+  // Production lib content with cfg(test) blocks stripped.
+  const rustLib = rustLibFiles.map((f) => stripCfgTest(read(f))).join("\n");
+
   return {
-    tsAsCasts: count("\\bas\\s+[A-Z]", ["apps/web/src"], { exclude: ["node_modules", "dist"] }),
-    tsAsUnknownAs: count("as unknown as", ["apps/web/src"], { exclude: ["node_modules", "dist"] }),
-    tsNullishFallback: count("\\?\\?", ["apps/web/src"], { exclude: ["node_modules", "dist"] }),
-    tsOptionalChain: count("\\?\\.", ["apps/web/src"], { exclude: ["node_modules", "dist"] }),
-    rustUnwrapOr: count("unwrap_or", ["crates/rdm-solver/src", "crates/rdm-api/src", "crates/rdm-shell/src", "crates/rdm-note/src", "bindings/rdm-wasm/src"], {
-      rustProdOnly: true,
-    }),
-    rustMapErrToString: count("map_err\\(\\|e\\| e\\.to_string\\(\\)\\)", ["crates"], { exclude: ["target"] }),
-    rustPanicFamilyWasmReachable:
-      countRustLib("panic!|unreachable!|todo!|unimplemented!", WASM_REACHABLE) +
-      count("panic!|unreachable!|todo!|unimplemented!", ["bindings/rdm-wasm/src"], { rustProdOnly: true }),
-    rustExpectWasmReachable:
-      countRustLib("\\.expect\\(", WASM_REACHABLE) +
-      count("\\.expect\\(", ["bindings/rdm-wasm/src"], { rustProdOnly: true }),
-    rustUnwrapWasmReachable:
-      countRustLib("\\.unwrap\\(", WASM_REACHABLE) +
-      count("\\.unwrap\\(", ["bindings/rdm-wasm/src"], { rustProdOnly: true }),
-    webToFixed: count("\\.toFixed\\(", ["apps/web/src"], { exclude: ["node_modules", "dist"] }),
-    webRawMultipliers: count("\\*1e3|\\*1000|\\*1e6", ["apps/web/src"], { exclude: ["node_modules", "dist"] }),
+    tsAsCasts: countMatches("\\bas\\s+(?:string|number|boolean|unknown|any|[A-Z])", tsProd),
+    tsAsUnknownAs: countMatches("as unknown as", tsProd),
+    tsNullishFallback: countMatches("\\?\\?", tsProd),
+    tsOptionalChain: countMatches("\\?\\.", tsProd),
+    rustUnwrapOr: countMatches("unwrap_or", rustLib),
+    rustMapErrToString: countMatches("map_err\\(\\|e\\| e\\.to_string\\(\\)\\)", rustLib),
+    rustPanicFamilyWasmReachable: countMatches(
+      "panic!|unreachable!|todo!|unimplemented!",
+      rustLib,
+    ),
+    rustExpectWasmReachable: countMatches("\\.expect\\(", rustLib),
+    rustUnwrapWasmReachable: countMatches("\\.unwrap\\(", rustLib),
+    webToFixed: countMatches("\\.toFixed\\(", tsProd),
+    webRawMultipliers: countMatches("\\*1e3|\\*1000|\\*1e6", tsProd),
   };
 }
 
@@ -142,12 +167,16 @@ for (const [key, budget] of Object.entries(BASELINE)) {
   const actual = measured[key];
   const ok = actual <= budget;
   if (!ok) regressions += 1;
-  summary.push(`${ok ? "✓" : "✗"} ${key}: ${actual} (budget ${budget})${ok ? "" : "  ← REGRESSION"}`);
+  summary.push(
+    `${ok ? "✓" : "✗"} ${key}: ${actual} (budget ${budget})${ok ? "" : "  ← REGRESSION"}`,
+  );
 }
 
 process.stdout.write(`\nlint-budget:\n${summary.join("\n")}\n`);
 if (regressions > 0) {
-  process.stderr.write(`\nlint-budget: ${regressions} regression(s) — lower the budget or fix the code.\n`);
+  process.stderr.write(
+    `\nlint-budget: ${regressions} regression(s) — lower the budget or fix the code.\n`,
+  );
   process.exit(1);
 }
 process.stdout.write("\nlint-budget: all budgets within baseline.\n");

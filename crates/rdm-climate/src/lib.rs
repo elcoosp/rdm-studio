@@ -10,8 +10,8 @@ pub mod wind;
 
 use serde::{Deserialize, Serialize};
 
-use crate::project::classify_members;
-use crate::snow::{duopitch_arrangements, monopitch_arrangement, zone_ground_snow_load};
+use crate::project::classify_members_with_direction;
+use crate::snow::{duopitch_arrangements, monopitch_arrangement};
 use crate::wind::{
     TerrainCategory, basic_velocity_pressure, duopitch_coefficients, flat_roof_coefficients,
     monopitch_coefficients, peak_velocity_pressure, reference_velocity, roughness_factor,
@@ -31,16 +31,38 @@ pub enum ClimateError {
     /// Unknown snow zone code.
     #[error("unknown snow zone {0:?} (expected A1..E)")]
     UnknownSnowZone(String),
+    /// Unknown terrain category code.
+    #[error("unknown terrain category {0:?} (expected 0, I..IV, IIIa, IIIb)")]
+    UnknownTerrain(String),
+    /// Unknown snow arrangement id.
+    #[error("unknown snow arrangement {0:?} (expected undrifted, drifted_left, drifted_right)")]
+    UnknownArrangement(String),
+    /// Unknown wind direction (expected `X` or `Y`).
+    #[error("unknown wind direction {0:?} (expected X or Y)")]
+    UnknownWindDirection(String),
+    /// Interpolation over a malformed / empty anchor table.
+    #[error("interpolation error: {0}")]
+    Interpolation(String),
     /// A distributed load direction collapsed to zero norm.
     #[error("load direction error: {0}")]
     LoadDirection(String),
+}
+
+/// National Annex selection for the climatic generator. `FR` applies the
+/// French NA altitude ramps and terrain sub-categories; legacy callers that
+/// omit the field default to `FR`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum NationalAnnex {
+    /// French National Annex (default).
+    #[default]
+    Fr,
 }
 
 /// Wind parameters (EN 1991-1-4, strict SI).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct WindParams {
     /// Map value of the basic wind velocity `vb,map` (m/s). France
-    /// default 28 m/s (≈ zone 2 of the national map).
+    /// default 28 m/s (zone 4 of the French national map).
     #[serde(default = "default_vb_map")]
     pub vb_map: f64,
     /// Direction factor `cdir` (§4.2, default 1.0).
@@ -111,6 +133,10 @@ pub struct SnowParams {
     /// `drifted_right`; default `undrifted`).
     #[serde(default = "default_arrangement")]
     pub arrangement: String,
+    /// Site altitude (m) for the French NA Table NA.2 ramps. When `> 200`
+    /// the ground snow load is increased by `Δs1(A)` / `Δs2(A)`.
+    #[serde(default)]
+    pub altitude_m: Option<f64>,
 }
 
 fn default_zone() -> String {
@@ -129,6 +155,7 @@ impl Default for SnowParams {
             ce: 1.0,
             ct: 1.0,
             arrangement: default_arrangement(),
+            altitude_m: None,
         }
     }
 }
@@ -146,6 +173,9 @@ pub struct ClimateParams {
     /// carries `pressure × spacing` as a line load.
     #[serde(default = "default_spacing")]
     pub frame_spacing_m: f64,
+    /// National Annex applied to the projections (default `FR`).
+    #[serde(default)]
+    pub national_annex: NationalAnnex,
 }
 
 fn default_spacing() -> f64 {
@@ -158,6 +188,7 @@ impl Default for ClimateParams {
             wind: WindParams::default(),
             snow: SnowParams::default(),
             frame_spacing_m: default_spacing(),
+            national_annex: NationalAnnex::default(),
         }
     }
 }
@@ -241,16 +272,33 @@ pub struct ClimateReport {
     pub loads: Vec<Load>,
 }
 
-/// Computes the ground snow load from the params (explicit `sk` wins).
+/// Computes the ground snow load from the params (explicit `sk` wins,
+/// otherwise the zone base value plus the French NA altitude ramp).
 ///
 /// # Errors
 ///
 /// Returns [`ClimateError::UnknownSnowZone`] when only an unknown zone is given.
 pub fn resolve_snow_load(params: &SnowParams) -> Result<f64, ClimateError> {
+    resolve_snow_load_for_annex(params, NationalAnnex::Fr)
+}
+
+/// Annex-aware variant of [`resolve_snow_load`]: the altitude ramp is only
+/// applied under the French NA (the sole annex currently shipped).
+///
+/// # Errors
+///
+/// Returns [`ClimateError::UnknownSnowZone`] when only an unknown zone is given.
+pub fn resolve_snow_load_for_annex(
+    params: &SnowParams,
+    annex: NationalAnnex,
+) -> Result<f64, ClimateError> {
     if params.sk > 0.0 {
         return Ok(params.sk);
     }
-    zone_ground_snow_load(&params.zone)
+    let altitude = match annex {
+        NationalAnnex::Fr => params.altitude_m,
+    };
+    snow::ground_snow_load_with_altitude(&params.zone, altitude)
         .ok_or_else(|| ClimateError::UnknownSnowZone(params.zone.clone()))
 }
 
@@ -273,7 +321,8 @@ pub fn generate_climatic_loads(
             "frame_spacing_m must be positive".to_owned(),
         ));
     }
-    let classified = classify_members(structure);
+    let classified =
+        classify_members_with_direction(structure, params.wind.direction.eq_ignore_ascii_case("Y"));
 
     // --- Geometry reference heights -------------------------------------
     let z_max = classified.roof_height_m;
@@ -281,16 +330,19 @@ pub fn generate_climatic_loads(
     let depth = classified.building_depth_m.max(1.0e-6);
 
     // --- EN 1991-1-4 wind block -----------------------------------------
-    let category = TerrainCategory::parse(&params.wind.terrain);
+    // The National Annex is threaded through (default FR for legacy
+    // callers); it selects the terrain sub-categories and altitude ramps.
+    let category = TerrainCategory::parse(&params.wind.terrain)?;
+    let c0 = params.wind.c0;
     let vb = reference_velocity(params.wind.vb_map, params.wind.c_dir, params.wind.c_season);
-    let qp = peak_velocity_pressure(z_max, vb, category);
-    let walls = wall_coefficients((z_max / depth).clamp(0.05, 25.0));
+    let qp = peak_velocity_pressure(z_max, vb, category, c0);
+    let walls = wall_coefficients((z_max / depth).clamp(0.05, 25.0))?;
     let kr = wind::terrain_factor(category.roughness().0);
     let wind_summary = WindSummary {
         vb,
         kr,
-        cr: roughness_factor(z_max, category),
-        iv: turbulence_intensity(z_max, category),
+        cr: roughness_factor(z_max, category, c0),
+        iv: turbulence_intensity(z_max, category, c0),
         qb: basic_velocity_pressure(vb),
         qp,
         z_ref: z_max,
@@ -303,9 +355,10 @@ pub fn generate_climatic_loads(
     // Wall pressures on the columns: zone D on the windward set, zone E
     // on the leeward set — both push ALONG the wind direction (the
     // leeward suction pulls the face downwind).
-    let along_wind = match params.wind.direction.as_str() {
+    let along_wind = match params.wind.direction.to_ascii_uppercase().as_str() {
+        "X" => [1.0, 0.0, 0.0],
         "Y" => [0.0, 1.0, 0.0],
-        _ => [1.0, 0.0, 0.0],
+        _ => return Err(ClimateError::UnknownWindDirection(params.wind.direction.clone())),
     };
     let w_d = qp * walls.d * params.frame_spacing_m;
     let w_e = qp * walls.e.abs() * params.frame_spacing_m;
@@ -338,9 +391,9 @@ pub fn generate_climatic_loads(
     let roof_zones: Vec<wind::ZoneCoefficient> = if classified.is_flat_roof {
         flat_roof_coefficients()
     } else if classified.is_monopitch {
-        monopitch_coefficients(alpha_deg).to_vec()
+        monopitch_coefficients(alpha_deg)?.to_vec()
     } else {
-        duopitch_coefficients(alpha_deg).to_vec()
+        duopitch_coefficients(alpha_deg)?.to_vec()
     };
     // Suction (negative cpe) lifts the roof: −Z. Pressure (positive)
     // pushes it down: +Z.
@@ -370,7 +423,7 @@ pub fn generate_climatic_loads(
     }
 
     // --- EN 1991-1-3 snow block -----------------------------------------
-    let sk = resolve_snow_load(&params.snow)?;
+    let sk = resolve_snow_load_for_annex(&params.snow, params.national_annex)?;
     let arrangement = if classified.is_flat_roof || classified.is_monopitch {
         monopitch_arrangement(alpha_deg)
     } else {
@@ -379,7 +432,7 @@ pub fn generate_climatic_loads(
             .iter()
             .find(|a| a.id == params.snow.arrangement)
             .copied()
-            .unwrap_or(arrangements[0])
+            .ok_or_else(|| ClimateError::UnknownArrangement(params.snow.arrangement.clone()))?
     };
     let s_roof = snow::roof_snow_load(arrangement.mu_windward, params.snow.ce, params.snow.ct, sk);
     let snow_summary = SnowSummary {

@@ -64,7 +64,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/bench_report.py > /tmp/deltas.md || true
-          gh pr comment "$PR" --body-file /tmp/deltas.md
+          gh pr comment "${{ inputs.pr }}" --body-file /tmp/deltas.md
         # `gh` needs the repo checkout context; PR number comes from the
         # dispatch input.
 

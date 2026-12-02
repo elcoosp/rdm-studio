@@ -70,7 +70,7 @@ function buildBento(): BentoCard[] {
     {
       icon: VolumetricMesh,
       metric: "< 20 ms",
-      metricLabel: i18n._({ id: "site.landing.bento.solver.metricLabel", message: "solveur par pas de temps" }),
+      metricLabel: i18n._({ id: "site.landing.bento.solver.metricLabel", message: "solveur par pas · 100 nœuds, natif" }),
       title: i18n._({ id: "site.landing.bento.solver.title", message: "Solveur Timoshenko 3D + P-Δ + flambement" }),
       body: i18n._({
         id: "site.landing.bento.solver.body",
@@ -222,8 +222,8 @@ export default function LandingPage(): React.ReactElement {
   const locale = currentSiteLocale();
   const home = locale === "fr" ? "/" : `/${locale}`;
   const PROOF_METRICS: [string, string][] = [
-    ["49 / 49", i18n._({ id: "site.landing.proof.benchmarks", message: "benchmarks analytiques" })],
-    ["< 20 ms", i18n._({ id: "site.landing.proof.solver", message: "solveur Cholesky WASM" })],
+    ["41 / 41", i18n._({ id: "site.landing.proof.benchmarks", message: "benchmarks analytiques" })],
+    ["< 20 ms (100 nœuds)", i18n._({ id: "site.landing.proof.solver", message: "solveur Cholesky WASM" })],
     ["EN 1990 → 1999", i18n._({ id: "site.landing.proof.standards", message: "multi-matériaux" })],
     [
       i18n._({ id: "site.landing.proof.cloud", message: "0 octet cloud" }),
@@ -305,11 +305,11 @@ export default function LandingPage(): React.ReactElement {
             <TooltipGroup openDelay={300} skipDelay={400} className="font-data mt-6 flex flex-wrap gap-2">
               {[
                 [
-                  i18n._({ id: "site.landing.hero.badge.solver", message: "Rust + WASM · < 20 ms" }),
+                  i18n._({ id: "site.landing.hero.badge.solver", message: "Rust + WASM · < 20 ms (100 nœuds)" }),
                   i18n._({
                     id: "site.landing.hero.badge.solver.tip",
                     message:
-                      "Solveur Timoshenko 3D compilé en WASM, résolution Cholesky creuse < 20 ms par pas de temps, exécutée localement.",
+                      "Solveur Timoshenko 3D compilé en WASM, résolution Cholesky creuse < 20 ms par pas de temps (modèles courants, 100 nœuds, natif), exécutée localement.",
                   }),
                 ],
                 [
@@ -604,7 +604,7 @@ export default function LandingPage(): React.ReactElement {
                   <p className="mt-1 max-w-2xl text-[13.5px] leading-5 text-ink-secondary">
                     <Trans
                       id="site.landing.desktop.body"
-                      message="Toute la puissance du moteur Rust sans navigateur : calcul multi-cœurs sans plafond mémoire, ouverture directe des fichiers .rdm et coffres chiffrés .rdmx sur votre réseau d'entreprise."
+                      message="Toute la puissance du moteur Rust sans navigateur : calcul local sans plafond mémoire, ouverture directe des fichiers .rdm et coffres chiffrés .rdmx sur votre réseau d'entreprise."
                     />
                   </p>
                 </div>
@@ -642,15 +642,15 @@ export default function LandingPage(): React.ReactElement {
                   <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-accent-tint text-accent">
                     <Cpu size={17} />
                   </span>
-                  <span className="font-data text-[11px] font-semibold text-accent">RAYON + SIMD</span>
+                  <span className="font-data text-[11px] font-semibold text-accent">RUST + SIMD</span>
                 </div>
                 <h4 className="mt-3 text-[14px] font-semibold text-ink-primary">
-                  <Trans id="site.landing.desktop.f1.title" message="Solveur multi-cœurs sans limite RAM" />
+                  <Trans id="site.landing.desktop.f1.title" message="Solveur local sans limite RAM" />
                 </h4>
                 <p className="mt-1 text-[12.5px] leading-5 text-ink-secondary">
                   <Trans
                     id="site.landing.desktop.f1.body"
-                    message="Exécution native AVX2 / NEON sur tous les cœurs CPU pour les maillages FEM 2D denses et modèles > 10 000 DDL."
+                    message="Exécution native AVX2 / NEON pour les maillages FEM 2D denses et modèles > 10 000 DDL."
                   />
                 </p>
               </div>

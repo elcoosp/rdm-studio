@@ -8,6 +8,7 @@ import { msg, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { toast } from "sonner";
 import { IconTrash } from "@rdm-studio/ui/icons";
+import { formatNumber } from "@rdm-studio/ui";
 import { NumberFlowValue } from "@rdm-studio/ui/interior";
 import { BottomSheet } from "@/components/BottomSheet";
 import { DesktopSplit } from "@/components/ui/resizable";
@@ -152,7 +153,7 @@ function directionLabel(load: LoadData): string {
   }
   if (load.kind === "Trapezoid" || load.kind === "Uniform") {
     const d = load.direction ?? { x: 0, y: 0, z: -1 };
-    return `Global (${d.x.toFixed(0)} ; ${d.y.toFixed(0)} ; ${d.z.toFixed(0)})`;
+    return `Global (${formatNumber(d.x, 0)} ; ${formatNumber(d.y, 0)} ; ${formatNumber(d.z, 0)})`;
   }
   if (load.kind === "AccelerationField") {
     return `Champ 3D (${load.ax_g}, ${load.ay_g}, ${load.az_g})`;
@@ -646,7 +647,7 @@ function LoadsPage() {
                   </td>
                   {row.map((m, j) => (
                     <td key={j} className="py-0.5">
-                      {m.toFixed(1)}
+                      {formatNumber(m, 1)}
                     </td>
                   ))}
                 </tr>
@@ -705,7 +706,7 @@ function LoadsPage() {
                         <span className="font-data flex-1">
                           N{id}
                           {node !== undefined
-                            ? ` · (${node.x.toFixed(2)} ; ${node.y.toFixed(2)} ; ${node.z.toFixed(2)})`
+                            ? ` · (${formatNumber(node.x, 2)} ; ${formatNumber(node.y, 2)} ; ${formatNumber(node.z, 2)})`
                             : ""}
                         </span>
                       </ComboboxItem>
@@ -775,7 +776,7 @@ function LoadsPage() {
                     const beam = beams.find((b) => b.id === id);
                     const length =
                       beam !== undefined
-                        ? memberLength(nodes, beam).toFixed(2).replace(".", ",")
+                        ? formatNumber(memberLength(nodes, beam), 2).replace(".", ",")
                         : null;
                     return (
                       <ComboboxItem key={id} value={id}>
@@ -941,7 +942,7 @@ function LoadsPage() {
                       const surface = surfaces.find((s) => s.id === surfaceLoadSurfaceId);
                       if (!surface) return <Trans>Aucune surface sélectionnée</Trans>;
                       const area = calculateSurfaceArea(surface.polygon, surface.holes);
-                      const totalForce = (surfaceLoadPressure * area).toFixed(2);
+                      const totalForce = formatNumber(surfaceLoadPressure * area, 2);
                       return <Trans>ΣF = {totalForce} N</Trans>;
                     })()}
                   </div>
@@ -1052,7 +1053,8 @@ function LoadsPage() {
               if (section == null || material == null || length <= 0) continue;
               total += (material.rho ?? 0) * (section.a ?? 0) * length;
             }
-            const label = total >= 1000 ? `${total.toFixed(2)} t` : `${total.toFixed(1)} kg`;
+            const label =
+              total >= 1000 ? `${formatNumber(total, 2)} t` : `${formatNumber(total, 1)} kg`;
             return `Masse à vide estimée : ${label}`;
           })()}
         </p>
@@ -1139,18 +1141,21 @@ function LoadsPage() {
                   l.kind === "Nodal"
                     ? "N" + l.node_id
                     : l.kind === "PointOnSpan"
-                      ? "B" + l.beam_id + " @ " + (l.position_ratio * 100).toFixed(0) + "%"
+                      ? "B" + l.beam_id + " @ " + formatNumber(l.position_ratio * 100, 0) + "%"
                       : l.kind === "Trapezoid" || l.kind === "Uniform"
                         ? "B" + l.beam_id
                         : "3D";
                 const val =
                   l.kind === "Trapezoid" || l.kind === "Uniform"
-                    ? (l.q_start ?? 0).toFixed(2) + " -> " + (l.q_end ?? 0).toFixed(2) + " N/m"
+                    ? formatNumber(l.q_start ?? 0, 2) +
+                      " -> " +
+                      formatNumber(l.q_end ?? 0, 2) +
+                      " N/m"
                     : l.kind === "AccelerationField"
                       ? "(" + l.ax_g + ";" + l.ay_g + ";" + l.az_g + ") g"
                       : l.kind === "Thermal"
-                        ? l.dt.toFixed(1) + " K"
-                        : ((l.forces?.fz ?? 0) / 1000).toFixed(2) + " kN";
+                        ? formatNumber(l.dt, 1) + " K"
+                        : formatNumber((l.forces?.fz ?? 0) / 1000, 2) + " kN";
                 return [l.case, l.kind, target, directionLabel(l), val].join("\t");
               }),
             ];
@@ -1266,7 +1271,11 @@ function LoadsPage() {
                           {l.kind === "Nodal"
                             ? "N" + l.node_id
                             : l.kind === "PointOnSpan"
-                              ? "B" + l.beam_id + " @ " + (l.position_ratio * 100).toFixed(0) + "%"
+                              ? "B" +
+                                l.beam_id +
+                                " @ " +
+                                formatNumber(l.position_ratio * 100, 0) +
+                                "%"
                               : l.kind === "Trapezoid" || l.kind === "Uniform"
                                 ? "B" + l.beam_id
                                 : "3D"}
@@ -1276,15 +1285,15 @@ function LoadsPage() {
                         </td>
                         <td>
                           {l.kind === "Trapezoid" || l.kind === "Uniform"
-                            ? (l.q_start ?? 0).toFixed(2) +
+                            ? formatNumber(l.q_start ?? 0, 2) +
                               " → " +
-                              (l.q_end ?? 0).toFixed(2) +
+                              formatNumber(l.q_end ?? 0, 2) +
                               " N/m"
                             : l.kind === "AccelerationField"
                               ? "(" + l.ax_g + " ; " + l.ay_g + " ; " + l.az_g + ") ×g"
                               : l.kind === "Thermal"
-                                ? "ΔT = " + l.dt.toFixed(1) + " K"
-                                : ((l.forces?.fz ?? 0) / 1000).toFixed(2) + " kN"}
+                                ? "ΔT = " + formatNumber(l.dt, 1) + " K"
+                                : formatNumber((l.forces?.fz ?? 0) / 1000, 2) + " kN"}
                         </td>
                         <td className="text-right">
                           <button
@@ -1310,11 +1319,11 @@ function LoadsPage() {
                             <span>{t`Résultante filtrée :`}</span>
                             <span>
                               {"ΣFx = " +
-                                (sumFx / 1000).toFixed(2) +
+                                formatNumber(sumFx / 1000, 2) +
                                 " kN · ΣFy = " +
-                                (sumFy / 1000).toFixed(2) +
+                                formatNumber(sumFy / 1000, 2) +
                                 " kN · ΣFz = " +
-                                (sumFz / 1000).toFixed(2) +
+                                formatNumber(sumFz / 1000, 2) +
                                 " kN"}
                             </span>
                           </div>
@@ -1462,7 +1471,7 @@ function EnvLoadGenerators({
           className="rounded bg-panel-subtle px-2 py-1 hover:bg-accent-tint hover:text-accent"
           data-testid="env-snow"
         >
-          Neige sk = {snowSk.toFixed(2).replace(".", ",")} N/m²
+          Neige sk = {formatNumber(snowSk, 2).replace(".", ",")} N/m²
         </button>
         <button
           type="button"
@@ -1470,7 +1479,7 @@ function EnvLoadGenerators({
           className="rounded bg-panel-subtle px-2 py-1 hover:bg-accent-tint hover:text-accent"
           data-testid="env-wind"
         >
-          Vent vb = {windVb.toFixed(0)} m/s
+          Vent vb = {formatNumber(windVb, 0)} m/s
         </button>
         <NumberFieldRoot
           value={dt}
@@ -1676,7 +1685,7 @@ function LoadCaseManager(): React.ReactElement {
                   </td>
                   {[row.psi0, row.psi1, row.psi2].map((psi, i) => (
                     <td key={i} className="py-1 pr-1 text-[11px] text-ink-primary">
-                      {psi.toFixed(1).replace(".", ",")}
+                      {formatNumber(psi, 1).replace(".", ",")}
                     </td>
                   ))}
                   <td className="py-1">

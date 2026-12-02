@@ -64,6 +64,8 @@ impl TrueTypeFont {
                     None
                 }
             })
+            // R5-ratified: hhea unitsPerEm absent → 0; the font loader then
+            // falls back to numGlyphs for the metric count (parsing default).
             .unwrap_or(0);
         // hmtx: numberOfHMetrics comes from hhea (offset 34); fall back
         // to numGlyphs when hhea is absent.
@@ -75,6 +77,8 @@ impl TrueTypeFont {
                     None
                 }
             })
+            // R5-ratified: numberOfHMetrics falls back to numGlyphs when the
+            // hhea table is absent (documented TTF parse fallback).
             .unwrap_or(num_glyphs);
         let mut widths = Vec::with_capacity(num_h_metrics as usize);
         if let Some(hmtx) = hmtx_offset {
@@ -88,6 +92,8 @@ impl TrueTypeFont {
                 widths.push(width);
             }
         }
+        // R5-ratified: an empty widths table yields a 0 default advance
+        // (no glyph metrics) — the correct degenerate font-metric default.
         let default_width = widths.last().copied().unwrap_or(0);
         let mut cmap = Vec::new();
         if let Some(cmap_table) = cmap_offset {
@@ -121,6 +127,8 @@ impl TrueTypeFont {
             self.widths
                 .get(glyph as usize)
                 .copied()
+                // R5-ratified: a glyph beyond the parsed metric table uses
+                // the font's default advance width (TTF spec fallback).
                 .unwrap_or(self.default_width)
         } else {
             self.default_width

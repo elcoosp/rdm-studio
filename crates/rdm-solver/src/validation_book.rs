@@ -419,6 +419,9 @@ mod tests {
             let meta = BENCH_META
                 .iter()
                 .find(|m| m.id == result.id)
+                // R5-ratified: build-time benchmark-table invariant — every
+                // result must have a metadata row; panic is the intended
+                // developer assertion, not runtime physics.
                 .unwrap_or_else(|| panic!("benchmark {} has no metadata row", result.id));
             assert!(
                 !meta.reference.trim().is_empty(),

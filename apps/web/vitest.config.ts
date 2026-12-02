@@ -8,9 +8,10 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
-      // Subpath entries resolve through the package source (same mapping
-      // as the tsconfig paths — vitest does not read tsconfig paths; the
-      // bare specifier stays unaliased so subpath keys keep prefixing).
+      // Subpath entries resolve through the package source (same mapping as
+      // the tsconfig paths — vitest does not read tsconfig paths). The bare
+      // `@rdm-studio/ui` specifier is aliased LAST so the subpath keys above
+      // prefix-match first (a bare string key would otherwise shadow them).
       "@rdm-studio/ui/tokens.css": fileURLToPath(
         new URL("../../packages/ui/src/tokens.css", import.meta.url),
       ),
@@ -29,6 +30,10 @@ export default defineConfig({
       "@rdm-studio/ui/viewport": fileURLToPath(
         new URL("../../packages/ui/src/viewport/index.ts", import.meta.url),
       ),
+      // M22-audit R4 (Part 4): the bare `@rdm-studio/ui` specifier
+      // (formatNumber / formatNumberWithUnit) resolves to the package source
+      // entry. Placed LAST so the subpath keys above prefix-match first.
+      "@rdm-studio/ui": fileURLToPath(new URL("../../packages/ui/src/index.ts", import.meta.url)),
     },
   },
   test: {

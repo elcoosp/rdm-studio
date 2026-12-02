@@ -2014,7 +2014,7 @@ msgstr "Courbe de capacité rotules plastiques Vb(δ)"
 msgid "Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés."
 msgstr "Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés."
 
-#. placeholder {0}: totals.cost_eur.toFixed(0)
+#. placeholder {0}: formatNumber(totals.cost_eur, 0)
 #: src/components/OptimizerModal.tsx
 msgid "Coût {0} €"
 msgstr "Coût {0} €"
@@ -4011,15 +4011,15 @@ msgstr "Masquer ce commentaire"
 msgid "Masse"
 msgstr "Masse"
 
-#. placeholder {0}: totals.mass_kg.toFixed(1)
-#. placeholder {1}: totals.carbon_kg.toFixed(0)
+#. placeholder {0}: formatNumber(totals.mass_kg, 1)
+#. placeholder {1}: formatNumber(totals.carbon_kg, 0)
 #: src/components/OptimizerModal.tsx
 msgid "Masse {0} kg · Carbone {1} kg CO₂e"
 msgstr "Masse {0} kg · Carbone {1} kg CO₂e"
 
-#. placeholder {0}: totals.mass_kg.toFixed(1)
-#. placeholder {1}: totals.carbon_kg.toFixed(0)
-#. placeholder {2}: totals.cost_eur.toFixed(0)
+#. placeholder {0}: formatNumber(totals.mass_kg, 1)
+#. placeholder {1}: formatNumber(totals.carbon_kg, 0)
+#. placeholder {2}: formatNumber(totals.cost_eur, 0)
 #: src/components/OptimizerModal.tsx
 #~ msgid "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
 #~ msgstr "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
@@ -6109,7 +6109,7 @@ msgstr "surcouche 3D temps réel"
 #. placeholder {0}: surfaces[0]?.id
 #. placeholder {1}: surfaces[0]?.thickness
 #. placeholder {2}: surfaces[0]?.material_id
-#. placeholder {3}: area.toFixed(2)
+#. placeholder {3}: formatNumber(area, 2)
 #: src/routes/_studio/report.tsx
 msgid "Surface {0} — épaisseur {1} m — matériau {2} — aire {3} m²"
 msgstr "Surface {0} — épaisseur {1} m — matériau {2} — aire {3} m²"
@@ -6804,9 +6804,9 @@ msgstr "Δ η"
 msgid "ΣF (charge totale)"
 msgstr "ΣF (charge totale)"
 
-#. placeholder {0}: surfaceResult?.load_total?.[2]?.toFixed(0) ?? 0
-#. placeholder {1}: surfaceResult?.area?.toFixed(2) ?? 0
-#. placeholder {2}: ((surfaceResult?.peak_uz ?? 0) * 1000).toFixed(2)
+#. placeholder {0}: formatNumber(surfaceResult?.load_total?.[2] ?? 0, 0)
+#. placeholder {1}: formatNumber(surfaceResult?.area ?? 0, 2)
+#. placeholder {2}: formatNumber((surfaceResult?.peak_uz ?? 0) * 1000, 2)
 #: src/routes/_studio/results.tsx
 msgid "ΣF = {0} N · A = {1} m² · peak |uz| = {2} mm"
 msgstr "ΣF = {0} N · A = {1} m² · peak |uz| = {2} mm"

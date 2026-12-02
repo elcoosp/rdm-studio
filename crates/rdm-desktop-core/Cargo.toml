@@ -18,9 +18,12 @@ rdm-vault = { path = "../rdm-vault" }
 sha2 = { workspace = true }
 ed25519-dalek = { version = "2.2.0", default-features = false, features = ["fast", "std"] }
 hex = "0.4.3"
+# M22-audit Part 4: `save.rs` (lib) uses tempfile for atomic crash-safe
+# saves, so it is a regular dependency — a [dev-dependencies] entry is not
+# visible to the plain lib target that `cargo test --no-run` builds.
+tempfile = "3.14.0"
 
 [dev-dependencies]
-tempfile = "3.14.0"
 ed25519-dalek = { version = "2.2.0", default-features = false, features = ["fast", "std", "rand_core"] }
 rand = "0.8.5"
 

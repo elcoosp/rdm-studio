@@ -3,7 +3,7 @@
 //! and the geometry summary (eaves / ridge heights, pitch, depth) the
 //! EN 1991 projections need.
 
-use rdm_model::{LoadKind, Structure};
+use rdm_model::Structure;
 
 /// One roof member (rafter segment or purlin) of the classification.
 #[derive(Debug, Clone, PartialEq)]
@@ -104,8 +104,15 @@ fn beam_geometries(structure: &Structure) -> Vec<BeamGeometry> {
 /// Members whose loads are already carried by another mechanism (e.g.
 /// elements with explicit surface loads) are NOT filtered here — the
 /// caller owns the injection policy.
+///
+/// `wind_along_y` selects the plan axis the wind blows along: when `true`
+/// the bounding depth and the windward / leeward column split are computed
+/// on the Y axis instead of the default X axis.
 #[must_use]
-pub fn classify_members(structure: &Structure) -> MemberClassification {
+pub fn classify_members_with_direction(
+    structure: &Structure,
+    wind_along_y: bool,
+) -> MemberClassification {
     let beams = beam_geometries(structure);
     let mut classification = MemberClassification::default();
     if beams.is_empty() {
@@ -123,13 +130,19 @@ pub fn classify_members(structure: &Structure) -> MemberClassification {
             }
         }
     }
-    let depth = (max[0] - min[0]).max(max[1] - min[1]);
+    // Plan axis the wind travels along (X default, Y when requested).
+    let plan = usize::from(wind_along_y);
+    let depth = (max[plan] - min[plan]).max(if wind_along_y {
+        max[0] - min[0]
+    } else {
+        max[1] - min[1]
+    });
     let height = max[2] - min[2];
-    classification.building_depth_m = max[0] - min[0];
+    classification.building_depth_m = max[plan] - min[plan];
     classification.roof_height_m = max[2];
     classification.eaves_height_m = max[2] - 0.6 * height;
 
-    // Columns: vertical beams; faces along the bounding X (wind default).
+    // Columns: vertical beams; faces along the bounding wind axis.
     let face_tolerance = (depth * 0.02).max(1.0e-6);
     classification.eaves_height_m = beams
         .iter()
@@ -145,10 +158,10 @@ pub fn classify_members(structure: &Structure) -> MemberClassification {
         if top < min[2] + 0.4 * height {
             continue; // stubs / base segments
         }
-        let near_min = (beam.start[0] - min[0]).abs() < face_tolerance
-            || (beam.end[0] - min[0]).abs() < face_tolerance;
-        let near_max = (beam.start[0] - max[0]).abs() < face_tolerance
-            || (beam.end[0] - max[0]).abs() < face_tolerance;
+        let near_min = (beam.start[plan] - min[plan]).abs() < face_tolerance
+            || (beam.end[plan] - min[plan]).abs() < face_tolerance;
+        let near_max = (beam.start[plan] - max[plan]).abs() < face_tolerance
+            || (beam.end[plan] - max[plan]).abs() < face_tolerance;
         if near_min {
             classification.windward_columns.push(beam.beam_id);
         } else if near_max {
@@ -179,7 +192,7 @@ pub fn classify_members(structure: &Structure) -> MemberClassification {
     classification.is_flat_roof = max_slope_abs.atan() <= flat_tolerance;
     classification.is_monopitch =
         !(classification.is_flat_roof || (saw_positive_slope && saw_negative_slope));
-    let ridge_axis_mid = min[0].midpoint(max[0]);
+    let ridge_axis_mid = min[plan].midpoint(max[plan]);
 
     // Rank the roof members per slope: order 0 at the eave (windward) and
     // order 0 at the ridge (leeward) — matching Figure 7.8's F/G | J/I
@@ -187,7 +200,7 @@ pub fn classify_members(structure: &Structure) -> MemberClassification {
     let mut windward: Vec<&BeamGeometry> = Vec::new();
     let mut leeward: Vec<&BeamGeometry> = Vec::new();
     for beam in &sloped {
-        let mid_axis = beam.start[0].midpoint(beam.end[0]);
+        let mid_axis = beam.start[plan].midpoint(beam.end[plan]);
         if mid_axis < ridge_axis_mid {
             windward.push(beam);
         } else {
@@ -195,14 +208,14 @@ pub fn classify_members(structure: &Structure) -> MemberClassification {
         }
     }
     windward.sort_by(|a, b| {
-        a.start[0]
-            .midpoint(a.end[0])
-            .total_cmp(&b.start[0].midpoint(b.end[0]))
+        a.start[plan]
+            .midpoint(a.end[plan])
+            .total_cmp(&b.start[plan].midpoint(b.end[plan]))
     });
     leeward.sort_by(|a, b| {
-        b.start[0]
-            .midpoint(b.end[0])
-            .total_cmp(&a.start[0].midpoint(a.end[0]))
+        b.start[plan]
+            .midpoint(b.end[plan])
+            .total_cmp(&a.start[plan].midpoint(a.end[plan]))
     });
     for (order, beam) in windward.iter().enumerate() {
         classification.roof_members.push(RoofMember {
@@ -221,11 +234,10 @@ pub fn classify_members(structure: &Structure) -> MemberClassification {
     classification
 }
 
-/// Convenience: strips existing climatic loads (`W`/`S` trapezoids) from
-/// a load list so a re-injection stays idempotent at the UI level.
+/// Convenience: classifies on the default X wind axis.
 #[must_use]
-pub fn is_climatic_load(kind: &LoadKind) -> bool {
-    matches!(kind, LoadKind::Trapezoid { .. })
+pub fn classify_members(structure: &Structure) -> MemberClassification {
+    classify_members_with_direction(structure, false)
 }
 
 #[cfg(test)]

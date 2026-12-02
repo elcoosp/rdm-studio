@@ -28,6 +28,8 @@ static NEXT_HANDLE: AtomicU32 = AtomicU32::new(1);
 fn with_registry<T>(f: impl FnOnce(&mut HandleMap) -> Result<T, JsValue>) -> Result<T, JsValue> {
     let mut guard = HANDLES
         .lock()
+        // R5-ratified: PoisonError recovery — a poisoned mutex still yields its
+        // inner handle map; the std idiom keeps the registry usable.
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let map = guard.get_or_insert_with(std::collections::BTreeMap::new);
     f(map)
@@ -38,6 +40,8 @@ where
     T: std::fmt::Display,
 {
     let fault = rdm_api::ApiFault::new("invalid_model", error.to_string());
+    // R5-ratified: serialization of a well-formed ApiFault cannot fail; the
+    // fallback JsValue is unreachable defensive cover for the JS boundary.
     serde_wasm_bindgen::to_value(&fault).unwrap_or_else(|_| JsValue::from_str("fault"))
 }
 
@@ -50,6 +54,7 @@ where
 #[wasm_bindgen]
 pub fn handle_open(project_json: &str) -> Result<JsValue, JsValue> {
     let handle = ProjectHandle::open_json(project_json).map_err(|fault| {
+        // R5-ratified: serialization of a well-formed ApiFault cannot fail (JS-boundary defensive cover).
         serde_wasm_bindgen::to_value(&fault).unwrap_or_else(|_| JsValue::from_str("fault"))
     })?;
     let summary = handle.summary();
@@ -136,6 +141,7 @@ pub fn handle_query_case(handle_id: u32, case_code: &str) -> Result<JsValue, JsV
             .get_mut(&handle_id)
             .ok_or_else(|| handle_fault(format!("unknown handle {handle_id}")))?;
         handle.query_case_solution(case).map_err(|fault| {
+            // R5-ratified: serialization of a well-formed ApiFault cannot fail (JS-boundary defensive cover).
             serde_wasm_bindgen::to_value(&fault).unwrap_or_else(|_| JsValue::from_str("fault"))
         })
     })?;
@@ -189,6 +195,7 @@ pub fn handle_export_json(handle_id: u32) -> Result<String, JsValue> {
             .get(&handle_id)
             .ok_or_else(|| handle_fault(format!("unknown handle {handle_id}")))?;
         handle.export_json().map_err(|fault| {
+            // R5-ratified: serialization of a well-formed ApiFault cannot fail (JS-boundary defensive cover).
             serde_wasm_bindgen::to_value(&fault).unwrap_or_else(|_| JsValue::from_str("fault"))
         })
     })

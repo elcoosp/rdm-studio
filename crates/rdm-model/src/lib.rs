@@ -35,7 +35,7 @@ pub use cad_entities::{
     Annotation, AnnotationKind, GridAxis, GridDirection, GridKind, Layer, MemberKind, MemberRole,
     MemberRoles, SavedSelection, SelectionFilter,
 };
-pub use canonical_hash::canonical_model_hash;
+pub use canonical_hash::{CanonicalHashError, canonical_model_bytes, canonical_model_hash};
 pub use composite::{CompositeElement, CompositeElementKind, CompositeSectionDef, SteelGrade};
 pub use geometry::{Beam, MemberBehavior, Node, SectionProperties, SectionShape};
 pub use hinge::{HingeKind, MemberHinge};

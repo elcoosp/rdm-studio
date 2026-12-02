@@ -145,6 +145,9 @@ pub fn note_visa_sign_bytes(
     let seed = seed_bytes(seed_hex)?;
     let meta: serde_json::Value = serde_json::from_str(meta_json)
         .map_err(|e| JsValue::from_str(&format!("bad meta: {e}")))?;
+    // R5-ratified: optional visa metadata fields (reference/indice/
+    // model_hash/checker/date); absent → empty string is the documented
+    // "unsigned field" contract (rule 2), not physics fabrication.
     let payload = rdm_note::visa::VisaPayload {
         reference: meta["reference"].as_str().unwrap_or_default().to_owned(),
         indice: meta["indice"].as_str().unwrap_or_default().to_owned(),

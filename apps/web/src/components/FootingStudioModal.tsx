@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, SegmentedControl, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
+import { formatNumber } from "@rdm-studio/ui";
 import {
   NumberFieldInput,
   NumberFieldRoot,
@@ -43,7 +44,7 @@ const EXPOSURES = ["X0", "Xc1", "Xc2", "Xc3", "Xc4", "Xd1", "Xd2"] as const;
 
 /** French decimal comma formatting (house display convention). */
 const fr = (v: number | undefined | null, digits = 2): string =>
-  typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
+  typeof v === "number" && Number.isFinite(v) ? formatNumber(v, digits).replace(".", ",") : "—";
 
 /** One dimensioned arrow line (SVG markers defined once per drawing). */
 function DimLine({
@@ -925,7 +926,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                       <div
                         className="h-1.5 rounded"
                         style={{
-                          width: `${Math.min(100, u.ratio * 100).toFixed(0)}%`,
+                          width: `${formatNumber(Math.min(100, u.ratio * 100), 0)}%`,
                           background:
                             u.ratio > 1
                               ? "var(--color-svg-danger)"

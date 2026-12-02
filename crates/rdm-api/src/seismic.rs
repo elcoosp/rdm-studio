@@ -6,24 +6,104 @@ use serde::Serialize;
 
 use crate::support::{ApiFault, ApiResult};
 
+/// French NA seismic zone → peak ground acceleration `a_gr` (m/s²) of
+/// NF EN 1998-1/NA. `ag_g` (× g) is the dimensionless ratio used by the
+/// elastic spectrum; `ag` (m/s²) is `ag_g · 9.81`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FrenchSeismicZone {
+    /// Zone 1 — `a_gr = 0.4 m/s²`.
+    Zone1,
+    /// Zone 2 — `a_gr = 0.7 m/s²`.
+    Zone2,
+    /// Zone 3 — `a_gr = 1.1 m/s²`.
+    Zone3,
+    /// Zone 4 — `a_gr = 1.6 m/s²`.
+    Zone4,
+    /// Zone 5 — `a_gr = 3.0 m/s²`.
+    Zone5,
+}
+
+impl FrenchSeismicZone {
+    /// Parses `Zone1`..`Zone5` (or `1`..`5`).
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`ApiFault`] on an unknown zone code.
+    pub fn parse(code: &str) -> ApiResult<Self> {
+        match code {
+            "Zone1" | "1" => Ok(Self::Zone1),
+            "Zone2" | "2" => Ok(Self::Zone2),
+            "Zone3" | "3" => Ok(Self::Zone3),
+            "Zone4" | "4" => Ok(Self::Zone4),
+            "Zone5" | "5" => Ok(Self::Zone5),
+            other => Err(ApiFault::invalid_model(format!(
+                "unknown French seismic zone {other:?} (expected Zone1..Zone5)"
+            ))),
+        }
+    }
+
+    /// Peak ground acceleration `a_gr` in m/s².
+    #[must_use]
+    pub fn a_gr(self) -> f64 {
+        match self {
+            Self::Zone1 => 0.4,
+            Self::Zone2 => 0.7,
+            Self::Zone3 => 1.1,
+            Self::Zone4 => 1.6,
+            Self::Zone5 => 3.0,
+        }
+    }
+
+    /// Peak ground acceleration ratio `ag_g = a_gr / 9.81` (× g).
+    #[must_use]
+    pub fn ag_g(self) -> f64 {
+        self.a_gr() / 9.81
+    }
+
+    /// Soil factor `S` for a ground type A–E (NF EN 1998-1/NA Table NA.1).
+    #[must_use]
+    pub fn soil_factor(self, ground: rdm_solver::GroundType) -> f64 {
+        use rdm_solver::GroundType;
+        match ground {
+            GroundType::A => 0.85,
+            GroundType::B => 1.0,
+            GroundType::C => 1.15,
+            GroundType::D => 1.25,
+            GroundType::E => 1.35,
+        }
+    }
+}
+
 /// Parses `A`..`E` into a [`rdm_solver::GroundType`].
-#[must_use]
-pub fn parse_ground_type(ground: &str) -> rdm_solver::GroundType {
+///
+/// # Errors
+///
+/// Returns an [`ApiFault`] on an unknown ground type.
+pub fn parse_ground_type(ground: &str) -> ApiResult<rdm_solver::GroundType> {
     match ground {
-        "A" => rdm_solver::GroundType::A,
-        "B" => rdm_solver::GroundType::B,
-        "C" => rdm_solver::GroundType::C,
-        "D" => rdm_solver::GroundType::D,
-        _ => rdm_solver::GroundType::E,
+        "A" => Ok(rdm_solver::GroundType::A),
+        "B" => Ok(rdm_solver::GroundType::B),
+        "C" => Ok(rdm_solver::GroundType::C),
+        "D" => Ok(rdm_solver::GroundType::D),
+        "E" => Ok(rdm_solver::GroundType::E),
+        other => Err(ApiFault::invalid_model(format!(
+            "unknown ground type {other:?} (expected A..E)"
+        ))),
     }
 }
 
 /// Parses `Type1`/`Type2` into a [`rdm_solver::SpectrumType`].
-#[must_use]
-pub fn parse_spectrum_kind(spectrum: &str) -> rdm_solver::SpectrumType {
+///
+/// # Errors
+///
+/// Returns an [`ApiFault`] on an unknown spectrum kind.
+pub fn parse_spectrum_kind(spectrum: &str) -> ApiResult<rdm_solver::SpectrumType> {
     match spectrum {
-        "Type1" | "type1" => rdm_solver::SpectrumType::Type1,
-        _ => rdm_solver::SpectrumType::Type2,
+        "Type1" | "type1" => Ok(rdm_solver::SpectrumType::Type1),
+        "Type2" | "type2" => Ok(rdm_solver::SpectrumType::Type2),
+        other => Err(ApiFault::invalid_model(format!(
+            "unknown spectrum kind {other:?} (expected Type1 or Type2)"
+        ))),
     }
 }
 
@@ -38,8 +118,8 @@ pub fn seismic_spectrum_ordinals(
     spectrum: &str,
     periods_json: &str,
 ) -> Result<Vec<f64>, String> {
-    let ground_type = parse_ground_type(ground);
-    let kind = parse_spectrum_kind(spectrum);
+    let ground_type = parse_ground_type(ground).map_err(|f| f.message)?;
+    let kind = parse_spectrum_kind(spectrum).map_err(|f| f.message)?;
     let periods: Vec<f64> =
         serde_json::from_str(periods_json).map_err(|e| format!("bad periods: {e}"))?;
     Ok(periods
@@ -59,7 +139,14 @@ pub fn seismic_spectrum(
     spectrum: &str,
     periods_json: &str,
 ) -> ApiResult<Vec<f64>> {
-    seismic_spectrum_ordinals(ag_g, ground, spectrum, periods_json).map_err(ApiFault::invalid_model)
+    let ground_type = parse_ground_type(ground)?;
+    let kind = parse_spectrum_kind(spectrum)?;
+    let periods: Vec<f64> = serde_json::from_str(periods_json)
+        .map_err(|e| ApiFault::invalid_model(format!("bad periods: {e}")))?;
+    Ok(periods
+        .iter()
+        .map(|t| rdm_solver::elastic_spectrum(*t, ag_g, ground_type, kind))
+        .collect())
 }
 
 /// Serializable per-mode seismic contribution (M14.0).
@@ -118,8 +205,8 @@ pub fn seismic_modal_combine_structure(
         serde_json::from_str(project_json).map_err(|e| format!("malformed .rdm payload: {e}"))?;
     let mut structure = project.structure;
     crate::support::resolve_properties(&mut structure);
-    let ground_type = parse_ground_type(ground);
-    let kind = parse_spectrum_kind(spectrum);
+    let ground_type = parse_ground_type(ground).map_err(|f| f.message)?;
+    let kind = parse_spectrum_kind(spectrum).map_err(|f| f.message)?;
     let direction_index = match direction {
         "X" => 0usize,
         "Y" => 1,
@@ -289,5 +376,20 @@ mod seismic_combine_tests {
         let err = seismic_modal_combine_structure("not json", 0.25, "A", "Type1", "cqc", "Z")
             .expect_err("malformed payload fails");
         assert!(err.contains("malformed"));
+    }
+
+    #[test]
+    fn french_seismic_zones_and_typed_parsers() {
+        // a_gr (m/s²) and ag_g (× g) are distinct, documented units.
+        assert!((FrenchSeismicZone::Zone4.a_gr() - 1.6).abs() < 1e-12);
+        assert!((FrenchSeismicZone::Zone4.ag_g() - 1.6 / 9.81).abs() < 1e-12);
+        assert!((FrenchSeismicZone::Zone5.a_gr() - 3.0).abs() < 1e-12);
+        // Soil factors S for ground A–E.
+        assert!((FrenchSeismicZone::Zone3.soil_factor(rdm_solver::GroundType::A) - 0.85).abs()
+            < 1e-12);
+        // Unknown zone / ground / spectrum are typed errors (no silent default).
+        assert!(FrenchSeismicZone::parse("Zone9").is_err());
+        assert!(parse_ground_type("Z").is_err());
+        assert!(parse_spectrum_kind("Type9").is_err());
     }
 }

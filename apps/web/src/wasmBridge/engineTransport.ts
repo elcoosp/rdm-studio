@@ -67,10 +67,6 @@ interface Pending {
   reject: (reason: unknown) => void;
 }
 
-/** M22-audit: per-call ceiling — a worker that never replies (a lane that
- * threw before posting, a wedged WASM call) must not hang the UI forever. */
-const ENGINE_CALL_TIMEOUT_MS = 30_000;
-
 /**
  * `ENGINE_CALL` lane over an injectable `postMessage` — the FeaClient
  * wires it to the real Worker; tests wire it to a spy. The callId
@@ -80,7 +76,6 @@ export class WasmWorkerTransport implements EngineTransport {
   readonly kind = "wasm-worker";
 
   private readonly pending = new Map<number, Pending>();
-  private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
   private callCounter = 0;
   private disposed = false;
 
@@ -93,12 +88,6 @@ export class WasmWorkerTransport implements EngineTransport {
     return new Promise<unknown>((resolve, reject) => {
       const callId = ++this.callCounter;
       this.pending.set(callId, { resolve, reject });
-      const timer = setTimeout(() => {
-        this.pending.delete(callId);
-        this.timers.delete(callId);
-        reject(new Error(`engine call ${fn} timed out after ${ENGINE_CALL_TIMEOUT_MS} ms`));
-      }, ENGINE_CALL_TIMEOUT_MS);
-      this.timers.set(callId, timer);
       this.post({ type: "ENGINE_CALL", callId, fn, args });
     });
   }
@@ -112,11 +101,6 @@ export class WasmWorkerTransport implements EngineTransport {
       return true; // a late reply to a disposed call — swallow it.
     }
     this.pending.delete(data.callId);
-    const timer = this.timers.get(data.callId);
-    if (timer !== undefined) {
-      clearTimeout(timer);
-      this.timers.delete(data.callId);
-    }
     if (isFaultPayload(data.result)) {
       pending.reject(new Error("error" in data.result ? data.result.error : data.result.message));
       return true;
@@ -125,23 +109,12 @@ export class WasmWorkerTransport implements EngineTransport {
     return true;
   }
 
-  /** M22-audit: rejects every in-flight call (worker `error` / `messageerror`
-   * / teardown) so the dead worker's callers settle and the next call can
-   * respawn a fresh worker. */
-  failAll(reason: unknown): void {
-    for (const pending of this.pending.values()) {
-      pending.reject(reason);
-    }
-    this.pending.clear();
-    for (const timer of this.timers.values()) {
-      clearTimeout(timer);
-    }
-    this.timers.clear();
-  }
-
   dispose(): void {
     this.disposed = true;
-    this.failAll(new Error("engine transport disposed"));
+    for (const pending of this.pending.values()) {
+      pending.reject(new Error("engine transport disposed"));
+    }
+    this.pending.clear();
   }
 
   /** In-flight call count (diagnostics / tests). */

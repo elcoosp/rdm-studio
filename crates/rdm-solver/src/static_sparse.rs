@@ -713,14 +713,20 @@ pub(crate) fn case_response(
         let axials = crate::p_delta::axial_from_displacements(structure, displacements);
         if let Ok(elements) = crate::loads::build_elements(structure) {
             for (b, d) in elements.iter().enumerate() {
-                let g = crate::buckling::geometric_stiffness_local(
-                    axials.get(b).copied().unwrap_or(0.0),
-                    d.frame.length,
-                );
+                let axial = *axials.get(b).ok_or_else(|| SolveError::InvalidModel {
+                    message: format!("P-Δ: axial force missing for element {b}"),
+                })?;
+                let g = crate::buckling::geometric_stiffness_local(axial, d.frame.length);
                 let g = crate::stiffness::condensed_matrix_global(d, g);
                 let mut ug = nalgebra::SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
                 for (ld, &gd) in d.local_to_global.iter().enumerate() {
-                    ug[(ld, 0)] = displacements.get(gd).copied().unwrap_or(0.0);
+                    ug[(ld, 0)] =
+                        displacements
+                            .get(gd)
+                            .copied()
+                            .ok_or_else(|| SolveError::InvalidModel {
+                                message: format!("P-Δ: global dof {gd} out of range"),
+                            })?;
                 }
                 let f = g * ug;
                 for (ld, &gd) in d.local_to_global.iter().enumerate() {
@@ -1074,6 +1080,8 @@ fn diagnose_mechanism(
         let restrained = restrained_count
             .get(&(node_index * 6))
             .copied()
+            // R5-ratified: an absent restraint-count entry means no DOF is
+            // restrained (count 0) — the correct "no support" diagnostic.
             .unwrap_or(0);
         if restrained == 0 {
             offenders.push(format!(

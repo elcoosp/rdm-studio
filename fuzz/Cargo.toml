@@ -2,7 +2,7 @@
 name = "rdm-studio-fuzz"
 version = "0.0.1"
 publish = false
-edition = "2021"
+edition = "2024"
 
 [package.metadata]
 cargo-fuzz = true
@@ -13,6 +13,7 @@ rdm-model = { path = "../crates/rdm-model" }
 rdm-cad = { path = "../crates/rdm-cad" }
 rdm-dyn = { path = "../crates/rdm-dyn" }
 rdm-solver = { path = "../crates/rdm-solver" }
+rdm-vault = { path = "../crates/rdm-vault" }
 
 [[bin]]
 name = "rdm_project"
@@ -73,6 +74,13 @@ bench = false
 [[bin]]
 name = "record_csv"
 path = "fuzz_targets/record_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "rdmx_vault"
+path = "fuzz_targets/rdmx_vault.rs"
 test = false
 doc = false
 bench = false

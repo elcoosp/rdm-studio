@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { ProfileIpe } from "@rdm-studio/ui/icons";
+import { formatNumber } from "@rdm-studio/ui";
 import {
   CopyButton,
   SegmentedControl,
@@ -50,7 +51,7 @@ const EMPTY_SECTIONS: CompositeSectionDefData[] = [];
 
 /** French decimal comma formatting for the telemetry table. */
 function fr(value: number, digits = 1): string {
-  return value.toFixed(digits).replace(".", ",");
+  return formatNumber(value, digits).replace(".", ",");
 }
 
 /** M11.2 one-click presets: canonical built-ups, SI metres. */

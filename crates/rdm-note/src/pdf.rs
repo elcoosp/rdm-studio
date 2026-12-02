@@ -228,6 +228,7 @@ impl<'a> Layout<'a> {
         }
         let columns = header.len().max(1);
         let usable = self.page_width() - 2.0 * MARGIN;
+        // R5-ratified: column count saturates to 1 on overflow (single-column layout); layout default.
         let column_width = usable / f64::from(u32::try_from(columns).unwrap_or(1));
         let size = 8.0;
         // Repeating header: draw on every page chunk.
@@ -1063,6 +1064,7 @@ fn emit_pdf(
         out.extend_from_slice(b"\nendobj\n");
     }
     let xref_at = out.len();
+    // R5-ratified: an empty object set has max id 0 → xref of 1 entry (the free head) — correct empty-PDF base.
     let max_id = *objects.keys().max().unwrap_or(&0);
     out.extend_from_slice(format!("xref\n0 {}\n", max_id + 1).as_bytes());
     out.extend_from_slice(b"0000000000 65535 f \n");

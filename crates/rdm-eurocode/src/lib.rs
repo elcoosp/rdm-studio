@@ -37,7 +37,9 @@ pub mod torsion;
 pub mod validation_book;
 
 pub use annex::annex_factors;
-pub use catalog::{Ec3Error, MaterialCatalog, ProfileCatalog, ProfileEntry, ProfileFamily};
+pub use catalog::{
+    Ec3Error, MaterialCatalog, ProfileCatalog, ProfileEntry, ProfileFamily, thickness_reduced_fy,
+};
 pub use cost::{ConnectionCostEntry, CostBreakdown, CostPack, compute_costs};
 pub use custom_section::{circular_hollow, rectangular_hollow, solid_rect, solid_round, welded_i};
 pub use en1990::{

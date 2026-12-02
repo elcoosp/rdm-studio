@@ -156,11 +156,7 @@ function ReportPage() {
     }
     let cancelled = false;
     void feaClient
-      .solveSurface({
-        surfaces,
-        contour_quantity: "von_mises_top",
-        structure: project.structure,
-      })
+      .solveSurface({ surfaces, contour_quantity: "von_mises_top" })
       .then((result) => {
         if (!cancelled) setSurfaceResult(result);
       })
@@ -940,7 +936,7 @@ function CoquesReportChapter({
       <p className="mt-0.5 text-[12px] text-ink-secondary">
         <Trans>
           Surface {surfaces[0]?.id} — épaisseur {surfaces[0]?.thickness} m — matériau{" "}
-          {surfaces[0]?.material_id} — aire {area.toFixed(2)} m²
+          {surfaces[0]?.material_id} — aire {formatNumber(area, 2)} m²
         </Trans>
       </p>
       <table className="font-data mt-2 w-full text-[11px] [font-variant-numeric:tabular-nums]">
@@ -958,35 +954,35 @@ function CoquesReportChapter({
             <td className="py-1 text-ink-primary">
               <Trans>Von Mises max (face sup.)</Trans>
             </td>
-            <td className="py-1 text-right">{sigmaTop.toFixed(1)}</td>
+            <td className="py-1 text-right">{formatNumber(sigmaTop, 1)}</td>
             <td className="py-1 text-right">MPa</td>
           </tr>
           <tr className="border-t border-hairline">
             <td className="py-1 text-ink-primary">
               <Trans>Flèche |uz| max</Trans>
             </td>
-            <td className="py-1 text-right">{peakUzMm.toFixed(2)}</td>
+            <td className="py-1 text-right">{formatNumber(peakUzMm, 2)}</td>
             <td className="py-1 text-right">mm</td>
           </tr>
           <tr className="border-t border-hairline">
             <td className="py-1 text-ink-primary">
               <Trans>ΣF (charge totale)</Trans>
             </td>
-            <td className="py-1 text-right">{surfaceResult.load_total[2].toFixed(0)}</td>
+            <td className="py-1 text-right">{formatNumber(surfaceResult.load_total[2], 0)}</td>
             <td className="py-1 text-right">N</td>
           </tr>
           <tr className="border-t border-hairline">
             <td className="py-1 text-ink-primary">
               <Trans>Qualité — élancement</Trans>
             </td>
-            <td className="py-1 text-right">{surfaceResult.quality[0].toFixed(1)}</td>
+            <td className="py-1 text-right">{formatNumber(surfaceResult.quality[0], 1)}</td>
             <td className="py-1 text-right">—</td>
           </tr>
           <tr className="border-t border-hairline">
             <td className="py-1 text-ink-primary">
               <Trans>Qualité — angle min</Trans>
             </td>
-            <td className="py-1 text-right">{surfaceResult.quality[1].toFixed(1)}</td>
+            <td className="py-1 text-right">{formatNumber(surfaceResult.quality[1], 1)}</td>
             <td className="py-1 text-right">deg</td>
           </tr>
           {wa.length > 0 && (
@@ -994,7 +990,7 @@ function CoquesReportChapter({
               <td className="py-1 text-ink-primary">
                 <Trans>Moments Wood–Armer (premier élément)</Trans>
               </td>
-              <td className="py-1 text-right">{wa[0]?.toFixed(0) ?? 0}</td>
+              <td className="py-1 text-right">{formatNumber(wa[0] ?? 0, 0)}</td>
               <td className="py-1 text-right">N·m/m</td>
             </tr>
           )}

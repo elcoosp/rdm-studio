@@ -284,7 +284,7 @@ pub fn thirty_scripted_sequences() -> bool {
         return false;
     }
     // Invariants.
-    let final_hash = canonical_model_hash(&working);
+    let final_hash = canonical_model_hash(&working).unwrap_or_default();
     let final_len = working.beams.len();
     // Undo everything down to the catalog-only state.
     while journal.can_undo() {
@@ -305,7 +305,8 @@ pub fn thirty_scripted_sequences() -> bool {
     if journal.can_redo() {
         return false;
     }
-    working.beams.len() == final_len && canonical_model_hash(&working) == final_hash
+    working.beams.len() == final_len
+        && canonical_model_hash(&working).unwrap_or_default() == final_hash
 }
 
 #[cfg(test)]

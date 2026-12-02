@@ -388,6 +388,8 @@ pub fn apply_patch(
                 // Robust allocation: the counter must clear the highest
                 // id already present (a raw structure may carry stale
                 // `next_ids` — the handle observes them on open).
+                // R5-ratified: an empty node set has max id 0, so the new id
+                // starts at 1 — the correct empty-collection allocation base.
                 let highest = structure.nodes.iter().map(|n| n.id).max().unwrap_or(0);
                 node.id = structure.next_ids.node.max(highest.saturating_add(1));
             }

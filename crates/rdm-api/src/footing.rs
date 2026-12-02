@@ -97,6 +97,8 @@ fn design_footing_parts(
         .iter()
         .map(|row| FootingLoad {
             name: row.name.clone(),
+            // R5-ratified: optional footing load kind; absent → Permanent
+            // (default load duration class for foundation bearing).
             kind: row.kind.unwrap_or(LoadKind::Permanent),
             v_kn: row.n_kn,
             hx_kn: row.vx_kn,

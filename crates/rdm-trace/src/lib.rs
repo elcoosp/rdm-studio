@@ -487,6 +487,20 @@ fn node_payload(node: &Node) -> serde_json::Value {
 }
 
 /// Replaces the placeholder id by the computed one.
+/// Builds a content-addressed [`Node::Clause`] outside a [`GraphBuilder`]
+/// (used by the API to register draft-pack warnings into an existing graph).
+#[must_use]
+pub fn clause_node(reference: &str, title: &str, source: SourceRef) -> Node {
+    let node = Node::Clause {
+        id: String::new(),
+        reference: reference.to_owned(),
+        title: title.to_owned(),
+        source,
+    };
+    let id = deterministic_id("clause", reference, &node_payload(&node));
+    assign_id(node, id)
+}
+
 fn assign_id(mut node: Node, id: TraceId) -> Node {
     match &mut node {
         Node::Input { id: slot, .. }

@@ -53,10 +53,19 @@ const captureCandidates = [
   `/media/${id}.png`,
 ];
 const mediaDir = path.resolve(process.cwd(), 'public/media');
+/** A Git LFS pointer is a tiny text stub, not real media — treat it as missing. */
+function isLfsPointer(file: string): boolean {
+  try {
+    const head = fs.readFileSync(file, 'utf8').slice(0, 64);
+    return head.startsWith('version https://git-lfs.github.com/spec/');
+  } catch {
+    return false;
+  }
+}
 let src = (fallback ?? (entry['fallback'] as string | undefined)) as string;
 for (const candidate of captureCandidates) {
   const file = path.join(mediaDir, candidate.replace(/^\/media\//, ''));
-  if (fs.existsSync(file) && fs.statSync(file).size > 0) {
+  if (fs.existsSync(file) && fs.statSync(file).size > 0 && !isLfsPointer(file)) {
     src = candidate;
     break;
   }

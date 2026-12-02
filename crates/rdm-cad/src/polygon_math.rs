@@ -114,46 +114,29 @@ pub fn polygon_properties(
     if outer.len() < 3 {
         return Err(PolygonError::Degenerate);
     }
-    let [ox, oy] = outer[0];
-    let shift = |pts: &[[f64; 2]]| -> Vec<[f64; 2]> {
-        pts.iter().map(|p| [p[0] - ox, p[1] - oy]).collect()
-    };
-    let mut int = contour_integrals(&shift(outer));
-    if int.area < 0.0 {
-        int.area = -int.area;
-        int.moment_x = -int.moment_x;
-        int.moment_y = -int.moment_y;
-        int.integral_y2 = -int.integral_y2;
-        int.integral_x2 = -int.integral_x2;
-        int.integral_xy = -int.integral_xy;
-    }
+    let outer_int = contour_integrals(outer);
+    let mut int = outer_int;
     for hole in holes {
-        if hole.len() < 3 { continue; }
-        let mut h = contour_integrals(&shift(hole));
-        if h.area < 0.0 {
-            h.area = -h.area;
-            h.moment_x = -h.moment_x;
-            h.moment_y = -h.moment_y;
-            h.integral_y2 = -h.integral_y2;
-            h.integral_x2 = -h.integral_x2;
-            h.integral_xy = -h.integral_xy;
-        }
-        int.area -= h.area;
-        int.moment_x -= h.moment_x;
-        int.moment_y -= h.moment_y;
-        int.integral_y2 -= h.integral_y2;
-        int.integral_x2 -= h.integral_x2;
-        int.integral_xy -= h.integral_xy;
+        let hole_int = contour_integrals(hole);
+        int.area -= hole_int.area;
+        int.moment_x -= hole_int.moment_x;
+        int.moment_y -= hole_int.moment_y;
+        int.integral_y2 -= hole_int.integral_y2;
+        int.integral_x2 -= hole_int.integral_x2;
+        int.integral_xy -= hole_int.integral_xy;
     }
-    if int.area <= 1e-15 {
+    if int.area.abs() < 1e-15 {
         return Err(PolygonError::Degenerate);
     }
-    let cy_rel = int.moment_x / int.area;
-    let cz_rel = int.moment_y / int.area;
-    let iy = int.integral_y2 - int.area * cz_rel * cz_rel;
-    let iz = int.integral_x2 - int.area * cy_rel * cy_rel;
-    let iyz = int.integral_xy - int.area * cy_rel * cz_rel;
-    Ok((int.area, cy_rel + ox, cz_rel + oy, iy, iz, iyz))
+    // The integrals use math (x, y) = (horizontal, vertical); the
+    // structural naming maps x→y (horizontal) and y→z (vertical).
+    let cy = int.moment_x / int.area; // horizontal centroid (m).
+    let cz = int.moment_y / int.area; // vertical centroid (m).
+                                      // Iy (strong axis) = ∫∫ z² dA − A·cz² (math y² about the centroid).
+    let iy = int.integral_y2 - int.area * cz * cz;
+    let iz = int.integral_x2 - int.area * cy * cy;
+    let iyz = int.integral_xy - int.area * cy * cz;
+    Ok((int.area, cy, cz, iy, iz, iyz))
 }
 
 /// Triangulates outer − holes through a keyhole cut: the outer and hole
@@ -198,16 +181,7 @@ fn triangulate_annulus_keyhole(
         .enumerate()
         .map(|(k, _)| {
             let start = points[hole_starts[k]];
-            let prev = if k == 0 {
-                cut_a
-            } else {
-                points[hole_starts[k - 1]]
-            };
-            let d = [start[0] - prev[0], start[1] - prev[1]];
-            let l = (d[0] * d[0] + d[1] * d[1]).sqrt().max(1e-12);
-            let n = [-d[1] / l, d[0] / l];
-            let d_k = (h_max * 1e-4).max(l * 1e-7);
-            [start[0] + n[0] * d_k, start[1] + n[1] * d_k]
+            [start[0] + perp[0] * delta, start[1] + perp[1] * delta]
         })
         .collect();
     let outer_dup_id = points.len();
@@ -339,7 +313,7 @@ fn triangulate_annulus_keyhole(
                 (mesh.vertices[t[0]][0] + mesh.vertices[t[1]][0] + mesh.vertices[t[2]][0]) / 3.0,
                 (mesh.vertices[t[0]][1] + mesh.vertices[t[1]][1] + mesh.vertices[t[2]][1]) / 3.0,
             ];
-            inside_outer(centroid) && !in_any_hole(centroid)
+            !in_any_hole(centroid)
         })
         .collect();
     let outer_ids: std::collections::BTreeSet<usize> =

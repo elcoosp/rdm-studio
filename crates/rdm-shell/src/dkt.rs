@@ -212,8 +212,8 @@ fn dkt_rotation_map(coords: &[[f64; 2]; 3]) -> Result<[[f64; 9]; 18], KernelErro
             a_mat[(row, p)] = -s[1] * mid[p] - 0.25 * s[1] * end;
             a_mat[(row, 9 + p)] = s[0] * mid[p] + 0.25 * s[0] * end;
         }
-        rhs[(row, 3 * i)] = -1.5 / len;
-        rhs[(row, 3 * j)] = 1.5 / len;
+        rhs[(row, 3 * i)] = 1.5 / len;
+        rhs[(row, 3 * j)] = -1.5 / len;
         row += 1;
     }
     debug_assert_eq!(row, 18);

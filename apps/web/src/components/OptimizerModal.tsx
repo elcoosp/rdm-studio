@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { StudioModal } from "@rdm-studio/ui/interior";
+import { formatNumber } from "@rdm-studio/ui";
 import {
   CartesianGrid,
   ReferenceLine,
@@ -111,7 +112,7 @@ export function whyDoesThisFail(utilization: number): { label: string; impact: s
   return [
     {
       label: t`Changer de profil (+2 tailles)`,
-      impact: `${Math.round(over * 100)}% → réduit le taux vers ~${Math.max(utilization - 0.45, 0.1).toFixed(2)}`,
+      impact: `${Math.round(over * 100)}% → réduit le taux vers ~${formatNumber(Math.max(utilization - 0.45, 0.1), 2)}`,
     },
     {
       label: t`Réduire la portée ou ajouter un appui`,
@@ -248,12 +249,13 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
       {totals !== null ? (
         <p className="mb-3 text-sm" aria-live="polite">
           <Trans>
-            Masse {totals.mass_kg.toFixed(1)} kg · Carbone {totals.carbon_kg.toFixed(0)} kg CO₂e
+            Masse {formatNumber(totals.mass_kg, 1)} kg · Carbone {formatNumber(totals.carbon_kg, 0)}{" "}
+            kg CO₂e
           </Trans>
           {typeof totals.cost_eur === "number" ? (
             <>
               {" · "}
-              <Trans>Coût {totals.cost_eur.toFixed(0)} €</Trans>
+              <Trans>Coût {formatNumber(totals.cost_eur, 0)} €</Trans>
             </>
           ) : null}
         </p>
@@ -360,7 +362,9 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
                 <td className="py-1 pr-2">{row.passes}</td>
                 <td className="py-1 text-ink-secondary ">
                   {row.pareto
-                    .map(([name, mass, util]) => `(${name}: ${mass} kg/m, ${util.toFixed(2)})`)
+                    .map(
+                      ([name, mass, util]) => `(${name}: ${mass} kg/m, ${formatNumber(util, 2)})`,
+                    )
                     .join(" · ")}
                 </td>
               </tr>

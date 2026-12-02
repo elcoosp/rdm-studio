@@ -171,6 +171,9 @@ pub fn audit_note(document: &NoteDocument, graph: &Graph) -> Vec<G9Violation> {
 fn node_numeric(node: &rdm_trace::Node) -> Option<(f64, String)> {
     use rdm_trace::Node;
     match node {
+        // `Input` and `Value` both carry the same `(value, unit)` pair — one
+        // is a user-entered leaf, the other a computed leaf; the numeric
+        // extraction is identical, so the arms are merged (clippy::match_same_arms).
         Node::Input { value, unit, .. } | Node::Value { value, unit, .. } => {
             Some((*value, unit.clone()))
         }

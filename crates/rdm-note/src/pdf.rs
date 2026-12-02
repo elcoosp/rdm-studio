@@ -844,16 +844,13 @@ fn emit_pdf(
             b"/CMapName /Adobe-Identity-U 0 beginbfrange
                 <0 65535> <0 65535>
 endbfrange
-0 endcmap".into_bytes(),
+0 endcmap"
+                .to_vec(),
         );
         let font = alloc(
             &mut objects,
             &mut next_id,
-            format!(
-                "<< /Type /Font /Subtype /Type0 /BaseFont /{base} /Encoding /Identity-H /DescendantFonts [{descendant} 0 R] /ToUnicode {} 0 R",
-                to_unicode_cmap
-            )
-            .into_bytes(),
+            format!("<< /Type /Font /Subtype /Type0 /BaseFont /{base} /Encoding /Identity-H /DescendantFonts [{descendant} 0 R] /ToUnicode {} 0 R", to_unicode_cmap).into_bytes()
         );
         font_ids.insert(kind.id(), font);
     }

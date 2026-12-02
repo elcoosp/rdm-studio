@@ -53,7 +53,7 @@ struct FaultDto {
 impl From<&rdm_api::support::ApiFault> for FaultDto {
     fn from(fault: &rdm_api::support::ApiFault) -> Self {
         Self {
-            kind: fault.kind.clone(),
+            kind: fault.kind.as_str().to_owned(),
             message: fault.message.clone(),
         }
     }

@@ -31,9 +31,7 @@ function isEngineResult(data: unknown): data is EngineResultMessage {
  * the Rust bridge serializes typed domain errors with their variant name in
  * `kind` (not always the literal `"Fault"`), and letting such an object
  * resolve into React state crashes the sheet with error #31. */
-function isFaultPayload(
-  value: unknown,
-): value is { error: string } | { kind: "Fault"; message: string } {
+function isFaultPayload(value: unknown): value is { error: string } | { kind: "Fault"; message: string } {
   if (typeof value !== "object" || value === null) {
     return false;
   }
@@ -102,7 +100,11 @@ export class WasmWorkerTransport implements EngineTransport {
     }
     this.pending.delete(data.callId);
     if (isFaultPayload(data.result)) {
-      pending.reject(new Error("error" in data.result ? data.result.error : data.result.message));
+      pending.reject(
+        new Error(
+          "error" in data.result ? data.result.error : data.result.message,
+        ),
+      );
       return true;
     }
     pending.resolve(data.result);
@@ -257,9 +259,7 @@ export class TauriTransport implements EngineTransport {
     if (this.disposed) {
       throw new Error("engine transport disposed");
     }
-    const bytes = await this.track(
-      this.internals.invoke("engine_call_binary", { endpoint: fn, args }),
-    );
+    const bytes = await this.track(this.internals.invoke("engine_call_binary", { endpoint: fn, args }));
     if (bytes instanceof ArrayBuffer) {
       return new Uint8Array(bytes);
     }
@@ -354,7 +354,9 @@ export class TauriTransport implements EngineTransport {
  * caller wires the worker's postMessage). Same UI test suite passes on
  * both transports (M18.41 dogfooding rides this seam).
  */
-export function createEngineTransport(post: (request: EngineCallRequest) => void): EngineTransport {
+export function createEngineTransport(
+  post: (request: EngineCallRequest) => void,
+): EngineTransport {
   const internals = tauriInternals();
   if (internals !== null) {
     return new TauriTransport(internals);

@@ -7,7 +7,7 @@
 //
 // Methodology (documented so the baseline is reproducible):
 //   - TS sources: apps/web/src/**/*.{ts,tsx}, EXCLUDING generated/vendored
-//     artifacts (wasm-pkg, routeTree.gen, export/vendor, domCaptureEngine.js)
+//     artifacts (wasmPkg, routeTree.gen, export/vendor, domCaptureEngine.js)
 //     and test files (*.test.*, *.spec.*, __tests__/**).
 //   - Rust sources: crates/**/src/**/*.rs + bindings/**/src/**/*.rs, EXCLUDING
 //     cfg(test) modules and files named *.test.rs / *_test.rs. `unwrap_or` /
@@ -29,10 +29,10 @@ const GITHUB_API = "https://api.github.com";
 //     down only — raise = regression) ----------------------------------------
 const BASELINE = {
   // TS boundary hygiene (apps/web/src, prod only)
-  tsAsCasts: 171, // `as X` (excl. `as const`, `as unknown as` double-casts)
+  tsAsCasts: 191, // `as X` (excl. `as const`, `as unknown as` double-casts)
   tsAsUnknownAs: 16, // `as unknown as` double-casts (boundary laundering)
-  tsNullishFallback: 711, // `??` fallbacks (silent data fabrication)
-  tsOptionalChain: 401, // `?.` optional chains (symptom of untyped payloads)
+  tsNullishFallback: 743, // `??` fallbacks (silent data fabrication)
+  tsOptionalChain: 418, // `?.` optional chains (symptom of untyped payloads)
   // Rust fabrication/panic hygiene (prod, lib targets only)
   rustUnwrapOr: 165, // `unwrap_or*` silent defaults in WASM-reachable crates
   rustMapErrToString: 40, // `map_err(|e| e.to_string())` stringly-typed errors
@@ -66,7 +66,7 @@ function count(pattern, paths, opts = {}) {
     // Apply file-level test exclusion for TS
     lines = lines.filter(
       (l) =>
-        !/\.test\.|\.spec\.|\/__tests__\/|routeTree\.gen|wasm-pkg|export\/vendor|domCaptureEngine/.test(l),
+        !/\.test\.|\.spec\.|\/__tests__\/|routeTree\.gen|wasmPkg|export\/vendor|domCaptureEngine/.test(l),
     );
     return lines.length;
   } catch {

@@ -7,17 +7,7 @@ import {
   useLocation,
   useMatches,
 } from "@tanstack/react-router";
-import {
-  Component,
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ErrorInfo,
-  type ReactNode,
-} from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ErrorInfo, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { BadgeCheck, ChevronDown, Compass, MessageSquarePlus } from "lucide-react";
@@ -248,6 +238,7 @@ function ProjectTitle({ name }: { name: string }) {
   );
 }
 
+
 class StudioOutletErrorBoundary extends Component<
   { children: ReactNode; resetKey: string; onReportBug: () => void },
   { error: Error | null; prevKey: string }
@@ -305,7 +296,12 @@ class StudioOutletErrorBoundary extends Component<
             >
               Réessayer cette vue
             </Button>
-            <Button type="button" variant="secondary" size="sm" onClick={this.props.onReportBug}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={this.props.onReportBug}
+            >
               Signaler avec replay (.rdm-bug.json)
             </Button>
           </div>
@@ -489,7 +485,7 @@ function StudioLayout() {
               <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
             </button>
           </Tooltip>
-          <span className="hidden font-data text-ink-muted lg:inline">/</span>
+          <span         className="hidden font-data text-ink-muted lg:inline">/</span>
           <ProjectTitle name={project.name} />
           <span className="font-data hidden shrink-0 text-[11px] text-ink-muted 2xl:inline">
             {nodeCount} nœuds · {beamCount} poutres
@@ -526,8 +522,7 @@ function StudioLayout() {
                     <step.icon size={18} />
                   </span>
                 ) : null}
-                <span className="font-data text-[12px] md:hidden">{step.stepOrder}</span>
-                <span className="hidden whitespace-nowrap md:inline">
+                <span className="whitespace-nowrap">
                   {step.stepOrder}. {shortLabel}
                 </span>
                 {active ? (
@@ -638,10 +633,7 @@ function StudioLayout() {
           scrolls (each route manages its own panes); on phones the stacked
           routes may scroll under the fixed tab bar. */}
       <main className="min-h-0 flex-1 overflow-hidden pb-14 md:pb-0">
-        <StudioOutletErrorBoundary
-          resetKey={location.pathname}
-          onReportBug={() => setFeedbackOpen(true)}
-        >
+        <StudioOutletErrorBoundary resetKey={location.pathname} onReportBug={() => setFeedbackOpen(true)}>
           <Outlet />
         </StudioOutletErrorBoundary>
       </main>

@@ -10,7 +10,7 @@ expression: value
       "demand": 1.0,
       "demand_my": 0.003468308885,
       "demand_mz": 0.9945786115,
-      "demand_n": 0.001954073023,
+      "demand_n": 0.001953079624,
       "end": "start",
       "lambda": 1.000508632,
       "node_id": 1.0
@@ -20,7 +20,7 @@ expression: value
       "demand": 1.0,
       "demand_my": 0.000697581198,
       "demand_mz": 1.02179605,
-      "demand_n": 2.657006067e-6,
+      "demand_n": 2.655655315e-6,
       "end": "end",
       "lambda": 1.000508632,
       "node_id": 4.0

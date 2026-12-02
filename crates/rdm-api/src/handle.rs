@@ -147,20 +147,24 @@ impl ProjectHandle {
     pub fn open_json(project_json: &str) -> ApiResult<Self> {
         let project = ProjectFile::load_json(project_json.as_bytes())
             .map_err(|e| ApiFault::invalid_model(format!("invalid .rdm payload: {e}")))?;
-        Ok(Self::from_project(project))
+        Self::from_project(project)
     }
 
     /// Wraps an already-parsed project.
-    #[must_use]
-    pub fn from_project(project: ProjectFile) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`ApiFault`] when the structure carries a dangling id
+    /// reference (the canonical model hash cannot be built).
+    pub fn from_project(project: ProjectFile) -> ApiResult<Self> {
         // The v3 arenas must clear every id present in the payload (a
         // manually built structure may carry stale `next_ids`).
         let mut structure_next = project.structure.next_ids;
         structure_next.observe_structure(&project.structure);
         let mut project = project;
         project.structure.next_ids = structure_next;
-        let model_hash = rdm_model::canonical_model_hash(&project.structure);
-        Self {
+        let model_hash = rdm_model::canonical_model_hash(&project.structure)?;
+        Ok(Self {
             arena: LoadArena::new(&project.structure),
             factorization: None,
             symbolic: None,
@@ -170,7 +174,7 @@ impl ProjectHandle {
             model_hash,
             stats: HandleStats::default(),
             project,
-        }
+        })
     }
 
     /// The parsed project (for save / export).
@@ -300,7 +304,11 @@ impl ProjectHandle {
                 self.results.clear();
             }
         }
-        self.model_hash = rdm_model::canonical_model_hash(&self.project.structure);
+        // The handle's structure is patch-consistent (apply_patch validates
+        // every id ref through PatchError::UnknownNode/Member/…), so the
+        // canonical hash cannot fail; the default guards a logic bug only.
+        self.model_hash =
+            rdm_model::canonical_model_hash(&self.project.structure).unwrap_or_default();
     }
 
     /// Whether the model can use the incremental factorization path
@@ -463,7 +471,7 @@ mod tests {
 
     #[test]
     fn load_edit_reuses_the_factorization_and_hits_the_cache() {
-        let mut handle = ProjectHandle::from_project(sample_project());
+        let mut handle = ProjectHandle::from_project(sample_project()).expect("sample project");
         // First query: one assembly + one factorization + one solve.
         let first = handle
             .query_case_solution(LoadCase::Permanent)
@@ -493,7 +501,7 @@ mod tests {
 
     #[test]
     fn geometry_edit_drops_the_factorization_but_keeps_the_symbolic_order() {
-        let mut handle = ProjectHandle::from_project(sample_project());
+        let mut handle = ProjectHandle::from_project(sample_project()).expect("sample project");
         handle
             .query_case_solution(LoadCase::Permanent)
             .expect("solve");
@@ -519,7 +527,7 @@ mod tests {
 
     #[test]
     fn apply_undo_roundtrip_restores_state_and_hash() {
-        let mut handle = ProjectHandle::from_project(sample_project());
+        let mut handle = ProjectHandle::from_project(sample_project()).expect("sample project");
         let hash_before = handle.model_hash().to_owned();
         let outcome = handle.apply_patch(tip_load(-500.0)).expect("patch");
         assert_ne!(handle.model_hash(), hash_before);
@@ -532,7 +540,7 @@ mod tests {
 
     #[test]
     fn invalid_patch_is_atomic_and_leaves_caches_consistent() {
-        let mut handle = ProjectHandle::from_project(sample_project());
+        let mut handle = ProjectHandle::from_project(sample_project()).expect("sample project");
         handle
             .query_case_solution(LoadCase::Permanent)
             .expect("solve");
@@ -550,7 +558,7 @@ mod tests {
 
     #[test]
     fn summary_and_repro_stamp_carry_the_contract() {
-        let handle = ProjectHandle::from_project(sample_project());
+        let handle = ProjectHandle::from_project(sample_project()).expect("sample project");
         let summary = handle.summary();
         assert_eq!(summary.version, 3);
         assert_eq!(summary.counts.nodes, 2);
@@ -567,7 +575,7 @@ mod tests {
         // The handle's incremental solve must match `solve_model` exactly
         // on the SAME patched model.
         let project = sample_project();
-        let mut handle = ProjectHandle::from_project(project);
+        let mut handle = ProjectHandle::from_project(project).expect("handle project");
         handle.apply_patch(tip_load(-1_000.0)).expect("patch");
         let handle_solution = handle
             .query_case_solution(LoadCase::Permanent)

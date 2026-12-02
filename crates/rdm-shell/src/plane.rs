@@ -371,14 +371,14 @@ mod tests {
 
     #[test]
     fn lst_lumped_mass_and_load_equal_rho_t_a_and_p_a() {
-        let c = [[0., 0.], [1., 0.], [0., 1.], [0.5, 0.], [0.5, 0.5], [0., 0.5]];
-        let d = ElasticMaterial {
+        let coords = [[0., 0.], [1., 0.], [0., 1.], [0.5, 0.], [0.5, 0.5], [0., 0.5]];
+        let mat = ElasticMaterial {
             e: 210e9,
             nu: 0.3,
             rho: 7850.,
         }
         .plane_stress_matrix();
-        let k = LstPlaneKernel::new(c, d, 0.01, 7850.).unwrap();
+        let k = LstPlaneKernel::new(coords, mat, 0.01, 7850.).unwrap();
         let mut m = [[0.0; 12]; 12];
         k.mass(&mut m);
         let tot: f64 = (0..6).map(|i| m[2 * i][2 * i]).sum();

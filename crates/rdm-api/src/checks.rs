@@ -18,6 +18,12 @@ pub fn multi_material_check(
 ) -> ApiResult<Vec<rdm_eurocode::CalcTraceNode>> {
     let params: serde_json::Value = serde_json::from_str(params_json)
         .map_err(|e| ApiFault::invalid_model(format!("bad params: {e}")))?;
+    // R5-ratified (the unwrap_or sites below): every check parameter
+    // (concrete/timber class, load duration, service class, fire rating
+    // minutes, alloy, numeric fields) is an OPTIONAL user input carrying a
+    // code-standard default (C30, C24, MediumTerm, service class 1, 60 min,
+    // 6082-T6, …). Absent → default is the documented contract (rule 2),
+    // not physics fabrication.
     let p = |field: &str, default: f64| -> f64 { params[field].as_f64().unwrap_or(default) };
     let trace: Vec<rdm_eurocode::CalcTraceNode> = match kind {
         "ec2_beam" => {

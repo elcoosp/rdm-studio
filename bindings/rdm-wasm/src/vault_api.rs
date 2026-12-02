@@ -32,6 +32,8 @@ fn vault_fault(error: &rdm_vault::VaultError) -> JsValue {
         kind: kind.to_owned(),
         message: error.to_string(),
     })
+    // R5-ratified: serialization of a well-formed VaultFault cannot fail; the
+    // fallback JsValue is unreachable defensive cover for the JS boundary.
     .unwrap_or_else(|_| JsValue::from_str("vault fault serialization failed"))
 }
 
@@ -129,6 +131,8 @@ mod tests {
     fn wrong_passphrase_fails_closed() {
         let container = vault_seal("right", "{}").expect("seal");
         let fault = vault_open("wrong", &container).expect_err("must fail closed");
+        // R5-ratified: test-only JsValue string extraction; absent → empty
+        // string feeds the assertion message below, not runtime physics.
         let text = fault.as_string().unwrap_or_default();
         assert!(text.contains("authentication"), "fault text: {text}");
     }
@@ -137,6 +141,8 @@ mod tests {
     fn header_reads_kdf_cost() {
         let container = vault_seal("p", "{}").expect("seal");
         let header = vault_header(&container).expect("header");
+        // R5-ratified: test-only JsValue string extraction; absent → empty
+        // string feeds the assertion message below, not runtime physics.
         let text = header.as_string().unwrap_or_default();
         assert!(text.contains("\"memory_kib\""), "header json: {text}");
     }

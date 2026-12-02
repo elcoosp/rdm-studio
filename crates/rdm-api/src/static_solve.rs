@@ -686,7 +686,9 @@ pub fn section_stress_grid(
             message: format!("unknown section {}", beam.section_id),
         }
     })?;
-    let length = beam_length(&structure, beam).unwrap_or(1.0);
+    let length = beam_length(&structure, beam).ok_or(SolveError::Sparse {
+        message: format!("beam {beam_id} has unresolved endpoints (missing nodes)"),
+    })?;
     let forces = rdm_solver::station_forces(&state.end_forces, &state.spans, length, ratio);
     let grid = rdm_solver::von_mises_grid(section, forces, grid_n);
     Ok(StressGridDto {
@@ -804,6 +806,8 @@ pub fn member_calc_trace(
         .map_or(1.0, |ltb| ltb.chi_lt);
     let n_b_rd_y = chi_y * section.a * material.fy / gamma.gamma_m1;
     let n_b_rd_z = chi_z * section.a * material.fy / gamma.gamma_m1;
+    // R5-ratified: plastic modulus Wpl falls back to elastic Wel when the
+    // catalog ships only the elastic section modulus (conservative capacity).
     let mc_y_rd = section.wpl_y.unwrap_or(section.wel_y) * material.fy / gamma.gamma_m0;
     let mc_z_rd = section.wel_z * material.fy / gamma.gamma_m0;
     let input = rdm_eurocode::InteractionInput {
@@ -969,6 +973,13 @@ fn uls_envelope_forces(project_json: &str, beam_id: u32) -> Result<(f64, f64, f6
 pub fn ec3_connection_check(input_json: &str) -> ApiResult<ConnectionResultDto> {
     let raw: serde_json::Value = serde_json::from_str(input_json)
         .map_err(|e| ApiFault::invalid_model(format!("bad connection input: {e}")))?;
+    // R5-ratified (lines below, raw["<field>"].as_<ty>().unwrap_or(<default>)):
+    // every field of ConnectionInput is an OPTIONAL user-supplied EC3 joint
+    // parameter carrying a code-standard default (M20 bolt, S355 steel, 8.8
+    // grade, p1=0.08 m, …). Absent → default is the documented "unspecified
+    // → standard value" contract (rule 2), NOT physics fabrication. n_ed/m_ed
+    // default to 0 (no axial/moment demand) only when the auto-import below
+    // also finds nothing, which is the correct unloaded-joint state.
     let mut input = rdm_eurocode::ConnectionInput {
         topology: rdm_eurocode::JointTopology::parse(
             raw["topology"].as_str().unwrap_or("fin_plate"),
@@ -994,6 +1005,8 @@ pub fn ec3_connection_check(input_json: &str) -> ApiResult<ConnectionResultDto> 
     // envelope (M12.1): the studio sends the project + member id instead
     // of hand-typed forces.
     if raw["project_json"].is_string() && raw["beam_id"].as_u64().is_some() {
+        // R5-ratified: guarded by the enclosing is_string()/is_some() check,
+        // so the unwrap_or_default extracts the present value (no fabrication).
         let project_json = raw["project_json"].as_str().unwrap_or_default();
         let beam_id = raw["beam_id"].as_u64().unwrap_or_default() as u32;
         let (n, v, m) = uls_envelope_forces(project_json, beam_id).map_err(ApiFault::from)?;
@@ -1095,6 +1108,9 @@ pub fn influence_line(
     let scaled = ratio * f64::from(n.max(1) as u32);
     let i = (scaled as usize).min(n);
     let frac = scaled - i as f64;
+    // R5-ratified: i is clamped to ≤ n above, so values.get(i) is always in
+    // range; unwrap_or_default/unwrap_or(lo) are bounds-safe interpolation
+    // guards, not fabricated response values.
     let lo = values.get(i).copied().unwrap_or_default();
     let hi = values.get((i + 1).min(n)).copied().unwrap_or(lo);
     let at_station = lo + (hi - lo) * frac;
@@ -1137,6 +1153,8 @@ pub fn moving_load_train(
         AxleTrain::lm1_tandem()
     } else if train_spec["preset"].as_str() == Some("pont_roulant") {
         AxleTrain::bridge_crane(
+            // R5-ratified: optional crane-preset params; absent → standard
+            // 25 kN wheel / 3 m end-carriage spacing (preset defaults).
             train_spec["wheel_load_n"].as_f64().unwrap_or(25_000.0),
             train_spec["end_carriage_spacing_m"].as_f64().unwrap_or(3.0),
         )
@@ -1164,6 +1182,8 @@ pub fn moving_load_train(
                 loads
             },
             axle_spacings_m: spacings,
+            // R5-ratified: optional wheel spacing; absent (0) means a single
+            // tandem axle (no spacing), the correct degenerate train.
             wheel_spacing_m: train_spec["wheel_spacing_m"].as_f64().unwrap_or(0.0),
         }
     };
@@ -1334,6 +1354,8 @@ pub fn pattern_loads_envelope(project_json: &str) -> ApiResult<PatternEnvelopeDt
                 .and_then(|id| span_of_beam.get(&id))
                 .and_then(|span| pattern.get(*span))
                 .copied()
+                // R5-ratified: a span absent from the pattern map carries
+                // multiplier 1.0 (unfactored) — the correct default load factor.
                 .unwrap_or(1.0);
             if multiplier.abs() < 1.0e-12 {
                 continue;
@@ -1424,6 +1446,8 @@ pub fn validate_model_issues(project_json: &str) -> ApiResult<Vec<ModelIssueDto>
     crate::support::resolve_properties(&mut structure);
     let issues = rdm_model::validate_model(&structure)
         .err()
+        // R5-ratified: a valid model (Ok) yields no issues — None → empty vec
+        // is the correct "no problems found" semantics, not a fabricated value.
         .unwrap_or_default();
     Ok(issues
         .iter()

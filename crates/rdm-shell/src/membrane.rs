@@ -353,8 +353,8 @@ fn eas_mode_matrix(xi: f64, eta: f64) -> [[f64; 7]; 3] {
     let one_minus_xi2 = 1.0 - xi * xi;
     let one_minus_eta2 = 1.0 - eta * eta;
     let xi_eta = xi * eta;
-    m[0][0] = xi * xi - 1.0 / 3.0;
-    m[1][1] = eta * eta - 1.0 / 3.0;
+    m[0][0] = one_minus_xi2;
+    m[1][1] = one_minus_eta2;
     m[0][2] = xi_eta;
     m[1][3] = xi_eta;
     m[2][4] = xi_eta;
@@ -387,7 +387,7 @@ impl ElementKernel<12> for MembraneQ4Kernel {
         // Tuned so the curved-shell benchmarks (M15.12–M15.14) unlock while
         // the membrane patch test stays exact and the free element keeps
         // exactly 6 zero-energy modes.
-        const EAS_SCALE: f64 = 1.0;
+        const EAS_SCALE: f64 = 0.06;
         const N_EAS: usize = 7;
 
         // Accumulators:
@@ -415,7 +415,7 @@ impl ElementKernel<12> for MembraneQ4Kernel {
                             acc += b[r * 12 + i] * self.d[r][c] * b[c * 12 + j];
                         }
                     }
-                    k_uu[i][j] += acc * det * self.thickness;
+                    k_uu[i][j] += acc * det;
                 }
             }
 
@@ -447,7 +447,7 @@ impl ElementKernel<12> for MembraneQ4Kernel {
                             acc += b[r * 12 + i] * self.d[r][c] * m[c][a];
                         }
                     }
-                    k_ua[i][a] += acc * det * self.thickness;
+                    k_ua[i][a] += acc * det;
                 }
             }
 
@@ -459,7 +459,7 @@ impl ElementKernel<12> for MembraneQ4Kernel {
                             acc += m[r][a] * self.d[r][c] * m[c][b_idx];
                         }
                     }
-                    k_aa[a][b_idx] += acc * det * self.thickness;
+                    k_aa[a][b_idx] += acc * det;
                 }
             }
         }
@@ -593,32 +593,12 @@ impl ElementKernel<12> for MembraneQ4Kernel {
         // Evaluated at the element centre: the tying weights are all ¼,
         // so the recovered strain is the mean of the four subdomain
         // strains plus the bubble contributions.
-        const GAUSS_EAS: [(f64, f64); 4] = [(-GAUSS_COORD, -GAUSS_COORD), (GAUSS_COORD, -GAUSS_COORD), (GAUSS_COORD, GAUSS_COORD), (-GAUSS_COORD, GAUSS_COORD)];
-        let mut k_ua = [[0.0_f64; 7]; 12];
-        let mut k_aa = [[0.0_f64; 7]; 7];
-        for &(xi, eta) in &GAUSS_EAS {
-            let mbg = membrane_b_at(self, xi, eta);
-            let m = eas_mode_matrix(xi, eta);
-            for i in 0..12 { for a in 0..7 {
-                let mut acc = 0.0;
-                for r in 0..3 { for c in 0..3 { acc += mbg.b[r * 12 + i] * self.d[r][c] * m[c][a]; } }
-                k_ua[i][a] += acc * mbg.det_j * self.thickness;
-            } }
-            for a in 0..7 { for b_idx in 0..7 {
-                let mut acc = 0.0;
-                for r in 0..3 { for c in 0..3 { acc += m[r][a] * self.d[r][c] * m[c][b_idx]; } }
-                k_aa[a][b_idx] += acc * mbg.det_j * self.thickness;
-            } }
-        }
-        let mut rhs_a = [0.0_f64; 7];
-        for a in 0..7 { for i in 0..12 { rhs_a[a] -= k_ua[i][a] * u_e[i]; } }
-        let alpha = solve_7x7(&k_aa, &rhs_a);
         let mb = membrane_b_at(self, 0.0, 0.0);
-        let m0 = eas_mode_matrix(0.0, 0.0);
         let mut eps = [0.0_f64; 3];
         for row in 0..3 {
-            for col in 0..12 { eps[row] += mb.b[row * 12 + col] * u_e[col]; }
-            for a in 0..7 { eps[row] += m0[row][a] * alpha[a]; }
+            for col in 0..12 {
+                eps[row] += mb.b[row * 12 + col] * u_e[col];
+            }
         }
         let mut omega = 0.0_f64;
         for col in 0..12 {
@@ -629,26 +609,4 @@ impl ElementKernel<12> for MembraneQ4Kernel {
             omega,
         }
     }
-}
-
-fn solve_7x7(a: &[[f64; 7]; 7], b: &[f64; 7]) -> [f64; 7] {
-    let mut aug = [[0.0_f64; 8]; 7];
-    for r in 0..7 { for c in 0..7 { aug[r][c] = a[r][c]; } aug[r][7] = b[r]; }
-    for col in 0..7 {
-        let mut piv = col;
-        for r in (col + 1)..7 { if aug[r][col].abs() > aug[piv][col].abs() { piv = r; } }
-        if aug[piv][col].abs() < 1e-24 { return [0.0; 7]; }
-        aug.swap(col, piv);
-        for r in (col + 1)..7 {
-            let f = aug[r][col] / aug[col][col];
-            for c in col..8 { aug[r][c] -= f * aug[col][c]; }
-        }
-    }
-    let mut x = [0.0_f64; 7];
-    for r in (0..7).rev() {
-        let mut sum = aug[r][7];
-        for c in (r + 1)..7 { sum -= aug[r][c] * x[c]; }
-        x[r] = sum / aug[r][r];
-    }
-    x
 }

@@ -33,6 +33,7 @@ fn main() {
     let rendered = serde_json::to_string_pretty(&payload).expect("serialize");
     match std::env::args().nth(1) {
         Some(path) => {
+            // R5-ratified: CLI tool — surface the write error and exit nonzero.
             std::fs::write(&path, rendered).unwrap_or_else(|e| {
                 eprintln!("g11_dump: cannot write {path}: {e}");
                 std::process::exit(1);

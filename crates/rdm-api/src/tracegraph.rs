@@ -194,6 +194,8 @@ pub fn climate_graph(project_json: &str, params_json: &str) -> ApiResult<Graph> 
     // Snow: sk from zone, μ from slope (M20.06 « qb, qp, cpe zones, μ »).
     let snow_source = SourceRef::stable("EN 1991-1-3", "2003");
     if let Some(sk) = params["snow"]["sk"].as_f64() {
+        // R5-ratified: optional Eurocode snow coefficients; absent → code
+        // recommended values (mu=0.8, ce=1.0, EN 1991-1-3).
         let mu = params["snow"]["mu"].as_f64().unwrap_or(0.8);
         let ce = params["snow"]["ce"].as_f64().unwrap_or(1.0);
         let sk_input = builder.input(
@@ -241,6 +243,8 @@ pub fn climate_graph(project_json: &str, params_json: &str) -> ApiResult<Graph> 
     // Wind: vb → qp with terrain/roughness factors and cpe zones.
     let wind_source = SourceRef::stable("EN 1991-1-4", "2005");
     if let Some(vb) = params["wind"]["vb"].as_f64() {
+        // R5-ratified: optional wind terrain/altitude factor; absent → cr=1.0
+        // (EN 1991-1-4 recommended value).
         let cr = params["wind"]["cr"].as_f64().unwrap_or(1.0);
         let rho = 1.25;
         let qp = f64::midpoint(1.0, 7.0 * 0.2) * rho * (cr * vb).powi(2) / 1000.0;
@@ -614,6 +618,7 @@ pub fn note_document_from_request(
     let request: serde_json::Value = serde_json::from_str(request_json)
         .map_err(|e| rdm_note::NoteError::Serialization(e.to_string()))?;
     let graph = request_note_graph(&request)?;
+    // R5-ratified: optional request locale; absent → French (default language).
     let locale = match request["locale"].as_str().unwrap_or("fr") {
         "en" => NoteLocale::En,
         _ => NoteLocale::Fr,
@@ -621,6 +626,10 @@ pub fn note_document_from_request(
     let cartouche: rdm_note::cartouche::Cartouche =
         serde_json::from_value(request["cartouche"].clone())
             .map_err(|e| rdm_note::NoteError::Serialization(e.to_string()))?;
+    // R5-ratified: optional note-request fields; absent → default layout /
+    // empty collections / 0 mass / false annex. These are "request omitted the
+    // field" defaults (rule 2), not fabricated solver output — an empty
+    // reactions/verdicts table is the legitimate "not yet provided" state.
     let layout: NoteLayout = serde_json::from_value(request["layout"].clone())
         .unwrap_or_else(|_| NoteLayout::default_layout());
     let mut inputs = NoteInputs {
@@ -647,6 +656,8 @@ pub fn note_document_from_request(
                     ..
                 }) => Some(VerdictRow {
                     family: label.clone(),
+                    // R5-ratified: split('/') always yields ≥1 element;
+                    // next_back().unwrap_or(key) is a total-order guard (math identity).
                     element: key.split('/').next_back().unwrap_or(key).to_owned(),
                     trace_id: root.clone(),
                     eta: *eta,
@@ -659,7 +670,9 @@ pub fn note_document_from_request(
     }
     let packs: Vec<PackListing> = serde_json::from_value(request["packs"].clone())
         .map_err(|e| rdm_note::NoteError::Serialization(e.to_string()))?;
+    // R5-ratified: optional revision indice; absent → "A" (first issue).
     let indice = request["indice"].as_str().unwrap_or("A").to_owned();
+    // R5-ratified: optional evolution history (rule 2); absent → empty list.
     let evolutions: Vec<rdm_note::revisions::Evolution> =
         serde_json::from_value(request["evolutions"].clone()).unwrap_or_default();
     let mut document = build_note(

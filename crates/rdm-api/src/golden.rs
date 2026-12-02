@@ -453,6 +453,8 @@ fn climatic_cases(beam: String, portal: String) -> impl Iterator<Item = GoldenCa
 pub fn canonicalize_f64(x: f64) -> f64 {
     if x.is_finite() && x != 0.0 {
         let quantized = format!("{x:.9e}");
+        // R5-ratified: re-parsing the quantized text round-trips to the same
+        // value; on a parse failure (impossible for {:9e} output) keep x.
         quantized.parse().unwrap_or(x)
     } else {
         x
@@ -504,6 +506,8 @@ pub fn run_native_raw(case: &GoldenCase) -> Result<serde_json::Value, String> {
             other => other.to_string(),
         }
     };
+    // R5-ratified: golden-test harness arg extractors; absent/typed-wrong
+    // args default to 0 — test-only coercion, not runtime physics.
     let num_arg = |i: usize| -> f64 { case.args[i].as_f64().unwrap_or_default() };
     let usize_arg = |i: usize| -> usize { case.args[i].as_u64().unwrap_or_default() as usize };
     fn to_json<T: serde::Serialize>(value: T) -> Result<serde_json::Value, String> {
@@ -581,7 +585,9 @@ pub fn run_native_raw(case: &GoldenCase) -> Result<serde_json::Value, String> {
             crate::checks::multi_material_check(&str_arg(0), &str_arg(1)).map_err(|f| f.message)?,
         ),
         "solve_fem2d_json" => to_json(crate::shell::solve_fem2d_structure(&str_arg(0))?),
-        "solve_surface_json" => to_json(crate::shell::solve_surface_structure(&str_arg(0))?),
+        "solve_surface_json" => {
+            to_json(crate::shell::solve_surface_structure(&str_arg(0)).map_err(|f| f.message)?)
+        }
         "validate_model_issues" => {
             to_json(crate::static_solve::validate_model_issues(&str_arg(0)).map_err(|f| f.message)?)
         }

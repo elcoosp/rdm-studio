@@ -8,7 +8,7 @@ use std::rc::Rc;
 
 use serde::Serialize;
 
-use rdm_model::{LoadCase, MaterialProperties, SectionProperties, Structure};
+use rdm_model::{CanonicalHashError, LoadCase, MaterialProperties, SectionProperties, Structure};
 use rdm_solver::{SolveError, SolvedModel};
 
 use rdm_eurocode::{Factors, build_combinations};
@@ -154,6 +154,15 @@ impl ApiFault {
     /// The `invalid_model` fault of a malformed payload.
     pub fn invalid_model(message: impl Into<String>) -> Self {
         Self::new(ApiFaultKind::InvalidModel, message)
+    }
+}
+
+/// M22-audit R3 (Part 4): a canonical-hash failure (a dangling id ref) is
+/// an `invalid_model` fault — the model cannot be content-hashed, so its
+/// repro stamp is unavailable.
+impl From<CanonicalHashError> for ApiFault {
+    fn from(err: CanonicalHashError) -> Self {
+        Self::invalid_model(err.to_string())
     }
 }
 

@@ -313,6 +313,7 @@ impl DynEngine {
         let n_supports = problem.support_dofs().len();
         let window = request
             .window_steps
+            // R5-ratified: optional window size; absent → DEFAULT_WINDOW_STEPS.
             .unwrap_or(DEFAULT_WINDOW_STEPS)
             .max(1)
             .min(total_steps.max(1));
@@ -415,6 +416,7 @@ impl DynEngine {
                 let step = self.steps_done;
                 if let Some(sink) = &self.sink {
                     sink.on_progress(
+                        // R5-ratified: u64::try_from saturates to u64::MAX on overflow; advisory progress counts.
                         u64::try_from(step).unwrap_or(u64::MAX),
                         u64::try_from(self.total_steps).unwrap_or(u64::MAX),
                     );
@@ -795,6 +797,7 @@ pub fn record_set_compliance(request_json: &str) -> Result<SpectrumComplianceRep
         .map_err(|e| e.to_string())?;
     let mut records = Vec::with_capacity(request.records.len());
     for (i, source) in request.records.iter().enumerate() {
+        // R5-ratified: optional record format; absent → "auto" (sniff from extension).
         let format = source.format.as_deref().unwrap_or("auto");
         records
             .push(parse_record_text(&source.text, format).map_err(|e| format!("record {i}: {e}"))?);

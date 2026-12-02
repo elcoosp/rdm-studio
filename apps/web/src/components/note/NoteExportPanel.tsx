@@ -7,9 +7,8 @@ import { Input } from "@rdm-studio/ui";
 import { LoadingButton, StatusBadge } from "@rdm-studio/ui/interior";
 import { useProjectStore } from "@/state/projectStore";
 import { useNoteSettingsStore } from "@/state/noteStore";
-import { captureViewportPng } from "@/state/stageStore";
 import { feaClient, type G9ViolationDto } from "@/wasmBridge/workerClient";
-import { buildNoteRequest } from "./noteRequest";
+import { buildLiveNoteRequest, renderNoteBytes } from "./noteRequest";
 
 /**
  * M20.09 / M20.16 / M20.17 / M20.20 / M20.30 — export & visa panel:
@@ -47,12 +46,7 @@ export function NoteExportPanel(): ReactElement {
 
   /** G9 gate: audit BEFORE export — violations block the export buttons. */
   const runG9 = async (prebuiltRequestJson?: string): Promise<G9ViolationDto[]> => {
-    const requestJson =
-      prebuiltRequestJson ??
-      (await buildNoteRequest(
-        await feaClient.solveModel(project).catch(() => null),
-        captureViewportPng(),
-      ));
+    const requestJson = prebuiltRequestJson ?? (await buildLiveNoteRequest());
     try {
       const violations = await feaClient.noteG9Audit(requestJson);
       setG9(Array.isArray(violations) ? violations : []);
@@ -66,10 +60,7 @@ export function NoteExportPanel(): ReactElement {
 
   const exportNote = async (format: "docx" | "pdf"): Promise<void> => {
     try {
-      const requestJson = await buildNoteRequest(
-        await feaClient.solveModel(project).catch(() => null),
-        captureViewportPng(),
-      );
+      const requestJson = await buildLiveNoteRequest();
       const violations = await runG9(requestJson);
       if (violations.length > 0) {
         toast.error(t`Export bloqué — audit G9`, {
@@ -77,10 +68,7 @@ export function NoteExportPanel(): ReactElement {
         });
         return;
       }
-      const bytes =
-        format === "docx"
-          ? await feaClient.noteDocument("note_generate_docx", requestJson)
-          : await feaClient.noteDocument("note_generate_pdf", requestJson);
+      const bytes = await renderNoteBytes(format, requestJson);
       const base = (project.name.replace(/[^\w-]+/g, "_") || "note") + `-${cartouche.indice || "A"}`;
       downloadBytes(
         `${base}.${format}`,

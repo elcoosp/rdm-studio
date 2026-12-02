@@ -27,7 +27,7 @@ function attachEgressGuard(page: import("@playwright/test").Page) {
   page.on("request", (req) => checkUrl(req.url()));
   return {
     async install() {
-      await page.route("**/*", async (route) => {
+      await page.route(/^https?:\/\//, async (route) => {
         const url = route.request().url();
         checkUrl(url);
         if (

@@ -1,12 +1,157 @@
+# Session 39 (2026-12-02): **M22-audit hardening — Part 2 (R2 typed
+# boundary + R3 pure reports + R5 deny ratchet)**
+
+**NEXT:** R2 multi-session codegen continuation — wire the remaining ~60
+`EngineFn` endpoints into `EndpointMap` with per-endpoint valibot schemas +
+`FeaClient.typedCall<K>()` (deleting the ~40 `as Promise<X>` casts in
+`workerClient.ts`); the R3 `pdfBetChapters.ts` resultats reaction
+recombination (`rx += f * (r[ni] ?? 0)`), the hardcoded `STEEL_GRADES` table
+→ `project.structure.materials`, and the `L/250` → `sls_deflection_limits`
+surgical fixes (the file's dense single-line templates warrant the dedicated
+R4 reformat pass); the residual ~161 `unwrap_or*` sweep across the 6
+WASM-reachable crates (R5) + per-crate `deny` elevation on `rdm-solver` /
+`rdm-cad` / `rdm-api` / `rdm-note` once each hits 0 non-test occurrences.
+
+**Shipped (direct-to-green, zero stubs, no version bump — kept 3.0.0):**
+
+- **R2 — Typed `ApiFault` discriminated union (the wire contract preserved):**
+  - `crates/rdm-api/src/support.rs`: `ApiFault` carries a strongly-typed
+    `ApiFaultKind` enum (`#[serde(rename_all = "snake_case")]`, 21 variants
+    covering every emitted domain) instead of a `String` kind. The carrier
+    stays a `{ kind, message }` struct (NOT a `#[serde(tag = "kind")]` enum)
+    because `serde_wasm_bindgen::to_value` silently emits `{}` for tagged
+    enums with struct-variant fields — the `Load` serialization hazard
+    documented in AGENTS.md §2.4. `ApiFaultKind::from_kind_str` /
+    `as_str` give exhaustive `&str` ↔ variant mapping; `ApiFault::new(kind,
+    message)` accepts the typed variant OR a legacy `&str` (so the ~80
+    `ApiFault::new("invalid_model", …)` sites compile unchanged).
+    `From<&SolveError>` / `From<SolveError>` / `From<LoadVectorError>` map
+    via `ApiFaultKind::from(err.fault_kind())`. 5 new unit tests pin the
+    round-trip, the unknown-kind → `Internal` collapse, the `{kind, message}`
+    wire shape, and that every `SolveError::fault_kind()` maps to a
+    non-`Internal` variant (the "no silent collapse" guarantee).
+  - `bindings/rdm-wasm/src/surface_api.rs`: `SolveFault { kind:
+    "surface".to_owned(), … }` → `SolveFault { kind:
+    ApiFaultKind::Surface, … }` (`SolveFault` is a re-export of `ApiFault`).
+  - `apps/web/src/wasmBridge/endpointMap.ts`: `ApiFaultKind` union already
+    covered the 21 variants; `isKnownApiFault` narrows the wire payload.
+
+- **R2 — Validated SoA buffers eliminate `?? 0` coordinate fabrication:**
+  - `apps/web/src/viewport3d/SurfaceMeshes.tsx`: `nodes[q0*3] ?? 0`,
+    `displacements[q0*6+2] ?? 0`, `elementVonMises[q/4] ?? 0` (16 fabrication
+    sites) → `Vec3Buffer.decode` / `Dof6Buffer.decode` /
+    `StridedBuffer.decode` from `strides.ts`. A short buffer surfaces as a
+    `RangeError` at the boundary instead of fabricating the origin / zero
+    stress contour.
+
+- **R2 — Shallow `Array.isArray` guards → real valibot validation:**
+  - `apps/web/src/wasmBridge/wasmBoundary.ts`: `isTraceNodeArray` /
+    `isChapterLayoutArray` / `isVisaKeypair` / `isVisaDto` (zero callers —
+    dead "security theater") deleted; `isGraphDto` / `isG9ViolationArray`
+    now validate the FULL element shape through valibot schemas
+    (`TraceNodeSchema` tagged union, `GraphDtoSchema`, `G9ViolationSchema`)
+    instead of `Array.isArray(value)`.
+
+- **R3 — `SolveReport` extended (combination reactions + governing
+  envelopes + SLS deflection limits, computed Rust-side):**
+  - `crates/rdm-api/src/static_solve.rs`: `CombinationReport.reactions`
+    (`[6n]` superposed support reactions from `superimpose`), `BeamEnvelope`
+    + `SolveReport.governing_envelopes` (per-beam `[min, max]` of
+    `N/Vy/Vz/Mx/My/Mz` over all ULS combinations), `BeamCombinationResult.
+    sls_deflection_limits` (`[L/200, L/250, L/300]`). The renderer reads
+    these directly instead of recombining elementary-case arrays
+    client-side.
+  - `apps/web/src/export/csvExport.ts` + `apps/web/src/routes/_studio/
+    report.tsx`: deleted the hardcoded `[["G",1.35],["Q",1.5]]` /
+    `[["G",1],["Q",1]]` fallbacks and the `rx += factor * (reactions[i] ??
+    0)` / `f[k] = (f[k] ?? 0) + factor * (forces[base+k] ?? 0)` /
+    `f.at(0) ?? 0` recombination; the CSV + React sheet now read
+    `uls.reactions[node*6+dof]` and `governing_envelopes[beam]` directly,
+    rendering "—" (a fault indicator) for a missing combination — never a
+    fabricated 0 kN.
+  - `apps/web/src/schemas/project.schema.ts` + `apps/web/src/state/
+    projectStore.ts`: `normalizePersisted` rehydrates through
+    `PersistedEnvelopeSchema` / `ProjectFileSchema` (valibot) instead of
+    `raw as ProjectData` casts; `locked_dofs` tightened from
+    `v.array(v.boolean())` to a fixed 6-boolean tuple `[Ux,Uy,Uz,Rx,Ry,Rz]`
+    so a 5/7-element support is rejected (fresh state) instead of indexing
+    out of bounds. Unknown keys (`custom_sections`) pass through — the
+    original raw object is returned on success, so no fields are lost.
+
+- **R5 — Per-crate `deny` ratchet + physics-fabrication conversion:**
+  - `crates/rdm-shell/src/lib.rs` + `bindings/rdm-wasm/src/lib.rs`:
+    elevated `#![deny(clippy::unwrap_used, clippy::expect_used,
+    clippy::panic)]` (keeping `#![cfg_attr(test, allow(...))]`) — both
+    verified 0 non-test occurrences via `cargo clippy --lib -- -D warnings`.
+    A new non-test panic site is now a compile error in these two crates.
+  - `crates/rdm-api/src/buckling.rs:80`: `axials.get(index).copied().
+    unwrap_or(0.0)` (a zero `n_ed` reports "no compression" for a column
+    that IS compressed — a wrong buckling answer) → `ok_or_else(|| format!(
+    "axial force missing for beam {id}"))?` (surfaces a fault at the JSON
+    boundary instead of fabricating 0 N).
+  - `scripts/lint-budget.mjs`: baselines ratcheted DOWN to the measured
+    actuals — `tsAsCasts` 171→169, `tsNullishFallback` 711→670,
+    `tsOptionalChain` 401→398, `rustUnwrapOr` 165→161, `rustPanic…` 26→24,
+    `rustExpect…` 536→493, `rustUnwrap…` 28→26, `webToFixed` 256→251.
+
+**Gates (sandbox, rustc 1.100.1, `CARGO_TARGET_DIR` on the 755 G PolarFS
+because the 9.9 G rootfs fills on a full `target/`):**
+- `cargo fmt --all --check` 0.
+- `cargo clippy -p rdm-model -p rdm-eurocode -p rdm-trace -p rdm-note -p
+  rdm-mesh -p rdm-dyn -p rdm-foundation -p rdm-shell -p rdm-climate -p
+  rdm-solver -p rdm-cad -p rdm-api -p rdm-vault -p rdm-wasm --lib --
+  -D warnings` 0 (the `apps/desktop/src-tauri` + `rdm-desktop-core` members
+  need `webkit2gtk-4.1` / `gdk-3.0` system libs absent in this sandbox —
+  per their own `Cargo.toml` comment they build on the CI linux runner;
+  the `#![deny]` elevation on `rdm-shell` / `rdm-wasm` is included).
+- `cargo test -p rdm-api --lib` 71/71 green (incl. the 5 new `ApiFaultKind`
+  tests + the `SolveReport` extension); `cargo test -p rdm-shell --lib`
+  green; `cargo check -p rdm-wasm --tests` green (wasm-bindgen-test
+  compile under the `deny` + `cfg_attr(test, allow)` carve-out).
+- `wasm-pack build bindings/rdm-wasm --target web --out-dir
+  ../../apps/web/src/wasm-pkg` 0.
+- `node scripts/lint-budget.mjs` green (all budgets ≤ the lowered baseline).
+- `pnpm --filter web exec tsr generate` + `i18n:extract` + `i18n:compile` 0.
+- `pnpm --filter web exec oxlint` 0 errors (50 pre-existing
+  `no-underscore-dangle` warnings on `__rdmProjectJson`, untouched).
+- `pnpm --filter web exec tsc --noEmit` 0; `pnpm --filter web test:unit`
+  238/238 green; `pnpm --filter web build` ✓ (PWA precache 191 entries).
+
+**Deferred to dedicated sessions (documented):**
+- **R2 codegen** — wiring the remaining ~60 `EngineFn` endpoints into
+  `EndpointMap` with per-endpoint valibot schemas + `FeaClient.typedCall<K>`
+  (deleting the ~40 `as Promise<X>` casts). The handle lane (5 endpoints) +
+  the typed `ApiFault` union + `strides.ts` + the valibot `wasmBoundary`
+  guards are the reference; the audit estimates 2–3 sessions for the full
+  codegen from Rust.
+- **R3 `pdfBetChapters.ts`** — the resultats reaction recombination
+  (`rx += f * (r[ni] ?? 0)`), the hardcoded `STEEL_GRADES` table →
+  `project.structure.materials`, and the `L/250` → `sls_deflection_limits`
+  surgical fixes. The S235 silent fabrication (`?? {fy:"235,0",…}`) and the
+  `formatSupportDofs` all-false-DOF bug are already fixed (Session 38); the
+  file's 48 single-line 635-char/template functions warrant the dedicated
+  R4 reformat-into-per-chapter-modules pass.
+- **R5 residual `unwrap_or*`** — classifying the remaining ~161 as
+  legitimate physical default vs error-in-disguise across `rdm-solver` /
+  `rdm-cad` / `rdm-api` / `rdm-note`, then elevating `deny` on each crate
+  as it hits 0 non-test occurrences (the `rustUnwrapOr` / `rustExpect…` /
+  `rustUnwrap…` / `rustPanic…` budgets ratchet to 0).
+- **Playwright E2E** — no browsers installed in this sandbox; the 3-engine
+  (`chromium`/`webkit`/`firefox`) suite re-runs on the CI runner.
+
+---
+
 # Session 38 (2026-12-02): **M22-audit hardening — R1 ratchet + R2 typed
 # boundary skeleton + R3 de-fabrication + R5 vendor hygiene**
 
-**NEXT:** R2 multi-session codegen — wire the remaining ~60 `EngineFn`
-endpoints into `EndpointMap` (R2), convert `ApiFault` to a `#[serde(tag =
-"kind")]` enum + TS discriminated union (R2), make the BET report a pure
-renderer by extending `SolveReport` with combination reactions / envelopes /
-deflection limits (R3), then per-crate elevate `unwrap_used` /
-`expect_used` / `panic` to `deny` as the budget ratchets (R5).
+**Prior NEXT (now Part 2 above):** R2 multi-session codegen — wire the
+remaining ~60 `EngineFn` endpoints into `EndpointMap` (R2), convert
+`ApiFault` to a `#[serde(tag = "kind")]` enum + TS discriminated union
+(R2), make the BET report a pure renderer by extending `SolveReport` with
+combination reactions / envelopes / deflection limits (R3), then per-crate
+elevate `unwrap_used` / `expect_used` / `panic` to `deny` as the budget
+ratchets (R5).
+
 
 **Shipped (direct-to-green, zero stubs, no version bump — kept 3.0.0):**
 

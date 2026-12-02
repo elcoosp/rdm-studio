@@ -1,0 +1,112 @@
+{
+ "source": "Steelway Building Systems, 'Z-Section Load Table' (LIMIT STATES DESIGN - 2004 NAS Canada), https://steelway.com/wp-content/uploads/SBS_Z-Section-Load-Table-1.pdf (imperial -> SI: 1 kip-ft = 1.35582 kN·m, 1 lb/ft = 1.48816 kg/m, 1 ft = 0.3048 m)",
+ "reviewer": "PROVISOIRE — à signer par un ingénieur structure avant tout usage en production",
+ "reviewed_on": "2026-12-01",
+ "draft_mode": true,
+ "notes": "Fy = 55 ksi = 380 MPa; résistances conformes au 2004 NAS Canada (LSD); w_allow = 8·Mr(Lu)/L² pour une travée isostatique sous charge uniforme.",
+ "gamma_m0": 1.1,
+ "sections": [
+  {
+   "designation": "06Z14",
+   "mass_kg_m": 4.71747,
+   "unbraced_lengths_m": [
+    1.8288,
+    2.4384,
+    3.048,
+    3.6576,
+    4.2672,
+    4.8768,
+    5.4864,
+    6.096
+   ],
+   "mr_nm": [
+    9083.99,
+    8406.08,
+    6779.099999999999,
+    4745.37,
+    3389.5499999999997,
+    2440.48,
+    1898.15,
+    1626.98
+   ],
+   "w_allow_n_per_m": [
+    21728.7,
+    11310.3,
+    5837.570000000001,
+    2837.71,
+    1489.1799999999998,
+    820.908,
+    504.48099999999994,
+    350.254
+   ]
+  },
+  {
+   "designation": "09Z10",
+   "mass_kg_m": 11.0868,
+   "unbraced_lengths_m": [
+    1.8288,
+    2.4384,
+    3.048,
+    3.6576,
+    4.2672,
+    4.8768,
+    5.4864,
+    6.096
+   ],
+   "mr_nm": [
+    33082.0,
+    30234.8,
+    25218.3,
+    19117.100000000002,
+    13693.8,
+    10304.199999999999,
+    8134.919999999999,
+    5423.28
+   ],
+   "w_allow_n_per_m": [
+    79131.5,
+    40680.6,
+    21715.800000000003,
+    11431.900000000001,
+    6016.2699999999995,
+    3466.06,
+    2162.06,
+    1167.51
+   ]
+  },
+  {
+   "designation": "10Z12",
+   "mass_kg_m": 9.4647,
+   "unbraced_lengths_m": [
+    1.8288,
+    2.4384,
+    3.048,
+    3.6576,
+    4.2672,
+    4.8768,
+    5.4864,
+    6.096
+   ],
+   "mr_nm": [
+    30641.5,
+    29150.1,
+    24947.1,
+    19523.800000000003,
+    13964.9,
+    10439.8,
+    7999.34,
+    6507.94
+   ],
+   "w_allow_n_per_m": [
+    73293.9,
+    39221.200000000004,
+    21482.3,
+    11675.1,
+    6135.41,
+    3511.66,
+    2126.03,
+    1401.02
+   ]
+  }
+ ]
+}

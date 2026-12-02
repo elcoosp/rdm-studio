@@ -7,6 +7,7 @@
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use tempfile::NamedTempFile;
 
 /// Save failure surfaced to the desktop command layer.
 #[derive(Debug, thiserror::Error)]
@@ -43,28 +44,23 @@ pub fn save_atomic(target: &Path, bytes: &[u8], backups: usize) -> Result<(), Sa
     if !directory.is_dir() {
         return Err(SaveError::MissingDirectory(directory.display().to_string()));
     }
-    let file_name = target.file_name().map_or_else(
-        || "project.rdm".to_owned(),
-        |n| n.to_string_lossy().into_owned(),
-    );
     // 1. Temp file in the same directory (same filesystem => rename is
-    //    atomic); the pid suffix keeps concurrent saves from colliding.
-    let temp = directory.join(format!(".{file_name}.tmp-{}", std::process::id()));
-    {
-        let mut file = File::create(&temp)?;
-        file.write_all(bytes)?;
-        // 2. Flush to disk BEFORE the rename — the whole point of the
-        //    protocol: a crash right after the rename must never expose
-        //    a page-cache-only file.
-        file.sync_all()?;
-    }
+    //    atomic). `NamedTempFile` uses an unpredictable name created with
+    //    O_EXCL, so a pre-created symlink at a predictable `.tmp-<pid>` path
+    //    can never be followed/overwritten (symlink-attack hardening).
+    let mut temp = NamedTempFile::new_in(directory)?;
+    // 2. Flush to disk BEFORE the rename — the whole point of the
+    //    protocol: a crash right after the rename must never expose
+    //    a page-cache-only file.
+    temp.write_all(bytes)?;
+    temp.sync_all()?;
     // 3. Rotate BEFORE the rename: generation 1 becomes a copy of the
     //    content being replaced (when it exists).
     if backups > 0 && target.exists() {
         rotate_backups(target, backups)?;
     }
-    // 4. Atomic swap.
-    fs::rename(&temp, target)?;
+    // 4. Atomic swap (persist = rename over the target).
+    temp.persist(target).map_err(|e| SaveError::Io(e.error))?;
     // 5. fsync the directory entry so the rename itself survives a crash.
     if let Ok(dir_handle) = File::open(directory) {
         let _ = dir_handle.sync_all();

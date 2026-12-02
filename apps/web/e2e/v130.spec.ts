@@ -118,10 +118,14 @@ test("step 4 offers six eigenmodes and the three thermal scales", async ({ page 
       .toContainText(/MODE|Mode propre|1\.00G|1\.35G/, { timeout: 20_000 })
       .catch(() => undefined);
   }
-  // v2.1.2: eigenmodes live in the Base UI Select popup.
+  // v2.1.2: eigenmodes live in the Base UI Select popup once modalAnalysis resolves.
   await expect(page.getByTestId(TEST_IDS.kpiStrip)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("kpi-modal-value")).not.toHaveAttribute("data-value", "0", {
+    timeout: 20_000,
+  });
   await combo.click();
   const popup = page.getByRole("listbox");
+  await expect(popup.getByRole("option", { name: /Mode propre/ }).first()).toBeVisible();
   const modeCount = await popup
     .getByRole("option")
     .filter({ hasText: /Mode propre/ })

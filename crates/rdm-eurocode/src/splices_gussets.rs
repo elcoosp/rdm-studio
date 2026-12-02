@@ -49,7 +49,9 @@ pub struct SpliceReport {
 }
 
 /// Bolted flange splice: the tension flange force `N = MyEd / z` is shared
-/// by the bolt group on one side and the splice plate net section.
+/// by the bolt group on one side and the splice plate net section. The plate
+/// is the minimum of gross yield (`Npl,Rd = A fy/gM0`) and net fracture
+/// (`Nu,Rd = 0.9 Anet fu/gM2`, EN 1993-1-1 §6.2.3, MATH-105).
 ///
 /// # Errors
 ///
@@ -59,9 +61,18 @@ pub fn flange_splice(
     lever_arm: f64,
     bolts: &[BoltResistance],
     plate_net_area: f64,
+    plate_gross_area: f64,
     plate_fy: f64,
+    plate_fu: f64,
 ) -> Result<SpliceReport, Ec3Error> {
-    if my_ed <= 0.0 || lever_arm <= 0.0 || plate_net_area <= 0.0 || bolts.is_empty() {
+    if my_ed <= 0.0
+        || lever_arm <= 0.0
+        || plate_net_area <= 0.0
+        || plate_gross_area <= 0.0
+        || plate_fy <= 0.0
+        || plate_fu <= 0.0
+        || bolts.is_empty()
+    {
         return Err(Ec3Error::CheckUnavailable(
             "flange splice needs a positive moment, lever arm and plate".to_owned(),
         ));
@@ -72,7 +83,9 @@ pub fn flange_splice(
         .map(BoltResistance::governing_shear)
         .fold(f64::INFINITY, f64::min)
         * bolts.len() as f64;
-    let net_rd = plate_net_area * plate_fy / GAMMA_M0;
+    // EN 1993-1-1 6.2.3: min of gross yield and net fracture.
+    let net_rd =
+        (plate_gross_area * plate_fy / GAMMA_M0).min(0.9 * plate_net_area * plate_fu / GAMMA_M2);
     Ok(SpliceReport {
         force,
         n_bolts: bolts.len() as f64,
@@ -202,7 +215,8 @@ mod tests {
             fb_rd: 102e3,
             ft_rd: 125.3e3,
         };
-        let report = flange_splice(120e3, 0.270, &[bolt; 4], 900e-6, 235e6).expect("splice");
+        let report =
+            flange_splice(120e3, 0.270, &[bolt; 4], 900e-6, 1000e-6, 235e6, 360e6).expect("splice");
         let force = 120e3 / 0.270;
         assert_relative_eq!(report.force, force, epsilon = 1e-12);
         // 444.4 kN on 4 bolts of 62.8 kN -> utilization above 1 (refusal
@@ -212,9 +226,14 @@ mod tests {
             force / (4.0 * 62.8e3),
             epsilon = 1e-12
         );
-        assert_relative_eq!(report.net_tension_rd, 900e-6 * 235e6, epsilon = 1e-12);
+        // EN 1993-1-1 6.2.3: min of gross yield (A*fy/gM0) and net fracture (0.9*Anet*fu/gM2).
+        // Gross yield: 1000e-6 * 235e6 / 1.0 = 235000 N.
+        // Net fracture: 0.9 * 900e-6 * 360e6 / 1.25 = 233280 N.
+        // The net fracture governs.
+        assert_relative_eq!(report.net_tension_rd, 233_280.0, epsilon = 1e-12);
         // With 8 bolts the bolts pass and the plate governs.
-        let ok = flange_splice(120e3, 0.270, &[bolt; 8], 900e-6, 235e6).expect("splice");
+        let ok =
+            flange_splice(120e3, 0.270, &[bolt; 8], 900e-6, 1000e-6, 235e6, 360e6).expect("splice");
         assert!(ok.utilization_bolts < 1.0);
         assert!(ok.utilization_plate > 1.0);
     }

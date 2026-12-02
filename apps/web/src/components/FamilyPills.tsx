@@ -53,7 +53,7 @@ export function FamilyPills({
             setActive(family);
             onPick(family);
           }}
-          className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+          className={`rounded-sm px-2.5 py-1 text-xs font-semibold transition ${
             active === family
               ? "bg-accent text-white"
               : "bg-panel-subtle text-ink-secondary hover:text-accent"

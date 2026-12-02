@@ -10,7 +10,10 @@ import { cn } from "../lib/cn";
 export function ToggleGroupRoot({ className, ...props }: ToggleGroup.Props) {
   return (
     <ToggleGroup
-      className={cn("flex items-center gap-0.5 rounded-sm border border-hairline p-0.5", className)}
+      className={cn(
+        "flex items-center gap-0.5 rounded-sm border border-hairline p-0.5",
+        className,
+      )}
       {...props}
     />
   );

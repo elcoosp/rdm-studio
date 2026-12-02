@@ -45,7 +45,12 @@ export interface NumberFlowValueProps {
   testId?: string;
 }
 
-export function NumberFlowValue({ value, format, className, testId }: NumberFlowValueProps) {
+export function NumberFlowValue({
+  value,
+  format,
+  className,
+  testId,
+}: NumberFlowValueProps) {
   const ready = useFontsReady();
   const stableFormat = useMemo(() => JSON.stringify(format ?? {}), [format]) as string;
   const formatObj = useMemo<Format | undefined>(

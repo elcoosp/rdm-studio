@@ -1,15 +1,16 @@
-import type {
-  ButtonHTMLAttributes,
-  ForwardRefExoticComponent,
-  ReactNode,
-  RefAttributes,
-} from "react";
+import type { ButtonHTMLAttributes, ForwardRefExoticComponent, ReactNode, RefAttributes } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cn } from "../lib/cn";
 import { Kbd } from "./Kbd";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger" | "subtle";
+  variant?:
+    | "primary"
+    | "secondary"
+    | "outline"
+    | "ghost"
+    | "danger"
+    | "subtle";
   size?: "xs" | "sm" | "md" | "icon-xs" | "icon-sm" | "lg";
   asChild?: boolean;
   loading?: boolean;
@@ -22,22 +23,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const buttonVariants = {
-  primary:
-    "bg-accent text-white hover:bg-accent-hover active:bg-accent-strong focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
+  primary: "bg-accent text-white hover:bg-accent-hover active:bg-accent-strong focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
   // `secondary` (M19 design sync): the panel-toned default for dense toolbars.
-  secondary:
-    "bg-panel-subtle text-ink-primary border border-hairline hover:bg-panel hover:border-hairline-strong focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
-  outline:
-    "border border-hairline bg-transparent hover:bg-panel-subtle hover:text-accent focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
-  ghost:
-    "bg-transparent hover:bg-panel-subtle focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
-  danger:
-    "bg-fail-bg text-fail-text border border-fail-border hover:bg-fail-border focus:ring-2 focus:ring-fail-border focus:ring-offset-2",
-  subtle:
-    "bg-accent-tint text-accent hover:bg-accent-ring/30 focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
+  secondary: "bg-panel-subtle text-ink-primary border border-hairline hover:bg-panel hover:border-hairline-strong focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
+  outline: "border border-hairline bg-transparent hover:bg-panel-subtle hover:text-accent focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
+  ghost: "bg-transparent hover:bg-panel-subtle focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
+  danger: "bg-fail-bg text-fail-text border border-fail-border hover:bg-fail-border focus:ring-2 focus:ring-fail-border focus:ring-offset-2",
+  subtle: "bg-accent-tint text-accent hover:bg-accent-ring/30 focus:ring-2 focus:ring-accent-ring focus:ring-offset-2",
   // Legacy alias kept for the v2 call sites.
-  destructive:
-    "bg-fail-bg text-fail-text border border-fail-border hover:bg-fail-border focus:ring-2 focus:ring-fail-border focus:ring-offset-2",
+  destructive: "bg-fail-bg text-fail-text border border-fail-border hover:bg-fail-border focus:ring-2 focus:ring-fail-border focus:ring-offset-2",
 };
 
 const buttonSizes = {
@@ -79,7 +73,12 @@ export const Button = Object.assign(
       // its children"). asChild + loading therefore omits the spinner —
       // the single child keeps full control of its content.
       return (
-        <Slot className={cls} aria-disabled={disabled || loading} aria-busy={loading} {...props}>
+        <Slot
+          className={cls}
+          aria-disabled={disabled || loading}
+          aria-busy={loading}
+          {...props}
+        >
           {children}
         </Slot>
       );
@@ -112,7 +111,9 @@ export const Button = Object.assign(
           </svg>
         )}
         {children}
-        {shortcut !== undefined && <Kbd>{shortcut}</Kbd>}
+        {shortcut !== undefined && (
+          <Kbd>{shortcut}</Kbd>
+        )}
       </button>
     );
   }) as ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLButtonElement>>,

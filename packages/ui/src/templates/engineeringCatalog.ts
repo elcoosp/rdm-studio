@@ -4,11 +4,7 @@
  * Used across apps/site (gallery), apps/docs (TryInStudio), apps/web (quick-start)
  */
 
-export type Sector =
-  | "Building & Framing"
-  | "Naval & Lifting"
-  | "Bridges & Frames"
-  | "Timber & Multi-Material";
+export type Sector = "Building & Framing" | "Naval & Lifting" | "Bridges & Frames" | "Timber & Multi-Material";
 
 export interface EngineeringModel {
   /** Canonical English slug (URL-safe, used in ?template=) */

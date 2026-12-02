@@ -20,8 +20,21 @@ const cardPaddings = {
 };
 
 export const Card = Object.assign(
-  (({ className, variant = "default", padding = "md", children, ...props }: CardProps) => (
-    <div className={cn(cardVariants[variant], cardPaddings[padding], className)} {...props}>
+  (({
+    className,
+    variant = "default",
+    padding = "md",
+    children,
+    ...props
+  }: CardProps) => (
+    <div
+      className={cn(
+        cardVariants[variant],
+        cardPaddings[padding],
+        className,
+      )}
+      {...props}
+    >
       {children}
     </div>
   )) as ForwardRefExoticComponent<CardProps & RefAttributes<HTMLDivElement>>,
@@ -29,9 +42,7 @@ export const Card = Object.assign(
 );
 /** Section title inside a card (M19 design sync: the app-side pair). */
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return (
-    <h3 className={cn("text-title-sm font-semibold text-ink-primary", className)} {...props} />
-  );
+  return <h3 className={cn("text-title-sm font-semibold text-ink-primary", className)} {...props} />;
 }
 
 /** Card body padding block (M19 design sync: the app-side pair). */

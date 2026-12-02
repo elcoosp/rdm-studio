@@ -50,7 +50,9 @@ jobs:
         run: cargo fmt --all --check
 
       - name: TypeScript Format Check (oxfmt)
-        run: pnpm --filter web exec oxfmt --check
+        run: |
+          pnpm --filter web exec oxfmt --check
+          ./apps/web/node_modules/.bin/oxfmt --check packages/ui/src
 
       - name: TypeScript Lint (oxlint)
         run: pnpm --filter web exec oxlint --deny-warnings

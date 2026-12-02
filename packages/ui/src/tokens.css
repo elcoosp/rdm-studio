@@ -3,44 +3,44 @@
    * Apps consume these via `@import "@rdm-studio/ui/tokens.css"` plus the
    * `@theme` block below (Tailwind v4 utilities); Starlight/docs read the
    * `:root` variables directly. */
-  --color-canvas: #f8fafc;
-  --color-panel: #ffffff;
-  --color-panel-subtle: #f1f5f9;
-  --color-hairline: #e2e8f0;
-  --color-hairline-strong: #cbd5e1;
-  --color-border-subtle: #cbd5e1;
-  --color-ink-primary: #0f172a;
+  --color-canvas: #F8FAFC;
+  --color-panel: #FFFFFF;
+  --color-panel-subtle: #F1F5F9;
+  --color-hairline: #E2E8F0;
+  --color-hairline-strong: #CBD5E1;
+  --color-border-subtle: #CBD5E1;
+  --color-ink-primary: #0F172A;
   --color-ink-secondary: #475569;
   --color-ink-muted: #526071;
-  --color-accent: #1d4ed8;
-  --color-accent-hover: #1e40af;
-  --color-accent-strong: #1e40af;
-  --color-accent-tint: #eff6ff;
-  --color-accent-ring: #93c5fd;
+  --color-accent: #1D4ED8;
+  --color-accent-hover: #1E40AF;
+  --color-accent-strong: #1E40AF;
+  --color-accent-tint: #EFF6FF;
+  --color-accent-ring: #93C5FD;
 
   /* FEA Thermal Spectrum (Analytical Meshes & Charts Only) */
-  --color-fea-tier-1: #1d4ed8; /* Cobalt Blue - Nominal 0.0-0.2 */
-  --color-fea-tier-2: #06b6d4; /* Cyan - Low 0.2-0.5 */
-  --color-fea-tier-3: #10b981; /* Emerald - Elastic 0.5-0.8 */
-  --color-fea-tier-4: #f59e0b; /* Amber - Plastic Limit Approach 0.8-1.0 */
-  --color-fea-tier-5: #dc2626; /* Crimson - Yield/Buckling Failure >1.0 */
+  --color-fea-tier-1: #1D4ED8; /* Cobalt Blue - Nominal 0.0-0.2 */
+  --color-fea-tier-2: #06B6D4; /* Cyan - Low 0.2-0.5 */
+  --color-fea-tier-3: #10B981; /* Emerald - Elastic 0.5-0.8 */
+  --color-fea-tier-4: #F59E0B; /* Amber - Plastic Limit Approach 0.8-1.0 */
+  --color-fea-tier-5: #DC2626; /* Crimson - Yield/Buckling Failure >1.0 */
   /* Same tiers under the min/low/mid/warn/max names used by components. */
-  --color-fea-min: #1d4ed8;
-  --color-fea-low: #06b6d4;
-  --color-fea-mid: #10b981;
-  --color-fea-warn: #f59e0b;
-  --color-fea-max: #dc2626;
+  --color-fea-min: #1D4ED8;
+  --color-fea-low: #06B6D4;
+  --color-fea-mid: #10B981;
+  --color-fea-warn: #F59E0B;
+  --color-fea-max: #DC2626;
 
   /* Status Badges (2px radius, JetBrains Mono 11px) */
-  --color-pass-bg: #ecfdf5;
-  --color-pass-border: #a7f3d0;
-  --color-pass-text: #065f46;
-  --color-fail-bg: #fef2f2;
-  --color-fail-border: #fecaca;
-  --color-fail-text: #991b1b;
-  --color-warn-bg: #fffbe6;
-  --color-warn-border: #fde68a;
-  --color-warn-text: #854d0e;
+  --color-pass-bg: #ECFDF5;
+  --color-pass-border: #A7F3D0;
+  --color-pass-text: #065F46;
+  --color-fail-bg: #FEF2F2;
+  --color-fail-border: #FECACA;
+  --color-fail-text: #991B1B;
+  --color-warn-bg: #FFFBE6;
+  --color-warn-border: #FDE68A;
+  --color-warn-text: #854D0E;
 
   /* Corner Radii (DESIGN.md §5) */
   --radius-badge: 2px;
@@ -67,20 +67,20 @@
 
   /* SVG semantic palette (M19 design sync) — the shared Three.js /
    * engineering-SVG colors (viewport palette + iconography). */
-  --svg-accent: #1d4ed8;
-  --svg-accent-soft: #93c5fd;
-  --svg-danger: #dc2626;
-  --svg-ok: #10b981;
-  --svg-warn: #f59e0b;
-  --svg-grid: #e2e8f0;
-  --svg-ink: #0f172a;
+  --svg-accent: #1D4ED8;
+  --svg-accent-soft: #93C5FD;
+  --svg-danger: #DC2626;
+  --svg-ok: #10B981;
+  --svg-warn: #F59E0B;
+  --svg-grid: #E2E8F0;
+  --svg-ink: #0F172A;
   --svg-ink-muted: #526071;
-  --svg-surface: #f8fafc;
+  --svg-surface: #F8FAFC;
 
   /* Typography */
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-  --font-mono-tabular: "JetBrains Mono", monospace;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-mono-tabular: 'JetBrains Mono', monospace;
 
   /* Spacing Scale */
   --space-1: 4px;
@@ -183,9 +183,7 @@
 }
 
 @layer base {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     box-sizing: border-box;
   }
 }
@@ -207,9 +205,7 @@ body {
 .tabular-nums {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-feature-settings:
-    "tnum" 1,
-    "zero" 1;
+  font-feature-settings: "tnum" 1, "zero" 1;
 }
 
 /* Focus Ring */

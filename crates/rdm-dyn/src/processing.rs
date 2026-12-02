@@ -11,7 +11,7 @@ use crate::modal::sdf_piecewise_linear_response;
 use crate::record::AccelerationRecord;
 
 /// Standard gravity used by the Arias-intensity normalisation (m/s²).
-const G_ARIAS: f64 = 9.81;
+const G_ARIAS: f64 = 9.80665;
 
 /// Options of [`process_record`].
 #[derive(Debug, Clone, Serialize, Deserialize)]

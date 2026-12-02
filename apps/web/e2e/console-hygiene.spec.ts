@@ -61,7 +61,7 @@ test("every route loads with zero uncaught console/page errors", async ({ page }
   const errors = await collectErrors(page);
   for (const route of ROUTES) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
-    await page.locator("header, main").first().waitFor({ state: "visible" });
+    await page.locator("#root > *").first().waitFor({ state: "visible" });
     // Give the worker + WebGL stage a beat to settle.
 }
   const realPageErrors = errors.page.filter((e) => !e.includes("error loading dynamically imported module"));

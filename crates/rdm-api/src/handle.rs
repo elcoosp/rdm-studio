@@ -353,9 +353,14 @@ impl ProjectHandle {
             self.ensure_factorization()
                 .map_err(|e| ApiFault::from(&e))?;
             self.stats.solves += 1;
-            self.factorization
+            // `ensure_factorization` sets `self.factorization` on the Ok
+            // path (and returns early when already set), so the option is
+            // inhabited here. surfaced as a typed fault, not a panic.
+            let factorization = self
+                .factorization
                 .as_ref()
-                .expect("just ensured")
+                .ok_or_else(|| ApiFault::new("solver", "factorization missing after ensure"))?;
+            factorization
                 .solve_case(&self.project.structure, case)
                 .map_err(|e| ApiFault::from(&e))?
         } else {

@@ -8,6 +8,7 @@
 
 pub mod annotations;
 pub mod bim_interop;
+pub mod charpente;
 pub mod bulk_edit;
 pub mod command_input;
 pub mod custom_section;
@@ -102,4 +103,7 @@ pub enum CadError {
     /// The drawing contains no usable entities.
     #[error("no importable entities found")]
     Empty,
+    /// A charpente workflow received invalid geometry or configuration.
+    #[error("invalid geometry or configuration: {0}")]
+    InvalidGeometry(String),
 }

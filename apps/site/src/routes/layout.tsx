@@ -1,6 +1,6 @@
 import { sectionHash, type SectionHashKey } from "../lib/i18nRoutes";
 import type { ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Menu } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";
 import { Island } from "@oxide-fw/react";
 import LocaleSelectIsland from "../islands/locale-select";
@@ -132,6 +132,59 @@ function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentP
             <Trans id="site.header.nav.docs" message="Documentation" /> <span aria-hidden>↗</span>
           </a>
         </nav>
+        {/* Responsive mobile navigation — progressive-enhancement <details>
+            disclosure (no client JS, no new island, no forbidden primitives). */}
+        <details className="group relative md:hidden" data-testid="mobile-nav">
+          <summary
+            className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-sm border border-hairline bg-canvas text-ink-secondary hover:border-accent hover:text-accent [&::-webkit-details-marker]:hidden"
+            aria-label={i18n._({ id: "site.header.nav.menu", message: "Menu" })}
+          >
+            <Menu size={18} strokeWidth={1.5} aria-hidden />
+          </summary>
+          <div className="absolute right-0 top-12 z-50 w-64 rounded-lg border border-hairline bg-panel p-2 shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
+            <a
+              href={sectionAnchor(locale, currentPath, "features")} onClick={(e) => handleSectionClick(e, locale, currentPath, "features")}
+              className="block rounded px-3 py-2 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
+            >
+              <Trans id="site.header.nav.features" message="Fonctionnalités" />
+            </a>
+            <a
+              href={sectionAnchor(locale, currentPath, "models")} onClick={(e) => handleSectionClick(e, locale, currentPath, "models")}
+              className="block rounded px-3 py-2 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
+            >
+              <Trans id="site.header.nav.models" message="Modèles" />
+            </a>
+            <a
+              href={sectionAnchor(locale, currentPath, "openSource")} onClick={(e) => handleSectionClick(e, locale, currentPath, "openSource")}
+              className="block rounded px-3 py-2 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
+            >
+              <Trans id="site.header.nav.openSource" message="Open Source" />
+            </a>
+            <a
+              href={locPath(locale, "/legal")} onClick={(e) => handleRouteClick(e, locPath(locale, "/legal"))}
+              className="block rounded px-3 py-2 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
+            >
+              <Trans id="site.header.nav.legal" message="Légal" />
+            </a>
+            <a
+              href={docsHref("/")}
+              target="_blank"
+              rel="noreferrer"
+              className="block rounded px-3 py-2 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
+            >
+              <Trans id="site.header.nav.docs" message="Documentation" /> <span aria-hidden>↗</span>
+            </a>
+            <a
+              href={studioHref("/geometry")}
+              data-testid="cta-open-studio-mobile"
+              className="mt-1 flex items-center justify-center gap-1.5 rounded bg-accent px-3 py-2 text-[13px] font-semibold text-white hover:bg-accent-strong"
+              onClick={() => void trackSiteEvent("seo_page_cta_clicked", { template: "home" })}
+            >
+              <Trans id="site.header.cta.openStudio" message="Ouvrir l'atelier 3D" />
+              <ArrowRight size={14} strokeWidth={1.5} aria-hidden />
+            </a>
+          </div>
+        </details>
         <div className="flex shrink-0 items-center gap-2">
           <Island
             component="LocaleSelect"

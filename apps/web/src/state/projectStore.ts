@@ -236,6 +236,13 @@ export interface BatchSelection {
 interface ProjectState {
   project: ProjectData;
   batch: BatchSelection;
+  /**
+   * M22-audit R3: the last IndexedDB write failure message, surfaced instead
+   * of `.catch(() => undefined)` silent data loss. `null` = the last write
+   * succeeded (or no write has been attempted). UI surfaces this as a toast.
+   */
+  persistenceError: string | null;
+  clearPersistenceError: () => void;
   setName: (name: string) => void;
   /** v1.7.0: updates the solver/standard settings (schema v2). */
   updateSettings: (patch: Partial<ModelSettingsData>) => void;
@@ -784,6 +791,8 @@ export const useProjectStore = create<ProjectState>()(
     (set, get) => ({
       project: demoProject(),
       batch: { selectedBeamIds: [] },
+      persistenceError: null,
+      clearPersistenceError: () => set({ persistenceError: null }),
       setName: (name) => set((st) => ({ project: { ...st.project, name } })),
       updateSettings: (patch) =>
         set((st) => ({
@@ -1425,6 +1434,19 @@ function nowStamp(): number {
   return lastSavedAt;
 }
 
+/**
+ * M22-audit R3: surfaces an IndexedDB write failure instead of the
+ * `.catch(() => undefined)` silent data-loss pattern. The error is recorded
+ * on the store (`persistenceError`) so the UI can render a toast, and logged
+ * so a CI/E2E failure is observable.
+ */
+function reportPersistError(reason: unknown): void {
+  const message = reason instanceof Error ? reason.message : String(reason);
+  // eslint-disable-next-line no-console
+  console.warn(`[projectStore] persistence write failed: ${message}`);
+  useProjectStore.setState({ persistenceError: message });
+}
+
 function envelope(project: ProjectData): PersistedEnvelope {
   return { version: 1, saved_at: nowStamp(), project };
 }
@@ -1459,7 +1481,7 @@ useProjectStore.subscribe((state) => {
     clearTimeout(persistTimer);
   }
   persistTimer = setTimeout(() => {
-    idbSet(IDB_KEY, envelope(state.project)).catch(() => undefined);
+    idbSet(IDB_KEY, envelope(state.project)).catch(reportPersistError);
   }, 300);
 });
 
@@ -1485,7 +1507,7 @@ function flushPersist(): void {
     persistTimer = undefined;
   }
   snapshotToLocalStorage();
-  idbSet(IDB_KEY, envelope(useProjectStore.getState().project)).catch(() => undefined);
+  idbSet(IDB_KEY, envelope(useProjectStore.getState().project)).catch(reportPersistError);
 }
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", flushPersist);
@@ -1565,7 +1587,7 @@ export async function rehydrateProject(): Promise<boolean> {
   // IndexedDB may be unavailable (node env, private mode): the
   // synchronous LS mirror remains the source of truth.
   try {
-    idbSet(IDB_KEY, newest).catch(() => undefined);
+    idbSet(IDB_KEY, newest).catch(reportPersistError);
   } catch {
     // IndexedDB unavailable: LS stays the store.
   }

@@ -204,11 +204,7 @@ impl SoilProfile {
     ///
     /// [`DesignError::InvalidGeometry`] when the base sits at (or beyond)
     /// the profile bottom.
-    pub fn gamma_below_base(
-        &self,
-        base_depth_m: f64,
-        b_prime_m: f64,
-    ) -> Result<f64, DesignError> {
+    pub fn gamma_below_base(&self, base_depth_m: f64, b_prime_m: f64) -> Result<f64, DesignError> {
         let gw = self.ground_water_depth_m.unwrap_or(f64::INFINITY);
         let mut top = 0.0;
         for layer in &self.layers {

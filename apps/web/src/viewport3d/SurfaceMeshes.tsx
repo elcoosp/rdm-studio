@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Html } from "@react-three/drei";
 import type { SurfaceData } from "@/state/projectStore";
 import type { SurfaceResult } from "@/wasmBridge/workerClient";
+import { Dof6Buffer, StridedBuffer, Vec3Buffer } from "@/wasmBridge/strides";
 
 export interface SurfaceMeshesProps {
   surfaces: SurfaceData[];
@@ -63,6 +64,16 @@ export function SurfaceMeshes({
     const displacements = surfaceResult.displacements;
     const quality = surfaceResult.quality;
 
+    // M22-audit R2: validate the flat SoA buffers ONCE here and access them
+    // through typed tuple accessors. A short buffer surfaces as a RangeError
+    // at the boundary instead of fabricating the origin / zero stress via
+    // `?? 0` (a Eurocode checker must never render a fabricated contour).
+    const nodeBuf = Vec3Buffer.decode(nodes, "surface.nodes");
+    const dispBuf = Dof6Buffer.decode(displacements, "surface.displacements");
+    // `element_von_mises` is `[σ_top, σ_bottom]` per element (stride 2); the
+    // contour reads the top stress of element `e` at component 0.
+    const vonMisesBuf = StridedBuffer.decode(elementVonMises, 2, "surface.element_von_mises");
+
     const geometry = new THREE.BufferGeometry();
     const positions: number[] = [];
     const colors: number[] = [];
@@ -79,16 +90,16 @@ export function SurfaceMeshes({
       const q3 = quads[q + 3];
       if (q0 === undefined || q1 === undefined || q2 === undefined || q3 === undefined) continue;
 
-      const v0 = [nodes[q0 * 3] ?? 0, nodes[q0 * 3 + 1] ?? 0, nodes[q0 * 3 + 2] ?? 0];
-      const v1 = [nodes[q1 * 3] ?? 0, nodes[q1 * 3 + 1] ?? 0, nodes[q1 * 3 + 2] ?? 0];
-      const v2 = [nodes[q2 * 3] ?? 0, nodes[q2 * 3 + 1] ?? 0, nodes[q2 * 3 + 2] ?? 0];
-      const v3 = [nodes[q3 * 3] ?? 0, nodes[q3 * 3 + 1] ?? 0, nodes[q3 * 3 + 2] ?? 0];
+      const v0 = nodeBuf.xyz(q0);
+      const v1 = nodeBuf.xyz(q1);
+      const v2 = nodeBuf.xyz(q2);
+      const v3 = nodeBuf.xyz(q3);
 
-      const vonMises = elementVonMises[q / 4] ?? 0;
-      const uz0 = Math.abs(displacements[q0 * 6 + 2] ?? 0) * contourScale;
-      const uz1 = Math.abs(displacements[q1 * 6 + 2] ?? 0) * contourScale;
-      const uz2 = Math.abs(displacements[q2 * 6 + 2] ?? 0) * contourScale;
-      const uz3 = Math.abs(displacements[q3 * 6 + 2] ?? 0) * contourScale;
+      const vonMises = vonMisesBuf.get(q / 4, 0);
+      const uz0 = Math.abs(dispBuf.dofs(q0)[2]) * contourScale;
+      const uz1 = Math.abs(dispBuf.dofs(q1)[2]) * contourScale;
+      const uz2 = Math.abs(dispBuf.dofs(q2)[2]) * contourScale;
+      const uz3 = Math.abs(dispBuf.dofs(q3)[2]) * contourScale;
 
       let ratio = 0;
       if (contourQuantity === "von_mises_top") ratio = vonMises / maxVonMises;
@@ -98,7 +109,7 @@ export function SurfaceMeshes({
       const color: [number, number, number] = lerpColor(ratio, VON_MISES_STOPS);
 
       [v0, v1, v2, v3].forEach((v) => {
-        positions.push(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0);
+        positions.push(v[0], v[1], v[2]);
         colors.push(color[0], color[1], color[2]);
       });
 
@@ -113,15 +124,15 @@ export function SurfaceMeshes({
       const t2 = tris[t + 2];
       if (t0 === undefined || t1 === undefined || t2 === undefined) continue;
 
-      const v0 = [nodes[t0 * 3] ?? 0, nodes[t0 * 3 + 1] ?? 0, nodes[t0 * 3 + 2] ?? 0];
-      const v1 = [nodes[t1 * 3] ?? 0, nodes[t1 * 3 + 1] ?? 0, nodes[t1 * 3 + 2] ?? 0];
-      const v2 = [nodes[t2 * 3] ?? 0, nodes[t2 * 3 + 1] ?? 0, nodes[t2 * 3 + 2] ?? 0];
+      const v0 = nodeBuf.xyz(t0);
+      const v1 = nodeBuf.xyz(t1);
+      const v2 = nodeBuf.xyz(t2);
 
       const elementIdx = quads.length / 4 + t / 3;
-      const vonMises = elementVonMises[elementIdx] ?? 0;
-      const uz0 = Math.abs(displacements[t0 * 6 + 2] ?? 0) * contourScale;
-      const uz1 = Math.abs(displacements[t1 * 6 + 2] ?? 0) * contourScale;
-      const uz2 = Math.abs(displacements[t2 * 6 + 2] ?? 0) * contourScale;
+      const vonMises = vonMisesBuf.get(elementIdx, 0);
+      const uz0 = Math.abs(dispBuf.dofs(t0)[2]) * contourScale;
+      const uz1 = Math.abs(dispBuf.dofs(t1)[2]) * contourScale;
+      const uz2 = Math.abs(dispBuf.dofs(t2)[2]) * contourScale;
 
       let ratio = 0;
       if (contourQuantity === "von_mises_top") ratio = vonMises / maxVonMises;
@@ -131,7 +142,7 @@ export function SurfaceMeshes({
       const color: [number, number, number] = lerpColor(ratio, VON_MISES_STOPS);
 
       [v0, v1, v2].forEach((v) => {
-        positions.push(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0);
+        positions.push(v[0], v[1], v[2]);
         colors.push(color[0], color[1], color[2]);
       });
 

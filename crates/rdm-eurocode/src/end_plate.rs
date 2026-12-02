@@ -67,10 +67,13 @@ impl EndPlateGeometry {
             + 2.0 * std::f64::consts::SQRT_2 * self.ap_weld
             + 2.0 * self.tp
             + 5.0 * (self.tfc + self.s_radius))
-        .min(
-            self.tfb + std::f64::consts::SQRT_2 * self.ap_weld + self.tp + self.u_dist
-                + 5.0 * (self.tfc + self.s_radius),
-        )
+            .min(
+                self.tfb
+                    + std::f64::consts::SQRT_2 * self.ap_weld
+                    + self.tp
+                    + self.u_dist
+                    + 5.0 * (self.tfc + self.s_radius),
+            )
     }
 
     /// Lever arm between the compression centre and the governing tension
@@ -276,32 +279,41 @@ pub fn end_plate_check(
     let leff_cp_fl = (2.0 * std::f64::consts::PI * geo.m).min(4.0 * geo.m + 1.25 * geo.e_col);
     let leff_nc_fl = 4.0 * geo.m + 1.25 * geo.e_col;
     let leff_fl = leff_nc_fl.min(leff_cp_fl);
-    let (_, _, leff_ep) =
-        leff_end_plate_row(geo.mp, geo.ep_edge, geo.ex, geo.w_spacing, geo.bp_width, alpha)?;
+    let (_, _, leff_ep) = leff_end_plate_row(
+        geo.mp,
+        geo.ep_edge,
+        geo.ex,
+        geo.w_spacing,
+        geo.bp_width,
+        alpha,
+    )?;
     let n_p = geo.ep_edge.min(1.25 * geo.mp).min(geo.e_col);
-    let (ft_fl, _, _) =
-        t_stub_tension(leff_fl, geo.tfc, fy, geo.m, geo.e_col.min(1.25 * geo.m), bolts.ft_rd_row())?;
-    let (ft_ep, _, _) =
-        t_stub_tension(leff_ep, geo.tp, fy, geo.mp, n_p, bolts.ft_rd_row())?;
+    let (ft_fl, _, _) = t_stub_tension(
+        leff_fl,
+        geo.tfc,
+        fy,
+        geo.m,
+        geo.e_col.min(1.25 * geo.m),
+        bolts.ft_rd_row(),
+    )?;
+    let (ft_ep, _, _) = t_stub_tension(leff_ep, geo.tp, fy, geo.mp, n_p, bolts.ft_rd_row())?;
     // Component resistances (omega = 1.0 — the conservative simplification
     // documented in the fixture; it does not change the governing component).
     let frd1 = 0.9 * geo.avc * fy / 3.0f64.sqrt() / GAMMA_M1;
     let frd2 = geo.beff_cwc() * geo.twc * fy / GAMMA_M1;
     let frd3 = leff_fl * geo.twc * fy / GAMMA_M0;
-    let ft_governing = frd1.min(frd2).min(frd3).min(ft_fl).min(ft_ep).min(bolts.ft_rd_row());
-    let governing = if ft_governing == ft_fl {
-        "column_flange"
-    } else if ft_governing == ft_ep {
-        "end_plate"
-    } else if ft_governing == bolts.ft_rd_row() {
-        "bolts"
-    } else if ft_governing == frd2 {
-        "column_web_compression"
-    } else if ft_governing == frd3 {
-        "column_web_tension"
-    } else {
-        "column_web_shear"
-    };
+    let candidates = [
+        ("column_web_shear", frd1),
+        ("column_web_compression", frd2),
+        ("column_web_tension", frd3),
+        ("column_flange", ft_fl),
+        ("end_plate", ft_ep),
+        ("bolts", bolts.ft_rd_row()),
+    ];
+    let (governing, ft_governing) = candidates
+        .into_iter()
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .unwrap_or(("column_web_shear", frd1));
     // Stiffness: Sj,ini = E z^2 / sum(1/ki) (6.27) with the k of Table 6.11.
     let ks = stiffness_coefficients(geo, bolts, leff_fl, leff_ep, z)?;
     let inv_sum = ks.iter().map(|k| 1.0 / k).sum::<f64>();
@@ -374,11 +386,16 @@ mod tests {
     fn reproduces_the_published_jrc_values() {
         let fx = fixture("FX-EC3-ENDPLATE.json");
         let (geo, bolts) = jrc_geometry();
-        let report =
-            end_plate_check(&geo, &bolts, 235e6, 1.209e-5, 4.8, Some(5.5)).expect("check");
+        let report = end_plate_check(&geo, &bolts, 235e6, 1.209e-5, 4.8, Some(5.5)).expect("check");
         let inter = &fx["intermediate"];
-        let ks = stiffness_coefficients(&geo, &bolts, report.leff_flange, report.leff_endplate, report.z)
-            .expect("ks");
+        let ks = stiffness_coefficients(
+            &geo,
+            &bolts,
+            report.leff_flange,
+            report.leff_endplate,
+            report.z,
+        )
+        .expect("ks");
         for (got, key) in [
             (ks[0], "k1_mm"),
             (ks[1], "k2_mm"),

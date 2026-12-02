@@ -56,6 +56,14 @@ pub struct LtbQuery {
     pub ltz: f64,
 }
 
+/// Lateral-torsional buckling check (M22.01): `χLT` and `Mb,Rd` from the
+/// closed-form `Mcr` (C1/C2/zg) or the special-iterative method.
+///
+/// # Errors
+///
+/// Returns an [`ApiFault`] when the profile or material is unknown, or when
+/// the LTB kernel refuses the inputs (out-of-range length, missing section
+/// data).
 pub fn ltb_check(query: &LtbQuery) -> ApiResult<LtbDto> {
     let props = rdm_eurocode::profile_catalog()
         .properties(&query.profile)
@@ -98,7 +106,13 @@ pub fn ltb_check(query: &LtbQuery) -> ApiResult<LtbDto> {
 /// # Errors
 ///
 /// Returns an [`ApiFault`] for degenerate diagrams or sections.
-pub fn c1_from_diagram(values: &[f64], e_i_z: f64, g_i_t: f64, e_i_w: f64, length: f64) -> ApiResult<f64> {
+pub fn c1_from_diagram(
+    values: &[f64],
+    e_i_z: f64,
+    g_i_t: f64,
+    e_i_w: f64,
+    length: f64,
+) -> ApiResult<f64> {
     let diagram = rdm_eurocode::moment_diagram::MomentDiagram::new(values.to_vec())
         .map_err(|e| ApiFault::new("check_unavailable", e.to_string()))?;
     rdm_eurocode::moment_diagram::c1_from_diagram(&diagram, e_i_z, g_i_t, e_i_w, length)
@@ -117,7 +131,13 @@ pub struct Class4Dto {
 /// # Errors
 ///
 /// Returns an [`ApiFault`] for non-positive dimensions.
-pub fn class4_effective_section(hw: f64, tw: f64, bf: f64, tf: f64, fy: f64) -> ApiResult<Class4Dto> {
+pub fn class4_effective_section(
+    hw: f64,
+    tw: f64,
+    bf: f64,
+    tf: f64,
+    fy: f64,
+) -> ApiResult<Class4Dto> {
     let section = rdm_eurocode::class4::WeldedISection { hw, tw, bf, tf, fy };
     rdm_eurocode::class4::effective_section_bending(&section)
         .map(|report| Class4Dto { report })
@@ -130,9 +150,9 @@ pub fn class4_effective_section(hw: f64, tw: f64, bf: f64, tf: f64, fy: f64) -> 
 ///
 /// Returns an [`ApiFault`] for invalid slendernesses.
 pub fn annex_factors_dto(
-    input: rdm_eurocode::annex_ab::AnnexInput,
+    input: &rdm_eurocode::annex_ab::AnnexInput,
 ) -> ApiResult<rdm_eurocode::annex_ab::InteractionFactors> {
-    Ok(rdm_eurocode::annex_ab::annex_a_factors(&input))
+    Ok(rdm_eurocode::annex_ab::annex_a_factors(input))
 }
 
 /// Extended end-plate component-method report (M22.14).
@@ -141,14 +161,14 @@ pub fn annex_factors_dto(
 ///
 /// Returns an [`ApiFault`] when the geometry is incomplete.
 pub fn end_plate_check(
-    geo: rdm_eurocode::end_plate::EndPlateGeometry,
-    bolts: rdm_eurocode::end_plate::BoltData,
+    geo: &rdm_eurocode::end_plate::EndPlateGeometry,
+    bolts: &rdm_eurocode::end_plate::BoltData,
     fy: f64,
     beam_iy: f64,
     beam_lb: f64,
     alpha: Option<f64>,
 ) -> ApiResult<rdm_eurocode::end_plate::EndPlateReport> {
-    rdm_eurocode::end_plate::end_plate_check(&geo, &bolts, fy, beam_iy, beam_lb, alpha)
+    rdm_eurocode::end_plate::end_plate_check(geo, bolts, fy, beam_iy, beam_lb, alpha)
         .map_err(|e| ApiFault::new("check_unavailable", e.to_string()))
 }
 
@@ -230,7 +250,12 @@ pub struct HallTemplateDto {
 /// # Errors
 ///
 /// Returns an [`ApiFault`] for non-positive dimensions.
-pub fn hall_template(span: f64, height: f64, bay: f64, n_bays: usize) -> ApiResult<HallTemplateDto> {
+pub fn hall_template(
+    span: f64,
+    height: f64,
+    bay: f64,
+    n_bays: usize,
+) -> ApiResult<HallTemplateDto> {
     let structure = rdm_cad::charpente::hall_template(span, height, bay, n_bays)
         .map_err(|e| ApiFault::new("invalid_geometry", e.to_string()))?;
     Ok(HallTemplateDto {
@@ -264,7 +289,11 @@ pub fn wind_bracing_equilibrium(
 /// # Errors
 ///
 /// Returns an [`ApiFault`] when no section carries the demand.
-pub fn select_purlin(w_ed: f64, span: f64, lu: f64) -> ApiResult<rdm_eurocode::purlin::PurlinSelection> {
+pub fn select_purlin(
+    w_ed: f64,
+    span: f64,
+    lu: f64,
+) -> ApiResult<rdm_eurocode::purlin::PurlinSelection> {
     let pack: rdm_eurocode::purlin::PurlinPack = serde_json::from_str(include_str!(
         "../../rdm-eurocode/data/manuf_purlin_pack.json"
     ))

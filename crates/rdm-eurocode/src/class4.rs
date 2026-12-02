@@ -188,8 +188,11 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
     let a_eff: f64 = areas.iter().map(|(a, _)| a).sum();
     let s_top: f64 = areas.iter().map(|(a, z)| a * z).sum();
     let z_na = s_top / a_eff;
-    let i_eff: f64 =
-        own_i + areas.iter().map(|(a, z)| a * (z - z_na) * (z - z_na)).sum::<f64>();
+    let i_eff: f64 = own_i
+        + areas
+            .iter()
+            .map(|(a, z)| a * (z - z_na) * (z - z_na))
+            .sum::<f64>();
     let a_gross = 2.0 * af + hw * tw;
     let i_gross = 2.0 * (bf * tf * tf * tf / 12.0 + af * (height / 2.0 - tf / 2.0).powi(2))
         + hw * tw * tw * tw / 12.0;
@@ -342,8 +345,8 @@ mod tests {
         let fx = fixture("FX-EC3-CLASS4.json");
         let sb = &fx["shear_buckling_1993_1_5_s5"];
         let expected = &sb["expected"];
-        let report = shear_buckling_check(0.6, 0.008, 235e6, EndPost::Rigid, 1.2)
-            .expect("shear buckling");
+        let report =
+            shear_buckling_check(0.6, 0.008, 235e6, EndPost::Rigid, 1.2).expect("shear buckling");
         assert_relative_eq!(
             report.lambda_w,
             expected["lam_bar_w"].as_f64().expect("lam"),
@@ -357,16 +360,17 @@ mod tests {
         assert_relative_eq!(
             report.v_b_rd_c,
             expected["vb_rd_c_N"].as_f64().expect("vb"),
-            max_relative = 2e-4);
+            max_relative = 2e-4
+        );
         assert_relative_eq!(
             report.v_limit,
             expected["v_limit_N"].as_f64().expect("v"),
-            max_relative = 2e-4);
+            max_relative = 2e-4
+        );
         // Non-rigid end post: chi_w stays 0.83/lambda beyond 1.08.
-        let nr = shear_buckling_check(1.2, 0.008, 235e6, EndPost::NonRigid, 1.2)
-            .expect("non rigid");
-        let rr = shear_buckling_check(1.2, 0.008, 235e6, EndPost::Rigid, 1.2)
-            .expect("rigid");
+        let nr =
+            shear_buckling_check(1.2, 0.008, 235e6, EndPost::NonRigid, 1.2).expect("non rigid");
+        let rr = shear_buckling_check(1.2, 0.008, 235e6, EndPost::Rigid, 1.2).expect("rigid");
         assert!(nr.chi_w < rr.chi_w);
     }
 

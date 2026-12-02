@@ -8,8 +8,8 @@
 
 pub mod annotations;
 pub mod bim_interop;
-pub mod charpente;
 pub mod bulk_edit;
+pub mod charpente;
 pub mod command_input;
 pub mod custom_section;
 pub mod doctor;

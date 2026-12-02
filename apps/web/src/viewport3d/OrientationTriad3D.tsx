@@ -61,9 +61,7 @@ export function TriadCameraSync({
 }): null {
   const camera = useThree((s) => s.camera);
   const invQuat = useRef(new THREE.Quaternion());
-  const _zUpOffset = useRef(
-    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2),
-  );
+  const zUpOffset = useRef(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
   const tmp = useRef(new THREE.Vector3());
 
   useFrame(() => {
@@ -203,7 +201,7 @@ export function OrientationTriad3D({
     };
   });
 
-  const _hoveredAxis = AXES.find((a) => a.id === hoveredId);
+  const hoveredAxis = AXES.find((a) => a.id === hoveredId);
 
   return (
     <div

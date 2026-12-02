@@ -37,6 +37,21 @@ pub struct LtbInput<'a> {
     /// LTB imperfection factor `alpha_LT` from Table 6.3 (curve of the
     /// section, Table 6.4).
     pub alpha_lt: f64,
+    /// Partial factor `gamma_M1` for the LTB resistance (EN 1993-1-1
+    /// §6.3.2.1; `1.0` by default, `1.1` in some National Annexes).
+    /// MATH-05: the former code used `gamma_M0`.
+    pub gamma_m1: f64,
+    /// Cross-section class used to pick the bending resistance modulus
+    /// `W_y` (MATH-05): Class 1/2 → `Wpl,y`, Class 3 → `Wel,y`, Class 4 →
+    /// `Weff,y` (falls back to `Wel,y` when no effective modulus is
+    /// tabulated). `None` keeps the plastic-then-elastic fallback.
+    pub section_class: Option<crate::en1993::Classification>,
+}
+
+/// Default `gamma_M1` (EN 1993-1-1 recommended value).
+#[must_use]
+pub fn default_gamma_m1() -> f64 {
+    1.0
 }
 
 impl LtbInput<'_> {
@@ -57,10 +72,16 @@ pub struct LtbReport {
     pub m_cr: f64,
     /// Non-dimensional slenderness `lambda_LT`.
     pub lambda_lt: f64,
-    /// Reduction factor before the `fz` correction (`chi_LT,0`).
+    /// Reduction factor before the `fz` correction (`chi_LT,0`, general
+    /// method 6.56).
     pub chi_lt_0: f64,
-    /// Governing reduction factor `chi_LT` (capped at 1.0).
+    /// Governing reduction factor `chi_LT` (capped at 1.0): the special
+    /// method value `chi_LT,mod` when `special = true`, else the general.
     pub chi_lt: f64,
+    /// Special-method reduction factor `chi_LT,mod` (6.57/6.58) when
+    /// `special = true`, else equal to the general `chi_LT` (MATH-05:
+    /// exposes the special value under its own name).
+    pub chi_lt_mod: f64,
     /// Design buckling resistance `Mb,Rd` (N·m).
     pub m_b_rd: f64,
     /// True when the special method (6.57) produced the factor.
@@ -68,9 +89,13 @@ pub struct LtbReport {
 }
 
 /// Elastic critical moment of a doubly symmetric I-section
-/// (EN 1993-1-1 §6.3.2.2 closed form):
-/// `Mcr = C1 pi^2 E Iz / L^2 ( sqrt(kz kw Iw/Iz + L^2 G It/(pi^2 E Iz)
-/// + (C2 zg)^2) - C2 zg )`.
+/// (EN 1993-1-1 §6.3.2.2 closed form, NCCI SN003):
+/// `Mcr = C1 · π²·E·Iz / (kz·L)² · ( sqrt( (kz/kw)²·Iw/Iz
+/// + (kz·L)²·G·It / (π²·E·Iz) + (C2·zg)² ) − C2·zg )`.
+///
+/// MATH-04: the former code applied `kz` only inside the warping term as
+/// `kz·kw` (instead of `(kz/kw)²`) and never replaced `L` by `kz·L` in the
+/// bending / torsion terms, so any `k ≠ 1` gave a silently wrong `Mcr`.
 ///
 /// # Errors
 ///
@@ -91,9 +116,11 @@ pub fn mcr_closed_form(input: &LtbInput<'_>) -> Result<f64, Ec3Error> {
         return Err(missing("It"));
     };
     let pi2 = std::f64::consts::PI * std::f64::consts::PI;
-    let base = pi2 * input.material.e * iz / (input.length * input.length);
-    let inner = input.kz * input.kw * iw / iz
-        + (input.length * input.length * input.material.g * it) / (pi2 * input.material.e * iz)
+    // Effective length in the lateral-bending term: kz·L.
+    let kl = input.kz * input.length;
+    let base = pi2 * input.material.e * iz / (kl * kl);
+    let inner = (input.kz / input.kw).powi(2) * iw / iz
+        + (kl * kl * input.material.g * it) / (pi2 * input.material.e * iz)
         + (input.c2 * input.zg) * (input.c2 * input.zg);
     Ok(input.c1 * base * (inner.sqrt() - input.c2 * input.zg))
 }
@@ -145,30 +172,67 @@ pub fn ltb_check(
     ltz: f64,
 ) -> Result<LtbReport, Ec3Error> {
     let m_cr = mcr_closed_form(input)?;
-    let w_y = plastic_or_elastic_modulus(input.section)?;
+    // MATH-05: pick W_y by section class (Class 1/2 → Wpl,y, Class 3 →
+    // Wel,y, Class 4 → Weff,y with Wel,y fallback).
+    let w_y = section_modulus(input.section, input.section_class)?;
     let lambda_lt = (w_y * input.fy / m_cr).sqrt();
-    let chi0 = if special {
+    let chi_general = chi_lt_general(lambda_lt, input.alpha_lt);
+    let chi_mod = if special {
         let fz = fz_correction(kc, lc, ltz);
         chi_lt_special(lambda_lt, input.alpha_lt, fz)
     } else {
-        chi_lt_general(lambda_lt, input.alpha_lt)
+        chi_general
+    };
+    // MATH-05: Mb,Rd uses gamma_M1 (§6.3.2.1), not gamma_M0.
+    let gamma_m1 = if input.gamma_m1 > 0.0 {
+        input.gamma_m1
+    } else {
+        default_gamma_m1()
     };
     Ok(LtbReport {
         m_cr,
         lambda_lt,
-        chi_lt_0: chi_lt_general(lambda_lt, input.alpha_lt),
-        chi_lt: chi0,
-        m_b_rd: chi0 * w_y * input.fy / crate::en1993::GAMMA_M0,
+        chi_lt_0: chi_general,
+        chi_lt: chi_mod,
+        chi_lt_mod: chi_mod,
+        m_b_rd: chi_mod * w_y * input.fy / gamma_m1,
         special_method: special,
     })
 }
 
-fn plastic_or_elastic_modulus(props: &SectionProperties) -> Result<f64, Ec3Error> {
-    props
-        .wpl_y
-        .or(Some(props.wel_y))
-        .filter(|w| *w > 0.0)
-        .ok_or_else(|| missing("Wel,y / Wpl,y"))
+/// Bending resistance modulus `W_y` for the section class (MATH-05):
+/// Class 1/2 → `Wpl,y`, Class 3 → `Wel,y`, Class 4 → `Weff,y` (falls back
+/// to `Wel,y` when no effective modulus is tabulated). `None` keeps the
+/// plastic-then-elastic fallback.
+fn section_modulus(
+    props: &SectionProperties,
+    class: Option<crate::en1993::Classification>,
+) -> Result<f64, Ec3Error> {
+    use crate::en1993::Classification;
+    match class {
+        Some(Classification::Class1) | Some(Classification::Class2) | None => props
+            .wpl_y
+            .filter(|w| *w > 0.0)
+            .or(Some(props.wel_y))
+            .filter(|w| *w > 0.0)
+            .ok_or_else(|| missing("Wpl,y / Wel,y")),
+        Some(Classification::Class3) => {
+            if props.wel_y > 0.0 {
+                Ok(props.wel_y)
+            } else {
+                Err(missing("Wel,y"))
+            }
+        }
+        Some(Classification::Class4) => {
+            // Weff,y is not tabulated on SectionProperties; fall back to
+            // Wel,y (the elastic modulus) as the best available estimate.
+            if props.wel_y > 0.0 {
+                Ok(props.wel_y)
+            } else {
+                Err(missing("Weff,y / Wel,y"))
+            }
+        }
+    }
 }
 
 fn missing(name: &str) -> Ec3Error {
@@ -293,6 +357,8 @@ mod tests {
                 kw: 1.0,
                 fy: 235e6,
                 alpha_lt: alpha,
+                gamma_m1: 1.0,
+                section_class: None,
             };
             let mcr = mcr_closed_form(&input).expect("Mcr computable");
             if let Some(m) = expected["mcr_Nm"].as_f64() {
@@ -373,6 +439,8 @@ mod tests {
             kw: 1.0,
             fy: 235e6,
             alpha_lt: 0.34,
+            gamma_m1: 1.0,
+            section_class: None,
         };
         let mcr = mcr_closed_form(&input).expect("Mcr");
         let ev = c1["expected"]["mcr_eigenvalue_Nm"].as_f64().expect("eigen");
@@ -385,6 +453,112 @@ mod tests {
         assert_abs_diff_eq!(fz_correction(1.0, 1.0, 3.0), 1.0, epsilon = 1e-12);
         let f = fz_correction(1.0, 6.0, 3.0);
         assert!((0.5..=1.0).contains(&f));
+    }
+
+    /// MATH-04: `Mcr` is invariant under a common `kz` scaling of `L` —
+    /// `(L = 4, kz = kw = 0.5)` (effective length `kz·L = 2`) must equal
+    /// `(L = 2, kz = kw = 1)` to machine precision.
+    #[test]
+    fn mcr_closed_form_is_kz_kw_invariant() {
+        let props = ipe200();
+        let mat = s235();
+        let a = LtbInput {
+            section: &props,
+            material: &mat,
+            length: 4.0,
+            c1: 1.0,
+            c2: 0.0,
+            zg: 0.0,
+            kz: 0.5,
+            kw: 0.5,
+            fy: 235e6,
+            alpha_lt: 0.34,
+            gamma_m1: 1.0,
+            section_class: None,
+        };
+        let b = LtbInput {
+            length: 2.0,
+            kz: 1.0,
+            kw: 1.0,
+            ..a.clone()
+        };
+        assert_relative_eq!(
+            mcr_closed_form(&a).expect("Mcr a"),
+            mcr_closed_form(&b).expect("Mcr b"),
+            epsilon = 1e-9
+        );
+    }
+
+    /// MATH-05: `Mb,Rd` uses `gamma_M1` (scales inversely), Class 3 selects
+    /// `Wel,y`, and the general / special reduction factors are exposed in
+    /// their own fields (`chi_lt_0` = 6.56, `chi_lt_mod` = 6.57/6.58).
+    #[test]
+    fn ltb_check_uses_gamma_m1_and_class_modulus() {
+        use crate::en1993::Classification;
+        let props = ipe200();
+        let mat = s235();
+        let base = LtbInput {
+            section: &props,
+            material: &mat,
+            length: 4.0,
+            c1: 1.0,
+            c2: 0.0,
+            zg: 0.0,
+            kz: 1.0,
+            kw: 1.0,
+            fy: 235e6,
+            alpha_lt: 0.34,
+            gamma_m1: 1.0,
+            section_class: None,
+        };
+        let r10 = ltb_check(&base, false, 1.0, 4.0, 4.0).expect("check gM1=1.0");
+        let r11 = ltb_check(
+            &LtbInput {
+                gamma_m1: 1.1,
+                ..base.clone()
+            },
+            false,
+            1.0,
+            4.0,
+            4.0,
+        )
+        .expect("check gM1=1.1");
+        assert_relative_eq!(r11.m_b_rd, r10.m_b_rd / 1.1, epsilon = 1e-9);
+
+        // Class 3 → Wel,y (Wpl,y > Wel,y for a rolled I-section).
+        let wpl = props.wpl_y.expect("Wpl");
+        let wel = props.wel_y;
+        assert!(wpl > wel, "sanity: Wpl > Wel");
+        let r3 = ltb_check(
+            &LtbInput {
+                section_class: Some(Classification::Class3),
+                ..base.clone()
+            },
+            false,
+            1.0,
+            4.0,
+            4.0,
+        )
+        .expect("class 3");
+        assert_relative_eq!(
+            r3.m_b_rd,
+            r3.chi_lt * wel * 235e6,
+            epsilon = 1e-6 * r3.m_b_rd.abs()
+        );
+
+        // General (6.56) vs special (6.57/6.58) fields.
+        let rg = ltb_check(&base, false, 1.0, 4.0, 4.0).expect("general");
+        let rs = ltb_check(&base, true, 1.0, 4.0, 4.0).expect("special");
+        assert_relative_eq!(
+            rg.chi_lt_0,
+            chi_lt_general(rg.lambda_lt, 0.34),
+            epsilon = 1e-12
+        );
+        assert_relative_eq!(
+            rs.chi_lt_mod,
+            chi_lt_special(rs.lambda_lt, 0.34, fz_correction(1.0, 4.0, 4.0)),
+            epsilon = 1e-12
+        );
     }
 
     #[test]

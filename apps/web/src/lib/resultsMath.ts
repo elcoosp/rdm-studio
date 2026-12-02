@@ -20,7 +20,9 @@ export function computeModelMassKg(
     }
     const length = Math.sqrt((n2.x - n1.x) ** 2 + (n2.y - n1.y) ** 2 + (n2.z - n1.z) ** 2);
     const area = areasByDesignation?.get(beam.section_id) ?? 2.24e-3;
-    total += 7850 * area * length;
+    const mat = project.structure.materials[beam.material_id] as { rho?: number } | undefined;
+    const rho = mat?.rho ?? 7850;
+    total += rho * area * length;
   }
   return total;
 }

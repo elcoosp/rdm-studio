@@ -707,405 +707,403 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
       size="xl"
     >
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-2 lg:overflow-hidden">
-          {/* LEFT — record picker + solve + playback controls. */}
-          <section className="min-h-0 space-y-3 overflow-y-auto border-b border-hairline p-4 lg:border-r lg:border-b-0">
-            <div className="grid grid-cols-2 gap-2">
-              <SegmentedControl
-                className="w-full"
-                label={t`Sol (EN 1998)`}
-                value={ground}
-                onValueChange={(next) => setGround(next as (typeof GROUND_TYPES)[number])}
-                options={GROUND_TYPES.map((g) => ({
-                  value: g,
-                  label: g,
-                  testId: `dynamics-ground-${g}`,
-                }))}
-              />
-              <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
-                <span>ag (m/s²)</span>
-                <NumberFieldRoot
-                  value={ag}
-                  min={0.1}
-                  max={10}
-                  step={0.05}
-                  onValueChange={(v) => {
-                    if (v !== null) setAg(v);
-                  }}
-                >
-                  <NumberFieldInput aria-label="ag (m/s²)" className="h-7 w-20 px-1 text-right" />
-                </NumberFieldRoot>
-              </label>
-              <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
-                <span>
-                  <Trans>Graine</Trans>
-                </span>
-                <NumberFieldRoot
-                  value={seed}
-                  min={1}
-                  step={1}
-                  onValueChange={(v) => {
-                    if (v !== null) setSeed(Math.max(1, Math.round(v)));
-                  }}
-                >
-                  <NumberFieldInput aria-label="Graine" className="h-7 w-24 px-1 text-right" />
-                </NumberFieldRoot>
-              </label>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className="flex-1 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
-                disabled={recordBusy}
-                onClick={generateSynthetic}
-              >
-                <Trans>Générer un signal synthétique</Trans>
-              </button>
-              <button
-                type="button"
-                className="flex-1 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
-                disabled={recordBusy}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Trans>Importer un accélérogramme…</Trans>
-              </button>
-              <Input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv,.at2,.esm,.txt,text/*"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file !== undefined) importRecordFile(file);
-                  e.target.value = "";
+        {/* LEFT — record picker + solve + playback controls. */}
+        <section className="min-h-0 space-y-3 overflow-y-auto border-b border-hairline p-4 lg:border-r lg:border-b-0">
+          <div className="grid grid-cols-2 gap-2">
+            <SegmentedControl
+              className="w-full"
+              label={t`Sol (EN 1998)`}
+              value={ground}
+              onValueChange={(next) => setGround(next as (typeof GROUND_TYPES)[number])}
+              options={GROUND_TYPES.map((g) => ({
+                value: g,
+                label: g,
+                testId: `dynamics-ground-${g}`,
+              }))}
+            />
+            <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
+              <span>ag (m/s²)</span>
+              <NumberFieldRoot
+                value={ag}
+                min={0.1}
+                max={10}
+                step={0.05}
+                onValueChange={(v) => {
+                  if (v !== null) setAg(v);
                 }}
-              />
-            </div>
-            <p className="text-[12px] text-ink-secondary">
-              <Trans>Accélérogramme</Trans>
-            </p>
-            {/* Base UI Select (house rule: zero raw native selects). */}
-            <SelectRoot
-              value={activeRecordId}
-              onValueChange={(next) => {
-                if (next !== null) setActiveRecordId(next);
-              }}
+              >
+                <NumberFieldInput aria-label="ag (m/s²)" className="h-7 w-20 px-1 text-right" />
+              </NumberFieldRoot>
+            </label>
+            <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
+              <span>
+                <Trans>Graine</Trans>
+              </span>
+              <NumberFieldRoot
+                value={seed}
+                min={1}
+                step={1}
+                onValueChange={(v) => {
+                  if (v !== null) setSeed(Math.max(1, Math.round(v)));
+                }}
+              >
+                <NumberFieldInput aria-label="Graine" className="h-7 w-24 px-1 text-right" />
+              </NumberFieldRoot>
+            </label>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="flex-1 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
+              disabled={recordBusy}
+              onClick={generateSynthetic}
             >
-              <SelectTrigger
-                className="font-data h-8 w-full text-[12px]"
-                data-testid="dynamics-record-select"
-                aria-label={t`Accélérogramme`}
-              >
-                <SelectValue placeholder="—" />
-              </SelectTrigger>
-              <SelectContent>
-                {records.map((r) => (
-                  <SelectItem key={r.id} value={r.id}>
-                    {r.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </SelectRoot>
-            <div ref={recordHostRef} data-testid="dynamics-record-plot" className="w-full" />
-            {recordError !== null ? (
-              <p className="text-[11px] text-red-600">{recordError}</p>
-            ) : null}
-            {activeRecord !== null && activeRecord.acceptance !== null ? (
-              <div
-                className="rounded-lg border border-hairline p-2"
-                data-testid="dynamics-acceptance"
-              >
-                <div className="mb-1 flex items-center justify-between">
-                  <p className="text-xs font-semibold">
-                    <Trans>Rapport d'acceptation EN 1998-1 §3.2.3.1.2</Trans>
-                  </p>
-                  <StatusBadge tone={activeRecord.acceptance.pass ? "pass" : "fail"} mono>
-                    {activeRecord.acceptance.pass ? "PASS" : "FAIL"}
-                  </StatusBadge>
-                </div>
-                <dl className="font-data grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">D5–75</dt>
-                    <dd>{fr(activeRecord.acceptance.stationary_duration_s, 1)} s</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">PGA / cible</dt>
-                    <dd>{fr(activeRecord.acceptance.pga_ratio, 2)}</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">min Sa/Sa,cible</dt>
-                    <dd>{fr(activeRecord.acceptance.min_spectrum_ratio, 2)}</dd>
-                  </div>
-                </dl>
+              <Trans>Générer un signal synthétique</Trans>
+            </button>
+            <button
+              type="button"
+              className="flex-1 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
+              disabled={recordBusy}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Trans>Importer un accélérogramme…</Trans>
+            </button>
+            <Input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv,.at2,.esm,.txt,text/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file !== undefined) importRecordFile(file);
+                e.target.value = "";
+              }}
+            />
+          </div>
+          <p className="text-[12px] text-ink-secondary">
+            <Trans>Accélérogramme</Trans>
+          </p>
+          {/* Base UI Select (house rule: zero raw native selects). */}
+          <SelectRoot
+            value={activeRecordId}
+            onValueChange={(next) => {
+              if (next !== null) setActiveRecordId(next);
+            }}
+          >
+            <SelectTrigger
+              className="font-data h-8 w-full text-[12px]"
+              data-testid="dynamics-record-select"
+              aria-label={t`Accélérogramme`}
+            >
+              <SelectValue placeholder="—" />
+            </SelectTrigger>
+            <SelectContent>
+              {records.map((r) => (
+                <SelectItem key={r.id} value={r.id}>
+                  {r.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </SelectRoot>
+          <div ref={recordHostRef} data-testid="dynamics-record-plot" className="w-full" />
+          {recordError !== null ? <p className="text-[11px] text-red-600">{recordError}</p> : null}
+          {activeRecord !== null && activeRecord.acceptance !== null ? (
+            <div
+              className="rounded-lg border border-hairline p-2"
+              data-testid="dynamics-acceptance"
+            >
+              <div className="mb-1 flex items-center justify-between">
+                <p className="text-xs font-semibold">
+                  <Trans>Rapport d'acceptation EN 1998-1 §3.2.3.1.2</Trans>
+                </p>
+                <StatusBadge tone={activeRecord.acceptance.pass ? "pass" : "fail"} mono>
+                  {activeRecord.acceptance.pass ? "PASS" : "FAIL"}
+                </StatusBadge>
               </div>
-            ) : null}
-
-            {/* Solver settings. */}
-            <div className="grid grid-cols-3 gap-2">
-              <SegmentedControl
-                className="w-full"
-                label={t`Direction`}
-                value={direction}
-                onValueChange={(next) => setDirection(next as (typeof DIRECTIONS)[number])}
-                options={DIRECTIONS.map((d) => ({
-                  value: d,
-                  label: d,
-                  testId: `dynamics-dir-${d}`,
-                }))}
-              />
-              <label className="flex items-center justify-between gap-1 text-[12px] text-ink-secondary">
-                <span>
-                  <Trans>Modes</Trans>
-                </span>
-                <NumberFieldRoot
-                  value={nModes}
-                  min={1}
-                  max={6}
-                  step={1}
-                  onValueChange={(v) => {
-                    if (v !== null) setNModes(Math.max(1, Math.min(6, Math.round(v))));
-                  }}
-                >
-                  <NumberFieldInput aria-label="Modes" className="h-7 w-12 px-1 text-right" />
-                </NumberFieldRoot>
-              </label>
-              <label className="flex items-center justify-between gap-1 text-[12px] text-ink-secondary">
-                <span>ζ (%)</span>
-                <NumberFieldRoot
-                  value={zeta}
-                  min={0}
-                  max={30}
-                  step={0.5}
-                  onValueChange={(v) => {
-                    if (v !== null) setZeta(Math.max(0, Math.min(30, v)));
-                  }}
-                >
-                  <NumberFieldInput aria-label="ζ (%)" className="h-7 w-12 px-1 text-right" />
-                </NumberFieldRoot>
-              </label>
+              <dl className="font-data grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">D5–75</dt>
+                  <dd>{fr(activeRecord.acceptance.stationary_duration_s, 1)} s</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">PGA / cible</dt>
+                  <dd>{fr(activeRecord.acceptance.pga_ratio, 2)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">min Sa/Sa,cible</dt>
+                  <dd>{fr(activeRecord.acceptance.min_spectrum_ratio, 2)}</dd>
+                </div>
+              </dl>
             </div>
-            {basis === null ? (
-              <p className="text-[11px] text-ink-muted">
-                <Trans>Base modale indisponible — lancez un calcul sur l'étape 4.</Trans>
-              </p>
-            ) : (
-              <p className="font-data text-[11px] text-ink-muted">
-                f₁ = {fr(basis.omega[0]! / (2 * Math.PI), 2)} Hz · ι₁ = {fr(basis.incidence[0]!, 1)}{" "}
-                · {basis.nModesUsed} DOF modaux
-              </p>
-            )}
+          ) : null}
 
-            {/* Solve trigger + progress + cancel. */}
-            <div className="flex items-center gap-2">
+          {/* Solver settings. */}
+          <div className="grid grid-cols-3 gap-2">
+            <SegmentedControl
+              className="w-full"
+              label={t`Direction`}
+              value={direction}
+              onValueChange={(next) => setDirection(next as (typeof DIRECTIONS)[number])}
+              options={DIRECTIONS.map((d) => ({
+                value: d,
+                label: d,
+                testId: `dynamics-dir-${d}`,
+              }))}
+            />
+            <label className="flex items-center justify-between gap-1 text-[12px] text-ink-secondary">
+              <span>
+                <Trans>Modes</Trans>
+              </span>
+              <NumberFieldRoot
+                value={nModes}
+                min={1}
+                max={6}
+                step={1}
+                onValueChange={(v) => {
+                  if (v !== null) setNModes(Math.max(1, Math.min(6, Math.round(v))));
+                }}
+              >
+                <NumberFieldInput aria-label="Modes" className="h-7 w-12 px-1 text-right" />
+              </NumberFieldRoot>
+            </label>
+            <label className="flex items-center justify-between gap-1 text-[12px] text-ink-secondary">
+              <span>ζ (%)</span>
+              <NumberFieldRoot
+                value={zeta}
+                min={0}
+                max={30}
+                step={0.5}
+                onValueChange={(v) => {
+                  if (v !== null) setZeta(Math.max(0, Math.min(30, v)));
+                }}
+              >
+                <NumberFieldInput aria-label="ζ (%)" className="h-7 w-12 px-1 text-right" />
+              </NumberFieldRoot>
+            </label>
+          </div>
+          {basis === null ? (
+            <p className="text-[11px] text-ink-muted">
+              <Trans>Base modale indisponible — lancez un calcul sur l'étape 4.</Trans>
+            </p>
+          ) : (
+            <p className="font-data text-[11px] text-ink-muted">
+              f₁ = {fr(basis.omega[0]! / (2 * Math.PI), 2)} Hz · ι₁ = {fr(basis.incidence[0]!, 1)} ·{" "}
+              {basis.nModesUsed} DOF modaux
+            </p>
+          )}
+
+          {/* Solve trigger + progress + cancel. */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="flex-1 rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+              data-testid="dynamics-solve-start"
+              disabled={!canSolve}
+              onClick={solve}
+            >
+              {solving ? (
+                <Trans>Intégration en cours…</Trans>
+              ) : (
+                <Trans>Lancer le solve temporel</Trans>
+              )}
+            </button>
+            {solving ? (
               <button
                 type="button"
-                className="flex-1 rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
-                data-testid="dynamics-solve-start"
-                disabled={!canSolve}
-                onClick={solve}
+                className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:text-red-600"
+                onClick={cancelSolve}
               >
-                {solving ? (
-                  <Trans>Intégration en cours…</Trans>
-                ) : (
-                  <Trans>Lancer le solve temporel</Trans>
-                )}
+                <Trans>Annuler</Trans>
               </button>
-              {solving ? (
+            ) : null}
+          </div>
+          {progress !== null ? (
+            <div data-testid="dynamics-progress" className="space-y-1">
+              <div className="h-1.5 w-full rounded bg-panel-subtle" role="presentation">
+                <div
+                  className="h-1.5 rounded bg-accent transition-[width]"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              <p className="font-data text-[11px] text-ink-muted">
+                {progress.step} / {progress.total_steps} pas · {progressPct} %
+              </p>
+            </div>
+          ) : null}
+          {solveError !== null ? <p className="text-[11px] text-red-600">{solveError}</p> : null}
+
+          {/* Playback. */}
+          {result !== null ? (
+            <div className="space-y-2 rounded-lg border border-hairline p-2">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:text-red-600"
-                  onClick={cancelSolve}
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-xs font-semibold text-accent hover:bg-panel-subtle"
+                  data-testid="dynamics-play"
+                  onClick={() => setPlaying((p) => !p)}
                 >
-                  <Trans>Annuler</Trans>
+                  {playing ? <Trans>Pause</Trans> : <Trans>Lecture</Trans>}
                 </button>
-              ) : null}
-            </div>
-            {progress !== null ? (
-              <div data-testid="dynamics-progress" className="space-y-1">
-                <div className="h-1.5 w-full rounded bg-panel-subtle" role="presentation">
-                  <div
-                    className="h-1.5 rounded bg-accent transition-[width]"
-                    style={{ width: `${progressPct}%` }}
+                <div data-testid="dynamics-scrubber" className="min-w-0 flex-1">
+                  <SliderDetents
+                    label={t`Curseur temporel`}
+                    value={playStep}
+                    min={0}
+                    max={result.n_steps}
+                    step={1}
+                    detents={[]}
+                    formatValue={(v) => `${fr(v * result.dt, 2)} s`}
+                    onValueChange={(v) => {
+                      setPlaying(false);
+                      setPlayStep(Math.round(v));
+                    }}
                   />
                 </div>
-                <p className="font-data text-[11px] text-ink-muted">
-                  {progress.step} / {progress.total_steps} pas · {progressPct} %
-                </p>
+                <span className="font-data w-20 shrink-0 text-right text-[11px] text-ink-muted">
+                  {fr(playStep * result.dt, 2)} / {fr(result.n_steps * result.dt, 2)} s
+                </span>
               </div>
-            ) : null}
-            {solveError !== null ? <p className="text-[11px] text-red-600">{solveError}</p> : null}
-
-            {/* Playback. */}
-            {result !== null ? (
-              <div className="space-y-2 rounded-lg border border-hairline p-2">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    className="rounded-sm border border-hairline bg-panel px-2 py-1 text-xs font-semibold text-accent hover:bg-panel-subtle"
-                    data-testid="dynamics-play"
-                    onClick={() => setPlaying((p) => !p)}
-                  >
-                    {playing ? <Trans>Pause</Trans> : <Trans>Lecture</Trans>}
-                  </button>
-                  <div data-testid="dynamics-scrubber" className="min-w-0 flex-1">
-                    <SliderDetents
-                      label={t`Curseur temporel`}
-                      value={playStep}
-                      min={0}
-                      max={result.n_steps}
-                      step={1}
-                      detents={[]}
-                      formatValue={(v) => `${fr(v * result.dt, 2)} s`}
-                      onValueChange={(v) => {
-                        setPlaying(false);
-                        setPlayStep(Math.round(v));
-                      }}
-                    />
-                  </div>
-                  <span className="font-data w-20 shrink-0 text-right text-[11px] text-ink-muted">
-                    {fr(playStep * result.dt, 2)} / {fr(result.n_steps * result.dt, 2)} s
-                  </span>
-                </div>
-                <label className="flex cursor-pointer items-center gap-2 text-[12px] text-ink-secondary">
-                  <Checkbox
-                    data-testid="dynamics-envelope-toggle"
-                    checked={showEnvelope}
-                    onCheckedChange={(checked) => setShowEnvelope(checked === true)}
-                  />
-                  <span>
-                    <Trans>Superposer l'enveloppe + référence statique</Trans>
-                  </span>
-                </label>
-                <SegmentedControl
-                  className="w-full"
-                  label={t`Grandeur sondée`}
-                  value={probeKind}
-                  onValueChange={(next) => setProbeKind(next as ProbeKind)}
-                  options={[
-                    { value: "displacement", label: t`u (mm)`, testId: "dynamics-probe-u" },
-                    { value: "velocity", label: t`v (mm/s)`, testId: "dynamics-probe-v" },
-                    { value: "acceleration", label: t`a (m/s²)`, testId: "dynamics-probe-a" },
-                    { value: "absolute", label: t`a_abs`, testId: "dynamics-probe-abs" },
-                  ]}
+              <label className="flex cursor-pointer items-center gap-2 text-[12px] text-ink-secondary">
+                <Checkbox
+                  data-testid="dynamics-envelope-toggle"
+                  checked={showEnvelope}
+                  onCheckedChange={(checked) => setShowEnvelope(checked === true)}
                 />
-                <div ref={probeHostRef} data-testid="dynamics-probe-plot" className="w-full" />
-                <p className="font-data text-[10px] text-ink-muted">
-                  <Trans>Déformation exagérée ×</Trans> {fr(deformScale?.scale ?? 1, 0)} ·{" "}
-                  <Trans>surcouche 3D temps réel</Trans> · <Trans>Espace = lecture/pause</Trans>
-                </p>
-              </div>
-            ) : null}
-          </section>
+                <span>
+                  <Trans>Superposer l'enveloppe + référence statique</Trans>
+                </span>
+              </label>
+              <SegmentedControl
+                className="w-full"
+                label={t`Grandeur sondée`}
+                value={probeKind}
+                onValueChange={(next) => setProbeKind(next as ProbeKind)}
+                options={[
+                  { value: "displacement", label: t`u (mm)`, testId: "dynamics-probe-u" },
+                  { value: "velocity", label: t`v (mm/s)`, testId: "dynamics-probe-v" },
+                  { value: "acceleration", label: t`a (m/s²)`, testId: "dynamics-probe-a" },
+                  { value: "absolute", label: t`a_abs`, testId: "dynamics-probe-abs" },
+                ]}
+              />
+              <div ref={probeHostRef} data-testid="dynamics-probe-plot" className="w-full" />
+              <p className="font-data text-[10px] text-ink-muted">
+                <Trans>Déformation exagérée ×</Trans> {fr(deformScale?.scale ?? 1, 0)} ·{" "}
+                <Trans>surcouche 3D temps réel</Trans> · <Trans>Espace = lecture/pause</Trans>
+              </p>
+            </div>
+          ) : null}
+        </section>
 
-          {/* RIGHT — acceptance report of the solve + peak member checks. */}
-          <section className="min-h-0 space-y-3 overflow-y-auto p-4">
-            <h3 className="text-[13px] font-semibold text-ink-secondary">
-              <Trans>Vérifications des barres aux pics (EN 1993-1-1)</Trans>
-            </h3>
-            {peakChecks === null ? (
-              <p className="text-[12px] text-ink-muted">
+        {/* RIGHT — acceptance report of the solve + peak member checks. */}
+        <section className="min-h-0 space-y-3 overflow-y-auto p-4">
+          <h3 className="text-[13px] font-semibold text-ink-secondary">
+            <Trans>Vérifications des barres aux pics (EN 1993-1-1)</Trans>
+          </h3>
+          {peakChecks === null ? (
+            <p className="text-[12px] text-ink-muted">
+              <Trans>
+                Lancez un solve : le cas Accélération sert de motif spatial, mis à l'échelle par le
+                pic de la réponse transitoire.
+              </Trans>
+            </p>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge
+                  tone={peakChecks.pass ? "pass" : "fail"}
+                  mono
+                  testId="dynamics-peak-status"
+                >
+                  {`η_max = ${fr(peakChecks.governing?.ratio ?? 0, 2)} · ${
+                    peakChecks.pass ? t`Conforme au pic` : t`Dépassement au pic`
+                  }`}
+                </StatusBadge>
+                <span className="font-data text-[11px] text-ink-muted">
+                  s* = {fr(peakChecks.sStar, 3)} · t* = {fr(peakChecks.tStarS, 2)} s · k_Acc ={" "}
+                  {fr(peakChecks.kAcc, 2)}
+                </span>
+                <CopyButton value={tsv} label={t`Copier pour Excel`} />
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full font-mono text-[11px]">
+                  <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
+                    <tr>
+                      <th className="py-0.5 pr-2">
+                        <Trans>Barre</Trans>
+                      </th>
+                      <th className="py-0.5 pr-2">N* (kN)</th>
+                      <th className="py-0.5 pr-2">M* (kN·m)</th>
+                      <th className="py-0.5 pr-2">V* (kN)</th>
+                      <th className="py-0.5 pr-2">N*/Npl</th>
+                      <th className="py-0.5 pr-2">M*/MRd</th>
+                      <th className="py-0.5 pr-2">V*/Vpl</th>
+                      <th className="py-0.5 pr-2">η</th>
+                    </tr>
+                  </thead>
+                  <tbody data-testid="dynamics-peak-table">
+                    {peakChecks.perBeam.slice(0, 10).map((b) => (
+                      <tr key={b.beamId} className="border-t border-hairline">
+                        <td className="py-0.5 pr-2">B{b.beamId}</td>
+                        <td className="py-0.5 pr-2">{fr(b.nPeak / 1000, 1)}</td>
+                        <td className="py-0.5 pr-2">{fr(b.mPeak / 1000, 1)}</td>
+                        <td className="py-0.5 pr-2">{fr(b.vPeak / 1000, 1)}</td>
+                        <td className="py-0.5 pr-2">{fr(b.nRatio, 2)}</td>
+                        <td className="py-0.5 pr-2">{fr(b.mRatio, 2)}</td>
+                        <td className="py-0.5 pr-2">{fr(b.vRatio, 2)}</td>
+                        <td
+                          className={`py-0.5 pr-2 font-semibold ${
+                            b.ratio > 1 ? "text-red-600" : "text-pass-text"
+                          }`}
+                        >
+                          {fr(b.ratio, 2)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[10px] text-ink-muted">
                 <Trans>
-                  Lancez un solve : le cas Accélération sert de motif spatial, mis à l'échelle par
-                  le pic de la réponse transitoire.
+                  Vérification manuelle au pic : N* = s*·k_Acc·N_Acc, comparé à Npl,Rd / MRd /
+                  Vpl,Rd de la combinaison ELU — les colonnes N*/M*/V* et les trois ratios
+                  permettent de recomposer chaque ligne à la main.
                 </Trans>
               </p>
-            ) : (
-              <>
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge
-                    tone={peakChecks.pass ? "pass" : "fail"}
-                    mono
-                    testId="dynamics-peak-status"
-                  >
-                    {`η_max = ${fr(peakChecks.governing?.ratio ?? 0, 2)} · ${
-                      peakChecks.pass ? t`Conforme au pic` : t`Dépassement au pic`
-                    }`}
-                  </StatusBadge>
-                  <span className="font-data text-[11px] text-ink-muted">
-                    s* = {fr(peakChecks.sStar, 3)} · t* = {fr(peakChecks.tStarS, 2)} s · k_Acc ={" "}
-                    {fr(peakChecks.kAcc, 2)}
-                  </span>
-                  <CopyButton value={tsv} label={t`Copier pour Excel`} />
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full font-mono text-[11px]">
-                    <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-                      <tr>
-                        <th className="py-0.5 pr-2">
-                          <Trans>Barre</Trans>
-                        </th>
-                        <th className="py-0.5 pr-2">N* (kN)</th>
-                        <th className="py-0.5 pr-2">M* (kN·m)</th>
-                        <th className="py-0.5 pr-2">V* (kN)</th>
-                        <th className="py-0.5 pr-2">N*/Npl</th>
-                        <th className="py-0.5 pr-2">M*/MRd</th>
-                        <th className="py-0.5 pr-2">V*/Vpl</th>
-                        <th className="py-0.5 pr-2">η</th>
-                      </tr>
-                    </thead>
-                    <tbody data-testid="dynamics-peak-table">
-                      {peakChecks.perBeam.slice(0, 10).map((b) => (
-                        <tr key={b.beamId} className="border-t border-hairline">
-                          <td className="py-0.5 pr-2">B{b.beamId}</td>
-                          <td className="py-0.5 pr-2">{fr(b.nPeak / 1000, 1)}</td>
-                          <td className="py-0.5 pr-2">{fr(b.mPeak / 1000, 1)}</td>
-                          <td className="py-0.5 pr-2">{fr(b.vPeak / 1000, 1)}</td>
-                          <td className="py-0.5 pr-2">{fr(b.nRatio, 2)}</td>
-                          <td className="py-0.5 pr-2">{fr(b.mRatio, 2)}</td>
-                          <td className="py-0.5 pr-2">{fr(b.vRatio, 2)}</td>
-                          <td
-                            className={`py-0.5 pr-2 font-semibold ${
-                              b.ratio > 1 ? "text-red-600" : "text-pass-text"
-                            }`}
-                          >
-                            {fr(b.ratio, 2)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <p className="text-[10px] text-ink-muted">
-                  <Trans>
-                    Vérification manuelle au pic : N* = s*·k_Acc·N_Acc, comparé à Npl,Rd / MRd /
-                    Vpl,Rd de la combinaison ELU — les colonnes N*/M*/V* et les trois ratios
-                    permettent de recomposer chaque ligne à la main.
-                  </Trans>
-                </p>
-              </>
-            )}
+            </>
+          )}
 
-            {result !== null ? (
-              <div className="rounded-lg border border-hairline p-2">
-                <p className="mb-1 text-xs font-semibold">
-                  <Trans>Enveloppes du solve (contrat results_version 1)</Trans>
-                </p>
-                <dl className="font-data grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">u_min/max (mm)</dt>
-                    <dd>
-                      {fr(probeHistories ? probeHistories.envMin * 1000 : 0, 2)} /{" "}
-                      {fr(probeHistories ? probeHistories.envMax * 1000 : 0, 2)}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">u_statique (mm)</dt>
-                    <dd>{fr((probeHistories?.staticRef ?? 0) * 1000, 2)}</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">pas · Δt</dt>
-                    <dd>
-                      {result.n_steps} · {fr(result.dt * 1000, 1)} ms
-                    </dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">results_version</dt>
-                    <dd>{result.results_version}</dd>
-                  </div>
-                </dl>
-              </div>
-            ) : null}
-          </section>
-        </div>
+          {result !== null ? (
+            <div className="rounded-lg border border-hairline p-2">
+              <p className="mb-1 text-xs font-semibold">
+                <Trans>Enveloppes du solve (contrat results_version 1)</Trans>
+              </p>
+              <dl className="font-data grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">u_min/max (mm)</dt>
+                  <dd>
+                    {fr(probeHistories ? probeHistories.envMin * 1000 : 0, 2)} /{" "}
+                    {fr(probeHistories ? probeHistories.envMax * 1000 : 0, 2)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">u_statique (mm)</dt>
+                  <dd>{fr((probeHistories?.staticRef ?? 0) * 1000, 2)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">pas · Δt</dt>
+                  <dd>
+                    {result.n_steps} · {fr(result.dt * 1000, 1)} ms
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink-muted">results_version</dt>
+                  <dd>{result.results_version}</dd>
+                </div>
+              </dl>
+            </div>
+          ) : null}
+        </section>
+      </div>
     </StudioModal>
   );
 }

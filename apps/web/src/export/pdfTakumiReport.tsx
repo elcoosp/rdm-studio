@@ -2,7 +2,7 @@ import type { ProjectData } from "@/state/projectStore";
 import type { ModalReport, SolveReport } from "@/wasmBridge/workerClient";
 import { esc, renderBetBody, type NoteRequestPayload } from "./pdfBetChapters";
 export interface ReportMeta {
-  /** Interactive 3D share URL encoded in the QR code. /
+  /** Interactive 3D share URL encoded in the QR code. */
   shareUrl: string;
   /* True when solved under the current model (report fresh). */
   fresh: boolean;

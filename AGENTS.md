@@ -16,11 +16,23 @@ This repository (`rdm-studio`) is a **Local-First 3D Finite Element & Eurocode 3
 
 ## 2. Non-Negotiable Architecture & Safety Invariants
 
+> **Every invariant below points at the CI gate that mechanically enforces
+> it** (M22-audit R1/R6 — prose invariants are gates, not aspirations):
+> - `.unwrap()`/`.expect()`/`panic!` in WASM-reachable lib →
+>   `cargo clippy` (`unwrap_used`/`expect_used`/`panic` = `warn`, elevating to
+>   `deny` per crate) + `scripts/lint-budget.mjs` (`rustPanicFamilyWasmReachable`
+>   ≤ baseline, ratchets to 0).
+> - TS `as` casts / `??` fallbacks / `any` → `apps/web/.oxlintrc.json`
+>   (`typescript` + `suspicious` + `no-explicit-any`) + the same lint-budget
+>   ratchet (`tsAsCasts`, `tsNullishFallback`).
+> - Eurocode hardcoding → `cargo clippy` + the report-renderer G9 audit.
+
 1. **Pure Rust Core & Strict SI Units:**
    - All physics, sparse Cholesky (`faer`), modal analysis, 2D cross-section stress grids, DXF parsing, and Eurocode 0 / Eurocode 3 logic live exclusively under `crates/` in strict SI units (`m`, `N`, `Pa`, `rad`, `kg/m³`).
-   - Display conversions (`mm`, `kN`, `MPa`) and locale formatting (`Intl.NumberFormat`) live exclusively in `apps/web/`.
+   - Display conversions (`mm`, `kN`, `MPa`) and locale formatting (`Intl.NumberFormat`) live exclusively in `apps/web/` — via `apps/web/src/lib/units.ts` (no raw `*1e3`/`toFixed` in feature code; gated by `lint-budget.mjs` `webToFixed`/`webRawMultipliers`).
 2. **Zero Panics in WASM:**
-   - **Never** use `.unwrap()`, `.expect()`, `todo!()`, or `panic!()` in `crates/rdm-solver`, `crates/rdm-cad`, or `bindings/rdm-wasm`. Propagate typed `thiserror` domain errors.
+   - **Never** use `.unwrap()`, `.expect()`, `todo!()`, or `panic!()` in `crates/rdm-solver`, `crates/rdm-cad`, `crates/rdm-api`, `crates/rdm-shell`, `crates/rdm-note`, or `bindings/rdm-wasm` lib targets. Propagate typed `thiserror` domain errors.
+   - The WASM-reachable crates carry `#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]` so test code is exempt; lib code is not. The `scripts/lint-budget.mjs` ratchet tracks the residual count down to zero.
    - Zero `#[allow(...)]` or `#[expect(...)]` attributes outside `[lints.clippy]` in `Cargo.toml` (use `clippy::pedantic` instead of bare `pedantic` in Rust 1.100+).
 3. **Zero Hardcoding:**
    - All Eurocode profile dimensions (`EN 10365`, `EN 10210`, `EN 10056`) and material properties (`EN 1993-1-1`, `EN 1993-1-4`, `EN 1999-1-1`) live in `crates/rdm-eurocode/data/*.json`.
@@ -32,7 +44,7 @@ This repository (`rdm-studio`) is a **Local-First 3D Finite Element & Eurocode 3
    - **`shadcn/ui` Component Primitives:** Use `shadcn/ui` (`apps/web/src/components/ui/*` + `components.json` for Tailwind v4) for all interactive UI controls (`Select`, `Dialog`, `Command`, `Tabs`, `Switch`, `Slider`, `Tooltip`, `Sheet`, `Table`), themed strictly with `DESIGN.md` tokens (`#1D4ED8` Cobalt, `4px` radius, `1px #E2E8F0` borders).
    - **Vector PDF & Offline Fonts:** Use `takumi-pdf` (`PdfRenderer`, NOT `@takumi-rs/wasm` raster output) with bundled `.ttf` fonts (`Inter` + `JetBrains Mono`) included in Workbox `globPatterns` (`ttf`).
    - **Standalone 3D HTML Export:** `three@0.187` ships `build/three.module.js` (no `three.min.js`); inline it via `<script type="module">`.
-   - **3D Gizmo & WebGL Graceful Fallback:** Always wrap `<GizmoViewport />` inside `<GizmoHelper alignment="top-right" margin={[72, 72]}>` (never bare inside `<Canvas>`, which renders a 1m RGB block at `(0,0,0)`), and guard `<Canvas>` with a WebGL capability check + ErrorBoundary so headless GPU failures degrade gracefully. Run Playwright on `chromium` and `firefox` (skip `webkit` in rootless containers lacking GTK4/GStreamer system libs, and guard mobile synthetic touch-drag assertions with `test.skip(browserName !== "chromium")` because Firefox headless touch-emulation locks Motion `drag="y"` pointers).
+   - **3D Gizmo & WebGL Graceful Fallback:** Always wrap `<GizmoViewport />` inside `<GizmoHelper alignment="top-right" margin={[72, 72]}>` (never bare inside `<Canvas>`, which renders a 1m RGB block at `(0,0,0)`), and guard `<Canvas>` with a WebGL capability check + ErrorBoundary so headless GPU failures degrade gracefully. Run Playwright across ALL THREE engines (`chromium`, `webkit`, and `firefox`): NEVER disable or skip `webkit` — in Linux sandboxes, install its required system dependencies (`pnpm --filter web exec playwright install --with-deps webkit` or `playwright install-deps webkit`) so WebKit runs natively. Guard only ServiceWorker lifecycle specs (`pwa-offline.spec.ts`) to `chromium`, and guard mobile synthetic touch-drag assertions with `test.skip(browserName !== "chromium")` because Firefox headless touch-emulation locks Motion `drag="y"` pointers.
    - **Clean Full-File Edits & `oxfmt` Whitespace:** `oxfmt` formats `.ts`/`.tsx` with 2-space indentation; prefer writing clean complete files or matching 2-space indentation rather than unasserted regex/tab replacements. Set `touch-action: none` on `BottomSheet` drag handles and `reuseExistingServer: !process.env.CI` in `playwright.config.ts`.
    - **44 Custom Engineering Icons:** Port the exact `<svg viewBox="0 0 24 24">` paths from `mockups/icons-sheet.html` (32) and `mockups/icons-sheet-v2.html` (12) into `apps/web/src/components/icons/EngineeringIcons.tsx` (`strokeWidth="1.5"`, `#0F172A` + `var(--color-accent)`).
    - **WASM Enum Serialization (`Load`):** Never return `Vec<rdm_model::Load>` directly via `serde_wasm_bindgen::to_value` (`#[serde(tag = "kind")]` + `#[serde(flatten)]` emits `{}`); serialize via `serde_json::to_string` in Rust and `JSON.parse` in TypeScript.
@@ -68,8 +80,13 @@ This repository (`rdm-studio`) is a **Local-First 3D Finite Element & Eurocode 3
   cargo fmt --all --check && \
   cargo clippy --workspace --all-targets --all-features -- -D warnings && \
   pnpm --filter web exec oxfmt --check && \
-  pnpm --filter web exec oxlint --deny-warnings
+  pnpm --filter web exec oxlint --deny-warnings && \
+  node scripts/lint-budget.mjs
   ```
+
+  The `lint-budget.mjs` ratchet (M22-audit R1) tracks `as` casts, `??`
+  fallbacks, `unwrap_or*`, `to_string` errors, the panic family, and raw
+  unit conversions; counts may only go down (raise = CI red).
 - **G1 (Rust Tests):** `RUSTFLAGS="-D warnings" cargo test --workspace --all-features`
 - **G2 (WASM Build):** `wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg`
 - **G2.5–G5 (Web Routing, i18n, Types & Unit):**
@@ -81,7 +98,9 @@ This repository (`rdm-studio`) is a **Local-First 3D Finite Element & Eurocode 3
   pnpm --filter web exec tsc --noEmit && \
   pnpm --filter web test:unit
   ```
-- **G6 (Browser E2E — when UI flows, 3D, PWA, or exports change):** `pnpm --filter web test:e2e`
+- **G6 (Browser E2E — when UI flows, 3D, PWA, or exports change):**
+  - Run `pnpm --filter web test:e2e` (executes `chromium` + `webkit` in parallel at **8 workers** with native GPU/Metal, followed by `firefox` at **4 workers** with `webgl.disabled: true` so software WebGL never starves the main thread; use `pnpm --filter web test:e2e:fast` for fast `chromium` + `webkit` inner-loop checks).
+  - **Zero `page.waitForTimeout(...)` policy:** NEVER add arbitrary `page.waitForTimeout` sleeps in `apps/web/e2e/*.spec.ts` — always synchronize on deterministic DOM/state assertions (`expect(locator).toBeVisible()`, `expect.poll(...)`, `waitForURL`, `waitForEvent`). Keep `serviceWorkers: "block"` globally in `playwright.config.ts` (except `pwa-offline.spec.ts`) to prevent 35 MB Workbox precache churn across parallel workers.
 
 ---
 

@@ -59,7 +59,10 @@ export function UpdatePrompt() {
         const installing = reg.installing;
         if (!installing) return;
         installing.addEventListener("statechange", () => {
-          if (installing.state === "installed" && navigator.serviceWorker.controller !== null) {
+          if (
+            installing.state === "installed" &&
+            navigator.serviceWorker.controller !== null
+          ) {
             markUpdateAvailable();
           }
         });
@@ -87,10 +90,7 @@ export function UpdatePrompt() {
     const onOnline = () => checkForUpdate(true);
 
     lastCheckAtRef.current = Date.now();
-    void wb
-      .register()
-      .then((reg) => attachRegistrationWatcher(reg))
-      .catch(() => undefined);
+    void wb.register().then((reg) => attachRegistrationWatcher(reg)).catch(() => undefined);
 
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("online", onOnline);

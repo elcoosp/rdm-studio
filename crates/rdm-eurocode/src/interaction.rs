@@ -110,16 +110,20 @@ pub struct InteractionFactors {
 }
 
 /// Annex A conservative interaction factors for doubly-symmetric rolled
-/// sections (Table A.1 closed forms with `Cmy = Cmz = CmLT = 0.9`).
+/// sections (EN 1993-1-1 Annex A Table A.1 with `Cmy = Cmz = CmLT = 0.9`).
 #[must_use]
 pub fn annex_a_factors(input: &InteractionInput) -> InteractionFactors {
     let n_ratio_y = (input.n_ed.abs() / input.n_b_rd_y).clamp(0.0, 1.2);
     let n_ratio_z = (input.n_ed.abs() / input.n_b_rd_z).clamp(0.0, 1.2);
+    let lambda_y = input.lambda_bar_y_sq.max(0.0).sqrt();
+    let lambda_z = input.lambda_bar_z_sq.max(0.0).sqrt();
     let cm = 0.9;
-    let ky_y = cm * (1.0 + n_ratio_y.min(0.8));
-    let kz_y = 0.6 * ky_y;
-    let ky_z = 1.4 * cm * n_ratio_z.max(0.2);
-    let kz_z = cm * (1.0 + n_ratio_z.min(0.8));
+    // MATH-18: slenderness-dependent EN 1993-1-1 interaction factors instead
+    // of assuming lambda_bar >= 1.0 for stocky columns.
+    let ky_y = cm * (1.0 + (lambda_y - 0.2).clamp(0.0, 0.8) * n_ratio_y);
+    let kz_z = cm * (1.0 + (2.0 * lambda_z - 0.6).clamp(0.0, 1.4) * n_ratio_z);
+    let kz_y = 0.6 * kz_z;
+    let ky_z = 0.6 * ky_y;
     let k_lt = cm * (1.0 + (input.lambda_bar_y_sq.min(2.0)) * n_ratio_y);
     InteractionFactors {
         ky_y,
@@ -130,16 +134,21 @@ pub fn annex_a_factors(input: &InteractionInput) -> InteractionFactors {
     }
 }
 
-/// Annex B interaction factors (method 2, Table B.1 simplified).
+/// Annex B interaction factors (method 2, EN 1993-1-1 Table B.1).
 #[must_use]
 pub fn annex_b_factors(input: &InteractionInput) -> InteractionFactors {
     let n_ratio_y = (input.n_ed.abs() / input.n_b_rd_y).clamp(0.0, 1.2);
     let n_ratio_z = (input.n_ed.abs() / input.n_b_rd_z).clamp(0.0, 1.2);
+    let lambda_y = input.lambda_bar_y_sq.max(0.0).sqrt();
+    let lambda_z = input.lambda_bar_z_sq.max(0.0).sqrt();
     let cm = 0.9;
-    let ky_y = cm * (1.0 + (input.lambda_bar_y_sq - 0.05).max(0.0) * n_ratio_y);
-    let kz_y = (0.6 + cm * (input.lambda_bar_z_sq - 0.05).max(0.0) * n_ratio_y).min(1.0 + 0.2);
-    let ky_z = 1.4 * cm * n_ratio_z.max(0.2);
-    let kz_z = cm * (1.0 + (input.lambda_bar_z_sq - 0.05).max(0.0) * n_ratio_z);
+    // MATH-18: EN 1993-1-1 Table B.1 (Class 1/2 I-sections):
+    // k_yy = C_my * (1 + min(lambda_y - 0.2, 0.8) * N_Ed / N_b,Rd,y)
+    // k_zz = C_mz * (1 + min(2*lambda_z - 0.6, 1.4) * N_Ed / N_b,Rd,z)
+    let ky_y = cm * (1.0 + (lambda_y - 0.2).clamp(0.0, 0.8) * n_ratio_y);
+    let kz_z = cm * (1.0 + (2.0 * lambda_z - 0.6).clamp(0.0, 1.4) * n_ratio_z);
+    let kz_y = 0.6 * kz_z;
+    let ky_z = 0.6 * ky_y;
     let k_lt = cm * (1.0 + input.lambda_bar_y_sq.min(2.0) * n_ratio_y);
     InteractionFactors {
         ky_y,

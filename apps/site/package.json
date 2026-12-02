@@ -13,8 +13,8 @@
     "i18n:extract": "lingui extract",
     "i18n:compile": "lingui compile --typescript",
     "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
-    "predev": "pnpm run sync:assets",
-    "prebuild": "pnpm run sync:assets",
+    "predev": "pnpm run sync:assets && pnpm run i18n:compile",
+    "prebuild": "pnpm run sync:assets && pnpm run i18n:compile",
     "test:unit": "vitest run",
     "email:dev": "pnpm --filter @rdm-studio/emails dev",
     "test:e2e": "playwright test"

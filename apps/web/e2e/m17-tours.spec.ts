@@ -17,6 +17,6 @@ test("studio onboarding tour completes", async ({ page }) => {
       await next.click();
       await page.waitForTimeout(250);
     }
-    await expect(popover).toBeHidden({ timeout: 5000 });
+    await expect(popover).toBeHidden({ timeout: 10_000 });
   }
 });

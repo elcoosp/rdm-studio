@@ -227,6 +227,11 @@ impl ShellModel {
         self.pressures[element_index] = pressure;
     }
 
+    /// Returns the pressure (Pa) of one element.
+    pub fn pressure_of(&self, element_index: usize) -> f64 {
+        self.pressures[element_index]
+    }
+
     /// Adds one component to a nodal force (M15.26 surface-load assembly).
     pub fn add_nodal_force(&mut self, node: usize, dof: usize, value: f64) {
         self.forces[node][dof] += value;
@@ -250,6 +255,11 @@ impl ShellModel {
     /// element (e.g. gravity-driven roof loads on curved shells).
     pub fn set_surface_load(&mut self, element_index: usize, load_per_area: [f64; 3]) {
         self.surface_loads[element_index] = load_per_area;
+    }
+
+    /// Returns the global-frame surface load (N/m² per component) of one element.
+    pub fn surface_load_of(&self, element_index: usize) -> [f64; 3] {
+        self.surface_loads[element_index]
     }
 
     /// Adds a line load `q` (N/m, GLOBAL components) along the node

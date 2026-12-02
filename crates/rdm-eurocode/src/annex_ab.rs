@@ -102,11 +102,9 @@ pub fn annex_a_factors(input: &AnnexInput) -> InteractionFactors {
     let (cmy, cmz, cmlt) = if lambda_max <= threshold {
         (cmy0, cmz0, 1.0)
     } else {
-        let cmy = cmy0
-            + (1.0 - cmy0) * eps_y.sqrt() * a_lt / (1.0 + eps_y.sqrt() * a_lt);
-        let cmlt = (cmy0 * cmy0 * a_lt
-            / ((1.0 - n_y).max(1e-9) * (1.0 - n_z).max(1e-9)).sqrt())
-        .max(1.0);
+        let cmy = cmy0 + (1.0 - cmy0) * eps_y.sqrt() * a_lt / (1.0 + eps_y.sqrt() * a_lt);
+        let cmlt =
+            (cmy0 * cmy0 * a_lt / ((1.0 - n_y).max(1e-9) * (1.0 - n_z).max(1e-9)).sqrt()).max(1.0);
         (cmy, cmz0, cmlt)
     };
     let mu_y = (1.0 - n_y) / (1.0 - input.chi_y * n_y);
@@ -117,33 +115,38 @@ pub fn annex_a_factors(input: &AnnexInput) -> InteractionFactors {
     let b_lt = 0.5 * a_lt * lambda0 * lambda0 / input.chi_lt
         * (input.my_ed.abs() / m_pl_y)
         * (input.mz_ed.abs() / m_pl_z);
-    let c_lt = 10.0 * a_lt * lambda0 * lambda0 / (5.0 + lambda0.powi(4))
-        * (input.my_ed.abs() / m_pl_y);
+    let c_lt =
+        10.0 * a_lt * lambda0 * lambda0 / (5.0 + lambda0.powi(4)) * (input.my_ed.abs() / m_pl_y);
     let d_lt = 2.0 * a_lt * lambda0 / (0.1 + lambda0.powi(4))
         * (input.my_ed.abs() / m_pl_y)
         * (input.mz_ed.abs() / m_pl_z);
-    let e_lt = 1.7 * a_lt * lambda0 / (0.1 + lambda0.powi(4))
-        * (input.my_ed.abs() / m_pl_y);
-    let cyy = (1.0 + (wy - 1.0)
-        * ((2.0 - 1.6 / wy * cmy * cmy * lambda_max
-            - 1.6 / wy * cmy * cmy * lambda_max * lambda_max)
-            * n_pl_ratio
-            - b_lt))
-    .max(input.wel_y / input.wpl_y);
-    let czy_yz = (1.0 + (wz - 1.0)
-        * ((2.0 - 14.0 * cmz * cmz * lambda_max * lambda_max / wz.powi(5)) * n_pl_ratio
-            - c_lt))
-    .max(0.6 * (wz / wy).sqrt() * input.wel_z / input.wpl_z);
-    let czy_zy = (1.0 + (wy - 1.0)
-        * ((2.0 - 14.0 * cmy * cmy * lambda_max * lambda_max / wy.powi(5)) * n_pl_ratio
-            - c_lt))
-    .max(0.6 * (wy / wz).sqrt() * input.wel_y / input.wpl_y);
-    let czz = (1.0 + (wz - 1.0)
-        * ((2.0 - 1.6 / wz * cmz * cmz * lambda_max
-            - 1.6 / wz * cmz * cmz * lambda_max * lambda_max
-            - e_lt)
-            * n_pl_ratio))
-    .max(input.wel_z / input.wpl_z);
+    let e_lt = 1.7 * a_lt * lambda0 / (0.1 + lambda0.powi(4)) * (input.my_ed.abs() / m_pl_y);
+    let cyy = (1.0
+        + (wy - 1.0)
+            * ((2.0
+                - 1.6 / wy * cmy * cmy * lambda_max
+                - 1.6 / wy * cmy * cmy * lambda_max * lambda_max)
+                * n_pl_ratio
+                - b_lt))
+        .max(input.wel_y / input.wpl_y);
+    let czy_yz = (1.0
+        + (wz - 1.0)
+            * ((2.0 - 14.0 * cmz * cmz * lambda_max * lambda_max / wz.powi(5)) * n_pl_ratio
+                - c_lt))
+        .max(0.6 * (wz / wy).sqrt() * input.wel_z / input.wpl_z);
+    let czy_zy = (1.0
+        + (wy - 1.0)
+            * ((2.0 - 14.0 * cmy * cmy * lambda_max * lambda_max / wy.powi(5)) * n_pl_ratio
+                - c_lt))
+        .max(0.6 * (wy / wz).sqrt() * input.wel_y / input.wpl_y);
+    let czz = (1.0
+        + (wz - 1.0)
+            * ((2.0
+                - 1.6 / wz * cmz * cmz * lambda_max
+                - 1.6 / wz * cmz * cmz * lambda_max * lambda_max
+                - e_lt)
+                * n_pl_ratio))
+        .max(input.wel_z / input.wpl_z);
     let _ = d_lt; // dLT feeds Czz through eLT in Table A.1
     let kyy = cmy * cmlt * mu_y / (1.0 - n_y) / cyy;
     let kyz = cmz * mu_y / (1.0 - n_z) / czy_yz - 0.6 * (wz / wy).sqrt();
@@ -184,10 +187,7 @@ pub fn annex_b_factors(input: &AnnexInput) -> InteractionFactors {
 ///
 /// Never — the resistances are floored at 1e-9.
 #[must_use]
-pub fn utilization_6_61_6_62(
-    input: &AnnexInput,
-    factors: &InteractionFactors,
-) -> (f64, f64) {
+pub fn utilization_6_61_6_62(input: &AnnexInput, factors: &InteractionFactors) -> (f64, f64) {
     let m_pl_y = (input.wpl_y * 235e6).max(1e-9);
     let m_pl_z = (input.wpl_z * 235e6).max(1e-9);
     let n_b_rd_y = (input.chi_y * input.a * 235e6).max(1e-9);
@@ -219,7 +219,9 @@ mod tests {
         let fx = fixture("FX-EC3-ANNEX-AB.json");
         let case = &fx["case"];
         let inter = &fx["intermediate"];
-        let p = crate::profile_catalog().properties("HEA 240").expect("HEA 240");
+        let p = crate::profile_catalog()
+            .properties("HEA 240")
+            .expect("HEA 240");
         let input = AnnexInput {
             n_ed: case["n_ed_N"].as_f64().expect("n"),
             my_ed: case["my_ed_Nm"].as_f64().expect("my"),

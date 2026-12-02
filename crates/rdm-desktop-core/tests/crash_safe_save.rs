@@ -38,6 +38,8 @@ fn assert_target_intact(target: &Path) {
 fn kill_during_save_never_corrupts_the_target() {
     let dir = temp_dir("kill");
     let target = dir.join("projet.rdm");
+    rdm_desktop_core::save::save_atomic(&target, &vec![b'x'; 8 * 1024 * 1024], 0)
+        .expect("seed save");
     let mut child = Command::new(child_path())
         .arg("save-loop-until-killed")
         .arg(&target)

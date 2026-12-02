@@ -72,11 +72,11 @@ pub fn influence_line(
             ResponseKind::ReactionSupport => solution.reactions[2],
             ResponseKind::AxialEnd => solution.beam_end_forces.get(base).map_or(0.0, |f| -*f),
             ResponseKind::MomentMy => {
-                let my1 = solution.beam_end_forces.get(base + 4).copied().map_or(0.0, |v| v);
-                let vz1 = solution.beam_end_forces.get(base + 2).copied().map_or(0.0, |v| v);
+                let my1 = solution.beam_end_forces.get(base + 4).copied().unwrap_or(0.0);
+                let vz1 = solution.beam_end_forces.get(base + 2).copied().unwrap_or(0.0);
                 -my1 + vz1 * (ratio * span)
             }
-            ResponseKind::ShearVz => solution.beam_end_forces.get(base + 2).copied().map_or(0.0, |v| v),
+            ResponseKind::ShearVz => solution.beam_end_forces.get(base + 2).copied().unwrap_or(0.0),
             ResponseKind::DisplacementUz => structure
                 .beams
                 .get(beam_index)
@@ -216,7 +216,7 @@ pub fn tandem_envelope(
             let n2 = structure.nodes.iter().find(|n| n.id == b.n2)?;
             Some(glam::DVec3::new(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z).length())
         })
-        .map_or(0.0, |v| v);
+        .unwrap_or(0.0);
     let spacing_ratio = if span > 1e-9 { 1.2 / span } else { 0.0 };
     let mut max_abs = 0.0_f64;
     for position in 0..=n_pos {

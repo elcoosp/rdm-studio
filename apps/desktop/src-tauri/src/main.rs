@@ -23,7 +23,7 @@ use rdm_desktop_core::commands::CallOutput;
 use rdm_desktop_core::commands::DesktopEngine;
 use serde::Serialize;
 use tauri::AppHandle;
-use tauri::State;
+use tauri::Manager;
 use tauri::ipc::Channel;
 use tauri::ipc::InvokeResponseBody;
 use tauri_plugin_opener::OpenerExt;
@@ -105,23 +105,22 @@ fn scoped_roots() -> Vec<PathBuf> {
 /// path-traversal / out-of-scope reads and writes through the IPC commands.
 fn resolve_scoped_path(path: &str) -> Result<PathBuf, FaultDto> {
     let requested = PathBuf::from(path);
-    let resolved = match requested.canonicalize() {
-        Ok(existing) => existing,
-        Err(_) => {
-            let parent = requested.parent().ok_or_else(|| FaultDto {
-                kind: "io".to_owned(),
-                message: "invalid target path".to_owned(),
-            })?;
-            let base = parent.canonicalize().map_err(|e| FaultDto {
-                kind: "io".to_owned(),
-                message: e.to_string(),
-            })?;
-            let name = requested.file_name().ok_or_else(|| FaultDto {
-                kind: "io".to_owned(),
-                message: "invalid target path".to_owned(),
-            })?;
-            base.join(name)
-        }
+    let resolved = if let Ok(existing) = requested.canonicalize() {
+        existing
+    } else {
+        let parent = requested.parent().ok_or_else(|| FaultDto {
+            kind: "io".to_owned(),
+            message: "invalid target path".to_owned(),
+        })?;
+        let base = parent.canonicalize().map_err(|e| FaultDto {
+            kind: "io".to_owned(),
+            message: e.to_string(),
+        })?;
+        let name = requested.file_name().ok_or_else(|| FaultDto {
+            kind: "io".to_owned(),
+            message: "invalid target path".to_owned(),
+        })?;
+        base.join(name)
     };
     let roots: Vec<PathBuf> = scoped_roots()
         .into_iter()
@@ -179,10 +178,11 @@ fn main() {
 /// JSON engine lane: `(endpoint, args) -> result | fault`.
 #[tauri::command]
 fn engine_call(
-    state: State<'_, EngineState>,
+    app: AppHandle,
     endpoint: &str,
     args: Vec<serde_json::Value>,
 ) -> Result<serde_json::Value, FaultDto> {
+    let state = app.state::<EngineState>();
     let out = state
         .engine
         .call(endpoint, &args)
@@ -198,6 +198,7 @@ fn engine_call(
             }),
         });
     drop(args);
+    drop(app);
     out
 }
 
@@ -206,10 +207,11 @@ fn engine_call(
 /// copy**). Used for exports (IFC/DOCX) and big solve reports.
 #[tauri::command]
 fn engine_call_binary(
-    state: State<'_, EngineState>,
+    app: AppHandle,
     endpoint: &str,
     args: Vec<serde_json::Value>,
 ) -> Result<tauri::ipc::Response, FaultDto> {
+    let state = app.state::<EngineState>();
     let out = match state.engine.call(endpoint, &args) {
         Ok(output) => Ok(tauri::ipc::Response::new(InvokeResponseBody::Raw(
             output.as_bytes().to_vec(),
@@ -217,6 +219,7 @@ fn engine_call_binary(
         Err(fault) => Err(FaultDto::from(&fault)),
     };
     drop(args);
+    drop(app);
     out
 }
 
@@ -224,7 +227,7 @@ fn engine_call_binary(
 /// channel; the return value is the final payload as raw bytes.
 #[tauri::command]
 fn engine_call_progress(
-    state: State<'_, EngineState>,
+    app: AppHandle,
     endpoint: &str,
     args: Vec<serde_json::Value>,
     on_progress: Channel<ProgressEvent>,
@@ -233,6 +236,7 @@ fn engine_call_progress(
     let on_tick = std::sync::Mutex::new(move |done: u64, total: u64| {
         let _ = progress_tx.send(ProgressEvent::Progress { done, total });
     });
+    let state = app.state::<EngineState>();
     let sink = rdm_desktop_core::commands::CallbackProgress { on_tick: &on_tick };
     let result =
         state
@@ -247,6 +251,7 @@ fn engine_call_progress(
     });
     drop(on_progress);
     drop(args);
+    drop(app);
     result
         .map(|output| {
             tauri::ipc::Response::new(InvokeResponseBody::Raw(output.as_bytes().to_vec()))
@@ -257,8 +262,9 @@ fn engine_call_progress(
 /// M18.05/M18.10: flips the shared cancel flag; long engine calls poll it
 /// between iterations and return a `cancelled` fault in < 100 ms.
 #[tauri::command]
-fn engine_cancel(state: State<'_, EngineState>) {
-    state.engine.cancel_flag().cancel();
+fn engine_cancel(app: AppHandle) {
+    app.state::<EngineState>().engine.cancel_flag().cancel();
+    drop(app);
 }
 
 /// Host summary for the settings panel (`thread_count` default).

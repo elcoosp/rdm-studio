@@ -763,7 +763,7 @@ fn pushover_event_loop(
                 let d1 = end_demand_cap(my0 + my1, mz0 + mz1, n0 + n1, &cap) - d0;
                 let cand = if d0 >= 1.0 - 1e-12 && d1 >= -1e-12 { Some(lambda_reached) }
                     else if d1 > 1.0e-12 { Some(((1.0 - d0) / d1).max(lambda_reached)) } else { None };
-                if let Some(c) = cand { if worst.is_none_or(|(bl, _, _)| c < bl) { worst = Some((c, beam.id, offset)); } }
+                if let Some(c) = cand && worst.is_none_or(|(bl, _, _)| c < bl) { worst = Some((c, beam.id, offset)); }
             }
         }
         let Some((cand_lambda, beam_id, offset)) = worst else { break; };
@@ -873,21 +873,15 @@ fn pushover_event_loop(
                 plastic_nodal_moments.push((node_id, plastic_my, plastic_mz));
             }
         }
-        working.loads = structure.loads.clone();
-        match solve_with_engine(engine, &working) {
-            Ok((u, r, f)) => { u1 = u; r1 = r; f1 = f; }
-            Err(_) => { collapse_lambda = Some(lambda_event); break; }
-        }
+        working.loads.clone_from(&structure.loads);
+        if let Ok((u, r, f)) = solve_with_engine(engine, &working) { u1 = u; r1 = r; f1 = f; } else { collapse_lambda = Some(lambda_event); break; }
         working.loads = plastic_nodal_moments.iter().map(|(id, my, mz)| Load {
             case: LoadCase::Permanent,
             kind: LoadKind::Nodal { node_id: *id, forces: GlobalForces { fx: 0.0, fy: 0.0, fz: 0.0, mx: 0.0, my: *my, mz: *mz } },
         }).collect();
         let mut ps = working.clone();
         ps.self_weight_enabled = false;
-        match solve_with_engine(engine, &ps) {
-            Ok((u, r, f)) => { u0 = u; r0 = r; f0 = f; }
-            Err(_) => { collapse_lambda = Some(lambda_event); break; }
-        }
+        if let Ok((u, r, f)) = solve_with_engine(engine, &ps) { u0 = u; r0 = r; f0 = f; } else { collapse_lambda = Some(lambda_event); break; }
     }
     let final_lambda = if collapse_lambda.is_some() { lambda_reached } else { params.lambda_max };
     if final_lambda > lambda_reached + 1.0e-12 {

@@ -33,18 +33,18 @@ fn two_prod(a: f64, b: f64) -> (f64, f64) {
     let x = a * b;
     (x, a.mul_add(b, -x))
 }
-fn exact_det2(a: f64, b: f64, c: f64, d: f64) -> f64 {
-    let (p1, e1) = two_prod(a, d);
-    let (p2, e2) = two_prod(b, c);
-    let (s, e3) = two_sum(p1, -p2);
-    s + (e1 - e2 + e3)
+fn exact_det2(m00: f64, m01: f64, m10: f64, m11: f64) -> f64 {
+    let (p1, e1) = two_prod(m00, m11);
+    let (p2, e2) = two_prod(m01, m10);
+    let (sum, e3) = two_sum(p1, -p2);
+    sum + (e1 - e2 + e3)
 }
 
 /// Exact-filtered 2D orientation predicate (`> 0` when `c` is left of `ab`).
 pub fn orient2d(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> f64 {
     let (acx, acy, bcx, bcy) = (a[0] - c[0], a[1] - c[1], b[0] - c[0], b[1] - c[1]);
     let det = acx * bcy - acy * bcx;
-    let err = (acx.abs() * bcy.abs() + acy.abs() * bcx.abs()) * 3.3306690738754716e-16;
+    let err = (acx.abs() * bcy.abs() + acy.abs() * bcx.abs()) * 3.330_669_073_875_471_6e-16;
     if det.abs() > err { det } else { exact_det2(acx, acy, bcx, bcy) }
 }
 

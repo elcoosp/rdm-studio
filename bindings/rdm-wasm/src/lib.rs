@@ -924,6 +924,16 @@ impl ModelSession {
 /// Returns a fault-shaped `JsValue` on malformed payloads.
 #[wasm_bindgen]
 pub fn import_dxf_v2_report(bytes: &[u8]) -> Result<JsValue, JsValue> {
+    if bytes.len() > rdm_api::bim::MAX_CAD_BYTES {
+        return Err(serde_wasm_bindgen::to_value(&rdm_api::support::ApiFault::new(
+            "cad_parse",
+            format!(
+                "DXF payload exceeds {} byte import ceiling",
+                rdm_api::bim::MAX_CAD_BYTES
+            ),
+        ))
+        .unwrap_or_else(|_| JsValue::from_str("cad fault")));
+    }
     let report = rdm_cad::dxf_import_v2::import_dxf_v2(bytes).map_err(|e| {
         serde_wasm_bindgen::to_value(&rdm_api::support::ApiFault::new("cad_parse", e.to_string()))
             .unwrap_or_else(|_| JsValue::from_str("cad fault"))

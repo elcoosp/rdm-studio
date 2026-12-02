@@ -3,21 +3,24 @@
 //! resistance checks) and SLS (deflection ratio), in at most 10 passes.
 //! Produces the Pareto mass-vs-utilization frontier and the
 //! mass / carbon / cost totals used by the Optimizer modal.
+//!
+//! **M22.32 — cost is opt-in.** The `cost_eur` field of [`OptimizationTotals`]
+//! is `None` unless the caller supplies a user [`CostPack`] via
+//! [`totals_with_cost`]; the engine holds no default price (no hardcoded
+//! €/kg). Embodied carbon stays a documented physical coefficient
+//! ([`CARBON_KG_PER_KG_STEEL`]).
 
 use rdm_model::NationalAnnex;
 
 use crate::annex::annex_factors;
+use crate::cost::{CostBreakdown, CostPack, compute_costs};
 use crate::interaction::{
     CalcTraceNode, InteractionAnnex, InteractionInput, interaction_6_61_6_62,
 };
 
 /// Embodied-carbon factor of hot-rolled structural steel
-/// (kg CO₂e / kg — cradle-to-gate, documented constant).
+/// (kg CO₂e / kg — cradle-to-gate, documented physical coefficient).
 pub const CARBON_KG_PER_KG_STEEL: f64 = 1.9;
-
-/// Reference supply + fabrication cost of hot-rolled steel
-/// (€ / kg — documented constant, user-overridable per project).
-pub const COST_EUR_PER_KG_STEEL: f64 = 1.85;
 
 /// One catalog candidate offered to the optimizer
 /// (serialized for the wasm bridge).
@@ -92,8 +95,9 @@ pub struct OptimizationTotals {
     pub mass_kg: f64,
     /// Embodied carbon (kg CO₂e).
     pub carbon_kg: f64,
-    /// Supply + fabrication cost (€).
-    pub cost_eur: f64,
+    /// Project cost (€). `None` unless a user [`CostPack`] was supplied
+    /// (M22.32 — cost is opt-in, off by default, zero hardcoded price).
+    pub cost_eur: Option<f64>,
 }
 
 /// ULS + SLS check of one candidate against the group demand.
@@ -205,19 +209,44 @@ pub fn optimize_group(
     }
 }
 
-/// Mass / carbon / cost totals for a chosen set of members.
+/// Mass / carbon totals for a chosen set of members. The cost is **off**
+/// (`None`) — supply a user [`CostPack`] via [`totals_with_cost`] to turn
+/// the cost hook on (M22.32).
 #[must_use]
 pub fn totals(mass_kg: f64) -> OptimizationTotals {
     OptimizationTotals {
         mass_kg,
         carbon_kg: mass_kg * CARBON_KG_PER_KG_STEEL,
-        cost_eur: mass_kg * COST_EUR_PER_KG_STEEL,
+        cost_eur: None,
     }
+}
+
+/// Mass / carbon / cost totals with the opt-in user [`CostPack`] turned on.
+/// The cost is computed from the steel mass and the per-connection-type
+/// counts via [`compute_costs`]; a connection type absent from the pack is
+/// refused (no silent zero).
+///
+/// # Errors
+///
+/// Returns [`crate::Ec3Error`] when the cost pack rejects the inputs
+/// (negative mass / price, or an unknown connection type).
+pub fn totals_with_cost(
+    mass_kg: f64,
+    pack: &CostPack,
+    connection_counts: &[(String, u32)],
+) -> Result<OptimizationTotals, crate::Ec3Error> {
+    let CostBreakdown { total_cost_eur, .. } = compute_costs(pack, mass_kg, connection_counts)?;
+    Ok(OptimizationTotals {
+        mass_kg,
+        carbon_kg: mass_kg * CARBON_KG_PER_KG_STEEL,
+        cost_eur: Some(total_cost_eur),
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cost::ConnectionCostEntry;
     use approx::assert_abs_diff_eq;
 
     fn candidates() -> Vec<ProfileCandidate> {
@@ -294,10 +323,49 @@ mod tests {
     }
 
     #[test]
-    fn totals_are_linear_in_mass() {
+    fn totals_are_linear_in_mass_and_cost_is_off_by_default() {
         let t = totals(1000.0);
         assert_abs_diff_eq!(t.carbon_kg, 1900.0, epsilon = 1e-9);
-        assert_abs_diff_eq!(t.cost_eur, 1850.0, epsilon = 1e-9);
+        assert!(
+            t.cost_eur.is_none(),
+            "M22.32: cost is off unless a pack is supplied"
+        );
+    }
+
+    #[test]
+    fn totals_with_cost_turns_the_hook_on() {
+        let pack = CostPack {
+            source: "Devis réf. Q4".to_owned(),
+            reviewer: "PROVISOIRE".to_owned(),
+            reviewed_on: "2026-12-02".to_owned(),
+            draft_mode: true,
+            steel_cost_per_kg: 2.0,
+            connection_costs: vec![ConnectionCostEntry {
+                connection_type: "end_plate".to_owned(),
+                unit_cost_eur: 100.0,
+            }],
+        };
+        // 1 000 kg × 2 €/kg + 10 end-plates × 100 € = 2 000 + 1 000 = 3 000 €.
+        let t =
+            totals_with_cost(1000.0, &pack, &[("end_plate".to_owned(), 10)]).expect("cost totals");
+        assert_abs_diff_eq!(t.mass_kg, 1000.0, epsilon = 1e-9);
+        assert_abs_diff_eq!(t.carbon_kg, 1900.0, epsilon = 1e-9);
+        assert_abs_diff_eq!(t.cost_eur.expect("cost"), 3000.0, epsilon = 1e-6);
+    }
+
+    #[test]
+    fn totals_with_cost_refuses_an_unknown_connection_type() {
+        let pack = CostPack {
+            source: "Devis réf. Q4".to_owned(),
+            reviewer: "PROVISOIRE".to_owned(),
+            reviewed_on: "2026-12-02".to_owned(),
+            draft_mode: true,
+            steel_cost_per_kg: 2.0,
+            connection_costs: Vec::new(),
+        };
+        let err =
+            totals_with_cost(1000.0, &pack, &[("absent".to_owned(), 1)]).expect_err("refused");
+        assert!(matches!(err, crate::Ec3Error::CheckUnavailable(_)));
     }
 
     #[test]
@@ -306,7 +374,6 @@ mod tests {
         assert!(result.trace.iter().map(CalcTraceNode::count).sum::<usize>() >= 2);
     }
 }
-
 
 // ---------------------------------------------------------------------------
 // Optimiseur v3 (M22.31): multi-objectif déterministe — masse, nombre de
@@ -496,13 +563,29 @@ mod v3_tests {
     #[test]
     fn v3_is_deterministic_and_feasible() {
         let demands = [demand(6.0, 60e3), demand(6.0, 60e3), demand(6.0, 60e3)];
-        let a = optimize_v3(&demands, &candidates(), 235e6, NationalAnnex::FR, &V3Objective::default_weights());
-        let b = optimize_v3(&demands, &candidates(), 235e6, NationalAnnex::FR, &V3Objective::default_weights());
+        let a = optimize_v3(
+            &demands,
+            &candidates(),
+            235e6,
+            NationalAnnex::FR,
+            &V3Objective::default_weights(),
+        );
+        let b = optimize_v3(
+            &demands,
+            &candidates(),
+            235e6,
+            NationalAnnex::FR,
+            &V3Objective::default_weights(),
+        );
         assert_eq!(a, b, "deterministic");
         assert!(a.feasible);
         // Identical groups consolidate onto ONE section (buildability).
         assert_abs_diff_eq!(a.distinct_sections as f64, 1.0, epsilon = 1e-12);
-        assert_relative_eq!(a.max_defl_utilization.min(1.0), a.max_defl_utilization, epsilon = 1e-12);
+        assert_relative_eq!(
+            a.max_defl_utilization.min(1.0),
+            a.max_defl_utilization,
+            epsilon = 1e-12
+        );
     }
 
     #[test]
@@ -511,7 +594,13 @@ mod v3_tests {
         // designation only if within the 10 % tolerance — otherwise the
         // distinct count stays at 2.
         let demands = [demand(6.0, 220e3), demand(6.0, 10e3)];
-        let sol = optimize_v3(&demands, &candidates(), 235e6, NationalAnnex::FR, &V3Objective::default_weights());
+        let sol = optimize_v3(
+            &demands,
+            &candidates(),
+            235e6,
+            NationalAnnex::FR,
+            &V3Objective::default_weights(),
+        );
         assert!(sol.feasible);
         assert!(sol.distinct_sections >= 1 && sol.distinct_sections <= 2);
         assert!(sol.total_mass_kg > 0.0);
@@ -521,7 +610,13 @@ mod v3_tests {
     #[test]
     fn v3_marks_infeasible_when_no_candidate_passes() {
         let demands = [demand(6.0, 9_999e3)];
-        let sol = optimize_v3(&demands, &candidates(), 235e6, NationalAnnex::FR, &V3Objective::default_weights());
+        let sol = optimize_v3(
+            &demands,
+            &candidates(),
+            235e6,
+            NationalAnnex::FR,
+            &V3Objective::default_weights(),
+        );
         assert!(!sol.feasible);
         assert_eq!(sol.designations[0], "INFEASIBLE");
     }

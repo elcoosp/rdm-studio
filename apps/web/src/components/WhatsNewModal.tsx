@@ -15,7 +15,14 @@ import { t } from "@lingui/core/macro";
 import { ArrowUpRight, Search, Sparkles } from "lucide-react";
 import { Input } from "@rdm-studio/ui";
 import { StudioModal } from "@rdm-studio/ui/interior";
-import { IconFrame, IconLoad, IconPlay, IconReport, IconResults, IconSupport } from "./icons";
+import {
+  IconFrame,
+  IconLoad,
+  IconPlay,
+  IconReport,
+  IconResults,
+  IconSupport,
+} from "@rdm-studio/ui/icons";
 import { trackProductEvent } from "@/lib/productTelemetry";
 import {
   APP_VERSION,

@@ -22,9 +22,7 @@ test.describe("v1.6.0 — persistent 3D stage", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/geometry");
     await expect(page.getByTestId(TEST_IDS.persistentStage)).toBeVisible();
-    await expect(
-      page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`).first(),
-    ).toBeVisible();
+    await expect(page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`).first()).toBeVisible();
 
     // Tag the canvas DOM node, then walk Steps 2→4: the SAME node must
     // serve every step (the stage never unmounts → orbit/zoom survive).
@@ -36,9 +34,7 @@ test.describe("v1.6.0 — persistent 3D stage", () => {
     }, TEST_IDS.persistentStage);
     for (const label of STEP_LINKS.slice(1)) {
       await gotoStep(page, label);
-      await expect(
-        page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`).first(),
-      ).toBeVisible();
+      await expect(page.locator(`[data-testid="${TEST_IDS.persistentStage}"] canvas`).first()).toBeVisible();
       const sameNode = await page.evaluate(
         (stageId) =>
           (
@@ -77,7 +73,8 @@ test.describe("v1.6.0 — security audit", () => {
     await page.goto("/geometry");
     const before = await page.evaluate(
       ([dockId, tabId]) =>
-        document.querySelectorAll(`[data-testid="${dockId}"] [data-testid="${tabId}"]`).length,
+        document.querySelectorAll(`[data-testid="${dockId}"] [data-testid="${tabId}"]`)
+          .length,
       [TEST_IDS.dataDock, TEST_IDS.dockTabNodes] as const,
     );
     void before;
@@ -300,6 +297,7 @@ test.describe("v1.6.0 — layout matrix (AGENTS.md §4)", () => {
       if (content === null) return null;
       const rect = content.getBoundingClientRect();
       return rect.height;
+    
     }, TEST_IDS.inspectorSheet);
     expect(voidCheck).not.toBeNull();
   });

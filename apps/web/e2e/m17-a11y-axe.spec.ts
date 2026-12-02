@@ -21,10 +21,7 @@ async function scan(page: import("@playwright/test").Page, label: string) {
     (v) => v.impact === "serious" || v.impact === "critical",
   );
   if (serious.length > 0) {
-    console.error(
-      `[axe] ${label}:`,
-      serious.map((v) => `${v.id}(${v.nodes.length})`).join(", "),
-    );
+    console.error(`[axe] ${label}:`, serious.map((v) => `${v.id}(${v.nodes.length})`).join(", "));
   }
   expect(serious, `axe serious/critical on ${label}`).toEqual([]);
 }
@@ -33,14 +30,16 @@ test.describe("M17.15 axe-core zero serious/critical", () => {
   for (const [route, label] of ROUTES) {
     test(`route ${route}`, async ({ page }) => {
       await page.goto(route);
-      await page.waitForLoadState("networkidle");
+      await page.waitForLoadState("load");
+      await page.waitForTimeout(500);
       await scan(page, label);
     });
   }
 
   test("validation modal", async ({ page }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(500);
     const trigger = page.getByRole("button", { name: /Validation — 49 benchmarks/i }).first();
     await trigger.click();
     await page.waitForTimeout(600);

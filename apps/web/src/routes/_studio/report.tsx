@@ -32,7 +32,6 @@ import {
   useLastModalReport,
   useLastReport,
 } from "@/wasmBridge/workerClient";
-import { buildReportHtml } from "@/export/pdfTakumiReport";
 import { FootingReportChapter } from "@/export/footingReportChapter";
 import { buildLiveNoteRequest, renderNoteBytes } from "@/components/note/noteRequest";
 import type {
@@ -140,7 +139,6 @@ function ReportPage() {
   // M11.3: cover title block reads the licensed engineer / checker names.
   const licenseEngineer = useLicenseStore((s) => s.engineerName);
   const licenseChecker = useLicenseStore((s) => s.checkerName);
-  const firmLogoDataUrl = useLicenseStore((s) => s.firmLogoDataUrl);
   const [busy, setBusy] = useState(false);
   const [hasSolved, setHasSolved] = useState(false);
   const [hasExported, setHasExported] = useState(false);
@@ -280,8 +278,9 @@ function ReportPage() {
   const exportPdf = async () => {
     setBusy(true);
     try {
-      let report = getLastReport();
-      report ??= await feaClient.solveModel(project);
+      if (getLastReport() === null) {
+        await feaClient.solveModel(project);
+      }
       const qrPng = qrDataUrl
         ? { src: "share-qr.png", data: await dataUrlToBytes(qrDataUrl) }
         : undefined;
@@ -1601,39 +1600,6 @@ function ReportBuilder({
   registerDocxExport: (fn: () => void) => void;
 }): React.ReactElement {
   const project = useProjectStore((st) => st.project);
-  // M11.3: native Word tables ride the LIVE solve report + the exact
-  // composite section metadata (Sections Droites Composées chapter).
-  const report = useLastReport();
-  const customDefs = useProjectStore(
-    (st) => st.project.structure.custom_sections ?? EMPTY_CUSTOM_SECTIONS,
-  );
-  const compositeResults = useCompositeResults(customDefs);
-  // M12.5: the advanced analyses chapters ride the .docx payload whenever
-  // present (connection checks + moving envelope from the session
-  // registry, drift fetched live for the storey levels).
-  const { connection: sessionConnection, moving: sessionMoving } = useSessionChecks();
-  const driftReport = useStoreyDrift(300);
-  // M15 Part 2: surface result for the Coques chapter in HTML/PDF + .docx.
-  const [surfaceResult, setSurfaceResult] = useState<SurfaceResult | null>(null);
-  useEffect(() => {
-    const surfaces = project.structure.surfaces ?? [];
-    if (surfaces.length === 0) {
-      setSurfaceResult(null);
-      return;
-    }
-    let cancelled = false;
-    void feaClient
-      .solveSurface({ surfaces, contour_quantity: "von_mises_top" })
-      .then((result) => {
-        if (!cancelled) setSurfaceResult(result);
-      })
-      .catch(() => {
-        if (!cancelled) setSurfaceResult(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [project.structure.surfaces]);
   // v2.1.0: the cover metadata pre-fills from the local-first license
   // store (Offline Pro firm branding — LicenseModal keeps it in sync).
   const licenseFirm = useLicenseStore((s) => s.firmName);

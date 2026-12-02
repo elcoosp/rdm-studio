@@ -341,7 +341,7 @@ msgstr "OS-Dateizuordnung & SMB/NFS-Netzlaufwerke"
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.header.tagline"
-msgstr ""
+msgstr "3D-Tragwerksberechnungs-Workstation"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -1869,7 +1869,7 @@ msgstr "Wann gilt Interaktionsformel 6.61 bzw. 6.62?"
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.questionBold"
-msgstr ""
+msgstr "welche Eurocode-Nachprüfung oder welcher Workflow kostet Sie heute am meisten Zeit?"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
@@ -2055,7 +2055,7 @@ msgstr "SCIA Engineer"
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.footer.unsubscribeCta"
-msgstr ""
+msgstr "Abmelden"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2283,7 +2283,7 @@ msgstr "Eine kurze Frage zu Ihrem Alltag als Tragwerksplaner"
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.questionLead"
-msgstr ""
+msgstr "Nur eine Frage, damit wir richtig priorisieren:"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -2391,7 +2391,7 @@ msgstr "Ihr Paket mit 5 Referenzmodellen steht unten zum Download bereit."
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.footer.unsubscribePrompt"
-msgstr ""
+msgstr "Möchten Sie diese E-Mails nicht mehr erhalten?"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx

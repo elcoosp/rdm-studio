@@ -1695,21 +1695,42 @@ pub fn compute_composite_section(
         a_vz = a_total;
     }
 
-    // Saint-Venant superposition + warping with the flange Steiner term.
+    // Saint-Venant torsion constant (exact superposition).
     let it: f64 = elements.iter().map(|e| e.it).sum();
-    let mut iw = 0.0;
-    for element in &elements {
-        iw += element.iw_own;
-        let skew = (element.theta.sin().abs() > 1e-9) && (element.theta.cos().abs() > 1e-9);
-        if skew {
-            continue; // rotated elements: own warping only (documented).
+
+    // Warping constant.
+    // MATH-92: Warping superposition is only valid for pure plate-built sections
+    // (where all elements have shear centre = centroid) or single catalog
+    // profiles. For mixed catalog-profile + cover-plate sections the simple
+    // parallel-axis sum is incorrect; return None instead of a wrong value.
+    let has_catalog_profile = elements.iter().any(|e| matches!(e.tag, ElementTag::Profile { .. }));
+    let has_plates = elements.iter().any(|e| matches!(e.tag, ElementTag::Plate { .. }));
+    let iw = if has_catalog_profile && has_plates {
+        None // Mixed: catalog profile + plates — invalid superposition
+    } else if elements.iter().all(|e| matches!(e.tag, ElementTag::Plate { .. })) {
+        // Pure plate section: all elements have shear centre = centroid.
+        // Compute via exact parallel-axis theorem on the flange/plate elements.
+        let mut iw_val = 0.0;
+        for element in &elements {
+            let skew = (element.theta.sin().abs() > 1e-9) && (element.theta.cos().abs() > 1e-9);
+            if skew {
+                continue; // rotated elements: own warping only (documented).
+            }
+            if element.horizontal {
+                iw_val += element.i_width_y * (element.centroid[1] - z_g).powi(2);
+            } else {
+                iw_val += element.i_width_z * (element.centroid[0] - y_g).powi(2);
+            }
         }
-        if element.horizontal {
-            iw += element.i_width_y * (element.centroid[1] - z_g).powi(2);
-        } else {
-            iw += element.i_width_z * (element.centroid[0] - y_g).powi(2);
-        }
-    }
+        if iw_val > 0.0 { Some(iw_val) } else { None }
+    } else if elements.len() == 1 && has_catalog_profile {
+        // Single catalog profile: use its tabulated Iw (iw_own).
+        Some(elements[0].iw_own)
+    } else {
+        // Other combinations (multiple catalog profiles, CHS/RHS with plates, etc.)
+        // — conservative: do not fabricate a warping constant.
+        None
+    };
 
     // EN 1993-1-1 Table 5.2 classification.
     let (class_bending, class_compression, classification) =
@@ -1733,7 +1754,7 @@ pub fn compute_composite_section(
         iy,
         iz,
         it,
-        iw: if iw > 0.0 { Some(iw) } else { None },
+        iw,
         wel_y,
         wel_z,
         wpl_y: Some(horizontal.wpl),
@@ -1777,7 +1798,7 @@ pub fn compute_composite_section(
         a_vy,
         a_vz,
         it,
-        iw,
+        iw: iw.unwrap_or(0.0),
         class_bending,
         class_compression,
         classification,
@@ -1866,7 +1887,7 @@ fn infer_shape(elements: &[ElementMechanics]) -> SectionShape {
 
 /// Central web thickness and top flange thickness of the composite (the
 /// `tw` / `tf` the EN 1993-1-1 checks consume through the mapped dims).
-fn governing_dims(elements: &[ElementMechanics], y_g: f64, bounds: [f64; 4]) -> (f64, f64) {
+fn governing_dims(elements: &[ElementMechanics], y_g: f64, _bounds: [f64; 4]) -> (f64, f64) {
     let mut tw = 0.0;
     for element in elements {
         // Only web-like (vertical) members over the centroidal band count.
@@ -1901,12 +1922,19 @@ fn governing_dims(elements: &[ElementMechanics], y_g: f64, bounds: [f64; 4]) -> 
             };
         }
     }
-    let depth = bounds[3] - bounds[2];
-    let width = bounds[1] - bounds[0];
-    (
-        if tw > 0.0 { tw } else { depth.min(width) * 0.1 },
-        if tf > 0.0 { tf } else { depth * 0.1 },
-    )
+    // Catalog profiles carry their own web thickness regardless of the
+    // aspect-ratio "horizontal" heuristic (HEB has h == b). Never invent one.
+    if tw <= 0.0 {
+        for element in elements {
+            match &element.tag {
+                ElementTag::Profile { dims, .. } => tw = tw.max(dims[2]),
+                ElementTag::Rhs { t, .. } | ElementTag::Chs { t, .. } => tw = tw.max(*t),
+                ElementTag::Plate { thickness } => tw = tw.max(*thickness),
+            }
+        }
+    }
+    let tf_out = if tf > 0.0 { tf } else { tw };
+    (tw.max(1e-9), tf_out.max(1e-9))
 }
 
 #[cfg(test)]

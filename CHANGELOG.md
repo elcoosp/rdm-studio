@@ -4,6 +4,32 @@ All notable changes to RDM Studio are documented in this file. The format follow
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] — 2026-12-02
+
+### Added
+
+- **Native desktop workstation** — Tauri v2 shell for macOS, Windows, and Linux with
+  direct `.rdm` open and encrypted `.rdmx` vaults on the local network.
+- **B-Orthogonal sparse eigen solver** — reduced-order modal extraction for large
+  models, complementing the sparse Cholesky static/P-Δ/buckling path.
+- **Nonlinear pushover** — plastic-hinge capacity curves per EN 1998-1.
+- **`@rdm-studio/ui` design system v3** — shared primitives, interior blocks, icons,
+  and 3D viewport helpers consumed across `apps/web`, `apps/site`, and `apps/docs`.
+
+### Changed
+
+- Validation book reconciled to **41/41** analytical benchmarks across the site,
+  docs, and OG cards.
+- Climate generator now threads the EN 1991 national annex (`national_annex`),
+  terrain sub-categories IIIa/IIIb, and altitude-dependent snow increments.
+- WASM build hard-pinned to `panic=abort` + stripped symbols; CI runs `cargo deny`.
+
+### Security
+
+- Stripe billing portal requires an HMAC-SHA256 Bearer token; webhook events carry a
+  35-day `expiresAt` and renew on `invoice.paid`.
+- Desktop licence keys verified as Ed25519-signed `LicenceKeyClaims`.
+
 ## [2.2.0] — 2026-11-26
 
 ### Added

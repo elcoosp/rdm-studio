@@ -17,19 +17,11 @@ export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
   },
   {
     version: "v2.8.0",
-    title: "3D Shells & Wood–Armer, 49/49 Validation Book & Native Core",
+    title: "3D Shells & Wood–Armer, 41/41 Validation Book & Native Core",
     subtitle: "EAS-7 MITC4 Slabs · Sparse Cholesky · .rdmx Vault & Tauri v2",
-    tags: ["MITC4 & Wood–Armer", "49/49 Validation", "Tauri v2 & .rdmx"],
+    tags: ["MITC4 & Wood–Armer", "41/41 Validation", "Tauri v2 & .rdmx"],
     stitchIllustrationPrompt:
       "Name the screen \"v2.8.0\". Square 1:1 composition, pure isometric architectural engineering illustration centered on a solid #FFFFFF background with generous white margins, zero rendered text, zero labels, zero numbers, zero watermarks, zero logos inside the artwork: an elevated reinforced-concrete flat slab supported on four steel HEA columns with pinned baseplates, displaying a smooth 5-tier FEA Von Mises thermal stress contour gradient (cobalt to cyan, emerald, amber, crimson) across the top surface and crisp orthogonal #1D4ED8 cobalt Wood–Armer principal bending moment trajectories beneath, paired with a sparse compute prism and an armored #1D4ED8 cobalt vault key cube, Swiss metrology daylight studio render with soft contact shadows.",
-  },
-  {
-    version: "2.6.0",
-    title: "Spectres EN 1998-1 & polish E2E",
-    subtitle: "Branche ascendante exacte, CQC/SRSS et partage #p=",
-    tags: ["EN 1998-1", "CQC", "URL fragment"],
-    stitchIllustrationPrompt:
-      "Version screen label v2.6.0. Pure isometric illustration on a solid #FFFFFF background with zero rendered text, numbers or logos: a seismograph drawing a response spectrum curve beside a floating link chain, cobalt and crimson accent objects, Swiss metrology drafting style, soft daylight shadows.",
   },
   {
     version: "v2.7.0",

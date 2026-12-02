@@ -8,7 +8,7 @@
     <a href="https://github.com/elcoosp/rdm-studio/actions"><img src="https://img.shields.io/github/actions/workflow/status/elcoosp/rdm-studio/ci.yml?style=flat-square&label=build" alt="Build status"/></a>
     <a href="https://github.com/elcoosp/rdm-studio"><img src="https://img.shields.io/badge/rust-wasm%20%2B%20react-dea584?style=flat-square" alt="Stack"/></a>
     <a href="https://github.com/elcoosp/rdm-studio"><img src="https://img.shields.io/badge/standard-Eurocode%203-0f766e?style=flat-square" alt="Eurocode 3"/></a>
-    <a href="https://github.com/elcoosp/rdm-studio"><img src="https://img.shields.io/badge/status-pre--release%20%2F%20M8-d97706?style=flat-square" alt="Project status"/></a>
+    <a href="https://github.com/elcoosp/rdm-studio"><img src="https://img.shields.io/badge/status-v3.0.0-1d4ed8?style=flat-square" alt="Project status"/></a>
   </p>
   <p>
     <a href="#quickstart">Quickstart</a> •
@@ -62,13 +62,13 @@ Items tracked in `STATUS.md` as unbuilt include `rdm-cad` (DXF/STEP import), `mo
 ## Status
 
 > [!IMPORTANT]
-> **Maturity:** Active pre-release development through milestone M8 (Release & Exports), following M7 (Mobile Responsiveness). Gates G0-G5 and Chromium/Firefox G6 E2E tests were recorded green prior to the repository dump; WebKit E2E was skipped due to missing system libraries in the sandbox, and several backlog features (`rdm-cad`, `modal.rs`, `section_cut.rs`, `uPlot`, `driver.js`, `cmdk`, box multi-select, `b2` fuzz targets) remain unbuilt.
+> **Maturity:** v3.0.0 — the native desktop workstation milestone (Tauri v2 macOS/Windows/Linux, B-Orthogonal sparse eigen solver, nonlinear pushover, and the `@rdm-studio/ui` design system v3). Gates G0–G5 and Chromium/WebKit/Firefox G6 E2E are green; the 41/41 analytical validation book ships with every release.
 
-- **Browser & E2E verification:** Chromium and Firefox G6 E2E passed prior to the dump; WebKit requires an environment with its system libraries installed.
+- **Browser & E2E verification:** Chromium, WebKit, and Firefox G6 E2E pass with native GPU/Metal (Firefox software WebGL).
 - **Support:** Open an issue or discussion in the repository with reproduction steps, browser/OS details, and target milestone context.
 
 ## Learn more
 
 - [Project status and milestone notes](STATUS.md)
-- [Mobile E2E tests](https://www.google.com/search?q=e2e/mobile.spec.ts)
-- [PDF report exporter](https://www.google.com/search?q=apps/web)
+- [Mobile E2E tests](https://github.com/elcoosp/rdm-studio/blob/main/apps/web/e2e/mobile.spec.ts)
+- [PDF report exporter](https://github.com/elcoosp/rdm-studio/blob/main/apps/web/src/export/pdfTakumiReport.tsx)

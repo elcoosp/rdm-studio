@@ -144,26 +144,6 @@ All interactive UI primitives (`Button`, `Select`, `Dialog`, `Command`, `Tabs`, 
 
 ---
 
-## 7. Precision Ergonomics & Field-Grade UX Refinements (v1.1)
-
-1. **Exact SVG Icon Source (`mockups/icons-sheet.html` → `EngineeringIcons.tsx`):**
-   - Implement all 32 custom engineering icons (`ProfileIpe` through `ModalVibration`) using the exact `viewBox="0 0 24 24"`, `strokeWidth="1.5"`, `#0F172A` + `#1D4ED8` paths defined in `mockups/icons-sheet.html`.
-2. **3D Snap Cursor Glyphs & Haptics (`SnapGrid`):**
-   - Render a dynamic 3D snap reticle at the cursor: **Cobalt square (`#1D4ED8`)** on existing nodes, **Cyan triangle (`#06B6D4`)** at beam midpoints, and **Slate crosshair (`#64748B`)** on metric grid intersections, paired with a subtle `navigator.vibrate(10)` pulse on touch devices.
-3. **Hold-`Alt` Keycap Hints (`KeycapHints`):**
-   - Holding `Alt` / `Option` reveals crisp `JetBrains Mono` shortcut badges (`[X]`, `[Y]`, `[Z]` axis locks, `[F]` zoom extents, `[I]` isometric view, `[Space]` modal play/pause, `[⌘K]` palette) over toolbar buttons.
-4. **What-If Optimization Diff & 5-Second Undo Toast:**
-   - Applying a 1-click Eurocode 3 corrective action (e.g., replacing an overloaded beam with `IPE 240`) displays a compact delta summary (`Masse : +8,3 kg · Taux EC3 : 124,8 % → 68,4 %`) inside a Sonner toast with an immediate `Annuler (⌘Z)` button.
-5. **1-Click Excel / LibreOffice TSV Table Copy (`Copier pour Excel`):**
-   - Each of the 4 tables in Step 5 (`Rapport`) includes a top-right copy button exporting tab-separated values (`TSV`) formatted with French decimal commas ready for direct `Ctrl+V` paste into spreadsheets.
-6. **Native Print Stylesheet (`@media print`):**
-   - Pressing `⌘P` / `Ctrl+P` in Step 5 hides all navigation bars and canvas backgrounds, expands the A4 calculation sheet to full width without borders, and applies `break-inside: avoid` on tables and cross-section figures.
-7. **Transparent Local / Offline Status Pill (`PWA Status`):**
-   - Header displays a subtle status indicator (`Enregistré en local`) that switches cleanly to an amber badge (`Mode hors-ligne actif`) whenever `navigator.onLine === false`.
-
-
----
-
 ## 8. Curated Metrology Micro-Interactions (v1.2 — Zero-Bounce Precision)
 
 All animations follow a **critically damped precision-instrument curve** (`cubic-bezier(0.22, 1, 0.36, 1)` or `stiffness: 520, damping: 40`, zero rubbery overshoot) and honor `<MotionConfig reducedMotion="user">`:

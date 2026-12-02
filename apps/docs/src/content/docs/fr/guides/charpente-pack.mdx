@@ -1,0 +1,113 @@
+---
+title: Pack charpente métallique — flux acier
+description: Le pack charpente M22 — stabilité complète des barres (déversement, classe 4, interaction), flux portique, assemblages et pieds de poteau, assemblages semi-rigides, imperfections et second ordre, feu, pannes, optimiseur v3, crochet coût opt-in, classes de fabrication et chapitres de note traçables G9.
+---
+
+import { Card, CardGrid, Steps } from "@astrojs/starlight/components";
+
+M22 complète le flux acier dont un BET a besoin : du template de hall en un
+clic à la note de calcul traçable, avec chaque vérification à 1 % près d'un
+exemple public et le contrôle complet d'un hall de 500 barres en moins de
+2 secondes.
+
+## Stabilité des barres
+
+Chaque vérification est pilotée par les données : les dimensions des profils
+sont dans `crates/rdm-eurocode/data/en10365_profiles.json` (EN 10365), les
+matériaux dans `en10025_materials.json`, et chaque résistance vient d'un pack
+avec `source`, `reviewer` et `reviewed_on`. Les packs non signés étiquettent
+leurs résultats « brouillon » dans la note et l'UI.
+
+- **Déversement** (§6.3.2.2 / §6.3.2.3) : `Mcr` par forme fermée (C1, C2, C3,
+  kz, kw, zg) ou valeur propre numérique ; `C1` dérivé automatiquement du
+  diagramme de moments (égale les valeurs tabulées à 1e-3 près). Validé par
+  `FX-EC3-LTB`.
+- **Sections de classe 4** (EN 1993-1-5 §4.4) : largeurs efficaces,
+  décalage du centre de gravité, itératif ; voile au cisaillement §5 (méthode
+  post-critique simple). Validé par `FX-EC3-CLASS4`.
+- **Interaction N+M** : facteurs Annexe A et Annexe B avec `Cm` issu du
+  diagramme de moments — `kyy, kyz, kzy, kzz` à 1e-4 près de
+  `FX-EC3-ANNEX-AB`. Les traverses et jarrets de portique utilisent les
+  longueurs stables de l'Annexe BB (`FX-EC3-ANNEX-BB`).
+
+## Assemblages et pieds de poteau
+
+- **Platines d'assise articulées et encastrées** : T-stub, résistance du
+  béton, tirants en traction/cisaillement — les résistances ne viennent que
+  du pack fabricant d'ancrages (`FX-MANUF-ANCHOR`), jamais inventées.
+- **Platine d'about étendue** : méthode des composants, `Mj,Rd`, `Sj,ini`,
+  classification. Le moteur reproduit l'exemple JRC publié
+  (`FX-EC3-ENDPLATE`) : `Mj,Rd = 22,91 kN·m` et `Sj,ini = 6234 kN·m/rad` à
+  moins de 0,1 %.
+- **Assemblages de treillis RHS/CHS** (EN 1993-1-8 §7) : les domaines de
+  validité sont contrôlés — un assemblage hors domaine est refusé avec le
+  motif, jamais silencieusement calculé.
+- **Assemblages semi-rigides dans le modèle global** : ressorts de rotation
+  issus de la vérification de platine d'about, condensés par inversion de
+  flexibilité 2×2 ; le déversement d'ossature augmente conformément au calcul
+  fermé à deux ressorts.
+
+## Flux au niveau de l'ossature
+
+Une seule commande classifie l'ossature (`αcr`), applique les imperfections
+globales et locales §5.3, lance le passe P-Δ au second ordre et les
+vérifications des barres sans double comptage. Les contreventements en
+traction seule reprennent le latéral par la diagonale tendue. Les poteaux de
+pignon et les réactions de crochet chariot transitent dans le modèle (le
+calcul complet du pont roulant est livré en M24).
+
+## Feu (EN 1993-1-2)
+
+Courbe ISO 834, facteur de section `Am/V`, élévation de température
+protégé/non protégé (pas à pas), température critique par degré d'utilisation
+`μ0`, et classification `R30/R60/R90`. Le moteur reproduit l'exemple JRC IPE
+360 (`FX-EC3-FIRE`) : `θcr(μ0 = 0,308) = 660 °C` à 1 % près.
+
+## Pannes et lisses
+
+Sélection de pannes Z/C et lisses depuis la table de charges fabricant
+(`FX-MANUF-PURLIN`, Steelway SBS) : le code interpole la table portée /
+capacité publiée, il n'invente jamais de résistance. L'hypothèse de
+stabilisation par le bardage est enregistrée comme condition visible dans la
+note.
+
+## Optimiseur v3
+
+Optimisation multi-objectif déterministe : masse, consolidation des sections
+distinctes (constructibilité, tolérance ±10 %) et plafond dur SLS en flèche,
+avec contrainte optionnelle de liste de stock. La liste de Pareto est
+déterministe.
+
+## Crochet coût (M22.32) — opt-in, zéro défaut
+
+Le coût projet est **inactif par défaut**. Fournissez un `CostPack` utilisateur
+(`crates/rdm-eurocode/data/cost_pack_template.json` est un modèle brouillon)
+avec un prix acier au kg et des coûts unitaires par type d'assemblage ; un
+type d'assemblage absent du pack est refusé, jamais silencieusement à zéro.
+Aucun prix €/kg n'est codé en dur dans le moteur ou l'optimiseur Web — la
+ligne coût n'apparaît que lorsqu'un pack est fourni.
+
+## Informations de fabrication (M22.33)
+
+La note comporte un bloc chapitre classe d'exécution EXC (NF EN 1090-2) et
+classe de corrosivité (ISO 12944-5), avec l'épaisseur de zinc au premier
+entretien liée au graphe de calcul (G9). Le pack fabrication est brouillon
+tant qu'un humain ne l'a pas signé.
+
+## Chapitres de note (M22.36) — traçables G9
+
+La note de calcul produit quatre chapitres acier, chaque cellule numérique
+liée au graphe de calcul : barres par famille (poteaux, traverses, pannes,
+contreventements) avec le taux de travail régent ; assemblages (`Mj,Rd`,
+`Sj,ini`, classification) ; nomenclature (parité de masse solveur à 1e-9) ;
+et feu (`θcr`, `μ0`, classe `R`). L'audit G9 échoue sur tout nombre saisi à
+la main hors d'un bloc de texte libre.
+
+## Validation et performance
+
+Deux faisceaux d'exemples publics sont des entrées à part entière du livre de
+validation : `FX-SCI-WORKED` (traverse SCI P399 : `Mpl,Rd = 468 050 N·m`,
+`η = 0,115 372`) et `FX-JRC-EC3` (feu `θcr = 660 °C` à `μ0 = 0,308`). Le
+contrôle complet d'un hall de 500 barres passe en moins de 2 secondes —
+`cargo test -p rdm-cad --test hall_perf --release -- --ignored --nocapture`
+ enregistre le témoin.

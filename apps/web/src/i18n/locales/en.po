@@ -22,10 +22,6 @@ msgstr " Mécanisme à λ = {collapseLabel}"
 msgid ".docx téléchargé"
 msgstr ".docx downloaded"
 
-#: src/components/M21StudioPanels.tsx
-msgid "({x}, {y}, {z}) m"
-msgstr "({x}, {y}, {z}) m"
-
 #. placeholder {0}: template.name
 #. placeholder {1}: structure.beams.length
 #: src/components/ProjectGalleryModal.tsx
@@ -831,12 +827,8 @@ msgid "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez :
 msgstr "No comments yet — pick a node or member, then publish: the comment is Ed25519-signed and bound to the model hash."
 
 #: src/components/M21StudioPanels.tsx
-#~ msgid "Aucun défaut détecté."
-#~ msgstr "No issues detected."
-
-#: src/components/M21StudioPanels.tsx
-msgid "Aucun défaut topologique détecté."
-msgstr "No topological defects detected."
+msgid "Aucun défaut détecté."
+msgstr "No issues detected."
 
 #: src/components/note/NoteExportPanel.tsx
 msgid "Aucun document rendu"
@@ -992,10 +984,6 @@ msgstr "member"
 #: src/components/DynamicsLensModal.tsx
 msgid "Barre"
 msgstr "Member"
-
-#: src/components/M21StudioPanels.tsx
-msgid "Barre de commande CAO"
-msgstr "CAD command bar"
 
 #: src/releases/userChangelog.ts
 msgid "Barre de titre intégrée et raccourcis clavier unifiés sur poste de travail."
@@ -2207,10 +2195,6 @@ msgid "Distance d'about (e₁)"
 msgstr "End distance (e₁)"
 
 #: src/components/M21StudioPanels.tsx
-msgid "Docteur"
-msgstr "Doctor"
-
-#: src/components/M21StudioPanels.tsx
 msgid "Docteur du modèle"
 msgstr "Model Doctor"
 
@@ -2563,12 +2547,8 @@ msgid "Ex. : Flèche maximale incorrecte sur console avec charge répartie"
 msgstr "e.g. Incorrect max deflection on cantilever with distributed load"
 
 #: src/components/M21StudioPanels.tsx
-#~ msgid "Exécuter"
-#~ msgstr "Run"
-
-#: src/components/M21StudioPanels.tsx
-msgid "Exécuter la commande"
-msgstr "Run command"
+msgid "Exécuter"
+msgstr "Run"
 
 #: src/releases/userChangelog.ts
 msgid "Exécution 100 % locale sans cloud"
@@ -2700,7 +2680,6 @@ msgid "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 msgstr "FEM 2D (plaques DKT), Vent & Neige EN 1991, Auto-flambement & Pushover"
 
 #: src/components/CadToolbar.tsx
-#: src/components/M21StudioPanels.tsx
 msgid "Fermer"
 msgstr "Close"
 
@@ -3728,7 +3707,6 @@ msgstr "Masquer"
 msgid "Masquer ce commentaire"
 msgstr "Hide this comment"
 
-#: src/components/M21StudioPanels.tsx
 #: src/components/ScenarioCompareModal.tsx
 #: src/routes/_marketing/index.tsx
 msgid "Masse"
@@ -4643,8 +4621,8 @@ msgid "Poids propre, auto-élevage de scénarios et champs d'accélération 3 ax
 msgstr "Self-weight, auto-built scenarios and 3-axis acceleration fields per case."
 
 #: src/components/M21StudioPanels.tsx
-#~ msgid "Point résolu : ({x}, {y}, {z}) m"
-#~ msgstr "Resolved point: ({x}, {y}, {z}) m"
+msgid "Point résolu : ({x}, {y}, {z}) m"
+msgstr "Resolved point: ({x}, {y}, {z}) m"
 
 #: src/routes/_marketing/legal.tsx
 msgid "Politique de confidentialité détaillée et preuve automatisée « zéro fuite » : voir la page <0>Confidentialité — aucune donnée ne quitte cette machine</0>."
@@ -4819,7 +4797,6 @@ msgstr "⌘K keyboard productivity"
 msgid "Produit"
 msgstr "Product"
 
-#: src/components/M21StudioPanels.tsx
 #: src/routes/_studio/report.tsx
 msgid "Profil"
 msgstr "Profile"
@@ -4892,10 +4869,6 @@ msgstr "Plastic pushover (EN 1998-1)"
 #: src/routes/_studio/loads.tsx
 msgid "Q"
 msgstr "Q"
-
-#: src/components/M21StudioPanels.tsx
-msgid "Qté"
-msgstr "Qty"
 
 #: src/routes/_studio/report.tsx
 msgid "Qualité — angle min"
@@ -5252,8 +5225,8 @@ msgid "Rust + WASM · < 20 ms"
 msgstr "Rust + WASM · < 20 ms"
 
 #: src/components/M21StudioPanels.tsx
-#~ msgid "Saisie invalide — le séparateur décimal est le point."
-#~ msgstr "Invalid input — use a period as the decimal separator."
+msgid "Saisie invalide — le séparateur décimal est le point."
+msgstr "Invalid input — use a period as the decimal separator."
 
 #: src/routes/_marketing/index.tsx
 msgid "sans engagement — marque blanche sur résultats & exports"
@@ -5718,10 +5691,6 @@ msgstr "Surface {0} — thickness {1} m — material {2} — area {3} m²"
 #: src/routes/_studio/loads.tsx
 msgid "Surface #{0}"
 msgstr "Surface #{0}"
-
-#: src/components/M21StudioPanels.tsx
-msgid "Syntaxe invalide (point décimal requis)"
-msgstr "Invalid syntax (decimal point required)"
 
 #: src/components/note/NoteChapters.tsx
 msgid "Synthèse"

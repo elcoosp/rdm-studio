@@ -43,7 +43,11 @@ function walk(dir: string): string[] {
       if (!SKIP_DIRS.has(entry)) {
         out.push(...walk(full));
       }
-    } else if (/\.(ts|tsx|css|html|mjs)$/.test(entry) && !entry.endsWith(".d.ts") && !/\.test\.(ts|tsx)$/.test(entry)) {
+    } else if (
+      /\.(ts|tsx|css|html|mjs)$/.test(entry) &&
+      !entry.endsWith(".d.ts") &&
+      !/\.test\.(ts|tsx)$/.test(entry)
+    ) {
       out.push(full);
     }
   }
@@ -59,9 +63,7 @@ function readSources(): { path: string; content: string }[] {
 
 describe("design sync guardrail (M19)", () => {
   it("enforces zero arbitrary rounded-[...] classes inside apps/", () => {
-    const offenders = readSources().filter((source) =>
-      /rounded-\[[^\]]+\]/.test(source.content),
-    );
+    const offenders = readSources().filter((source) => /rounded-\[[^\]]+\]/.test(source.content));
     expect(
       offenders.map((source) => source.path.replace(`${repoRoot}`, "")),
       "arbitrary rounded-[...] classes must map onto the canonical radius tokens",
@@ -75,6 +77,18 @@ describe("design sync guardrail (M19)", () => {
     expect(
       offenders.map((source) => source.path.replace(`${repoRoot}`, "")),
       "headless primitives must be imported through @rdm-studio/ui",
+    ).toEqual([]);
+  });
+
+  it("enforces zero pill-shaped functional buttons inside apps/web/src/components (DESIGN.md §5)", () => {
+    const offenders = readSources().filter(
+      (source) =>
+        source.path.includes("apps/web/src/components/") &&
+        /<button[^>]*rounded-full/.test(source.content),
+    );
+    expect(
+      offenders.map((source) => source.path.replace(`${repoRoot}`, "")),
+      "functional buttons must use canonical control radii (rounded-sm), never rounded-full",
     ).toEqual([]);
   });
 });

@@ -1,0 +1,6 @@
+# Gate G4: Normative data packs, clause oracles, fixtures, and physics rules require human sign-off
+/AGENTS.md @elcoosp
+/docs/INVARIANTS.md @elcoosp
+/docs/fixtures/** @elcoosp
+/data/** @elcoosp
+/crates/*/data/** @elcoosp

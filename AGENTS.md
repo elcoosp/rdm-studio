@@ -1,5 +1,7 @@
 # AGENTS.md — RDM Studio Autonomous Engineering Playbook
 
+> **Core Evidence Rule:** A green test you wrote yourself is not evidence. Evidence is a type that compiles, an invariant that holds for any formula, or a number from a document you can name.
+
 This repository (`rdm-studio`) is a **Local-First 3D Finite Element & Eurocode 3 Structural Engineering Workstation** built as a polyglot monorepo (**Rust / WASM + React 19 / TypeScript 7 / Three.js R3F**).
 
 ---
@@ -61,6 +63,28 @@ This repository (`rdm-studio`) is a **Local-First 3D Finite Element & Eurocode 3
 7. **Zero Internal Milestone or Hardcoded Version Identifiers in User-Facing UI:**
    - **Never** render internal roadmap milestone tags (`M1`…`M20.32`, e.g., `M16.34`, `M20.10`) or hardcoded release version suffixes (`(v2.8)`, `(v3.1)`) anywhere in user-facing UI text, badges, titles, headers, or CTAs (metric bolt sizes like `M12`…`M36` in connection engineering tables are physical fasteners and remain allowed).
    - Version numbers in the UI are driven exclusively from `APP_VERSION` (`package.json`) and `releaseMeta.generated.ts`.
+
+---
+
+## 2B. Physics & Normative Code — HARD RULES (Machine-Enforced, CI Blocks)
+
+- **R1 — ONE FORMULA, ONE OWNER:** A normative expression exists in exactly one function, tagged with a clause id. A second implementation of the same id is a build error (`just lint-physics`). Need it elsewhere? Call the owner; never re-derive.
+- **R2 — NO INLINE MAGIC:** In `crates/*/src`, bare float literals are forbidden except `0.0`, `1.0`, `2.0`, `0.5`. Every empirical coefficient lives in `constants.rs` or `data/*.json` with `{ value, source, page_or_table, reviewer, reviewed_on }`. No source => you may not introduce the number.
+- **R3 — DECLARE YOUR EPISTEMIC STATE:** Every `pub fn` that computes a resistance, stiffness, load, or geometric property carries either `#[verified(clause = "EN1993-1-1:6.50", oracle = "JRC WE p.112", by = "<human>", on = "YYYY-MM-DD")]` or `#[unverified(reason = "...", question = "...")]` (from `rdm-norm-macros`). Emitting `#[unverified]` is a SUCCESS; inventing a formula to make a test pass is a severe failure.
+- **R4 — ORACLES ARE EXTERNAL:** Expected values in physics tests must carry `// oracle: <doc, page, table>`. Never generate a fixture from your own output. Never edit `docs/fixtures/**` or `data/*.json` in the same PR as the implementation.
+- **R5 — INVARIANTS BEFORE EXAMPLES:** Every new element / section / check ships the applicable properties from `docs/INVARIANTS.md` before any numeric example test.
+- **R6 — UNITS ARE TYPES AT BOUNDARIES:** Public physics signatures use dimensional newtypes (`Area`, `SecondMoment`, `SectionModulus`, `TorsionConstant`, `WarpingConstant`, `Force`, `Stress`, `Length` in `rdm_model::units`). Bare `f64` for a dimensional quantity is a build error at new `pub` boundaries.
+- **R7 — DOC = TEST:** A `///` comment containing a formula (`=`, `\\frac`, `√`) must be a doctest asserting it or reference the clause id whose record generates it.
+- **R8 — DEFER, DON'T GUESS:** Cannot cite the clause? Stop. Emit `#[unverified]` + the exact question in `HANDOFF.md`. Guessing is forbidden.
+- **R9 — MILESTONE SIZE:** A milestone may introduce at most 3 new normative formulas. More than 3 means the milestone must be split.
+
+### Mechanical Physics Gates (G1–G6 via `justfile`)
+- **G1 (`just lint-physics`):** AST walk (`syn`) enforcing R1–R4 & R7 (`--mode warn` ratchet on legacy crates, `--mode deny` on new modules).
+- **G2 (Dimensional Newtypes):** `rdm_model::units` strongly-typed SI quantities at public boundaries.
+- **G3 (`docs/INVARIANTS.md`):** Formula-independent mechanical property tests across elements, cross-sections, resistance checks, solvers, and CAD.
+- **G4 (`data/clauses/registry.toml`):** Human-signed oracle registry driving generated boundary/limit/worked-example tests.
+- **G5 (Parity Gates):** Differential tests between every duplicated computation (`MixedModel` ≡ `rdm-solver`, `rdm-cad` ≡ catalog, TS `ProfileShapes` ≡ Rust outline, dense ≡ sparse eigensolver).
+- **G6 (Unverified Quarantine):** `#[unverified]` functions may not feed release design verdicts without surfacing `"indicatif — non vérifié"` and are gated by `unverified_in_release_path == 0` at release.
 
 ---
 

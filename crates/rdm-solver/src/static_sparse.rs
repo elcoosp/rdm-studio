@@ -316,7 +316,7 @@ pub fn assemble_static(
             let norm =
                 (direction.x * direction.x + direction.y * direction.y + direction.z * direction.z)
                     .sqrt();
-            if norm > 1e-12 && support.locked_dofs[2] {
+            if norm > 1e-12 {
                 let n = [direction.x / norm, direction.y / norm, direction.z / norm];
                 inclines.push((base, n));
             }
@@ -372,7 +372,7 @@ pub fn assemble_static(
             .filter(|((i, j), _)| i == j)
             .map(|(_, v)| v.abs())
             .fold(1.0e-9_f64, f64::max);
-        scale * 1.0e3
+        scale * 1.0e7
     };
     for (base, n) in &inclines {
         for i in 0..3 {
@@ -385,6 +385,13 @@ pub fn assemble_static(
 
     // --- Reduced (free) system: upper triangle for the Cholesky -----------
     let mut locked: Vec<bool> = locked_dofs(structure)?;
+    for (base, _) in &inclines {
+        for i in 0..3 {
+            if base + i < locked.len() {
+                locked[base + i] = false;
+            }
+        }
+    }
     // v1.7.0: 2D plane-frame mode constrains Uy (1), Rx (3), Rz (5).
     if structure.settings.plane_frame_2d {
         for node_index in 0..structure.nodes.len() {
@@ -700,6 +707,28 @@ pub(crate) fn case_response(
             *r -= rhs[i];
         } else {
             *r = 0.0;
+        }
+    }
+    if structure.settings.p_delta {
+        let axials = crate::p_delta::axial_from_displacements(structure, displacements);
+        if let Ok(elements) = crate::loads::build_elements(structure) {
+            for (b, d) in elements.iter().enumerate() {
+                let g = crate::buckling::geometric_stiffness_local(
+                    axials.get(b).copied().unwrap_or(0.0),
+                    d.frame.length,
+                );
+                let g = crate::stiffness::condensed_matrix_global(d, g);
+                let mut ug = nalgebra::SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
+                for (ld, &gd) in d.local_to_global.iter().enumerate() {
+                    ug[(ld, 0)] = displacements.get(gd).copied().unwrap_or(0.0);
+                }
+                let f = g * ug;
+                for (ld, &gd) in d.local_to_global.iter().enumerate() {
+                    if gd < locked.len() && locked[gd] {
+                        reactions[gd] += f[(ld, 0)];
+                    }
+                }
+            }
         }
     }
     // v1.7.0: inclined support reactions = penalty force along n.

@@ -20,11 +20,16 @@ export interface LicenseState {
   engineerName: string;
   checkerName: string;
   firmLogoDataUrl: string | null;
-  activateKey: (key: string, overridePublicKeyB64?: string, nowSeconds?: number) => Promise<{ ok: boolean; error?: string }>;
+  activateKey: (
+    key: string,
+    overridePublicKeyB64?: string,
+    nowSeconds?: number,
+  ) => Promise<{ ok: boolean; error?: string }>;
   resetToFree: () => void;
 }
 
-const DEFAULT_LICENSE_PUBLIC_KEY_B64 = "MCowBQYDK2VwAyEAkU5eSaBMPMxrl05VM2zNf9IJQ2BGnyVhNoeyp00J/fY=";
+const DEFAULT_LICENSE_PUBLIC_KEY_B64 =
+  "MCowBQYDK2VwAyEAkU5eSaBMPMxrl05VM2zNf9IJQ2BGnyVhNoeyp00J/fY=";
 const LICENSE_PREFIX = "RDM-PRO|";
 const ED25519_RAW_BYTES = 32;
 const ED25519_SIG_BYTES = 64;
@@ -53,11 +58,19 @@ export function parseCanonicalLicensePayload(payload: string): ParsedLicenseClai
   if (!payload.startsWith(LICENSE_PREFIX)) return null;
   const parts = payload.split("|");
   if (parts.length !== 6) return null;
-  const [, email, customerId, subscriptionId, issuedStr, expiresStr] = parts as [string, string, string, string, string, string];
+  const [, email, customerId, subscriptionId, issuedStr, expiresStr] = parts as [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
   const issuedAt = Number(issuedStr);
   const expiresAt = Number(expiresStr);
   if (!email || !customerId || !subscriptionId) return null;
-  if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt) || expiresAt <= issuedAt) return null;
+  if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt) || expiresAt <= issuedAt)
+    return null;
   return { email, customerId, subscriptionId, issuedAt, expiresAt };
 }
 
@@ -75,7 +88,10 @@ export function verifyCanonicalLicenseKey(
   const claims = parseCanonicalLicensePayload(payload);
   if (!claims) return { ok: false, error: "invalid-claims" };
   if (claims.expiresAt <= nowSeconds) return { ok: false, error: "license-expired" };
-  const configuredB64 = overridePublicKeyB64 ?? (import.meta.env?.VITE_LICENSE_PUBLIC_KEY_B64 as string | undefined) ?? DEFAULT_LICENSE_PUBLIC_KEY_B64;
+  const configuredB64 =
+    overridePublicKeyB64 ??
+    (import.meta.env?.VITE_LICENSE_PUBLIC_KEY_B64 as string | undefined) ??
+    DEFAULT_LICENSE_PUBLIC_KEY_B64;
   const pubBytes = extractRawEd25519PublicKey(configuredB64);
   if (!pubBytes) return { ok: false, error: "invalid-public-key" };
   try {
@@ -104,7 +120,16 @@ export const useLicenseStore = create<LicenseState>()(
         set({ tier: "pro", licenseKey: key.trim(), claims: res.claims });
         return { ok: true };
       },
-      resetToFree: () => set({ tier: "free", licenseKey: null, claims: null, firmName: "", engineerName: "", checkerName: "", firmLogoDataUrl: null }),
+      resetToFree: () =>
+        set({
+          tier: "free",
+          licenseKey: null,
+          claims: null,
+          firmName: "",
+          engineerName: "",
+          checkerName: "",
+          firmLogoDataUrl: null,
+        }),
     }),
     { name: "rdm-license" },
   ),

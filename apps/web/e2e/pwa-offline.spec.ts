@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test.use({ serviceWorkers: "allow" });
-
 /**
  * M5 (ARCHITECTURE.md section 18): PWA installable — service worker
  * precaches the app shell + WASM, and offline mode is verified for real.
@@ -50,13 +48,13 @@ test("offline reload serves the precached app shell", async ({ page, context, br
       { timeout: 30_000 },
     )
     .toBe("activated");
+  await page.evaluate(() => navigator.serviceWorker.ready);
   await page.goto("/loads");
+  await page.evaluate(() => navigator.serviceWorker.ready);
 
   await context.setOffline(true);
-  // Firefox aborts navigations that race the service worker (NS_BINDING_ABORTED).
-  await page.reload().catch(() =>
-    page.reload()
-      .catch(() => undefined),
+  await page.reload({ waitUntil: "domcontentloaded" }).catch(() =>
+    page.reload({ waitUntil: "domcontentloaded" }).catch(() => undefined),
   );
   await expect(page.getByRole("heading", { name: "Charges" })).toBeVisible({
     timeout: 15_000,

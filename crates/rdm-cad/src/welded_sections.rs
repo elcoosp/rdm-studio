@@ -223,12 +223,10 @@ pub fn welded_box_properties(
     let perimeter = 2.0 * ((spec.b - spec.t) + (spec.h - spec.t));
     let it = 4.0 * am * am * spec.t / perimeter;
     // MATH-114: closed-form plastic moduli of the rectangular box.
-    let wpl_y = (spec.b * spec.h.powi(2)
-        - (spec.b - 2.0 * spec.t) * (spec.h - 2.0 * spec.t).powi(2))
-        / 4.0;
-    let wpl_z = (spec.h * spec.b.powi(2)
-        - (spec.h - 2.0 * spec.t) * (spec.b - 2.0 * spec.t).powi(2))
-        / 4.0;
+    let wpl_y =
+        (spec.b * spec.h.powi(2) - (spec.b - 2.0 * spec.t) * (spec.h - 2.0 * spec.t).powi(2)) / 4.0;
+    let wpl_z =
+        (spec.h * spec.b.powi(2) - (spec.h - 2.0 * spec.t) * (spec.b - 2.0 * spec.t).powi(2)) / 4.0;
     Ok(SectionProperties {
         shape: SectionShape::RectangularHollow,
         a,

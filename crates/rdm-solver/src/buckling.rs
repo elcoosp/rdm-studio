@@ -532,7 +532,7 @@ fn spring_column_pencil(
         [36.0, 3.0 * seg, -36.0, 3.0 * seg],
         [3.0 * seg, 4.0 * seg * seg, -3.0 * seg, -seg * seg],
         [-36.0, -3.0 * seg, 36.0, -3.0 * seg],
-        [3.0 * seg, -seg * seg, 3.0 * seg, 4.0 * seg * seg],
+        [3.0 * seg, -seg * seg, -3.0 * seg, 4.0 * seg * seg],
     ];
     let scale_e = e * inertia / seg.powi(3);
     // The stability block carries the standard P/(30·L) factor (the

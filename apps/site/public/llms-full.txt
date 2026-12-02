@@ -1,0 +1,49 @@
+# RDM Studio — Full Capabilities & Route Map (for LLM crawlers)
+
+RDM Studio is a local-first 3D finite-element & Eurocode structural-engineering workstation, built as a Rust / WASM + React 19 / TypeScript polyglot monorepo. The marketing site (this host) is a statically prerendered Oxide app in four locales (fr default, en, de, es); the interactive studio and docs live on separate hosts.
+
+## Product summary
+- Local-first PWA: the Rust solver compiles to WASM and runs in the browser; projects are encrypted in IndexedDB; no engineering data is sent to any server. Offline-capable via service worker.
+- Licensing: 100% of the calculation engine is free and open source (MIT), no node/bar limits, no account. An optional "Branding Bureau d'Études" tier (€29/month) white-labels PDF/.docx deliverables; activation is Ed25519-signed, offline.
+
+## Solver & analysis
+- 3D Timoshenko beam solver, 6 DOF/node, sparse Cholesky (faer), Rust/WASM.
+- Static linear, second-order P-Δ (geometric stiffness [Ke + Kg(N)]·u = F), Euler linear buckling (λcr global), modal analysis f1..f6, spectral CQC/SRSS (EN 1998-1), non-linear pushover with plastic hinges.
+- Performance witnesses: 10k selection ≤ 20 ms, 10k hover ≤ 16 ms, 10k edit ≤ 16 ms, 1000-row paste ≤ 200 ms.
+- 2D plate & shell FEM: constrained Delaunay (CDT) mesher, CST membrane, DKT thin-plate bending (9 DOF), < 2% analytical Navier error.
+
+## Eurocodes (EN 1990 → 1999)
+- EN 1990: ULS/SLS combinations (6.10, 6.10a/b), action groups.
+- EN 1991: permanent, imposed, LM1 axle convoys with influence lines uz, wind EN 1991-1-4 (qp(z), cpe,10) 3D projection, snow EN 1991-1-3 (μ1/μ2).
+- EN 1993-1-1: steel classes 1–4, χy/χz/χLT, Nb,Rd, Mc,Rd, interaction 6.61/6.62 + C1, automatic sway classification §5.2.2 (αcr).
+- EN 1993-1-8: bolted joint studio (Mj,Rd, Vj,Rd, Sj,ini).
+- EN 1993-1-2: fire R30–R120. EN 1992 (concrete), EN 1995 (timber), EN 1998-1 (seismic), EN 1999 (aluminium 6061/6082-T6).
+- Traceability: every check shows the exact Eurocode clause, intermediate values (λ̄, χ, χLT, kyy/kyz, αcr, Sj,ini) and a CalcTrace; 49 analytical benchmarks run in-app.
+
+## CAD & modelling (M15–M22)
+- AutoCAD-style command line: coordinate entry @x,y,z, length-heading L<θ, double inclination L<θ<φ.
+- 12-mode snap v2 (node, midpoint, grid, intersection, etc.) with 3D reticle glyphs.
+- 8 parametric generators: Pratt, Howe, Warren, bow-string, duopitch portal, footbridge, mezzanine, RC frame.
+- Model Doctor: 15 defect families (confounded nodes, duplicate bars, redundant supports, orphan masses, unprofiled sections, …) + 1-click auto-repair, journaled in grouped undo.
+- Automated nomenclature (CSV/XLSX, solver-mass parity 1e-9), paint surface Am/V per profile, 3D center of gravity per level.
+- Composite cross-sections studio: Huygens-Steiner, plastic neutral axis ANP, σ(z) diagram. Pareto EC3 optimizer by groups.
+
+## Interchange & exports
+- Import: DXF v2 ($INSUNITS → m, layer→section wizard, block explosion, arc/circle chord flattening, skipped-entity report), IFC4 (point connections, curve members, I-shapes, materials, extruded-axis geometry), SAF JSON.
+- Export: DXF v2, IFC4, SAF, OpenSees, glTF, autonomous 3D HTML, Takumi vector PDF/A4 calculation note (embedded fonts), .docx, Ed25519-signed calculation note with SHA-256 model fingerprint.
+
+## Route map (24 localized routes)
+Homes: / , /en , /de , /es
+Legal: /legal , /en/legal , /de/legal , /es/legal
+IPE beam guide: /calcul-poutre-ipe , /en/ipe-beam-calculator , /de/ipe-traeger-berechnung , /es/calculo-viga-ipe
+Portal frame guide: /calcul-portique-eurocode-3 , /en/portal-frame-eurocode-3 , /de/rahmen-eurocode-3 , /es/portico-eurocode-3
+Naval cradle guide: /calcul-berceau-levage-naval , /en/naval-lifting-cradle , /de/hebetraverse-schiffbau , /es/cuna-izaje-naval
+Timber beam guide: /calcul-poutre-bois-eurocode-5 , /en/timber-beam-eurocode-5 , /de/holzbalken-eurocode-5 , /es/viga-madera-eurocode-5
+
+## Structured data
+Every route emits multi-schema JSON-LD: homes → SoftwareApplication + WebSite + Organization + FAQPage; guides → TechArticle + HowTo + FAQPage + BreadcrumbList; legal → WebPage + BreadcrumbList. Each page carries canonical + 5 hreflang alternates (fr, en, de, es, x-default) and localized Open Graph (og:image 1200×630, og:locale + og:locale:alternate, localized keywords).
+
+## Links
+- Studio app: https://rdm-studio-app.vercel.app/geometry
+- Documentation: https://rdm-studio-docs.vercel.app/
+- Source: https://github.com/elcoosp/rdm-studio

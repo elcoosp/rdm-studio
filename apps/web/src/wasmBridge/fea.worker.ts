@@ -7,6 +7,11 @@ import init, {
   vault_seal_with_params,
   beam_span_forces,
   buckling_analysis_json,
+  fire_check_json,
+  hall_template_json,
+  second_order_workflow_json,
+  select_purlin_json,
+  semi_rigid_sway_stiffness_json,
   build_combinations_v2_json,
   catalog_materials,
   catalog_section_properties,
@@ -200,6 +205,11 @@ export interface EngineCallRequest {
     | "generate_env_loads_json"
     | "optimize_sections_json"
     | "buckling_analysis_json"
+    | "second_order_workflow_json"
+    | "fire_check_json"
+    | "hall_template_json"
+    | "select_purlin_json"
+    | "semi_rigid_sway_stiffness_json"
     | "seismic_spectrum_json"
     | "seismic_modal_combine_json"
     | "export_bim"
@@ -546,6 +556,41 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
             (args[1] as number) ?? 4,
           );
           break;
+        case "fire_check_json":
+          result = fire_check_json(
+            args[0] as number,
+            args[1] as number,
+            args[2] as number,
+          );
+          break;
+        case "hall_template_json":
+          result = hall_template_json(
+            args[0] as number,
+            args[1] as number,
+            args[2] as number,
+            args[3] as number,
+          );
+          break;
+        case "select_purlin_json":
+          result = select_purlin_json(
+            args[0] as number,
+            args[1] as number,
+            args[2] as number,
+          );
+          break;
+        case "semi_rigid_sway_stiffness_json":
+          result = semi_rigid_sway_stiffness_json(
+            args[0] as number,
+            args[1] as number,
+            args[2] as number,
+          );
+          break;
+        case "buckling_analysis_json":
+          result = buckling_analysis_json(
+            serializeProjectForWasm(args[0]),
+            (args[1] as number) ?? 4,
+          );
+          break;
         case "seismic_spectrum_json":
           result = seismic_spectrum_json(
             args[0] as number,
@@ -721,10 +766,20 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           break;
         // M20 — calculation graph & BET note endpoints (JSON lane).
         case "trace_graph_json":
-          result = wb.parseWasmJson(unwrapWasm(trace_graph_json(serializeProjectForWasm(args[0]))), wb.isGraphDto, "trace_graph_json");
+          result = wb.parseWasmJson(
+            unwrapWasm(trace_graph_json(serializeProjectForWasm(args[0]))),
+            wb.isGraphDto,
+            "trace_graph_json",
+          );
           break;
         case "trace_member_graph":
-          result = wb.parseWasmJson(unwrapWasm(trace_member_graph(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0)), wb.isGraphDto, "trace_member_graph");
+          result = wb.parseWasmJson(
+            unwrapWasm(
+              trace_member_graph(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0),
+            ),
+            wb.isGraphDto,
+            "trace_member_graph",
+          );
           break;
         case "trace_why_chain":
           result = unwrapWasm(
@@ -776,7 +831,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
               typeof rawReq.project === "string" ? JSON.parse(rawReq.project) : rawReq.project,
             );
           }
-          result = wb.parseWasmJson(unwrapWasm(note_g9_audit(JSON.stringify(rawReq))), wb.isG9ViolationArray, "note_g9_audit");
+          result = wb.parseWasmJson(
+            unwrapWasm(note_g9_audit(JSON.stringify(rawReq))),
+            wb.isG9ViolationArray,
+            "note_g9_audit",
+          );
           break;
         }
         default:

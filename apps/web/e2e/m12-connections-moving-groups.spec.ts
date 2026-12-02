@@ -57,6 +57,8 @@ test("M12.3 member group Poteaux drives the grouped EC3 optimizer", async ({ pag
   await page.getByTestId(TEST_IDS.memberGroupCreate).click();
   await expect(page.getByTestId(TEST_IDS.memberGroupsPanel)).toContainText("Poteaux");
   // Grouped optimization: the modal shows ONE uniform-profile row per group.
+  await page.goto("/results");
+  await expect(page.getByTestId(TEST_IDS.kpiUtilization)).toBeVisible({ timeout: 20_000 });
   await page.goto("/results?modal=optim");
   const modal = page.getByTestId(TEST_IDS.optimizerModal);
   await expect(modal).toBeVisible({ timeout: 20_000 });

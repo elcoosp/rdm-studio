@@ -175,13 +175,16 @@ fn random_frame(rng: &mut Rng) -> Structure {
 
 fn write(out: &Path, name: &str, payload: &str) {
     let path = out.join(name);
+    // R5-ratified: CLI tool — a failed case-file write is a fatal dev-tool error; panic is the conventional CLI exit.
     fs::write(&path, payload).unwrap_or_else(|e| panic!("write {}: {e}", path.display()));
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    // R5-ratified: CLI default — absent numeric arg means 200 generated cases.
     let n_cases: usize = args.get(1).and_then(|v| v.parse().ok()).unwrap_or(200);
     let out = PathBuf::from(args.get(2).map_or("target/diff-cases", String::as_str));
+    // R5-ratified: CLI tool — fatal dev-tool error on mkdir failure.
     fs::create_dir_all(&out).unwrap_or_else(|e| panic!("mkdir {}: {e}", out.display()));
 
     let mut rng = Rng(0x5EED_2026_1129);
@@ -239,9 +242,11 @@ fn main() {
 
         let project_json = String::from_utf8(
             project
+                // R5-ratified: CLI tool — canonical JSON of a well-formed project cannot fail; panic is the dev-tool exit.
                 .to_canonical_json()
                 .unwrap_or_else(|e| panic!("canonical json: {e}")),
         )
+        // R5-ratified: CLI tool — the canonical JSON is ASCII-safe UTF-8; panic is the dev-tool exit.
         .unwrap_or_else(|e| panic!("utf8: {e}"));
         write(&out, &format!("case_{case:03}.project.json"), &project_json);
         write(

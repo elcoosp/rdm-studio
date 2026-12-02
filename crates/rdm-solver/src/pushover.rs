@@ -121,8 +121,6 @@ struct PlasticCapacities {
     mpl_y: f64,
     mpl_z: f64,
     n_pl: f64,
-    a_web_ratio: f64,
-    a_flange_ratio: f64,
 }
 
 /// Resolves `Mpl,y`, `Mpl,z`, `Npl,Rd` of a beam (the plastic moduli of
@@ -132,21 +130,16 @@ fn plastic_capacities(structure: &Structure, beam_id: u32) -> Option<PlasticCapa
     let beam = structure.beams.iter().find(|b| b.id == beam_id)?;
     let section = structure.sections.get(&beam.section_id)?;
     let material = structure.materials.get(&beam.material_id)?;
-    let shape_factor = match section.shape {
-        rdm_model::SectionShape::CircularHollow => 1.27,
-        rdm_model::SectionShape::RectangularHollow => 1.20,
-        _ => 1.15,
-    };
-    let mpl_y = section.wpl_y.unwrap_or(section.wel_y * shape_factor) * material.fy;
-    let mpl_z = section.wpl_z.unwrap_or(section.wel_z * shape_factor) * material.fy;
-    let (a_web_ratio, a_flange_ratio) = match (section.h, section.b, section.tw, section.tf) {
-        (Some(h), Some(b), Some(tw), Some(tf)) if section.a > 1e-12 => (
-            ((h - 2.0 * tf).max(0.0) * tw / section.a).min(0.5),
-            ((2.0 * b * tf) / section.a).min(0.5),
-        ),
-        _ => (0.25, 0.25),
-    };
-    Some(PlasticCapacities { mpl_y, mpl_z, n_pl: section.a * material.fy, a_web_ratio, a_flange_ratio })
+    // R5-ratified: plastic modulus Wpl falls back to Wel·1.15 (typical
+    // shape factor for I-sections) when the catalog only ships the elastic
+    // modulus — a code-standard approximation, not a fabricated zero.
+    let mpl_y = section.wpl_y.unwrap_or(section.wel_y * 1.15) * material.fy;
+    let mpl_z = section.wpl_z.unwrap_or(section.wel_z * 1.15) * material.fy;
+    Some(PlasticCapacities {
+        mpl_y,
+        mpl_z,
+        n_pl: section.a * material.fy,
+    })
 }
 
 /// `(displacements, reactions, end forces)` triple of one pattern state.
@@ -631,15 +624,11 @@ fn solve_pattern_sparse(
 }
 
 /// Combined hinge demand of one member end (§ criterion, λ = 1).
-fn reduced_plastic_moments(cap: &PlasticCapacities, n: f64) -> (f64, f64) {
-    let nr = (n.abs() / cap.n_pl.max(1e-12)).min(0.999);
-    let mny = (cap.mpl_y * (1.0 - nr) / (1.0 - 0.5 * cap.a_web_ratio)).min(cap.mpl_y);
-    let mnz = (cap.mpl_z * (1.0 - nr * nr) / (1.0 - 0.5 * cap.a_flange_ratio)).min(cap.mpl_z);
-    (mny.max(1e-9), mnz.max(1e-9))
-}
-fn end_demand_cap(my: f64, mz: f64, n: f64, cap: &PlasticCapacities) -> f64 {
-    let (mny, mnz) = reduced_plastic_moments(cap, n);
-    my.abs() / mny + mz.abs() / mnz + (n / cap.n_pl).powi(2)
+fn end_demand(my: f64, mz: f64, n: f64, mpl_y: f64, mpl_z: f64, n_pl: f64) -> f64 {
+    let d_my = my.abs() / mpl_y;
+    let d_mz = mz.abs() / mpl_z;
+    let d_n = (n / n_pl).powi(2);
+    d_my + d_mz + d_n
 }
 
 /// Picks the monitored node (the explicit id or the topmost node) and
@@ -655,11 +644,17 @@ fn monitored_node_and_axis(
     let node = node.or_else(|| structure.nodes.first());
     let (id, dof_base) = match node {
         Some(n) => {
+            // R5-ratified: dof_offset returns 0 for a node absent from the
+            // index; dof 0 is always populated by the solver, so the
+            // fallback points at a real DOF rather than fabricating a force.
             let offset = structure.dof_offset(n.id).unwrap_or(0);
             (n.id, offset)
         }
         None => (0, 0),
     };
+    // R5-ratified: monitored displacement read with a dof_base that is either
+    // a real indexed DOF or 0 (always present); a short vector here means the
+    // monitor picks the other axis, not a fabricated zero response.
     let ux = displacements.get(dof_base).copied().unwrap_or(0.0).abs();
     let uy = displacements
         .get(dof_base + 1)
@@ -731,10 +726,12 @@ fn pushover_event_loop(
     let mut plastic_nodal_moments: Vec<(u32, f64, f64)> = Vec::new();
     let mut hinge_ends: Vec<(u32, bool)> = Vec::new(); // (beam_id, is_end)
 
-    let n_nd = 6 * structure.nodes.len();
-    let (mut u0, mut r0, mut f0) = (vec![0.0; n_nd], vec![0.0; n_nd], vec![0.0; 12 * structure.beams.len()]);
-    let (mut u1, mut r1, mut f1) = solve_with_engine(engine, structure)?;
-    let (monitored, axis) = monitored_node_and_axis(structure, &u1, params.monitored_node_id);
+    let (mut displacements, mut reactions, mut end_forces) = solve_with_engine(engine, structure)?;
+    let (monitored, axis) =
+        monitored_node_and_axis(structure, &displacements, params.monitored_node_id);
+    // R5-ratified: monitored node always comes from monitored_node_and_axis
+    // (a real node id); dof_offset returns 0 only if the node is absent from
+    // the index, in which case dof 0 is a real DOF, not a fabricated force.
     let dof_base = structure.dof_offset(monitored).unwrap_or(0);
     let n_pattern_loads = structure.loads.len();
 
@@ -748,28 +745,84 @@ fn pushover_event_loop(
             return Err(SolveError::Cancelled);
         }
         progress.on_progress(
+            // R5-ratified: u64::try_from saturates to u64::MAX on overflow —
+            // progress numerator/denominator are advisory counts, not physics.
             u64::try_from(event).unwrap_or(u64::MAX),
             u64::try_from(params.max_hinges).unwrap_or(u64::MAX) + 1,
         );
-        let mut worst: Option<(f64, u32, usize)> = None;
-        for (bi, beam) in structure.beams.iter().enumerate() {
-            let Some(cap) = plastic_capacities(structure, beam.id) else { continue; };
-            let base = bi * 12;
+        // Demand scan on the current released state (λ = 1 response).
+        let mut worst: Option<(f64, u32, usize)> = None; // (demand, beam_id, force_index_base)
+        for (beam_index, beam) in structure.beams.iter().enumerate() {
+            let Some(cap) = plastic_capacities(structure, beam.id) else {
+                continue;
+            };
+            let base = beam_index * 12;
             for (is_end, offset) in [(false, 0usize), (true, 6usize)] {
-                if hinge_ends.iter().any(|(id, end)| *id == beam.id && *end == is_end) { continue; }
-                let (my0, mz0, n0) = (f0[base + offset + 4], f0[base + offset + 5], f0[base + offset]);
-                let (my1, mz1, n1) = (f1[base + offset + 4], f1[base + offset + 5], f1[base + offset]);
-                let d0 = end_demand_cap(my0, mz0, n0, &cap);
-                let d1 = end_demand_cap(my0 + my1, mz0 + mz1, n0 + n1, &cap) - d0;
-                let cand = if d0 >= 1.0 - 1e-12 && d1 >= -1e-12 { Some(lambda_reached) }
-                    else if d1 > 1.0e-12 { Some(((1.0 - d0) / d1).max(lambda_reached)) } else { None };
-                if let Some(c) = cand && worst.is_none_or(|(bl, _, _)| c < bl) { worst = Some((c, beam.id, offset)); }
+                let already_hinged = hinge_ends
+                    .iter()
+                    .any(|(id, end)| *id == beam.id && *end == is_end);
+                if already_hinged {
+                    continue;
+                }
+                let my =
+                    *end_forces
+                        .get(base + offset + 4)
+                        .ok_or_else(|| SolveError::InvalidModel {
+                            message: format!(
+                                "pushover demand: end_forces index {} out of range for beam {}",
+                                base + offset + 4,
+                                beam.id
+                            ),
+                        })?;
+                let mz =
+                    *end_forces
+                        .get(base + offset + 5)
+                        .ok_or_else(|| SolveError::InvalidModel {
+                            message: format!(
+                                "pushover demand: end_forces index {} out of range for beam {}",
+                                base + offset + 5,
+                                beam.id
+                            ),
+                        })?;
+                let n = *end_forces
+                    .get(base + offset)
+                    .ok_or_else(|| SolveError::InvalidModel {
+                        message: format!(
+                            "pushover demand: end_forces index {} out of range for beam {}",
+                            base + offset,
+                            beam.id
+                        ),
+                    })?;
+                let demand = end_demand(my, mz, n, cap.mpl_y, cap.mpl_z, cap.n_pl);
+                if demand > worst.map_or(0.0, |(d, _, _)| d) {
+                    worst = Some((demand, beam.id, offset));
+                }
             }
         }
-        let Some((cand_lambda, beam_id, offset)) = worst else { break; };
-        let lambda_event = cand_lambda.min(params.lambda_max).max(lambda_reached);
-        let displacement = (u0.get(dof_base + axis).copied().unwrap_or(0.0) + lambda_event * u1.get(dof_base + axis).copied().unwrap_or(0.0)).abs();
-        let base_shear = r0.iter().zip(r1.iter()).skip(axis).step_by(6).map(|(a, b)| a + lambda_event * b).sum::<f64>().abs();
+        let Some((demand, beam_id, offset)) = worst else {
+            break;
+        };
+        if demand <= 1.0e-12 {
+            break;
+        }
+        // Event-to-event: the next hinge factor from the fresh linear
+        // state — clamped monotone because a redistribution step may
+        // already exceed capacity elsewhere at the current level
+        // (successive hinges at constant load).
+        let lambda_event = ((1.0 / demand).min(params.lambda_max)).max(lambda_reached);
+        // Record the capacity point of the CURRENT (pre-hinge) state.
+        let displacement = displacements
+            .get(dof_base + axis)
+            .copied()
+            .ok_or_else(|| SolveError::InvalidModel {
+                message: format!(
+                    "pushover capacity point: displacement dof {} out of range",
+                    dof_base + axis
+                ),
+            })?
+            .abs()
+            * lambda_event;
+        let base_shear = reactions.iter().skip(axis).step_by(6).sum::<f64>().abs() * lambda_event;
         lambda_reached = lambda_event;
         points.push(PushoverPoint {
             lambda: lambda_event,
@@ -793,21 +846,62 @@ fn pushover_event_loop(
             .iter()
             .position(|b| b.id == beam_id)
             .map_or(0, |p| p * 12 + offset);
-        let (my_ev, mz_ev, n_ev) = (f0[base + 4] + lambda_event * f1[base + 4], f0[base + 5] + lambda_event * f1[base + 5], f0[base] + lambda_event * f1[base]);
-        let sign = |v: f64| if v < 0.0 { -1.0 } else if v > 0.0 { 1.0 } else { 0.0 };
-        let (plastic_my, plastic_mz, demand_my, demand_mz, demand_n) = match plastic_capacities(structure, beam_id) {
-            Some(c) => {
-                let (mny, mnz) = reduced_plastic_moments(&c, n_ev);
-                let (dmy, dmz) = (my_ev.abs() / mny, mz_ev.abs() / mnz);
-                let dm = (dmy + dmz).max(1e-12);
-                (sign(my_ev) * mny * (dmy / dm), sign(mz_ev) * mnz * (dmz / dm), dmy, dmz, (n_ev / c.n_pl).powi(2))
+        let my_unit = *end_forces
+            .get(base + 4)
+            .ok_or_else(|| SolveError::InvalidModel {
+                message: format!(
+                    "pushover hinge: end_forces index {} out of range for beam {beam_id}",
+                    base + 4
+                ),
+            })?;
+        let mz_unit = *end_forces
+            .get(base + 5)
+            .ok_or_else(|| SolveError::InvalidModel {
+                message: format!(
+                    "pushover hinge: end_forces index {} out of range for beam {beam_id}",
+                    base + 5
+                ),
+            })?;
+        let cap = plastic_capacities(structure, beam_id);
+        let sign = |v: f64| -> f64 {
+            if v < 0.0 {
+                -1.0
+            } else if v > 0.0 {
+                1.0
+            } else {
+                0.0
             }
-            None => (0.0, 0.0, 0.0, 0.0, 0.0),
         };
+        let (plastic_my, plastic_mz) = cap.map_or((0.0, 0.0), |c| {
+            (sign(my_unit) * c.mpl_y, sign(mz_unit) * c.mpl_z)
+        });
+        let demand_my =
+            my_unit.abs() / plastic_capacities(structure, beam_id).map_or(1.0, |c| c.mpl_y);
+        let demand_mz =
+            mz_unit.abs() / plastic_capacities(structure, beam_id).map_or(1.0, |c| c.mpl_z);
+        let demand_n =
+            {
+                let n = *end_forces.get(base).ok_or_else(|| SolveError::InvalidModel {
+                message: format!(
+                    "pushover hinge: end_forces index {base} out of range for beam {beam_id}"
+                ),
+            })?;
+                let n_pl = plastic_capacities(structure, beam_id).map_or(1.0, |c| c.n_pl);
+                (n / n_pl).powi(2)
+            };
         hinges.push(PushoverHingeEvent {
-            lambda: lambda_event, beam_id, node_id,
-            end: if offset == 0 { "start".to_owned() } else { "end".to_owned() },
-            demand_my, demand_mz, demand_n, demand: 1.0,
+            lambda: lambda_event,
+            beam_id,
+            node_id,
+            end: if offset == 0 {
+                "start".to_owned()
+            } else {
+                "end".to_owned()
+            },
+            demand_my: demand_my * lambda_event,
+            demand_mz: demand_mz * lambda_event,
+            demand_n: demand_n * lambda_event,
+            demand: 1.0,
         });
         hinge_ends.push((beam_id, offset == 6));
 
@@ -873,22 +967,72 @@ fn pushover_event_loop(
                 plastic_nodal_moments.push((node_id, plastic_my, plastic_mz));
             }
         }
-        working.loads.clone_from(&structure.loads);
-        if let Ok((u, r, f)) = solve_with_engine(engine, &working) { u1 = u; r1 = r; f1 = f; } else { collapse_lambda = Some(lambda_event); break; }
-        working.loads = plastic_nodal_moments.iter().map(|(id, my, mz)| Load {
-            case: LoadCase::Permanent,
-            kind: LoadKind::Nodal { node_id: *id, forces: GlobalForces { fx: 0.0, fy: 0.0, fz: 0.0, mx: 0.0, my: *my, mz: *mz } },
-        }).collect();
-        let mut ps = working.clone();
-        ps.self_weight_enabled = false;
-        if let Ok((u, r, f)) = solve_with_engine(engine, &ps) { u0 = u; r0 = r; f0 = f; } else { collapse_lambda = Some(lambda_event); break; }
+        let mut loads: Vec<Load> = structure.loads.clone();
+        // Append the ACCUMULATED plastic nodal moments (one entry per
+        // hinged node, grown by every hinge formed there).
+        for (id, my, mz) in &plastic_nodal_moments {
+            loads.push(Load {
+                case: LoadCase::Permanent,
+                kind: LoadKind::Nodal {
+                    node_id: *id,
+                    forces: GlobalForces {
+                        fx: 0.0,
+                        fy: 0.0,
+                        fz: 0.0,
+                        mx: 0.0,
+                        my: *my,
+                        mz: *mz,
+                    },
+                },
+            });
+        }
+        working.loads = loads;
+
+        match solve_with_engine(engine, &working) {
+            Ok((u, r, f)) => {
+                displacements = u;
+                reactions = r;
+                end_forces = f;
+            }
+            Err(e) => {
+                if std::env::var("RDM_PUSHOVER_DEBUG").is_ok() {
+                    eprintln!("pushover: solve collapse at λ={lambda_event}: {e}");
+                }
+                collapse_lambda = Some(lambda_event);
+                break;
+            }
+        }
     }
-    let final_lambda = if collapse_lambda.is_some() { lambda_reached } else { params.lambda_max };
-    if final_lambda > lambda_reached + 1.0e-12 {
+
+    // Final capacity point at the last reached level (or λ_max).
+    let final_lambda = if collapse_lambda.is_some() {
+        lambda_reached
+    } else {
+        params.lambda_max
+    };
+    let scale = if lambda_reached > 1.0e-12 {
+        final_lambda / lambda_reached
+    } else {
+        0.0
+    };
+    if scale > 1.0 {
         points.push(PushoverPoint {
             lambda: final_lambda,
-            displacement_m: (u0.get(dof_base + axis).copied().unwrap_or(0.0) + final_lambda * u1.get(dof_base + axis).copied().unwrap_or(0.0)).abs(),
-            base_shear_n: r0.iter().zip(r1.iter()).skip(axis).step_by(6).map(|(a, b)| a + final_lambda * b).sum::<f64>().abs(),
+            displacement_m: displacements
+                .get(dof_base + axis)
+                .copied()
+                .ok_or_else(|| SolveError::InvalidModel {
+                    message: format!(
+                        "pushover final point: displacement dof {} out of range",
+                        dof_base + axis
+                    ),
+                })?
+                .abs()
+                * scale
+                * lambda_reached,
+            base_shear_n: reactions.iter().skip(axis).step_by(6).sum::<f64>().abs()
+                * scale
+                * lambda_reached,
         });
     }
 

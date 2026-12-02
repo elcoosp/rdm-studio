@@ -1829,12 +1829,36 @@ fn infer_shape(elements: &[ElementMechanics]) -> SectionShape {
     }
     // Mixed built-ups: welded I-like when a web band + flange plates exist
     // and every element is axis-aligned (no oblique rotation).
+    // Additionally require symmetry about both principal axes.
     let has_web = elements.iter().any(|e| !e.horizontal);
     let has_flange = elements.iter().any(|e| e.horizontal);
     let axis_aligned = elements
         .iter()
         .all(|e| e.theta.sin().abs() < 1e-9 || e.theta.cos().abs() < 1e-9);
-    if has_web && has_flange && axis_aligned {
+    // Check if the composite section is symmetric (both y and z axes).
+    // A section is symmetric if for every element there's a mirrored counterpart.
+    let is_symmetric = if has_web && has_flange && axis_aligned {
+        // Check y-symmetry (flanges symmetric about y=0)
+        let y_sym = elements.iter().all(|e| {
+            elements.iter().any(|other| {
+                (other.centroid[0] + e.centroid[0]).abs() < 1e-9
+                    && other.horizontal == e.horizontal
+                    && (other.theta.abs() - e.theta.abs()).abs() < 1e-9
+            })
+        });
+        // Check z-symmetry (web/flanges symmetric about z=0)
+        let z_sym = elements.iter().all(|e| {
+            elements.iter().any(|other| {
+                (other.centroid[1] + e.centroid[1]).abs() < 1e-9
+                    && other.horizontal == e.horizontal
+                    && (other.theta.abs() - e.theta.abs()).abs() < 1e-9
+            })
+        });
+        y_sym && z_sym
+    } else {
+        false
+    };
+    if is_symmetric {
         return SectionShape::DoubleSymmetricI;
     }
     SectionShape::General
@@ -1854,7 +1878,7 @@ fn governing_dims(elements: &[ElementMechanics], y_g: f64, bounds: [f64; 4]) -> 
             match &element.tag {
                 ElementTag::Plate { thickness } => tw += *thickness,
                 ElementTag::Profile { dims, .. } => tw += dims[2],
-                ElementTag::Rhs { t, .. } => tw += 2.0 * t,
+                ElementTag::Rhs { t, .. } => tw += *t, // Web thickness is t, not 2*t
                 ElementTag::Chs { .. } => {}
             }
         }

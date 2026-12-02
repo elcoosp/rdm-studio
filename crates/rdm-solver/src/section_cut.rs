@@ -173,6 +173,8 @@ pub fn von_mises_grid(
 
 /// Outline rectangles `(y0, y1, z0, z1, vertical)` of the section shape.
 fn outline_rectangles(section: &SectionProperties) -> Vec<(f64, f64, f64, f64, bool)> {
+    // R5-ratified: visualization outline only; missing dims default to a
+    // 0.1 m stub so the cross-section sketch remains drawable. Not a force.
     let h = section.h.unwrap_or(0.1);
     let b = section.b.unwrap_or(0.1);
     let tw = section.tw.unwrap_or(0.01);

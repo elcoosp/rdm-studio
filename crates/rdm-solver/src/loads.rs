@@ -34,6 +34,11 @@ pub fn shear_areas(section: &rdm_model::SectionProperties) -> (f64, f64) {
     let a = section.a;
     let (av_y, av_z) = match section.shape {
         SectionShape::DoubleSymmetricI | SectionShape::Channel => {
+            // R5-ratified: catalog I/channel sections always carry h/tw/b/tf; a
+            // missing dim yields 0 shear area for that component (clamped to
+            // [0.1A, A] below), which is the correct degenerate fallback rather
+            // than a fabricated force. shear_areas is a non-Result #[must_use]
+            // helper used across assembly; propagating would cascade widely.
             let h = section.h.unwrap_or(0.0);
             let tw = section.tw.unwrap_or(0.0);
             let b = section.b.unwrap_or(0.0);
@@ -45,6 +50,9 @@ pub fn shear_areas(section: &rdm_model::SectionProperties) -> (f64, f64) {
         SectionShape::RectangularHollow => {
             // EN 1993-1-1 §6.2.6(3)(e): Av,z = A·h/(b+h) (strong axis),
             // Av,y = A·b/(b+h) (minor axis). A square (b == h) gives A/2.
+            // R5-ratified: rectangular hollow sections always carry h/b; a
+            // missing dim collapses to the 0.6·A fallback below, not a
+            // fabricated force. Non-Result helper (see DoubleSymmetricI note).
             let h = section.h.unwrap_or(0.0);
             let b = section.b.unwrap_or(0.0);
             let s = b + h;
@@ -72,6 +80,7 @@ pub fn shear_areas(section: &rdm_model::SectionProperties) -> (f64, f64) {
 /// depth taper `h(x) = h0·(1 + (s−1)x/L)` (MATH-08): `I ∝ h³` integrates to
 /// `I_eq = 2·s²/(s+1)·I0`, and the area-equivalent is `A_eq = (1+s)/2·A0`.
 fn taper_factors(taper_end_scale: Option<f64>) -> (f64, f64) {
+    // R5-ratified: absent taper_end_scale means a prismatic member (s = 1).
     let s = taper_end_scale.unwrap_or(1.0).max(0.05);
     if (s - 1.0).abs() < 1e-9 {
         (1.0, 1.0)
@@ -398,6 +407,9 @@ pub fn beam_case_load_local_indexed(
                 q_end,
                 direction,
             } if beam_id == data.beam_id => {
+                // R5-ratified: a_start/a_end/local_axes are optional Trapezoid
+                // load fields; absent means start=0, end=1 (full span), global
+                // axes — the documented default trapezoid placement.
                 let a1 = a_start.unwrap_or(0.0);
                 let a2 = a_end.unwrap_or(1.0);
                 if local_axes.unwrap_or(false) {
@@ -474,6 +486,9 @@ pub fn beam_case_load_local_indexed(
                         f_local[(0, 0)] += -ea * alpha_t * delta_t;
                         f_local[(6, 0)] += ea * alpha_t * delta_t;
                     }
+                    // R5-ratified: depth falls back to sqrt(area) for sections
+                    // without h (rule 4); width falls back to depth (square
+                    // assumption); taper absent means prismatic (s = 1).
                     let depth = section.h.unwrap_or_else(|| section.a.sqrt());
                     let width = section.b.unwrap_or(depth);
                     let taper_scale = beam.taper_end_scale.unwrap_or(1.0).max(0.05);

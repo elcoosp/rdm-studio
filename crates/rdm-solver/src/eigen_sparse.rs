@@ -1243,7 +1243,7 @@ mod tests {
     fn sturm_certificate_detects_a_deliberately_dropped_mode() {
         // Spectrum: 1.0, 2.0, 3.0, 4.0. Shift at 3.000001 should count 3 eigenvalues below.
         let (k, m) = spd_pencil_with_known_spectrum(&[1.0, 2.0, 3.0, 4.0]);
-        let n = count_eigenvalues_below(&k, &m, 4, 3.0 * 1.000001).unwrap();
+        let n = count_eigenvalues_below(&k, &m, 4, 3.0 * 1.000_001).unwrap();
         assert_eq!(n, 3);
     }
 }

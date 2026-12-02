@@ -300,6 +300,8 @@ pub fn buckling_analysis_with(
             return Err(BucklingError::Cancelled);
         }
         progress.on_progress(
+            // R5-ratified: u64::try_from saturates to u64::MAX on overflow;
+            // progress numerator/denominator are advisory counts, not physics.
             u64::try_from(mode_index - 1).unwrap_or(u64::MAX),
             u64::try_from(requested).unwrap_or(u64::MAX),
         );
@@ -552,6 +554,8 @@ fn spring_column_pencil(
             let b_u = dof_u(seg_index + 1);
             let b_r = dof_r(seg_index + 1);
             let map: [(usize, bool); 4] = [
+                // R5-ratified: usize::MAX is the documented "unconstrained
+                // DOF" sentinel for buckling segment endpoints.
                 (a_u.unwrap_or(usize::MAX), true),
                 (a_r, false),
                 (b_u.unwrap_or(usize::MAX), true),

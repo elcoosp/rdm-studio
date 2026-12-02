@@ -76,6 +76,9 @@ pub fn span_loads_local(
                 a_end,
                 local_axes,
             } if beam_id == data.beam_id => {
+                // R5-ratified: a_start/a_end/local_axes are optional Trapezoid
+                // fields; absent means start=0, end=1, global axes (full-span
+                // default placement), not a fabricated force.
                 let a1 = a_start.unwrap_or(0.0);
                 let a2 = a_end.unwrap_or(1.0);
                 let is_local = local_axes.unwrap_or(false);
@@ -313,6 +316,8 @@ fn particular_part(
             cuts.push(a);
         }
     }
+    // R5-ratified: partial_cmp returns None only for NaN; treating NaN as
+    // Equal keeps the cut-coordinate sort total and stable (math identity).
     cuts.sort_by(|p, q| p.partial_cmp(q).unwrap_or(std::cmp::Ordering::Equal));
     cuts.dedup_by(|p, q| (*p - *q).abs() < 1e-12);
 

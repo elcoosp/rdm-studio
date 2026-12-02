@@ -86,12 +86,15 @@ export const studioLinks = {
     buildStudioUrl({ baseUrl, step: "geometry", template, lang }),
 
   /** Open at results step with specific combination and scale */
-  results: (baseUrl: string, options: {
-    combo?: string;
-    scale?: "ec3" | "svm" | "auto";
-    sls?: 200 | 250 | 300;
-    lang?: SiteLocale;
-  }) => buildStudioUrl({ baseUrl, step: "results", ...options }),
+  results: (
+    baseUrl: string,
+    options: {
+      combo?: string;
+      scale?: "ec3" | "svm" | "auto";
+      sls?: 200 | 250 | 300;
+      lang?: SiteLocale;
+    },
+  ) => buildStudioUrl({ baseUrl, step: "results", ...options }),
 
   /** Open report with shared case ID */
   report: (baseUrl: string, caseId: string, lang: SiteLocale = "fr") =>

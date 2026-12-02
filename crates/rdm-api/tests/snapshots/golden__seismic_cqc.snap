@@ -1,6 +1,5 @@
 ---
 source: crates/rdm-api/tests/golden.rs
-assertion_line: 18
 expression: value
 ---
 {
@@ -13,14 +12,14 @@ expression: value
   "modes": [
     {
       "frequency_hz": 9.152901582,
-      "mass_ratio": 0.000000000000000000000000009788510243,
+      "mass_ratio": 9.788510243e-27,
       "mode_index": 1.0,
       "period_s": 0.1092549713,
       "spectral_g": 0.5231374283
     },
     {
       "frequency_hz": 13.06737754,
-      "mass_ratio": 0.000000000000000000001253066897,
+      "mass_ratio": 1.253066897e-21,
       "mode_index": 2.0,
       "period_s": 0.07652644895,
       "spectral_g": 0.4413161224
@@ -41,14 +40,14 @@ expression: value
     },
     {
       "frequency_hz": 172.1028118,
-      "mass_ratio": 0.00000000000000000000000002364582672,
+      "mass_ratio": 2.364582672e-26,
       "mode_index": 5.0,
       "period_s": 0.005810480313,
       "spectral_g": 0.2645262008
     },
     {
       "frequency_hz": 205.6628601,
-      "mass_ratio": 0.0000000000000000000000003538035361,
+      "mass_ratio": 3.538035361e-25,
       "mode_index": 6.0,
       "period_s": 0.004862326622,
       "spectral_g": 0.2621558166

@@ -19,7 +19,7 @@ expression: value
   ],
   [
     "ULS",
-    "6.10a: 1.35G + 1.50Q",
+    "6.10a: 1.35G + 1.05Q",
     [
       [
         "G",
@@ -27,7 +27,7 @@ expression: value
       ],
       [
         "Q",
-        1.5
+        1.05
       ]
     ]
   ],
@@ -37,7 +37,7 @@ expression: value
     [
       [
         "G",
-        1.15
+        1.1475
       ],
       [
         "Q",

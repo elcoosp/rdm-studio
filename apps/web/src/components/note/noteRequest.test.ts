@@ -177,7 +177,15 @@ describe("superposeReactions (M20.24)", () => {
     }) as unknown as SolveReport;
 
   it("superposes the engine multipliers per support", () => {
-    const rows = superposeReactions(project(), report(), [["G", 1.35], ["Q", 1.5]], "ELU");
+    const rows = superposeReactions(
+      project(),
+      report(),
+      [
+        ["G", 1.35],
+        ["Q", 1.5],
+      ],
+      "ELU",
+    );
     expect(rows).toHaveLength(1);
     expect(rows[0]?.key).toBe("N1/ELU");
     // 1.35 × 42 kN + 1.50 × 10 kN = 71.7 kN.

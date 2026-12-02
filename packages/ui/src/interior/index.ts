@@ -9,3 +9,4 @@ export * from "./StatusBadge";
 export * from "./ExpandablePanel";
 export * from "./NumberFlowValue";
 export * from "./studio";
+export * from "./PropertyRow";

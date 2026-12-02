@@ -20,7 +20,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Relaxed;
 
-use rdm_api::support::{ApiFault, ApiFaultKind, ApiResult};
+use rdm_api::support::{ApiFault, ApiResult};
 use rdm_solver::progress::CancelToken;
 use rdm_solver::progress::ProgressSink;
 use serde_json::Value;
@@ -888,6 +888,7 @@ fn total_memory_mib() -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rdm_api::support::ApiFaultKind;
     use serde_json::json;
 
     fn sample_project() -> String {

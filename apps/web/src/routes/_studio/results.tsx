@@ -246,7 +246,7 @@ function ResultsPage() {
     }
     let cancelled = false;
     void feaClient
-      .solveSurface({ surfaces })
+      .solveSurface({ surfaces, structure: project.structure })
       .then((result) => {
         if (!cancelled) {
           setSurfaceResult({

@@ -83,14 +83,17 @@ export function renderBetBody(
   );
   const allOk = maxEta <= 1.0;
 
-  const freeText = (id: string): string =>
-    (req.free_texts ?? [])
-      .filter((ft) => ft.chapter === id && ft.text.trim() !== "")
-      .map(
-        (ft) =>
-          `<div style="padding: 4px 10px; border-left: 2px solid #94A3B8; background: #F8FAFC; font-size: 9.5px; color: #334155;">${esc(ft.text)}</div>`,
-      )
+  const freeText = (id: string): string => {
+    const raw = req.free_texts as unknown;
+    const entries: string[] = Array.isArray(raw)
+      ? raw.filter((ft) => ft && ft.chapter === id && typeof ft.text === "string" && ft.text.trim() !== "").map((ft) => ft.text)
+      : raw && typeof raw === "object" && typeof (raw as Record<string, unknown>)[id] === "string" && String((raw as Record<string, unknown>)[id]).trim() !== ""
+        ? [String((raw as Record<string, unknown>)[id])]
+        : [];
+    return entries
+      .map((txt) => `<div style="padding: 4px 10px; border-left: 2px solid #94A3B8; background: #F8FAFC; font-size: 9.5px; color: #334155;">${esc(txt)}</div>`)
       .join("");
+  };
 
   const enabled =
     req.layout?.chapters && req.layout.chapters.length > 0

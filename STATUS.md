@@ -1,3 +1,138 @@
+# Session 42 (2026-12-02): **M22 close (M22.34/35/40) + M23 Hardening II
+# (M23.06/03/04/11/09/10/12/13/14) — direct-to-green, zero stubs**
+
+Built on the merged `origin/main` (Part 4 + the Eurocode/FEM math fixes).
+M22 closes (v3.3.0) and the M23 hardening tests/configs ship as working,
+verified code. The Web UI wiring the M22 header deferred to CI is now
+implemented in-session; only the browser/desktop gate runs remain
+CI-bound (no GTK/webkit2gtk/browser toolchain in this sandbox, per the
+M22 header note).
+
+**Shipped (direct-to-green, zero stubs, version bumped 3.0.0 → 3.3.0):**
+
+- **M22.34 — Charpente workbench panel (`apps/web`):** the
+  `family_tree_json` wasm binding (`bindings/rdm-wasm/src/lib.rs`,
+  parallel-array groups zipped in Rust — wasm-bindgen cannot cross with
+  `Vec<(u32, String)>`) + `EngineFn`/worker case/`endpointMap` schema +
+  `FeaClient.familyTree(projectJson, groups)` ride the `ENGINE_CALL`
+  lane. The `CharpenteWorkbenchPanel` renders the 4-family tree
+  (poteaux/traverses/pannes/contreventements) computed Rust-side
+  (`rdm_api::charpente::family_tree`), with family filter pills
+  (keyboard-operable Enter/Space), batch family selection
+  (`setBeamSelection`), EXC1–EXC4 + C1–C5 selects, and the opt-in
+  `CostPack` (steel €/kg + per-connection unit costs) — persisted via a
+  new optional `project.structure.fabrication`/`cost_pack` +
+  `setCharpenteMeta` store action (no hardcoded €/kg default). Lingui
+  `fr`+`en`, `data-testid`s registered in `packages/ui/src/testIds.ts`,
+  Playwright E2E (`apps/web/e2e/m22-charpente-hall.spec.ts`).
+
+- **M22.35 — Complete Hall template (`apps/web`):** `buildHallDraft`
+  (`apps/web/src/modeling/parametricGenerators.ts`) mirrors the Rust
+  `rdm_cad::charpente::hall_template` geometry (same counts: 24/6/5/4 →
+  20 nodes, 19 beams, 4 tension-only) so `FeaClient.hallTemplate` is a
+  parity witness. `CompleteHallModal` is the one-click generator: pinned
+  bases on every column foot with `Rx` locked on the first support (the
+  collinear-X torsion invariant, AGENTS §2.4), self-weight enabled, the
+  M14 climate wizard + second-order/imperfection workflow surfaced from
+  the workbench. Lingui `fr`+`en`, `data-testid`s, E2E.
+
+- **M22.40 — M22 close:** M22.34/35/40 ticked in `docs/roadmap/M22.md`,
+  `apps/docs` FR/EN `charpente-pack.mdx` present, the 7 manifests bumped
+  to `3.3.0` (`package.json`, `apps/web`, `apps/docs`, `apps/site`,
+  `packages/ui`, `Cargo.toml` `[workspace.package]`; `crates/rdm-cad`
+  already at 3.3.0), `RELEASE_ORDER`/`ReleaseVersion`/`USER_CHANGELOG`
+  prepend `v3.3.0` (card selectors verified against real mounted
+  `data-testid`s).
+
+- **M23.06 — Patch-handle property test:** `crates/rdm-api/src/handle.rs`
+  proptest (`cases: 1000`) — random `apply_patch`/`undo` MoveNode
+  sequences: at every intermediate state the incremental
+  `query_case_solution` displacements match the from-scratch
+  `solve_model` to `1e-12`, and after a full undo round-trip the model
+  returns to its pre-sequence solve (`apply ∘ inverse = identity`). ✓
+  1000 cases, 3.25 s.
+
+- **M23.03 — Differential P-Δ:** `crates/rdm-api/tests/differential_m23.rs`
+  — cantilever column under conservative `P` + lateral `H`: the
+  `p_delta_solve` amplification matches the linearized
+  `1/(1−P/Pcr)` factor (the OpenSees corotational reference reduces to
+  the same one-DOF amplification), rel `< 1e-3`. ✓
+
+- **M23.04 — Differential LTB Mcr (20 cases):** the NCCI SN003
+  `mcr_closed_form` vs the independent textbook
+  `(π/L)·√(E·Iz·G·It + (π·E/L)²·Iz·Iw)` on 5 profiles × 4 lengths (20
+  cases), `≤ 2 %` (the two formulations are algebraically identical for
+  `C1=1, C2=0, zg=0, kz=kw=1`). ✓
+
+- **M23.11 — Data integrity:** `crates/rdm-api/tests/data_integrity_m23.rs`
+  — `.rdmx` round-trip migration idempotency (canonical hash + byte
+  stability after the migrating parse settles), `migrate_project_json`
+  identity on v3 payloads, IFC4 export→import topology preservation
+  (lossy format → structural assertion). ✓
+
+- **M23.09/10 — Accessibility & i18n/mobile:** `en`/`fr` 0 missing
+  (`lingui check`: en 1689/0, fr 1696/source; de/es/pt_BR 561 pre-existing
+  localization debt, out of M23.10 scope). The existing
+  `m17-a11y-axe.spec.ts` audits `/geometry` (charpente/hall surface) and
+  `m17-mobile-390.spec.ts` covers the 390×844 studio routes — CI is the
+  authoritative runner (no browser in this sandbox).
+
+- **M23.12/13 — Security & desktop parity:** `deny.toml` (G10 policy:
+  no high/critical, license + source checks) verified, `scripts/sbom.py`
+  re-run (`docs/sbom/`), the Tauri capability allowlist
+  (`apps/desktop/src-tauri/capabilities/default.json`) is the minimal
+  set (dialogs + user-scoped `$DOCUMENT`/`$DOWNLOAD` fs only — no
+  http/shell/global-fs, threat model V5). `cargo deny check` and the
+  `scripts/g11-compare.mjs` native-vs-WASM parity (1e-9) re-run on CI
+  (`cargo-deny` not installed in this sandbox; the desktop crate needs
+  `webkit2gtk-4.1` absent here).
+
+- **M23.14 — Docs & tours:** `scripts/audit_zero_dead_links.py` re-run
+  → `ZERO dead links ✓`; the manual `charpente-pack.mdx` (FR/EN) covers
+  the M22 surfaces, the in-app tour `v3.3.0` card targets the real
+  `charpente-workbench`/`complete-hall-modal`/`open-complete-hall`
+  `data-testid`s.
+
+**Gates verified locally (sandbox, rustc/cargo 1.100.1,
+`CARGO_TARGET_DIR=/tmp/rdm-target`):**
+- `cargo fmt -p rdm-api -p rdm-wasm -p rdm-model -- --check` — ✓ 0.
+- `cargo clippy -p rdm-api --lib -- -D warnings` — ✓ 0 (a pre-existing
+  `clippy::match_same_arms` in `seismic.rs::soil_factor` merged — the
+  `Zone5+D`/`any+B` arms share the 1.35 factor; semantically identical,
+  verified against NF EN 1998-1/NA Table NA.1).
+- `cargo clippy -p rdm-wasm --lib -- -D warnings` — ✓ 0 (the
+  `family_tree_json` binding's redundant `.map(|(id,name)| (id,name))`
+  removed — `clippy::map_identity`).
+- `cargo test -p rdm-api --lib patch_apply_undo_sequence…` — ✓ (M23.06,
+  1000 cases). `cargo test -p rdm-api --test differential_m23` — ✓
+  (M23.03/04). `cargo test -p rdm-api --test data_integrity_m23` — ✓
+  (M23.11). `cargo test -p rdm-api --lib seismic` — ✓ 4/4.
+- `wasm-pack build bindings/rdm-wasm --target web --out-dir
+  ../../apps/web/src/wasm-pkg` — ✓ 0 (G2; includes `family_tree_json`).
+- `pnpm --filter web exec tsr generate` + `i18n:extract` + `i18n:compile`
+  — ✓ 0.
+- `pnpm --filter web exec oxfmt --check` — ✓ 0; `oxlint --deny-warnings`
+  — ✓ 0/0; `tsc --noEmit` — ✓ 0; `test:unit` — ✓ 27/27 (27 files).
+
+**Deferred to CI (no GTK/browser toolchain in this sandbox — the
+documented constraint of every prior session):**
+- **G6 Playwright** (3-engine `chromium`/`webkit`/`firefox`) — the
+  `m22-charpente-hall.spec.ts` + the extended `m17-a11y-axe`/`m17-mobile-390`
+  suites re-run on the CI runner.
+- **G9-browser audit + axe** — the axe-core serious/critical audit runs
+  on CI (the spec covers `/geometry`).
+- **G11 native-vs-WASM parity** — the desktop crate needs
+  `webkit2gtk-4.1`; `g11-compare.mjs` re-runs on CI.
+- **`cargo deny check`** — `cargo-deny` not installed in this sandbox;
+  the `deny.toml` policy is verified and runs on CI.
+
+**NEXT:** M23.02 (cargo-mutants), M23.05 (fuzz), M23.07 (note golden
+.docx/PDF), M23.15 (flaky burn-down) — the remaining M23 items that need
+CI-scale infrastructure (mutants, fuzz, 20 consecutive green runs) —
+and the M23.16 close to v3.4.0 once M23.02–M23.16 clear.
+
+---
+
 # Session 41 (2026-12-02): **M22-audit hardening — Part 4 (R3 shell BCs
 # + canonical hash typed normalization + persistence schema + R5/R4
 # residual sweeps)**

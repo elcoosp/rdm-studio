@@ -661,6 +661,14 @@ export function WireframeMesh({ size = 22, ...props }: IconProps) {
 // WORKFLOW ICONS (Step Navigation)
 // ============================================================
 
+export function IconPlay({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <path d="M7 5l12 7-12 7z" />
+    </Svg>
+  );
+}
+
 export function IconPlus({ size = 22, ...props }: IconProps) {
   return (
     <Svg size={size} {...props}>
@@ -785,6 +793,7 @@ export const engineeringIcons = {
   VolumetricMesh,
   WireframeMesh,
   // Workflow
+  IconPlay,
   IconPlus,
   IconTrash,
   IconFrame,

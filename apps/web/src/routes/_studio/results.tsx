@@ -272,9 +272,14 @@ function ResultsPage() {
   }, [project.structure.surfaces]);
 
   const combinations = report?.combinations ?? [];
-  const viewKey = search.combo ?? "SLS:0";
+  const defaultComboKey = useMemo(() => {
+    const slsIdx = combinations.findIndex((c) => c.kind === "SLS");
+    if (slsIdx >= 0) return `SLS:${slsIdx}`;
+    return combinations.length > 0 ? `${combinations[0]!.kind}:0` : "SLS:0";
+  }, [combinations]);
+  const viewKey = search.combo ?? defaultComboKey;
   const setViewKey = (next: string) => {
-    updateSearch((prev) => ({ ...prev, combo: next === "SLS:0" ? undefined : next }));
+    updateSearch((prev) => ({ ...prev, combo: next === defaultComboKey ? undefined : next }));
   };
   // M10.5 (EN 1990 envelopes): the Min/Max envelope engine runs in the
   // worker lane on demand — only when an `ENV:ULS` / `ENV:SLS` view is
@@ -508,6 +513,10 @@ function ResultsPage() {
   const selectedCombo = useMemo(() => {
     const [kindPart, indexPart] = viewKey.split(":");
     const index = Number(indexPart ?? 0);
+    const byGlobal = combinations[index];
+    if (byGlobal !== undefined && byGlobal.kind === kindPart) {
+      return byGlobal;
+    }
     const matches = combinations.filter((c) => c.kind === kindPart);
     return matches[index] ?? sls ?? combinations[0];
   }, [viewKey, combinations, sls]);

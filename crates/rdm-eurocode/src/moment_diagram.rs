@@ -140,7 +140,9 @@ pub fn c1_from_diagram(
             let fj = f64::from(j as u32 + 1);
             let mut acc = 0.0;
             for (x, w) in nodes.iter().zip(&weights) {
-                acc += w * sample(*x) * (fi * std::f64::consts::PI * x / l).sin()
+                acc += w
+                    * sample(*x)
+                    * (fi * std::f64::consts::PI * x / l).sin()
                     * (fj * std::f64::consts::PI * x / l).sin();
             }
             *s_ij = acc;
@@ -329,9 +331,21 @@ mod tests {
             assert_relative_eq!(modal, table, epsilon = 0.25 * table.abs());
         }
         // And the direct helper reproduces the anchors exactly.
-        assert_abs_diff_eq!(crate::interaction::c1_from_moment_ratio(0.0), 1.77, epsilon = 1e-12);
-        assert_abs_diff_eq!(crate::interaction::c1_from_moment_ratio(-1.0), 2.578, epsilon = 1e-12);
-        assert_abs_diff_eq!(crate::interaction::c1_from_moment_ratio(1.0), 1.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(
+            crate::interaction::c1_from_moment_ratio(0.0),
+            1.77,
+            epsilon = 1e-12
+        );
+        assert_abs_diff_eq!(
+            crate::interaction::c1_from_moment_ratio(-1.0),
+            2.578,
+            epsilon = 1e-12
+        );
+        assert_abs_diff_eq!(
+            crate::interaction::c1_from_moment_ratio(1.0),
+            1.0,
+            epsilon = 1e-12
+        );
     }
 
     #[test]

@@ -19,8 +19,7 @@ test("combobox searches and applies profiles to the selected beam", async ({ pag
   const option = page.getByRole("option", { name: /IPE 300/ }).first();
   await expect(option).toBeVisible();
   await option.click();
-  await page.waitForTimeout(500);
-  // The beam table reflects the immediate application — section cell shows the new designation.
+// The beam table reflects the immediate application — section cell shows the new designation.
   await expect(page.getByText("IPE 300").first()).toBeVisible();
 });
 
@@ -56,15 +55,12 @@ test("the 8-step tour steps across all five routes", async ({ page }) => {
   const next = page.locator(".driver-popover-rdm .driver-popover-next-btn");
   for (let i = 0; i < 4; i++) {
     await next.click();
-    await page.waitForTimeout(400);
-  }
-  await page.waitForTimeout(600);
-  expect(["/supports", "/loads", "/results", "/report", "/geometry"]).toContain(
+}
+expect(["/supports", "/loads", "/results", "/report", "/geometry"]).toContain(
     new URL(page.url()).pathname,
   );
   // Close the tour and confirm persistence.
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(300);
 });
 
 test("step 5 renders reactions Σ and the sha-256 fingerprint", async ({ page }) => {

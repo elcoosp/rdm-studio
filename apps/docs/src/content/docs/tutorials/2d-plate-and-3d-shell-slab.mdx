@@ -13,17 +13,13 @@ This tutorial covers RDM Studio's two surface-mechanics engines: the **3D shell 
 ## Part A — 3D concrete floor slab (MITC4 shells)
 
 1. Load the **Portal frame** template, switch to the **Surface** tool and outline a bay between two frames.
-
 2. Assign a `200 mm` `C30/37` slab (`E = 31.5 GPa`, `ν = 0.2`) with a `0.5 m` mesh; the mesher lays MITC4 quads (4-node shells with the MITC4 shear-locking relief) and triangulates leftover borders.
-
 3. Apply a `4.5 kN/m²` surface load (`Q`) plus `1.5 kN/m²` finishes (`G`), then **Calculer**.
-
 4. Open the **Coques & dalles** lens on Step 4: the reinforcement readout converts the shell moments into **Wood–Armer** design moments
 
    $`m_{x,t} = m_x + |m_{xy}|,\qquad m_{y,t} = m_y + |m_{xy}|`$
 
    (and the `b` bottom pair with the opposite sign), the ASCE-secured standard for splitting `(m_x, m_y, m_xy)` into top/bottom rebar demands in each direction.
-
 5. Peak deflections and von Mises maps ride the same envelope machinery as the beams — the slab participates in the 3D P-Δ and seismic mass automatically.
 
 <DocMedia id="report-docx-export-flow" type="video" />

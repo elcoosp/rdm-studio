@@ -206,9 +206,17 @@ pub fn rotate_about_axis(p: [f64; 3], origin: [f64; 3], axis: [f64; 3], angle: f
     ]
 }
 
-/// Mirrors `p` across the plane through `point` with unit normal `n`.
+/// Mirrors `p` across the plane through `point` with normal `n` (normalized
+/// internally, MATH-119).
 #[must_use]
 pub fn mirror_point(p: [f64; 3], point: [f64; 3], n: [f64; 3]) -> [f64; 3] {
+    let n = {
+        let l = dot(n, n).sqrt();
+        if l < 1e-12 {
+            return p;
+        }
+        [n[0] / l, n[1] / l, n[2] / l]
+    };
     let rel = [p[0] - point[0], p[1] - point[1], p[2] - point[2]];
     let d = dot(rel, n);
     [
@@ -305,5 +313,22 @@ mod tests {
             [1.0, 0.0, 0.0]
         )
         .is_none());
+    }
+
+    // MATH-119: a non-unit axis/normal is normalized internally.
+    #[test]
+    fn non_unit_axis_and_normal_are_normalized() {
+        let rotated = rotate_about_axis(
+            [1.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0],
+            [0.0, 0.0, 2.0],
+            90f64.to_radians(),
+        );
+        assert_abs_diff_eq!(rotated[0], 0.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(rotated[1], 1.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(rotated[2], 0.0, epsilon = 1e-12);
+        let mirrored = mirror_point([3.0, 1.0, 2.0], [0.0, 0.0, 0.0], [5.0, 0.0, 0.0]);
+        assert_abs_diff_eq!(mirrored[0], -3.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(mirrored[1], 1.0, epsilon = 1e-12);
     }
 }

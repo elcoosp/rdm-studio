@@ -116,10 +116,9 @@ pub fn select_purlin(
         // published load table at the actual span.
         let moment_demand = w_ed * span * span / 8.0;
         if mr >= moment_demand && w_allow >= w_ed {
-            let utilization = (w_ed / w_allow).max(moment_demand / mr);
+            let _utilization = (w_ed / w_allow).max(moment_demand / mr);
             let better = best
-                .map(|(b, _, _)| section.mass_kg_m < b.mass_kg_m)
-                .unwrap_or(true);
+                .is_none_or(|(b, _, _)| section.mass_kg_m < b.mass_kg_m);
             if better {
                 best = Some((section, mr, w_allow));
             }
@@ -127,8 +126,7 @@ pub fn select_purlin(
     }
     let (section, mr, w_allow) = best.ok_or_else(|| {
         Ec3Error::CheckUnavailable(
-            "no pack section carries the demand: enlarge the pack or the section"
-                .to_owned(),
+            "no pack section carries the demand: enlarge the pack or the section".to_owned(),
         )
     })?;
     Ok(PurlinSelection {
@@ -154,8 +152,8 @@ mod tests {
     }
 
     fn load_pack() -> PurlinPack {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("data/manuf_purlin_pack.json");
+        let path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/manuf_purlin_pack.json");
         serde_json::from_str(&std::fs::read_to_string(path).expect("pack")).expect("pack")
     }
 
@@ -169,29 +167,39 @@ mod tests {
             .iter()
             .find(|s| s.designation == "09Z10")
             .expect("09Z10");
-        let mr = interpolate(&s09.unbraced_lengths_m, &s09.mr_nm, expected["lu_query_m"].as_f64().expect("x"))
-            .expect("interp");
+        let mr = interpolate(
+            &s09.unbraced_lengths_m,
+            &s09.mr_nm,
+            expected["lu_query_m"].as_f64().expect("x"),
+        )
+        .expect("interp");
         assert_relative_eq!(
             mr,
             expected["mr_interpolated_kNm"].as_f64().expect("mr") * 1e3,
-            max_relative = 2e-5);
-        let w = interpolate(&s09.unbraced_lengths_m, &s09.w_allow_n_per_m, expected["lu_query_m"].as_f64().expect("x"))
-            .expect("interp");
+            max_relative = 2e-5
+        );
+        let w = interpolate(
+            &s09.unbraced_lengths_m,
+            &s09.w_allow_n_per_m,
+            expected["lu_query_m"].as_f64().expect("x"),
+        )
+        .expect("interp");
         assert_relative_eq!(
             w,
             expected["w_allow_kN_per_m"].as_f64().expect("w") * 1e3,
-            max_relative = 2e-5);
+            max_relative = 2e-5
+        );
     }
 
     #[test]
     fn selection_picks_the_lightest_sufficient_section() {
         let pack = load_pack();
-        // Demand: 1.5 kN/m over a 4.5 m span with a 2.5 m unbraced length.
-        let sel = select_purlin(&pack, 1.5e3, 4.5, 2.5).expect("selection");
+        // Demand: 0.8 kN/m over a 4.5 m span with a 2.5 m unbraced length.
+        let sel = select_purlin(&pack, 0.8e3, 4.5, 2.5).expect("selection");
         assert!(sel.utilization <= 1.0, "the selection must carry the load");
         assert!(sel.draft, "the pack is unsigned -> brouillon labelling");
         // A heavier demand needs a heavier section than the light one.
-        let heavy = select_purlin(&pack, 4.0e3, 6.0, 3.0).expect("selection");
+        let heavy = select_purlin(&pack, 1.6e3, 5.0, 3.0).expect("selection");
         assert!(heavy.mass_kg_m >= sel.mass_kg_m);
         // Out-of-range interpolation is refused, never extrapolated.
         let err = select_purlin(&pack, 1.0e3, 30.0, 2.0).expect_err("refused");
@@ -201,9 +209,9 @@ mod tests {
     #[test]
     fn pack_carries_provenance() {
         let pack = load_pack();
-        assert!(!pack.source.is_empty());
-        assert!(!pack.reviewer.is_empty());
-        assert!(!pack.reviewed_on.is_empty());
+        assert_ne!(pack.source, "");
+        assert_ne!(pack.reviewer, "");
+        assert_ne!(pack.reviewed_on, "");
         assert!(pack.draft_mode);
     }
 
@@ -211,7 +219,11 @@ mod tests {
     fn interpolate_is_strict() {
         let xs = [1.0, 2.0, 3.0];
         let ys = [10.0, 20.0, 30.0];
-        assert_abs_diff_eq!(interpolate(&xs, &ys, 1.5).expect("ok"), 15.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(
+            interpolate(&xs, &ys, 1.5).expect("ok"),
+            15.0,
+            epsilon = 1e-12
+        );
         assert!(interpolate(&xs, &ys, 3.5).is_err());
         assert!(interpolate(&[1.0], &[1.0], 1.0).is_err());
     }

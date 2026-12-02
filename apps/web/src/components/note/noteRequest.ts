@@ -354,7 +354,7 @@ export async function renderNoteBytes(
     { shareUrl: typeof window !== "undefined" ? window.location.href : "", fresh: report !== null },
     undefined,
     stagePng,
-    { watermark: useLicenseStore.getState().tier !== "pro", noteRequestJson: requestJson },
+    { watermark: useLicenseStore.getState().tier !== "pro", firmLogoDataUrl: useLicenseStore.getState().firmLogoDataUrl, noteRequestJson: requestJson },
   );
   return feaClient.renderReportPdf(html, images);
 }

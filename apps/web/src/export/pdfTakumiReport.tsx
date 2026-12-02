@@ -53,9 +53,9 @@ function buildBetChaptersHtml(noteRequestJson?: string): string {
       modelHash?: string;
       cartouche?: Record<string, string>;
       layout?: { chapters?: Array<{ id: string; enabled: boolean }> };
-      packs?: Array<{ code: string; title: string; edition: string; draft?: boolean }>;
-      reactions?: Array<{ label: string; value: number; unit?: string }>;
-      graph?: { nodes?: Array<{ id: string; kind: string; value?: number; limit?: number; unit?: string }> };
+      packs?: Array<{ code?: string; pack?: string; title?: string; edition?: string; version?: string; draft?: boolean }>;
+      reactions?: Record<string, number> | Array<{ label: string; value: number; unit?: string }>;
+      graph?: { nodes?: Array<{ id: string; kind?: string; key?: string; label?: string; eta?: number; limit?: number; value?: number; unit?: string }> };
       revisions?: Array<{ indice: string; date: string; summary?: string }>;
     };
     const isEn = (req.locale ?? "fr").toLowerCase().startsWith("en");
@@ -67,28 +67,33 @@ function buildBetChaptersHtml(noteRequestJson?: string): string {
     const isOn = (id: string) => !hasFilter || enabledSet.has(id);
 
     const c = req.cartouche ?? {};
-    const dash = (v?: string) => (v && v.trim() !== "" ? escape(v) : "—");
+    const dash = (v?: string) => (v && v.trim() !== "" ? v : "—");
     const cartoucheGrid = `
       <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #F8FAFC;">
-        <span style="font-size: 12px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">${L("Cartouche BET — Indice", "Engineering Title Block — Revision")} ${dash(req.indice)}</span>
+        <span style="font-size: 12px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">${L("Cartouche BET — Indice", "Engineering Title Block — Revision")} ${escape(dash(req.indice))}</span>
         ${row(L("Maître d'ouvrage (MOA)", "Client (MOA)"), dash(c.moa))}
         ${row(L("Maître d'œuvre (MOE)", "Lead Architect / PM (MOE)"), dash(c.moe))}
         ${row(L("Bureau d'études (BET)", "Structural Engineering Firm"), dash(c.bet))}
         ${row(L("Rédacteur / Vérificateur", "Author / Checker"), `${dash(c.redacteur)} / ${dash(c.verificateur)}`)}
         ${row(L("Référence document", "Document Reference"), dash(c.reference))}
-        ${req.modelHash ? row(L("Empreinte modèle SHA-256", "Model SHA-256 Fingerprint"), `<span style="font-family: JetBrains Mono; font-size: 9px;">${escape(req.modelHash)}</span>`) : ""}
+        ${req.modelHash ? row(L("Empreinte SHA-256", "SHA-256 Fingerprint"), req.modelHash) : ""}
       </div>`;
 
     const packs = req.packs ?? [];
     const normsSection = !isOn("normes") || packs.length === 0 ? "" : `
       <div style="display: flex; flex-direction: column; gap: 4px;">
         <span style="font-size: 13px; font-weight: 600;">${L("Normes et référentiel (EN 1990 / EN 1993)", "Standards & Design Codes (EN 1990 / EN 1993)")}</span>
-        ${packs.map((p) => `<div style="display: flex; gap: 16px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
-          <span style="width: 110px; font-weight: 600;">${escape(p.code)}</span>
-          <span style="flex: 1;">${escape(p.title)}</span>
-          <span style="width: 64px;">${escape(p.edition)}</span>
-          <span style="width: 80px;">${p.draft ? L("Projet", "Draft") : L("Normatif", "Normative")}</span>
-        </div>`).join("")}
+        ${packs.map((p) => {
+          const code = p.code ?? p.pack ?? "";
+          const title = p.title ?? "";
+          const ed = p.edition ?? p.version ?? "";
+          return `<div style="display: flex; gap: 16px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+            <span style="width: 110px; font-weight: 600;">${escape(code)}</span>
+            <span style="flex: 1;">${escape(title)}</span>
+            <span style="width: 64px;">${escape(ed)}</span>
+            <span style="width: 80px;">${p.draft ? L("Projet", "Draft") : L("Normatif", "Normative")}</span>
+          </div>`;
+        }).join("")}
       </div>`;
 
     const materialsSection = !isOn("materiaux") ? "" : `
@@ -113,20 +118,29 @@ function buildBetChaptersHtml(noteRequestJson?: string): string {
         </div>
       </div>`;
 
-    const rxList = req.reactions ?? [];
-    const rxSection = !isOn("resultats") || rxList.length === 0 ? "" : `
+    const rxEntries: Array<{ label: string; value: number; unit: string }> = Array.isArray(req.reactions)
+      ? req.reactions.map((r) => ({ label: r.label, value: r.value, unit: r.unit ?? "kN" }))
+      : Object.entries(req.reactions ?? {}).map(([label, value]) => ({
+          label,
+          value: Number(value),
+          unit: label.includes("/M") ? "kN·m" : "kN",
+        }));
+
+    const rxSection = !isOn("resultats") || rxEntries.length === 0 ? "" : `
       <div style="display: flex; flex-direction: column; gap: 4px;">
         <span style="font-size: 13px; font-weight: 600;">${L("Réactions d'appuis détaillées ELU / ELS", "Detailed Support Reactions ULS / SLS")}</span>
-        ${rxList.map((r) => `<div style="display: flex; gap: 12px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+        ${rxEntries.map((r) => `<div style="display: flex; gap: 12px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
           <span style="flex: 1;">${escape(r.label)}</span>
-          <span style="width: 110px;">${fmt(r.value, 2)} ${escape(r.unit ?? "kN")}</span>
+          <span style="width: 110px;">${fmt(r.value, 2)} ${escape(r.unit)}</span>
         </div>`).join("")}
       </div>`;
 
     const nodes = req.graph?.nodes ?? [];
-    const roots = nodes.filter((n) => n.kind === "RootCheck" && typeof n.value === "number");
-    const maxEta = roots.reduce((acc, r) => Math.max(acc, r.value ?? 0), 0);
-    const allOk = roots.every((r) => (r.value ?? 0) <= (r.limit ?? 1));
+    const roots = nodes.filter(
+      (n) => (n.kind === "RootCheck" || n.kind === "Check") && typeof (n.eta ?? n.value) === "number",
+    );
+    const maxEta = roots.reduce((acc, r) => Math.max(acc, r.eta ?? r.value ?? 0), 0);
+    const allOk = roots.every((r) => (r.eta ?? r.value ?? 0) <= (r.limit ?? 1));
 
     const conclusionsSection = !isOn("conclusions") || roots.length === 0 ? "" : `
       <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid ${allOk ? "#10b981" : "#DC2626"}; border-radius: 6px;">
@@ -141,11 +155,12 @@ function buildBetChaptersHtml(noteRequestJson?: string): string {
       <div style="display: flex; flex-direction: column; gap: 4px;">
         <span style="font-size: 13px; font-weight: 600;">${L(`Annexe — Traçabilité du graphe de calcul (${nodes.length} nœuds)`, `Appendix — Calculation Graph Traceability (${nodes.length} nodes)`)}</span>
         ${roots.map((r) => {
-          const val = r.value ?? 0;
+          const val = r.eta ?? r.value ?? 0;
           const lim = r.limit ?? 1;
           const ok = val <= lim;
+          const label = r.key ?? r.id;
           return `<div style="display: flex; gap: 12px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
-            <span style="flex: 1;">${escape(r.id)}</span>
+            <span style="flex: 1;">${escape(label)}</span>
             <span style="width: 90px;">eta = ${fmt(val, 3)}</span>
             <span style="width: 90px;">lim = ${fmt(lim, 3)}</span>
             <span style="width: 100px; color: ${ok ? "#10b981" : "#DC2626"}; font-weight: 600;">${ok ? L("VÉRIFIÉ", "VERIFIED") : L("NON VÉRIFIÉ", "NOT VERIFIED")}</span>
@@ -339,7 +354,7 @@ export function buildReportHtml(
   const stageImage = stagePng
     ? `<div style="display: flex; flex-direction: column; gap: 4px;">
 		<span style="font-size: 13px; font-weight: 600;">Vue 3D du modèle (capture temps réel)</span>
-		<img src="${stagePng.src}" style="width: 100%; max-height: 380px; object-fit: contain; border: 1px solid #E2E8F0; border-radius: 6px;" />
+		<img src="${stagePng.src}" style="width: 100%; max-height: 260px; object-fit: contain; border: 1px solid #E2E8F0; border-radius: 6px;" />
 	  </div>`
     : "";
   const images = [...(qrPng ? [qrPng] : []), ...(stagePng ? [stagePng] : [])];

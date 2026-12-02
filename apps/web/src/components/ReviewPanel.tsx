@@ -205,172 +205,172 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
       size="md"
     >
       <div className="flex flex-col">
-          {/* Anchor + model binding status. */}
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span
-              className="rounded-xs border border-accent-ring bg-panel px-1.5 py-0.5 font-data text-[11px] text-accent"
-              data-testid="review-anchor"
-            >
-              {anchor.kind === "node"
-                ? t`Ancre : nœud ${anchor.ref}`
-                : anchor.kind === "member"
-                  ? t`Ancre : barre ${anchor.ref}`
-                  : t`Ancre : caméra (${anchor.ref.replace("cam:", "")})`}
+        {/* Anchor + model binding status. */}
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span
+            className="rounded-xs border border-accent-ring bg-panel px-1.5 py-0.5 font-data text-[11px] text-accent"
+            data-testid="review-anchor"
+          >
+            {anchor.kind === "node"
+              ? t`Ancre : nœud ${anchor.ref}`
+              : anchor.kind === "member"
+                ? t`Ancre : barre ${anchor.ref}`
+                : t`Ancre : caméra (${anchor.ref.replace("cam:", "")})`}
+          </span>
+          {modelHash !== null ? (
+            <span className="font-data text-[10px] text-ink-muted">
+              {t`Empreinte modèle`} {modelHash.slice(0, 12)}…
             </span>
-            {modelHash !== null ? (
-              <span className="font-data text-[10px] text-ink-muted">
-                {t`Empreinte modèle`} {modelHash.slice(0, 12)}…
-              </span>
-            ) : null}
-            {authorKey !== null ? (
-              <span className="font-data text-[10px] text-ink-muted">
-                {t`Signé par`} {shortKey(authorKey.keyId)}…
-              </span>
-            ) : null}
-          </div>
-          {binding !== null && !binding.ok ? (
-            <p className="mb-2 rounded-sm border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-700">
-              {t`Le modèle a changé depuis ces commentaires`} — {binding.removed.length}{" "}
-              {t`événement(s) d'une révision antérieure`} ({t`diff`} : +{binding.added.length} / −
-              {binding.removed.length}).
-            </p>
           ) : null}
+          {authorKey !== null ? (
+            <span className="font-data text-[10px] text-ink-muted">
+              {t`Signé par`} {shortKey(authorKey.keyId)}…
+            </span>
+          ) : null}
+        </div>
+        {binding !== null && !binding.ok ? (
+          <p className="mb-2 rounded-sm border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-700">
+            {t`Le modèle a changé depuis ces commentaires`} — {binding.removed.length}{" "}
+            {t`événement(s) d'une révision antérieure`} ({t`diff`} : +{binding.added.length} / −
+            {binding.removed.length}).
+          </p>
+        ) : null}
 
-          {/* Composer. */}
-          <div className="mb-3">
-            <textarea
-              data-testid="review-comment-input"
-              className="font-data min-h-16 w-full rounded-sm border border-hairline bg-panel p-2 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-accent-ring"
-              placeholder={t`Commentaire (signé Ed25519, ancré au modèle)…`}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                  e.preventDefault();
-                  submit();
-                }
-              }}
-            />
-            <div className="mt-1 flex items-center gap-2">
+        {/* Composer. */}
+        <div className="mb-3">
+          <textarea
+            data-testid="review-comment-input"
+            className="font-data min-h-16 w-full rounded-sm border border-hairline bg-panel p-2 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-accent-ring"
+            placeholder={t`Commentaire (signé Ed25519, ancré au modèle)…`}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                submit();
+              }
+            }}
+          />
+          <div className="mt-1 flex items-center gap-2">
+            <button
+              type="button"
+              className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+              data-testid="review-submit"
+              disabled={draft.trim().length === 0 || modelHash === null}
+              onClick={submit}
+            >
+              <Trans>Signer & publier</Trans>
+            </button>
+            <span className="text-[10px] text-ink-muted">Ctrl+↵</span>
+            <span className="ml-auto flex gap-1">
               <button
                 type="button"
-                className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
-                data-testid="review-submit"
-                disabled={draft.trim().length === 0 || modelHash === null}
-                onClick={submit}
+                className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
+                onClick={exportLog}
               >
-                <Trans>Signer & publier</Trans>
+                <Trans>Exporter .rdmreview</Trans>
               </button>
-              <span className="text-[10px] text-ink-muted">Ctrl+↵</span>
-              <span className="ml-auto flex gap-1">
-                <button
-                  type="button"
-                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
-                  onClick={exportLog}
-                >
-                  <Trans>Exporter .rdmreview</Trans>
-                </button>
-                <button
-                  type="button"
-                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Trans>Importer…</Trans>
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".json,.rdmreview,application/json"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file !== undefined) importLog(file);
-                    e.target.value = "";
-                  }}
-                />
-              </span>
-            </div>
-            {importError !== null ? (
-              <p className="mt-1 text-[11px] text-red-600">{importError}</p>
-            ) : null}
+              <button
+                type="button"
+                className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Trans>Importer…</Trans>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,.rdmreview,application/json"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file !== undefined) importLog(file);
+                  e.target.value = "";
+                }}
+              />
+            </span>
           </div>
-
-          {/* Thread. */}
-          <div className="min-h-0 flex-1 space-y-2" data-testid="review-thread">
-            {comments.length === 0 ? (
-              <p className="text-[12px] text-ink-muted">
-                <Trans>
-                  Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le
-                  commentaire est signé (Ed25519) et lié à l'empreinte du modèle.
-                </Trans>
-              </p>
-            ) : null}
-            {comments.map((event) => {
-              const verdict = verifyEvent(event);
-              const sameModel = modelHash !== null && event.modelHash === modelHash;
-              if (event.kind !== "comment") return null;
-              return (
-                <div
-                  key={event.id}
-                  data-testid="review-comment-item"
-                  className="rounded-lg border border-hairline bg-panel p-2"
-                >
-                  <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                    <span
-                      data-testid="review-verify-badge"
-                      className={`rounded-xs border px-1.5 py-0.5 font-data text-[10px] ${
-                        verdict.ok && sameModel
-                          ? "border-pass/40 bg-pass/10 text-pass-text"
-                          : verdict.ok
-                            ? "border-amber-500/50 bg-amber-500/10 text-amber-700"
-                            : "border-red-600/50 bg-red-600/10 text-red-700"
-                      }`}
-                    >
-                      {verdict.ok
-                        ? sameModel
-                          ? t`Signé · modèle identique`
-                          : t`Signé · modèle antérieur`
-                        : t`Signature invalide`}
-                    </span>
-                    <span className="font-data text-[10px] text-ink-muted">
-                      {event.anchor.kind === "camera"
-                        ? t`caméra`
-                        : event.anchor.kind === "member"
-                          ? t`barre`
-                          : t`nœud`}{" "}
-                      {event.anchor.ref} · {new Date(event.ts).toLocaleString()}
-                    </span>
-                    <span className="font-data text-[10px] text-ink-muted">
-                      {t`par`} {shortKey(event.authorKeyId)}…
-                    </span>
-                    <button
-                      type="button"
-                      className="ml-auto text-[10px] text-ink-muted hover:text-red-600"
-                      onClick={() => tombstone(event.id)}
-                      aria-label={t`Masquer ce commentaire`}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                  <p className="text-[12px] text-ink-primary">{event.body}</p>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-2">
-            <StatusBadge
-              tone={binding !== null && binding.ok ? "pass" : "warn"}
-              mono
-              testId="review-binding"
-            >
-              {binding === null
-                ? t`Empreinte en cours…`
-                : binding.ok
-                  ? `${t`Log vérifié`} · ${binding.added.length} ${t`événement(s) lié(s) au modèle`}`
-                  : `${binding.removed.length} ${t`événement(s) d'une autre révision`}`}
-            </StatusBadge>
-          </div>
+          {importError !== null ? (
+            <p className="mt-1 text-[11px] text-red-600">{importError}</p>
+          ) : null}
         </div>
+
+        {/* Thread. */}
+        <div className="min-h-0 flex-1 space-y-2" data-testid="review-thread">
+          {comments.length === 0 ? (
+            <p className="text-[12px] text-ink-muted">
+              <Trans>
+                Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire
+                est signé (Ed25519) et lié à l'empreinte du modèle.
+              </Trans>
+            </p>
+          ) : null}
+          {comments.map((event) => {
+            const verdict = verifyEvent(event);
+            const sameModel = modelHash !== null && event.modelHash === modelHash;
+            if (event.kind !== "comment") return null;
+            return (
+              <div
+                key={event.id}
+                data-testid="review-comment-item"
+                className="rounded-lg border border-hairline bg-panel p-2"
+              >
+                <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                  <span
+                    data-testid="review-verify-badge"
+                    className={`rounded-xs border px-1.5 py-0.5 font-data text-[10px] ${
+                      verdict.ok && sameModel
+                        ? "border-pass/40 bg-pass/10 text-pass-text"
+                        : verdict.ok
+                          ? "border-amber-500/50 bg-amber-500/10 text-amber-700"
+                          : "border-red-600/50 bg-red-600/10 text-red-700"
+                    }`}
+                  >
+                    {verdict.ok
+                      ? sameModel
+                        ? t`Signé · modèle identique`
+                        : t`Signé · modèle antérieur`
+                      : t`Signature invalide`}
+                  </span>
+                  <span className="font-data text-[10px] text-ink-muted">
+                    {event.anchor.kind === "camera"
+                      ? t`caméra`
+                      : event.anchor.kind === "member"
+                        ? t`barre`
+                        : t`nœud`}{" "}
+                    {event.anchor.ref} · {new Date(event.ts).toLocaleString()}
+                  </span>
+                  <span className="font-data text-[10px] text-ink-muted">
+                    {t`par`} {shortKey(event.authorKeyId)}…
+                  </span>
+                  <button
+                    type="button"
+                    className="ml-auto text-[10px] text-ink-muted hover:text-red-600"
+                    onClick={() => tombstone(event.id)}
+                    aria-label={t`Masquer ce commentaire`}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p className="text-[12px] text-ink-primary">{event.body}</p>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-2">
+          <StatusBadge
+            tone={binding !== null && binding.ok ? "pass" : "warn"}
+            mono
+            testId="review-binding"
+          >
+            {binding === null
+              ? t`Empreinte en cours…`
+              : binding.ok
+                ? `${t`Log vérifié`} · ${binding.added.length} ${t`événement(s) lié(s) au modèle`}`
+                : `${binding.removed.length} ${t`événement(s) d'une autre révision`}`}
+          </StatusBadge>
+        </div>
+      </div>
     </StudioModal>
   );
 }

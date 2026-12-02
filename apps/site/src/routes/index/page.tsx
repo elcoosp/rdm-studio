@@ -1,5 +1,5 @@
 import { Island } from "@oxide-fw/react";
-import { Check, Cpu, Download, HardDrive, Lock, Monitor, ShieldCheck } from "lucide-react";
+import { Check, Cpu, Download, HardDrive, Lock, Monitor, ShieldCheck, Terminal, Boxes, Stethoscope, Gauge, FileCheck2, ArrowRight } from "lucide-react";
 import { I18nProvider, Trans } from "@lingui/react";
 import { i18n as siteI18n } from "../../i18n/i18n";
 import { sectionHash } from "../../lib/i18nRoutes";
@@ -7,6 +7,7 @@ import { i18n } from "@lingui/core";
 import { CONTACT_URL, docsHref, SITE_VERSION  } from "../../lib/env";
 import { studioHref } from "../../lib/env";
 import { buildFaq } from "../../lib/content";
+import { guidePath, type GuideKey } from "../../lib/guideContent";
 import { currentSiteLocale } from "../../i18n/i18n";
 import { trackSiteEvent, trackBentoCardClicked, trackOpensourceCtaClicked } from "../../lib/productTelemetry";
 import {
@@ -216,6 +217,195 @@ function buildBento(): BentoCard[] {
   ];
 }
 
+/**
+ * 5-step engineering pipeline strip — the studio's single navigation spine
+ * (DESIGN.md §1) surfaced on the marketing site as deep-link jump pills: each
+ * step opens the matching studio route in the active locale. Prerendered SSR.
+ */
+function PipelineStrip({ locale }: { locale: ReturnType<typeof currentSiteLocale> }) {
+  const steps: { label: string; desc: string; href: string; tag: string }[] = [
+    {
+      label: i18n._({ id: "site.landing.pipeline.s1", message: "Géométrie & Générateurs" }),
+      desc: i18n._({ id: "site.landing.pipeline.s1.desc", message: "CAO @x,y,z, 8 générateurs paramétriques" }),
+      href: studioHref("/geometry?template=portal-frame"),
+      tag: "L<θ · L<θ<φ",
+    },
+    {
+      label: i18n._({ id: "site.landing.pipeline.s2", message: "Liaisons & Étages" }),
+      desc: i18n._({ id: "site.landing.pipeline.s2.desc", message: "Encastrements, rotules, appuis élastiques" }),
+      href: studioHref("/geometry?template=mezzanine"),
+      tag: "6 DDL",
+    },
+    {
+      label: i18n._({ id: "site.landing.pipeline.s3", message: "Charges & Climat 3D" }),
+      desc: i18n._({ id: "site.landing.pipeline.s3.desc", message: "Vent & neige EN 1991, accélérations navales" }),
+      href: studioHref("/loads"),
+      tag: "EN 1991-1-3/1-4",
+    },
+    {
+      label: i18n._({ id: "site.landing.pipeline.s4", message: "Solveur & Eurocodes" }),
+      desc: i18n._({ id: "site.landing.pipeline.s4.desc", message: "Timoshenko, P-Δ, flambement, EC3 6.61/6.62" }),
+      href: studioHref("/analysis"),
+      tag: "EN 1990 → 1999",
+    },
+    {
+      label: i18n._({ id: "site.landing.pipeline.s5", message: "Note PDF/A & BIM" }),
+      desc: i18n._({ id: "site.landing.pipeline.s5.desc", message: "PDF/A vectoriel, IFC4, SAF, .docx signé" }),
+      href: studioHref("/report"),
+      tag: "Ed25519 + SHA-256",
+    },
+  ];
+  return (
+    <section
+      className="border-b border-hairline bg-canvas"
+      data-testid="pipeline-strip"
+      aria-label={i18n._({ id: "site.landing.pipeline.aria", message: "Pipeline d'ingénierie en 5 étapes" })}
+    >
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="font-data inline-flex items-center rounded-xs border border-hairline bg-panel px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+              <Trans id="site.landing.pipeline.eyebrow" message="Pipeline d'ingénierie" />
+            </span>
+            <h2 className="mt-2 text-balance text-[22px] font-semibold leading-7 tracking-tight text-ink-primary">
+              <Trans id="site.landing.pipeline.title" message="Du modèle à la note signée, en 5 étapes." />
+            </h2>
+          </div>
+          <p className="max-w-md text-[13px] leading-5 text-ink-secondary">
+            <Trans id="site.landing.pipeline.intro" message="Chaque pilule ouvre l'étape correspondante de l'atelier, dans votre langue — la même colonne vertébrale que dans le studio." />
+          </p>
+        </div>
+        <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          {steps.map((step, idx) => (
+            <li key={step.label}>
+              <a
+                href={step.href}
+                data-testid={`pipeline-step-${idx + 1}`}
+                onClick={() => void trackSiteEvent("pipeline_step_clicked", { step: idx + 1, locale })}
+                className="group flex h-full flex-col gap-2 rounded-md border border-hairline bg-panel p-3 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-data flex h-6 w-6 items-center justify-center rounded-sm bg-accent text-[11px] font-semibold text-white">
+                    {idx + 1}
+                  </span>
+                  <span className="font-data rounded-xs border border-hairline bg-canvas px-1.5 py-0.5 text-[9px] text-ink-secondary">
+                    {step.tag}
+                  </span>
+                </div>
+                <span className="text-[13px] font-semibold leading-4 text-ink-primary group-hover:text-accent">
+                  {step.label}
+                </span>
+                <span className="text-[11px] leading-4 text-ink-secondary">{step.desc}</span>
+                <span className="font-data mt-auto inline-flex items-center gap-1 text-[10px] font-medium text-accent">
+                  <Trans id="site.landing.pipeline.open" message="Ouvrir" />
+                  <ArrowRight size={11} strokeWidth={1.5} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * M15–M22 studio capabilities strip — the AutoCAD-style command line, the
+ * 12-mode snap v2 + 8 parametric generators, the Model Doctor, the automated
+ * nomenclature / paint Am/V / 3D CoG, and the Ed25519-signed BET calculation
+ * notes with SHA-256 model fingerprints. Showcased across all 4 locales.
+ */
+function CapabilitiesStrip() {
+  const caps: { icon: React.ComponentType<{ size?: number }>; tag: string; title: string; body: string }[] = [
+    {
+      icon: Terminal,
+      tag: "@x,y,z · L<θ · L<θ<φ",
+      title: i18n._({ id: "site.landing.cap.cmdline.title", message: "Ligne de commande AutoCAD-style" }),
+      body: i18n._({
+        id: "site.landing.cap.cmdline.body",
+        message:
+          "Saisie coordonnée @x,y,z, longueur-cap L<θ et double inclinaison L<θ<φ, accrochage magnétique 12 modes v2 (nœud, milieu, grille, intersection) et 8 générateurs paramétriques : Pratt, Howe, Warren, bow-string, portique bi-pente, passerelle, mezzanine, ossature BA.",
+      }),
+    },
+    {
+      icon: Stethoscope,
+      tag: "15 défauts · auto-repair",
+      title: i18n._({ id: "site.landing.cap.doctor.title", message: "Model Doctor — 15 familles de défauts" }),
+      body: i18n._({
+        id: "site.landing.cap.doctor.body",
+        message:
+          "Détection 1-clic des nœuds confondus, barres en double, appuis surabondants, masses orphelines, sections non profilées et 10 autres familles ; réparation automatique tracée dans le journal d'annulation groupé.",
+      }),
+    },
+    {
+      icon: Gauge,
+      tag: "Am/V · CoG 3D",
+      title: i18n._({ id: "site.landing.cap.nomenclature.title", message: "Nomenclature, peinture Am/V & CoG 3D" }),
+      body: i18n._({
+        id: "site.landing.cap.nomenclature.body",
+        message:
+          "Nomenclature CSV/XLSX automatique (parité masse solveur 1e-9), surface de peinture Am/V par profilé et centre de gravité 3D par niveau — exportés prêts pour le métré et la logistique de levage.",
+      }),
+    },
+    {
+      icon: FileCheck2,
+      tag: "Ed25519 · SHA-256",
+      title: i18n._({ id: "site.landing.cap.signed.title", message: "Notes de calcul signées Ed25519 + empreinte SHA-256" }),
+      body: i18n._({
+        id: "site.landing.cap.signed.body",
+        message:
+          "Chaque note PDF/A vectorielle (Takumi) et rapport .docx porte la signature Ed25519 du modèle et l'empreinte SHA-256 de la géométrie calculée — vérifiable hors-ligne par le contresignataire, sans appel réseau.",
+      }),
+    },
+  ];
+  return (
+    <section
+      className="border-b border-hairline bg-panel"
+      data-testid="capabilities-strip"
+      aria-label={i18n._({ id: "site.landing.cap.aria", message: "Capacités du studio M15 à M22" })}
+    >
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <MotionReveal>
+          <div className="max-w-2xl">
+            <span className="font-data inline-flex items-center rounded-xs border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+              <Trans id="site.landing.cap.eyebrow" message="Atelier · capacités récentes" />
+            </span>
+            <h2 className="mt-3 text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
+              <Trans id="site.landing.cap.title" message="La précision d'un atelier CAO, la rigueur d'un moteur Eurocode." />
+            </h2>
+            <p className="mt-2 text-[14px] leading-6 text-ink-secondary">
+              <Trans
+                id="site.landing.cap.intro"
+                message="Ligne de commande métrique, Model Doctor, métré automatique et notes signées — les capacités qui font gagner un temps de cotisation sur chaque affaire, en local sur votre poste."
+              />
+            </p>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {caps.map((cap) => {
+              const Icon = cap.icon;
+              return (
+                <article
+                  key={cap.title}
+                  className="flex h-full flex-col rounded-lg border border-hairline bg-canvas p-4 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-accent-tint text-accent">
+                      <Icon size={20} />
+                    </span>
+                    <span className="font-data text-right text-[10px] leading-3 text-accent">{cap.tag}</span>
+                  </div>
+                  <h3 className="mt-3 text-[14px] font-semibold leading-5 text-ink-primary">{cap.title}</h3>
+                  <p className="mt-1.5 text-[12.5px] leading-5 text-ink-secondary">{cap.body}</p>
+                </article>
+              );
+            })}
+          </div>
+        </MotionReveal>
+      </div>
+    </section>
+  );
+}
+
 export default function LandingPage(): React.ReactElement {
   const bento = buildBento();
   const faq = buildFaq();
@@ -367,6 +557,9 @@ export default function LandingPage(): React.ReactElement {
         </div>
       </section>
 
+      {/* 5-step engineering pipeline strip — deep-link jump pills into the studio. */}
+      <PipelineStrip locale={locale} />
+
       {/* Interactive 14-model showcase island. */}
       <section id={sectionHash("models")} className="scroll-mt-20 mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <MotionReveal>
@@ -396,47 +589,73 @@ export default function LandingPage(): React.ReactElement {
               </span>
               <span className="font-data text-[11px] text-ink-secondary">EN 1993 · EN 1995</span>
             </div>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
               {(
                 [
-                  [
-                    locale === "en" ? "/en/portal-frame-eurocode-3" : locale === "de" ? "/de/rahmen-eurocode-3" : locale === "es" ? "/es/portico-eurocode-3" : "/calcul-portique-eurocode-3",
-                    "EN 1993-1-1 §6.61",
-                    i18n._({ id: "site.landing.guides.portal", message: "Portique acier HEA / IPE" }),
-                  ],
-                  [
-                    locale === "en" ? "/en/ipe-beam-calculator" : locale === "de" ? "/de/ipe-traeger-berechnung" : locale === "es" ? "/es/calculo-viga-ipe" : "/calcul-poutre-ipe",
-                    "EN 1993-1-1 §6.2.5",
-                    i18n._({ id: "site.landing.guides.beam", message: "Poutre IPE fléchie & flèche" }),
-                  ],
-                  [
-                    locale === "en" ? "/en/naval-lifting-cradle" : locale === "de" ? "/de/hebetraverse-schiffbau" : locale === "es" ? "/es/cuna-izaje-naval" : "/calcul-berceau-levage-naval",
-                    "EN 1990 · DNV",
-                    i18n._({ id: "site.landing.guides.cradle", message: "Berceau de levage naval" }),
-                  ],
-                  [
-                    locale === "en" ? "/en/timber-beam-eurocode-5" : locale === "de" ? "/de/holzbalken-eurocode-5" : locale === "es" ? "/es/viga-madera-eurocode-5" : "/calcul-poutre-bois-eurocode-5",
-                    "EN 1995-1-1 GL24h",
-                    i18n._({ id: "site.landing.guides.timber", message: "Poutre lamellé-collé GL24h" }),
-                  ],
+                  {
+                    key: "portal" as GuideKey,
+                    code: "EN 1993-1-1 §6.61",
+                    label: i18n._({ id: "site.landing.guides.portal", message: "Portique acier HEA / IPE" }),
+                    input: i18n._({ id: "site.landing.guides.portal.input", message: "HEA 200 · 18 m · NEd 180 kN" }),
+                    output: i18n._({ id: "site.landing.guides.portal.output", message: "η interaction = 0,61" }),
+                  },
+                  {
+                    key: "ipe" as GuideKey,
+                    code: "EN 1993-1-1 §6.2.5",
+                    label: i18n._({ id: "site.landing.guides.beam", message: "Poutre IPE fléchie & flèche" }),
+                    input: i18n._({ id: "site.landing.guides.beam.input", message: "IPE 300 · 6 m · q 15 kN/m" }),
+                    output: i18n._({ id: "site.landing.guides.beam.output", message: "η flèche = 0,80" }),
+                  },
+                  {
+                    key: "naval" as GuideKey,
+                    code: "EN 1990 · DNV",
+                    label: i18n._({ id: "site.landing.guides.cradle", message: "Berceau de levage naval" }),
+                    input: i18n._({ id: "site.landing.guides.cradle.input", message: "IPE 200 · 12 t · az 1,3 g" }),
+                    output: i18n._({ id: "site.landing.guides.cradle.output", message: "η flexion = 0,59" }),
+                  },
+                  {
+                    key: "timber" as GuideKey,
+                    code: "EN 1995-1-1 GL24h",
+                    label: i18n._({ id: "site.landing.guides.timber", message: "Poutre lamellé-collé GL24h" }),
+                    input: i18n._({ id: "site.landing.guides.timber.input", message: "GL24h · 160×320 · 6 m" }),
+                    output: i18n._({ id: "site.landing.guides.timber.output", message: "η flexion = 0,67" }),
+                  },
                 ] as const
-              ).map(([href, code, label]) => (
-                <a
-                  key={href}
-                  href={href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    window.location.assign(href);
-                  }}
-                  className="group flex flex-col justify-between rounded-sm border border-hairline bg-canvas px-3 py-2.5 transition-colors hover:border-accent hover:bg-accent-tint/40"
-                >
-                  <span className="font-data text-[10px] font-medium text-accent">{code}</span>
-                  <span className="mt-1 text-[12.5px] font-semibold text-ink-primary group-hover:text-accent">
-                    {label} →
-                  </span>
-                </a>
-              ))}
+              ).map((g) => {
+                const href = guidePath(g.key, locale);
+                return (
+                  <a
+                    key={g.key}
+                    href={href}
+                    data-testid={`guide-preview-${g.key}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      window.location.assign(href);
+                    }}
+                    className="group flex flex-col justify-between rounded-md border border-hairline bg-canvas px-3 py-2.5 transition-all hover:-translate-y-0.5 hover:border-accent hover:bg-accent-tint/40 hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
+                  >
+                    <span className="font-data text-[10px] font-medium text-accent">{g.code}</span>
+                    <span className="mt-1 text-[12.5px] font-semibold leading-4 text-ink-primary group-hover:text-accent">
+                      {g.label}
+                    </span>
+                    <div className="mt-2 flex flex-col gap-1">
+                      <span className="font-data inline-flex items-center gap-1 text-[10px] text-ink-secondary">
+                        <span className="rounded-xs border border-hairline bg-panel px-1 py-0.5 text-ink-muted">
+                          <Trans id="site.calc.params.input" message="Entrée" />
+                        </span>
+                        <span className="min-w-0 truncate">{g.input}</span>
+                      </span>
+                      <span className="font-data inline-flex items-center gap-1 text-[10px] text-ink-secondary">
+                        <span className="rounded-xs border border-pass-border bg-pass-bg px-1 py-0.5 text-pass-text">
+                          <Trans id="site.calc.params.output" message="Sortie" />
+                        </span>
+                        <span className="min-w-0 truncate font-medium text-ink-primary">{g.output}</span>
+                      </span>
+                    </div>
+                  </a>
+                );
+              })}
             </div>
           </div>
         </MotionReveal>
@@ -458,7 +677,7 @@ export default function LandingPage(): React.ReactElement {
                 return (
                   <MotionReveal key={cap.title} className={cap.spanClass}>
                     <article
-                      className="flex h-full flex-col rounded-lg border border-hairline bg-panel p-5"
+                      className="flex h-full flex-col rounded-lg border border-hairline bg-panel p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
                       data-testid={`bento-${index}`}
                       onClick={() => void trackBentoCardClicked(cap.title)}
                     >
@@ -569,6 +788,9 @@ export default function LandingPage(): React.ReactElement {
         </MotionReveal>
       </div>
       </section>
+
+      {/* M15–M22 studio capabilities — command line, Model Doctor, métré, notes signées. */}
+      <CapabilitiesStrip />
 
       {/* Native Desktop Workstation (Tauri v2) — Dedicated section right after Bento */}
       <section className="border-b border-hairline bg-canvas">

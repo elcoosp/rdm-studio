@@ -169,4 +169,5 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
    - Run `pnpm --filter web i18n:extract`, **translate every newly extracted `userChangelog.ts` `msgstr ""` entry in `apps/web/src/i18n/locales/{en,de,es,pt_BR}.po`**, and run `pnpm --filter web i18n:compile` so all 5 locales ship complete `Nouveautés` translations.
 
 ## Rust Test Runner
-- Always run Rust test suites with `cargo nextest run` (e.g. `cargo nextest run -p <crate> --no-fail-fast`) instead of `cargo test` for parallel execution and fast feedback.
+- Use `cargo nextest run` when pre-installed (`command -v cargo-nextest >/dev/null 2>&1`), otherwise fall back immediately to standard `cargo test` (e.g. `cargo test --workspace --exclude rdm-wasm --exclude rdm-desktop --lib --tests`).
+- **NEVER** attempt to download, `curl`, or `cargo install cargo-nextest` inside offline sandboxes.

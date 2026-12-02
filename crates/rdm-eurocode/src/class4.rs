@@ -133,18 +133,13 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
     // Iterate the web stress ratio from the gross-section value (pure
     // bending of a symmetric section starts at psi = -1).
     let mut psi = -1.0;
-    let mut be1 = 0.0;
-    let mut be2 = 0.0;
-    let mut rho_w = 1.0;
-    let mut lam_w = 0.0;
-    let mut z_na = height / 2.0;
     for _ in 0..200 {
         let bc = if psi >= 0.0 { hw } else { hw / (1.0 - psi) };
-        lam_w = lambda_p(hw / tw, eps, k_sigma_internal(psi));
-        rho_w = rho_internal(psi, lam_w);
+        let lam_w = lambda_p(hw / tw, eps, k_sigma_internal(psi));
+        let rho_w = rho_internal(psi, lam_w);
         let beff = rho_w * bc;
-        be1 = 0.5 * beff;
-        be2 = 0.5 * beff;
+        let be1 = 0.5 * beff;
+        let be2 = 0.5 * beff;
         let hc = bc;
         let z2 = tf + be1 + (hc - be1 - be2) + be2 / 2.0;
         let z_web_tens = tf + hc + (hw - hc) / 2.0;
@@ -158,7 +153,7 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
         ];
         let a_eff: f64 = areas.iter().map(|(a, _)| a).sum();
         let s_top: f64 = areas.iter().map(|(a, z)| a * z).sum();
-        z_na = s_top / a_eff;
+        let z_na = s_top / a_eff;
         let psi_new = -z_na / (height - z_na);
         if (psi_new - psi).abs() < 1e-14 {
             psi = psi_new;
@@ -169,11 +164,11 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
 
     // Final properties with the converged psi.
     let bc = if psi >= 0.0 { hw } else { hw / (1.0 - psi) };
-    lam_w = lambda_p(hw / tw, eps, k_sigma_internal(psi));
-    rho_w = rho_internal(psi, lam_w);
+    let lam_w = lambda_p(hw / tw, eps, k_sigma_internal(psi));
+    let rho_w = rho_internal(psi, lam_w);
     let beff = rho_w * bc;
-    be1 = 0.5 * beff;
-    be2 = 0.5 * beff;
+    let be1 = 0.5 * beff;
+    let be2 = 0.5 * beff;
     let hc = bc;
     let z2 = tf + be1 + (hc - be1 - be2) + be2 / 2.0;
     let z_web_tens = tf + hc + (hw - hc) / 2.0;
@@ -192,7 +187,7 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
     ];
     let a_eff: f64 = areas.iter().map(|(a, _)| a).sum();
     let s_top: f64 = areas.iter().map(|(a, z)| a * z).sum();
-    z_na = s_top / a_eff;
+    let z_na = s_top / a_eff;
     let i_eff: f64 =
         own_i + areas.iter().map(|(a, z)| a * (z - z_na) * (z - z_na)).sum::<f64>();
     let a_gross = 2.0 * af + hw * tw;

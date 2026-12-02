@@ -60,7 +60,11 @@ jobs:
         run: pnpm --filter web exec oxfmt --check
 
       - name: TypeScript Lint (oxlint)
-        run: pnpm --filter web exec oxlint --deny-warnings --allow no-unused-vars --allow no-unused-expressions
+        run: pnpm --filter web exec oxlint --deny-warnings
+
+      # R1 ratchet: counts may only go down (M22-audit).
+      - name: Lint Budget (ratchet)
+        run: node scripts/lint-budget.mjs
 
       # Gate G1 — Rust Tests
       - name: Rust Tests
@@ -96,8 +100,8 @@ jobs:
       - name: Install Playwright Browsers
         run: pnpm --filter web exec playwright install --with-deps chromium firefox webkit
 
-      - name: E2E Tests (Chromium + Firefox + WebKit)
-        run: pnpm --filter web exec playwright test --workers=4
+      - name: E2E Tests
+        run: pnpm --filter web test:e2e
 
   g11-golden:
     name: G11 Golden Parity (native vs wasm, 1e-9)

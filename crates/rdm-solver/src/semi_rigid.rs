@@ -109,8 +109,7 @@ mod tests {
     fn rigid_limit_reproduces_the_standard_block() {
         let e_i = 2.1e9;
         let h = 4.0;
-        let k = end_spring_bending_block(e_i, h, f64::INFINITY, f64::INFINITY)
-            .expect("rigid");
+        let k = end_spring_bending_block(e_i, h, f64::INFINITY, f64::INFINITY).expect("rigid");
         for (row_a, row_b) in k.iter().zip(k0(e_i, h).iter()) {
             for (x, y) in row_a.iter().zip(row_b.iter()) {
                 assert_relative_eq!(*x, *y, epsilon = y.abs() * 1e-9 + 1e-12);

@@ -17,8 +17,8 @@
 
 pub mod bim;
 pub mod buckling;
-pub mod charpente;
 pub mod catalog;
+pub mod charpente;
 pub mod checks;
 pub mod climate;
 pub mod dynamics;

@@ -63,10 +63,14 @@ test("every route loads with zero uncaught console/page errors", async ({ page }
     await page.goto(route, { waitUntil: "domcontentloaded" });
     await page.locator("#root > *").first().waitFor({ state: "visible" });
     // Give the worker + WebGL stage a beat to settle.
-}
-  const realPageErrors = errors.page.filter((e) => !e.includes("error loading dynamically imported module"));
+  }
+  const realPageErrors = errors.page.filter(
+    (e) => !e.includes("error loading dynamically imported module"),
+  );
   expect(realPageErrors, `uncaught page errors: ${realPageErrors.join(" | ")}`).toEqual([]);
-  const realConsoleErrors = errors.console.filter((e) => !e.includes("status=2152398850") && !e.includes("TypeError: Load failed"));
+  const realConsoleErrors = errors.console.filter(
+    (e) => !e.includes("status=2152398850") && !e.includes("TypeError: Load failed"),
+  );
   expect(realConsoleErrors, `console errors: ${realConsoleErrors.join(" | ")}`).toEqual([]);
 });
 

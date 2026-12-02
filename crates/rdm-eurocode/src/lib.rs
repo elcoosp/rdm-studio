@@ -15,6 +15,7 @@ pub mod annex_bb;
 pub mod base_plate;
 pub mod catalog;
 pub mod class4;
+pub mod cost;
 pub mod custom_section;
 pub mod en1990;
 pub mod en1991;
@@ -32,9 +33,12 @@ pub mod rhs_joints;
 pub mod serviceability;
 pub mod splices_gussets;
 pub mod torsion;
+#[cfg(test)]
+pub mod validation_book;
 
 pub use annex::annex_factors;
 pub use catalog::{Ec3Error, MaterialCatalog, ProfileCatalog, ProfileEntry, ProfileFamily};
+pub use cost::{ConnectionCostEntry, CostBreakdown, CostPack, compute_costs};
 pub use custom_section::{circular_hollow, rectangular_hollow, solid_rect, solid_round, welded_i};
 pub use en1990::{
     Combination, CombinationKind, Factors, PsiFactors, build_combinations, build_combinations_v2,
@@ -65,8 +69,8 @@ pub use multi_material::{
     ec3_steel_fu, ec5_timber_bending, ec9_aluminium_check, timber_kmod, timber_properties,
 };
 pub use optimizer::{
-    CARBON_KG_PER_KG_STEEL, COST_EUR_PER_KG_STEEL, CandidateCheck, GroupDemand, GroupOptimization,
-    OptimizationTotals, ProfileCandidate, check_candidate, optimize_group, totals,
+    CARBON_KG_PER_KG_STEEL, CandidateCheck, GroupDemand, GroupOptimization, OptimizationTotals,
+    ProfileCandidate, check_candidate, optimize_group, optimize_v3, totals, totals_with_cost,
 };
 
 use std::sync::OnceLock;

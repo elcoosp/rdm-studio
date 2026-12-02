@@ -263,6 +263,114 @@ pub enum ElementError {
     },
 }
 
+/// Condenses a local element matrix (e.g. the geometric stiffness `Kg`) with
+/// the SAME release pattern as the elastic stiffness and rotates it into global
+/// axes (MATH-11). Released rows/columns stay zero, so the scatter drops them
+/// exactly as the condensed elastic block does.
+#[must_use]
+pub fn condensed_matrix_global(
+    data: &crate::loads::BeamElementData,
+    k_local: SMatrix<f64, ELEMENT_DOFS, ELEMENT_DOFS>,
+) -> SMatrix<f64, ELEMENT_DOFS, ELEMENT_DOFS> {
+    let (g, _f, order, active) = condense(k_local, SMatrix::zeros(), &data.released);
+    let mut g_full = SMatrix::zeros();
+    for a in 0..active {
+        for b in 0..active {
+            g_full[(order[a], order[b])] = g[(a, b)];
+        }
+    }
+    data.rotation.transpose() * g_full * data.rotation
+}
+
+/// Static condensation of released DOFs (Schur complement with zero released
+/// force). Returns the condensed `(k, f)` in slot space, the retained-DOF
+/// `order` and the retained count `active`. Shared by [`Element::build`] and
+/// [`condensed_matrix_global`] so `Kg` is condensed identically to `Ke`.
+fn condense(
+    mut k: SMatrix<f64, ELEMENT_DOFS, ELEMENT_DOFS>,
+    mut f: SMatrix<f64, ELEMENT_DOFS, 1>,
+    released: &[bool; ELEMENT_DOFS],
+) -> (
+    SMatrix<f64, ELEMENT_DOFS, ELEMENT_DOFS>,
+    SMatrix<f64, ELEMENT_DOFS, 1>,
+    [usize; ELEMENT_DOFS],
+    usize,
+) {
+    // Everything lives in "slot" space: slot i currently holds local DOF
+    // order[i]; k and f are permuted alongside every swap.
+    let mut order: [usize; ELEMENT_DOFS] = core::array::from_fn(|i| i);
+    let mut released_mask = *released;
+    let mut active = ELEMENT_DOFS;
+
+    let swap_slot = |m: &mut SMatrix<f64, ELEMENT_DOFS, ELEMENT_DOFS>,
+                     v: &mut SMatrix<f64, ELEMENT_DOFS, 1>,
+                     a: usize,
+                     b: usize| {
+        for col in 0..ELEMENT_DOFS {
+            m.swap((a, col), (b, col));
+        }
+        for row in 0..ELEMENT_DOFS {
+            m.swap((row, a), (row, b));
+        }
+        v.swap((a, 0), (b, 0));
+    };
+
+    // MATH-09: original per-DOF diagonal used as the relative scale for the
+    // singularity threshold (an absolute `1e-14` let roundoff pivots ~1e-9 on
+    // double-released DOFs blow up instead of being dropped).
+    let k_diag_original: [f64; ELEMENT_DOFS] = core::array::from_fn(|i| k[(i, i)]);
+
+    // Sequentially condense one released DOF at a time (Schur complement with
+    // f_c = 0 on the released component).
+    while let Some(pos) = (0..active).find(|&p| released_mask[order[p]]) {
+        order.swap(pos, active - 1);
+        swap_slot(&mut k, &mut f, pos, active - 1);
+        let c = active - 1;
+        let pivot = k[(c, c)];
+        let orig = k_diag_original[order[c]];
+        if orig.abs() <= 1e-14 {
+            // Fully detached released DOF (no original stiffness at all — e.g.
+            // an unused rotation on a truss element): drop it.
+            for i in 0..c {
+                k[(c, i)] = 0.0;
+                k[(i, c)] = 0.0;
+            }
+            f[c] = 0.0;
+            released_mask[order[c]] = false;
+            active -= 1;
+            continue;
+        }
+        if pivot.abs() < 1e-10 * orig.abs() {
+            // MATH-09: the condensed pivot collapsed relative to the original
+            // diagonal (a truss-style release of all transverse/rotational
+            // DOFs, or a fully released element) — drop instead of dividing.
+            for i in 0..c {
+                k[(c, i)] = 0.0;
+                k[(i, c)] = 0.0;
+            }
+            f[c] = 0.0;
+            released_mask[order[c]] = false;
+            active -= 1;
+            continue;
+        }
+        for i in 0..c {
+            let kic = k[(i, c)] / pivot;
+            for j in 0..c {
+                k[(i, j)] -= kic * k[(c, j)];
+            }
+            f[i] -= kic * f[c];
+        }
+        for i in 0..c {
+            k[(c, i)] = 0.0;
+            k[(i, c)] = 0.0;
+        }
+        f[c] = 0.0;
+        released_mask[order[c]] = false;
+        active -= 1;
+    }
+    (k, f, order, active)
+}
+
 impl Element {
     /// Builds the element from its local stiffness, consistent local load
     /// vector and release flags (`[start 6 | end 6]`, `true` = released).
@@ -280,62 +388,7 @@ impl Element {
         released: &[bool; ELEMENT_DOFS],
         local_to_global: &[usize; ELEMENT_DOFS],
     ) -> Result<Self, ElementError> {
-        // Everything lives in "slot" space: slot i currently holds local DOF
-        // order[i]; k and f are permuted alongside every swap.
-        let mut k = k;
-        let mut f = f;
-        let mut order: [usize; ELEMENT_DOFS] = core::array::from_fn(|i| i);
-        let mut released_mask = *released;
-        let mut active = ELEMENT_DOFS;
-
-        let swap_slot = |m: &mut SMatrix<f64, ELEMENT_DOFS, ELEMENT_DOFS>,
-                         v: &mut SMatrix<f64, ELEMENT_DOFS, 1>,
-                         a: usize,
-                         b: usize| {
-            for col in 0..ELEMENT_DOFS {
-                m.swap((a, col), (b, col));
-            }
-            for row in 0..ELEMENT_DOFS {
-                m.swap((row, a), (row, b));
-            }
-            v.swap((a, 0), (b, 0));
-        };
-
-        // Sequentially condense one released DOF at a time (Schur complement
-        // with f_c = 0 on the released component).
-        while let Some(pos) = (0..active).find(|&p| released_mask[order[p]]) {
-            order.swap(pos, active - 1);
-            swap_slot(&mut k, &mut f, pos, active - 1);
-            let c = active - 1;
-            let pivot = k[(c, c)];
-            if pivot.abs() < 1e-14 {
-                // Fully detached released DOF (e.g. the second end of a
-                // plane whose stiffness was already condensed away): it
-                // carries no force and contributes nothing - drop it.
-                for i in 0..c {
-                    k[(c, i)] = 0.0;
-                    k[(i, c)] = 0.0;
-                }
-                f[c] = 0.0;
-                released_mask[order[c]] = false;
-                active -= 1;
-                continue;
-            }
-            for i in 0..c {
-                let kic = k[(i, c)] / pivot;
-                for j in 0..c {
-                    k[(i, j)] -= kic * k[(c, j)];
-                }
-                f[i] -= kic * f[c];
-            }
-            for i in 0..c {
-                k[(c, i)] = 0.0;
-                k[(i, c)] = 0.0;
-            }
-            f[c] = 0.0;
-            released_mask[order[c]] = false;
-            active -= 1;
-        }
+        let (k, f, order, active) = condense(k, f, released);
 
         let mut retained_global = [0usize; ELEMENT_DOFS];
         let mut retained_local_dof = [0usize; ELEMENT_DOFS];
@@ -389,7 +442,7 @@ pub fn trapezoid_local_vector(
     axis: usize,
     l: f64,
 ) -> SMatrix<f64, ELEMENT_DOFS, 1> {
-    partial_trapezoid_local_vector(q1, q2, 0.0, 1.0, axis, l)
+    partial_trapezoid_local_vector(q1, q2, 0.0, 1.0, axis, l, 0.0, 0.0)
 }
 
 /// v1.7.0: consistent local load vector of a PARTIAL-span trapezoid
@@ -405,6 +458,30 @@ const GL_4: [(f64, f64); 4] = [
     (0.861_136_311_594_052_6, 0.347_854_845_137_453_85),
 ];
 
+/// Przemieniecki Timoshenko Hermite shape functions `[N1, N2, N3, N4]` at
+/// span ratio `a = x/L` for shear flexibility `phi` (`0` = Euler-Bernoulli).
+///
+/// MATH-06: the consistent fixed-end forces must use the same `phi` as the
+/// Timoshenko stiffness block; the former code always used the cubic
+/// Euler-Bernoulli polynomials (`phi = 0`), which is inconsistent for
+/// released / propped members and asymmetric, partial or trapezoidal loads.
+#[must_use]
+pub fn timoshenko_hermite(a: f64, phi: f64, length: f64) -> [f64; 4] {
+    if phi <= 0.0 {
+        let n1 = 1.0 - 3.0 * a * a + 2.0 * a * a * a;
+        let n2 = length * (a - 2.0 * a * a + a * a * a);
+        let n3 = 3.0 * a * a - 2.0 * a * a * a;
+        let n4 = length * (-a * a + a * a * a);
+        return [n1, n2, n3, n4];
+    }
+    let d = 1.0 + phi;
+    let n1 = (2.0 * a * a * a - 3.0 * a * a - phi * a + 1.0 + phi) / d;
+    let n2 = length * (a * a * a - (2.0 + phi / 2.0) * a * a + (1.0 + phi / 2.0) * a) / d;
+    let n3 = (-2.0 * a * a * a + 3.0 * a * a + phi * a) / d;
+    let n4 = length * (a * a * a - (1.0 - phi / 2.0) * a * a - (phi / 2.0) * a) / d;
+    [n1, n2, n3, n4]
+}
+
 pub fn partial_trapezoid_local_vector(
     q1: f64,
     q2: f64,
@@ -412,6 +489,8 @@ pub fn partial_trapezoid_local_vector(
     a2: f64,
     axis: usize,
     length: f64,
+    phi_y: f64,
+    phi_z: f64,
 ) -> SMatrix<f64, ELEMENT_DOFS, 1> {
     // 4-point Gauss-Legendre quadrature, module-level constant (see GL_4).
     let lo = a1.clamp(0.0, 1.0);
@@ -437,11 +516,10 @@ pub fn partial_trapezoid_local_vector(
             v[(6, 0)] += q * a * jac;
             continue;
         }
-        // Transverse cubic Hermite shape functions.
-        let n1 = 1.0 - 3.0 * a * a + 2.0 * a * a * a;
-        let n2 = length * (a - 2.0 * a * a + a * a * a);
-        let n3 = 3.0 * a * a - 2.0 * a * a * a;
-        let n4 = length * (-a * a + a * a * a);
+        // Transverse Timoshenko shape functions (MATH-06): `phi_z` for the
+        // x-y plane (axis 1), `phi_y` for the x-z plane (axis 2).
+        let phi = if axis == 1 { phi_z } else { phi_y };
+        let [n1, n2, n3, n4] = timoshenko_hermite(a, phi, length);
         if axis == 1 {
             v[(1, 0)] += q * n1 * jac;
             v[(5, 0)] += q * n2 * jac;
@@ -469,6 +547,8 @@ pub fn point_local_vector(
     local: &[f64; 6],
     position_ratio: f64,
     length: f64,
+    phi_y: f64,
+    phi_z: f64,
 ) -> SMatrix<f64, ELEMENT_DOFS, 1> {
     let mut v = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
 
@@ -479,21 +559,20 @@ pub fn point_local_vector(
     v[(6, 0)] = local[0] * a;
     v[(3, 0)] = local[3] * li;
     v[(9, 0)] = local[3] * a;
-    // Transverse + bending: Hermite polynomials.
-    let n1 = 1.0 - 3.0 * a * a + 2.0 * a * a * a;
-    let n2 = length * (a - 2.0 * a * a + a * a * a);
-    let n3 = 3.0 * a * a - 2.0 * a * a * a;
-    let n4 = length * (-a * a + a * a * a);
-    v[(1, 0)] = local[1] * n1;
-    v[(5, 0)] = local[1] * n2;
-    v[(7, 0)] = local[1] * n3;
-    v[(11, 0)] = local[1] * n4;
-    v[(2, 0)] = local[2] * n1;
-    v[(8, 0)] = local[2] * n3;
+    // Transverse + bending: Timoshenko shape functions (MATH-06). The x-y
+    // plane (uy, rz) uses `phi_z`; the x-z plane (uz, ry) uses `phi_y`.
+    let [ny1, ny2, ny3, ny4] = timoshenko_hermite(a, phi_z, length);
+    v[(1, 0)] = local[1] * ny1;
+    v[(5, 0)] = local[1] * ny2;
+    v[(7, 0)] = local[1] * ny3;
+    v[(11, 0)] = local[1] * ny4;
+    let [nz1, nz2, nz3, nz4] = timoshenko_hermite(a, phi_y, length);
+    v[(2, 0)] = local[2] * nz1;
+    v[(8, 0)] = local[2] * nz3;
     // x-z plane: ry is the right-handed rotation about +y (slope = -ry),
     // so its Hermite shape functions carry the opposite sign.
-    v[(4, 0)] = -local[2] * n2;
-    v[(10, 0)] = -local[2] * n4;
+    v[(4, 0)] = -local[2] * nz2;
+    v[(10, 0)] = -local[2] * nz4;
     // Point moments applied on the span: linear transfer (free vectors).
     v[(4, 0)] += local[4] * li;
     v[(10, 0)] += local[4] * a;
@@ -573,10 +652,10 @@ mod tests {
 
     #[test]
     fn point_vector_midspan_matches_hand_values() {
-        let v = point_local_vector(&[-1e4, 0.0, 0.0, 0.0, 0.0, 0.0], 0.5, 4.0);
+        let v = point_local_vector(&[-1e4, 0.0, 0.0, 0.0, 0.0, 0.0], 0.5, 4.0, 0.0, 0.0);
         assert_relative_eq!(v[(0, 0)], -5e3, epsilon = 1e-9);
         assert_relative_eq!(v[(6, 0)], -5e3, epsilon = 1e-9);
-        let v2 = point_local_vector(&[0.0, -1e4, 0.0, 0.0, 0.0, 0.0], 0.5, 4.0);
+        let v2 = point_local_vector(&[0.0, -1e4, 0.0, 0.0, 0.0, 0.0], 0.5, 4.0, 0.0, 0.0);
         assert_relative_eq!(v2[(1, 0)], -5e3, epsilon = 1e-9);
         assert_relative_eq!(v2[(5, 0)], -1e4 * 4.0 * 0.125, epsilon = 1e-9);
     }
@@ -680,11 +759,78 @@ mod tests {
 
     #[test]
     fn fully_released_element_keeps_nothing() {
+        // MATH-09: releasing every DOF collapses every condensed pivot. The
+        // former absolute `1e-14` threshold let roundoff pivots through and blew
+        // the element up; the relative threshold drops them all cleanly.
         let (ea, gj, eiy, eiz) = steel_props();
         let k = local_stiffness_matrix(ea, gj, eiy, eiz, 4.0);
         let released = [true; ELEMENT_DOFS];
         let l2g: [usize; ELEMENT_DOFS] = core::array::from_fn(|i| i);
         let el = Element::build(k, SMatrix::zeros(), &released, &l2g).unwrap();
         assert_eq!(el.n_retained, 0, "every DOF detached");
+    }
+
+    /// MATH-09: a double-released axial component (rank-1 2×2, `ux1 = ux2`
+    /// released) collapses to a roundoff pivot. The relative threshold drops
+    /// it (no blow-up) and the retained transverse/bending DOFs keep finite,
+    /// correct fixed-end forces.
+    #[test]
+    fn double_released_axial_drops_without_blowup() {
+        let (ea, gj, eiy, eiz) = steel_props();
+        let k = local_stiffness_matrix(ea, gj, eiy, eiz, 4.0);
+        let mut released = [false; ELEMENT_DOFS];
+        released[0] = true; // ux at n1
+        released[6] = true; // ux at n2
+        let l2g: [usize; ELEMENT_DOFS] = core::array::from_fn(|i| i);
+        let el = Element::build(k, SMatrix::zeros(), &released, &l2g).unwrap();
+        assert_eq!(el.n_retained, 10, "only the two axial DOFs drop");
+        // A unit transverse displacement yields finite shear (no 1e15 blow-up).
+        let mut u = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
+        u[(7, 0)] = -0.001; // local uy2
+        let f = el.end_forces(&u);
+        assert!(f.iter().all(|v| v.is_finite()));
+    }
+
+    /// MATH-06: the Timoshenko Hermite translation functions sum to unity
+    /// (`N1 + N3 = 1`) for any shear flexibility `phi > 0` and any station.
+    #[test]
+    fn timoshenko_shape_functions_sum_to_one() {
+        for &phi in &[0.0, 0.1, 0.5, 1.0, 3.0] {
+            for &a in &[0.0, 0.13, 0.25, 0.5, 0.77, 1.0] {
+                let [n1, _, n3, _] = timoshenko_hermite(a, phi, 4.0);
+                assert_relative_eq!(n1 + n3, 1.0, epsilon = 1e-12);
+            }
+        }
+    }
+
+    /// MATH-06: `phi = 0` reproduces the Euler-Bernoulli cubic Hermite
+    /// polynomials exactly.
+    #[test]
+    fn timoshenko_phi_zero_matches_hermite() {
+        let l = 4.0;
+        for &a in &[0.0, 0.2, 0.5, 0.9, 1.0] {
+            let [n1, n2, n3, n4] = timoshenko_hermite(a, 0.0, l);
+            assert_relative_eq!(n1, 1.0 - 3.0 * a * a + 2.0 * a * a * a, epsilon = 1e-12);
+            assert_relative_eq!(n2, l * (a - 2.0 * a * a + a * a * a), epsilon = 1e-12);
+            assert_relative_eq!(n3, 3.0 * a * a - 2.0 * a * a * a, epsilon = 1e-12);
+            assert_relative_eq!(n4, l * (-a * a + a * a * a), epsilon = 1e-12);
+        }
+    }
+
+    /// MATH-06: a transverse point load distributes to the translation DOFs
+    /// through the Timoshenko shape functions (`v[1] = P·N1(a)`,
+    /// `v[7] = P·N3(a)`), so the fixed-end reaction at a propped end equals
+    /// `P·N1(a)` (the former code always used the Euler-Bernoulli `phi = 0`).
+    #[test]
+    fn point_vector_uses_timoshenko_shape_functions() {
+        let l = 4.0;
+        let a = 0.3;
+        for &phi in &[0.0, 0.5, 2.0] {
+            let [n1, _, n3, _] = timoshenko_hermite(a, phi, l);
+            let v = point_local_vector(&[0.0, 1.0, 0.0, 0.0, 0.0, 0.0], a, l, phi, phi);
+            assert_relative_eq!(v[(1, 0)], n1, epsilon = 1e-12);
+            assert_relative_eq!(v[(7, 0)], n3, epsilon = 1e-12);
+            assert_relative_eq!(v[(1, 0)] + v[(7, 0)], 1.0, epsilon = 1e-12);
+        }
     }
 }

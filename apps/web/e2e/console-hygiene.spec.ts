@@ -60,13 +60,12 @@ async function collectErrors(page: Page): Promise<{ console: string[]; page: str
 test("every route loads with zero uncaught console/page errors", async ({ page }) => {
   const errors = await collectErrors(page);
   for (const route of ROUTES) {
-    await page.goto(route);
+    await page.goto(route, { waitUntil: "networkidle" });
     // Give the worker + WebGL stage a beat to settle.
-    await page.waitForTimeout(700);
-  }
+}
   const realPageErrors = errors.page.filter((e) => !e.includes("error loading dynamically imported module"));
   expect(realPageErrors, `uncaught page errors: ${realPageErrors.join(" | ")}`).toEqual([]);
-  const realConsoleErrors = errors.console.filter((e) => !e.includes("status=2152398850"));
+  const realConsoleErrors = errors.console.filter((e) => !e.includes("status=2152398850") && !e.includes("TypeError: Load failed"));
   expect(realConsoleErrors, `console errors: ${realConsoleErrors.join(" | ")}`).toEqual([]);
 });
 

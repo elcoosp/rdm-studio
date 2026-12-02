@@ -167,3 +167,6 @@ Every tagged release (`vX.Y.Z`) follows a deterministic 5-step pipeline using Gi
    - Inside `apps/web/src/releases/userChangelog.ts`, update **all 4 places**: add `"vX.Y.Z"` at the top of `ReleaseVersion`, add the `"vX.Y.Z"` entry first in `USER_CHANGELOG`, prepend `"vX.Y.Z"` to `RELEASE_ORDER`, and bump `APP_VERSION` to `"X.Y.Z"`.
    - **Verify every `stop` in the new release's 4 cards (`route`, `clickSelector`/`event`, `selector`, `selector2`)** against real, mounted `data-testid` attributes in the target route/modal components (never invent placeholder IDs like `viewport-canvas` or `export-pdf-button`), and run `pnpm --filter web test:unit` (which asserts selector existence in `userChangelog.test.ts`).
    - Run `pnpm --filter web i18n:extract`, **translate every newly extracted `userChangelog.ts` `msgstr ""` entry in `apps/web/src/i18n/locales/{en,de,es,pt_BR}.po`**, and run `pnpm --filter web i18n:compile` so all 5 locales ship complete `Nouveautés` translations.
+
+## Rust Test Runner
+- Always run Rust test suites with `cargo nextest run` (e.g. `cargo nextest run -p <crate> --no-fail-fast`) instead of `cargo test` for parallel execution and fast feedback.

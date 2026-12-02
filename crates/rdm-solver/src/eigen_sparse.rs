@@ -886,14 +886,23 @@ pub fn buckling_sparse_report(
         );
         // The dense path stores the reduced (free-DOF) layout in
         // `shape` — match it exactly for dense/sparse parity.
+        let n = pair
+            .vector
+            .iter()
+            .map(|v| v * v)
+            .sum::<f64>()
+            .sqrt()
+            .max(1e-300);
         modes.push(crate::buckling::BucklingMode {
             mode_index: index + 1,
             lambda_cr: pair.target,
-            let n = pair.vector.iter().map(|v| v*v).sum::<f64>().sqrt().max(1e-300);
-    shape: pair.vector.iter().map(|v| v/n).collect(),
+            shape: pair.vector.iter().map(|v| v / n).collect(),
         });
     }
-    Ok(crate::buckling::BucklingReport { modes, reversal_count })
+    Ok(crate::buckling::BucklingReport {
+        modes,
+        reversal_count,
+    })
 }
 
 #[cfg(test)]

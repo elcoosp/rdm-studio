@@ -55,10 +55,6 @@ flowchart LR
 - **Engineering and data exports**: Produce vector PDF reports via `pdfTakumiReport.tsx`, semicolon-delimited UTF-8 BOM CSV files via `csvExport.ts`, or portable 3D HTML packages via `standaloneHtml3d.ts`.
 - **Mobile viewports**: Use `BottomSheet.tsx` (`motion` `drag="y"`) and responsive header layout tested against phone and tablet viewports in `e2e/mobile.spec.ts`.
 
-### Planned backlog items
-
-Items tracked in `STATUS.md` as unbuilt include `rdm-cad` (DXF/STEP import), `modal.rs`, `section_cut.rs`, `uPlot` section cuts, `driver.js` onboarding, `cmdk` palette, box multi-select, and fuzz targets (`b2`).
-
 ## Status
 
 > [!IMPORTANT]

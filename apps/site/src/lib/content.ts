@@ -14,7 +14,7 @@ export function buildFaq(): FaqItem[] {
       a: i18n._({
         id: "site.faq.solver.a",
         message:
-          "Un solveur 3D Timoshenko à 6 DDL par nœud (statique linéaire, second ordre P-Δ, flambement d’Euler, analyse modale f₁..f₆, spectral CQC/SRSS et pushover non-linéaire à rotules plastiques) complété par un moteur éléments finis surfaciques 2D : mailleur Delaunay contraint (CDT), membrane CST et flexion de plaque mince DKT à 9 DDL (< 2 % d’erreur analytique de Navier). L’ensemble est compilé en Rust/WASM et vérifié contre 49 benchmarks analytiques.",
+          "Un solveur 3D Timoshenko à 6 DDL par nœud (statique linéaire, second ordre P-Δ, flambement d’Euler, analyse modale f₁..f₆, spectral CQC/SRSS et pushover non-linéaire à rotules plastiques) complété par un moteur éléments finis surfaciques 2D : mailleur Delaunay contraint (CDT), membrane CST et flexion de plaque mince DKT à 9 DDL (< 2 % d’erreur analytique de Navier). L’ensemble est compilé en Rust/WASM et vérifié contre 41 benchmarks analytiques.",
       }),
     },
     {
@@ -32,7 +32,7 @@ export function buildFaq(): FaqItem[] {
       a: i18n._({
         id: "site.faq.trace.a",
         message:
-          "Oui — contrairement aux boîtes noires, chaque vérification affiche l’article Eurocode exact, les valeurs numériques intermédiaires (élancement réduit λ̄, facteurs de réduction χ et χLT, facteurs d’interaction kyy/kyz, rapport critique αcr, rigidité rotationnelle Sj,ini) et les 49 benchmarks de validation sont exécutables directement dans l’atelier.",
+          "Oui — contrairement aux boîtes noires, chaque vérification affiche l’article Eurocode exact, les valeurs numériques intermédiaires (élancement réduit λ̄, facteurs de réduction χ et χLT, facteurs d’interaction kyy/kyz, rapport critique αcr, rigidité rotationnelle Sj,ini) et les 41 benchmarks de validation sont exécutables directement dans l’atelier.",
       }),
     },
     {

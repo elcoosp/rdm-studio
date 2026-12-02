@@ -8,46 +8,6 @@ msgstr ""
 "Language: es\n"
 
 #. js-lingui-explicit-id
-#: src/og-card.tsx
-#~ msgid "site.og.localFirst"
-#~ msgstr ""
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-#~ msgid "site.og.cta"
-#~ msgstr ""
-
-#. js-lingui-explicit-id
-#: src/og-card.tsx
-#~ msgid "site.og.poweredBy"
-#~ msgstr ""
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.desktop.f4"
-#~ msgstr "100 % air-gapped: activación Ed25519 offline sin telemetría"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.desktop.f2"
-#~ msgstr "Asociación nativa .rdm / .rdmx cifrado AES-256-GCM + Argon2id"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.desktop.platforms"
-#~ msgstr "macOS (.dmg) · Windows (.msi) · Linux (.AppImage / .deb)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.desktop.f1"
-#~ msgstr "Rayon multinúcleo + SIMD nativo (> 10 000 GDL sin límite de RAM)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-#~ msgid "site.landing.desktop.f3"
-#~ msgstr "Guardado atómico directo en servidor de archivos y exportaciones CAD/BIM"
-
-#. js-lingui-explicit-id
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.signature"
 msgstr "— L'équipe RDM Studio"
@@ -118,21 +78,25 @@ msgid "site.landing.proof.cloud"
 msgstr "0 octet cloud"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s1.title"
 msgstr "1. Données"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s1.title"
 msgstr "1. Données du problème"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s1.title"
 msgstr "1. Du champ d'accélération aux actions ELU"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.s1.title"
 msgstr "1. Modèle et charges"
@@ -168,21 +132,25 @@ msgid "site.landing.opensource.edition.b2"
 msgstr "15 modèles métiers, sections composées & optimiseur Pareto EC3"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s2.title"
 msgstr "2. Efforts internes (ELU)"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.s2.title"
 msgstr "2. Flambement d'axe fort — §6.3.1"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s2.title"
 msgstr "2. Sollicitations du transverse (IPE 200 S355, L = 2,40 m)"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s2.title"
 msgstr "2. Sollicitations et résistances (ELU)"
@@ -198,41 +166,54 @@ msgid "site.email.starterKit.tipsTitle"
 msgstr "3 outils clés pour vos premiers calculs"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s3.title"
 msgstr "3. Flèches ELS — instantanée et finale (fluage kdef)"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.s3.title"
 msgstr "3. Interaction flexion-compression — équation 6.61"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s3.title"
 msgstr "3. Résistance en flexion — EN 1993-1-1 §6.2.5"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s3.title"
 msgstr "3. Vérification EN 1993-1-1 (S355J2, γM0 = 1,0)"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s4.title"
 msgstr "4. Résistance en effort tranchant — §6.2.6"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.s4.title"
 msgstr "4. Sensibilité au 2nd ordre (P-Δ)"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.feature.benchmarks"
+msgstr "41 benchmarks analíticos integrados + Model Doctor (15 comprobaciones)"
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s5.title"
 msgstr "5. Flèche ELS"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.kmod.q"
 msgstr "À quoi servent kmod et γM dans l'Eurocode 5 ?"
@@ -259,6 +240,7 @@ msgstr "Accrochage magnétique 10/50/100 mm, import DXF / STEP / IGES, studio Se
 
 #. js-lingui-explicit-id
 #: src/components/seo.tsx
+#: src/lib/schema.ts
 msgid "site.seo.breadcrumb.home"
 msgstr "Accueil"
 
@@ -308,6 +290,11 @@ msgid "site.landing.bento.multimaterial.tag.alu"
 msgstr "Alu EN 1999"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.portal.howto.s4"
+msgstr "Análisis de sensibilidad de segundo orden P-Δ mediante αcr."
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.docs.api"
 msgstr "API & validation"
@@ -341,11 +328,6 @@ msgstr "Atelier de calcul de structures 3D local-first — solveur Rust/WASM, Eu
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.intro"
 msgstr "Aucun bridage sur le solveur, les normes ou le nombre de barres : tout le moteur de calcul est gratuit à vie, sans compte et sans cloud. Seule la personnalisation marque blanche de vos résultats et livrables (cartouche, logo, notes PDF et .docx) est proposée à 29 €/mois."
-
-#. js-lingui-explicit-id
-#: src/routes/legal/page.tsx
-msgid "site.legal.rgpd.p1"
-msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -413,6 +395,11 @@ msgid "site.footer.guides.cradle"
 msgstr "Berceau levage naval"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.keywords.guide.naval"
+msgstr "cuna de izado naval, aceleración ax ay az, S355, EN 1990, DNV-ST-N001, aluminio 6061-T6"
+
+#. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
 msgid "site.hero.model.navalCradle"
 msgstr "Berceau naval (DNV)"
@@ -478,49 +465,97 @@ msgid "site.email.starterKit.tip2.title"
 msgstr "CalcTrace — Formules & clauses Eurocode"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.breadcrumb"
 msgstr "Calcul de berceau de levage naval"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.h1"
 msgstr "Calcul de berceau de levage naval — accélérations (ax, ay, az) × g et S355"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.ipe.howto.s5"
+msgstr "Cálculo de la flecha elástica y comparación con los límites ELS."
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.breadcrumb"
 msgstr "Calcul de portique Eurocode 3"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.h1"
 msgstr "Calcul de portique selon l'Eurocode 3 — poteau en flexion-compression (6.61/6.62)"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.breadcrumb"
 msgstr "Calcul de poutre bois Eurocode 5"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.h1"
 msgstr "Calcul de poutre bois selon l'Eurocode 5 — GL24h, kmod, flèches et fluage"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.breadcrumb"
 msgstr "Calcul de poutre IPE"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.h1"
 msgstr "Calcul de poutre IPE selon l'Eurocode 3 — flexion, cisaillement et flèche"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.keywords.home"
+msgstr "cálculo de estructuras 3D, Eurocódigos, viga Timoshenko, elementos finitos 2D, IPE HEA, pórtico de acero, memoria de cálculo, local-first, Rust WASM, IFC4, DXF, PDF/A"
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.portal.howto.s2"
+msgstr "Cálculo del pandeo por flexión en eje fuerte χy y de la resistencia Nb,Rd."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.ipe.howto.s2"
+msgstr "Cálculo del momento flector máximo en centro de vano y del cortante en apoyo."
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.keywords.guide.portal"
+msgstr "cálculo pórtico acero, Eurocódigo 3, HEA 200, pandeo χy, interacción 6.61 6.62, P-Δ, αcr"
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.keywords.guide.timber"
+msgstr "cálculo viga madera, Eurocódigo 5, GL24h, kmod, γM, flecha winst ufin, fluencia kdef, EN 1995-1-1"
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.keywords.guide.ipe"
+msgstr "cálculo viga IPE, Eurocódigo 3, EN 1993-1-1, Mc,Rd, Vpl,Rd, flecha ELS, pandeo lateral χLT, S235"
+
+#. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.import.topic"
 msgstr "CAO & BIM"
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.feature.cad"
+msgstr "CAD 3D estilo AutoCAD (@x,y,z, L<θ), referencia a objetos de 12 modos v2, 8 generadores paramétricos"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -563,6 +598,7 @@ msgid "site.landing.bento.naval.body"
 msgstr "Champs d'accélération 3D roulis / tangage / levage, analyse modale f₁..f₆, combinaisons CQC / SRSS (EN 1998-1), dérive inter-étages ELS et convois d'essieux EN 1991-2 LM1 avec lignes d'influence uz."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.combine.a"
 msgstr "Chaque accélération devient une action variable : la combinaison fondamentale type devient G + az·g + ψ0,1·ay·g (+ ψ0,2·ax·g), avec les ψ0 issus des règles de transport ou fixés par l'ingénieur. L'atelier les traite comme des cas de charge classiques : 6.10, 6.10a/b avec groupes d'actions, y compris l'inversion de signe (deux gisements par accélération)."
@@ -654,16 +690,19 @@ msgid "site.email.proLicense.step2"
 msgstr "Collez la clé ci-dessus dans le champ « Licence Pro » puis validez"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.combine.q"
 msgstr "Comment combiner les accélérations entre elles ?"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.pdelta.q"
 msgstr "Comment le P-Δ est-il pris en compte dans un portique ?"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.solver.q"
 msgstr "Comment le solveur vérifie-t-il le bois ?"
@@ -674,6 +713,7 @@ msgid "site.email.betSample.preheader"
 msgstr "Comment produire une note de calcul prête pour Socotec / Apave en 2 minutes"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.deflection.q"
 msgstr "Comment vérifier la flèche d'une poutre IPE selon l'Eurocode 3 ?"
@@ -765,6 +805,7 @@ msgid "site.email.productDiscovery.option4"
 msgstr "Descente de charges (takedown) multi-étages vers les fondations"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.intro"
 msgstr "Dimensionner un berceau de transport/levage, c'est transformer un champ d'accélération en charges ELU puis vérifier les transverses en flexion. Méthode EN 1990 + EN 1993-1-1 avec l'exemple chiffré d'un colis de 12 t levé à az = 1,3 g — le type de modèle que RDM Studio résout localement, accélération volumique comprise."
@@ -787,7 +828,7 @@ msgstr "Discipline sélectionnée : {role}"
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.cgu.p3"
-msgstr "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 49 benchmarks de validation."
+msgstr "Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 41 benchmarks de validation."
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -811,14 +852,24 @@ msgid "site.landing.faq.docsLink"
 msgstr "Documentation technique ↗"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.timber.howto.s1"
+msgstr "Datos GL24h, sección 160×320, kmod y γM."
+
+#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
-msgid "site.legal.rgpd.p2"
-msgstr "Données traitées localement : le projet courant (géométrie, profilés, charges, résultats), vos préférences d'affichage (perspective, calques, accrochage — conservées dans l'URL), votre préférence de langue et, si vous les saisissez, les métadonnées de branding de la couverture de rapport. Effacer les données du navigateur efface définitivement l'ensemble — aucune copie existe ailleurs."
+msgid "site.legal.rgpd.p3"
+msgstr "Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de RDM Studio, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.cad.tag.import"
 msgstr "DXF / STEP / IGES"
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.feature.exports"
+msgstr "DXF v2 ($INSUNITS→m), IFC4, SAF, OpenSees, glTF, memoria PDF/A vectorial, .docx, Ed25519 + SHA-256"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -831,9 +882,19 @@ msgid "site.hash.notices"
 msgstr "editeur"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.org.description"
+msgstr "Editor open source de RDM Studio, el entorno local-first de cálculo estructural 3D según Eurocódigos (Rust/WASM, cero nube)."
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.title"
 msgstr "Édition Open Source"
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.offer.opensource"
+msgstr "Edición Open Source"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -879,6 +940,11 @@ msgstr "Eurocodes"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.eurocodes"
 msgstr "Eurocodes"
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.feature.eurocodes"
+msgstr "Eurocódigos EN 1990 → 1999 (acero, inoxidable, aluminio, madera, hormigón, fuego)"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -981,6 +1047,11 @@ msgid "site.hero.readout.deflection"
 msgstr "Flèche δ"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.timber.howto.s3"
+msgstr "Flechas instantánea y final con coeficiente de fluencia kdef."
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.row.bending"
 msgstr "Flexion §6.11"
@@ -1066,6 +1137,7 @@ msgid "site.footer.docs.guides"
 msgstr "Guides & tutoriels"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
 #: src/routes/layout.tsx
 msgid "site.footer.col.guides"
 msgstr "Guides de calcul"
@@ -1146,11 +1218,13 @@ msgid "site.email.starterKit.subject"
 msgstr "Kit Eurocodes débloqué : aide-mémoire + 5 modèles .rdm"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.kmod.a"
 msgstr "kmod (EN 1995-1-1 §3.1.3, tableau 3.1) réduit la résistance selon la classe de service (humidité) et la durée de charge : 0,8 pour du GL24h en classe 1 à charge moyenne-terme. γM (tableau 2.3) vaut 1,3 pour le bois lamellé-collé. La résistance de calcul devient fm,d = kmod·fm,k/γM = 0,8 × 24 / 1,3 = 14,8 MPa — deux poutres identiques en classe 1 ou classe 3 n'ont pas la même résistance."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.a"
 msgstr "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6082-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). RDM Studio vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium."
@@ -1161,16 +1235,19 @@ msgid "site.calc.timber.s3.body2"
 msgstr "L'arbitrage final se joue sur la part quasi-permanente réelle des charges (la formule exacte sépare G·(1 + kdef) et Q·(1 + ψ2·kdef)) : c'est précisément le genre de vérification où le CalcTrace de l'atelier affiche chaque coefficient source."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.deflection.a"
 msgstr "L'EN 1993-1-1 ne fixe pas de limite numérique : le tableau 7.2 de l'EN 1993-1-1 renvoie à l'Annexe nationale. En pratique courante en France, on retient w ≤ L/250 (éléments standard) à L/500 (éléments fragiles, matériaux de couverture sensibles) sous combinaison caractéristique ELS. RDM Studio affiche ces deux limites avec le rapport w/L calculé."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.deflection.a"
 msgstr "L'EN 1995-1-1 tableau 7.2 recommande (valeurs indicatives de l'Annexe Nationale) : winst ≤ L/300 à L/500, et wnet,fin ≤ L/150 à L/250 selon la sensibilité des finitions. La flèche finale ufin intègre le fluage via kdef (0,8 pour le GL en classe 1) appliqué aux parts quasi-permanentes des charges."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.interaction.a"
 msgstr "L'équation 6.61 (NEd/MEd, profilés laminés, torsion négligeable) couvre le déversement pour sections bi-symétriques en flexion simple axe, la 6.62 la flexion bi-axiale. On choisit la plus défavorable des deux ; RDM Studio calcule les deux taux et retient le maximum, avec le détail kyy/kyz et les facteurs d'équivalence Cmy,C0 traçables dans le CalcTrace."
@@ -1181,6 +1258,7 @@ msgid "site.calc.ipe.s3.body"
 msgstr "L'IPE 300 laminé est de classe 1 en flexion forte axe : le moment résistant plastique s'applique (γM0 = 1,0) :"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.ltb.q"
 msgstr "La poutre IPE doit-elle être vérifiée au déversement ?"
@@ -1216,6 +1294,7 @@ msgid "site.calc.portal.s4.body2"
 msgstr "Le solveur calcule le flambement linéaire global λcr (premier mode du système complet : poteaux + traverse) et, si nécessaire, reformule la raideur en [Ke + Kg(N)] pour intégrer le 2nd ordre géométrique directement dans la matrice."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.solver.a"
 msgstr "Le solveur calcule les efforts internes (N, V, M) indépendamment du matériau ; la vérification applique ensuite les formules EN 1995-1-1 (6.11 σm,d ≤ fm,d, 6.13 τd ≤ fv.d) avec les propriétés du GL24h/GL28h/GL32h intégrées au catalogue. Le même modèle peut mélanger barreaux acier (EC3), poutres bois (EC5) et poteaux béton (EC2)."
@@ -1226,6 +1305,7 @@ msgid "site.calc.ipe.s3.body2"
 msgstr "Le taux de travail de 46 % laisse une réserve confortable ; le passage au S275 ou l'IPE 240 deviennent des candidats d'optimisation — l'optimiseur Pareto de l'atelier les classe par masse et taux EC3 en un clic."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.web.q"
 msgstr "Le voilement de l'âme doit-il être vérifié pour un IPE ?"
@@ -1341,6 +1421,7 @@ msgid "site.landing.bento.fem2d.tag.cst"
 msgstr "Membrane CST"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
 #: src/routes/layout.tsx
 msgid "site.footer.legal.notices"
 msgstr "Mentions légales (LCEN)"
@@ -1356,6 +1437,12 @@ msgid "site.legal.editeur.title"
 msgstr "Mentions légales (LCEN)"
 
 #. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.keywords.legal"
+msgstr "aviso legal, condiciones de uso y venta, RGPD, privacidad, local-first, responsabilidad del ingeniero, Eurocódigos"
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.intro"
 msgstr "Méthode complète de vérification d'une poutre métallique IPE (catalogue EN 10365) en flexion simple : résistance plastique Mc,Rd, effort tranchant Vpl,Rd et flèche ELS, avec un exemple chiffré de bout en bout — exactement ce que reproduit RDM Studio sur votre poste, sans cloud."
@@ -1366,6 +1453,7 @@ msgid "site.seo.docsHandoff.text"
 msgstr "Méthode complète, hypothèses et limites normatives dans la documentation :"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.intro"
 msgstr "Méthode de vérification d'un poteau de portique HEA 200 en compression et flexion : flambement χy (§6.3.1), résistance plastique Mc,Rd, interaction 6.61, sensibilité P-Δ (αcr) — avec l'exemple chiffré complet que l'atelier RDM Studio recalcule en moins de 20 ms dans votre navigateur."
@@ -1379,6 +1467,11 @@ msgstr "MIT · HORS-LIGNE"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.tag.modal"
 msgstr "Modal f₁..f₆"
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.portal.howto.s1"
+msgstr "Modelo del pórtico de 18 m y solicitaciones ELU del pilar HEA 200."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1399,6 +1492,11 @@ msgstr "Modèles"
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s2.body"
 msgstr "Module de flexion Wel = b·h²/6 = 2 731 cm³, effort tranchant sur appui, contraintes de calcul :"
+
+#. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.rgpd.p1"
+msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1483,7 +1581,7 @@ msgstr "Où sont stockés mes projets et mes notes de calcul ?"
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.trace.a"
-msgstr "Oui — contrairement aux boîtes noires, chaque vérification affiche l’article Eurocode exact, les valeurs numériques intermédiaires (élancement réduit λ̄, facteurs de réduction χ et χLT, facteurs d’interaction kyy/kyz, rapport critique αcr, rigidité rotationnelle Sj,ini) et les 49 benchmarks de validation sont exécutables directement dans l’atelier."
+msgstr "Oui — contrairement aux boîtes noires, chaque vérification affiche l’article Eurocode exact, les valeurs numériques intermédiaires (élancement réduit λ̄, facteurs de réduction χ et χLT, facteurs d’interaction kyy/kyz, rapport critique αcr, rigidité rotationnelle Sj,ini) et les 41 benchmarks de validation sont exécutables directement dans l’atelier."
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -1491,6 +1589,7 @@ msgid "site.faq.import.a"
 msgstr "Oui — glissez-déposez un fichier .dxf, .step ou .igs : la géométrie filaire devient nœuds et barres prêts à profiler. Vous pouvez aussi créer des sections composées sur mesure (Huygens-Steiner, axe neutre plastique ANP, diagramme σ(z)) et exporter vos modèles en IFC4, SAF, OpenSees, glTF, maquette 3D HTML autonome, note de calcul PDF A4 vectorielle ou rapport .docx."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.ltb.a"
 msgstr "Oui dès que la compression n'est pas bridée latéralement : la vérification §6.3.2 avec χLT s'applique (LTB). Sur la poutre d'exemple, un pontage ou un béton de dallage connecté empêche le déversement ; sans bridage, RDM Studio calcule automatiquement Mcr, λ̄LT et χLT avec la méthode 1 ou 2 au choix."
@@ -1576,6 +1675,7 @@ msgid "site.showcase.model.liftingBeam.desc"
 msgstr "Palonnier de levage 20 t, portée 6 m, IPE 500 raidisseur. Déversement χLT selon EN 1993-1-1, fréquences propres modales f₁..f₆ et coefficient dynamique d'élingage."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.pdelta.a"
 msgstr "Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur RDM Studio calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F."
@@ -1587,8 +1687,8 @@ msgstr "Pareto EC3"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
-msgid "site.legal.rgpd.p3"
-msgstr "Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de RDM Studio, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
+msgid "site.legal.rgpd.p4"
+msgstr "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -1701,16 +1801,19 @@ msgid "site.showcase.model.cantileverCanopy.title"
 msgstr "Potence d'atelier 5 t"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.curve.a"
 msgstr "Pour le flambement d'axe fort (y-y) d'un laminé en S235 avec h/b ≤ 1,2 (cas du HEA 200 : 190/200), l'annexe tabulaire du §6.3.1.2 donne la courbe b (αimp = 0,34) pour t ≤ 100 mm ; l'axe faible (z-z) prend la courbe c. RDM Studio sélectionne la courbe automatiquement selon h/b, tf et l'acier."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.accel.a"
 msgstr "Pour le levage, l'EN 13001 ou les coefficients d'amplification dynamique du manutentionnaire (φ = 1,2 à 1,4 selon la grue et le marnage) majorent g selon l'axe vertical. Pour le transport maritime, les règles de transport (DNV-ST-N001, Cargo Resistance) donnent (ax, ay, az) en fraction de g selon la zone de mer. RDM Studio modélise ces champs comme des accélérations volumiques (ax, ay, az) × g appliquées à toute la structure, puis génère les combinaisons EN 1990 associées."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.web.a"
 msgstr "Pour un IPE laminé soumis à la flexion simple, les âmes restent dans le domaine non-voilé (limites de classe respectées pour fy ≤ 460 MPa) sauf charges localisées très élevées ou cisaillement dominant : la vérification VEd/Vpl,Rd et la ripage de l'âme (§6.2.7) restent néanmoins calculées par l'atelier."
@@ -1851,6 +1954,7 @@ msgid "site.hero.svg.fallback"
 msgstr "q = {load} kN · Vue 3D indisponible (WebGL) — schéma de secours"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.interaction.q"
 msgstr "Quand l'interaction 6.61 ou 6.62 s'applique-t-elle ?"
@@ -1861,21 +1965,25 @@ msgid "site.email.productDiscovery.questionBold"
 msgstr "quel contrôle Eurocode ou quel workflow vous prend le plus de temps aujourd'hui ?"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.curve.q"
 msgstr "Quelle courbe de flambement pour un HEA laminé ?"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.wel.q"
 msgstr "Quelle différence entre Wel,y et Wpl,y pour une poutre IPE ?"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.accel.q"
 msgstr "Quelles accélérations retenir pour un transport naval ou un levage ?"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.deflection.q"
 msgstr "Quelles limites de flèche pour une poutre en bois ?"
@@ -2022,9 +2130,15 @@ msgid "site.landing.hero.badge.solver"
 msgstr "Rust + WASM · < 20 ms"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.q"
 msgstr "S355 ou aluminium 6082-T6 pour un berceau de levage ?"
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.ipe.howto.s1"
+msgstr "Definición del perfil IPE 300, acero S235 y cargas repartidas ELU/ELS."
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -2078,6 +2192,11 @@ msgid "site.leadMagnet.role.seismic"
 msgstr "Sismique & Fondations (EC7/EC8)"
 
 #. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.rgpd.p2"
+msgstr "Données traitées localement : le projet courant (géométrie, profilés, charges, résultats), vos préférences d'affichage (perspective, calques, accrochage — conservées dans l'URL), votre préférence de langue et, si vous les saisissez, les métadonnées de branding de la couverture de rapport. Effacer les données du navigateur efface définitivement l'ensemble — aucune copie existe ailleurs."
+
+#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.offshoreSkid.desc"
 msgstr "Skid de module offshore 12×6 m multi-matériaux (acier + caillebotis). Inox 304L EN 1993-1-4, vent EN 1991-1-4, séisme EN 1998-1 et analyse modale."
@@ -2089,6 +2208,16 @@ msgstr "Skid de module offshore 12×6 m multi-matériaux (acier + caillebotis). 
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.table.demand"
 msgstr "Sollicitation"
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.naval.howto.s2"
+msgstr "Solicitaciones de la viga transversal IPE 200 bajo carga concentrada."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.timber.howto.s2"
+msgstr "Solicitaciones ELU y comprobaciones a flexión y cortante."
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -2108,12 +2237,17 @@ msgstr "solveur Cholesky WASM"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.f1.title"
-msgstr "Solver multinúcleo sin límite de RAM"
+msgstr "Solver nativo Rust sin límite de RAM del navegador"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.solver.metricLabel"
 msgstr "solveur par pas de temps"
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.feature.solver"
+msgstr "Solver de vigas 3D Timoshenko de 12 GDL (Rust/WASM, Cholesky disperso faer)"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2207,7 +2341,7 @@ msgstr "Tous les modèles métiers — lancez-les en un clic."
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.body"
-msgstr "Toda la potencia del motor Rust sin navegador: cálculo multinúcleo sin límite de RAM, apertura directa de archivos .rdm y bóvedas cifradas .rdmx en la red de su oficina."
+msgstr "Toda la potencia del motor Rust sin navegador: ejecución nativa en Rust sin límite de RAM del navegador, apertura directa de archivos .rdm y bóvedas cifradas .rdmx en la red de su oficina."
 
 #. js-lingui-explicit-id
 #: src/islands/faq-accordion.tsx
@@ -2218,6 +2352,11 @@ msgstr "Toutes ({count})"
 #: src/lib/content.ts
 msgid "site.faq.trace.topic"
 msgstr "Traçabilité"
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.naval.howto.s1"
+msgstr "Transformación del campo de aceleración (ax, ay, az) × g en acciones ELU."
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -2257,7 +2396,7 @@ msgstr "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.solver.a"
-msgstr "Un solveur 3D Timoshenko à 6 DDL par nœud (statique linéaire, second ordre P-Δ, flambement d’Euler, analyse modale f₁..f₆, spectral CQC/SRSS et pushover non-linéaire à rotules plastiques) complété par un moteur éléments finis surfaciques 2D : mailleur Delaunay contraint (CDT), membrane CST et flexion de plaque mince DKT à 9 DDL (< 2 % d’erreur analytique de Navier). L’ensemble est compilé en Rust/WASM et vérifié contre 49 benchmarks analytiques."
+msgstr "Un solveur 3D Timoshenko à 6 DDL par nœud (statique linéaire, second ordre P-Δ, flambement d’Euler, analyse modale f₁..f₆, spectral CQC/SRSS et pushover non-linéaire à rotules plastiques) complété par un moteur éléments finis surfaciques 2D : mailleur Delaunay contraint (CDT), membrane CST et flexion de plaque mince DKT à 9 DDL (< 2 % d’erreur analytique de Navier). L’ensemble est compilé en Rust/WASM et vérifié contre 41 benchmarks analytiques."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
@@ -2320,7 +2459,27 @@ msgstr "Vérification"
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.liability.p2"
-msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+msgstr "Vérification croisée. Les 41 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.ipe.howto.s4"
+msgstr "Comprobación de la resistencia plástica a cortante Vpl,Rd del alma."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.portal.howto.s3"
+msgstr "Comprobación de interacción flexión-compresión (Ec. 6.61)."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.ipe.howto.s3"
+msgstr "Comprobación de la resistencia plástica a flexión Mc,Rd en eje fuerte."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+msgid "site.calc.naval.howto.s3"
+msgstr "Comprobación EN 1993-1-1 de la viga transversal en S355 (clase 1)."
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -2333,6 +2492,7 @@ msgid "site.landing.bento.ec3.metricLabel"
 msgstr "vérifications EC3"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.intro"
 msgstr "Vérifier une poutre en lamellé-collé GL24h selon l'EN 1995-1-1 : résistance en flexion fm,d (kmod × fm,k / γM), cisaillement fv,d, flèches instantanée winst et finale ufin avec fluage kdef. Exemple chiffré complet — le multi-matériaux que RDM Studio vérifie dans le même modèle que l'acier et le béton."
@@ -2349,8 +2509,8 @@ msgstr "Voici votre pack de démarrage Eurocodes — l'aide-mémoire technique (
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
-msgid "site.legal.rgpd.p4"
-msgstr "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
+msgid "site.legal.rgpd.p5"
+msgstr "Sus derechos (acceso, rectificación, supresión, portabilidad) se ejercen directamente en su equipo: exportación .rdm para la portabilidad y borrado del almacenamiento local para la supresión. Para cualquier consulta sobre esta página, se aplican los datos de contacto publicados en el aviso legal."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
@@ -2398,6 +2558,7 @@ msgid "site.calc.ipe.f8"
 msgstr "w/L = 1/624 ≤ 1/500 → conforme (1/250 = 24,0 mm)"
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.wel.a"
 msgstr "Wel,y (module élastique) pilote la contrainte élastique σ = M/Wel, utilisée pour les classes 3 et 4 ou la vérification ELS. Wpl,y (module plastique) pilote Mc,Rd = Wpl,y·fy/γM0 pour les sections de classe 1 ou 2 — c'est le cas des IPE laminés en flexion forte axe : la fibre tendue peut plastifier, le moment résistant est d'environ 13 à 15 % supérieur."

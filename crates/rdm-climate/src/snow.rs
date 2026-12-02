@@ -47,7 +47,7 @@ pub fn zone_ground_snow_load(zone: &str) -> Option<f64> {
 }
 
 /// French NA Table NA.2 altitude increment `Δs1(A)` (zones A1–D) or
-/// `Δs2(A)` (zone E), in N/m², for a site altitude `altitude_m` above
+/// `Δs2(A)` (zone E), in kN/m², for a site altitude `altitude_m` above
 /// 200 m. Returns `0.0` at or below 200 m.
 #[must_use]
 pub fn altitude_increment(zone: &str, altitude_m: f64) -> f64 {
@@ -78,7 +78,7 @@ pub fn altitude_increment(zone: &str, altitude_m: f64) -> f64 {
 pub fn ground_snow_load_with_altitude(zone: &str, altitude_m: Option<f64>) -> Option<f64> {
     let base = zone_ground_snow_load(zone)?;
     let ramp = altitude_m.map_or(0.0, |a| altitude_increment(zone, a));
-    Some(base + ramp)
+    Some(base + ramp * 1000.0)
 }
 
 /// Roof snow load `s = μi·Ce·Ct·sk` (§5.2(3)(5), Pa).
@@ -172,7 +172,7 @@ mod tests {
         // The ramp adds on top of the zone base value.
         assert_abs_diff_eq!(
             ground_snow_load_with_altitude("C1", Some(350.0)).unwrap(),
-            650.0 + 0.30,
+            650.0 + 300.0,
             epsilon = 1e-9
         );
     }

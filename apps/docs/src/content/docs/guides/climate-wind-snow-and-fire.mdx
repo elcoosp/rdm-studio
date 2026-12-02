@@ -28,8 +28,9 @@ Enable **Fire check** (`R30`, `R60`, `R90`, `R120`) in the EC3 workbench to eval
 
 ```json
 {
-  "wind_en1991_1_4": { "zone": 2, "terrain": "IIIa", "v_b0_ms": 24, "national_annex": "FR" },
-  "snow_en1991_1_3": { "zone": "A2", "altitude_m": 350, "national_annex": "FR" },
-  "fire_en1993_1_2": { "rating": "R60", "exposed_sides": 3 }
+  "wind": { "vb_map": 24.0, "c_dir": 1.0, "c_season": 1.0, "c0": 1.0, "terrain": "IIIa", "direction": "X" },
+  "snow": { "zone": "A2", "altitude_m": 350.0, "ce": 1.0, "ct": 1.0, "arrangement": "undrifted" },
+  "frame_spacing_m": 6.0,
+  "national_annex": "Fr"
 }
 ```

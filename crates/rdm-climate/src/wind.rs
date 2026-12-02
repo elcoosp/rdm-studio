@@ -240,27 +240,27 @@ pub fn monopitch_anchors_windward() -> Vec<(f64, [ZoneCoefficient; 3])> {
     vec![
         (
             5.0,
-            [coef('F', -1.7, 0.0), coef('G', -1.2, 0.0), coef('H', -0.8, 0.0)],
+            [coef('F', -1.7, 0.0), coef('G', -1.2, 0.0), coef('H', -0.6, 0.0)],
         ),
         (
             15.0,
-            [coef('F', -0.9, 0.2), coef('G', -0.8, 0.2), coef('H', -0.9, 0.0)],
+            [coef('F', -0.9, 0.2), coef('G', -0.8, 0.2), coef('H', -0.3, 0.2)],
         ),
         (
             30.0,
-            [coef('F', -0.5, 0.7), coef('G', -0.5, 0.7), coef('H', -0.8, 0.0)],
+            [coef('F', -0.5, 0.7), coef('G', -0.5, 0.7), coef('H', -0.2, 0.4)],
         ),
         (
             45.0,
-            [coef('F', -0.0, 0.7), coef('G', -0.0, 0.7), coef('H', -0.7, 0.0)],
+            [coef('F', 0.0, 0.7), coef('G', 0.0, 0.7), coef('H', 0.0, 0.6)],
         ),
         (
             60.0,
-            [coef('F', 0.0, 0.7), coef('G', 0.0, 0.7), coef('H', -0.5, 0.0)],
+            [coef('F', 0.0, 0.7), coef('G', 0.0, 0.7), coef('H', 0.0, 0.7)],
         ),
         (
             75.0,
-            [coef('F', 0.0, 0.8), coef('G', 0.0, 0.8), coef('H', -0.5, 0.0)],
+            [coef('F', 0.0, 0.8), coef('G', 0.0, 0.8), coef('H', 0.0, 0.8)],
         ),
     ]
 }
@@ -637,11 +637,12 @@ mod tests {
         assert_abs_diff_eq!(zones[0].positive, 0.2, epsilon = 1e-12);
         // Zone G is a distinct column from F (A1-H2).
         assert_abs_diff_eq!(zones[1].negative, -0.8, epsilon = 1e-12);
-        // Zone H (ridge, θ = 0°) at 15°: −0.9.
-        assert_abs_diff_eq!(zones[2].negative, -0.9, epsilon = 1e-12);
-        // θ = 0° at 5°: H = −0.8.
+        // Zone H (ridge, θ = 0°) at 15°: −0.3 / +0.2.
+        assert_abs_diff_eq!(zones[2].negative, -0.3, epsilon = 1e-12);
+        assert_abs_diff_eq!(zones[2].positive, 0.2, epsilon = 1e-12);
+        // θ = 0° at 5°: H = −0.6.
         let zones = monopitch_coefficients(5.0).unwrap();
-        assert_abs_diff_eq!(zones[2].negative, -0.8, epsilon = 1e-12);
+        assert_abs_diff_eq!(zones[2].negative, -0.6, epsilon = 1e-12);
     }
 
     #[test]

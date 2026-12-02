@@ -146,8 +146,8 @@ export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
   {
     version: "v2.3.0",
     title: "RDM7 CAD Power Tools, Springs & Envelopes",
-    subtitle: "Elastic supports k · Imposed settlements Δ · 49 benchmarks",
-    tags: ["RDM 7 Springs", "EN 1990 Envelopes", "49 Benchmarks"],
+    subtitle: "Elastic supports k · Imposed settlements Δ · 41 benchmarks",
+    tags: ["RDM 7 Springs", "EN 1990 Envelopes", "41 Benchmarks"],
     stitchIllustrationPrompt:
       "Isometric 3D architectural engineering illustration on a pure solid #FFFFFF background, zero text, zero labels, zero numbers, zero logos: a 3D Polonceau roof truss resting on detailed #1D4ED8 cobalt helical spring supports with translucent shaded Min/Max bending envelope bands along the rafters, daylight studio lighting.",
   },

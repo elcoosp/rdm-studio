@@ -1,6 +1,6 @@
 import type { APIRoute } from "@oxide-fw/core";
 import Stripe from "stripe";
-import { createPrivateKey, createPublicKey, sign as cryptoSign, verify as cryptoVerify } from "node:crypto";
+import { createHmac, createPrivateKey, createPublicKey, sign as cryptoSign, verify as cryptoVerify } from "node:crypto";
 import { Resend } from "resend";
 import { ProLicenseEmail } from "@rdm-studio/emails/ProLicenseEmail";
 import { activateSiteLocale, i18n } from "../src/i18n/i18n";
@@ -63,6 +63,38 @@ export function generateLicenseKey(
   return `${payload}.${signature}`;
 }
 
+function mintPortalToken(customerId: string): string | null {
+  const secret = process.env.LICENSE_SIGNING_SECRET || process.env.STRIPE_WEBHOOK_SECRET || null;
+  if (!secret) return null;
+  const body = Buffer.from(JSON.stringify({ customer: customerId, exp: Math.floor(Date.now() / 1000) + LICENCE_TTL_SECONDS }), "utf8").toString("base64url");
+  const sig = createHmac("sha256", secret).update(body, "utf8").digest("hex");
+  return `${body}.${sig}`;
+}
+
+async function deliverProLicenseEmail(email: string, customerId: string, licenseKey: string, rawLoc?: string | null): Promise<void> {
+  if (!RESEND_API_KEY) {
+    console.warn("RESEND_API_KEY not configured — licence email not sent for", email);
+    return;
+  }
+  const locale: SiteLocale = rawLoc === "en" || rawLoc === "de" || rawLoc === "es" ? rawLoc : "fr";
+  activateSiteLocale(locale);
+  const token = mintPortalToken(customerId);
+  const customerPortalUrl = token ? `${siteOrigin()}/api/billing-portal?token=${encodeURIComponent(token)}` : `${siteOrigin()}/api/billing-portal`;
+  const resend = new Resend(RESEND_API_KEY);
+  const emailHtml = await import("react-email").then(({ render }) =>
+    render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl })),
+  );
+  await resend.emails.send({
+    from: RESEND_FROM_EMAIL,
+    to: email,
+    subject: i18n._({
+      id: "site.email.proLicense.subject",
+      message: "Votre licence RDM Studio Pro est activée — clé Ed25519 inside",
+    }),
+    html: emailHtml,
+  });
+}
+
 export const POST: APIRoute = async ({ request }) => {
   if (!STRIPE_SECRET_KEY || !STRIPE_WEBHOOK_SECRET) {
     return new Response(JSON.stringify({ ok: false, error: "Stripe not configured" }), {
@@ -101,31 +133,9 @@ export const POST: APIRoute = async ({ request }) => {
           const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
           const customer = await stripe.customers.retrieve(session.customer as string);
           if (!customer.deleted && customer.email) {
-            const rawLoc = session.metadata?.locale;
-            const locale: SiteLocale =
-              rawLoc === "en" || rawLoc === "de" || rawLoc === "es" ? rawLoc : "fr";
-            activateSiteLocale(locale);
             const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
-
-            if (RESEND_API_KEY) {
-              const resend = new Resend(RESEND_API_KEY);
-              const customerPortalUrl = `${siteOrigin()}/api/billing-portal`;
-              const emailHtml = await import("react-email").then(({ render }) =>
-                render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl })),
-              );
-              await resend.emails.send({
-                from: RESEND_FROM_EMAIL,
-                to: customer.email,
-                subject: i18n._({
-                  id: "site.email.proLicense.subject",
-                  message: "Votre licence RDM Studio Pro est activée — clé Ed25519 inside",
-                }),
-                html: emailHtml,
-              });
-              console.log("Pro licence email sent to", customer.email);
-            } else {
-              console.warn("RESEND_API_KEY not configured — licence email not sent for", customer.email);
-            }
+            await deliverProLicenseEmail(customer.email, customer.id, licenseKey, session.metadata?.locale);
+            console.log("Pro licence email processed for", customer.email);
           }
         }
         break;
@@ -139,9 +149,10 @@ export const POST: APIRoute = async ({ request }) => {
         if (subId && invoice.customer) {
           const subscription = await stripe.subscriptions.retrieve(subId);
           const customer = await stripe.customers.retrieve(invoice.customer as string);
-          if (!customer.deleted && customer.email) {
+          if (!customer.deleted && customer.email && invoice.billing_reason !== "subscription_create") {
             const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
-            console.log("Pro licence renewed for", customer.email, "→", licenseKey.slice(0, 24) + "…");
+            await deliverProLicenseEmail(customer.email, customer.id, licenseKey, subscription.metadata?.locale);
+            console.log("Pro licence renewed & emailed for", customer.email);
           }
         }
         break;

@@ -73,7 +73,8 @@ function bearerToken(req: VercelRequest): string | null {
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   const siteOrigin = defaultSiteOrigin();
   const secret = signingSecret();
-  const token = bearerToken(req);
+  const qTok = req.query?.token;
+  const token = bearerToken(req) ?? (typeof qTok === "string" ? qTok.trim() : Array.isArray(qTok) ? qTok[0]?.trim() ?? null : null);
 
   // A3-C3: the customer is derived ONLY from a verified HMAC token — the
   // raw `?customer=cus_...` query trust is removed (IDOR fix).

@@ -59,6 +59,8 @@ import { CompositeSectionStudio } from "@/components/CompositeSectionStudio";
 import { CadImportDialog } from "@/components/CadImportDialog";
 import { ModelDataTable } from "@/components/ModelDataTable";
 import { ParametricFrameModal } from "@/components/ParametricFrameModal";
+import { CompleteHallModal } from "@/components/CompleteHallModal";
+import { CharpenteWorkbenchPanel } from "@/components/CharpenteWorkbenchPanel";
 import {
   CustomMaterialButton,
   MemberGroupsPanel,
@@ -126,6 +128,8 @@ function GeometryPage() {
   const [hoverNodeId, setHoverNodeId] = useState<number | null>(null);
   // M9.3: the parametric frame library modal.
   const [parametricOpen, setParametricOpen] = useState(false);
+  // M22.35: the one-click Complete Hall template modal.
+  const [hallOpen, setHallOpen] = useState(false);
   // M11.2: the composite Sections Droites studio dialog.
   const [compositeOpen, setCompositeOpen] = useState(false);
   // M15 Part 2: surface polygon drawing state — driven by the viewport
@@ -522,6 +526,15 @@ function GeometryPage() {
         >
           <Trans>Générer une ossature paramétrée…</Trans>
         </button>
+        {/* M22.35: one-click Complete industrial hall template (frames + bracing + pinned bases). */}
+        <button
+          type="button"
+          className="mt-1.5 w-full rounded-sm border border-accent bg-accent-tint px-2 py-1.5 text-[12px] font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
+          data-testid="open-complete-hall"
+          onClick={() => setHallOpen(true)}
+        >
+          <Trans>Hall industriel complet…</Trans>
+        </button>
         {/* M9.1: 1-click topological cleanup (Compacter / Nettoyer §3.7). */}
         <button
           type="button"
@@ -713,6 +726,9 @@ function GeometryPage() {
       {/* M12.3 — storey levels (Z elevations) + 1-click auto-detection. */}
       <StoreyLevelsPanel />
 
+      {/* M22.34 — Charpente workbench (family tree + fabrication + cost inputs). */}
+      <CharpenteWorkbenchPanel />
+
       <p className="mt-2 font-data border-t border-hairline pt-3 text-[12px] text-ink-secondary">
         {sections.length} profils — EN 10365 / 10210 / 10056
       </p>
@@ -726,6 +742,7 @@ function GeometryPage() {
         error={cadError}
       />
       <ParametricFrameModal open={parametricOpen} onClose={() => setParametricOpen(false)} />
+      <CompleteHallModal open={hallOpen} onClose={() => setHallOpen(false)} />
       <CompositeSectionStudio open={compositeOpen} onOpenChange={setCompositeOpen} />
     </BottomSheet>
   );

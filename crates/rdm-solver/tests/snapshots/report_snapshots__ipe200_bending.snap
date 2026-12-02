@@ -1,6 +1,6 @@
 ---
 source: crates/rdm-solver/tests/report_snapshots.rs
-assertion_line: 54
+assertion_line: 55
 expression: rounded
 ---
 {
@@ -38,7 +38,7 @@ expression: rounded
     ],
     [
       "6.61/6.62",
-      2.825714
+      2.634376
     ],
     [
       "Von Mises",

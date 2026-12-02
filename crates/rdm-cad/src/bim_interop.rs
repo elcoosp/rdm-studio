@@ -28,7 +28,7 @@ fn step_escape(s: &str) -> String {
 /// Never — all formatting is infallible.
 #[must_use]
 pub fn export_ifc4_structural(project: &ProjectFile) -> String {
-    let s = &project.structure;
+    let structure = &project.structure;
     let mut out = String::with_capacity(4096);
     out.push_str("ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('RDM Studio IFC4 Structural'),'2;1');\nFILE_NAME('");
     out.push_str(&step_escape(&project.name));
@@ -38,35 +38,31 @@ pub fn export_ifc4_structural(project: &ProjectFile) -> String {
     let safe_name = step_escape(&project.name);
     let _ = writeln!(
         out,
-        "#{id}=IFCPROJECT('GUID-{id}',#0,'{}',$,$,$,$,$,$);",
-        safe_name
+        "#{id}=IFCPROJECT('GUID-{id}',#0,'{safe_name}',$,$,$,$,$,$);"
     );
     id += 2;
     let site_id = id;
     let _ = writeln!(
         out,
-        "#{id}=IFCSITE('GUID-{id}',#{},'{}','Site',$,$,$,$,$,0.,$,$,$,$,$);",
-        project_id, safe_name
+        "#{id}=IFCSITE('GUID-{id}',#{project_id},'{safe_name}','Site',$,$,$,$,$,0.,$,$,$,$,$);"
     );
     id += 1;
     let building_id = id;
     let _ = writeln!(
         out,
-        "#{id}=IFCBUILDING('GUID-{id}',#{},'{}','Building',$,$,$,$,$,$,$);",
-        site_id, safe_name
+        "#{id}=IFCBUILDING('GUID-{id}',#{site_id},'{safe_name}','Building',$,$,$,$,$,$,$);"
     );
     id += 1;
     let storey_id = id;
     let _ = writeln!(
         out,
-        "#{id}=IFCBUILDINGSTOREY('GUID-{id}',#{},'{}','Storey 0',$,$,$,$,$,0.,$,$);",
-        building_id, safe_name
+        "#{id}=IFCBUILDINGSTOREY('GUID-{id}',#{building_id},'{safe_name}','Storey 0',$,$,$,$,$,0.,$,$);"
     );
     id += 1;
     // Node geometry: one cartesian point per node, referenced by the
     // element proxy (M13.0: the point ids carry the connectivity).
     let mut node_point: std::collections::BTreeMap<u32, usize> = std::collections::BTreeMap::new();
-    for node in &s.nodes {
+    for node in &structure.nodes {
         let point_id = id;
         let _ = writeln!(
             out,
@@ -84,7 +80,7 @@ pub fn export_ifc4_structural(project: &ProjectFile) -> String {
         id += 1;
         node_point.insert(node.id, point_id);
     }
-    for beam in &s.beams {
+    for beam in &structure.beams {
         // STEP entity names are uppercase in IFC files; the section and
         // material ride in the ObjectType slot (`section | material`).
         let role = if beam.behavior == MemberBehavior::Standard {
@@ -107,7 +103,7 @@ pub fn export_ifc4_structural(project: &ProjectFile) -> String {
         );
         id += 1;
     }
-    for load in &s.loads {
+    for load in &structure.loads {
         let case = load.case.code();
         let _ = writeln!(
             out,
@@ -689,15 +685,15 @@ pub fn import_ifc4_structural(text: &str) -> Structure {
 ///
 /// Returns the underlying [`serde_json::Error`] on serialization failure.
 pub fn export_saf_json(project: &ProjectFile) -> Result<String, serde_json::Error> {
-    let s = &project.structure;
+    let structure = &project.structure;
     let saf = serde_json::json!({
         "format_version": "1.0",
         "application": "RDM Studio",
         "model": {
-            "nodes": s.nodes.iter().map(|n| serde_json::json!({
+            "nodes": structure.nodes.iter().map(|n| serde_json::json!({
                 "id": n.id, "x": n.x, "y": n.y, "z": n.z
             })).collect::<Vec<_>>(),
-            "beams": s.beams.iter().map(|b| serde_json::json!({
+            "beams": structure.beams.iter().map(|b| serde_json::json!({
                 "id": b.id, "node_start": b.n1, "node_end": b.n2,
                 "section": b.section_id, "material": b.material_id,
                 "releases_start": b.releases_start,
@@ -706,12 +702,12 @@ pub fn export_saf_json(project: &ProjectFile) -> Result<String, serde_json::Erro
                 "k_buckling_z": b.k_buckling_z,
                 "behavior": format!("{:?}", b.behavior),
             })).collect::<Vec<_>>(),
-            "supports": s.supports.iter().map(|sp| serde_json::json!({
+            "supports": structure.supports.iter().map(|sp| serde_json::json!({
                 "node": sp.node_id, "locked": sp.locked_dofs,
                 "springs": sp.spring_stiffness,
                 "settlement": sp.settlement,
             })).collect::<Vec<_>>(),
-            "loads": s.loads.iter().map(|l| serde_json::json!({
+            "loads": structure.loads.iter().map(|l| serde_json::json!({
                 "case": l.case.code(),
                 "kind": format!("{:?}", l.kind),
             })).collect::<Vec<_>>(),
@@ -766,9 +762,9 @@ pub fn import_saf_json(text: &str) -> Result<Structure, serde_json::Error> {
 /// Never — all formatting is infallible.
 #[must_use]
 pub fn export_opensees_tcl(project: &ProjectFile) -> String {
-    let s = &project.structure;
+    let structure = &project.structure;
     let mut out = String::from("# RDM Studio -> OpenSees (v1.9.0)\nmodel basic -ndm 3 -ndf 6\n");
-    for node in &s.nodes {
+    for node in &structure.nodes {
         let _ = writeln!(
             out,
             "node {} {:.6} {:.6} {:.6}",
@@ -776,7 +772,7 @@ pub fn export_opensees_tcl(project: &ProjectFile) -> String {
         );
     }
     let mut supports = String::new();
-    for support in &s.supports {
+    for support in &structure.supports {
         let flags: Vec<String> = support
             .locked_dofs
             .iter()
@@ -789,32 +785,32 @@ pub fn export_opensees_tcl(project: &ProjectFile) -> String {
         }
     }
     out.push_str(&supports);
-    for beam in &s.beams {
+    for beam in &structure.beams {
         // Look up the real section area A, torsion constant J and material
         // moduli E, G from the project (a hardcoded `1.0 1.0 1.0 1` produced
         // a meaningless rigid/stiffness-less model). A missing section or
         // material falls back to 1.0 so the TCL stays numerically valid.
-        let sec = s.sections.get(&beam.section_id);
-        let mat = s.materials.get(&beam.material_id);
+        let sec = structure.sections.get(&beam.section_id);
+        let mat = structure.materials.get(&beam.material_id);
         let a = sec.map_or(1.0, |p| p.a);
         let e = mat.map_or(1.0, |m| m.e);
         let g = mat.map_or(1.0, |m| m.g);
         let j = sec.map_or(1.0, |p| p.it);
         let _ = writeln!(
             out,
-            "element elasticBeamColumn {} {} {} {:.6} {:.6} {:.6} {:.6}",
-            beam.id, beam.n1, beam.n2, a, e, g, j
+            "element elasticBeamColumn {} {} {} {a:.6} {e:.6} {g:.6} {j:.6}",
+            beam.id, beam.n1, beam.n2
         );
     }
-    for load in &s.loads {
+    for load in &structure.loads {
         if load.case != LoadCase::Permanent {
             continue;
         }
         if let rdm_model::LoadKind::Nodal { node_id, forces } = load.kind {
             let _ = writeln!(
                 out,
-                "load {} {:.4} {:.4} {:.4} {:.4} {:.4} {:.4}",
-                node_id, forces.fx, forces.fy, forces.fz, forces.mx, forces.my, forces.mz
+                "load {node_id} {:.4} {:.4} {:.4} {:.4} {:.4} {:.4}",
+                forces.fx, forces.fy, forces.fz, forces.mx, forces.my, forces.mz
             );
         }
     }
@@ -845,18 +841,26 @@ pub fn export_solver_json(project: &ProjectFile) -> Result<String, serde_json::E
 ///
 /// Returns the underlying [`serde_json::Error`] on serialization failure.
 pub fn export_gltf(project: &ProjectFile) -> Result<String, serde_json::Error> {
-    let s = &project.structure;
-    let positions: Vec<f64> = s
+    let structure = &project.structure;
+    let positions: Vec<f64> = structure
         .nodes
         .iter()
         .flat_map(|n| [n.x, n.z, -n.y]) // glTF right-handed Y-up
         .collect();
-    let indices: Vec<u32> = s
+    let indices: Vec<u32> = structure
         .beams
         .iter()
         .flat_map(|b| {
-            let i1 = s.nodes.iter().position(|n| n.id == b.n1).unwrap_or(0) as u32;
-            let i2 = s.nodes.iter().position(|n| n.id == b.n2).unwrap_or(0) as u32;
+            let i1 = structure
+                .nodes
+                .iter()
+                .position(|n| n.id == b.n1)
+                .unwrap_or(0) as u32;
+            let i2 = structure
+                .nodes
+                .iter()
+                .position(|n| n.id == b.n2)
+                .unwrap_or(0) as u32;
             [i1, i2]
         })
         .collect();
@@ -884,7 +888,7 @@ pub fn export_gltf(project: &ProjectFile) -> Result<String, serde_json::Error> {
             {
                 "bufferView": 0,
                 "componentType": 5130,
-                "count": s.nodes.len(),
+                "count": structure.nodes.len(),
                 "type": "VEC3",
                 "max": [positions.iter().copied().fold(f64::NEG_INFINITY, f64::max)],
                 "min": [positions.iter().copied().fold(f64::INFINITY, f64::min)],

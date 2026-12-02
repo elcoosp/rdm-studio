@@ -4,7 +4,7 @@
   "designation": "09Z10",
   "lu_query_m": 2.7432,
   "mr_interpolated_kNm": 27.7265,
-  "w_allow_kN_per_m": 29.4761
+  "w_allow_kN_per_m": 31.1982
  },
  "fixture": "FX-MANUF-PURLIN",
  "gamma_m0": 1.1,

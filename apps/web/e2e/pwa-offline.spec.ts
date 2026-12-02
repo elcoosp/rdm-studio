@@ -53,7 +53,7 @@ test("offline reload serves the precached app shell", async ({ page, context, br
   await context.setOffline(true);
   // Firefox aborts navigations that race the service worker (NS_BINDING_ABORTED).
   await page.reload().catch(() =>
-    page.then(() => page.reload())
+    page.reload()
       .catch(() => undefined),
   );
   await expect(page.getByRole("heading", { name: "Charges" })).toBeVisible({

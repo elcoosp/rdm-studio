@@ -7,11 +7,13 @@ authors.workspace = true
 
 [dependencies]
 rdm-model = { path = "../rdm-model" }
+rdm-norm-macros = { path = "../rdm-norm-macros" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
+rdm-climate = { path = "../rdm-climate" }
 approx = { workspace = true }
 insta = { workspace = true }
 

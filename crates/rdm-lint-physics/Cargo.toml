@@ -1,0 +1,12 @@
+[package]
+name = "rdm-lint-physics"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+proc-macro2 = { version = "1", features = ["span-locations"] }
+syn = { version = "2", features = ["full", "parsing", "visit"] }
+walkdir = "2"
+
+[lints]
+workspace = true

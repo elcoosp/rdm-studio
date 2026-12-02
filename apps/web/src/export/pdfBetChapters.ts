@@ -96,16 +96,19 @@ function row(cells: Array<{ text: string; w?: string; extra?: string }>, header 
 export function kvRow(label: string, value: string): string {
   return `<div style="display: flex; flex-direction: row; gap: 12px; width: 100%; padding: 2px 0;"><span style="width: 175px; flex-shrink: 0; font-family: Inter, KaTeX_Main, KaTeX_Math; font-size: 9.5px; color: #64748B;">${esc(label)}</span><span style="flex: 1; font-family: JetBrains Mono, KaTeX_Main, KaTeX_Math; font-size: 9.5px; color: #0F172A;">${esc(value)}</span></div>`;
 }
-const STEEL_GRADES: Record<string, { fy: string; fu: string }> = {
-  S235: { fy: "235,0", fu: "360,0" },
-  S235JR: { fy: "235,0", fu: "360,0" },
-  S275: { fy: "275,0", fu: "430,0" },
-  S275JR: { fy: "275,0", fu: "430,0" },
-  S355: { fy: "355,0", fu: "510,0" },
-  S355JR: { fy: "355,0", fu: "510,0" },
-  S420: { fy: "420,0", fu: "520,0" },
-  S460: { fy: "460,0", fu: "540,0" },
-};
+/** French-locale decimal (comma) built on the shared `fmt` (no raw toFixed). */
+const fmtFr = (v: number, digits = 1): string => fmt(v, digits).replace(".", ",");
+/** Reads one numeric material property (SI) without fabricating a default. */
+function materialNumber(
+  materials: Record<string, unknown>,
+  matId: string,
+  key: "e" | "rho" | "fy" | "fu",
+): number | null {
+  const entry = materials[matId];
+  if (typeof entry !== "object" || entry === null || !(key in entry)) return null;
+  const value = entry[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
 function formatLoadDescription(
   ld: ProjectData["structure"]["loads"][number],
   locale?: string,
@@ -170,8 +173,14 @@ export function renderBetBody(
       entry[1].kind === "check",
   );
   const strengthChecks = checkNodes.filter(([, n]) => n.key.startsWith("ec3/"));
-  const maxEta = Math.max(...(uls?.beams ?? []).map((b) => b.utilization), 0);
-  const allOk = maxEta <= 1.0;
+  const ulsBeams = uls?.beams ?? [];
+  const hasUls = ulsBeams.length > 0;
+  // M22-audit R3: never print "STRUCTURE VÉRIFIÉE" on an unsolved/empty model.
+  const maxEta = hasUls ? Math.max(...ulsBeams.map((b) => b.utilization)) : Number.NaN;
+  const allOk =
+    report !== null &&
+    hasUls &&
+    ulsBeams.every((b) => Number.isFinite(b.utilization) && b.utilization <= 1.0);
   const freeText = (id: string): string =>
     (req.free_texts?.[id] ?? [])
       .filter((txt) => txt.trim() !== "")
@@ -234,19 +243,19 @@ export function renderBetBody(
               ...(project.structure.custom_sections ?? []).map((cs) => cs.grade),
             ]),
           );
-          const matRows = (grades.length > 0 ? grades : ["S235JR"])
+          const matRows = grades
             .map((grade) => {
-              const key = grade.toUpperCase().replace(/[^A-Z0-9]/g, "");
-              const props = STEEL_GRADES[key];
-              const fy = props ? props.fy : "—";
-              const fu = props ? props.fu : "—";
+              const fy = materialNumber(project.structure.materials, grade, "fy");
+              const fu = materialNumber(project.structure.materials, grade, "fu");
+              const e = materialNumber(project.structure.materials, grade, "e");
+              const rho = materialNumber(project.structure.materials, grade, "rho");
               return row([
-                { text: `${esc(grade)} (EN 10025)`, w: "120px", extra: "font-weight: 600;" },
-                { text: fy, w: "62px" },
-                { text: fu, w: "62px" },
-                { text: "210 000", w: "72px" },
-                { text: "7 850", w: "72px" },
-                { text: "γM0 = 1,00 · γM1 = 1,00 · γM2 = 1,25" },
+                { text: esc(grade), w: "120px", extra: "font-weight: 600;" },
+                { text: fy === null ? "—" : fmtFr(fy / 1e6, 1), w: "62px" },
+                { text: fu === null ? "—" : fmtFr(fu / 1e6, 1), w: "62px" },
+                { text: e === null ? "—" : fmtFr(e / 1e6, 0), w: "72px" },
+                { text: rho === null ? "—" : fmtFr(rho, 0), w: "72px" },
+                { text: "—" },
               ]);
             })
             .join("");
@@ -298,12 +307,24 @@ export function renderBetBody(
               : "";
           const coquesHtml =
             (project.structure.surfaces ?? []).length > 0 && extra?.surfaceResult
-              ? `<span style="${SUB_H}">${esc(T(msg`Coques & dalles — Moments Wood–Armer`))}</span>` +
-                row([
-                  {
-                    text: `${T(msg`Aire`)} = ${fmt(extra.surfaceResult.area, 2)} m² · σvM = ${fmt(Math.max(...extra.surfaceResult.element_von_mises, 0) / 1e6, 1)} MPa · |uz|max = ${fmt(extra.surfaceResult.peak_uz * 1000, 2)} mm`,
-                  },
-                ])
+              ? (() => {
+                  // Safe max over a potentially large mesh — never `Math.max(...arr)`
+                  // (RangeError: Maximum call stack size exceeded on fine meshes).
+                  let peakVm = 0;
+                  for (const v of extra.surfaceResult.element_von_mises) {
+                    if (Number.isFinite(v) && v > peakVm) peakVm = v;
+                  }
+                  const vmText =
+                    extra.surfaceResult.element_von_mises.length === 0
+                      ? "—"
+                      : `${fmt(peakVm / 1e6, 1)} MPa`;
+                  return `<span style="${SUB_H}">${esc(T(msg`Coques & dalles — Moments Wood–Armer`))}</span>` +
+                    row([
+                      {
+                        text: `${T(msg`Aire`)} = ${fmt(extra.surfaceResult.area, 2)} m² · σvM = ${vmText} · |uz|max = ${fmt(extra.surfaceResult.peak_uz * 1000, 2)} mm`,
+                      },
+                    ]);
+                })()
               : "";
           return `<div style="${SEC}"><span style="${H2}">${idx}. ${esc(T(msg`Description de l'ouvrage`))}</span><span style="${MONO_TXT}">${project.structure.nodes.length} ${esc(T(msg`nœuds`))} · ${project.structure.beams.length} ${esc(T(msg`barres`))} · ${project.structure.supports.length} ${esc(T(msg`appuis`))}${req.mass_kg && req.mass_kg > 0 ? ` · ${esc(T(msg`Masse totale acier`))} : ${fmt(req.mass_kg, 1)} kg` : ""}</span>${row([{ text: esc(T(msg`Barre`)), w: "56px" }, { text: esc(T(msg`Connectivité`)), w: "86px" }, { text: esc(T(msg`Profilé`)), w: "96px" }, { text: esc(T(msg`Matériau`)), w: "86px" }, { text: esc(T(msg`Longueur L (m)`)) }], true)}${beamRows}${row([{ text: esc(T(msg`Nœud`)), w: "56px" }, { text: "X (m)", w: "76px" }, { text: "Y (m)", w: "76px" }, { text: "Z (m)", w: "76px" }, { text: esc(T(msg`Condition d'appui`)) }], true)}${nodeRows}${compositeHtml}${coquesHtml}${freeText(id)}</div>`;
         }
@@ -422,117 +443,88 @@ export function renderBetBody(
           return `<div style="${SEC}"><span style="${H2}">${idx}. ${esc(T(msg`Modèle de calcul`))}</span><span style="${MONO_TXT}">${esc(T(msg`Discrétisation : éléments finis poutres Euler-Bernoulli / Timoshenko 3D (6 DDL/nœud).`))}</span><span style="${MONO_TXT}">${esc(T(msg`Conditions aux limites`))} : ${esc(supports || "—")}</span>${figHtml}${modalHtml}${bucklingHtml}${freeText(id)}</div>`;
         }
         case "resultats": {
-          const byCode = new Map((report?.cases ?? []).map((c) => [c.code, c.reactions]));
-          const combos = [
-            {
-              name: "ELU",
-              mult:
-                uls?.multipliers ??
-                ([
-                  ["G", 1.35],
-                  ["Q", 1.5],
-                ] as const),
-            },
-            {
-              name: "ELS",
-              mult:
-                sls?.multipliers ??
-                ([
-                  ["G", 1.0],
-                  ["Q", 1.0],
-                ] as const),
-            },
+          // M22-audit R3: reactions are read DIRECTLY from the Rust-side
+          // superposed combination (`uls.reactions` / `sls.reactions`,
+          // aligned `reactions[node*6 + dof]`), never recombined client-side
+          // from elementary cases with a fabricated `[["G",1.35],["Q",1.5]]`
+          // fallback. A missing/short vector renders "—" (fault), never 0.
+          const combos: Array<{ name: string; reactions: number[] | undefined }> = [
+            { name: "ELU", reactions: uls?.reactions },
+            { name: "ELS", reactions: sls?.reactions },
           ];
+          const supportNodes = project.structure.nodes.filter((n) =>
+            project.structure.supports.some((sp) => sp.node_id === n.id),
+          );
           const rows: string[] = [];
           for (const combo of combos) {
-            let sumRx = 0,
-              sumRy = 0,
-              sumRz = 0,
-              sumMx = 0,
-              sumMy = 0,
-              sumMz = 0;
-            for (const n of project.structure.nodes) {
-              if (!project.structure.supports.some((sp) => sp.node_id === n.id)) continue;
+            const r = combo.reactions;
+            const sums = [0, 0, 0, 0, 0, 0];
+            const seen = [0, 0, 0, 0, 0, 0];
+            for (const n of supportNodes) {
               const ni = project.structure.nodes.findIndex((x) => x.id === n.id) * 6;
-              let rx = 0,
-                ry = 0,
-                rz = 0,
-                mx = 0,
-                my = 0,
-                mz = 0;
-              for (const [code, f] of combo.mult) {
-                const r = byCode.get(code);
-                if (!r) continue;
-                rx += f * (r[ni] ?? 0);
-                ry += f * (r[ni + 1] ?? 0);
-                rz += f * (r[ni + 2] ?? 0);
-                mx += f * (r[ni + 3] ?? 0);
-                my += f * (r[ni + 4] ?? 0);
-                mz += f * (r[ni + 5] ?? 0);
-              }
-              sumRx += rx;
-              sumRy += ry;
-              sumRz += rz;
-              sumMx += mx;
-              sumMy += my;
-              sumMz += mz;
+              const at = (k: number): number => {
+                const v = r === undefined ? undefined : r[ni + k];
+                return v !== undefined && Number.isFinite(v) ? v / 1000 : Number.NaN;
+              };
+              const cells = [0, 1, 2, 3, 4, 5].map((k) => {
+                const v = at(k);
+                if (Number.isFinite(v)) {
+                  sums[k] += v;
+                  seen[k] += 1;
+                }
+                return v;
+              });
               rows.push(
                 row([
                   { text: `N${n.id}`, w: "36px", extra: "font-weight: 600;" },
                   { text: combo.name, w: "36px", extra: "color: #1D4ED8; font-weight: 600;" },
-                  { text: fmt(rx / 1000, 2), w: "62px" },
-                  { text: fmt(ry / 1000, 2), w: "62px" },
-                  { text: fmt(rz / 1000, 2), w: "68px", extra: "font-weight: 600;" },
-                  { text: fmt(mx / 1000, 2), w: "62px" },
-                  { text: fmt(my / 1000, 2), w: "62px" },
-                  { text: fmt(mz / 1000, 2) },
+                  { text: fmt(cells[0] ?? Number.NaN, 2), w: "62px" },
+                  { text: fmt(cells[1] ?? Number.NaN, 2), w: "62px" },
+                  { text: fmt(cells[2] ?? Number.NaN, 2), w: "68px", extra: "font-weight: 600;" },
+                  { text: fmt(cells[3] ?? Number.NaN, 2), w: "62px" },
+                  { text: fmt(cells[4] ?? Number.NaN, 2), w: "62px" },
+                  { text: fmt(cells[5] ?? Number.NaN, 2) },
                 ]),
               );
             }
-            if (project.structure.supports.length > 0 && report) {
+            if (supportNodes.length > 0 && r !== undefined) {
+              const sumCell = (k: number): string => (seen[k] > 0 ? fmt(sums[k], 2) : "—");
               rows.push(
                 row([
                   { text: "Σ", w: "36px", extra: "font-weight: 700;" },
                   { text: combo.name, w: "36px", extra: "color: #475569; font-weight: 600;" },
-                  { text: fmt(sumRx / 1000, 2), w: "62px" },
-                  { text: fmt(sumRy / 1000, 2), w: "62px" },
-                  { text: fmt(sumRz / 1000, 2), w: "68px", extra: "font-weight: 700;" },
-                  { text: fmt(sumMx / 1000, 2), w: "62px" },
-                  { text: fmt(sumMy / 1000, 2), w: "62px" },
-                  { text: fmt(sumMz / 1000, 2) },
+                  { text: sumCell(0), w: "62px" },
+                  { text: sumCell(1), w: "62px" },
+                  { text: sumCell(2), w: "68px", extra: "font-weight: 700;" },
+                  { text: sumCell(3), w: "62px" },
+                  { text: sumCell(4), w: "62px" },
+                  { text: sumCell(5) },
                 ]),
               );
             }
           }
-          const forcesByCode = new Map(
-            (report?.cases ?? []).map((c) => [c.code, c.beam_end_forces as number[] | undefined]),
-          );
-          const ulsMult =
-            uls?.multipliers ??
-            ([
-              ["G", 1.35],
-              ["Q", 1.5],
-            ] as const);
+          // M22-audit R3: internal forces read from the governing ULS
+          // envelope (`report.governing_envelopes[beamIdx]`), never
+          // recombined with a fabricated multiplier fallback.
+          const envelopes = report?.governing_envelopes;
+          const peak = (pair: [number, number] | undefined): number => {
+            if (!pair) return Number.NaN;
+            const [lo, hi] = pair;
+            if (!Number.isFinite(lo) && !Number.isFinite(hi)) return Number.NaN;
+            return Math.abs(hi) >= Math.abs(lo) ? hi : lo;
+          };
           const forceRows = report
             ? project.structure.beams
                 .map((beam, beamIdx) => {
-                  const f = Array.from({ length: 12 }, () => 0);
-                  const base = beamIdx * 12;
-                  for (const [code, factor] of ulsMult) {
-                    const forces = forcesByCode.get(code);
-                    if (!forces) continue;
-                    for (let k = 0; k < 12; k++)
-                      f[k] = (f[k] ?? 0) + factor * (forces[base + k] ?? 0);
-                  }
-                  const peak = (a: number, b: number) => (Math.abs(a) >= Math.abs(b) ? a : b);
+                  const env = envelopes?.[beamIdx];
                   return row([
                     { text: `P${beam.id}`, w: "46px", extra: "font-weight: 600;" },
-                    { text: fmt(peak(f[0] ?? 0, f[6] ?? 0) / 1000, 2), w: "66px" },
-                    { text: fmt(peak(f[1] ?? 0, f[7] ?? 0) / 1000, 2), w: "66px" },
-                    { text: fmt(peak(f[2] ?? 0, f[8] ?? 0) / 1000, 2), w: "66px" },
-                    { text: fmt(peak(f[3] ?? 0, f[9] ?? 0) / 1000, 2), w: "72px" },
-                    { text: fmt(peak(f[4] ?? 0, f[10] ?? 0) / 1000, 2), w: "72px" },
-                    { text: fmt(peak(f[5] ?? 0, f[11] ?? 0) / 1000, 2) },
+                    { text: fmt(peak(env?.n) / 1000, 2), w: "66px" },
+                    { text: fmt(peak(env?.vy) / 1000, 2), w: "66px" },
+                    { text: fmt(peak(env?.vz) / 1000, 2), w: "66px" },
+                    { text: fmt(peak(env?.mx) / 1000, 2), w: "72px" },
+                    { text: fmt(peak(env?.my) / 1000, 2), w: "72px" },
+                    { text: fmt(peak(env?.mz) / 1000, 2) },
                   ]);
                 })
                 .join("")
@@ -553,36 +545,33 @@ export function renderBetBody(
               ) +
               forceRows
             : "";
-          const dispByCode = new Map((report?.cases ?? []).map((c) => [c.code, c.displacements]));
-          const slsMult =
-            sls?.multipliers ??
-            ([
-              ["G", 1.0],
-              ["Q", 1.0],
-            ] as const);
+          // ELS displacements read from the superposed SLS combination.
+          const slsDisp = sls?.displacements;
           let maxU = 0;
-          for (let ni = 0; ni < project.structure.nodes.length * 6; ni += 6) {
-            let ux = 0,
-              uy = 0,
-              uz = 0;
-            for (const [code, f] of slsMult) {
-              const d = dispByCode.get(code);
-              if (!d) continue;
-              ux += f * (d[ni] ?? 0);
-              uy += f * (d[ni + 1] ?? 0);
-              uz += f * (d[ni + 2] ?? 0);
+          let hasDisp = false;
+          if (slsDisp !== undefined) {
+            for (let ni = 0; ni + 2 < slsDisp.length; ni += 6) {
+              const ux = slsDisp[ni] ?? 0;
+              const uy = slsDisp[ni + 1] ?? 0;
+              const uz = slsDisp[ni + 2] ?? 0;
+              if (!Number.isFinite(ux) || !Number.isFinite(uy) || !Number.isFinite(uz)) continue;
+              hasDisp = true;
+              const m = Math.hypot(ux, uy, uz);
+              if (m > maxU) maxU = m;
             }
-            const m = Math.hypot(ux, uy, uz);
-            if (m > maxU) maxU = m;
           }
-          const dispHtml = report
-            ? `<span style="${SUB_H}">${esc(T(msg`Déplacements extrêmes ELS`))}</span>` +
-              row([{ text: esc(T(msg`Grandeur`)), w: "180px" }, { text: "|U|max (mm)" }], true) +
-              row([
-                { text: esc(T(msg`Déformée ELS`)), w: "180px", extra: "font-weight: 600;" },
-                { text: `${fmt(maxU * 1000, 2)} mm`, extra: "font-weight: 600;" },
-              ])
-            : "";
+          const dispHtml =
+            report && slsDisp !== undefined
+              ? `<span style="${SUB_H}">${esc(T(msg`Déplacements extrêmes ELS`))}</span>` +
+                row([{ text: esc(T(msg`Grandeur`)), w: "180px" }, { text: "|U|max (mm)" }], true) +
+                row([
+                  { text: esc(T(msg`Déformée ELS`)), w: "180px", extra: "font-weight: 600;" },
+                  {
+                    text: hasDisp ? `${fmt(maxU * 1000, 2)} mm` : "—",
+                    extra: "font-weight: 600;",
+                  },
+                ])
+              : "";
           return `<div style="${SEC}"><span style="${H2}">${idx}. ${esc(T(msg`Résultats — Réactions d'appuis ELU & ELS (kN / kN·m)`))}</span>${row([{ text: esc(T(msg`Appui`)), w: "36px" }, { text: esc(T(msg`Comb.`)), w: "36px" }, { text: "Rx (kN)", w: "62px" }, { text: "Ry (kN)", w: "62px" }, { text: "Rz (kN)", w: "68px" }, { text: "Mx (kN·m)", w: "62px" }, { text: "My (kN·m)", w: "62px" }, { text: "Mz (kN·m)" }], true)}${rows.join("") || esc(T(msg`Aucun résultat.`))}${forcesSection}${dispHtml}${freeText(id)}</div>`;
         }
         case "verifications_elu_els": {
@@ -617,7 +606,7 @@ export function renderBetBody(
               return row([
                 { text: `P${b.beam_id}`, w: "34px", extra: "font-weight: 600;" },
                 { text: esc(beam?.section_id ?? "—"), w: "58px" },
-                { text: `Cl.${b.class_index ?? 1}`, w: "24px" },
+                { text: b.class_index == null ? "—" : `Cl.${b.class_index}`, w: "24px" },
                 { text: esc(b.governing_check || "—"), w: "64px" },
                 { text: mbRd, w: "46px" },
                 { text: fmt(b.max_sigma_vm / 1e6, 1), w: "44px" },
@@ -628,21 +617,22 @@ export function renderBetBody(
                   extra: `color: ${col}; font-weight: 700;`,
                 },
                 {
-                  text: esc(eta >= 1 ? T(msg`NON VÉRIFIÉ`) : T(msg`Vérifié`)),
-                  extra: `color: ${eta >= 1 ? "#DC2626" : "#059669"}; font-weight: 600;`,
+                  text: esc(
+                    Number.isFinite(eta) && eta <= 1.0 ? T(msg`Vérifié`) : T(msg`NON VÉRIFIÉ`),
+                  ),
+                  extra: `color: ${Number.isFinite(eta) && eta <= 1.0 ? "#059669" : "#DC2626"}; font-weight: 600;`,
                 },
               ]);
             })
             .join("");
           const slsRows = (sls?.beams ?? [])
             .map((b) => {
-              const beam = beamById.get(b.beam_id);
-              const n1 = beam ? nodeById.get(beam.n1) : undefined;
-              const n2 = beam ? nodeById.get(beam.n2) : undefined;
-              const len = n1 && n2 ? Math.hypot(n2.x - n1.x, n2.y - n1.y, n2.z - n1.z) : Number.NaN;
-              const limit = Number.isFinite(len) ? (len / 250) * 1000 : Number.NaN;
+              // M22-audit R3: read the applicable SLS vertical limit from the
+              // report (`sls_deflection_limits[1]` = L/250) instead of
+              // hardcoding `len / 250`; "—" when the solver did not supply it.
+              const limit = b.sls_deflection_limits ? b.sls_deflection_limits[1] * 1000 : Number.NaN;
               const delta = b.midspan_deflection * 1000;
-              const ok = Number.isFinite(limit) && delta <= limit;
+              const ok = Number.isFinite(limit) && Number.isFinite(delta) && delta <= limit;
               return row([
                 { text: `P${b.beam_id}`, w: "50px", extra: "font-weight: 600;" },
                 { text: `delta = ${fmt(delta, 2)} mm`, w: "130px" },

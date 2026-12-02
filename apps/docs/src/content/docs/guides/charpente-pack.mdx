@@ -1,0 +1,105 @@
+---
+title: Charpente métallique pack — steel building workflow
+description: The M22 steel-building pack — full member stability (LTB, class 4, interaction), portal-frame workflow, joints and bases, semi-rigid joints, imperfections and second-order analysis, fire, purlins, optimiser v3, the opt-in cost hook, fabrication classes and the G9-traced report chapters.
+---
+
+import { Card, CardGrid, Steps } from "@astrojs/starlight/components";
+
+M22 completes the steel-building workflow a BET needs: from a one-click hall
+template to a traceable note de calcul, with every check within 1% of a public
+worked example and a 500-member hall full check under 2 seconds.
+
+## Member stability
+
+Every member check is data-driven: profile dimensions live in
+`crates/rdm-eurocode/data/en10365_profiles.json` (EN 10365), materials in
+`en10025_materials.json`, and every resistance comes from a pack with
+`source`, `reviewer` and `reviewed_on`. Draft packs label their results
+"draft" in the note and the UI.
+
+- **Lateral-torsional buckling** (§6.3.2.2 / §6.3.2.3): `Mcr` from the closed
+  form (C1, C2, C3, kz, kw, zg) or a numeric eigenvalue; `C1` derived
+  automatically from the moment diagram (matches the tabulated values to
+  1e-3). Pinned by `FX-EC3-LTB`.
+- **Class 4 effective sections** (EN 1993-1-5 §4.4): effective widths,
+  centroid shift, iterative; shear buckling §5 simple post-critical method.
+  Pinned by `FX-EC3-CLASS4`.
+- **Interaction N+M**: Annex A and Annex B factors with `Cm` from the moment
+  diagram — `kyy, kyz, kzy, kzz` within 1e-4 of `FX-EC3-ANNEX-AB`. Portal
+  rafters and haunches use Annex BB stable lengths (`FX-EC3-ANNEX-BB`).
+
+## Joints and bases
+
+- **Pinned and fixed base plates**: T-stub, concrete bearing, anchor bolts in
+  tension/shear — resistances only from the manufacturer anchor pack
+  (`FX-MANUF-ANCHOR`), never invented.
+- **Extended end-plate**: component method rows, `Mj,Rd`, `Sj,ini`,
+  classification. The engine reproduces the published JRC example
+  (`FX-EC3-ENDPLATE`): `Mj,Rd = 22.91 kN·m` and `Sj,ini = 6234 kN·m/rad` at
+  under 0.1%.
+- **RHS/CHS truss joints** (EN 1993-1-8 §7): validity ranges are enforced —
+  an out-of-range joint is refused with the reason, never silently computed.
+- **Semi-rigid joints in the global model**: rotational springs from the
+  end-plate check, condensed by 2×2 flexibility inversion; frame sway
+  increases consistent with a closed-form two-spring check.
+
+## Frame-level workflow
+
+One command classifies the frame (`αcr`), applies the §5.3 global and local
+imperfections, runs the P-Δ second-order pass and the member checks without
+double counting. Tension-only bracing carries lateral load in the tension
+diagonal. Gable posts and crane bracket reactions round-trip into the model
+(full crane design ships in M24).
+
+## Fire (EN 1993-1-2)
+
+ISO 834 curve, section factor `Am/V`, protected/unprotected temperature rise
+(stepwise), critical temperature by degree of utilisation `μ0`, and the
+`R30/R60/R90` classification. The engine reproduces the JRC IPE 360 example
+(`FX-EC3-FIRE`): `θcr(μ0 = 0.308) = 660 °C` within 1%.
+
+## Purlins and rails
+
+Z/C purlin and rail selection from the manufacturer load table
+(`FX-MANUF-PURLIN`, Steelway SBS): the code interpolates the published span /
+capacity table, it never invents a resistance. The sheeting-restraint
+assumption is recorded as a visible condition in the note.
+
+## Optimiser v3
+
+Multi-objective deterministic optimisation: mass, distinct-section
+consolidation (buildability, ±10% tolerance) and a hard SLS deflection cap,
+with an optional stock-list constraint. The Pareto list is deterministic.
+
+## Cost hook (M22.32) — opt-in, zero defaults
+
+The project cost is **off by default**. Supply a user `CostPack`
+(`crates/rdm-eurocode/data/cost_pack_template.json` is a draft template) with
+a per-kg steel price and per-connection-type unit costs; a connection type
+absent from the pack is refused, never silently zeroed. No €/kg price is
+hardcoded in the engine or the Web optimizer — the cost row appears only when
+a pack is supplied.
+
+## Fabrication information (M22.33)
+
+The note carries an EXC execution class (NF EN 1090-2) and a corrosivity
+class (ISO 12944-5) chapter block, with the zinc first-maintenance thickness
+bound to the calculation graph (G9). The fabrication pack is draft until a
+human signs it.
+
+## Report chapters (M22.36) — G9-traced
+
+The note de calcul builds four steel-building chapters, every numeric cell
+traced into the calculation graph: members by family (poteaux, traverses,
+pannes, contreventements) with the governing utilization; joints (`Mj,Rd`,
+`Sj,ini`, classification); the bill of materials (1e-9 solver-mass parity);
+and fire (`θcr`, `μ0`, `R`-class). The G9 audit fails on any hand-typed
+number outside a free-text block.
+
+## Validation and performance
+
+Two public worked-example bundles are first-class Validation Book entries:
+`FX-SCI-WORKED` (SCI P399 rafter: `Mpl,Rd = 468 050 N·m`, `η = 0.115 372`) and
+`FX-JRC-EC3` (fire `θcr = 660 °C` at `μ0 = 0.308`). The 500-member hall full
+check runs in under 2 seconds — `cargo test -p rdm-cad --test hall_perf
+--release -- --ignored --nocapture` records the witness.

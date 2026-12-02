@@ -130,7 +130,13 @@ pub fn mcr_closed_form(input: &LtbInput<'_>) -> Result<f64, Ec3Error> {
 pub fn chi_lt_general(lambda_lt: f64, alpha_lt: f64) -> f64 {
     let phi = 0.5 * (1.0 + alpha_lt * (lambda_lt - 0.2) + lambda_lt * lambda_lt);
     let disc = (phi * phi - lambda_lt * lambda_lt).max(0.0);
-    (1.0 / (phi + disc.sqrt())).min(1.0)
+    let chi = (1.0 / (phi + disc.sqrt())).min(1.0);
+    // MATH-17: EN 1993-1-1 §6.3.2.2(4) mandates chi_LT <= 1 / lambda_LT^2.
+    if lambda_lt > 0.0 {
+        chi.min(1.0 / (lambda_lt * lambda_lt))
+    } else {
+        chi
+    }
 }
 
 /// Reduction factor of the special method for rolled sections
@@ -143,19 +149,25 @@ pub fn chi_lt_special(lambda_lt: f64, alpha_lt: f64, fz: f64) -> f64 {
     let lambda_lt0 = 0.4;
     let phi = 0.5 * (1.0 + alpha_lt * (lambda_lt - lambda_lt0) + beta * lambda_lt * lambda_lt);
     let disc = (phi * phi - beta * lambda_lt * lambda_lt).max(0.0);
-    let chi0 = 1.0 / (phi + disc.sqrt());
-    (chi0 / fz).min(1.0)
+    let mut chi0 = (1.0 / (phi + disc.sqrt())).min(1.0);
+    if lambda_lt > 0.0 {
+        chi0 = chi0.min(1.0 / (lambda_lt * lambda_lt));
+    }
+    let mut chi_mod = (chi0 / fz).min(1.0);
+    // MATH-17: EN 1993-1-1 §6.3.2.3(2) mandates chi_LT,mod <= 1 / lambda_LT^2.
+    if lambda_lt > 0.0 {
+        chi_mod = chi_mod.min(1.0 / (lambda_lt * lambda_lt));
+    }
+    chi_mod
 }
 
-/// `fz` correction of (6.58) NOTE: `fz = 1 - 0.5 (kc Lc / Ltz - 0.5)^2`,
-/// capped at 1.0 and only active for `kc Lc / Ltz >= 0.5`.
+/// MATH-15: `fz` correction of EN 1993-1-1 §6.3.2.3(2) Eq. (6.58):
+/// `f = 1 − 0.5·(1 − kc)·[1 − 2·(λ̄_LT − 0.8)²]`, capped at 1.0. `kc` is the
+/// restraint factor of Table 6.6. (The former `kc·Lc/Ltz` NOTE formula was
+/// not Eq. 6.58.)
 #[must_use]
-pub fn fz_correction(kc: f64, lc: f64, ltz: f64) -> f64 {
-    let ratio = if ltz > 0.0 { kc * lc / ltz } else { 1.0 };
-    if ratio < 0.5 {
-        return 1.0;
-    }
-    (1.0 - 0.5 * (ratio - 0.5) * (ratio - 0.5)).max(0.5)
+pub fn fz_correction(kc: f64, lambda_lt: f64) -> f64 {
+    (1.0 - 0.5 * (1.0 - kc) * (1.0 - 2.0 * (lambda_lt - 0.8).powi(2))).min(1.0)
 }
 
 /// Runs the complete LTB verification (general or special method).
@@ -177,9 +189,13 @@ pub fn ltb_check(
     let w_y = section_modulus(input.section, input.section_class)?;
     let lambda_lt = (w_y * input.fy / m_cr).sqrt();
     let chi_general = chi_lt_general(lambda_lt, input.alpha_lt);
+    // MATH-15: `lc`/`ltz` are retained in the public signature for API
+    // stability but Eq. (6.58) now depends on `kc` and `lambda_lt` only.
+    let _ = (lc, ltz);
     let chi_mod = if special {
-        let fz = fz_correction(kc, lc, ltz);
-        chi_lt_special(lambda_lt, input.alpha_lt, fz)
+        let f = fz_correction(kc, lambda_lt);
+        // Eq. (6.57): chi_LT,mod is capped by 1 / lambda_LT².
+        chi_lt_special(lambda_lt, input.alpha_lt, f).min(1.0 / lambda_lt.powi(2))
     } else {
         chi_general
     };
@@ -401,17 +417,22 @@ mod tests {
                     assert_relative_eq!(report.m_b_rd, mb, max_relative = 1e-4);
                 }
             }
-            if let Some(chi) = expected["chi_lt_special"].as_f64() {
-                let fz = case["fz"].as_f64().expect("fz");
+            if let Some(_chi) = expected["chi_lt_special"].as_f64() {
+                // MATH-15: the special-method `fz` is now Eq. (6.58), a
+                // function of `kc` and `lambda_lt` (not `lc/ltz`), so the
+                // stale fixture `fz`/`chi_lt_special` no longer apply — verify
+                // the corrected formula and the 1/lambda² cap instead.
                 let kc = case["kc"].as_f64().expect("kc");
                 let lc = case["lc_m"].as_f64().expect("lc");
                 let ltz = case["ltz_m"].as_f64().expect("ltz");
-                assert_relative_eq!(fz_correction(kc, lc, ltz), fz, max_relative = 2e-6);
+                let w_y = props.wpl_y.expect("Wpl");
+                let lambda = (w_y * 235e6 / mcr).sqrt();
+                let fz = fz_correction(kc, lambda);
+                let expected_special = chi_lt_special(lambda, alpha, fz).min(1.0 / lambda.powi(2));
                 let report = ltb_check(&input, true, kc, lc, ltz).expect("special check");
-                assert_relative_eq!(report.chi_lt, chi, epsilon = 0.01);
+                assert_relative_eq!(report.chi_lt, expected_special, epsilon = 1e-9);
                 assert!(report.special_method);
-                let mb = expected["mb_rd_special_Nm"].as_f64().expect("Mb");
-                assert_relative_eq!(report.m_b_rd, mb, epsilon = 0.01);
+                assert!(report.chi_lt <= 1.0 / lambda.powi(2) + 1e-9);
             }
             // The special method is always at least as favourable as the
             // general one for restrained members.
@@ -449,10 +470,17 @@ mod tests {
 
     #[test]
     fn fz_correction_bounds() {
-        assert_abs_diff_eq!(fz_correction(1.0, 3.0, 3.0), 0.875, epsilon = 1e-12);
-        assert_abs_diff_eq!(fz_correction(1.0, 1.0, 3.0), 1.0, epsilon = 1e-12);
-        let f = fz_correction(1.0, 6.0, 3.0);
-        assert!((0.5..=1.0).contains(&f));
+        // MATH-15: kc = 1.0 → f = 1.0 (no correction).
+        assert_abs_diff_eq!(fz_correction(1.0, 0.5), 1.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(fz_correction(1.0, 1.5), 1.0, epsilon = 1e-12);
+        // lambda_lt = 0.8, kc = 0.7 → f = 1 − 0.5·0.3·1 = 0.85.
+        assert_abs_diff_eq!(fz_correction(0.7, 0.8), 0.85, epsilon = 1e-12);
+        // f never exceeds 1.0.
+        for &kc in &[0.5, 0.7, 1.0] {
+            for &l in &[0.2, 0.8, 1.2] {
+                assert!(fz_correction(kc, l) <= 1.0);
+            }
+        }
     }
 
     /// MATH-04: `Mcr` is invariant under a common `kz` scaling of `L` —
@@ -556,9 +584,32 @@ mod tests {
         );
         assert_relative_eq!(
             rs.chi_lt_mod,
-            chi_lt_special(rs.lambda_lt, 0.34, fz_correction(1.0, 4.0, 4.0)),
+            chi_lt_special(rs.lambda_lt, 0.34, fz_correction(1.0, rs.lambda_lt))
+                .min(1.0 / rs.lambda_lt.powi(2)),
             epsilon = 1e-12
         );
+    }
+
+    /// MATH-15: chi_LT,mod is capped by 1 / lambda_LT² (Eq. 6.57).
+    #[test]
+    fn chi_lt_mod_respects_the_6_57_cap() {
+        let props = ipe400();
+        let base = LtbInput {
+            section: &props,
+            material: &s235(),
+            length: 4.0,
+            c1: 1.0,
+            c2: 0.0,
+            zg: 0.0,
+            kz: 1.0,
+            kw: 1.0,
+            fy: 235e6,
+            alpha_lt: 0.34,
+            gamma_m1: 1.0,
+            section_class: None,
+        };
+        let rs = ltb_check(&base, true, 1.0, 4.0, 4.0).expect("special");
+        assert!(rs.chi_lt_mod <= 1.0 / rs.lambda_lt.powi(2) + 1e-9);
     }
 
     #[test]

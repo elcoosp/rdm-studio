@@ -1150,7 +1150,7 @@ function LoadsPage() {
                       ? "(" + l.ax_g + ";" + l.ay_g + ";" + l.az_g + ") g"
                       : l.kind === "Thermal"
                         ? l.dt.toFixed(1) + " K"
-                        : (l.forces?.fz ?? 0).toFixed(2) + " kN";
+                        : ((l.forces?.fz ?? 0) / 1000).toFixed(2) + " kN";
                 return [l.case, l.kind, target, directionLabel(l), val].join("\t");
               }),
             ];
@@ -1284,7 +1284,7 @@ function LoadsPage() {
                               ? "(" + l.ax_g + " ; " + l.ay_g + " ; " + l.az_g + ") ×g"
                               : l.kind === "Thermal"
                                 ? "ΔT = " + l.dt.toFixed(1) + " K"
-                                : (l.forces?.fz ?? 0).toFixed(2) + " kN"}
+                                : ((l.forces?.fz ?? 0) / 1000).toFixed(2) + " kN"}
                         </td>
                         <td className="text-right">
                           <button
@@ -1310,11 +1310,11 @@ function LoadsPage() {
                             <span>{t`Résultante filtrée :`}</span>
                             <span>
                               {"ΣFx = " +
-                                sumFx.toFixed(1) +
+                                (sumFx / 1000).toFixed(2) +
                                 " kN · ΣFy = " +
-                                sumFy.toFixed(1) +
+                                (sumFy / 1000).toFixed(2) +
                                 " kN · ΣFz = " +
-                                sumFz.toFixed(1) +
+                                (sumFz / 1000).toFixed(2) +
                                 " kN"}
                             </span>
                           </div>

@@ -23,12 +23,7 @@ test("M21.38 — 24 m duopitch hall built from scripted input in ≤ 90 s", asyn
 
   // Drive the command line: portal frame nodes at (0,0,0) → (24,0,0)
   // with a 15 % duopitch ridge, then a linear array of 10 frames.
-  const commands = [
-    "0,0,0",
-    "@24,0,0",
-    "@0,0,5000",
-    "@0,0,-5000",
-  ];
+  const commands = ["0,0,0", "@24,0,0", "@0,0,5000", "@0,0,-5000"];
   for (const command of commands) {
     await page.fill('[data-testid="m21-command-input"]', command);
     await page.press('[data-testid="m21-command-input"]', "Enter");

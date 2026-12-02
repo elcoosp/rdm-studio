@@ -1,6 +1,6 @@
 ---
 title: "App desktop, coffre & vie privée"
-description: "Poste natif Tauri v2 hors-ligne, chiffrement AES-256-GCM + Argon2id .rdmx (rdm-vault) et architecture zéro fuite (Zero-Egress)."
+description: "Poste natif Tauri v2 hors-ligne, chiffrement XChaCha20-Poly1305 + Argon2id .rdmx (rdm-vault) et architecture zéro fuite (Zero-Egress)."
 ---
 
 import DocMedia from '../../../../components/DocMedia.astro';
@@ -18,7 +18,7 @@ RDM Studio s'exécute également comme application desktop native hors-ligne (`a
 
 Protégez vos modèles confidentiels avant partage ou archivage :
 
-- **Cryptographie :** dérivation de clé Argon2id résistante au matériel + chiffrement authentifié **AES-256-GCM** (`rdm-vault` compilé en WASM et Rust natif).
+- **Cryptographie :** dérivation de clé Argon2id résistante au matériel + chiffrement authentifié **XChaCha20-Poly1305** (`rdm-vault` compilé en WASM et Rust natif).
 - **Verrouillage automatique :** délai d'inactivité configurable verrouillant le projet en mémoire jusqu'à la ressaisie du mot de passe.
 
 ## Architecture Zero-Egress
@@ -30,7 +30,7 @@ Tous les calculs éléments finis, vérifications Eurocodes, imports CAO et expo
 ```json
 {
   "storage_format": ".rdmx",
-  "cipher": "AES-256-GCM",
+  "cipher": "XChaCha20-Poly1305",
   "kdf": "Argon2id",
   "egress_policy": "zero-egress"
 }

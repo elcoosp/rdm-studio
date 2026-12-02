@@ -1,6 +1,6 @@
 ---
 title: "Desktop app, vault & privacy"
-description: "Native Tauri v2 desktop workstation, AES-256-GCM + Argon2id .rdmx encryption (rdm-vault), and zero-egress privacy guarantees."
+description: "Native Tauri v2 desktop workstation, XChaCha20-Poly1305 + Argon2id .rdmx encryption (rdm-vault), and zero-egress privacy guarantees."
 ---
 
 import DocMedia from '../../../components/DocMedia.astro';
@@ -18,7 +18,7 @@ RDM Studio ships as an offline native desktop workstation (`apps/desktop`) power
 
 Protect confidential structural models before sharing or archiving:
 
-- **Cryptography:** Argon2id memory-hard key derivation + authenticated **AES-256-GCM** encryption (`rdm-vault` compiled to WASM and native Rust).
+- **Cryptography:** Argon2id memory-hard key derivation + authenticated **XChaCha20-Poly1305** encryption (`rdm-vault` compiled to WASM and native Rust).
 - **Idle auto-lock:** configurable inactivity timeout locks sensitive projects in memory until the passphrase is re-entered.
 
 ## Zero-Egress Privacy Architecture
@@ -30,7 +30,7 @@ All finite-element solves, Eurocode checks, CAD imports, and PDF/DOCX/IFC4 expor
 ```json
 {
   "storage_format": ".rdmx",
-  "cipher": "AES-256-GCM",
+  "cipher": "XChaCha20-Poly1305",
   "kdf": "Argon2id",
   "egress_policy": "zero-egress"
 }

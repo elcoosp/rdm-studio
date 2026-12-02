@@ -117,8 +117,7 @@ pub fn select_purlin(
         let moment_demand = w_ed * span * span / 8.0;
         if mr >= moment_demand && w_allow >= w_ed {
             let _utilization = (w_ed / w_allow).max(moment_demand / mr);
-            let better = best
-                .is_none_or(|(b, _, _)| section.mass_kg_m < b.mass_kg_m);
+            let better = best.is_none_or(|(b, _, _)| section.mass_kg_m < b.mass_kg_m);
             if better {
                 best = Some((section, mr, w_allow));
             }

@@ -25,6 +25,10 @@ pub struct SpanLoads {
     pub points: Vec<(f64, f64, f64)>,
     /// Trapezoids `(qy1, qy2, qz1, qz2)` in N/m along local y / z.
     pub trapezoids: Vec<(f64, f64, f64, f64)>,
+    /// MATH-03: concentrated axial loads `(ratio, fx)` (N) for `N(x)`.
+    pub axial_points: Vec<(f64, f64)>,
+    /// MATH-03: distributed axial trapezoids `(qx1, qx2)` (N/m) for `N(x)`.
+    pub axial_trapezoids: Vec<(f64, f64)>,
 }
 
 /// Collects the span loads (in local axes) of one beam under one case,
@@ -55,10 +59,13 @@ pub fn span_loads_local(
                 position_ratio,
                 forces,
             } if beam_id == data.beam_id => {
+                let ex = local_axis(data, 0);
                 let ey = local_axis(data, 1);
                 let ez = local_axis(data, 2);
                 let dir = glam::DVec3::new(forces.fx, forces.fy, forces.fz);
                 out.points.push((position_ratio, ey.dot(dir), ez.dot(dir)));
+                // MATH-03: axial component feeds N(x).
+                out.axial_points.push((position_ratio, ex.dot(dir)));
             }
             LoadKind::Trapezoid {
                 beam_id,
@@ -73,6 +80,7 @@ pub fn span_loads_local(
                 let a2 = a_end.unwrap_or(1.0);
                 let full_span = a1 <= 1e-9 && a2 >= 1.0 - 1e-9;
                 if full_span && !local_axes.unwrap_or(false) {
+                    let ex = local_axis(data, 0);
                     let ey = local_axis(data, 1);
                     let ez = local_axis(data, 2);
                     let dir = glam::DVec3::new(direction.x, direction.y, direction.z);
@@ -82,6 +90,9 @@ pub fn span_loads_local(
                         q_start * ez.dot(dir),
                         q_end * ez.dot(dir),
                     ));
+                    // MATH-03: axial distributed component feeds N(x).
+                    out.axial_trapezoids
+                        .push((q_start * ex.dot(dir), q_end * ex.dot(dir)));
                 } else {
                     // v1.7.0: partial-span / local-axis trapezoids reduce to
                     // their resultant at the segment centroid for the
@@ -94,6 +105,7 @@ pub fn span_loads_local(
                     // (midpoint-style interpolation guarded against overflow by
                     // the 1e-12 floor above)
                     let r = qm * span;
+                    let ex = local_axis(data, 0);
                     let ey = local_axis(data, 1);
                     let ez = local_axis(data, 2);
                     // Local-axes vs global interpretation differ only in
@@ -103,6 +115,8 @@ pub fn span_loads_local(
                     let fy = r * ey.dot(dir);
                     let fz = r * ez.dot(dir);
                     out.points.push((centroid.clamp(0.0, 1.0), fy, fz));
+                    out.axial_points
+                        .push((centroid.clamp(0.0, 1.0), r * ex.dot(dir)));
                 }
             }
             // v1.7.0: thermal actions enter through the end-force array
@@ -111,6 +125,7 @@ pub fn span_loads_local(
             LoadKind::AccelerationField { ax_g, ay_g, az_g } => {
                 // v1.3.0: the EC3 station superposition sees the same
                 // inertial body force the stiffness solve integrated.
+                let ex = local_axis(data, 0);
                 let ey = local_axis(data, 1);
                 let ez = local_axis(data, 2);
                 if let Some((section, material)) = structure
@@ -132,6 +147,9 @@ pub fn span_loads_local(
                         q * ez.dot(dir),
                         q * ez.dot(dir),
                     ));
+                    // MATH-03: axial component of the inertial body force.
+                    out.axial_trapezoids
+                        .push((q * ex.dot(dir), q * ex.dot(dir)));
                 }
             }
             _ => {}
@@ -416,6 +434,7 @@ mod tests {
                 rho: 7850.0,
                 fy: 235e6,
                 fu: 360e6,
+                alpha_t: 1.2e-5,
             },
         );
         s
@@ -497,6 +516,7 @@ mod tests {
         let loads = SpanLoads {
             points: vec![],
             trapezoids: vec![(q, q, 0.0, 0.0)],
+            ..Default::default()
         };
         let u = SMatrix::<f64, ELEMENT_DOFS, 1>::zeros();
         let (uy, _) = beam_deflection_at(&loads, false, &u, &f_eq, ei, ei, l, 0.5);
@@ -520,6 +540,7 @@ mod tests {
         let loads = SpanLoads {
             points: vec![],
             trapezoids: vec![(q, q, 0.0, 0.0)],
+            ..Default::default()
         };
         let (uy, _) = beam_deflection_at(&loads, false, &u, &f_eq, ei, ei, l, 0.5);
         let expected = 5.0 * q * l.powi(4) / (384.0 * ei);
@@ -542,6 +563,7 @@ mod tests {
         let loads = SpanLoads {
             points: vec![(0.5, p, 0.0)],
             trapezoids: vec![],
+            ..Default::default()
         };
         let (uy, _) = beam_deflection_at(&loads, false, &u, &f_eq, ei, ei, l, 0.5);
         let expected = p * l.powi(3) / (48.0 * ei);

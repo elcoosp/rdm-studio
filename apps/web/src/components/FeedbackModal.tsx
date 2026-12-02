@@ -239,257 +239,255 @@ export function FeedbackModal({ open, onClose }: Props) {
       }
     >
       {tab === "report" ? (
-          <div className="space-y-4 p-5">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                data-testid="feedback-kind-bug"
-                onClick={() => setKind("bug")}
-                className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
+        <div className="space-y-4 p-5">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              data-testid="feedback-kind-bug"
+              onClick={() => setKind("bug")}
+              className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
+                kind === "bug"
+                  ? "border-accent bg-accent-tint/50 text-accent"
+                  : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
+              }`}
+            >
+              <Bug size={15} aria-hidden />
+              <div>
+                <div className="text-[12.5px] font-semibold">
+                  <Trans>Bug / Anomalie</Trans>
+                </div>
+                <div className="text-[11px] opacity-80">
+                  <Trans>Comportement inattendu, erreur calcul ou UI</Trans>
+                </div>
+              </div>
+            </button>
+            <button
+              type="button"
+              data-testid="feedback-kind-idea"
+              onClick={() => setKind("idea")}
+              className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
+                kind === "idea"
+                  ? "border-accent bg-accent-tint/50 text-accent"
+                  : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
+              }`}
+            >
+              <Lightbulb size={15} aria-hidden />
+              <div>
+                <div className="text-[12.5px] font-semibold">
+                  <Trans>Idée / Amélioration</Trans>
+                </div>
+                <div className="text-[11px] opacity-80">
+                  <Trans>Nouvelle norme, raccourci ou ergonomie</Trans>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
+            <div>
+              <label
+                htmlFor="feedback-title"
+                className="mb-1 block text-[11.5px] font-medium text-ink-secondary"
+              >
+                <Trans>Titre court</Trans>
+              </label>
+              <Input
+                id="feedback-title"
+                data-testid="feedback-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder={
                   kind === "bug"
-                    ? "border-accent bg-accent-tint/50 text-accent"
-                    : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
-                }`}
-              >
-                <Bug size={15} aria-hidden />
-                <div>
-                  <div className="text-[12.5px] font-semibold">
-                    <Trans>Bug / Anomalie</Trans>
-                  </div>
-                  <div className="text-[11px] opacity-80">
-                    <Trans>Comportement inattendu, erreur calcul ou UI</Trans>
-                  </div>
-                </div>
-              </button>
-              <button
-                type="button"
-                data-testid="feedback-kind-idea"
-                onClick={() => setKind("idea")}
-                className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
-                  kind === "idea"
-                    ? "border-accent bg-accent-tint/50 text-accent"
-                    : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
-                }`}
-              >
-                <Lightbulb size={15} aria-hidden />
-                <div>
-                  <div className="text-[12.5px] font-semibold">
-                    <Trans>Idée / Amélioration</Trans>
-                  </div>
-                  <div className="text-[11px] opacity-80">
-                    <Trans>Nouvelle norme, raccourci ou ergonomie</Trans>
-                  </div>
-                </div>
-              </button>
+                    ? t`Ex. : Flèche maximale incorrecte sur console avec charge répartie`
+                    : t`Ex. : Ajouter un export DXF des diagrammes d'efforts`
+                }
+              />
             </div>
-
-            <div className="space-y-2.5">
-              <div>
-                <label
-                  htmlFor="feedback-title"
-                  className="mb-1 block text-[11.5px] font-medium text-ink-secondary"
-                >
-                  <Trans>Titre court</Trans>
-                </label>
-                <Input
-                  id="feedback-title"
-                  data-testid="feedback-title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder={
-                    kind === "bug"
-                      ? t`Ex. : Flèche maximale incorrecte sur console avec charge répartie`
-                      : t`Ex. : Ajouter un export DXF des diagrammes d'efforts`
-                  }
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="feedback-desc"
-                  className="mb-1 block text-[11.5px] font-medium text-ink-secondary"
-                >
-                  <Trans>Description &amp; étapes de reproduction</Trans>
-                </label>
-                <Textarea
-                  id="feedback-desc"
-                  data-testid="feedback-description"
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder={t`1. Étape suivie… 2. Résultat observé… 3. Résultat attendu…`}
-                />
-              </div>
-            </div>
-
-            <div className="rounded-md border border-hairline bg-canvas p-3">
-              <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                <Trans>Pièces jointes de diagnostic (locales)</Trans>
-              </div>
-              <div className="grid gap-2 sm:grid-cols-3">
-                <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
-                  <Checkbox
-                    checked={includeReplay}
-                    onCheckedChange={setIncludeReplay}
-                    className="mt-0.5"
-                  />
-                  <div>
-                    <div className="font-medium text-ink-primary">
-                      <Trans>Session Replay rrweb</Trans>
-                    </div>
-                    <div className="font-data text-[10.5px] text-ink-muted">
-                      {snapshot.events.length} <Trans>événements</Trans> · ~{snapshot.durationSec}s
-                    </div>
-                  </div>
-                </label>
-
-                <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
-                  <Checkbox
-                    checked={includeLogs}
-                    onCheckedChange={setIncludeLogs}
-                    className="mt-0.5"
-                  />
-                  <div>
-                    <div className="font-medium text-ink-primary">
-                      <Trans>Logs console & erreurs</Trans>
-                    </div>
-                    <div className="font-data text-[10.5px] text-ink-muted">
-                      {snapshot.logs.length} <Trans>entrées capturées</Trans>
-                    </div>
-                  </div>
-                </label>
-
-                <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
-                  <Checkbox
-                    checked={includeProject}
-                    onCheckedChange={setIncludeProject}
-                    className="mt-0.5"
-                  />
-                  <div>
-                    <div className="font-medium text-ink-primary">
-                      <Trans>Modèle .rdm courant</Trans>
-                    </div>
-                    <div className="font-data truncate text-[10.5px] text-ink-muted">
-                      {useProjectStore.getState().project.name}
-                    </div>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <div className="-mx-5 -mb-5 mt-4 flex items-center justify-end gap-2 border-t border-hairline bg-panel-subtle px-5 py-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                data-testid="feedback-github"
-                onClick={handleOpenGitHubIssue}
-                className="gap-1.5 whitespace-nowrap"
+            <div>
+              <label
+                htmlFor="feedback-desc"
+                className="mb-1 block text-[11.5px] font-medium text-ink-secondary"
               >
-                <ExternalLink size={13} aria-hidden />
-                <Trans>Ticket GitHub pré-rempli</Trans>
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                data-testid="feedback-download"
-                onClick={handleDownloadBundle}
-                className="gap-1.5 whitespace-nowrap"
-              >
-                {exported ? <Check size={13} aria-hidden /> : <Download size={13} aria-hidden />}
-                <Trans>Télécharger .rdm-bug.json</Trans>
-              </Button>
+                <Trans>Description &amp; étapes de reproduction</Trans>
+              </label>
+              <Textarea
+                id="feedback-desc"
+                data-testid="feedback-description"
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={t`1. Étape suivie… 2. Résultat observé… 3. Résultat attendu…`}
+              />
             </div>
           </div>
-        ) : (
-          <div className="space-y-3 p-5">
-            <div
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                const f = e.dataTransfer.files?.item(0);
+
+          <div className="rounded-md border border-hairline bg-canvas p-3">
+            <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+              <Trans>Pièces jointes de diagnostic (locales)</Trans>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
+                <Checkbox
+                  checked={includeReplay}
+                  onCheckedChange={setIncludeReplay}
+                  className="mt-0.5"
+                />
+                <div>
+                  <div className="font-medium text-ink-primary">
+                    <Trans>Session Replay rrweb</Trans>
+                  </div>
+                  <div className="font-data text-[10.5px] text-ink-muted">
+                    {snapshot.events.length} <Trans>événements</Trans> · ~{snapshot.durationSec}s
+                  </div>
+                </div>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
+                <Checkbox
+                  checked={includeLogs}
+                  onCheckedChange={setIncludeLogs}
+                  className="mt-0.5"
+                />
+                <div>
+                  <div className="font-medium text-ink-primary">
+                    <Trans>Logs console & erreurs</Trans>
+                  </div>
+                  <div className="font-data text-[10.5px] text-ink-muted">
+                    {snapshot.logs.length} <Trans>entrées capturées</Trans>
+                  </div>
+                </div>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
+                <Checkbox
+                  checked={includeProject}
+                  onCheckedChange={setIncludeProject}
+                  className="mt-0.5"
+                />
+                <div>
+                  <div className="font-medium text-ink-primary">
+                    <Trans>Modèle .rdm courant</Trans>
+                  </div>
+                  <div className="font-data truncate text-[10.5px] text-ink-muted">
+                    {useProjectStore.getState().project.name}
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div className="-mx-5 -mb-5 mt-4 flex items-center justify-end gap-2 border-t border-hairline bg-panel-subtle px-5 py-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="feedback-github"
+              onClick={handleOpenGitHubIssue}
+              className="gap-1.5 whitespace-nowrap"
+            >
+              <ExternalLink size={13} aria-hidden />
+              <Trans>Ticket GitHub pré-rempli</Trans>
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              data-testid="feedback-download"
+              onClick={handleDownloadBundle}
+              className="gap-1.5 whitespace-nowrap"
+            >
+              {exported ? <Check size={13} aria-hidden /> : <Download size={13} aria-hidden />}
+              <Trans>Télécharger .rdm-bug.json</Trans>
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3 p-5">
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const f = e.dataTransfer.files?.item(0);
+              if (f) void handleLoadReplayFile(f);
+            }}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-hairline bg-canvas px-4 py-3"
+          >
+            <div className="text-[12px] text-ink-secondary">
+              <Trans>Glissez-déposez un fichier</Trans>{" "}
+              <code className="font-data text-ink-primary">.rdm-bug.json</code>{" "}
+              <Trans>reçu d&apos;un collègue pour rejouer la session et charger son modèle.</Trans>
+            </div>
+            <input
+              ref={fileInputRef}
+
+              type="file"
+              accept=".json,.rdm-bug.json"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.item(0);
                 if (f) void handleLoadReplayFile(f);
               }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-hairline bg-canvas px-4 py-3"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => fileInputRef.current?.click()}
+              className="gap-1.5"
             >
-              <div className="text-[12px] text-ink-secondary">
-                <Trans>Glissez-déposez un fichier</Trans>{" "}
-                <code className="font-data text-ink-primary">.rdm-bug.json</code>{" "}
-                <Trans>
-                  reçu d&apos;un collègue pour rejouer la session et charger son modèle.
-                </Trans>
-              </div>
-              <input
-                ref={fileInputRef}
-
-                type="file"
-                accept=".json,.rdm-bug.json"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.item(0);
-                  if (f) void handleLoadReplayFile(f);
-                }}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => fileInputRef.current?.click()}
-                className="gap-1.5"
-              >
-                <Upload size={13} aria-hidden />
-                <Trans>Choisir un fichier</Trans>
-              </Button>
-            </div>
-            {loadedBundle ? (
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-hairline bg-panel-subtle px-3 py-2 text-[12px]">
-                  <div>
-                    <span className="font-semibold text-ink-primary">{loadedBundle.title}</span>
-                    <span className="font-data ml-1.5 text-[11px] text-ink-muted">
-                      (v{loadedBundle.appVersion} · {loadedBundle.route})
-                    </span>
-                  </div>
-                  {loadedBundle.project ? (
-                    <Button
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      onClick={handleRestoreProjectFromBundle}
-                      className="gap-1.5"
-                    >
-                      <FolderOpen size={13} aria-hidden />
-                      <Trans>Charger le modèle dans l&apos;atelier</Trans>
-                    </Button>
-                  ) : null}
+              <Upload size={13} aria-hidden />
+              <Trans>Choisir un fichier</Trans>
+            </Button>
+          </div>
+          {loadedBundle ? (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-hairline bg-panel-subtle px-3 py-2 text-[12px]">
+                <div>
+                  <span className="font-semibold text-ink-primary">{loadedBundle.title}</span>
+                  <span className="font-data ml-1.5 text-[11px] text-ink-muted">
+                    (v{loadedBundle.appVersion} · {loadedBundle.route})
+                  </span>
                 </div>
-                {loadedBundle.rrwebEvents && loadedBundle.rrwebEvents.length >= 2 ? (
-                  <div
-                    ref={playerHostRef}
-                    className="flex justify-center overflow-hidden rounded-md border border-hairline bg-canvas p-2"
-                  />
-                ) : (
-                  <p className="text-[12px] text-ink-muted">
-                    <Trans>Aucune piste vidéo rrweb dans ce fichier.</Trans>
-                  </p>
-                )}
-                {loadedBundle.consoleLogs && loadedBundle.consoleLogs.length > 0 ? (
-                  <div className="max-h-32 overflow-auto rounded-md border border-hairline bg-canvas p-2.5 font-data text-[11px]">
-                    <div className="mb-1 flex items-center gap-1 font-semibold text-ink-secondary">
-                      <Terminal size={12} aria-hidden />
-                      <Trans>Logs console capturés</Trans> ({loadedBundle.consoleLogs.length})
-                    </div>
-                    {loadedBundle.consoleLogs.map((entry, idx) => (
-                      <div key={idx} className="truncate py-0.5 text-ink-secondary">
-                        <span className="text-ink-muted">[{entry.level}]</span> {entry.message}
-                      </div>
-                    ))}
-                  </div>
+                {loadedBundle.project ? (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={handleRestoreProjectFromBundle}
+                    className="gap-1.5"
+                  >
+                    <FolderOpen size={13} aria-hidden />
+                    <Trans>Charger le modèle dans l&apos;atelier</Trans>
+                  </Button>
                 ) : null}
               </div>
-            ) : null}
-          </div>
-        )}
+              {loadedBundle.rrwebEvents && loadedBundle.rrwebEvents.length >= 2 ? (
+                <div
+                  ref={playerHostRef}
+                  className="flex justify-center overflow-hidden rounded-md border border-hairline bg-canvas p-2"
+                />
+              ) : (
+                <p className="text-[12px] text-ink-muted">
+                  <Trans>Aucune piste vidéo rrweb dans ce fichier.</Trans>
+                </p>
+              )}
+              {loadedBundle.consoleLogs && loadedBundle.consoleLogs.length > 0 ? (
+                <div className="max-h-32 overflow-auto rounded-md border border-hairline bg-canvas p-2.5 font-data text-[11px]">
+                  <div className="mb-1 flex items-center gap-1 font-semibold text-ink-secondary">
+                    <Terminal size={12} aria-hidden />
+                    <Trans>Logs console capturés</Trans> ({loadedBundle.consoleLogs.length})
+                  </div>
+                  {loadedBundle.consoleLogs.map((entry, idx) => (
+                    <div key={idx} className="truncate py-0.5 text-ink-secondary">
+                      <span className="text-ink-muted">[{entry.level}]</span> {entry.message}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      )}
     </StudioModal>
   );
 }

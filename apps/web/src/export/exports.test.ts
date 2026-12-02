@@ -75,6 +75,26 @@ const report: SolveReport = {
   n_nodes: 4,
   n_beams: 2,
   inactive_beam_ids: [],
+  governing_envelopes: [
+    {
+      beam_id: 1,
+      n: [-8000, 3000],
+      vy: [-1200, 1500],
+      vz: [-9000, 6000],
+      mx: [0, 0],
+      my: [-4200, 1800],
+      mz: [0, 0],
+    },
+    {
+      beam_id: 2,
+      n: [-15000, 8000],
+      vy: [-2400, 3000],
+      vz: [-14000, 9000],
+      mx: [0, 0],
+      my: [-31000, 12000],
+      mz: [0, 0],
+    },
+  ],
   cases: [
     {
       code: "G",
@@ -98,6 +118,7 @@ const report: SolveReport = {
         ["G", 1.35],
         ["Q", 1.5],
       ],
+      reactions: [0, 0, 12000, 0, 0, 0, 0, 0, 8000, 0, 0, 0],
       beams: [
         {
           beam_id: 1,
@@ -119,6 +140,7 @@ const report: SolveReport = {
           m_cr: 128400,
           lambda_lt: 0.73,
           length: 3.2,
+          sls_deflection_limits: [0.016, 0.0128, 0.010667],
         },
         {
           beam_id: 2,
@@ -140,6 +162,7 @@ const report: SolveReport = {
           m_cr: null,
           lambda_lt: null,
           length: 6,
+          sls_deflection_limits: [0.03, 0.024, 0.02],
         },
       ],
     },
@@ -150,6 +173,7 @@ const report: SolveReport = {
         ["G", 1],
         ["Q", 1],
       ],
+      reactions: [0, 0, 9000, 0, 0, 0, 0, 0, 6000, 0, 0, 0],
       beams: [
         {
           beam_id: 1,
@@ -171,6 +195,7 @@ const report: SolveReport = {
           m_cr: 128400,
           lambda_lt: 0.73,
           length: 3.2,
+          sls_deflection_limits: [0.016, 0.0128, 0.010667],
         },
         {
           beam_id: 2,
@@ -192,6 +217,7 @@ const report: SolveReport = {
           m_cr: null,
           lambda_lt: null,
           length: 6,
+          sls_deflection_limits: [0.03, 0.024, 0.02],
         },
       ],
     },

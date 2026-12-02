@@ -1,0 +1,16 @@
+{
+ "source_pack": "MODÈLE — pack de coût projet fourni par l'utilisateur (M22.32). Pas de valeurs par défaut dans le moteur : ce pack est inactif tant qu'il n'est pas chargé. Remplacez les prix par ceux de votre devis et signez-le avant usage en production.",
+ "reviewer": "PROVISOIRE — à signer par un ingénieur structure avant tout usage en production",
+ "reviewed_on": "2026-12-02",
+ "draft_mode": true,
+ "steel_cost_per_kg": 2.10,
+ "connection_costs": [
+  { "connection_type": "end_plate", "unit_cost_eur": 180.0 },
+  { "connection_type": "base_plate_pinned", "unit_cost_eur": 120.0 },
+  { "connection_type": "base_plate_fixed", "unit_cost_eur": 240.0 },
+  { "connection_type": "eaves_joint_haunch", "unit_cost_eur": 320.0 },
+  { "connection_type": "apex_joint", "unit_cost_eur": 280.0 },
+  { "connection_type": "gusset", "unit_cost_eur": 95.0 },
+  { "connection_type": "splice_flange", "unit_cost_eur": 150.0 }
+ ]
+}

@@ -367,7 +367,10 @@ pub fn buckling_analysis_with(
     for (index, mode) in modes.iter_mut().enumerate() {
         mode.mode_index = index + 1;
     }
-    Ok(BucklingReport { modes, reversal_count })
+    Ok(BucklingReport {
+        modes,
+        reversal_count,
+    })
 }
 
 // --- M14.2 — auto buckling lengths (EN 1993-1-1 §5.2.2) -----------------

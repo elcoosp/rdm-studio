@@ -11,6 +11,7 @@ import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
 import { SegmentedControl, StudioModal } from "@rdm-studio/ui/interior";
+import { formatNumber } from "@rdm-studio/ui";
 import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "@rdm-studio/ui/primitives";
 import { Switch } from "@rdm-studio/ui/primitives";
 import { Input } from "@rdm-studio/ui/primitives";
@@ -359,13 +360,13 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
 
   const displayValue = (raw: number): string => {
     if (theory === "plate_bending") {
-      return field === "w" ? `${(raw * 1e3).toFixed(3)} mm` : `${raw.toFixed(2)} N·m/m`;
+      return field === "w" ? `${formatNumber(raw * 1e3, 3)} mm` : `${formatNumber(raw, 2)} N·m/m`;
     }
-    return `${(raw / 1e6).toFixed(2)} MPa`;
+    return `${formatNumber(raw / 1e6, 2)} MPa`;
   };
 
   const fmtLen = (v: number): string =>
-    Math.abs(v) < 1e-3 ? `${(v * 1e3).toFixed(3)} mm` : `${v.toFixed(4)} m`;
+    Math.abs(v) < 1e-3 ? `${formatNumber(v * 1e3, 3)} mm` : `${formatNumber(v, 4)} m`;
 
   return (
     <StudioModal
@@ -700,8 +701,8 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
                     </td>
                     <td className="py-0.5 font-data font-medium">
                       {theory === "plate_bending"
-                        ? `${result.telemetry.m_max.toFixed(2)} N·m/m`
-                        : `${(result.telemetry.sigma_vm_max / 1e6).toFixed(2)} MPa`}
+                        ? `${formatNumber(result.telemetry.m_max, 2)} N·m/m`
+                        : `${formatNumber(result.telemetry.sigma_vm_max / 1e6, 2)} MPa`}
                     </td>
                     <td className="py-0.5 pr-3 text-ink-secondary">
                       {/* serde_wasm_bindgen maps Option::None to undefined
@@ -714,7 +715,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
                     </td>
                     <td className="py-0.5 font-data font-medium">
                       {result.telemetry.kt != null
-                        ? result.telemetry.kt.toFixed(3)
+                        ? formatNumber(result.telemetry.kt, 3)
                         : result.theory === "plane_strain"
                           ? t`Déformation plane`
                           : t`Contrainte plane`}

@@ -6,6 +6,7 @@ import { t } from "@lingui/core/macro";
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
 import { downloadText } from "@/export/csvExport";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
+import { formatNumber } from "@rdm-studio/ui";
 import { SelectContent, SelectItem, SelectRoot, SelectTrigger } from "@rdm-studio/ui/primitives";
 import {
   ComboboxContent,
@@ -298,7 +299,7 @@ export function ProjectGalleryModal({
     if (dims === undefined) return "";
     const kgPerM = dims.a * 7850;
     const hMm = dims.h !== null ? Math.round(dims.h * 1000) : null;
-    return `${kgPerM.toFixed(1).replace(".", ",")} kg/m${hMm !== null ? ` · h ${hMm}` : ""}`;
+    return `${formatNumber(kgPerM, 1).replace(".", ",")} kg/m${hMm !== null ? ` · h ${hMm}` : ""}`;
   };
 
   /** v1.6.0: generate through the pure-Rust parametric engine. */
@@ -624,8 +625,8 @@ export function ProjectGalleryModal({
                   </span>
                 </div>
                 <span className="font-data mt-1.5 block text-[11px] text-ink-muted">
-                  {nodeCount} nœuds · {beamCount} poutres · portée {span.toFixed(0)} m
-                  {height > 0 ? ` · h ${height.toFixed(1)} m` : ""}
+                  {nodeCount} nœuds · {beamCount} poutres · portée {formatNumber(span, 0)} m
+                  {height > 0 ? ` · h ${formatNumber(height, 1)} m` : ""}
                 </span>
                 <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-secondary">
                   {tpl.description}
@@ -721,7 +722,7 @@ export function ProjectGalleryModal({
                 </div>
                 <span className="font-data mt-1 block text-[11px] text-ink-muted">
                   {template.nodes.length} nœuds · {template.beams.length} poutres · portée{" "}
-                  {span.toFixed(0)} m{height > 0 ? ` · h ${height.toFixed(1)} m` : ""}
+                  {formatNumber(span, 0)} m{height > 0 ? ` · h ${formatNumber(height, 1)} m` : ""}
                 </span>
                 <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-secondary">
                   {template.why}

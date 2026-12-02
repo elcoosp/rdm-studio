@@ -18,6 +18,7 @@ import {
   type SeismicCombineReport,
 } from "../wasmBridge/workerClient";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
+import { formatNumber } from "@rdm-studio/ui";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
@@ -114,7 +115,7 @@ export function AdvancedPanels(): ReactElement {
   }, [project]);
 
   useEffect(() => {
-    const periods = Array.from({ length: 21 }, (_, i) => (i * 0.1).toFixed(2));
+    const periods = Array.from({ length: 21 }, (_, i) => formatNumber(i * 0.1, 2));
     void feaClient
       .engineCall("seismic_spectrum_json", agG, ground, spectrumType, periods.map(Number))
       .then((payload) => setSeValues(payload as number[]))
@@ -196,7 +197,7 @@ export function AdvancedPanels(): ReactElement {
                 <li key={mode.mode_index} className="flex justify-between font-mono text-xs">
                   <span>{t`Mode ${mode.mode_index}`}</span>
                   <span className={mode.lambda_cr < 1 ? "text-rose-600" : "text-emerald-600"}>
-                    λcr = {mode.lambda_cr.toFixed(2)}
+                    λcr = {formatNumber(mode.lambda_cr, 2)}
                   </span>
                 </li>
               ))}
@@ -231,10 +232,10 @@ export function AdvancedPanels(): ReactElement {
                   {(modal.modes ?? []).map((m) => (
                     <tr key={m.mode_index} className="border-t border-hairline">
                       <td className="py-0.5 pr-2">{m.mode_index}</td>
-                      <td className="py-0.5 pr-2">{m.frequency_hz.toFixed(2)}</td>
+                      <td className="py-0.5 pr-2">{formatNumber(m.frequency_hz, 2)}</td>
                       {(m.effective_mass_ratios ?? [0, 0, 0]).map((ratio, d) => (
                         <td key={d} className="py-0.5 pr-2">
-                          {(ratio * 100).toFixed(1).replace(".", ",")}
+                          {formatNumber(ratio * 100, 1).replace(".", ",")}
                         </td>
                       ))}
                     </tr>
@@ -244,14 +245,13 @@ export function AdvancedPanels(): ReactElement {
                     <td className="py-0.5 pr-2">—</td>
                     {[0, 1, 2].map((d) => (
                       <td key={d} className="py-0.5 pr-2">
-                        {(
+                        {formatNumber(
                           (modal.modes ?? []).reduce(
                             (sum, m) => sum + (m.effective_mass_ratios?.[d] ?? 0),
                             0,
-                          ) * 100
-                        )
-                          .toFixed(1)
-                          .replace(".", ",")}
+                          ) * 100,
+                          1,
+                        ).replace(".", ",")}
                       </td>
                     ))}
                   </tr>
@@ -305,7 +305,7 @@ export function AdvancedPanels(): ReactElement {
             </button>
             <span className="font-data">
               {seValues !== null && seValues.length > 0
-                ? `Se(0.3s) = ${(seValues[3] ?? 0).toFixed(2).replace(".", ",")} g`
+                ? `Se(0.3s) = ${formatNumber(seValues[3] ?? 0, 2).replace(".", ",")} g`
                 : "…"}
             </span>
           </div>
@@ -358,8 +358,8 @@ export function AdvancedPanels(): ReactElement {
                   }`}
                   data-testid="seismic-combined-value"
                 >
-                  {((seismic.combined_g ?? 0) * 9.81).toFixed(3).replace(".", ",")} m/s² ·{" "}
-                  {(seismic.combined_g ?? 0).toFixed(3).replace(".", ",")} g
+                  {formatNumber((seismic.combined_g ?? 0) * 9.81, 3).replace(".", ",")} m/s² ·{" "}
+                  {formatNumber(seismic.combined_g ?? 0, 3).replace(".", ",")} g
                 </span>
               </div>
               <table className="w-full font-mono text-[11px]">
@@ -375,10 +375,10 @@ export function AdvancedPanels(): ReactElement {
                   {(seismic.modes ?? []).map((m) => (
                     <tr key={m.mode_index} className="border-t border-hairline">
                       <td className="py-0.5 pr-2">{m.mode_index}</td>
-                      <td className="py-0.5 pr-2">{m.period_s.toFixed(3)}</td>
-                      <td className="py-0.5 pr-2">{m.spectral_g.toFixed(3)}</td>
+                      <td className="py-0.5 pr-2">{formatNumber(m.period_s, 3)}</td>
+                      <td className="py-0.5 pr-2">{formatNumber(m.spectral_g, 3)}</td>
                       <td className="py-0.5 pr-2">
-                        {(m.mass_ratio * 100).toFixed(1).replace(".", ",")}
+                        {formatNumber(m.mass_ratio * 100, 1).replace(".", ",")}
                       </td>
                     </tr>
                   ))}
@@ -387,7 +387,7 @@ export function AdvancedPanels(): ReactElement {
                       {t`Cumul masse modale (${seismic.direction})`}
                     </td>
                     <td className="py-0.5 pr-2" data-testid="seismic-cumulative-mass">
-                      {(seismic.cumulative_mass_ratio * 100).toFixed(1).replace(".", ",")}
+                      {formatNumber(seismic.cumulative_mass_ratio * 100, 1).replace(".", ",")}
                     </td>
                   </tr>
                 </tbody>
@@ -397,8 +397,8 @@ export function AdvancedPanels(): ReactElement {
           {seValues !== null && seValues.length > 0
             ? (() => {
                 const spectrum = seValues.map((se, i) => ({
-                  t: Number((i * 0.1).toFixed(2)),
-                  se: Number(se.toFixed(4)),
+                  t: Number(formatNumber(i * 0.1, 2, "en-US")),
+                  se: Number(formatNumber(se, 4, "en-US")),
                 }));
                 return (
                   // v2.0.1: real recharts AreaChart for the EN 1998-1 elastic
@@ -418,7 +418,7 @@ export function AdvancedPanels(): ReactElement {
                         <XAxis
                           dataKey="t"
                           tick={{ fontSize: 11 }}
-                          tickFormatter={(value: number) => value.toFixed(1)}
+                          tickFormatter={(value: number) => formatNumber(value, 1)}
                           label={{
                             value: "T (s)",
                             position: "insideBottom",
@@ -438,7 +438,7 @@ export function AdvancedPanels(): ReactElement {
                         />
                         <Tooltip
                           formatter={(value) => [`Se = ${String(value)} g`, "EN 1998-1"]}
-                          labelFormatter={(label) => `T = ${Number(label).toFixed(2)} s`}
+                          labelFormatter={(label) => `T = ${formatNumber(Number(label), 2)} s`}
                         />
                         <Area
                           type="monotone"
@@ -518,12 +518,12 @@ export function AdvancedPanels(): ReactElement {
               const fmtEng = (val: number, unit: string): { num: string; unitOut: string } => {
                 if (!Number.isFinite(val)) return { num: "∞", unitOut: "" };
                 if (unit === "N" && Math.max(Math.abs(node.value), Math.abs(node.limit)) >= 1000) {
-                  return { num: (val / 1000).toFixed(2).replace(".", ","), unitOut: "kN" };
+                  return { num: formatNumber(val / 1000, 2).replace(".", ","), unitOut: "kN" };
                 }
                 if (unit === "m²") {
-                  return { num: (val * 1e4).toFixed(2).replace(".", ","), unitOut: "cm²" };
+                  return { num: formatNumber(val * 1e4, 2).replace(".", ","), unitOut: "cm²" };
                 }
-                return { num: val.toFixed(2).replace(".", ","), unitOut: unit };
+                return { num: formatNumber(val, 2).replace(".", ","), unitOut: unit };
               };
               const vFmt = fmtEng(node.value, node.unit);
               const lFmt = fmtEng(node.limit, node.unit);

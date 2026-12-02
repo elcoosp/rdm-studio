@@ -1,4 +1,5 @@
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
+import { formatNumber } from "@rdm-studio/ui";
 import type { SolveReport } from "@/wasmBridge/workerClient";
 
 /**
@@ -17,7 +18,7 @@ function csvEscape(value: string): string {
 
 /** French-locale decimal (comma) for semicolon-delimited French Excel. */
 function fr(value: number, digits: number): string {
-  return value.toFixed(digits).replace(".", ",");
+  return formatNumber(value, digits).replace(".", ",");
 }
 
 /** Builds the results CSV (semicolon-separated, French Excel locale). */

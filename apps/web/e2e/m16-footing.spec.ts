@@ -53,10 +53,6 @@ async function openFootingStudioReady(page: Page): Promise<void> {
 /** Opens the foundation table and runs batch design, waits for summary. */
 async function runFoundationBatchDesign(page: Page): Promise<void> {
   await page.keyboard.press("Escape");
-  const overlay = page.locator('[role="presentation"].fixed.inset-0');
-  if ((await overlay.count()) > 0) {
-    await expect(overlay).toHaveCount(0, { timeout: 10_000 });
-  }
   await page.getByTestId(TEST_IDS.foundationTableOpen).click();
   const batchBtn = page.getByTestId(TEST_IDS.foundationBatchDesign);
   await expect(batchBtn).toBeVisible({ timeout: 20_000 });

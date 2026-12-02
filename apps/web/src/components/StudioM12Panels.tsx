@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { Button } from "@rdm-studio/ui/primitives";
+import { formatNumber } from "@rdm-studio/ui";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import { Input } from "@rdm-studio/ui/primitives";
 import { StudioModal } from "@rdm-studio/ui/interior";
@@ -143,7 +144,9 @@ export function StoreyLevelsPanel() {
   const [newName, setNewName] = useState("");
 
   const detect = () => {
-    const zs = [...new Set(nodes.map((n) => Number(n.z.toFixed(3))))].sort((a, b) => a - b);
+    const zs = [...new Set(nodes.map((n) => Number(formatNumber(n.z, 3, "en-US"))))].sort(
+      (a, b) => a - b,
+    );
     if (zs.length === 0) {
       toast.error(t`Aucun nœud à analyser`);
       return;
@@ -221,7 +224,7 @@ export function StoreyLevelsPanel() {
               >
                 <span className="text-ink-primary">{l.name ?? `Niveau ${l.id}`}</span>
                 <span className="flex items-center gap-2 text-ink-secondary">
-                  {`Z = ${l.elevation.toFixed(2).replace(".", ",")} m`}
+                  {`Z = ${formatNumber(l.elevation, 2).replace(".", ",")} m`}
                   <button
                     type="button"
                     aria-label={t`Supprimer le niveau`}
@@ -396,7 +399,7 @@ export function CustomMaterialButton({ beamIds }: { beamIds?: number[] }) {
           <span className="text-[11px] text-ink-muted">MPa</span>
         </div>
         <p className="font-data mt-2 text-[11px] text-ink-muted">
-          {`G = ${gGpa.toFixed(1).replace(".", ",")} GPa · fu ≈ ${fuMpa} MPa (1,35·fy)`}
+          {`G = ${formatNumber(gGpa, 1).replace(".", ",")} GPa · fu ≈ ${fuMpa} MPa (1,35·fy)`}
         </p>
       </StudioModal>
     </>

@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import { feaClient, type BenchResultDto } from "../wasmBridge/workerClient";
 import { useProjectStore } from "../state/projectStore";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
+import { formatNumber } from "@rdm-studio/ui";
 import { CopyButton, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { Input } from "@rdm-studio/ui/primitives";
 import { trackProductEvent } from "@/lib/productTelemetry";
@@ -93,7 +94,7 @@ function ToleranceGauge({ pct }: { pct: number }) {
   return (
     <div
       className="relative w-full h-2 rounded-full bg-panel-subtle overflow-hidden"
-      title={`${pct.toFixed(1)} %`}
+      title={`${formatNumber(pct, 1)} %`}
     >
       <div
         className={`${color} h-full transition-all duration-300`}
@@ -223,7 +224,7 @@ function generateTsv(rows: BenchRow[], locale: string): string {
         r.expected.toPrecision(6),
         r.computed.toPrecision(6),
         r.rel_error.toExponential(3),
-        r.tolerancePct.toFixed(2),
+        formatNumber(r.tolerancePct, 2),
         r.passed ? "OK" : "ÉCHEC",
       ].join("\t"),
     );
@@ -377,7 +378,7 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
         />
         <SummaryCard
           label={t`Tolérance max`}
-          value={`${maxTolerance.toFixed(2)} %`}
+          value={`${formatNumber(maxTolerance, 2)} %`}
           subLabel={t`seuil 3 %`}
           tone={maxTolerance <= 3 ? "pass" : "warn"}
         />

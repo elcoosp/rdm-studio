@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { StatusBadge } from "@rdm-studio/ui/interior";
+import { formatNumber } from "@rdm-studio/ui";
 
 /**
  * M16.35 — «Semelles / Fondations» report chapter (HTML/PDF sheet +
@@ -94,7 +95,7 @@ function fr(value: number | null | undefined, digits: number): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return "—";
   }
-  return value.toFixed(digits).replace(".", ",");
+  return formatNumber(value, digits).replace(".", ",");
 }
 
 /** Re-render on every recorded session (module singleton + listeners). */

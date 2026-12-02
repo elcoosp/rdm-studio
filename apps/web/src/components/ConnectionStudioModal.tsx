@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, SegmentedControl, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
+import { formatNumber } from "@rdm-studio/ui";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import { feaClient, type ConnectionCheckResult } from "@/wasmBridge/workerClient";
 import { useProjectStore } from "@/state/projectStore";
@@ -35,7 +36,7 @@ const STEEL_GRADES = ["S235", "S275", "S355", "S460"] as const;
 
 /** French decimal comma formatting for the telemetry table. */
 function fr(value: number, digits = 1): string {
-  return value.toFixed(digits).replace(".", ",");
+  return formatNumber(value, digits).replace(".", ",");
 }
 
 /** Millimetre display of a SI metre input. */
@@ -669,7 +670,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                       <div
                         className="h-1.5 rounded"
                         style={{
-                          width: `${Math.min(100, node.value * 100).toFixed(0)}%`,
+                          width: `${formatNumber(Math.min(100, node.value * 100), 0)}%`,
                           background:
                             node.value > 1
                               ? "var(--color-svg-danger)"

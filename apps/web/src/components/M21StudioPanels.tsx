@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { Badge, Button, TooltipProvider } from "@rdm-studio/ui/primitives";
+import { formatNumber } from "@rdm-studio/ui";
 import { CornerDownLeft, ListChecks, Stethoscope, Terminal, X } from "lucide-react";
 import type { ReactElement } from "react";
 import { useMemo, useRef, useState } from "react";
@@ -60,9 +61,9 @@ export function M21StudioPanels(): ReactElement {
         [0, 0, 0],
         [1, 0, 0],
       )) as number[];
-      const x = resolved[0]?.toFixed(3) ?? "0.000";
-      const y = resolved[1]?.toFixed(3) ?? "0.000";
-      const z = resolved[2]?.toFixed(3) ?? "0.000";
+      const x = formatNumber(resolved[0] ?? 0, 3);
+      const y = formatNumber(resolved[1] ?? 0, 3);
+      const z = formatNumber(resolved[2] ?? 0, 3);
       setCommandEcho(t`(${x}, ${y}, ${z}) m`);
     } catch {
       setCommandEcho(t`Syntaxe invalide (point décimal requis)`);
@@ -149,7 +150,7 @@ export function M21StudioPanels(): ReactElement {
                 <Trans>Nomenclature</Trans>
               </span>
               <span className="font-data rounded bg-canvas px-1.5 py-0.5 text-[11px] font-medium text-ink-secondary">
-                {nomenclature.total_mass_kg.toFixed(1)} kg
+                {formatNumber(nomenclature.total_mass_kg, 1)} kg
               </span>
             </div>
             <button
@@ -167,7 +168,8 @@ export function M21StudioPanels(): ReactElement {
               className="font-data w-full text-left text-[11.5px] tabular-nums text-ink-primary"
             >
               <caption className="sr-only">
-                <Trans>Masse totale nomenclature</Trans>: {nomenclature.total_mass_kg.toFixed(1)} kg
+                <Trans>Masse totale nomenclature</Trans>:{" "}
+                {formatNumber(nomenclature.total_mass_kg, 1)} kg
               </caption>
               <thead className="border-b border-hairline bg-panel-subtle text-[10.5px] uppercase tracking-wider text-ink-muted">
                 <tr>
@@ -188,7 +190,7 @@ export function M21StudioPanels(): ReactElement {
                     <td className="px-2 py-1 font-medium">{row.section_id}</td>
                     <td className="px-2 py-1 text-right text-ink-secondary">{row.count}</td>
                     <td className="px-2 py-1 text-right font-semibold">
-                      {row.mass_kg.toFixed(1)} kg
+                      {formatNumber(row.mass_kg, 1)} kg
                     </td>
                   </tr>
                 ))}

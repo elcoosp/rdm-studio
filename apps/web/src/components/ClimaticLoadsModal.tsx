@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { SegmentedControl, StudioModal } from "@rdm-studio/ui/interior";
+import { formatNumber } from "@rdm-studio/ui";
 import {
   SelectRoot,
   SelectContent,
@@ -40,7 +41,7 @@ const ARRANGEMENTS = [
   { value: "drifted_right", label: t`Drangé aval (μ1 | 0,5μ1)` },
 ] as const;
 
-const fmt = (v: number, digits = 2): string => v.toFixed(digits).replace(".", ",");
+const fmt = (v: number, digits = 2): string => formatNumber(v, digits).replace(".", ",");
 
 /** Is this stored load one produced by the climatic generator? */
 function isClimaticLoad(load: LoadData): boolean {

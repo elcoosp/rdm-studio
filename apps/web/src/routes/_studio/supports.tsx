@@ -5,6 +5,7 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { Button } from "@rdm-studio/ui/primitives";
+import { formatNumber } from "@rdm-studio/ui";
 import { BottomSheet } from "@/components/BottomSheet";
 import { DesktopSplit } from "@/components/ui/resizable";
 import { NumberFieldRoot, NumberFieldInput } from "@/components/ui/number-field";
@@ -276,9 +277,9 @@ function SupportsPage() {
                   <Trans>Nœud sélectionné</Trans>
                 </h3>
                 <p className="font-data text-[11px] text-ink-primary" data-testid="node-coords">
-                  N{selectedNodeId} · ({node ? node.x.toFixed(2).replace(".", ",") : "0,00"} ;{" "}
-                  {node ? node.y.toFixed(2).replace(".", ",") : "0,00"} ;{" "}
-                  {node ? node.z.toFixed(2).replace(".", ",") : "0,00"}) m · {lockedCount} DDL
+                  N{selectedNodeId} · ({node ? formatNumber(node.x, 2).replace(".", ",") : "0,00"} ;{" "}
+                  {node ? formatNumber(node.y, 2).replace(".", ",") : "0,00"} ;{" "}
+                  {node ? formatNumber(node.z, 2).replace(".", ",") : "0,00"}) m · {lockedCount} DDL
                   bloqués / {6 - lockedCount} libres
                 </p>
                 <p className="font-data mt-1 text-[10px] text-ink-muted">
@@ -462,7 +463,7 @@ function SupportsPage() {
                 setSupportIncline(selectedNodeId, angleDeg);
                 void trackProductEvent("support_inclined", { angle_deg: angleDeg });
                 toast.info(
-                  `Appui de N${selectedNodeId} incliné à α = ${angleDeg.toFixed(1).replace(".", ",")}°`,
+                  `Appui de N${selectedNodeId} incliné à α = ${formatNumber(angleDeg, 1).replace(".", ",")}°`,
                 );
               }}
             />
@@ -870,7 +871,7 @@ function InclineFields({
       </div>
       {incline !== undefined ? (
         <p className="font-data mt-1 text-[10px] text-ink-muted">
-          {`n = (${incline.x.toFixed(3).replace(".", ",")} ; ${incline.y.toFixed(1)} ; ${incline.z.toFixed(3).replace(".", ",")})`}
+          {`n = (${formatNumber(incline.x, 3).replace(".", ",")} ; ${formatNumber(incline.y, 1)} ; ${formatNumber(incline.z, 3).replace(".", ",")})`}
         </p>
       ) : null}
       <Button

@@ -84,15 +84,14 @@ const CASES: { id: LoadCaseId; label: ReturnType<typeof msg>; title: ReturnType<
   { id: "Acceleration", label: msg`Acc`, title: msg`Actions accidentelles / sismiques` },
 ];
 
-type LoadTab = "nodal" | "uniform" | "trapezoid" | "point" | "surface" | "convois";
+type LoadTab = "nodal" | "uniform" | "trapezoid" | "point" | "surface";
 
-const LOAD_TABS: { id: LoadTab; label: string; icon: React.ComponentType<{ size?: number }> }[] = [
+const LOAD_TABS: { id: LoadTab; label: string; icon: typeof NodalPointLoad }[] = [
   { id: "nodal", label: "Nodale", icon: NodalPointLoad },
   { id: "uniform", label: "Uniforme", icon: UniformBeamLoad },
   { id: "trapezoid", label: "Trapézoïdale", icon: TrapezoidalLoad },
   { id: "point", label: "Ponctuelle (a/L)", icon: SpanPointLoad },
   { id: "surface", label: "Surfacique", icon: SurfacePressure },
-  { id: "convois", label: "Convois", icon: IconLoad },
 ];
 
 /** Member length in metres from its endpoint nodes. */
@@ -238,33 +237,6 @@ function LoadsPage() {
   // M15 Part 2: surface pressure load form state.
   const [surfaceLoadSurfaceId, setSurfaceLoadSurfaceId] = useState<number | null>(null);
   const [surfaceLoadPressure, setSurfaceLoadPressure] = useState(10000);
-  // v2.2.0: 4-point surface panel mode state.
-  const [surfacePanelMode, setSurfacePanelMode] = useState<"existing" | "fourpoint">("existing");
-  const [surfacePanelP1, setSurfacePanelP1] = useState<number | null>(null);
-  const [surfacePanelP2, setSurfacePanelP2] = useState<number | null>(null);
-  const [surfacePanelP3, setSurfacePanelP3] = useState<number | null>(null);
-  const [surfacePanelP4, setSurfacePanelP4] = useState<number | null>(null);
-  const [surfacePanelTributaryWidth, setSurfacePanelTributaryWidth] = useState(1.0);
-  const [surfacePanelCoord1, _setSurfacePanelCoord1] = useState<{
-    x: number;
-    y: number;
-    z: number;
-  } | null>(null);
-  const [surfacePanelCoord2, _setSurfacePanelCoord2] = useState<{
-    x: number;
-    y: number;
-    z: number;
-  } | null>(null);
-  const [surfacePanelCoord3, _setSurfacePanelCoord3] = useState<{
-    x: number;
-    y: number;
-    z: number;
-  } | null>(null);
-  const [surfacePanelCoord4, _setSurfacePanelCoord4] = useState<{
-    x: number;
-    y: number;
-    z: number;
-  } | null>(null);
   // v1.6.0: the persistent stage slot pane.
   const slotRef = useStageSlot("loads");
 
@@ -401,130 +373,15 @@ function LoadsPage() {
       });
     }
     if (tab === "surface") {
-      if (surfacePanelMode === "existing") {
-        const surfaces = useProjectStore.getState().project.structure.surfaces ?? [];
-        const surface = surfaces.find((s) => s.id === surfaceLoadSurfaceId);
-        if (surface) {
-          const updateSurface = useProjectStore.getState().updateSurface;
-          updateSurface(surface.id, {
-            load_case: caseId,
-            pressure: surfaceLoadPressure, // N/m² (Pa)
-          });
-          void trackProductEvent("load_case_added", { case: caseId, surface: surface.id });
-        }
-      } else {
-        // 4-point surface panel: compute area, unit normal, distribute tributary line loads.
-        const addBeamSpanLoad = useProjectStore.getState().addBeamSpanLoad;
-        const allNodes = useProjectStore.getState().project.structure.nodes;
-        const allBeams = useProjectStore.getState().project.structure.beams;
-        const pts: { x: number; y: number; z: number }[] = [
-          (surfacePanelCoord1 ?? allNodes.find((n) => n.id === surfacePanelP1))!,
-          (surfacePanelCoord2 ?? allNodes.find((n) => n.id === surfacePanelP2))!,
-          (surfacePanelCoord3 ?? allNodes.find((n) => n.id === surfacePanelP3))!,
-          (surfacePanelCoord4 ?? allNodes.find((n) => n.id === surfacePanelP4))!,
-        ];
-        if (pts.some((p) => p == null)) {
-          toast.error("Surface 4 points incomplète", {
-            description: "Sélectionnez ou saisissez les 4 coins (P1..P4).",
-          });
-          return;
-        }
-        const p1 = (surfacePanelCoord1 ?? allNodes.find((n) => n.id === surfacePanelP1))!;
-        const p2 = (surfacePanelCoord2 ?? allNodes.find((n) => n.id === surfacePanelP2))!;
-        const p3 = (surfacePanelCoord3 ?? allNodes.find((n) => n.id === surfacePanelP3))!;
-        const p4 = (surfacePanelCoord4 ?? allNodes.find((n) => n.id === surfacePanelP4))!;
-        // Unit normal n̂ = (P3 - P1) × (P4 - P2), guarded against collinear/degenerate.
-        const ux = p3.x - p1.x,
-          uy = p3.y - p1.y,
-          uz = p3.z - p1.z;
-        const vx = p4.x - p2.x,
-          vy = p4.y - p2.y,
-          vz = p4.z - p2.z;
-        const nx = uy * vz - uz * vy;
-        const ny = uz * vx - ux * vz;
-        const nz = ux * vy - uy * vx;
-        const norm = Math.hypot(nx, ny, nz);
-        if (norm <= 1e-6) {
-          toast.error("Surface dégénérée", {
-            description:
-              "Les 4 points sont alignés ou coplanaires — impossible de calculer la normale.",
-          });
-          return;
-        }
-        const nxN = nx / norm,
-          nyN = ny / norm,
-          nzN = nz / norm;
-        // Quadrilateral area ≈ 0.5 * |(P2-P1)×(P4-P1)| (split into two triangles).
-        const ax = p2.x - p1.x,
-          ay = p2.y - p1.y,
-          az = p2.z - p1.z;
-        const bx = p4.x - p1.x,
-          by = p4.y - p1.y,
-          bz = p4.z - p1.z;
-        const cx2 = ay * bz - az * by;
-        const cy2 = az * bx - ax * bz;
-        const cz2 = ax * by - ay * bx;
-        const areaTri1 = 0.5 * Math.hypot(cx2, cy2, cz2);
-        const dx = p3.x - p2.x,
-          dy = p3.y - p2.y,
-          dz = p3.z - p2.z;
-        const ex = p4.x - p2.x,
-          ey = p4.y - p2.y,
-          ez = p4.z - p2.z;
-        const fx2 = dy * ez - dz * ey;
-        const fy2 = dz * ex - dx * ez;
-        const fz2 = dx * ey - dy * ex;
-        const areaTri2 = 0.5 * Math.hypot(fx2, fy2, fz2);
-        const area = areaTri1 + areaTri2;
-        const tributaryWidth = Math.max(1e-6, surfacePanelTributaryWidth);
-        const q = surfaceLoadPressure * tributaryWidth; // N/m
-        // Distribute as Uniform loads on beams nearest to each edge.
-        const nearestBeam = (
-          a: { x: number; y: number; z: number },
-          b: { x: number; y: number; z: number },
-        ): { id: number; n1: number; n2: number } | null => {
-          let best: { id: number; n1: number; n2: number } | null = null;
-          let bestDist = Infinity;
-          for (const beam of allBeams) {
-            const n1 = allNodes.find((n) => n.id === beam.n1);
-            const n2 = allNodes.find((n) => n.id === beam.n2);
-            if (!n1 || !n2) continue;
-            // Distance from segment midpoint to beam line (simplified: endpoint proximity).
-            const d1 = Math.hypot(n1.x - a.x, n1.y - a.y, n1.z - a.z);
-            const d2 = Math.hypot(n2.x - b.x, n2.y - b.y, n2.z - b.z);
-            const dist = Math.min(d1, d2);
-            if (dist < bestDist) {
-              bestDist = dist;
-              best = beam;
-            }
-          }
-          return best;
-        };
-        const edges = [
-          [p1, p2],
-          [p2, p3],
-          [p3, p4],
-          [p4, p1],
-        ];
-        for (const [a, b] of edges) {
-          const beam = nearestBeam(a!, b!);
-          if (!beam) continue;
-          const _beamLen = memberLength(allNodes, beam);
-          addBeamSpanLoad({
-            beamId: beam.id,
-            loadCase: caseId,
-            kind: "Trapezoid",
-            qStart: q,
-            qEnd: q,
-            direction: { x: nxN, y: nyN, z: nzN },
-          });
-        }
-        void trackProductEvent("load_case_added", {
-          case: caseId,
-          pressure: surfaceLoadPressure,
-          area,
-          q,
+      const surfaces = useProjectStore.getState().project.structure.surfaces ?? [];
+      const surface = surfaces.find((s) => s.id === surfaceLoadSurfaceId);
+      if (surface) {
+        const updateSurface = useProjectStore.getState().updateSurface;
+        updateSurface(surface.id, {
+          load_case: caseId,
+          pressure: surfaceLoadPressure, // N/m²
         });
+        void trackProductEvent("load_case_added", { case: caseId, surface: surface.id });
       }
     }
   };
@@ -1042,115 +899,24 @@ function LoadsPage() {
               ) : null}
               {tab === "surface" ? (
                 <>
-                  {/* Toggle: existing surface vs 4-point panel */}
-                  <div className="flex items-center gap-2 mb-2">
-                    <label className="text-xs font-medium text-ink-secondary">Mode</label>
-                    <div className="flex gap-1 border border-hairline rounded bg-panel">
-                      <button
-                        type="button"
-                        onClick={() => setSurfacePanelMode("existing")}
-                        className={`px-2 py-1 text-xs ${surfacePanelMode === "existing" ? "bg-accent-tint text-accent" : "text-ink-secondary hover:text-ink-primary"}`}
-                      >
-                        <Trans>Surface existante</Trans>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSurfacePanelMode("fourpoint")}
-                        className={`px-2 py-1 text-xs ${surfacePanelMode === "fourpoint" ? "bg-accent-tint text-accent" : "text-ink-secondary hover:text-ink-primary"}`}
-                      >
-                        <Trans>Panneau 4 points</Trans>
-                      </button>
-                    </div>
-                  </div>
-                  {surfacePanelMode === "existing" ? (
-                    <>
-                      <label
-                        className="text-xs font-medium text-ink-secondary"
-                        htmlFor="load-surface"
-                      >
-                        <Trans>Dalle / Paroi</Trans>
-                      </label>
-                      <SelectRoot
-                        value={surfaceLoadSurfaceId ? String(surfaceLoadSurfaceId) : ""}
-                        onValueChange={(v) => setSurfaceLoadSurfaceId(v ? Number(v) : null)}
-                      >
-                        <SelectTrigger id="load-surface" className="h-8">
-                          <SelectValue placeholder={<Trans>Choisir une surface</Trans>} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(useProjectStore.getState().project.structure.surfaces ?? []).map(
-                            (s) => (
-                              <SelectItem key={s.id} value={String(s.id)}>
-                                <Trans>Surface #{s.id}</Trans>
-                              </SelectItem>
-                            ),
-                          )}
-                        </SelectContent>
-                      </SelectRoot>
-                    </>
-                  ) : null}
-                  {surfacePanelMode === "fourpoint" ? (
-                    <>
-                      <p className="text-[10px] text-ink-muted mb-1">
-                        <Trans>
-                          Choisissez 4 nœuds existants ou saisissez les coordonnées (x, y, z en m).
-                        </Trans>
-                      </p>
-                      <div className="grid grid-cols-2 gap-2 mb-2">
-                        {[1, 2, 3, 4].map((i) => (
-                          <div key={i} className="flex flex-col gap-1">
-                            <label className="text-[10px] text-ink-secondary">P{i}</label>
-                            <SelectRoot
-                              value={
-                                (i === 1
-                                  ? surfacePanelP1
-                                  : i === 2
-                                    ? surfacePanelP2
-                                    : i === 3
-                                      ? surfacePanelP3
-                                      : surfacePanelP4) ?? null
-                              }
-                              onValueChange={(v) => {
-                                const id = v ? Number(v) : null;
-                                if (i === 1) setSurfacePanelP1(id);
-                                if (i === 2) setSurfacePanelP2(id);
-                                if (i === 3) setSurfacePanelP3(id);
-                                if (i === 4) setSurfacePanelP4(id);
-                              }}
-                            >
-                              <SelectTrigger className="h-7 text-[11px]">
-                                <SelectValue placeholder={`N${i}`} />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {nodes.map((n) => (
-                                  <SelectItem key={n.id} value={String(n.id)}>
-                                    N{n.id} · ({n.x.toFixed(1)}, {n.y.toFixed(1)}, {n.z.toFixed(1)})
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </SelectRoot>
-                          </div>
-                        ))}
-                      </div>
-                      <label
-                        className="text-xs font-medium text-ink-secondary"
-                        htmlFor="load-tributary-width"
-                      >
-                        <Trans>Largeur de tributaire (m)</Trans>
-                      </label>
-                      <NumberFieldRoot
-                        id="load-tributary-width"
-                        value={surfacePanelTributaryWidth}
-                        step={0.1}
-                        min={0.1}
-                        onValueChange={(v) => {
-                          if (v !== null) setSurfacePanelTributaryWidth(v);
-                        }}
-                      >
-                        <NumberFieldInput className="h-8" />
-                      </NumberFieldRoot>
-                    </>
-                  ) : null}
+                  <label className="text-xs font-medium text-ink-secondary" htmlFor="load-surface">
+                    <Trans>Dalle / Paroi</Trans>
+                  </label>
+                  <SelectRoot
+                    value={surfaceLoadSurfaceId ? String(surfaceLoadSurfaceId) : ""}
+                    onValueChange={(v) => setSurfaceLoadSurfaceId(v ? Number(v) : null)}
+                  >
+                    <SelectTrigger id="load-surface" className="h-8">
+                      <SelectValue placeholder={<Trans>Choisir une surface</Trans>} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(useProjectStore.getState().project.structure.surfaces ?? []).map((s) => (
+                        <SelectItem key={s.id} value={String(s.id)}>
+                          <Trans>Surface #{s.id}</Trans>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </SelectRoot>
                   <label className="text-xs font-medium text-ink-secondary" htmlFor="load-pressure">
                     <Trans>Pression (N/m²)</Trans>
                   </label>
@@ -1171,70 +937,15 @@ function LoadsPage() {
                     className="font-data text-[11px] text-ink-muted mt-1"
                   >
                     {(() => {
-                      if (surfacePanelMode === "existing") {
-                        const surfaces =
-                          useProjectStore.getState().project.structure.surfaces ?? [];
-                        const surface = surfaces.find((s) => s.id === surfaceLoadSurfaceId);
-                        if (!surface) return <Trans>Aucune surface sélectionnée</Trans>;
-                        const area = calculateSurfaceArea(surface.polygon, surface.holes);
-                        const totalForce = (surfaceLoadPressure * area).toFixed(2);
-                        return <Trans>ΣF = {totalForce} N</Trans>;
-                      }
-                      // 4-point panel: compute area from nodes/coords.
-                      const allNodes = useProjectStore.getState().project.structure.nodes;
-                      const pts: { x: number; y: number; z: number }[] = [
-                        (surfacePanelCoord1 ?? allNodes.find((n) => n.id === surfacePanelP1))!,
-                        (surfacePanelCoord2 ?? allNodes.find((n) => n.id === surfacePanelP2))!,
-                        (surfacePanelCoord3 ?? allNodes.find((n) => n.id === surfacePanelP3))!,
-                        (surfacePanelCoord4 ?? allNodes.find((n) => n.id === surfacePanelP4))!,
-                      ];
-                      if (pts.some((p) => p == null)) return <Trans>4 points requis</Trans>;
-                      const p1 = (surfacePanelCoord1 ??
-                        allNodes.find((n) => n.id === surfacePanelP1))!;
-                      const p2 = (surfacePanelCoord2 ??
-                        allNodes.find((n) => n.id === surfacePanelP2))!;
-                      const p3 = (surfacePanelCoord3 ??
-                        allNodes.find((n) => n.id === surfacePanelP3))!;
-                      const p4 = (surfacePanelCoord4 ??
-                        allNodes.find((n) => n.id === surfacePanelP4))!;
-                      const ax = p2.x - p1.x,
-                        ay = p2.y - p1.y,
-                        az = p2.z - p1.z;
-                      const bx = p4.x - p1.x,
-                        by = p4.y - p1.y,
-                        bz = p4.z - p1.z;
-                      const cx2 = ay * bz - az * by;
-                      const cy2 = az * bx - ax * bz;
-                      const cz2 = ax * by - ay * bx;
-                      const areaTri1 = 0.5 * Math.hypot(cx2, cy2, cz2);
-                      const dx = p3.x - p2.x,
-                        dy = p3.y - p2.y,
-                        dz = p3.z - p2.z;
-                      const ex = p4.x - p2.x,
-                        ey = p4.y - p2.y,
-                        ez = p4.z - p2.z;
-                      const fx2 = dy * ez - dz * ey;
-                      const fy2 = dz * ex - dx * ez;
-                      const fz2 = dx * ey - dy * ex;
-                      const areaTri2 = 0.5 * Math.hypot(fx2, fy2, fz2);
-                      const area = areaTri1 + areaTri2;
-                      const q = surfaceLoadPressure * surfacePanelTributaryWidth;
-                      return (
-                        <Trans>
-                          A = {area.toFixed(2)} m² · q = {q.toFixed(2)} N/m par bord
-                        </Trans>
-                      );
+                      const surfaces = useProjectStore.getState().project.structure.surfaces ?? [];
+                      const surface = surfaces.find((s) => s.id === surfaceLoadSurfaceId);
+                      if (!surface) return <Trans>Aucune surface sélectionnée</Trans>;
+                      const area = calculateSurfaceArea(surface.polygon, surface.holes);
+                      const totalForce = (surfaceLoadPressure * area).toFixed(2);
+                      return <Trans>ΣF = {totalForce} N</Trans>;
                     })()}
                   </div>
                 </>
-              ) : null}
-              {(tab as LoadTab) === "convois" ? (
-                <div className="flex flex-col gap-2">
-                  <p className="text-[10px] text-ink-muted">
-                    <Trans>Convois & lignes d'influence (EN 1991-2 LM1 / Pont roulant)</Trans>
-                  </p>
-                  <MovingLoadPanel />
-                </div>
               ) : null}
             </>
           )}
@@ -1245,9 +956,7 @@ function LoadsPage() {
             tab === "nodal"
               ? nodes.length === 0
               : tab === "surface"
-                ? surfacePanelMode === "existing"
-                  ? (useProjectStore.getState().project.structure.surfaces ?? []).length === 0
-                  : beams.length === 0
+                ? (useProjectStore.getState().project.structure.surfaces ?? []).length === 0
                 : beams.length === 0
           }
           onClick={add}
@@ -1343,7 +1052,8 @@ function LoadsPage() {
               if (section == null || material == null || length <= 0) continue;
               total += (material.rho ?? 0) * (section.a ?? 0) * length;
             }
-            const label = total >= 1000 ? `${total.toFixed(2)} t` : `${total.toFixed(1)} kg`;
+            const label =
+              total >= 1000 ? `${(total ).toFixed(2)} t` : `${total.toFixed(1)} kg`;
             return `Masse à vide estimée : ${label}`;
           })()}
         </p>
@@ -1410,12 +1120,12 @@ function LoadsPage() {
           let sumFz = 0;
           for (const { l } of indexed) {
             if (l.kind === "Nodal" || l.kind === "PointOnSpan") {
-              sumFx += l.forces?.fx ?? 0;
-              sumFy += l.forces?.fy ?? 0;
-              sumFz += l.forces?.fz ?? 0;
+              sumFx += (l.forces?.fx ?? 0) ;
+              sumFy += (l.forces?.fy ?? 0) ;
+              sumFz += (l.forces?.fz ?? 0) ;
             } else if (l.kind === "Trapezoid" || l.kind === "Uniform") {
               const len = beamLenMap.get(l.beam_id) ?? 0;
-              const fTot = ((l.q_start ?? 0) + (l.q_end ?? 0)) * 0.5 * len;
+              const fTot = ((((l.q_start ?? 0) + (l.q_end ?? 0)) * 0.5) ) * len;
               const dir = directionLabel(l);
               if (dir.includes("X")) sumFx += fTot;
               else if (dir.includes("Y")) sumFy += fTot;
@@ -1436,12 +1146,15 @@ function LoadsPage() {
                         : "3D";
                 const val =
                   l.kind === "Trapezoid" || l.kind === "Uniform"
-                    ? (l.q_start ?? 0).toFixed(2) + " -> " + (l.q_end ?? 0).toFixed(2) + " N/m"
+                    ? ((l.q_start ?? 0) ).toFixed(2) +
+                      " -> " +
+                      ((l.q_end ?? 0) ).toFixed(2) +
+                      " N/m"
                     : l.kind === "AccelerationField"
                       ? "(" + l.ax_g + ";" + l.ay_g + ";" + l.az_g + ") g"
                       : l.kind === "Thermal"
                         ? l.dt.toFixed(1) + " K"
-                        : (l.forces?.fz ?? 0).toFixed(2) + " kN";
+                        : ((l.forces?.fz ?? 0) ).toFixed(2) + " kN";
                 return [l.case, l.kind, target, directionLabel(l), val].join("\t");
               }),
             ];
@@ -1567,15 +1280,15 @@ function LoadsPage() {
                         </td>
                         <td>
                           {l.kind === "Trapezoid" || l.kind === "Uniform"
-                            ? (l.q_start ?? 0).toFixed(2) +
+                            ? ((l.q_start ?? 0) ).toFixed(2) +
                               " → " +
-                              (l.q_end ?? 0).toFixed(2) +
+                              ((l.q_end ?? 0) ).toFixed(2) +
                               " N/m"
                             : l.kind === "AccelerationField"
                               ? "(" + l.ax_g + " ; " + l.ay_g + " ; " + l.az_g + ") ×g"
                               : l.kind === "Thermal"
                                 ? "ΔT = " + l.dt.toFixed(1) + " K"
-                                : (l.forces?.fz ?? 0).toFixed(2) + " kN"}
+                                : ((l.forces?.fz ?? 0) ).toFixed(2) + " kN"}
                         </td>
                         <td className="text-right">
                           <button

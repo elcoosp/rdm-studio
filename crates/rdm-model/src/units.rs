@@ -47,15 +47,60 @@ si_newtype!(/// Stress, pressure, or elastic modulus in pascals (`Pa`).
 si_newtype!(/// Mass density in `kg/m^3`.
     Density);
 
-impl Mul<Length> for Length { type Output = Area; fn mul(self, r: Length) -> Area { Area(self.0 * r.0) } }
-impl Mul<Length> for Area { type Output = SectionModulus; fn mul(self, r: Length) -> SectionModulus { SectionModulus(self.0 * r.0) } }
-impl Mul<Length> for SectionModulus { type Output = SecondMoment; fn mul(self, r: Length) -> SecondMoment { SecondMoment(self.0 * r.0) } }
-impl Mul<Area> for SecondMoment { type Output = WarpingConstant; fn mul(self, r: Area) -> WarpingConstant { WarpingConstant(self.0 * r.0) } }
-impl Mul<Length> for Force { type Output = Moment; fn mul(self, r: Length) -> Moment { Moment(self.0 * r.0) } }
-impl Div<Area> for Force { type Output = Stress; fn div(self, r: Area) -> Stress { Stress(self.0 / r.0) } }
-impl Mul<Area> for Stress { type Output = Force; fn mul(self, r: Area) -> Force { Force(self.0 * r.0) } }
-impl Mul<SectionModulus> for Stress { type Output = Moment; fn mul(self, r: SectionModulus) -> Moment { Moment(self.0 * r.0) } }
-impl Div<SectionModulus> for Moment { type Output = Stress; fn div(self, r: SectionModulus) -> Stress { Stress(self.0 / r.0) } }
+impl Mul<Length> for Length {
+    type Output = Area;
+    fn mul(self, r: Length) -> Area {
+        Area(self.0 * r.0)
+    }
+}
+impl Mul<Length> for Area {
+    type Output = SectionModulus;
+    fn mul(self, r: Length) -> SectionModulus {
+        SectionModulus(self.0 * r.0)
+    }
+}
+impl Mul<Length> for SectionModulus {
+    type Output = SecondMoment;
+    fn mul(self, r: Length) -> SecondMoment {
+        SecondMoment(self.0 * r.0)
+    }
+}
+impl Mul<Area> for SecondMoment {
+    type Output = WarpingConstant;
+    fn mul(self, r: Area) -> WarpingConstant {
+        WarpingConstant(self.0 * r.0)
+    }
+}
+impl Mul<Length> for Force {
+    type Output = Moment;
+    fn mul(self, r: Length) -> Moment {
+        Moment(self.0 * r.0)
+    }
+}
+impl Div<Area> for Force {
+    type Output = Stress;
+    fn div(self, r: Area) -> Stress {
+        Stress(self.0 / r.0)
+    }
+}
+impl Mul<Area> for Stress {
+    type Output = Force;
+    fn mul(self, r: Area) -> Force {
+        Force(self.0 * r.0)
+    }
+}
+impl Mul<SectionModulus> for Stress {
+    type Output = Moment;
+    fn mul(self, r: SectionModulus) -> Moment {
+        Moment(self.0 * r.0)
+    }
+}
+impl Div<SectionModulus> for Moment {
+    type Output = Stress;
+    fn div(self, r: SectionModulus) -> Stress {
+        Stress(self.0 / r.0)
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -77,6 +122,9 @@ mod tests {
         assert!((m_rd.get() - 235.0e6 * w.get()).abs() < 1.0e-6);
         let json = serde_json::to_string(&h).expect("serialize");
         assert_eq!(json, "0.3");
-        assert_eq!(serde_json::from_str::<Length>(&json).expect("deserialize"), h);
+        assert_eq!(
+            serde_json::from_str::<Length>(&json).expect("deserialize"),
+            h
+        );
     }
 }

@@ -12,6 +12,10 @@
 //! own serde DTOs (filled by `rdm-api` from the engine reports) and never
 //! touches the solver, so every gate runs natively and deterministically.
 
+// M22-audit R1: panic-hygiene carve-out — `unwrap`/`expect`/`panic` are denied
+// in this crate's lib code; the test module may still use them.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 use thiserror::Error;
 
 pub mod cartouche;

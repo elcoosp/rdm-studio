@@ -74,7 +74,9 @@ export function isVisaKeypair(value: unknown): value is VisaKeypairDto {
 export function isVisaDto(value: unknown): value is VisaDto {
   if (typeof value !== "object" || value === null) return false;
   const candidate = value as Record<string, unknown>;
-  return typeof candidate.public_key_hex === "string" && typeof candidate.signature_hex === "string";
+  return (
+    typeof candidate.public_key_hex === "string" && typeof candidate.signature_hex === "string"
+  );
 }
 
 /**

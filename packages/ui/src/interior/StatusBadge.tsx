@@ -15,7 +15,7 @@ export type StatusTone = "pass" | "fail" | "warn" | "accent" | "neutral";
 const TONES: Record<StatusTone, string> = {
   pass: "border-pass-border bg-pass-bg text-pass-text",
   fail: "border-fail-border bg-fail-bg text-fail-text",
-  warn: "border-fea-warn/50 bg-fea-warn/10 text-ink-secondary",
+  warn: "border-warn-border bg-warn-bg text-warn-text",
   accent: "border-accent bg-accent-tint text-accent",
   neutral: "border-hairline bg-panel-subtle text-ink-secondary",
 };

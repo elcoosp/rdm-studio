@@ -12,6 +12,9 @@ use crate::Ec3Error;
 /// Plastic-utilisation factor for shear checks (EN 1993-1-1 §5.4.2).
 pub const GAMMA_M0: f64 = 1.0;
 
+/// Partial factor for buckling resistance (EN 1993-1-1 §6.3.2.1, MATH-05).
+pub const GAMMA_M1: f64 = 1.0;
+
 /// Local buckling classification of a cross-section under a given regime.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Classification {
@@ -444,7 +447,7 @@ pub fn lateral_torsional_buckling(
         m_cr,
         lambda_lt,
         chi_lt,
-        m_b_rd: chi_lt * wpl_y * material.fy / GAMMA_M0,
+        m_b_rd: chi_lt * wpl_y * material.fy / GAMMA_M1,
     }))
 }
 

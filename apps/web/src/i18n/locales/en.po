@@ -61,6 +61,12 @@ msgstr "{0} node(s) created from the clipboard"
 
 #. placeholder {0}: draft.nodes.length
 #. placeholder {1}: draft.beams.length
+#: src/components/CompleteHallModal.tsx
+msgid "{0} nœuds · {1} poutres · {tensionOnly} contreventements"
+msgstr "{0} nodes · {1} beams · {tensionOnly} bracing"
+
+#. placeholder {0}: draft.nodes.length
+#. placeholder {1}: draft.beams.length
 #: src/components/ParametricFrameModal.tsx
 msgid "{0} nœuds · {1} poutres · projet remplacé"
 msgstr "{0} nodes · {1} members · project replaced"
@@ -87,6 +93,10 @@ msgstr "{0} spans · {1} sub-cases generated (EN 1990 checkerboard)"
 #: src/components/note/NoteExportPanel.tsx
 msgid "{0} violation(s) G9 — export bloqué :"
 msgstr "{0} G9 violation(s) — export blocked:"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "{key} — {count} membres"
+msgstr "{key} — {count} members"
 
 #: src/routes/_studio/results.tsx
 msgid "← Configurer les liaisons"
@@ -484,6 +494,14 @@ msgstr "Home"
 msgid "Acier"
 msgstr "Steel"
 
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Acier (€/kg)"
+msgstr "Steel (€/kg)"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Acier €/kg"
+msgstr "Steel €/kg"
+
 #: src/components/ConnectionStudioModal.tsx
 msgid "Acier de la platine"
 msgstr "Plate steel grade"
@@ -544,6 +562,10 @@ msgstr "naval & lifting actions"
 msgid "Activer l'outil de dalle et voile 3D"
 msgstr "Activate 3D slab & shear-wall surface tool"
 
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Activer le coût"
+msgstr "Enable cost"
+
 #: src/routes/_studio/results.tsx
 msgid "Activer Plan 2D & recalculer"
 msgstr "Activer Plan 2D & recalculer"
@@ -568,9 +590,14 @@ msgstr "Covered statement\""
 msgid "Aire"
 msgstr "Area"
 
+#: src/components/CharpenteWorkbenchPanel.tsx
 #: src/components/StudioM12Panels.tsx
 msgid "Ajouter"
 msgstr "Add"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Ajouter l'assemblage"
+msgstr "Add connection"
 
 #: src/routes/_studio/loads.tsx
 msgid "Ajouter la charge"
@@ -720,6 +747,10 @@ msgstr "Apply to the selected beam ({0})"
 msgid "Appliquer l'inclinaison"
 msgstr "Apply inclination"
 
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Appliquer la fabrication et le coût"
+msgstr "Apply fabrication and cost"
+
 #: src/i18n/directorCatalog.ts
 msgid "Appliquer la section à la poutre sélectionnée"
 msgstr "Apply the section to the selected beam"
@@ -784,6 +815,18 @@ msgstr "Preconfigured RDM 7 restraints (fixed, gliding-z…) editable in one cli
 msgid "Après"
 msgstr "After"
 
+#: src/releases/userChangelog.ts
+msgid "Arbre des familles (poteaux, traverses, pannes, contreventements), hall industrial one-click, classes EXC/corrosivité et coût opt-in."
+msgstr "Family tree (columns, rafters, purlins, bracing), one-click industrial hall, EXC/corrosivity classes and opt-in cost."
+
+#: src/releases/userChangelog.ts
+msgid "Arbre des familles charpente"
+msgstr "Steel family tree"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Arbre indisponible"
+msgstr "Tree unavailable"
+
 #: src/components/FootingStudioModal.tsx
 msgid "Armatures — lancez le calcul"
 msgstr "Rebar — run the design"
@@ -824,6 +867,14 @@ msgstr "Workstation"
 msgid "Atelier 5 étapes"
 msgstr "Atelier 5 étapes"
 
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Atelier charpente"
+msgstr "Steel workshop"
+
+#: src/releases/userChangelog.ts
+msgid "Atelier charpente & hall industriel complet"
+msgstr "Steel workshop & complete industrial hall"
+
 #: src/routes/_marketing.tsx
 msgid "Atelier de calcul de structures 3D local-first — solveur Rust/WASM, Eurocodes EN 1990 → 1999, zéro cloud."
 msgstr "Local-first 3D structural engineering workshop — Rust/WASM solver, EN 1990 → 1999 Eurocodes, zero cloud."
@@ -839,6 +890,10 @@ msgstr "Atelier split-view & tables de données"
 #: src/components/ValidationModal.tsx
 msgid "Attendu"
 msgstr "Expected"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Aucun"
+msgstr "None"
 
 #: src/routes/_studio/supports.tsx
 msgid "Aucun appui — sélectionnez un nœud puis choisissez un preset."
@@ -887,6 +942,10 @@ msgstr "No group yet — multi-select beams (Shift+Click) then create a named gr
 #: src/export/pdfBetChapters.ts
 msgid "Aucun matériau déclaré — lancer le calcul pour résoudre le catalogue."
 msgstr "No material declared — run the analysis to resolve the catalog."
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Aucun membre — générez une ossature ou un hall complet."
+msgstr "No members — generate a frame or a complete hall."
 
 #: src/components/StudioM12Panels.tsx
 msgid "Aucun niveau — les déplacements inter-étages ne sont pas encore disponibles."
@@ -1593,9 +1652,25 @@ msgstr "Class"
 msgid "Classe compression"
 msgstr "Compression class"
 
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Classe d'exécution"
+msgstr "Execution class"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Classe d'exécution (EN 1090-2)"
+msgstr "Execution class (EN 1090-2)"
+
 #: src/components/ConnectionStudioModal.tsx
 msgid "Classe de boulon"
 msgstr "Bolt grade"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Classe de corrosivité"
+msgstr "Corrosivity class"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Classe de corrosivité (ISO 12944-5)"
+msgstr "Corrosivity class (ISO 12944-5)"
 
 #: src/components/CompositeSectionStudio.tsx
 #: src/routes/_studio/report.tsx
@@ -1901,6 +1976,10 @@ msgstr "Von Mises stresses & Wood–Armer"
 msgid "Contrats Valibot"
 msgstr "Valibot contracts"
 
+#: src/components/CompleteHallModal.tsx
+msgid "Contreventements"
+msgstr "Bracing"
+
 #: src/routes/_marketing/privacy.tsx
 msgid "Contrôle"
 msgstr "Control\""
@@ -2011,10 +2090,18 @@ msgstr "Plastic-hinge capacity curve Vb(δ)"
 msgid "Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés."
 msgstr "Courbe générale d (αLT = 0,76) pour sections soudées et profilés élancés."
 
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Coût (opt-in)"
+msgstr "Cost (opt-in)"
+
 #. placeholder {0}: formatNumber(totals.cost_eur, 0)
 #: src/components/OptimizerModal.tsx
 msgid "Coût {0} €"
 msgstr "Cost €{0}"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Coût unitaire (€)"
+msgstr "Unit cost (€)"
 
 #: src/routes/_marketing/index.tsx
 msgid "CQC / SRSS"
@@ -2434,9 +2521,17 @@ msgstr "Newmark-β Time-History Dynamics, EC2/EC7 Footings, 2D Shells & E2E Shar
 msgid "EC3 complet + CalcTrace traçable"
 msgstr "Full EC3 + traceable CalcTrace"
 
+#: src/components/CompleteHallModal.tsx
+msgid "Écart de parité moteur — voir la console"
+msgstr "Engine parity mismatch — see console"
+
 #: src/components/ValidationModal.tsx
 msgid "ÉCHEC"
 msgstr "FAILURE"
+
+#: src/state/projectStore.ts
+msgid "Échec d'enregistrement du projet : {message}"
+msgstr "Project save failed: {message}"
 
 #: src/components/note/NoteExportPanel.tsx
 msgid "Échec de vérification"
@@ -3158,6 +3253,7 @@ msgstr "Alternating span generation failed"
 msgid "Génération impossible : {0}"
 msgstr "Generation failed: {0}"
 
+#: src/components/CompleteHallModal.tsx
 #: src/components/note/NoteExportPanel.tsx
 #: src/components/ProjectGalleryModal.tsx
 #: src/routes/_studio/report.tsx
@@ -3176,6 +3272,10 @@ msgstr "Generate ULS/SLS combinations"
 msgid "Générer la structure"
 msgstr "Generate the structure"
 
+#: src/components/CompleteHallModal.tsx
+msgid "Générer le hall"
+msgstr "Generate hall"
+
 #: src/i18n/directorCatalog.ts
 msgid "Générer les cas de charges variables (1,35G + 1,50Q)"
 msgstr "Generate live-load pattern cases (1.35G + 1.50Q)"
@@ -3191,6 +3291,10 @@ msgstr "Generate a synthetic signal"
 #: src/routes/_studio/geometry.tsx
 msgid "Générer une ossature paramétrée…"
 msgstr "Generate a parametric frame…"
+
+#: src/releases/userChangelog.ts
+msgid "Générez le squelette (portiques, sablières, contreventements, bases rotulées) prêt pour l'assistant climatique M14."
+msgstr "Generate the skeleton (portal frames, eaves beams, roof bracing, pinned bases) ready for the M14 climate wizard."
 
 #: src/releases/userChangelog.ts
 msgid "Générez un signal synthétique conforme au spectre cible ou importez un enregistrement."
@@ -3309,10 +3413,28 @@ msgstr "Member groups"
 msgid "Guides & tutoriels <0>↗</0>"
 msgstr "Guides & tutorials <0>↗</0>"
 
+#: src/releases/userChangelog.ts
+msgid "Hall complet en un clic"
+msgstr "Complete hall in one click"
+
+#. placeholder {0}: draft.name
+#: src/components/CompleteHallModal.tsx
+msgid "Hall généré : {0}"
+msgstr "Hall generated: {0}"
+
+#: src/components/CompleteHallModal.tsx
+msgid "Hall industriel complet"
+msgstr "Complete industrial hall"
+
+#: src/routes/_studio/geometry.tsx
+msgid "Hall industriel complet…"
+msgstr "Complete industrial hall…"
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Hauteur b (mm)"
 msgstr "Height b (mm)"
 
+#: src/components/CompleteHallModal.tsx
 #: src/components/ProjectGalleryModal.tsx
 msgid "Hauteur H (m)"
 msgstr "Height H (m)"
@@ -4367,6 +4489,10 @@ msgstr "Scenario name"
 msgid "Nombre de nœuds et de barres en direct"
 msgstr "Live node & member counts"
 
+#: src/components/CompleteHallModal.tsx
+msgid "Nombre de travées"
+msgstr "Number of bays"
+
 #: src/components/M21StudioPanels.tsx
 msgid "Nomenclature"
 msgstr "Bill of materials"
@@ -4734,6 +4860,10 @@ msgstr "P-Δ (second order)"
 msgid "P{0} discrétisée en {segments} tronçons"
 msgstr "P{0} subdivided into {segments} segments"
 
+#: src/releases/userChangelog.ts
+msgid "Pack charpente métallique — atelier, hall complet & fabrication"
+msgstr "Steel building pack — workshop, complete hall & fabrication"
+
 #: src/components/FeedbackModal.tsx
 msgid "Pack diagnostic téléchargé (.rdm-bug.json)"
 msgstr "Diagnostic bundle downloaded (.rdm-bug.json)"
@@ -4785,6 +4915,14 @@ msgstr "EC3 Pareto"
 #: src/releases/userChangelog.ts
 msgid "Pareto masse / taux"
 msgstr "Mass / utilization Pareto"
+
+#: src/components/CompleteHallModal.tsx
+msgid "Parité moteur ✓"
+msgstr "Engine parity ✓"
+
+#: src/components/CompleteHallModal.tsx
+msgid "Parité moteur ✗"
+msgstr "Engine parity ✗"
 
 #: src/routes/_studio/report.tsx
 msgid "Partage & impression"
@@ -5007,6 +5145,7 @@ msgstr "Pont roulant"
 msgid "Portance EC7 & poinçonnement EC2"
 msgstr "EC7 Bearing & EC2 Punching"
 
+#: src/components/CompleteHallModal.tsx
 #: src/components/ProjectGalleryModal.tsx
 msgid "Portée L (m)"
 msgstr "Span L (m)"
@@ -5018,6 +5157,10 @@ msgstr "18 m portal frame"
 #: src/routes/_marketing/index.tsx
 msgid "Portique encastré-articulé en HEA 200, traversé IPE 300 — le cas d'école de la transmission M/N au nœud rigide."
 msgstr "Fixed-pinned portal frame in HEA 200 with an IPE 300 rafter — the textbook case of M/N transfer at the rigid joint."
+
+#: src/components/CompleteHallModal.tsx
+msgid "Portiques + sablières + contreventements de toiture — bases rotulées, prêt pour l'assistant climatique M14."
+msgstr "Portal frames + eaves beams + roof bracing — pinned bases, ready for the M14 climate wizard."
 
 #: src/routes/_studio/results.tsx
 msgid "Position de la coupe"
@@ -5043,9 +5186,17 @@ msgstr "Column B"
 msgid "Poteau L"
 msgstr "Column L"
 
+#: src/components/CompleteHallModal.tsx
+msgid "Poteaux"
+msgstr "Columns"
+
 #: src/components/StudioM12Panels.tsx
 msgid "Poteaux, Traverses, Diagonales…"
 msgstr "Columns, Beams, Braces…"
+
+#: src/releases/userChangelog.ts
+msgid "Poteaux, traverses, pannes et contreventements sont classés automatiquement depuis le modèle, avec sélection par lot."
+msgstr "Columns, rafters, purlins and bracing are classified automatically from the model, with batch selection."
 
 #: src/routes/_marketing/index.tsx
 msgid "pour toujours — 100 % des calculs sans bridage"
@@ -5582,6 +5733,11 @@ msgstr "Calculation results"
 msgid "Résultats σvM indisponibles"
 msgstr "σvM results unavailable"
 
+#. placeholder {0}: c.connection_type
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Retirer {0}"
+msgstr "Remove {0}"
+
 #: src/releases/userChangelog.ts
 msgid "Retrouvez chaque outil CAD depuis la palette de commandes ⌘K."
 msgstr "Find every CAD tool from the ⌘K command palette."
@@ -5649,9 +5805,21 @@ msgstr "Second ordre P-Δ & multi-matériaux (EC2, EC5, EC9)"
 msgid "Section « {0} » appliquée à {1} barre(s)"
 msgstr "Section \"{0}\" applied to {1} beam(s)"
 
+#: src/components/CompleteHallModal.tsx
+msgid "Section contreventements"
+msgstr "Bracing section"
+
 #: src/components/note/BetNoteStudio.tsx
 msgid "Section note de calcul"
 msgstr "Calculation note section"
+
+#: src/components/CompleteHallModal.tsx
+msgid "Section poteaux"
+msgstr "Column section"
+
+#: src/components/CompleteHallModal.tsx
+msgid "Section traverses"
+msgstr "Rafter section"
 
 #: src/routes/_marketing/index.tsx
 msgid "Sections classes 1–4, χy / χz / χLT, Nb,Rd, Mc,Rd : chaque clause s'ouvre en formule KaTeX pas-à-pas, vérifiable par le contresignateur, avec empreinte SHA-256 du modèle."
@@ -5712,6 +5880,14 @@ msgstr "Current batch selection"
 #: src/components/CadToolbar.tsx
 msgid "Sélection, Magnétisme & Vue"
 msgstr "Sélection, Magnétisme & Vue"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Sélectionner"
+msgstr "Select"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Sélectionner la famille {key}"
+msgstr "Select the {key} family"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Sélectionner un matériau"
@@ -6337,6 +6513,10 @@ msgstr "Draw slabs and walls directly in the 3D scene with beam-shell coupling."
 msgid "Trains d'essieux roulants (pont-roulant, LM1), enveloppes min/max et lignes d'influence uz sur poutres continues."
 msgstr "Rolling axle trains (overhead crane, LM1), min/max envelopes and uz influence lines on continuous beams."
 
+#: src/components/CompleteHallModal.tsx
+msgid "Travée Ly (m)"
+msgstr "Bay Ly (m)"
+
 #: src/components/ProjectGalleryModal.tsx
 msgid "Travées / panneaux"
 msgstr "Spans / panels"
@@ -6344,6 +6524,10 @@ msgstr "Spans / panels"
 #: src/routes/_studio/loads.tsx
 msgid "Travées alternées (EN 1990)"
 msgstr "Alternating spans (EN 1990)"
+
+#: src/components/CompleteHallModal.tsx
+msgid "Traverses"
+msgstr "Rafters"
 
 #: src/routes/_marketing/index.tsx
 msgid "Treillis Warren 24 m"
@@ -6376,6 +6560,10 @@ msgstr "TSV"
 #: src/routes/_studio/loads.tsx
 msgid "Type"
 msgstr "Type"
+
+#: src/components/CharpenteWorkbenchPanel.tsx
+msgid "Type d'assemblage"
+msgstr "Connection type"
 
 #: src/components/AdvancedPanels.tsx
 msgid "Type de vérification"
@@ -6417,6 +6605,7 @@ msgstr "Units & conventions"
 msgid "Unités SI strictes"
 msgstr "Strict SI units"
 
+#: src/components/CompleteHallModal.tsx
 #: src/components/ParametricFrameModal.tsx
 msgid "Unités SI strictes (m)"
 msgstr "Strict SI units (m)"

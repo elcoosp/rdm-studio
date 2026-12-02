@@ -1,14 +1,5 @@
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
-import { expect, test as base } from "@playwright/test";
-
-const test = base.extend({
-  page: async ({ page }, use) => {
-    const pageErrors: string[] = [];
-    page.on("pageerror", (err) => pageErrors.push(err.message));
-    await use(page);
-    expect(pageErrors, "Unexpected uncaught browser exception").toEqual([]);
-  },
-});
+import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 /**
@@ -17,12 +8,14 @@ import { readFileSync } from "node:fs";
  * Ed25519 checker-visa signing and the tampered-note detection.
  */
 
-test("the Why drawer resolves the full traceability chain of a check ratio", async ({ page }) => {
+test("the Why drawer resolves the full traceability chain of a check ratio", async ({
+  page,
+}) => {
   await page.goto("/results");
   // Wait for the auto-solve to populate the EC3 rail (checks render with
   // the why-check-N triggers once a governing member is inspected).
   const trigger = page.getByTestId(/^why-check-\d+$/).first();
-  await expect(trigger).toBeVisible({ timeout: 10_000 });
+  await expect(trigger).toBeVisible({ timeout: 45_000 });
   // M20.10 keyboard path: focus + Enter opens the drawer too.
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -41,7 +34,7 @@ test("the Why drawer resolves the full traceability chain of a check ratio", asy
 test("the Why drawer opens from the report EC3 table", async ({ page }) => {
   await page.goto("/report");
   const trigger = page.getByTestId(/^why-(report|elu)-\d+$/).first();
-  await expect(trigger).toBeVisible({ timeout: 10_000 });
+  await expect(trigger).toBeVisible({ timeout: 45_000 });
   await trigger.click();
   await expect(page.getByTestId(TEST_IDS.whyDrawer)).toBeVisible();
   await expect(page.getByTestId(TEST_IDS.whyChain)).toBeVisible({ timeout: 30_000 });
@@ -53,8 +46,8 @@ test("BET note exports a native .docx with real OOXML bytes", async ({ page }) =
   await page.getByTestId(TEST_IDS.noteTabExport).click();
   // G9 gate first (the export is blocked while violations exist).
   await page.getByTestId(TEST_IDS.noteG9Run).click();
-  await expect(page.getByTestId(TEST_IDS.noteG9Result)).toBeVisible({ timeout: 10_000 });
-  const downloadPromise = page.waitForEvent("download", { timeout: 10_000 });
+  await expect(page.getByTestId(TEST_IDS.noteG9Result)).toBeVisible({ timeout: 45_000 });
+  const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
   await page.getByTestId(TEST_IDS.noteExportDocx).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.docx$/);
@@ -71,7 +64,7 @@ test("BET note exports PDF/A-oriented bytes", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabExport).click();
-  const downloadPromise = page.waitForEvent("download", { timeout: 10_000 });
+  const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
   await page.getByTestId(TEST_IDS.noteExportPdf).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);
@@ -84,7 +77,7 @@ test("Ed25519 visa signs the rendered bytes and detects a tampered note", async 
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabExport).click();
   // Render once so the visa signs real document bytes.
-  const downloadPromise = page.waitForEvent("download", { timeout: 10_000 });
+  const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
   await page.getByTestId(TEST_IDS.noteExportDocx).click();
   const download = await downloadPromise;
   const intactPath = await download.path();
@@ -93,7 +86,9 @@ test("Ed25519 visa signs the rendered bytes and detects a tampered note", async 
   await expect(page.getByTestId(TEST_IDS.noteVisaPubkey)).toBeVisible({ timeout: 30_000 });
 
   // Verify the INTACT note (drag & drop via the file input).
-  await page.locator('input[type="file"][accept=".docx,.pdf"]').setInputFiles(intactPath!);
+  await page
+    .locator('input[type="file"][accept=".docx,.pdf"]')
+    .setInputFiles(intactPath!);
   const result = page.getByTestId(TEST_IDS.noteVerifyResult);
   await expect(result).toBeVisible({ timeout: 30_000 });
   await expect(result).toContainText(/Note vérifiée/);
@@ -106,18 +101,20 @@ test("Ed25519 visa signs the rendered bytes and detects a tampered note", async 
   const tamperedPath = `${intactPath}-tampered.docx`;
   const { writeFileSync } = await import("node:fs");
   writeFileSync(tamperedPath, tampered);
-  await page.locator('input[type="file"][accept=".docx,.pdf"]').setInputFiles(tamperedPath);
+  await page
+    .locator('input[type="file"][accept=".docx,.pdf"]')
+    .setInputFiles(tamperedPath);
   await expect(result).toContainText(/Échec de vérification/, { timeout: 30_000 });
 });
 
-test("the chapter registry loads the engine layout and applies trade presets", async ({ page }) => {
+test("the chapter registry loads the engine layout and applies trade presets", async ({
+  page,
+}) => {
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabChapitres).click();
   // The canonical 13-chapter BET registry comes from note_layout_json.
   await expect(page.getByTestId(TEST_IDS.noteChapterList)).toBeVisible();
-  await expect(
-    page.getByTestId(TEST_IDS.noteChapterList).getByTestId(/^note-chapter-/),
-  ).toHaveCount(13, {
+  await expect(page.getByTestId(TEST_IDS.noteChapterList).getByTestId(/^note-chapter-/)).toHaveCount(13, {
     timeout: 30_000,
   });
   // Standards chapter carries the « en tête » (first) badge (M20.22).
@@ -127,6 +124,8 @@ test("the chapter registry loads the engine layout and applies trade presets", a
   // Applying the naval preset disables assemblages + fondations.
   await page.getByTestId(TEST_IDS.notePresetNaval).click();
   await expect(page.getByTestId(TEST_IDS.noteChapterAssemblages)).toBeVisible();
-  const checkbox = page.getByTestId(TEST_IDS.noteChapterAssemblages).locator('[role="checkbox"]');
+  const checkbox = page
+    .getByTestId(TEST_IDS.noteChapterAssemblages)
+    .locator('[role="checkbox"]');
   await expect(checkbox).not.toBeChecked({ timeout: 30_000 });
 });

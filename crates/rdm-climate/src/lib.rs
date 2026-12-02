@@ -13,9 +13,9 @@ use serde::{Deserialize, Serialize};
 use crate::project::classify_members;
 use crate::snow::{duopitch_arrangements, monopitch_arrangement, zone_ground_snow_load};
 use crate::wind::{
-    TerrainCategory, basic_velocity_pressure, duopitch_coefficients, flat_roof_coefficients,
-    monopitch_coefficients, peak_velocity_pressure, reference_velocity, roughness_factor,
-    turbulence_intensity, wall_coefficients,
+    basic_velocity_pressure, duopitch_coefficients, flat_roof_coefficients, monopitch_coefficients,
+    peak_velocity_pressure, reference_velocity, roughness_factor, turbulence_intensity,
+    wall_coefficients, TerrainCategory,
 };
 use rdm_model::{Direction, Load, LoadCase, LoadKind, ProjectFile};
 
@@ -551,6 +551,7 @@ mod tests {
                 rho: 7850.0,
                 fy: 235e6,
                 fu: 360e6,
+                alpha_t: 1.2e-5,
             },
         );
         s.sections.insert(

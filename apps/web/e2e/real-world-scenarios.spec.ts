@@ -147,7 +147,10 @@ test("unstable mechanism: clear all supports and get a pedagogical fault, no cra
   await page.goto("/supports");
   await expect(page.getByTestId(TEST_IDS.clearSupports)).toBeVisible();
   await page.getByTestId(TEST_IDS.clearSupports).click();
-  await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText(/Hypostatique|Mécanisme/i, { timeout: 10_000 });
+  await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText(
+    /Hypostatique|Mécanisme/i,
+    { timeout: 10_000 },
+  );
   await page.getByRole("link", { name: /Étape 4/ }).click();
   await page.getByRole("button", { name: /Calculer/ }).click({ force: true, timeout: 20_000 });
   // The solver reports the mechanism without crashing the worker or UI.
@@ -158,7 +161,10 @@ test("unstable mechanism: clear all supports and get a pedagogical fault, no cra
     /mechanism|mécanisme|instable|invalid|appui/i,
   );
   await expect(
-    page.getByTestId(TEST_IDS.combinationSelector).or(page.getByTestId(TEST_IDS.kpiUtilization)).first(),
+    page
+      .getByTestId(TEST_IDS.combinationSelector)
+      .or(page.getByTestId(TEST_IDS.kpiUtilization))
+      .first(),
   )
     .toBeVisible({ timeout: 10_000 })
     .catch(() => undefined);

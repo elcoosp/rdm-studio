@@ -149,38 +149,51 @@ fn wood_armer_moments() {
     assert_relative_eq!(bottom[1], 6.0);
     assert_relative_eq!(top[0], 0.0);
     assert_relative_eq!(top[1], 0.0);
-    // Pure hogging: the top carries it (FX-EC2-WOODARMER case C).
+    // Pure hogging with twist: Wood-Armer uses |mxy| on both faces so the
+    // yield ellipse envelopes M_n(theta) at every angle theta.
     let (top, bottom) = wood_armer(-8.0, -4.0, 1.0);
     assert_relative_eq!(bottom[0], 0.0);
     assert_relative_eq!(bottom[1], 0.0);
-    assert_relative_eq!(top[0], 8.0 - 1.0);
-    assert_relative_eq!(top[1], 4.0 - 1.0);
-    // Case D: sagging + twist; the top both-negative branch yields the
-    // max principal −2.5 + 5.0249… = 2.52493… (fixture to 1e-9).
+    assert_relative_eq!(top[0], 8.0 + 1.0);
+    assert_relative_eq!(top[1], 4.0 + 1.0);
+    // Case D: sagging + positive twist; |mxy| = 5 gives bottom (8, 7) and top (2, 3).
     let (top, bottom) = wood_armer(3.0, 2.0, 5.0);
     assert_relative_eq!(bottom[0], 8.0);
     assert_relative_eq!(bottom[1], 7.0);
-    let expected_d = -2.5 + (0.25_f64 + 25.0).sqrt();
-    assert_relative_eq!(top[0], expected_d, epsilon = 1.0e-9, max_relative = 1.0e-9);
-    assert_relative_eq!(top[1], expected_d, epsilon = 1.0e-9, max_relative = 1.0e-9);
-    // Case E: twist dominating; the bottom both-negative branch yields the
-    // max principal 2.5 + 5.0249… (fixture to 1e-9); the top stays (2, 3).
-    let (top, bottom) = wood_armer(3.0, 2.0, -5.0);
-    let expected_e = 2.5 + (0.25_f64 + 25.0).sqrt();
-    assert_relative_eq!(
-        bottom[0],
-        expected_e,
-        epsilon = 1.0e-9,
-        max_relative = 1.0e-9
-    );
-    assert_relative_eq!(
-        bottom[1],
-        expected_e,
-        epsilon = 1.0e-9,
-        max_relative = 1.0e-9
-    );
     assert_relative_eq!(top[0], 2.0, epsilon = 1.0e-9);
     assert_relative_eq!(top[1], 3.0, epsilon = 1.0e-9);
+    // Case E: sagging + negative twist; |mxy| = 5 gives identical design moments
+    // (sign of mxy only rotates the principal axis by 90 deg, not magnitudes).
+    let (top, bottom) = wood_armer(3.0, 2.0, -5.0);
+    assert_relative_eq!(bottom[0], 8.0, epsilon = 1.0e-9);
+    assert_relative_eq!(bottom[1], 7.0, epsilon = 1.0e-9);
+    assert_relative_eq!(top[0], 2.0, epsilon = 1.0e-9);
+    assert_relative_eq!(top[1], 3.0, epsilon = 1.0e-9);
+    // Case F: single-negative transfer branch (mx = 2, my = -6, mxy = 3 ->
+    // my + |mxy| = -3 < 0 => my* = 0, mx* = 2 + 9/6 = 3.5).
+    let (_top, bottom) = wood_armer(2.0, -6.0, 3.0);
+    assert_relative_eq!(bottom[0], 3.5, epsilon = 1.0e-9);
+    assert_relative_eq!(bottom[1], 0.0, epsilon = 1.0e-9);
+    // Yield-ellipse envelope M*(theta) >= M_n(theta) on 1-deg increments.
+    for &(mx, my, mxy) in &[
+        (0.0, 0.0, 5.0),
+        (10.0, 6.0, 0.0),
+        (-8.0, -4.0, 1.0),
+        (3.0, 2.0, 5.0),
+        (3.0, 2.0, -5.0),
+        (2.0, -6.0, 3.0),
+    ] {
+        let (t, b) = wood_armer(mx, my, mxy);
+        for deg in 0..180 {
+            let th = f64::from(deg).to_radians();
+            let (c, sn) = (th.cos(), th.sin());
+            let mn = mx * c * c + my * sn * sn + 2.0 * mxy * sn * c;
+            let mb = b[0] * c * c + b[1] * sn * sn;
+            let mt = t[0] * c * c + t[1] * sn * sn;
+            assert!(mb + 1e-12 >= mn, "bottom envelope violated at {deg} deg");
+            assert!(mt + 1e-12 >= -mn, "top envelope violated at {deg} deg");
+        }
+    }
 }
 
 /// M15.34: envelopes absorb the min/max over combinations.

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Activity, Layers, Maximize2, Minimize2, Table2 } from "lucide-react";
 import { FlexuralBuckling } from "@rdm-studio/ui/icons";
+import { formatNumber } from "@rdm-studio/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -246,7 +247,7 @@ function ResultsPage() {
     }
     let cancelled = false;
     void feaClient
-      .solveSurface({ surfaces, structure: project.structure })
+      .solveSurface({ surfaces })
       .then((result) => {
         if (!cancelled) {
           setSurfaceResult({
@@ -449,7 +450,7 @@ function ResultsPage() {
     for (const m of (modal?.modes ?? []).slice(0, 6)) {
       items.push({
         value: `MODE:${m.mode_index - 1}`,
-        label: `Mode propre ${m.mode_index} · ${m.frequency_hz.toFixed(2).replace(".", ",")} Hz`,
+        label: `Mode propre ${m.mode_index} · ${formatNumber(m.frequency_hz, 2).replace(".", ",")} Hz`,
       });
     }
     return items;
@@ -492,7 +493,7 @@ function ResultsPage() {
     // Auto-solve (bug 10) refreshes the results within 150 ms; the toast
     // shows the captured "before" utilization and offers a 5 s undo.
     toast.info(
-      `Profil renforcé — Masse : ${deltaKg >= 0 ? "+" : ""}${deltaKg.toFixed(1).replace(".", ",")} kg · Taux EC3 : ${etaBefore.toFixed(1).replace(".", ",")} % → recalcul`,
+      `Profil renforcé — Masse : ${deltaKg >= 0 ? "+" : ""}${formatNumber(deltaKg, 1).replace(".", ",")} kg · Taux EC3 : ${formatNumber(etaBefore, 1).replace(".", ",")} % → recalcul`,
       {
         description: undo.map((u) => `B${u.beamId}: ${u.section} → profil supérieur`).join(", "),
         action: {
@@ -678,7 +679,7 @@ function ResultsPage() {
                     <SelectItem key={`MODE:${m.mode_index}`} value={`MODE:${m.mode_index - 1}`}>
                       <span className="flex items-center gap-1.5">
                         <ModalVibration size={14} />
-                        {`Mode propre ${m.mode_index} · ${m.frequency_hz.toFixed(2).replace(".", ",")} Hz`}
+                        {`Mode propre ${m.mode_index} · ${formatNumber(m.frequency_hz, 2).replace(".", ",")} Hz`}
                       </span>
                     </SelectItem>
                   ))
@@ -812,8 +813,8 @@ function ResultsPage() {
             suffix="mm"
             pass={slsPass}
             passLabels={{
-              pass: `≤ ${slsAllowanceMm.toFixed(1).replace(".", ",")} mm (${SLS_LIMITS.find(([d]) => d === slsDenominator)?.[1]})`,
-              fail: `> ${slsAllowanceMm.toFixed(1).replace(".", ",")} mm`,
+              pass: `≤ ${formatNumber(slsAllowanceMm, 1).replace(".", ",")} mm (${SLS_LIMITS.find(([d]) => d === slsDenominator)?.[1]})`,
+              fail: `> ${formatNumber(slsAllowanceMm, 1).replace(".", ",")} mm`,
             }}
             testId="kpi-deflection"
           />
@@ -891,10 +892,18 @@ function ResultsPage() {
                 return rows.slice(0, 10).map((r) => (
                   <tr key={r.el} className="border-t border-hairline">
                     <td className="py-0.5 font-data">E{r.el}</td>
-                    <td className="py-0.5 text-right">{r.mxt.toFixed(0).replace(".", ",")}</td>
-                    <td className="py-0.5 text-right">{r.myt.toFixed(0).replace(".", ",")}</td>
-                    <td className="py-0.5 text-right">{r.mxb.toFixed(0).replace(".", ",")}</td>
-                    <td className="py-0.5 text-right">{r.myb.toFixed(0).replace(".", ",")}</td>
+                    <td className="py-0.5 text-right">
+                      {formatNumber(r.mxt, 0).replace(".", ",")}
+                    </td>
+                    <td className="py-0.5 text-right">
+                      {formatNumber(r.myt, 0).replace(".", ",")}
+                    </td>
+                    <td className="py-0.5 text-right">
+                      {formatNumber(r.mxb, 0).replace(".", ",")}
+                    </td>
+                    <td className="py-0.5 text-right">
+                      {formatNumber(r.myb, 0).replace(".", ",")}
+                    </td>
                   </tr>
                 ));
               })()}
@@ -902,9 +911,9 @@ function ResultsPage() {
           </table>
           <p className="mt-1.5 font-data text-[10px] text-ink-muted">
             <Trans>
-              ΣF = {surfaceResult?.load_total?.[2]?.toFixed(0) ?? 0} N · A ={" "}
-              {surfaceResult?.area?.toFixed(2) ?? 0} m² · peak |uz| ={" "}
-              {((surfaceResult?.peak_uz ?? 0) * 1000).toFixed(2)} mm
+              ΣF = {formatNumber(surfaceResult?.load_total?.[2] ?? 0, 0)} N · A ={" "}
+              {formatNumber(surfaceResult?.area ?? 0, 2)} m² · peak |uz| ={" "}
+              {formatNumber((surfaceResult?.peak_uz ?? 0) * 1000, 2)} mm
             </Trans>
           </p>
         </div>
@@ -948,8 +957,12 @@ function ResultsPage() {
               {drift.levels.map((level) => (
                 <tr key={level.elevation} className="border-t border-hairline">
                   <td className="py-0.5 text-ink-primary">{level.name}</td>
-                  <td className="py-0.5">{level.storey_height_m.toFixed(2).replace(".", ",")}</td>
-                  <td className="py-0.5">{(level.drift_m * 1000).toFixed(2).replace(".", ",")}</td>
+                  <td className="py-0.5">
+                    {formatNumber(level.storey_height_m, 2).replace(".", ",")}
+                  </td>
+                  <td className="py-0.5">
+                    {formatNumber(level.drift_m * 1000, 2).replace(".", ",")}
+                  </td>
                   <td className="py-0.5">{`1/${Math.max(1, Math.round(1 / Math.max(level.ratio / driftLimit, 1e-9)))}`}</td>
                   <td className="py-0.5">
                     <StatusBadge
@@ -1110,7 +1123,7 @@ function ResultsPage() {
                         </span>
                       </div>
                       <StatusBadge tone={inspected.utilization <= 1 ? "pass" : "fail"} mono>
-                        {(inspected.utilization * 100).toFixed(1).replace(".", ",")} %
+                        {formatNumber(inspected.utilization * 100, 1).replace(".", ",")} %
                       </StatusBadge>
                     </div>
                     <div className="font-data mt-2 grid grid-cols-4 gap-1 text-center">
@@ -1123,13 +1136,13 @@ function ResultsPage() {
                       <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
                         <div className="text-[9.5px] text-ink-muted">χy</div>
                         <div className="text-[11px] font-semibold text-ink-primary">
-                          {(inspected.chi_y ?? 1).toFixed(2).replace(".", ",")}
+                          {formatNumber(inspected.chi_y ?? 1, 2).replace(".", ",")}
                         </div>
                       </div>
                       <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
                         <div className="text-[9.5px] text-ink-muted">χz</div>
                         <div className="text-[11px] font-semibold text-ink-primary">
-                          {(inspected.chi_z ?? 1).toFixed(2).replace(".", ",")}
+                          {formatNumber(inspected.chi_z ?? 1, 2).replace(".", ",")}
                         </div>
                       </div>
                       <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
@@ -1137,7 +1150,7 @@ function ResultsPage() {
                         <div className="text-[11px] font-semibold text-ink-primary">
                           {inspected.chi_lt == null
                             ? "1,00"
-                            : inspected.chi_lt.toFixed(2).replace(".", ",")}
+                            : formatNumber(inspected.chi_lt, 2).replace(".", ",")}
                         </div>
                       </div>
                     </div>
@@ -1150,19 +1163,19 @@ function ResultsPage() {
                       <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">Npl,Rd</div>
                         <div className="text-[11px] font-medium text-ink-primary">
-                          {(inspected.n_pl_rd / 1000).toFixed(1).replace(".", ",")} kN
+                          {formatNumber(inspected.n_pl_rd / 1000, 1).replace(".", ",")} kN
                         </div>
                       </div>
                       <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">Vpl,Rd</div>
                         <div className="text-[11px] font-medium text-ink-primary">
-                          {(inspected.v_pl_rd / 1000).toFixed(1).replace(".", ",")} kN
+                          {formatNumber(inspected.v_pl_rd / 1000, 1).replace(".", ",")} kN
                         </div>
                       </div>
                       <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">Mb,Rd</div>
                         <div className="text-[11px] font-medium text-ink-primary">
-                          {(inspected.m_rd / 1000).toFixed(1).replace(".", ",")} kN·m
+                          {formatNumber(inspected.m_rd / 1000, 1).replace(".", ",")} kN·m
                         </div>
                       </div>
                       <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
@@ -1170,7 +1183,7 @@ function ResultsPage() {
                         <div className="text-[11px] font-medium text-ink-primary">
                           {inspected.m_cr == null
                             ? "—"
-                            : (inspected.m_cr / 1000).toFixed(1).replace(".", ",") + " kN·m"}
+                            : formatNumber(inspected.m_cr / 1000, 1).replace(".", ",") + " kN·m"}
                         </div>
                       </div>
                       <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
@@ -1178,13 +1191,13 @@ function ResultsPage() {
                         <div className="text-[11px] font-medium text-ink-primary">
                           {inspected.lambda_lt == null
                             ? "—"
-                            : inspected.lambda_lt.toFixed(2).replace(".", ",")}
+                            : formatNumber(inspected.lambda_lt, 2).replace(".", ",")}
                         </div>
                       </div>
                       <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
                         <div className="text-[9.5px] text-ink-muted">L</div>
                         <div className="text-[11px] font-medium text-ink-primary">
-                          {inspected.length.toFixed(2).replace(".", ",")} m
+                          {formatNumber(inspected.length, 2).replace(".", ",")} m
                         </div>
                       </div>
                     </div>
@@ -1241,7 +1254,7 @@ function ResultsPage() {
                                 (isOver ? "font-semibold text-fail-text" : "text-ink-primary")
                               }
                             >
-                              {(ratio * 100).toFixed(1).replace(".", ",")} %
+                              {formatNumber(ratio * 100, 1).replace(".", ",")} %
                               <FileSearch size={11} strokeWidth={1.5} aria-hidden />
                             </button>
                           </div>
@@ -1753,10 +1766,10 @@ function DockedInspector({
       scales: { x: { time: false } },
       legend: { show: false },
       axes: [
-        { values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${v.toFixed(2)}L`) },
+        { values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${formatNumber(v, 2)}L`) },
         {
           size: 68,
-          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${v.toFixed(0)}`),
+          values: (_u: uPlot, ticks: number[]) => ticks.map((v) => `${formatNumber(v, 0)}`),
         },
       ],
       series: [
@@ -1930,10 +1943,11 @@ function DockedInspector({
             >
               {cursorForces !== null ? (
                 <span>
-                  My = {cursorForces.my.toFixed(1)} · Mz = {cursorForces.mz.toFixed(1)} kN·m · Vz ={" "}
-                  {cursorForces.vz.toFixed(1)} kN · N = {cursorForces.n.toFixed(1)} kN · T ={" "}
-                  {cursorForces.t.toFixed(1)} kN·m · σvM = {cursorForces.svm.toFixed(1)} MPa (
-                  {(cursorForces.svmRatio * 100).toFixed(0)} % fy)
+                  My = {formatNumber(cursorForces.my, 1)} · Mz = {formatNumber(cursorForces.mz, 1)}{" "}
+                  kN·m · Vz = {formatNumber(cursorForces.vz, 1)} kN · N ={" "}
+                  {formatNumber(cursorForces.n, 1)} kN · T = {formatNumber(cursorForces.t, 1)} kN·m
+                  · σvM = {formatNumber(cursorForces.svm, 1)} MPa (
+                  {formatNumber(cursorForces.svmRatio * 100, 0)} % fy)
                 </span>
               ) : null}
             </div>
@@ -2251,7 +2265,7 @@ function SectionCutCard({
                 <span className="w-2 h-2 rounded bg-fail-text shrink-0" aria-hidden />
                 <div className="flex-1 min-w-0">
                   <p className="font-data text-[11px] text-ink-primary">
-                    <span className="text-fail-text">■ +{fibers.top.toFixed(1)} MPa</span>
+                    <span className="text-fail-text">■ +{formatNumber(fibers.top, 1)} MPa</span>
                   </p>
                   <p className="text-[10px] text-ink-muted">Semelle sup. compression (Ed)</p>
                 </div>
@@ -2261,7 +2275,7 @@ function SectionCutCard({
                 <span className="w-2 h-2 rounded bg-pass-text shrink-0" aria-hidden />
                 <div className="flex-1 min-w-0">
                   <p className="font-data text-[11px] text-ink-primary">
-                    <span className="text-pass-text">■ {fibers.na.toFixed(1)} MPa</span>
+                    <span className="text-pass-text">■ {formatNumber(fibers.na, 1)} MPa</span>
                   </p>
                   <p className="text-[10px] text-ink-muted">Axe neutre élastique G</p>
                 </div>
@@ -2271,7 +2285,9 @@ function SectionCutCard({
                 <span className="w-2 h-2 rounded bg-accent shrink-0" aria-hidden />
                 <div className="flex-1 min-w-0">
                   <p className="font-data text-[11px] text-ink-primary">
-                    <span className="text-accent">■ -{Math.abs(fibers.bottom).toFixed(1)} MPa</span>
+                    <span className="text-accent">
+                      ■ -{formatNumber(Math.abs(fibers.bottom), 1)} MPa
+                    </span>
                   </p>
                   <p className="text-[10px] text-ink-muted">Semelle inf. traction (Ed)</p>
                 </div>
@@ -2290,11 +2306,13 @@ function SectionCutCard({
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-hairline px-2.5 py-2 bg-panel-subtle/35">
           <div className="flex items-center gap-2 font-data text-[10px] text-ink-secondary">
             <span>Classe {inspected.class_index ?? "—"}</span>
-            <span>χy = {(inspected.chi_y ?? 1).toFixed(2).replace(".", ",")}</span>
-            <span>χz = {(inspected.chi_z ?? 1).toFixed(2).replace(".", ",")}</span>
+            <span>χy = {formatNumber(inspected.chi_y ?? 1, 2).replace(".", ",")}</span>
+            <span>χz = {formatNumber(inspected.chi_z ?? 1, 2).replace(".", ",")}</span>
             <span>
               χLT ={" "}
-              {inspected.chi_lt == null ? "1,00" : inspected.chi_lt.toFixed(2).replace(".", ",")}
+              {inspected.chi_lt == null
+                ? "1,00"
+                : formatNumber(inspected.chi_lt, 2).replace(".", ",")}
             </span>
           </div>
           <StatusBadge tone="pass" mono className="text-[10px]">
@@ -2316,7 +2334,7 @@ function SectionCutCard({
             magnetRadius={0.02}
             value={station}
             onValueChange={onStationChange}
-            formatValue={(v) => `${v.toFixed(2)} L`}
+            formatValue={(v) => `${formatNumber(v, 2)} L`}
             className="min-w-0 flex-1"
           />
         </div>

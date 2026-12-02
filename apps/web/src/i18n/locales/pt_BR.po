@@ -6806,3 +6806,7 @@ msgstr ""
 #: src/routes/_studio/loads.tsx
 msgid "ΣF = {totalForce} N"
 msgstr ""
+
+#: src/export/pdfBetChapters.ts
+msgid "libre"
+msgstr "livre"

@@ -1530,8 +1530,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     continue;
                 }
             };
-            let Some((_, g)) = solved.cases.iter().find(|(c, _)| *c == LoadCase::Permanent)
-            else {
+            let Some((_, g)) = solved.cases.iter().find(|(c, _)| *c == LoadCase::Permanent) else {
                 out.push(bench_error(
                     "R30",
                     "1.35G + 1.50Q superposition",
@@ -1540,8 +1539,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 ));
                 continue;
             };
-            let Some((_, q)) = solved.cases.iter().find(|(c, _)| *c == LoadCase::Variable)
-            else {
+            let Some((_, q)) = solved.cases.iter().find(|(c, _)| *c == LoadCase::Variable) else {
                 out.push(bench_error(
                     "R30",
                     "1.35G + 1.50Q superposition",

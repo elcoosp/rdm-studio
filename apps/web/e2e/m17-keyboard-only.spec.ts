@@ -10,17 +10,14 @@ test("build → solve → check → export with the keyboard alone", async ({ pa
   await page.waitForLoadState("networkidle");
   await page.locator("body").click({ position: { x: 10, y: 10 } });
   await page.evaluate(() => window.dispatchEvent(new Event("rdm-open-palette")));
-  await page.waitForTimeout(400);
-  const palette = page.locator(`[data-testid="${TEST_IDS.commandPalette}"], [cmdk-root]`).first();
+const palette = page.locator(`[data-testid="${TEST_IDS.commandPalette}"], [cmdk-root]`).first();
   await expect(palette).toBeVisible();
   // Type the template command and run it (portal / quick start).
   await page.keyboard.type("portique");
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(800);
-  // Solve via the documented ⌘Enter shortcut.
+// Solve via the documented ⌘Enter shortcut.
   await page.keyboard.press("Control+Enter");
-  await page.waitForTimeout(2500);
-  // The results rail must be reachable and focused by keyboard.
+// The results rail must be reachable and focused by keyboard.
   await page.keyboard.press("Tab");
   await expect(
     page.locator(
@@ -31,7 +28,6 @@ test("build → solve → check → export with the keyboard alone", async ({ pa
   await page.keyboard.press("Control+k");
   await page.keyboard.type("rapport");
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(1500);
 });
 
 test("no mouse-only dead ends on the studio shell", async ({ page }) => {

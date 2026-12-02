@@ -39,9 +39,7 @@ describe("i18n en.po completeness", () => {
 
     const compiledFrStrings = new Set(
       Object.values(frMessages)
-        .filter(
-          (v): v is [string] => Array.isArray(v) && v.length === 1 && typeof v[0] === "string",
-        )
+        .filter((v): v is [string] => Array.isArray(v) && v.length === 1 && typeof v[0] === "string")
         .map((v) => v[0]),
     );
     const sampleMsgids = Array.from(frPo.matchAll(/^msgid "([^"]+)"$/gm), (m) => m[1] ?? "").filter(

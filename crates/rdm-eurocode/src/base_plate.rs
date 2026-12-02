@@ -218,8 +218,14 @@ mod tests {
         let pinned = &fx["cases"][0];
         let expected = &pinned["expected"];
         let fjd = bearing_strength_fjd(2.0 / 3.0, 25e6 / 1.5, 2.0_f64.sqrt());
-        assert_relative_eq!(fjd, expected["fjd_Pa"].as_f64().expect("fjd"), max_relative = 2e-6);
-        let col = crate::profile_catalog().properties("HEA 200").expect("HEA 200");
+        assert_relative_eq!(
+            fjd,
+            expected["fjd_Pa"].as_f64().expect("fjd"),
+            max_relative = 2e-6
+        );
+        let col = crate::profile_catalog()
+            .properties("HEA 200")
+            .expect("HEA 200");
         let report = pinned_base(
             pinned["n_ed_N"].as_f64().expect("n"),
             0.320,
@@ -234,23 +240,28 @@ mod tests {
         assert_relative_eq!(
             report.c,
             expected["c_m"].as_f64().expect("c"),
-            max_relative = 2e-5);
+            max_relative = 2e-5
+        );
         assert_relative_eq!(
             report.leff_zone,
             expected["leff_zone_m"].as_f64().expect("leff"),
-            max_relative = 2e-5);
+            max_relative = 2e-5
+        );
         assert_relative_eq!(
             report.f_c_pl_rd,
             expected["fc_pl_rd_N"].as_f64().expect("fc"),
-            max_relative = 2e-5);
+            max_relative = 2e-5
+        );
         assert_relative_eq!(
             report.m_cant,
             expected["m_cant_Nm"].as_f64().expect("mc"),
-            max_relative = 2e-5);
+            max_relative = 2e-5
+        );
         assert_relative_eq!(
             report.utilization_plate,
             expected["util_plate"].as_f64().expect("u"),
-            max_relative = 2e-5);
+            max_relative = 2e-5
+        );
 
         let fixed = &fx["cases"][1];
         let fexp = &fixed["expected"];
@@ -264,7 +275,9 @@ mod tests {
         let anchor = AnchorResistance {
             designation: "M24-8.8".to_owned(),
             ft_rd: anchor_entry["expected"]["ft_rd_N"].as_f64().expect("ft"),
-            fv_rd: anchor_entry["expected"]["fv_rd_anchor_N"].as_f64().expect("fv"),
+            fv_rd: anchor_entry["expected"]["fv_rd_anchor_N"]
+                .as_f64()
+                .expect("fv"),
             fv_rd_bolt: anchor_entry["expected"]["fv_rd_N"].as_f64().expect("fvb"),
         };
         let f_report = fixed_base(
@@ -280,26 +293,41 @@ mod tests {
             2,
         )
         .expect("fixed");
-        assert_relative_eq!(f_report.y, fexp["y_m"].as_f64().expect("y"), max_relative = 2e-5);
-        assert_relative_eq!(f_report.z, fexp["z_m"].as_f64().expect("z"), max_relative = 2e-5);
+        assert_relative_eq!(
+            f_report.y,
+            fexp["y_m"].as_f64().expect("y"),
+            max_relative = 2e-5
+        );
+        assert_relative_eq!(
+            f_report.z,
+            fexp["z_m"].as_f64().expect("z"),
+            max_relative = 2e-5
+        );
         assert_relative_eq!(
             f_report.ft_anchors,
             fexp["ft_anchors_N"].as_f64().expect("fta"),
-            max_relative = 2e-5);
+            max_relative = 2e-5
+        );
         assert_relative_eq!(
             f_report.ft_b_rd,
             fexp["ft_b_rd_N"].as_f64().expect("ftb"),
-            max_relative = 2e-6);
+            max_relative = 2e-6
+        );
         assert_relative_eq!(
             f_report.utilization_anchor,
             fexp["util_anchor"].as_f64().expect("u"),
-            max_relative = 2e-5);
+            max_relative = 2e-5
+        );
         assert_relative_eq!(
             f_report.ft_plate_rd,
             fexp["ft_plate_rd_N"].as_f64().expect("ftp"),
-            max_relative = 2e-5);
+            max_relative = 2e-5
+        );
         // The tension anchors govern over the plate in this configuration.
-        assert!(f_report.utilization_anchor > 1.0, "fixture must stay a refusal case");
+        assert!(
+            f_report.utilization_anchor > 1.0,
+            "fixture must stay a refusal case"
+        );
     }
 
     #[test]
@@ -313,12 +341,16 @@ mod tests {
             assert_relative_eq!(
                 entry["expected"]["ft_rd_N"].as_f64().expect("ft"),
                 ft_rd,
-                max_relative = 2e-6);
+                max_relative = 2e-6
+            );
         }
         // The pack carries the provenance fields of ROADMAP §5.
-        assert!(!pack["source"].as_str().expect("source").is_empty());
-        assert!(!pack["reviewer"].as_str().expect("reviewer").is_empty());
-        assert!(!pack["reviewed_on"].as_str().expect("date").is_empty());
+        let source = pack["source"].as_str().expect("source");
+        let reviewer = pack["reviewer"].as_str().expect("reviewer");
+        let reviewed_on = pack["reviewed_on"].as_str().expect("date");
+        assert_ne!(source, "");
+        assert_ne!(reviewer, "");
+        assert_ne!(reviewed_on, "");
         assert_abs_diff_eq!(pack["gamma_m2"].as_f64().expect("g"), 1.25, epsilon = 1e-12);
     }
 

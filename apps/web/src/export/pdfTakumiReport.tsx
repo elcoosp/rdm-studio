@@ -48,52 +48,98 @@ function buildBetChaptersHtml(noteRequestJson?: string): string {
   if (!noteRequestJson) return "";
   try {
     const req = JSON.parse(noteRequestJson) as {
+      locale?: string;
       indice?: string;
       modelHash?: string;
       cartouche?: Record<string, string>;
+      layout?: { chapters?: Array<{ id: string; enabled: boolean }> };
       packs?: Array<{ code: string; title: string; edition: string; draft?: boolean }>;
+      reactions?: Array<{ label: string; value: number; unit?: string }>;
       graph?: { nodes?: Array<{ id: string; kind: string; value?: number; limit?: number; unit?: string }> };
       revisions?: Array<{ indice: string; date: string; summary?: string }>;
     };
+    const isEn = (req.locale ?? "fr").toLowerCase().startsWith("en");
+    const L = (fr: string, en: string) => (isEn ? en : fr);
+    const enabledSet = new Set(
+      (req.layout?.chapters ?? []).filter((ch) => ch.enabled).map((ch) => ch.id),
+    );
+    const hasFilter = enabledSet.size > 0;
+    const isOn = (id: string) => !hasFilter || enabledSet.has(id);
+
     const c = req.cartouche ?? {};
     const dash = (v?: string) => (v && v.trim() !== "" ? escape(v) : "—");
     const cartoucheGrid = `
       <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid #CBD5E1; border-radius: 6px; background: #F8FAFC;">
-        <span style="font-size: 12px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">Cartouche BET — Indice ${dash(req.indice)}</span>
-        ${row("Maître d'ouvrage (MOA)", dash(c.moa))}
-        ${row("Maître d'œuvre (MOE)", dash(c.moe))}
-        ${row("Bureau d'études (BET)", dash(c.bet))}
-        ${row("Rédacteur / Vérificateur", `${dash(c.redacteur)} / ${dash(c.verificateur)}`)}
-        ${row("Référence document", dash(c.reference))}
-        ${req.modelHash ? row("Empreinte modèle SHA-256", `<span style="font-family: JetBrains Mono; font-size: 9px;">${escape(req.modelHash)}</span>`) : ""}
+        <span style="font-size: 12px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">${L("Cartouche BET — Indice", "Engineering Title Block — Revision")} ${dash(req.indice)}</span>
+        ${row(L("Maître d'ouvrage (MOA)", "Client (MOA)"), dash(c.moa))}
+        ${row(L("Maître d'œuvre (MOE)", "Lead Architect / PM (MOE)"), dash(c.moe))}
+        ${row(L("Bureau d'études (BET)", "Structural Engineering Firm"), dash(c.bet))}
+        ${row(L("Rédacteur / Vérificateur", "Author / Checker"), `${dash(c.redacteur)} / ${dash(c.verificateur)}`)}
+        ${row(L("Référence document", "Document Reference"), dash(c.reference))}
+        ${req.modelHash ? row(L("Empreinte modèle SHA-256", "Model SHA-256 Fingerprint"), `<span style="font-family: JetBrains Mono; font-size: 9px;">${escape(req.modelHash)}</span>`) : ""}
       </div>`;
 
     const packs = req.packs ?? [];
-    const normsSection = packs.length === 0 ? "" : `
+    const normsSection = !isOn("normes") || packs.length === 0 ? "" : `
       <div style="display: flex; flex-direction: column; gap: 4px;">
-        <span style="font-size: 13px; font-weight: 600;">Normes et référentiel (EN 1990 / EN 1993)</span>
+        <span style="font-size: 13px; font-weight: 600;">${L("Normes et référentiel (EN 1990 / EN 1993)", "Standards & Design Codes (EN 1990 / EN 1993)")}</span>
         ${packs.map((p) => `<div style="display: flex; gap: 16px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
           <span style="width: 110px; font-weight: 600;">${escape(p.code)}</span>
           <span style="flex: 1;">${escape(p.title)}</span>
           <span style="width: 64px;">${escape(p.edition)}</span>
-          <span style="width: 80px;">${p.draft ? "Projet" : "Normatif"}</span>
+          <span style="width: 80px;">${p.draft ? L("Projet", "Draft") : L("Normatif", "Normative")}</span>
         </div>`).join("")}
       </div>`;
 
-    const materialsSection = `
+    const materialsSection = !isOn("materiaux") ? "" : `
       <div style="display: flex; flex-direction: column; gap: 4px;">
-        <span style="font-size: 13px; font-weight: 600;">Matériaux et coefficients partiels (EN 1993-1-1)</span>
+        <span style="font-size: 13px; font-weight: 600;">${L("Matériaux et coefficients partiels (EN 1993-1-1)", "Materials & Partial Factors (EN 1993-1-1)")}</span>
         <div style="display: flex; gap: 16px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
-          <span style="width: 140px;">Acier S235</span>
+          <span style="width: 140px;">${L("Acier S235", "Steel S235")}</span>
           <span>fy = 235,0 MPa | fu = 360,0 MPa | E = 210 000 MPa | gamma_M0 = 1,00 | gamma_M1 = 1,00 | gamma_M2 = 1,25</span>
         </div>
       </div>`;
 
+    const combosSection = !isOn("combinaisons") ? "" : `
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-size: 13px; font-weight: 600;">${L("Combinaisons d'actions (EN 1990)", "Load Combinations (EN 1990)")}</span>
+        <div style="display: flex; gap: 16px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+          <span style="width: 140px; font-weight: 600;">${L("ELU Fondamentale", "ULS Fundamental")}</span>
+          <span>1,35 G + 1,50 Q (EN 1990 §6.4.3.2)</span>
+        </div>
+        <div style="display: flex; gap: 16px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+          <span style="width: 140px; font-weight: 600;">${L("ELS Caractéristique", "SLS Characteristic")}</span>
+          <span>1,00 G + 1,00 Q (EN 1990 §6.5.3)</span>
+        </div>
+      </div>`;
+
+    const rxList = req.reactions ?? [];
+    const rxSection = !isOn("resultats") || rxList.length === 0 ? "" : `
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <span style="font-size: 13px; font-weight: 600;">${L("Réactions d'appuis détaillées ELU / ELS", "Detailed Support Reactions ULS / SLS")}</span>
+        ${rxList.map((r) => `<div style="display: flex; gap: 12px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
+          <span style="flex: 1;">${escape(r.label)}</span>
+          <span style="width: 110px;">${fmt(r.value, 2)} ${escape(r.unit ?? "kN")}</span>
+        </div>`).join("")}
+      </div>`;
+
     const nodes = req.graph?.nodes ?? [];
     const roots = nodes.filter((n) => n.kind === "RootCheck" && typeof n.value === "number");
-    const traceSection = roots.length === 0 ? "" : `
+    const maxEta = roots.reduce((acc, r) => Math.max(acc, r.value ?? 0), 0);
+    const allOk = roots.every((r) => (r.value ?? 0) <= (r.limit ?? 1));
+
+    const conclusionsSection = !isOn("conclusions") || roots.length === 0 ? "" : `
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid ${allOk ? "#10b981" : "#DC2626"}; border-radius: 6px;">
+        <span style="font-size: 13px; font-weight: 700;">${L("Conclusions réglementaires", "Regulatory Conclusions")}</span>
+        <div style="display: flex; gap: 16px; font-family: JetBrains Mono; font-size: 10px;">
+          <span>${L("Taux maximal global", "Maximum Global Utilization")}: eta_max = ${fmt(maxEta, 3)}</span>
+          <span style="color: ${allOk ? "#10b981" : "#DC2626"}; font-weight: 700;">${allOk ? L("STRUCTURE VÉRIFIÉE", "STRUCTURE VERIFIED") : L("NON VÉRIFIÉ — RENFORCEMENT REQUIS", "NOT VERIFIED — STRENGTHENING REQUIRED")}</span>
+        </div>
+      </div>`;
+
+    const traceSection = !isOn("annexe_trace") || roots.length === 0 ? "" : `
       <div style="display: flex; flex-direction: column; gap: 4px;">
-        <span style="font-size: 13px; font-weight: 600;">Annexe — Traçabilité du graphe de calcul (${nodes.length} nœuds)</span>
+        <span style="font-size: 13px; font-weight: 600;">${L(`Annexe — Traçabilité du graphe de calcul (${nodes.length} nœuds)`, `Appendix — Calculation Graph Traceability (${nodes.length} nodes)`)}</span>
         ${roots.map((r) => {
           const val = r.value ?? 0;
           const lim = r.limit ?? 1;
@@ -102,7 +148,7 @@ function buildBetChaptersHtml(noteRequestJson?: string): string {
             <span style="flex: 1;">${escape(r.id)}</span>
             <span style="width: 90px;">eta = ${fmt(val, 3)}</span>
             <span style="width: 90px;">lim = ${fmt(lim, 3)}</span>
-            <span style="width: 90px; color: ${ok ? "#10b981" : "#DC2626"}; font-weight: 600;">${ok ? "VERIFIE" : "NON VERIFIE"}</span>
+            <span style="width: 100px; color: ${ok ? "#10b981" : "#DC2626"}; font-weight: 600;">${ok ? L("VÉRIFIÉ", "VERIFIED") : L("NON VÉRIFIÉ", "NOT VERIFIED")}</span>
           </div>`;
         }).join("")}
       </div>`;
@@ -110,20 +156,19 @@ function buildBetChaptersHtml(noteRequestJson?: string): string {
     const revs = req.revisions ?? [];
     const revSection = revs.length === 0 ? "" : `
       <div style="display: flex; flex-direction: column; gap: 4px;">
-        <span style="font-size: 13px; font-weight: 600;">Historique des indices</span>
+        <span style="font-size: 13px; font-weight: 600;">${L("Historique des indices", "Revision History")}</span>
         ${revs.map((rv) => `<div style="display: flex; gap: 12px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
-          <span style="width: 64px; font-weight: 600;">Ind. ${escape(rv.indice)}</span>
+          <span style="width: 64px; font-weight: 600;">${L("Ind.", "Rev.")} ${escape(rv.indice)}</span>
           <span style="width: 96px;">${escape(rv.date)}</span>
-          <span>${escape(rv.summary ?? "Émission")}</span>
+          <span>${escape(rv.summary ?? L("Émission", "Issued"))}</span>
         </div>`).join("")}
       </div>`;
 
-    return `${cartoucheGrid}${normsSection}${materialsSection}${traceSection}${revSection}`;
+    return `${cartoucheGrid}${normsSection}${materialsSection}${combosSection}${rxSection}${conclusionsSection}${traceSection}${revSection}`;
   } catch {
     return "";
   }
 }
-
 export function buildReportHtml(
   project: ProjectData,
   report: SolveReport | null,

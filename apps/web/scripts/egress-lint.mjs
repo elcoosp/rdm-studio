@@ -96,11 +96,7 @@ export function lintDir(dir) {
     const text = readFileSync(path, "utf8");
     for (const url of text.match(URL_PATTERN) ?? []) {
       const host = extractHost(url);
-      if (
-        host !== null &&
-        !ALLOWED_HOSTS.has(host) &&
-        DOMAIN_LIKE.test(host)
-      ) {
+      if (host !== null && !ALLOWED_HOSTS.has(host) && DOMAIN_LIKE.test(host)) {
         violations.push({ path, url, host });
       }
     }

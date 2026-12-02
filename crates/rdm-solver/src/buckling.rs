@@ -160,7 +160,9 @@ pub fn assemble_geometric_with_axials(
     for (index, data) in elements.iter().enumerate() {
         let n = axial.get(index).copied().unwrap_or(0.0);
         let g_local = geometric_stiffness_local(n, data.frame.length);
-        let g_global = data.rotation.transpose() * g_local * data.rotation;
+        // MATH-11: condense Kg with the SAME release pattern as Ke so released
+        // members do not carry a spurious geometric stiffness.
+        let g_global = crate::stiffness::condensed_matrix_global(data, g_local);
         for i in 0..ELEMENT_DOFS {
             let gi = data.local_to_global[i];
             for j in 0..ELEMENT_DOFS {
@@ -719,6 +721,7 @@ mod tests {
                 rho: 7850.0,
                 fy: 235e6,
                 fu: 360e6,
+                alpha_t: 1.2e-5,
             },
         );
         s.sections.insert(

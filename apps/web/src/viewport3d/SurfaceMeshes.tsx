@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Html } from "@react-three/drei";
 import type { SurfaceData } from "@/state/projectStore";
 import type { SurfaceResult } from "@/wasmBridge/workerClient";
@@ -71,7 +71,8 @@ export function SurfaceMeshes({
     const nodeBuf = Vec3Buffer.decode(nodes, "surface.nodes");
     const dispBuf = Dof6Buffer.decode(displacements, "surface.displacements");
     // `element_von_mises` is `[σ_top, σ_bottom]` per element (stride 2); the
-    // contour reads the top stress of element `e` at component 0.
+    // contour reads component 0 (top) for `von_mises_top` and component 1
+    // (bottom) for `von_mises_bottom`.
     const vonMisesBuf = StridedBuffer.decode(elementVonMises, 2, "surface.element_von_mises");
 
     const geometry = new THREE.BufferGeometry();
@@ -80,7 +81,14 @@ export function SurfaceMeshes({
     const indices: number[] = [];
     let vertexIndex = 0;
 
-    const maxVonMises = Math.max(...elementVonMises, 1e-12);
+    const maxVonMises = (() => {
+      let m = 1e-12;
+      for (let i = 0; i < elementVonMises.length; i++) {
+        const v = elementVonMises[i];
+        if (v !== undefined && v > m) m = v;
+      }
+      return m;
+    })();
     const maxUz = surfaceResult.peak_uz || 1e-12;
 
     for (let q = 0; q < quads.length; q += 4) {
@@ -95,7 +103,7 @@ export function SurfaceMeshes({
       const v2 = nodeBuf.xyz(q2);
       const v3 = nodeBuf.xyz(q3);
 
-      const vonMises = vonMisesBuf.get(q / 4, 0);
+      const vonMises = vonMisesBuf.get(q / 4, contourQuantity === "von_mises_bottom" ? 1 : 0);
       const uz0 = Math.abs(dispBuf.dofs(q0)[2]) * contourScale;
       const uz1 = Math.abs(dispBuf.dofs(q1)[2]) * contourScale;
       const uz2 = Math.abs(dispBuf.dofs(q2)[2]) * contourScale;
@@ -129,7 +137,7 @@ export function SurfaceMeshes({
       const v2 = nodeBuf.xyz(t2);
 
       const elementIdx = quads.length / 4 + t / 3;
-      const vonMises = vonMisesBuf.get(elementIdx, 0);
+      const vonMises = vonMisesBuf.get(elementIdx, contourQuantity === "von_mises_bottom" ? 1 : 0);
       const uz0 = Math.abs(dispBuf.dofs(t0)[2]) * contourScale;
       const uz1 = Math.abs(dispBuf.dofs(t1)[2]) * contourScale;
       const uz2 = Math.abs(dispBuf.dofs(t2)[2]) * contourScale;
@@ -157,6 +165,15 @@ export function SurfaceMeshes({
 
     return { geometry, quality };
   }, [surfaceResult, contourQuantity, contourScale]);
+
+  // M22-audit: dispose the previous BufferGeometry when the contour quantity,
+  // scale or solve result changes — otherwise every re-solve / contour switch
+  // leaks a GPU VBO (the geometry is replaced, never garbage-collected by R3F).
+  useEffect(() => {
+    return () => {
+      if (surfaceMesh !== null) surfaceMesh.geometry.dispose();
+    };
+  }, [surfaceMesh]);
 
   if (!surfaceMesh) return null;
 

@@ -11,8 +11,8 @@
 //! cross-target harness) pin one implementation.
 //!
 //! Error contract: every endpoint returns [`ApiResult`] — [`ApiFault`]
-//! carries the machine `kind` (`invalid_model`, `Cad`, `Fem2d`,
-//! `Parametric`, `surface`, ...) and the pedagogical message, byte-for-byte
+//! carries the typed [`ApiFaultKind`] (`invalid_model`, `mechanism`,
+//! `sparse`, `surface`, ...) and the pedagogical message, byte-for-byte
 //! the payload the wasm bridge serialized before the extraction.
 
 // M22-audit R1: panic-hygiene carve-out — `unwrap`/`expect`/`panic` are denied
@@ -40,14 +40,14 @@ pub mod static_solve;
 pub mod support;
 pub mod tracegraph;
 
-pub use support::{ApiFault, ApiResult, MAX_CAD_BYTES};
+pub use support::{ApiFault, ApiFaultKind, ApiResult, MAX_CAD_BYTES};
 
 use rdm_solver::SolveError;
 
 impl From<&SolveError> for ApiFault {
     fn from(err: &SolveError) -> Self {
         Self {
-            kind: err.fault_kind().to_owned(),
+            kind: ApiFaultKind::from(err.fault_kind()),
             message: err.to_string(),
         }
     }
@@ -62,7 +62,7 @@ impl From<SolveError> for ApiFault {
 impl From<rdm_solver::LoadVectorError> for ApiFault {
     fn from(err: rdm_solver::LoadVectorError) -> Self {
         Self {
-            kind: err.fault_kind().to_owned(),
+            kind: ApiFaultKind::from(err.fault_kind()),
             message: err.to_string(),
         }
     }

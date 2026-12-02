@@ -56,6 +56,7 @@ import { StudioBaseSearchSchema } from "@/schemas/searchParams.schema";
 import { IconReport } from "@rdm-studio/ui/icons";
 import { useLicenseStore } from "@/state/licenseStore";
 import { downloadText } from "@/export/csvExport";
+import { formatNumber } from "@rdm-studio/ui";
 import { CopyButton, LoadingButton, SegmentedControl } from "@rdm-studio/ui/interior";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -620,8 +621,7 @@ function ReportPage() {
   );
 }
 
-const fr = (v: number | null | undefined, digits = 3): string =>
-  typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
+const fr = (v: number | null | undefined, digits = 3): string => formatNumber(v, digits);
 
 /** v1.4.0: deterministic SHA-256 model fingerprint + QR footer. */
 function FingerprintFooter({ qrDataUrl }: { qrDataUrl: string | null }) {
@@ -707,8 +707,7 @@ function useCompositeResults(defs: { name: string }[]): Record<string, Composite
   return results;
 }
 
-const fr3 = (v: number | null | undefined, digits = 3): string =>
-  typeof v === "number" && Number.isFinite(v) ? v.toFixed(digits).replace(".", ",") : "—";
+const fr3 = fr;
 const EMPTY_CUSTOM_SECTIONS: never[] = [];
 
 /**

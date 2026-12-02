@@ -87,11 +87,11 @@ impl FrenchSeismicZone {
             },
             GroundType::D => match self {
                 Self::Zone5 => 1.35,
-                _ => 1.60,
+                _ => 1.80,
             },
             GroundType::E => match self {
                 Self::Zone5 => 1.40,
-                _ => 1.80,
+                _ => 1.60,
             },
         }
     }
@@ -412,7 +412,7 @@ mod seismic_combine_tests {
             (FrenchSeismicZone::Zone3.soil_factor(rdm_solver::GroundType::A) - 1.0).abs() < 1e-12
         );
         assert!(
-            (FrenchSeismicZone::Zone3.soil_factor(rdm_solver::GroundType::D) - 1.60).abs() < 1e-12
+            (FrenchSeismicZone::Zone3.soil_factor(rdm_solver::GroundType::D) - 1.80).abs() < 1e-12
         );
         assert!(
             (FrenchSeismicZone::Zone5.soil_factor(rdm_solver::GroundType::B) - 1.20).abs() < 1e-12

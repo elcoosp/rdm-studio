@@ -1,147 +1,60 @@
 import { I18nProvider, Trans } from "@lingui/react";
 import { i18n as siteI18n } from "../../i18n/i18n";
 import { i18n } from "@lingui/core";
-import type { ReactNode } from "react";
-import { FileText, ScrollText, ShieldCheck, TriangleAlert } from "lucide-react";
 import { docsHref } from "../../lib/env";
 import { currentSiteLocale } from "../../i18n/i18n";
 import { sectionHash, type SiteLocale } from "../../lib/i18nRoutes";
 
 /**
- * `/legal` (v3.1.0) — Mentions légales (LCEN), CGU/CGV, Politique de
- * Confidentialité RGPD (100 % local — aucune donnée envoyée sur un serveur)
- * et Clause de Responsabilité Technique Ingénieur.
+ * `/legal` (v2.2.0) — the v2.1.0 legal page ported verbatim: Mentions
+ * légales (LCEN), CGU/CGV, Politique de Confidentialité RGPD (100 % local —
+ * aucune donnée envoyée sur un serveur) et Clause de Responsabilité
+ * Technique Ingénieur.
  *
- * v3.1.0 — jumpable Table of Contents (responsive: a sticky sidebar on
- * desktop and a horizontal scroll pill row on mobile, both preserving the
- * exact `sectionHash(...)` anchors `#editeur`, `#cgu`, `#rgpd`,
- * `#responsabilite`) and structured Swiss Metrology cards per legal block
- * (icon badge + clause pill). Every Lingui call uses static `id`/`message`
- * literals so `lingui extract` can harvest them.
+ * Reader-mode surface (impeccable): stable 65–75ch measure, section anchors
+ * shared with the footer, and honest copy — the editor's legal coordinates
+ * are NOT invented; they are published here once the publishing entity
+ * exists. There is no storefront and no sale: the software is free and
+ * open source.
+ *
+ * i18n (v2.3.0): every string is a Lingui runtime call (`<Trans>` /
+ * `i18n._`, explicit IDs) resolved at render time in the active locale.
+ * The page-level `<meta>` export that used to live here was dead code (the
+ * worker only evaluates `page.server.ts` `meta`); the live meta is in
+ * `page.server.ts`.
  */
 
-/** The 4 legal sections (subset of `SectionHashKey`). */
-type LegalSectionKey = "notices" | "terms" | "privacy" | "liability";
-
-type Icon = React.ComponentType<{ size?: number }>;
-
-const SECTION_META: { key: LegalSectionKey; icon: Icon }[] = [
-  { key: "notices", icon: FileText },
-  { key: "terms", icon: ScrollText },
-  { key: "privacy", icon: ShieldCheck },
-  { key: "liability", icon: TriangleAlert },
-];
-
-function navLabel(key: LegalSectionKey): string {
-  switch (key) {
-    case "notices":
-      return i18n._({ id: "site.legal.nav.editeur", message: "Mentions légales (LCEN)" });
-    case "terms":
-      return i18n._({ id: "site.legal.nav.cgu", message: "CGU & CGV" });
-    case "privacy":
-      return i18n._({ id: "site.legal.nav.rgpd", message: "Confidentialité RGPD" });
-    case "liability":
-      return i18n._({ id: "site.legal.nav.liability", message: "Responsabilité de l'ingénieur" });
-  }
-}
-
-function clauseLabel(key: LegalSectionKey): string {
-  switch (key) {
-    case "notices":
-      return i18n._({ id: "site.legal.clause.notices", message: "LCEN art. 6 III 1°" });
-    case "terms":
-      return i18n._({ id: "site.legal.clause.terms", message: "Conditions d'utilisation & de vente" });
-    case "privacy":
-      return i18n._({ id: "site.legal.clause.privacy", message: "RGPD · 0 octet cloud" });
-    case "liability":
-      return i18n._({ id: "site.legal.clause.liability", message: "Responsabilité de l'ingénieur" });
-  }
-}
-
-function sectionTitle(key: LegalSectionKey): ReactNode {
-  switch (key) {
-    case "notices":
-      return <Trans id="site.legal.editeur.title" message="Mentions légales (LCEN)" />;
-    case "terms":
-      return <Trans id="site.legal.cgu.title" message="Conditions Générales d'Utilisation & de Vente" />;
-    case "privacy":
-      return <Trans id="site.legal.rgpd.title" message="Politique de Confidentialité RGPD" />;
-    case "liability":
-      return <Trans id="site.legal.liability.title" message="Clause de Responsabilité Technique Ingénieur" />;
-  }
+function buildSections(): { id: string; label: string }[] {
+  return [
+    { id: sectionHash("notices"), label: i18n._({ id: "site.legal.nav.editeur", message: "Mentions légales (LCEN)" }) },
+    { id: sectionHash("terms"), label: i18n._({ id: "site.legal.nav.cgu", message: "CGU & CGV" }) },
+    { id: sectionHash("privacy"), label: i18n._({ id: "site.legal.nav.rgpd", message: "Confidentialité RGPD" }) },
+    {
+      id: sectionHash("liability"),
+      label: i18n._({ id: "site.legal.nav.liability", message: "Responsabilité de l'ingénieur" }),
+    },
+  ];
 }
 
 export default function LegalPage(): React.ReactElement {
-  const locale: SiteLocale = currentSiteLocale();
+  const locale = currentSiteLocale();
   const home = locale === "fr" ? "/" : `/${locale}`;
-  const nav = SECTION_META.map((s) => ({ id: sectionHash(s.key), label: navLabel(s.key) }));
   return (
     <I18nProvider i18n={siteI18n}>
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-8 md:grid-cols-[220px_1fr]">
-          {/* Desktop sticky ToC (anchor-synced with the footer links). */}
-          <nav
-            className="top-20 hidden self-start md:sticky md:block"
-            aria-label={i18n._({ id: "site.legal.nav.aria", message: "Sections légales" })}
-          >
-            <p className="font-data mb-2 text-[11px] text-ink-muted">
-              <Trans id="site.legal.nav.title" message="Sur cette page" />
-            </p>
-            <ul className="space-y-1">
-              {nav.map((section) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      window.history.replaceState(null, "", `#${section.id}`);
-                      document.getElementById(section.id)?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    className="block rounded px-2 py-1 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
-                  >
-                    {section.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a href={home} onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.assign(home); }} className="mt-4 block rounded px-2 py-1 text-[13px] text-accent hover:bg-accent-tint">
-              <Trans id="site.legal.nav.backHome" message="← Retour à l'accueil" />
-            </a>
-            <a
-              href={docsHref("/")}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1 block rounded px-2 py-1 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
-            >
-              <Trans id="site.header.nav.docs" message="Documentation" /> <span aria-hidden>↗</span>
-            </a>
-          </nav>
-
-          <div className="max-w-[72ch] space-y-8">
-            <header className="rounded-lg border border-hairline bg-panel p-5 sm:p-6">
-              <span className="font-data inline-flex items-center rounded-xs border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
-                <Trans id="site.legal.eyebrow" message="Cadre juridique · local-first" />
-              </span>
-              <h1 className="text-balance mt-3 text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
-                <Trans id="site.legal.h1" message="Informations légales & confidentialité" />
-              </h1>
-              <p className="mt-2 text-[14px] leading-6 text-ink-secondary">
-                <Trans
-                  id="site.legal.intro"
-                  message="RDM Studio est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition unique, gratuite et open source, et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
-                />
-              </p>
-            </header>
-
-            {/* Mobile jumpable ToC — horizontal scroll pills (hidden on desktop). */}
-            <nav
-              className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden"
-              aria-label={i18n._({ id: "site.legal.nav.aria", message: "Sections légales" })}
-            >
-              {nav.map((section) => (
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="grid gap-8 md:grid-cols-[220px_1fr]">
+        {/* Section nav (anchor-synced with the footer links). */}
+        <nav
+          className="top-20 hidden self-start md:sticky md:block"
+          aria-label={i18n._({ id: "site.legal.nav.aria", message: "Sections légales" })}
+        >
+          <p className="font-data mb-2 text-[11px] text-ink-muted">
+            <Trans id="site.legal.nav.title" message="Sur cette page" />
+          </p>
+          <ul className="space-y-1">
+            {buildSections().map((section) => (
+              <li key={section.id}>
                 <a
-                  key={section.id}
                   href={`#${section.id}`}
                   onClick={(e) => {
                     e.preventDefault();
@@ -149,15 +62,45 @@ export default function LegalPage(): React.ReactElement {
                     window.history.replaceState(null, "", `#${section.id}`);
                     document.getElementById(section.id)?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="font-data shrink-0 rounded-sm border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
+                  className="block rounded px-2 py-1 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
                 >
                   {section.label}
                 </a>
-              ))}
-            </nav>
+              </li>
+            ))}
+          </ul>
+          <a href={home} onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.assign(home); }} className="mt-4 block rounded px-2 py-1 text-[13px] text-accent hover:bg-accent-tint">
+            <Trans id="site.legal.nav.backHome" message="← Retour à l'accueil" />
+          </a>
+          <a
+            href={docsHref("/")}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 block rounded px-2 py-1 text-[13px] text-ink-secondary hover:bg-accent-tint hover:text-accent"
+          >
+            <Trans id="site.header.nav.docs" message="Documentation" /> <span aria-hidden>↗</span>
+          </a>
+        </nav>
 
-            {/* Mentions légales (LCEN art. 6 III 1°). */}
-            <LegalCard sectionKey="notices">
+        <div className="max-w-[72ch] space-y-10">
+          <header>
+            <h1 className="text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
+              <Trans id="site.legal.h1" message="Informations légales & confidentialité" />
+            </h1>
+            <p className="mt-2 text-[14px] leading-6 text-ink-secondary">
+              <Trans
+                id="site.legal.intro"
+                message="RDM Studio est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition unique, gratuite et open source, et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
+              />
+            </p>
+          </header>
+
+          {/* Mentions légales (LCEN art. 6 III 1°). */}
+          <section id={sectionHash("notices")} className="scroll-mt-20">
+            <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
+              <Trans id="site.legal.editeur.title" message="Mentions légales (LCEN)" />
+            </h2>
+            <div className="mt-3 space-y-3 text-[14px] leading-6 text-ink-secondary">
               <p>
                 <Trans
                   id="site.legal.editeur.p1"
@@ -176,10 +119,15 @@ export default function LegalPage(): React.ReactElement {
                   message="Signalement d'un contenu illicite : un courrier électronique de contact sera publié sur la présente page ; les demandes reçoivent une réponse dans un délai raisonnable conformément à la LCEN."
                 />
               </p>
-            </LegalCard>
+            </div>
+          </section>
 
-            {/* CGU / CGV. */}
-            <LegalCard sectionKey="terms">
+          {/* CGU / CGV. */}
+          <section id={sectionHash("terms")} className="scroll-mt-20">
+            <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
+              <Trans id="site.legal.cgu.title" message="Conditions Générales d'Utilisation & de Vente" />
+            </h2>
+            <div className="mt-3 space-y-3 text-[14px] leading-6 text-ink-secondary">
               <p>
                 <Trans
                   id="site.legal.cgu.p1"
@@ -204,10 +152,15 @@ export default function LegalPage(): React.ReactElement {
                   message="Disponibilité. Le service étant local-first, aucune disponibilité serveur n'est requise pour calculer : les mises à jour, la documentation et le support sont les seuls services en ligne. L'éditeur s'engage à publier chaque version avec son journal de modifications et ses 49 benchmarks de validation."
                 />
               </p>
-            </LegalCard>
+            </div>
+          </section>
 
-            {/* RGPD — the zero-cloud stance IS the policy. */}
-            <LegalCard sectionKey="privacy">
+          {/* RGPD — the zero-cloud stance IS the policy. */}
+          <section id={sectionHash("privacy")} className="scroll-mt-20">
+            <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
+              <Trans id="site.legal.rgpd.title" message="Politique de Confidentialité RGPD" />
+            </h2>
+            <div className="mt-3 space-y-3 text-[14px] leading-6 text-ink-secondary">
               <p>
                 <Trans
                   id="site.legal.rgpd.p1"
@@ -232,10 +185,18 @@ export default function LegalPage(): React.ReactElement {
                   message="Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
                 />
               </p>
-            </LegalCard>
+            </div>
+          </section>
 
-            {/* Engineer responsibility clause. */}
-            <LegalCard sectionKey="liability">
+          {/* Engineer responsibility clause. */}
+          <section id={sectionHash("liability")} className="scroll-mt-20">
+            <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
+              <Trans
+                id="site.legal.liability.title"
+                message="Clause de Responsabilité Technique Ingénieur"
+              />
+            </h2>
+            <div className="mt-3 space-y-3 text-[14px] leading-6 text-ink-secondary">
               <p>
                 <Trans
                   id="site.legal.liability.p1"
@@ -254,38 +215,15 @@ export default function LegalPage(): React.ReactElement {
                   message="Périmètre normatif & plafond. Le contrôle des paramètres d'Annexe Nationale (EN 1990 à EN 1998) incombe exclusivement à l'ingénieur signataire. La responsabilité financière cumulée de l'éditeur est plafonnée au montant hors taxes des redevances perçues au cours des douze (12) derniers mois."
                 />
               </p>
-            </LegalCard>
+            </div>
+          </section>
 
-            <p className="font-data border-t border-hairline pt-4 text-[11px] text-ink-muted">
-              <Trans id="site.legal.updated" message="Dernière mise à jour : novembre 2026 — v2.7.0." />
-            </p>
-          </div>
+          <p className="font-data border-t border-hairline pt-4 text-[11px] text-ink-muted">
+            <Trans id="site.legal.updated" message="Dernière mise à jour : novembre 2026 — v2.7.0." />
+          </p>
         </div>
       </div>
+    </div>
     </I18nProvider>
-  );
-}
-
-/** A structured Swiss Metrology legal card — icon badge + clause pill header. */
-function LegalCard({ sectionKey, children }: { sectionKey: LegalSectionKey; children: ReactNode }) {
-  const meta = SECTION_META.find((s) => s.key === sectionKey);
-  const Icon = meta ? meta.icon : FileText;
-  return (
-    <section id={sectionHash(sectionKey)} className="scroll-mt-20 rounded-lg border border-hairline bg-panel p-4 sm:p-5">
-      <div className="flex items-center gap-3 border-b border-hairline pb-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-accent-tint text-accent">
-          <Icon size={18} />
-        </span>
-        <div className="min-w-0">
-          <span className="font-data block text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-            {clauseLabel(sectionKey)}
-          </span>
-          <h2 className="text-[18px] font-semibold leading-6 text-ink-primary">
-            {sectionTitle(sectionKey)}
-          </h2>
-        </div>
-      </div>
-      <div className="mt-3 space-y-3 text-[14px] leading-6 text-ink-secondary">{children}</div>
-    </section>
   );
 }

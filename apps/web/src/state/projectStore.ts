@@ -14,7 +14,6 @@ import {
   addBeamPatch,
   addLoadPatch,
   addSupportPatch,
-  deleteLoadPatch,
   deleteSupportPatch,
   emitStorePatch,
   moveNodePatch,
@@ -1306,18 +1305,20 @@ export const useProjectStore = create<ProjectState>()(
           return { project: result.project };
         }),
       removeLoad: (index) => {
-        // M19.11: loads are append-only in the store, so the store index
-        // IS the handle's arena id (`DeleteLoad`).
-        void emitStorePatch(deleteLoadPatch(index));
-        set((st) => ({
-          project: {
+        // M19.11/M22-audit: the handle arena id equals the store index while
+        // loads are append-only, but a delete SHIFTS every later load down —
+        // so a subsequent `removeLoad(j)` would delete the wrong arena id.
+        // Rebuild the handle from the post-delete canonical project so the
+        // arena stays aligned with the store (exact, idempotent re-open).
+        set((st) => {
+          const loads = st.project.structure.loads.filter((_, i) => i !== index);
+          const project = {
             ...st.project,
-            structure: {
-              ...st.project.structure,
-              loads: st.project.structure.loads.filter((_, i) => i !== index),
-            },
-          },
-        }));
+            structure: { ...st.project.structure, loads },
+          };
+          void resyncHandleAfterHistory(JSON.stringify(project));
+          return { project };
+        });
       },
       toggleSelfWeight: () =>
         set((st) => ({
@@ -1498,12 +1499,34 @@ useProjectStore.subscribe((state) => {
  * not complete before the page unloads; localStorage is synchronous. */
 const LS_SNAPSHOT_KEY = "rdm-studio-project-snapshot";
 
-function snapshotToLocalStorage(): void {
+/** M22-audit: leading+trailing 300 ms throttle — a 60 fps drag must not
+ * synchronously `JSON.stringify` a multi-MB project every frame. The first
+ * write is immediate; bursts coalesce onto a single trailing write. */
+let snapshotTimer: ReturnType<typeof setTimeout> | undefined;
+let lastSnapshotAt = 0;
+
+function writeSnapshot(): void {
   try {
     const project = useProjectStore.getState().project;
     window.localStorage.setItem(LS_SNAPSHOT_KEY, JSON.stringify(envelope(project)));
   } catch {
     // Quota errors are non-fatal: idb-keyval remains the primary store.
+  }
+}
+
+function snapshotToLocalStorage(): void {
+  const elapsed = Date.now() - lastSnapshotAt;
+  if (elapsed >= 300) {
+    lastSnapshotAt = Date.now();
+    writeSnapshot();
+    return;
+  }
+  if (snapshotTimer === undefined) {
+    snapshotTimer = setTimeout(() => {
+      snapshotTimer = undefined;
+      lastSnapshotAt = Date.now();
+      writeSnapshot();
+    }, 300 - elapsed);
   }
 }
 
@@ -1513,7 +1536,12 @@ function flushPersist(): void {
     clearTimeout(persistTimer);
     persistTimer = undefined;
   }
-  snapshotToLocalStorage();
+  if (snapshotTimer !== undefined) {
+    clearTimeout(snapshotTimer);
+    snapshotTimer = undefined;
+  }
+  lastSnapshotAt = Date.now();
+  writeSnapshot();
   idbSet(IDB_KEY, envelope(useProjectStore.getState().project)).catch(reportPersistError);
 }
 if (typeof window !== "undefined") {

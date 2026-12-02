@@ -399,8 +399,7 @@ mod tests {
             assert_ne!(
                 kind,
                 ApiFaultKind::Internal,
-                "SolveError {:?} collapsed to Internal",
-                err
+                "SolveError {err:?} collapsed to Internal"
             );
         }
         let load_errors = [
@@ -410,7 +409,7 @@ mod tests {
         ];
         for err in &load_errors {
             let kind = ApiFaultKind::from(err.fault_kind());
-            assert_ne!(kind, ApiFaultKind::Internal, "{:?}", err);
+            assert_ne!(kind, ApiFaultKind::Internal, "{err:?}");
         }
     }
 

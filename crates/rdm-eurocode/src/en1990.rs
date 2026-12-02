@@ -248,8 +248,8 @@ pub fn build_combinations_v2(
         }
         out.push(("ULS".to_owned(), format!("6.10b: {}", label_of(&wb)), wb));
     }
-    // SLS characteristic / frequent / quasi-permanent (one family).
-    if let Some(lead) = variables.first() {
+    // SLS characteristic (6.14b) & frequent (6.15b): every variable leads in turn.
+    for lead in &variables {
         let mut wc: Vec<(String, f64)> = permanents.iter().map(|c| (c.code.clone(), 1.0)).collect();
         wc.push((lead.code.clone(), 1.0));
         for other in &variables {
@@ -266,6 +266,8 @@ pub fn build_combinations_v2(
             }
         }
         out.push(("SLS".to_owned(), format!("frequent {}", label_of(&wf)), wf));
+    }
+    if !variables.is_empty() {
         let mut wq: Vec<(String, f64)> = permanents.iter().map(|c| (c.code.clone(), 1.0)).collect();
         for c in &variables {
             wq.push((c.code.clone(), c.psi2));
@@ -293,6 +295,13 @@ pub fn pattern_live_loads(n_spans: usize) -> Vec<Vec<f64>> {
             .map(|i| if (i + offset) % 2 == 0 { 1.0 } else { 0.0 })
             .collect();
         patterns.push(alternating);
+    }
+    // Annex AB.2(1)B b): any two adjacent spans loaded for hogging moments.
+    for i in 0..n_spans.saturating_sub(1) {
+        let mut pair = vec![0.0; n_spans];
+        pair[i] = 1.0;
+        pair[i + 1] = 1.0;
+        patterns.push(pair);
     }
     patterns
 }

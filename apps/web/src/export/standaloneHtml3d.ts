@@ -79,7 +79,7 @@ export function buildStandaloneHtml3d(project: ProjectData, report: SolveReport 
 </style>
 </head>
 <body>
-<header><h1>RDM Studio — ${safeName}</h1><span>Rapport 3D autonome — ${esc(statusLabel)}</span></header>
+<header><h1>RDM Studio — ${safeName}</h1><span>Rapport 3D autonome — ${escapeHtml(statusLabel)}</span></header>
 <div id="scene"></div>
 <div id="legend">η (ELU)<div id="bar"></div><span>0.00</span> — <span>1.25</span></div>
 <div id="hint">Glisser: orbite · Molette: zoom · Clic droit: pan</div>

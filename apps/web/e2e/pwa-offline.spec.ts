@@ -53,9 +53,9 @@ test("offline reload serves the precached app shell", async ({ page, context, br
   await page.evaluate(() => navigator.serviceWorker.ready);
 
   await context.setOffline(true);
-  await page.reload({ waitUntil: "domcontentloaded" }).catch(() =>
-    page.reload({ waitUntil: "domcontentloaded" }).catch(() => undefined),
-  );
+  await page
+    .reload({ waitUntil: "domcontentloaded" })
+    .catch(() => page.reload({ waitUntil: "domcontentloaded" }).catch(() => undefined));
   await expect(page.getByRole("heading", { name: "Charges" })).toBeVisible({
     timeout: 15_000,
   });

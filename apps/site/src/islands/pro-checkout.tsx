@@ -60,9 +60,9 @@ export default function ProCheckoutIsland({
         {checkoutSuccess ? (
           <div
             data-testid="checkout-success-banner"
-            className="flex items-start gap-2 rounded-md border border-emerald-600/30 bg-emerald-50/80 p-3 text-[12px] text-emerald-900"
+            className="flex items-start gap-2 rounded-md border border-[var(--color-pass-border)] bg-[var(--color-pass-bg)] p-3 text-[12px] text-[var(--color-pass-text)]"
           >
-            <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden />
+            <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--color-pass-text)]" aria-hidden />
             <span>
               <Trans
                 id="site.landing.branding.checkoutSuccess"

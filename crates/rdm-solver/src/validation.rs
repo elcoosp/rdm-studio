@@ -1031,7 +1031,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             let rho = rdm_eurocode::class4_reduction(modulus, fy, 0.4, 0.005);
             let expected = 0.2_f64.max(
                 ((1.0
-                    - 0.05
+                    - 0.22
                         / (fy
                             / (std::f64::consts::PI.powi(2)
                                 * modulus

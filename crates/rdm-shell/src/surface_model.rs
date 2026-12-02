@@ -390,19 +390,33 @@ pub fn mesh_surface(surface: &Surface) -> Result<MeshedSurface, String> {
         // carves the openings, instead of filling them.
         let region = rdm_mesh::MeshRegion {
             outer: surface.polygon.iter().map(|p| [p[0], p[1]]).collect(),
-            holes: surface.holes.iter()
-                .map(|h| h.iter().map(|p| [p[0], p[1]]).collect()).collect(),
+            holes: surface
+                .holes
+                .iter()
+                .map(|h| h.iter().map(|p| [p[0], p[1]]).collect())
+                .collect(),
         };
-        let mesh = rdm_mesh::triangulate(&region,
-            &rdm_mesh::MeshParams { h_max: h, seed_margin_ratio: 0.45, h_refine: None })
-            .map_err(|e| e.to_string())?;
+        let mesh = rdm_mesh::triangulate(
+            &region,
+            &rdm_mesh::MeshParams {
+                h_max: h,
+                seed_margin_ratio: 0.45,
+                h_refine: None,
+            },
+        )
+        .map_err(|e| e.to_string())?;
         let nodes: Vec<[f64; 3]> = mesh.vertices.iter().map(|v| [v[0], v[1], 0.0]).collect();
         let tris = mesh.triangles;
         for t in &tris {
             let pts = [nodes[t[0]], nodes[t[1]], nodes[t[2]]];
             record_quality(&mut quality, &pts);
         }
-        return Ok(MeshedSurface { nodes, quads: Vec::new(), tris, quality });
+        return Ok(MeshedSurface {
+            nodes,
+            quads: Vec::new(),
+            tris,
+            quality,
+        });
     }
     if surface.polygon.len() == 4 {
         // The grid requires the vertices in ring order; use as given (the
@@ -948,7 +962,7 @@ pub fn distribute_to_beams(q: f64, lx: f64, ly: f64, span: SlabSpan) -> Vec<Beam
             // triangle decomposition: the long edges carry trapezoids with
             // the peak at the middle and zero for the end
             // (lx−ly)/2 portions; the short edges carry triangles.
-            let (l_long, l_short) = if lx >= ly { (lx, ly) } else { (ly, lx) };
+            let (_l_long, l_short) = if lx >= ly { (lx, ly) } else { (ly, lx) };
             let is_x_long = lx >= ly;
             let peak = q * l_short / 2.0;
             let mut loads = Vec::with_capacity(4);
@@ -959,24 +973,64 @@ pub fn distribute_to_beams(q: f64, lx: f64, ly: f64, span: SlabSpan) -> Vec<Beam
                 // the tributary area divided by the edge length; the
                 // triangular short edges carry the peak/2 intensity.
                 for edge in [0usize, 2] {
-                    loads.push(BeamLineLoad { edge, q_start: 0.0, q_end: peak });
-                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: peak });
-                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: 0.0 });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: 0.0,
+                        q_end: peak,
+                    });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: peak,
+                        q_end: peak,
+                    });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: peak,
+                        q_end: 0.0,
+                    });
                 }
                 for edge in [1usize, 3] {
-                    loads.push(BeamLineLoad { edge, q_start: 0.0, q_end: peak });
-                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: 0.0 });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: 0.0,
+                        q_end: peak,
+                    });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: peak,
+                        q_end: 0.0,
+                    });
                 }
             } else {
                 // Mirror for ly > lx: long edges are 1 and 3, short edges are 0 and 2.
                 for edge in [1usize, 3] {
-                    loads.push(BeamLineLoad { edge, q_start: 0.0, q_end: peak });
-                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: peak });
-                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: 0.0 });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: 0.0,
+                        q_end: peak,
+                    });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: peak,
+                        q_end: peak,
+                    });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: peak,
+                        q_end: 0.0,
+                    });
                 }
                 for edge in [0usize, 2] {
-                    loads.push(BeamLineLoad { edge, q_start: 0.0, q_end: peak });
-                    loads.push(BeamLineLoad { edge, q_start: peak, q_end: 0.0 });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: 0.0,
+                        q_end: peak,
+                    });
+                    loads.push(BeamLineLoad {
+                        edge,
+                        q_start: peak,
+                        q_end: 0.0,
+                    });
                 }
             }
             loads

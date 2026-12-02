@@ -542,8 +542,13 @@ function ResultsPage() {
     const colorRatios = new Map<number, number>();
     if (uls !== undefined) {
       const maxSvm = Math.max(...uls.beams.map((b) => b.max_sigma_vm), 1e-9);
-      const fy = 235e6;
+      const beamMatMap = new Map(project.structure.beams.map((bm) => [bm.id, bm.material_id]));
       for (const b of uls.beams) {
+        const matId = beamMatMap.get(b.beam_id);
+        const fy =
+          (matId !== undefined
+            ? (project.structure.materials[matId] as { fy?: number } | undefined)?.fy
+            : undefined) ?? 235e6;
         const ratio =
           scaleMode === "ec3"
             ? Math.min(1, b.utilization / 1.25)
@@ -1662,7 +1667,13 @@ function DockedInspector({
     },
     [sectionProps],
   );
-  const fyPa = 235e6;
+  const cutBeam = project.structure.beams.find((b) => b.id === beamId);
+  const cutMatFy =
+    cutBeam !== undefined
+      ? (project.structure.materials[cutBeam.material_id] as { fy?: number } | undefined)?.fy
+      : undefined;
+  const fyPa = cutMatFy ?? 235e6;
+  const fyMpaLabel = Math.round(fyPa / 1e6);
   // Live cursor force readouts: linear interpolation across the samples.
   const cursorForces = useMemo(() => {
     if (forces === null || forces.length === 0) {
@@ -1840,6 +1851,7 @@ function DockedInspector({
         _onBeamChange={onBeamChange}
         onStationChange={onStationChange}
         beams={beams}
+        fyMpa={fyMpaLabel}
         scaleMode={scaleMode}
         onScaleModeChange={onScaleModeChange}
         slsLabel={slsLabel}
@@ -2008,6 +2020,7 @@ function SectionCutCard({
   _onBeamChange,
   onStationChange,
   beams,
+  fyMpa = 235,
   scaleMode,
   onScaleModeChange,
   slsLabel,
@@ -2029,6 +2042,7 @@ function SectionCutCard({
   _onBeamChange: (id: number) => void;
   onStationChange: (ratio: number) => void;
   beams: { id: number; section_id: string }[];
+  fyMpa?: number;
   scaleMode: "ec3" | "svm" | "auto";
   /** v2.3.0: the thermal-scale toggle writes back to the parent's
       `?scale=` search param, so the section readout and the 3D thermal
@@ -2144,7 +2158,7 @@ function SectionCutCard({
           value={scaleMode === "svm" ? "fy" : "max"}
           onValueChange={(next) => onScaleModeChange(next === "fy" ? "svm" : "auto")}
           options={[
-            { value: "fy", label: "0 → fy (235)", testId: "scale-fy" },
+            { value: "fy", label: `0 → fy (${fyMpa})`, testId: "scale-fy" },
             { value: "max", label: "Max", testId: "scale-max" },
           ]}
           className="ml-auto"

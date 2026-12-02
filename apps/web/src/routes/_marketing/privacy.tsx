@@ -92,7 +92,7 @@ function PrivacyPage() {
         </nav>
 
         <article className="min-w-0 max-w-[75ch]">
-          <p className="font-data text-[11px] uppercase tracking-wider text-ink-muted">
+          <p className="font-data text-[11px] text-ink-muted">
             <Trans>Confidentialité</Trans>
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink-primary">

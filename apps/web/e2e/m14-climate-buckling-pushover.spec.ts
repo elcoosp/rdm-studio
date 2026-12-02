@@ -28,9 +28,7 @@ test("M14.1 EN 1991 wind & snow generator produces and injects W/S loads", async
   // load the 18 m portal frame first — the default «Poutre démo» is a
   // horizontal 2-span beam with 0 vertical columns and 0 pitched slopes.
   await page.goto("/geometry?template=portal-frame");
-  await expect(page.getByTestId(TEST_IDS.projectTitle)).toContainText(/Portique/, {
-    timeout: 15_000,
-  });
+  await expect(page.getByTestId(TEST_IDS.projectTitle)).toContainText(/Portique/, { timeout: 15_000 });
   await page.goto("/loads");
   await expect(page.getByTestId(TEST_IDS.caseTabs)).toBeVisible({ timeout: 20_000 });
   await page.getByTestId(TEST_IDS.openClimaticLoads).click();
@@ -43,9 +41,7 @@ test("M14.1 EN 1991 wind & snow generator produces and injects W/S loads", async
   // Live EN 1991-1-3 preview: s = μ1·Ce·Ct·sk = 0.8·650 = 520 Pa = 0,52 kN/m².
   await expect(modal.getByTestId(TEST_IDS.climaticS)).toContainText("0,52");
   // Generated line loads preview table (walls D/E + roof zones + snow).
-  await expect(
-    modal.getByTestId(TEST_IDS.climaticLoadsTable).locator("tbody tr").first(),
-  ).toBeVisible();
+  await expect(modal.getByTestId(TEST_IDS.climaticLoadsTable).locator("tbody tr").first()).toBeVisible();
   // 1-click injection replaces the previous climatic loads.
   await page.getByTestId(TEST_IDS.climaticInject).click();
   await expect(page.getByTestId(TEST_IDS.climaticLoadsModal)).toHaveCount(0);
@@ -53,9 +49,7 @@ test("M14.1 EN 1991 wind & snow generator produces and injects W/S loads", async
 
 test("M14.2 auto-buckling αcr classifies the frame and applies (ky, kz)", async ({ page }) => {
   await page.goto("/geometry?template=portal-frame");
-  await expect(page.getByTestId(TEST_IDS.projectTitle)).toContainText(/Portique/, {
-    timeout: 15_000,
-  });
+  await expect(page.getByTestId(TEST_IDS.projectTitle)).toContainText(/Portique/, { timeout: 15_000 });
   await page.goto("/results");
   await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible({ timeout: 20_000 });
   await page.getByTestId(TEST_IDS.railTabAdvanced).click();
@@ -71,9 +65,7 @@ test("M14.2 auto-buckling αcr classifies the frame and applies (ky, kz)", async
 
 test("M14.3 plastic pushover renders the capacity curve and hinge table", async ({ page }) => {
   await page.goto("/geometry?template=portal-frame");
-  await expect(page.getByTestId(TEST_IDS.projectTitle)).toContainText(/Portique/, {
-    timeout: 15_000,
-  });
+  await expect(page.getByTestId(TEST_IDS.projectTitle)).toContainText(/Portique/, { timeout: 15_000 });
   await page.goto("/results");
   await expect(page.getByTestId(TEST_IDS.combinationSelector)).toBeVisible({ timeout: 20_000 });
   await page.getByTestId(TEST_IDS.railTabAdvanced).click();

@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
+import { Textarea } from "@rdm-studio/ui/primitives";
 import { useProjectStore } from "@/state/projectStore";
 import { useSelectedIds, useViewportParams } from "@/hooks/useStudioQuery";
 import { feaClient } from "@/wasmBridge/workerClient";
@@ -238,9 +239,9 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
 
         {/* Composer. */}
         <div className="mb-3">
-          <textarea
+          <Textarea
             data-testid="review-comment-input"
-            className="font-data min-h-16 w-full rounded-sm border border-hairline bg-panel p-2 text-[12px] text-ink-primary focus-visible:outline-2 focus-visible:outline-accent-ring"
+            className="min-h-16 p-2"
             placeholder={t`Commentaire (signé Ed25519, ancré au modèle)…`}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -322,8 +323,8 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
                       verdict.ok && sameModel
                         ? "border-pass/40 bg-pass/10 text-pass-text"
                         : verdict.ok
-                          ? "border-amber-500/50 bg-amber-500/10 text-amber-700"
-                          : "border-red-600/50 bg-red-600/10 text-red-700"
+                          ? "border-warn-border bg-warn-bg text-warn-text"
+                          : "border-fail-border bg-fail-bg text-fail-text"
                     }`}
                   >
                     {verdict.ok

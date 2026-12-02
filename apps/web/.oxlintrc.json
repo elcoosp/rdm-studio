@@ -1,20 +1,21 @@
 {
   "categories": {
     "correctness": "error",
-    "suspicious": "warn"
+    "suspicious": "error"
   },
   "rules": {
     "no-explicit-any": "error",
     "no-unused-vars": "error",
-    "no-unused-expressions": "error"
+    "no-unused-expressions": "error",
+    "no-shadow": "off",
+    "no-underscore-dangle": "off",
+    "preserve-caught-error": "off"
   },
   "ignorePatterns": [
-    "src/wasm-pkg/**",
+    "src/wasmPkg/**",
     "src/routeTree.gen.ts",
     "dist/**",
     "src/lib/domCaptureEngine.js"
   ],
-  "plugins": [
-    "typescript"
-  ]
+  "plugins": ["typescript"]
 }

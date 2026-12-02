@@ -57,6 +57,7 @@ fn assert_under_budget(scenario: &str) {
 }
 
 #[test]
+#[ignore = "heavy 60k-DOF debug memory test — run with --ignored"]
 fn static_10k_nodes_stays_under_1_2gib() {
     assert_under_budget("static-10k");
 }

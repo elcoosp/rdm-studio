@@ -141,6 +141,12 @@ pub fn validity_violations(input: &RhsJointInput) -> Vec<ValidityViolation> {
             reason: format!("b1/t1 = {b1t1:.1} > 35 (Tableau 7.1)"),
         });
     }
+    if input.theta1 < 30.0_f64.to_radians() - 1e-6 {
+        v.push(ValidityViolation {
+            parameter: "theta1".to_owned(),
+            reason: format!("theta1 = {:.1}° < 30° (Tableau 7.1)", input.theta1.to_degrees()),
+        });
+    }
     v
 }
 

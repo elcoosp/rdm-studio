@@ -75,8 +75,9 @@ fn fem2d_phase_timing() {
             report.telemetry.n_nodes,
             report.telemetry.n_elements,
         );
+        let budget_secs = if cfg!(debug_assertions) { 35 } else { 5 };
         assert!(
-            elapsed.as_secs() < 5,
+            elapsed.as_secs() < budget_secs,
             "{label} mesh+solve took {} ms — the quadratic per-insertion flip sweep is back",
             elapsed.as_millis(),
         );

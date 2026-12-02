@@ -103,12 +103,13 @@ fn consistent_mass_local(
     // mass: translations ρAL/420·[[156,54],[54,156]] (NO inertia),
     // couplings ρAIL²/420·[[22L,−13L],[13L,−22L]], rotary ρAIL³/420.
     let translational = rho * a * length / 420.0;
-    for (t1, t2, r1, r2, inertia) in [
-        (2usize, 8usize, 4usize, 10usize, iy),
-        (1usize, 7usize, 5usize, 11usize, iz),
+    let _ = (iy, iz);
+    let coupling = translational * length;
+    let rotary = coupling * length;
+    for (t1, t2, r1, r2) in [
+        (2usize, 8usize, 4usize, 10usize),
+        (1usize, 7usize, 5usize, 11usize),
     ] {
-        let coupling = translational * inertia * length;
-        let rotary = coupling * length;
         m[(t1, t1)] = 156.0 * translational;
         m[(t2, t2)] = 156.0 * translational;
         m[(t1, t2)] = 54.0 * translational;
@@ -120,7 +121,7 @@ fn consistent_mass_local(
         m[(t2, r1)] = 13.0 * coupling;
         m[(r1, t2)] = 13.0 * coupling;
         m[(t2, r2)] = -22.0 * coupling;
-        m[(r2, r2)] = -22.0 * coupling;
+        m[(r2, t2)] = -22.0 * coupling;
         m[(r1, r1)] = 4.0 * rotary;
         m[(r2, r2)] = 4.0 * rotary;
         m[(r1, r2)] = -3.0 * rotary;

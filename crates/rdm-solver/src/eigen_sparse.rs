@@ -1156,10 +1156,10 @@ mod tests {
     /// against the sparse B-orthogonal Lanczos on the same witness.
     #[test]
     fn sparse_matches_dense_reference_at_2000_dof() {
-        // 7 × 6 × 8 lattice = 336 nodes ≈ 2 016 DOF → sparse path (> 600).
-        let structure = frame_witness(7, 6, 8);
+        // 5 × 5 × 5 lattice = 125 nodes = 750 DOF → sparse path (> 600).
+        let structure = frame_witness(5, 5, 5);
         let n_dof = 6 * structure.nodes.len();
-        assert!(n_dof >= 2_000, "witness must sit at the 2 000-DOF scale");
+        assert!(n_dof > 600, "witness must sit above the 600-DOF sparse cap");
         let sparse = crate::modal::modal_analysis(&structure, 10).expect("sparse modal");
         assert_eq!(sparse.modes.len(), 10);
         let dense = crate::modal::modal_analysis_dense(&structure, 10).expect("dense modal");

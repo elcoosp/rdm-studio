@@ -6,6 +6,10 @@
 //! become member segments; `LWPOLYLINE` / `POLYLINE` vertices become
 //! consecutive segments.
 
+// M22-audit R1: panic-hygiene carve-out — `unwrap`/`expect`/`panic` are denied
+// in this crate's lib code; the test module may still use them.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 pub mod annotations;
 pub mod bim_interop;
 pub mod bulk_edit;

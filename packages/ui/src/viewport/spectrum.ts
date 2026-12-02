@@ -14,12 +14,12 @@ export interface SpectrumColor {
 
 /** Tier stops at ratios: 0.0, 0.2, 0.5, 0.8, 1.0, 1.25 */
 const TIER_STOPS: Array<{ ratio: number; color: SpectrumColor }> = [
-  { ratio: 0.0, color: { r: 29, g: 78, b: 216, hex: "#1D4ED8", css: "rgb(29,78,216)" } },    // Tier 1: Cobalt
-  { ratio: 0.2, color: { r: 6, g: 182, b: 212, hex: "#06B6D4", css: "rgb(6,182,212)" } },   // Tier 2: Cyan
+  { ratio: 0.0, color: { r: 29, g: 78, b: 216, hex: "#1D4ED8", css: "rgb(29,78,216)" } }, // Tier 1: Cobalt
+  { ratio: 0.2, color: { r: 6, g: 182, b: 212, hex: "#06B6D4", css: "rgb(6,182,212)" } }, // Tier 2: Cyan
   { ratio: 0.5, color: { r: 16, g: 185, b: 129, hex: "#10B981", css: "rgb(16,185,129)" } }, // Tier 3: Emerald
   { ratio: 0.8, color: { r: 245, g: 158, b: 11, hex: "#F59E0B", css: "rgb(245,158,11)" } }, // Tier 4: Amber
-  { ratio: 1.0, color: { r: 220, g: 38, b: 38, hex: "#DC2626", css: "rgb(220,38,38)" } },   // Tier 5: Crimson
-  { ratio: 1.25, color: { r: 180, g: 0, b: 0, hex: "#B40000", css: "rgb(180,0,0)" } },      // Beyond yield
+  { ratio: 1.0, color: { r: 220, g: 38, b: 38, hex: "#DC2626", css: "rgb(220,38,38)" } }, // Tier 5: Crimson
+  { ratio: 1.25, color: { r: 180, g: 0, b: 0, hex: "#B40000", css: "rgb(180,0,0)" } }, // Beyond yield
 ];
 
 /**

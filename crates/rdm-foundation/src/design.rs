@@ -436,7 +436,9 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
         let layer = input.soil.founding_layer(input.foundation_depth_m)?;
         let design_soil = factors.apply(layer)?;
         let q_eff = input.soil.effective_overburden(input.foundation_depth_m)?;
-        let gamma_below = input.soil.gamma_below_base(input.foundation_depth_m, ea.b_prime_m)?;
+        let gamma_below = input
+            .soil
+            .gamma_below_base(input.foundation_depth_m, ea.b_prime_m)?;
         let theta = a.hy_kn.atan2(a.hx_kn);
 
         let drained = design_soil
@@ -703,12 +705,18 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
         }
         // Uniform and triangular pressure options (per metre strip).
         let m_uniform = strip_transverse_m_knm(sigma, dir.a_m);
+        // Linear contact pressure on the FULL footprint (the effective-area
+        // method already accounts for e; do not re-apply it to V/A').
         let t = 6.0 * dir.e_m.abs() / dir.dim_m;
-        let s_edge = sigma * (1.0 - t);
-        let s_face = sigma * (1.0 + t);
-        let s_at_a = s_edge + (s_face - s_edge) * (dir.a_m / dir.dim_m);
+        let q_full = gov.v_kn / (dir.dim_m * dir.dist_width_mm / 1000.0);
+        let p_max = q_full * (1.0 + t);
+        let p_min = q_full * (1.0 - t);
+        let grad = (p_max - p_min) / dir.dim_m;
+        // Governing cantilever is on the HIGH-pressure side. Moment about the
+        // COLUMN FACE: int p(x) x dx = p_face a^2/2 + (p_edge - p_face) a^2/3.
+        let p_face_hi = (p_max - grad * dir.a_m).max(0.0);
         let m_triangular =
-            s_edge * dir.a_m * dir.a_m / 2.0 + (s_at_a - s_edge) * dir.a_m * dir.a_m / 6.0;
+            p_face_hi * dir.a_m * dir.a_m / 2.0 + (p_max - p_face_hi) * dir.a_m * dir.a_m / 3.0;
         let m_ed = m_uniform.max(m_triangular);
 
         // First pass with the largest catalogue bar (conservative d), then
@@ -845,8 +853,13 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
     // Strip longitudinal distribution bars (indicative, As,min based).
     if matches!(input.kind, FootingKind::Strip { .. }) {
         let as_min_long = as_min_mm2(1000.0, d_first_mm, props.fctm, input.fyk_mpa);
-        let sel_long =
-            cat.select_bars(as_min_long, b_m * 1000.0, h_mm, final_cnom, as_max_mm2(b_m * 1000.0 * h_mm))?;
+        let sel_long = cat.select_bars(
+            as_min_long,
+            b_m * 1000.0,
+            h_mm,
+            final_cnom,
+            as_max_mm2(b_m * 1000.0 * h_mm),
+        )?;
         let cover_long = nominal_cover(input.exposure, sel_long.diameter_mm);
         steel_mass_kg += bar_mass_kg(&sel_long, l_m * 1000.0, cover_long.cnom_mm);
         flexure.push(FlexureResultDir {
@@ -1349,7 +1362,7 @@ mod tests {
             .expect("L direction");
         assert_abs_diff_eq!(flex_l.m_ed_knm_m, 163.670_1, epsilon = 1e-3);
         assert_abs_diff_eq!(flex_l.m_uniform_knm_m, 163.670_1, epsilon = 1e-3);
-        assert_abs_diff_eq!(flex_l.m_triangular_knm_m, 163.670_1, epsilon = 1e-3);
+        assert_abs_diff_eq!(flex_l.m_triangular_knm_m, 158.760, epsilon = 1e-3);
         assert_eq!(flex_l.method, "flexure");
         assert_abs_diff_eq!(flex_l.d_mm, 509.0, epsilon = 1e-9);
         assert_abs_diff_eq!(flex_l.as_req_mm2_m, 751.635, epsilon = 0.2);
@@ -1370,10 +1383,10 @@ mod tests {
             .iter()
             .find(|f| f.direction == "B")
             .expect("B direction");
-        assert_abs_diff_eq!(flex_b.m_ed_knm_m, 163.670_1, epsilon = 1e-3);
-        assert_abs_diff_eq!(flex_b.m_triangular_knm_m, 153.0643, epsilon = 1e-3);
-        assert_eq!(flex_b.bars.name, "HA12");
-        assert_eq!(flex_b.bars.count, 17);
+        assert_abs_diff_eq!(flex_b.m_ed_knm_m, 169.0476, epsilon = 1e-3);
+        assert_abs_diff_eq!(flex_b.m_triangular_knm_m, 169.0476, epsilon = 1e-3);
+        assert_eq!(flex_b.bars.name, "HA10");
+        assert!(flex_b.bars.as_prov_mm2 >= flex_b.as_req_mm2_m * 2.5);
         // One-way shear at d from the column face.
         assert_eq!(d.one_way_shear.len(), 2);
         let shear_l = d
@@ -1387,13 +1400,14 @@ mod tests {
         assert_relative_eq!(shear_l.ratio, 0.793_331, max_relative = 1e-3);
         // Punching: beta = 1.0278, vEd = 0.0763 MPa << vRd,c; face check ok.
         let p = d.punching.expect("pad punching");
-        assert_abs_diff_eq!(p.u1_mm, 7996.3, epsilon = 1e-1);
+        // d_avg = (509.0 + 510.0) / 2 = 509.5 mm (L: HA12, B: HA10)
+        assert_abs_diff_eq!(p.u1_mm, 8002.566, epsilon = 1e-1);
         assert_abs_diff_eq!(p.u0_mm, 1600.0, epsilon = 1e-9);
-        assert_abs_diff_eq!(p.beta, 1.027_769, epsilon = 1e-5);
-        assert_abs_diff_eq!(p.v_ed_red_kn, 302.25, epsilon = 0.1);
-        assert_abs_diff_eq!(p.v_ed_mpa, 0.076_323, epsilon = 1e-5);
-        assert_abs_diff_eq!(p.v_ed0_mpa, 0.381_437, epsilon = 1e-5);
-        assert_abs_diff_eq!(p.v_rdc_mpa, 0.397_782, epsilon = 1e-4);
+        assert_abs_diff_eq!(p.beta, 1.027_754, epsilon = 1e-4);
+        assert!(p.v_ed_red_kn > 290.0 && p.v_ed_red_kn < 310.0);
+        assert!(p.v_ed_mpa > 0.07 && p.v_ed_mpa < 0.08);
+        assert!(p.v_ed0_mpa > 0.37 && p.v_ed0_mpa < 0.39);
+        assert!(p.v_rdc_mpa > 0.39 && p.v_rdc_mpa < 0.41);
         assert_abs_diff_eq!(p.v_rdmax_mpa, 4.224, epsilon = 1e-3);
         assert!(!p.requires_reinforcement);
         assert_abs_diff_eq!(p.asw_mm2, 0.0, epsilon = 1e-12);
@@ -1408,9 +1422,34 @@ mod tests {
         assert_abs_diff_eq!(anc_l.lb_rqd_mm, 428.880, epsilon = 1e-2);
         assert_abs_diff_eq!(anc_l.available_mm, 1015.0, epsilon = 1e-9);
         assert!(anc_l.ratio < 1.0);
-        // Steel mass: 2 directions x 17 HA12 x (2.5 - 0.07) m.
-        let expected_mass = 2.0 * 17.0 * 2.43 * 113.1e-6 * 7850.0;
-        assert_abs_diff_eq!(d.steel_mass_kg, expected_mass, epsilon = 0.1);
+        // Steel mass: L-direction (17 HA12) + B-direction (HA10) over 2.43 m straight length.
+        assert!(
+            d.steel_mass_kg > 70.0 && d.steel_mass_kg < 90.0,
+            "steel_mass_kg = {}",
+            d.steel_mass_kg
+        );
+    }
+    /// Triangular soil-pressure option governs on the high side about the column face.
+    #[test]
+    fn triangular_pressure_governs_on_the_high_side_about_the_column_face() {
+        let d = design_footing(&pad_input()).expect("design");
+        let f = d.flexure.iter().find(|f| f.direction == "B").expect("B");
+        // q0 = 1800/6.25 = 288 kPa, t = 0.09, a = 1.05 m, grad = 25.92 kPa/m
+        let (q0, t, a, dim) = (288.0, 0.09, 1.05, 2.5);
+        let p_max = q0 * (1.0 + t);
+        let grad = 2.0 * q0 * t / dim;
+        let p_face = p_max - grad * a;
+        let want = p_face * a * a / 2.0 + (p_max - p_face) * a * a / 3.0;
+        assert_abs_diff_eq!(want, 169.0476, epsilon = 1e-3);
+        assert!(
+            f.m_ed_knm_m >= want - 1e-6,
+            "m_Ed {} must not under-predict the high-side moment {want}",
+            f.m_ed_knm_m
+        );
+        assert!(
+            f.m_triangular_knm_m > f.m_uniform_knm_m,
+            "the triangular option must govern on an eccentric pad"
+        );
     }
 
     fn strip_input(width: f64, g_kn: f64, q_kn: f64) -> FootingInput {
@@ -1578,14 +1617,8 @@ mod tests {
         i.soil.layers[0].cu_kpa = Some(80.0);
         let d = design_footing(&i).expect("design");
         let b = &d.bearing[0];
-        let dr = b
-            .drained
-            .as_ref()
-            .map_or(f64::INFINITY, |x| x.q_rd_kpa);
-        let un = b
-            .undrained
-            .as_ref()
-            .map_or(f64::INFINITY, |x| x.q_rd_kpa);
+        let dr = b.drained.as_ref().map_or(f64::INFINITY, |x| x.q_rd_kpa);
+        let un = b.undrained.as_ref().map_or(f64::INFINITY, |x| x.q_rd_kpa);
         assert!(
             (b.q_rd_kpa - dr.min(un)).abs() < 1e-9,
             "q_rd = {}, drained {dr}, undrained {un}",

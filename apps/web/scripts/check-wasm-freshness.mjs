@@ -22,9 +22,7 @@ function newestRsMtime(dir) {
 }
 
 if (!fs.existsSync(wasmPath)) {
-  console.error(
-    `[check-wasm] Missing ${wasmPath}. Run: wasm-pack build bindings/rdm-wasm --target web --out-dir pkg`,
-  );
+  console.error(`[check-wasm] Missing ${wasmPath}. Run: wasm-pack build bindings/rdm-wasm --target web --out-dir pkg`);
   process.exit(1);
 }
 
@@ -37,7 +35,7 @@ const latestRust = Math.max(
 if (latestRust > wasmMtime + 1000) {
   console.error(
     "[check-wasm] Rust sources in crates/ or bindings/rdm-wasm/src/ are newer than rdm_wasm_bg.wasm.\n" +
-      "Run: wasm-pack build bindings/rdm-wasm --target web --out-dir pkg",
+    "Run: wasm-pack build bindings/rdm-wasm --target web --out-dir pkg",
   );
   process.exit(1);
 }

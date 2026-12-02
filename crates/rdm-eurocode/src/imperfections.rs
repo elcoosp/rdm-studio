@@ -28,7 +28,7 @@ pub fn alpha_h(h: f64) -> f64 {
 #[must_use]
 pub fn alpha_m(m: usize) -> f64 {
     let m = m.max(1) as f64;
-    (0.5 * (1.0 + 1.0 / m)).sqrt()
+    f64::midpoint(1.0, 1.0 / m).sqrt()
 }
 
 /// Global sway imperfection `phi = phi0 alpha_h alpha_m`.
@@ -65,19 +65,18 @@ pub enum BowCurve {
 /// Table 5.1 design values `e0/L` (EN 1993-1-1:2005 Table 5.1).
 #[must_use]
 pub fn bow_imperfection(curve: BowCurve, analysis: BowAnalysis) -> f64 {
-    let value = match (curve, analysis) {
-        (BowCurve::A0, BowAnalysis::Elastic) => 1.0 / 350.0,
-        (BowCurve::A0, BowAnalysis::Plastic) => 1.0 / 300.0,
-        (BowCurve::A, BowAnalysis::Elastic) => 1.0 / 300.0,
-        (BowCurve::A, BowAnalysis::Plastic) => 1.0 / 250.0,
-        (BowCurve::B, BowAnalysis::Elastic) => 1.0 / 250.0,
-        (BowCurve::B, BowAnalysis::Plastic) => 1.0 / 200.0,
-        (BowCurve::C, BowAnalysis::Elastic) => 1.0 / 200.0,
-        (BowCurve::C, BowAnalysis::Plastic) => 1.0 / 150.0,
-        (BowCurve::D, BowAnalysis::Elastic) => 1.0 / 150.0,
-        (BowCurve::D, BowAnalysis::Plastic) => 1.0 / 100.0,
+    // Table 5.1 rows: (elastic denominator, plastic denominator).
+    let (elastic, plastic) = match curve {
+        BowCurve::A0 => (350.0, 300.0),
+        BowCurve::A => (300.0, 250.0),
+        BowCurve::B => (250.0, 200.0),
+        BowCurve::C => (200.0, 150.0),
+        BowCurve::D => (150.0, 100.0),
     };
-    value
+    match analysis {
+        BowAnalysis::Elastic => 1.0 / elastic,
+        BowAnalysis::Plastic => 1.0 / plastic,
+    }
 }
 
 /// Equivalent horizontal force system of §5.3.2(7) for one storey / one
@@ -103,7 +102,12 @@ pub struct SwayImperfectionLoads {
 /// # Errors
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for a non-positive storey height.
-pub fn sway_loads(h: f64, m: usize, n_ed_total: f64, h_other_ed: f64) -> Result<SwayImperfectionLoads, Ec3Error> {
+pub fn sway_loads(
+    h: f64,
+    m: usize,
+    n_ed_total: f64,
+    h_other_ed: f64,
+) -> Result<SwayImperfectionLoads, Ec3Error> {
     if h <= 0.0 {
         return Err(Ec3Error::CheckUnavailable(
             "the storey height must be positive".to_owned(),
@@ -144,15 +148,18 @@ mod tests {
             assert_relative_eq!(
                 loads.alpha_h,
                 expected["alpha_h"].as_f64().expect("ah"),
-                max_relative = 2e-6);
+                max_relative = 2e-6
+            );
             assert_relative_eq!(
                 loads.alpha_m,
                 expected["alpha_m"].as_f64().expect("am"),
-                max_relative = 2e-6);
+                max_relative = 2e-6
+            );
             assert_relative_eq!(
                 loads.phi,
                 expected["phi"].as_f64().expect("phi"),
-                max_relative = 2e-6);
+                max_relative = 2e-6
+            );
             if let Some(h_ed) = expected["h_ed_N"].as_f64() {
                 assert_relative_eq!(loads.h_ed, h_ed, max_relative = 2e-6);
             }

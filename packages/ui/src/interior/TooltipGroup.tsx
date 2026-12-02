@@ -421,7 +421,11 @@ export function Tooltip({
     onKeyDown: chain(children.props.onKeyDown, triggerProps.onKeyDown),
   });
 
-  const isHydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const isHydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const anchorRef = useRef<HTMLSpanElement | null>(null);
   const [coords, setCoords] = useState<{ left: number; top: number; bottom: number } | null>(null);
 

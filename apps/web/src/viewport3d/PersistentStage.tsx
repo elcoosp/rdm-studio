@@ -466,6 +466,7 @@ export function PersistentStage(): ReactElement {
     const spec = {
       surfaces,
       contour_quantity: contourQuantity,
+      structure: useProjectStore.getState().project.structure,
     };
     void feaClient
       .solveSurface(spec)

@@ -156,7 +156,11 @@ function ReportPage() {
     }
     let cancelled = false;
     void feaClient
-      .solveSurface({ surfaces, contour_quantity: "von_mises_top" })
+      .solveSurface({
+        surfaces,
+        contour_quantity: "von_mises_top",
+        structure: project.structure,
+      })
       .then((result) => {
         if (!cancelled) setSurfaceResult(result);
       })

@@ -373,7 +373,16 @@ pub fn build_note(
                                         locale.format_number(verdict.eta, 3),
                                         verdict.eta,
                                         "-",
-                                        verdict.element.clone(),
+                                        graph
+                                            .nodes
+                                            .keys()
+                                            .find(|k| {
+                                                k.as_str() == verdict.element
+                                                    || k.as_str()
+                                                        .ends_with(&format!("/{}", verdict.element))
+                                            })
+                                            .map(|k| k.as_str().to_string())
+                                            .unwrap_or_else(|| verdict.element.clone()),
                                     ),
                                     Cell::text(if verdict.passed {
                                         locale_label(locale, "Vérifié", "OK")

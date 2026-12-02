@@ -262,7 +262,7 @@ export function CadToolbar(): ReactElement {
 
           <DropdownMenuRoot>
             <DropdownMenuTrigger
-              aria-label={t`Outils CAD avancés`}
+              aria-label={`${t`Plus`} — ${t`Outils CAD avancés`}`}
               className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
             >
               <span className="hidden lg:inline">

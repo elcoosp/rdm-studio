@@ -13,6 +13,10 @@
 //! Zero-copy buffers live in [`buffers`]; chunked dynamics in [`dynamics`];
 //! footing + surface facades in [`footings`] / [`surface_api`].
 
+// M22-audit R1: panic-hygiene carve-out — `unwrap`/`expect`/`panic` are denied
+// in this crate's lib code; the test module may still use them.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 pub mod buffers;
 pub mod dynamics;
 pub mod footings;
@@ -473,7 +477,9 @@ pub fn buckling_analysis_json(project_json: &str, n_modes: usize) -> Result<JsVa
 /// Never — pure computation.
 #[wasm_bindgen]
 pub fn semi_rigid_sway_stiffness_json(e_i: f64, h: f64, sj: f64) -> Result<JsValue, JsValue> {
-    to_js(Ok(rdm_api::charpente::semi_rigid_sway_stiffness(e_i, h, sj)))
+    to_js(Ok(rdm_api::charpente::semi_rigid_sway_stiffness(
+        e_i, h, sj,
+    )))
 }
 
 /// M22.23: second-order workflow decision (alpha_cr classification,
@@ -490,10 +496,7 @@ pub fn second_order_workflow_json(
     h_other_ed: f64,
 ) -> Result<JsValue, JsValue> {
     to_js(rdm_api::charpente::second_order_workflow(
-        alpha_cr,
-        phi,
-        n_ed_total,
-        h_other_ed,
+        alpha_cr, phi, n_ed_total, h_other_ed,
     ))
 }
 
@@ -517,7 +520,12 @@ pub fn fire_check_json(a_m_over_v: f64, a_m_over_v_box: f64, mu0: f64) -> Result
 ///
 /// Returns a fault-shaped `JsValue` for non-positive dimensions.
 #[wasm_bindgen]
-pub fn hall_template_json(span: f64, height: f64, bay: f64, n_bays: usize) -> Result<JsValue, JsValue> {
+pub fn hall_template_json(
+    span: f64,
+    height: f64,
+    bay: f64,
+    n_bays: usize,
+) -> Result<JsValue, JsValue> {
     to_js(rdm_api::charpente::hall_template(span, height, bay, n_bays))
 }
 

@@ -88,6 +88,55 @@ fn app_data_dir() -> PathBuf {
     base.join("fr.rdm-studio.desktop")
 }
 
+/// M22-audit: the only filesystem roots the shell may touch — the user's
+/// Documents / Downloads folders and the per-user app-data dir.
+fn scoped_roots() -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+    if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
+        roots.push(home.join("Documents"));
+        roots.push(home.join("Downloads"));
+    }
+    roots.push(app_data_dir());
+    roots
+}
+
+/// M22-audit: canonicalizes `path` (or its parent for a not-yet-existing
+/// file) and rejects anything that escapes the [`scoped_roots`] — blocking
+/// path-traversal / out-of-scope reads and writes through the IPC commands.
+fn resolve_scoped_path(path: &str) -> Result<PathBuf, FaultDto> {
+    let requested = PathBuf::from(path);
+    let resolved = match requested.canonicalize() {
+        Ok(existing) => existing,
+        Err(_) => {
+            let parent = requested.parent().ok_or_else(|| FaultDto {
+                kind: "io".to_owned(),
+                message: "invalid target path".to_owned(),
+            })?;
+            let base = parent.canonicalize().map_err(|e| FaultDto {
+                kind: "io".to_owned(),
+                message: e.to_string(),
+            })?;
+            let name = requested.file_name().ok_or_else(|| FaultDto {
+                kind: "io".to_owned(),
+                message: "invalid target path".to_owned(),
+            })?;
+            base.join(name)
+        }
+    };
+    let roots: Vec<PathBuf> = scoped_roots()
+        .into_iter()
+        .map(|r| r.canonicalize().unwrap_or_else(|_| r.clone()))
+        .collect();
+    if roots.iter().any(|root| resolved.starts_with(root)) {
+        Ok(resolved)
+    } else {
+        Err(FaultDto {
+            kind: "io".to_owned(),
+            message: "path escapes the allowed Documents / Downloads / app-data roots".to_owned(),
+        })
+    }
+}
+
 fn main() {
     // M18.38: sanitized local crash logs under `<app_data_dir>/crash-logs/`
     // — installed before the shell starts so an early panic is captured
@@ -239,7 +288,8 @@ fn desktop_system_info() -> rdm_desktop_core::commands::SystemInfo {
 /// verbatim so autosaves keep their AEAD container (M18.23).
 #[tauri::command]
 fn save_project_file(path: &str, bytes: &[u8], backups: usize) -> Result<(), FaultDto> {
-    rdm_desktop_core::save::save_atomic(&PathBuf::from(path), bytes, backups).map_err(|e| {
+    let resolved = resolve_scoped_path(path)?;
+    rdm_desktop_core::save::save_atomic(&resolved, bytes, backups).map_err(|e| {
         FaultDto {
             kind: "io".to_owned(),
             message: e.to_string(),
@@ -255,10 +305,20 @@ fn load_project_file(
     path: &str,
     passphrase: Option<String>,
 ) -> Result<serde_json::Value, FaultDto> {
-    let bytes = std::fs::read(path).map_err(|e| FaultDto {
+    let resolved = resolve_scoped_path(path)?;
+    let bytes = std::fs::read(&resolved).map_err(|e| FaultDto {
         kind: "io".to_owned(),
         message: e.to_string(),
     })?;
+    if bytes.len() > rdm_api::bim::MAX_CAD_BYTES {
+        return Err(FaultDto {
+            kind: "invalid_model".to_owned(),
+            message: format!(
+                "project file exceeds {} byte load ceiling",
+                rdm_api::bim::MAX_CAD_BYTES
+            ),
+        });
+    }
     let plaintext = if has_extension_ci(path, "rdmx") {
         let pass = passphrase.ok_or_else(|| FaultDto {
             kind: "vault".to_owned(),
@@ -281,10 +341,14 @@ fn load_project_file(
 /// scoped allowlist only).
 #[tauri::command]
 fn reveal_in_folder(app: AppHandle, path: &str) -> Result<(), FaultDto> {
-    let res = app.opener().reveal_item_in_dir(path).map_err(|e| FaultDto {
-        kind: "io".to_owned(),
-        message: e.to_string(),
-    });
+    let resolved = resolve_scoped_path(path)?;
+    let res = app
+        .opener()
+        .reveal_item_in_dir(&resolved.to_string_lossy())
+        .map_err(|e| FaultDto {
+            kind: "io".to_owned(),
+            message: e.to_string(),
+        });
     drop(app);
     res
 }

@@ -283,6 +283,18 @@ expression: value
     }
   ],
   "inactive_beam_ids": [],
+  "materials": [
+    {
+      "alpha_t": 0.000012,
+      "designation": "S235JR",
+      "e": 210000000000.0,
+      "fu": 360000000.0,
+      "fy": 235000000.0,
+      "g": 80769230770.0,
+      "nu": 0.3,
+      "rho": 7850.0
+    }
+  ],
   "n_beams": 1.0,
   "n_nodes": 2.0
 }

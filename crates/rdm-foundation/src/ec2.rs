@@ -320,7 +320,7 @@ pub fn as_max_mm2(ac_mm2: f64) -> f64 {
 /// `(132 - phi)/100`.
 #[must_use]
 pub fn bond_eta2(phi_mm: f64) -> f64 {
-    if phi_mm <= 25.0 {
+    if phi_mm <= 32.0 {
         1.0
     } else {
         (132.0 - phi_mm) / 100.0
@@ -546,7 +546,7 @@ const SETTLEMENT_TABLE: [(f64, f64, f64); 7] = [
     (3.0, 1.52, 1.42),
     (5.0, 1.83, 1.60),
     (10.0, 2.24, 2.00),
-    (100.0, 2.96, 3.40),
+    (100.0, 2.96, 2.58),
 ];
 
 /// Interpolated Das Table 9.2 factors. A strip footing is represented by
@@ -697,7 +697,7 @@ mod tests {
         assert_abs_diff_eq!(lb_rqd_mm(16.0, fbd, fyd), 645.746, epsilon = 1e-3);
         assert_abs_diff_eq!(bond_eta2(16.0), 1.0, epsilon = TOL);
         assert_abs_diff_eq!(bond_eta2(32.0), (132.0 - 32.0) / 100.0, epsilon = TOL);
-        assert_abs_diff_eq!(bond_eta2(28.0), 1.04, epsilon = TOL);
+        assert_abs_diff_eq!(bond_eta2(28.0), 1.0, epsilon = TOL);
     }
 
     /// FX-EC2-PUNCH geometry: u0 = 1600, u1 = 7883.19 mm, W1 = 6296637 mm3
@@ -789,10 +789,10 @@ mod tests {
         row(3.0, 1.52, 1.42);
         row(5.0, 1.83, 1.60);
         row(10.0, 2.24, 2.00);
-        row(100.0, 2.96, 3.40);
+        row(100.0, 2.96, 2.58);
         // Clamp below 1 and above 100.
         row(0.2, 0.95, 0.82);
-        row(500.0, 2.96, 3.40);
+        row(500.0, 2.96, 2.58);
         // Linear interpolation between rows 1 and 1.5 at m' = 1.25.
         let mid = settlement_influence(1.25);
         assert_abs_diff_eq!(mid.flexible, 1.075, epsilon = 1e-12);

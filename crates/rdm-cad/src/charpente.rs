@@ -91,20 +91,14 @@ pub fn family_tree(structure: &Structure, groups: &[(u32, &str)]) -> FamilyTree 
             .find(|(id, _)| *id == beam.id)
             .map(|(_, name)| *name);
         let family = classify_family(beam, group);
-        if let Some((_, ids)) = nodes
-            .iter_mut()
-            .find(|(f, _)| *f == family)
-        {
+        if let Some((_, ids)) = nodes.iter_mut().find(|(f, _)| *f == family) {
             ids.push(beam.id);
         }
     }
     FamilyTree {
         families: nodes
             .into_iter()
-            .map(|(family, member_ids)| FamilyNode {
-                family,
-                member_ids,
-            })
+            .map(|(family, member_ids)| FamilyNode { family, member_ids })
             .collect(),
     }
 }
@@ -332,7 +326,9 @@ mod tests {
             (13, 3, "contreventement"),
         ];
         for (id, node, _name) in beams {
-            structure.beams.push(Beam::frame(id, node, node + 1, "", ""));
+            structure
+                .beams
+                .push(Beam::frame(id, node, node + 1, "", ""));
         }
         let groups: Vec<(u32, &str)> = beams.iter().map(|(id, _, name)| (*id, *name)).collect();
         let tree = family_tree(&structure, &groups);

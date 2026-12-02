@@ -12,13 +12,11 @@ import {
   addBeamPatch,
   addLoadPatch,
   addSupportPatch,
-  deleteBeamPatch,
   deleteLoadPatch,
   deleteSupportPatch,
   emitStorePatch,
   moveNodePatch,
   resyncHandleAfterHistory,
-  replaceLoadPatch,
   setMemberReleasesPatch,
   setMemberSectionPatch,
 } from "@/wasmBridge/handlePatch";
@@ -897,10 +895,11 @@ export const useProjectStore = create<ProjectState>()(
         // `SetMemberReleases` vocabulary.
         const beam = get().project.structure.beams.find((b) => b.id === id);
         if (beam) {
-          if (typeof patch.releases_start !== "undefined" || typeof patch.releases_end !== "undefined") {
-            void emitStorePatch(
-              setMemberReleasesPatch(id, beam.releases_start, beam.releases_end),
-            );
+          if (
+            typeof patch.releases_start !== "undefined" ||
+            typeof patch.releases_end !== "undefined"
+          ) {
+            void emitStorePatch(setMemberReleasesPatch(id, beam.releases_start, beam.releases_end));
           }
           if (typeof patch.section_id !== "undefined") {
             void emitStorePatch(setMemberSectionPatch(id, beam.section_id));

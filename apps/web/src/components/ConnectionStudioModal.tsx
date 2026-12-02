@@ -213,510 +213,500 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
       }
     >
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.1fr_1fr] lg:overflow-hidden">
-        {/* LEFT — interactive dimensioned joint elevation. */}
-        <section className="border-b border-hairline p-4 lg:border-r lg:border-b-0">
-          <div
-            data-testid="connection-svg"
-            className="rounded-panel border border-hairline bg-canvas p-2"
-          >
-            {drawing !== null && result !== null ? (
-              <svg
-                viewBox="0 0 420 320"
-                className="h-auto w-full"
-                role="img"
-                aria-label={t`Élévation de l'assemblage`}
-              >
-                {/* Plate outline centred in the canvas (mm scaled). */}
-                {(() => {
-                  const scale = Math.min(
-                    300 / Math.max(drawing.height, 1),
-                    180 / Math.max(drawing.width, 1),
-                  );
-                  const h = drawing.height * scale;
-                  const w = drawing.width * scale;
-                  const x0 = 210 - w / 2;
-                  const y0 = 160 - h / 2;
-                  const rows = Math.max(1, nRows);
-                  const cols = Math.max(1, nCols);
-                  const rowStep = drawing.rowPitch * scale;
-                  const colStep = drawing.colPitch * scale;
-                  const holeR = (drawing.hole / 2) * scale;
-                  const bolts: { cx: number; cy: number }[] = [];
-                  for (let rIdx = 0; rIdx < rows; rIdx++) {
-                    for (let cIdx = 0; cIdx < cols; cIdx++) {
-                      bolts.push({
-                        cx: x0 + drawing.edge * scale + cIdx * colStep,
-                        cy: y0 + drawing.end * scale + rIdx * rowStep,
-                      });
-                    }
-                  }
-                  return (
-                    <>
-                      {/* Plate */}
-                      <rect
-                        x={x0}
-                        y={y0}
-                        width={w}
-                        height={h}
-                        fill="var(--color-accent-tint)"
-                        stroke="var(--color-ink-primary)"
-                        strokeWidth={1.5}
-                      />
-                      {/* Beam stub to the left (connected member). */}
-                      <rect
-                        x={x0 - 64}
-                        y={y0 + h * 0.3}
-                        width={64}
-                        height={h * 0.4}
-                        fill="var(--color-panel)"
-                        stroke="var(--color-ink-secondary)"
-                        strokeWidth={1.2}
-                      />
-                      {/* Weld throat triangles along the joint line. */}
-                      <polygon
-                        points={`${x0 - 2},${y0 + h * 0.3} ${x0 + 6},${y0 + h * 0.3 + 8} ${x0 - 2},${y0 + h * 0.3 + 8}`}
-                        fill="var(--color-svg-warn)"
-                        stroke="var(--color-svg-warn)"
-                        strokeWidth={1}
-                      />
-                      <polygon
-                        points={`${x0 - 2},${y0 + h * 0.7} ${x0 + 6},${y0 + h * 0.7 - 8} ${x0 - 2},${y0 + h * 0.7 - 8}`}
-                        fill="var(--color-svg-warn)"
-                        stroke="var(--color-svg-warn)"
-                        strokeWidth={1}
-                      />
-                      {/* Bolt grid (clearance holes). */}
-                      {bolts.map((b, i) => (
-                        <g key={i}>
-                          <circle
-                            cx={b.cx}
-                            cy={b.cy}
-                            r={holeR}
-                            fill="var(--color-panel)"
-                            stroke="var(--color-accent)"
-                            strokeWidth={1.4}
-                          />
-                          <line
-                            x1={b.cx - 3}
-                            y1={b.cy}
-                            x2={b.cx + 3}
-                            y2={b.cy}
-                            stroke="var(--color-accent)"
-                            strokeWidth={0.8}
-                          />
-                          <line
-                            x1={b.cx}
-                            y1={b.cy - 3}
-                            x2={b.cx}
-                            y2={b.cy + 3}
-                            stroke="var(--color-accent)"
-                            strokeWidth={0.8}
-                          />
-                        </g>
-                      ))}
-                      {/* p1 pitch dimension (right side). */}
-                      {rows > 1 ? (
-                        <>
-                          <line
-                            x1={x0 + w + 12}
-                            y1={y0 + drawing.end * scale}
-                            x2={x0 + w + 12}
-                            y2={y0 + drawing.end * scale + rowStep}
-                            stroke="var(--color-ink-secondary)"
-                            strokeWidth={1}
-                            markerStart="url(#arrow)"
-                            markerEnd="url(#arrow)"
-                          />
-                          <text
-                            x={x0 + w + 18}
-                            y={y0 + drawing.end * scale + rowStep / 2}
-                            className="font-data"
-                            fontSize={10}
-                            fill="var(--color-ink-secondary)"
-                          >
-                            p₁ = {fr(drawing.rowPitch, 0)}
-                          </text>
-                        </>
-                      ) : null}
-                      {/* e1 end distance (left). */}
-                      <line
-                        x1={x0 - 84}
-                        y1={y0}
-                        x2={x0 - 84}
-                        y2={y0 + drawing.end * scale}
-                        stroke="var(--color-ink-secondary)"
-                        strokeWidth={1}
-                        markerStart="url(#arrow)"
-                        markerEnd="url(#arrow)"
-                      />
-                      <text
-                        x={x0 - 104}
-                        y={y0 + (drawing.end * scale) / 2}
-                        className="font-data"
-                        fontSize={10}
-                        fill="var(--color-ink-secondary)"
-                      >
-                        e₁ = {fr(drawing.end, 0)}
-                      </text>
-                      {/* e2 edge distance (top). */}
-                      <line
-                        x1={x0}
-                        y1={y0 - 14}
-                        x2={x0 + drawing.edge * scale}
-                        y2={y0 - 14}
-                        stroke="var(--color-ink-secondary)"
-                        strokeWidth={1}
-                        markerStart="url(#arrow)"
-                        markerEnd="url(#arrow)"
-                      />
-                      <text
-                        x={x0}
-                        y={y0 - 18}
-                        className="font-data"
-                        fontSize={10}
-                        fill="var(--color-ink-secondary)"
-                      >
-                        e₂ = {fr(drawing.edge, 0)}
-                      </text>
-                      {/* Force vectors: V_Ed down, N_Ed right. */}
-                      <line
-                        x1={x0 + w / 2}
-                        y1={y0 + h + 6}
-                        x2={x0 + w / 2}
-                        y2={y0 + h + 42}
-                        stroke="var(--color-svg-danger)"
-                        strokeWidth={2}
-                        markerEnd="url(#arrowRed)"
-                      />
-                      <text
-                        x={x0 + w / 2 + 6}
-                        y={y0 + h + 38}
-                        className="font-data"
-                        fontSize={10}
-                        fill="var(--color-svg-danger)"
-                      >
-                        V = {fr(result.v_ed / 1000, 0)} kN
-                      </text>
-                      <line
-                        x1={x0 - 64}
-                        y1={y0 + h * 0.5}
-                        x2={x0 - 110}
-                        y2={y0 + h * 0.5}
-                        stroke="var(--color-accent)"
-                        strokeWidth={2}
-                        markerEnd="url(#arrowBlue)"
-                      />
-                      <text
-                        x={x0 - 108}
-                        y={y0 + h * 0.5 - 6}
-                        className="font-data"
-                        fontSize={10}
-                        fill="var(--color-accent)"
-                      >
-                        N = {fr(result.n_ed / 1000, 0)} kN
-                      </text>
-                      <text
-                        x={x0 - 64}
-                        y={y0 - 26}
-                        className="font-data"
-                        fontSize={10}
-                        fill="var(--color-ink-secondary)"
-                      >
-                        M = {fr(result.m_ed / 1000, 0)} kN·m
-                      </text>
-                      <defs>
-                        <marker
-                          id="arrow"
-                          markerWidth="6"
-                          markerHeight="6"
-                          refX="3"
-                          refY="3"
-                          orient="auto"
-                        >
-                          <circle cx="3" cy="3" r="1.4" fill="var(--color-ink-secondary)" />
-                        </marker>
-                        <marker
-                          id="arrowRed"
-                          markerWidth="7"
-                          markerHeight="7"
-                          refX="5"
-                          refY="3.5"
-                          orient="auto"
-                        >
-                          <polygon points="0,0 7,3.5 0,7" fill="var(--color-svg-danger)" />
-                        </marker>
-                        <marker
-                          id="arrowBlue"
-                          markerWidth="7"
-                          markerHeight="7"
-                          refX="5"
-                          refY="3.5"
-                          orient="auto"
-                        >
-                          <polygon points="0,0 7,3.5 0,7" fill="var(--color-accent)" />
-                        </marker>
-                      </defs>
-                    </>
-                  );
-                })()}
-              </svg>
-            ) : (
-              <p className="text-[12px] text-ink-muted">
-                <Trans>L'élévation de l'assemblage s'affiche au premier calcul.</Trans>
-              </p>
-            )}
-          </div>
-          {/* Auto-imported ULS design actions. */}
-          <div className="font-data mt-3 grid grid-cols-3 gap-2 text-[11px] [font-variant-numeric:tabular-nums]">
-            {result !== null ? (
-              <>
-                <div className="rounded-panel border border-hairline bg-panel px-2 py-1.5">
-                  <p className="text-[10px] text-ink-muted">N Ed</p>
-                  <p className="text-ink-primary">{fr(result.n_ed / 1000, 1)} kN</p>
-                </div>
-                <div className="rounded-panel border border-hairline bg-panel px-2 py-1.5">
-                  <p className="text-[10px] text-ink-muted">V Ed</p>
-                  <p className="text-ink-primary">{fr(result.v_ed / 1000, 1)} kN</p>
-                </div>
-                <div className="rounded-panel border border-hairline bg-panel px-2 py-1.5">
-                  <p className="text-[10px] text-ink-muted">M Ed</p>
-                  <p className="text-ink-primary">{fr(result.m_ed / 1000, 1)} kN·m</p>
-                </div>
-              </>
-            ) : null}
-          </div>
-          <p className="mt-1 text-[10px] text-ink-muted">
-            {beam !== null ? (
-              <Trans>
-                Efforts auto-importés de l'enveloppe ELU active de la barre sélectionnée.
-              </Trans>
-            ) : (
-              <Trans>Sélectionnez une barre pour importer les efforts de l'enveloppe ELU.</Trans>
-            )}
-          </p>
-        </section>
-        {/* RIGHT — inputs + clause-by-clause verification. */}
-        <section className="flex min-h-0 flex-col overflow-y-auto p-4">
-          <SegmentedControl
-            className="w-full"
-            label={t`Topologie`}
-            value={topology}
-            onValueChange={setTopology}
-            options={TOPOLOGIES.map((tOpt) => ({
-              value: tOpt.value,
-              label: tOpt.label,
-              testId: `connection-topology-${tOpt.value}`,
-            }))}
-          />
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <SegmentedControl
-              className="w-full"
-              label={t`Classe de boulon`}
-              value={grade}
-              onValueChange={setGrade}
-              options={BOLT_GRADES.map((g) => ({
-                value: g,
-                label: g,
-                testId: `connection-grade-${g.replace(".", "_")}`,
-              }))}
-            />
-            <SegmentedControl
-              className="w-full"
-              label={t`Diamètre`}
-              value={size}
-              onValueChange={setSize}
-              options={BOLT_SIZES.map((s) => ({
-                value: s,
-                label: s,
-                testId: `connection-size-${s}`,
-              }))}
-            />
-          </div>
-          <SegmentedControl
-            className="mt-2 w-full"
-            label={t`Acier de la platine`}
-            value={steelGrade}
-            onValueChange={setSteelGrade}
-            options={STEEL_GRADES.map((g) => ({
-              value: g,
-              label: g,
-              testId: `connection-steel-${g}`,
-            }))}
-          />
-          <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5">
-            <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
-              <span>
-                <Trans>Rangées de boulons</Trans>
-              </span>
-              <NumberFieldRoot
-                value={nRows}
-                min={1}
-                max={12}
-                step={1}
-                onValueChange={(v) => {
-                  if (v !== null) setNRows(Math.round(v));
-                }}
-              >
-                <NumberFieldInput
-                  className="font-data h-7 w-16 text-right text-[12px]"
-                  inputMode="numeric"
-                  data-testid="connection-n-rows"
-                />
-              </NumberFieldRoot>
-            </label>
-            <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
-              <span>
-                <Trans>Colonnes de boulons</Trans>
-              </span>
-              <NumberFieldRoot
-                value={nCols}
-                min={1}
-                max={8}
-                step={1}
-                onValueChange={(v) => {
-                  if (v !== null) setNCols(Math.round(v));
-                }}
-              >
-                <NumberFieldInput
-                  className="font-data h-7 w-16 text-right text-[12px]"
-                  inputMode="numeric"
-                  data-testid="connection-n-cols"
-                />
-              </NumberFieldRoot>
-            </label>
-            <DimRow
-              label={t`Pas p₁ (rangées)`}
-              unit="mm"
-              valueSi={p1}
-              mmStep={5}
-              minMm={20}
-              onChange={setP1}
-              testId="connection-p1"
-            />
-            <DimRow
-              label={t`Pas p₂ (colonnes)`}
-              unit="mm"
-              valueSi={p2}
-              mmStep={5}
-              minMm={20}
-              onChange={setP2}
-              testId="connection-p2"
-            />
-            <DimRow
-              label={t`Distance d'about (e₁)`}
-              unit="mm"
-              valueSi={e1}
-              mmStep={5}
-              minMm={20}
-              onChange={setE1}
-              testId="connection-e1"
-            />
-            <DimRow
-              label={t`Distance au bord (e₂)`}
-              unit="mm"
-              valueSi={e2}
-              mmStep={5}
-              minMm={20}
-              onChange={setE2}
-              testId="connection-e2"
-            />
-            <DimRow
-              label={t`Épaisseur platine`}
-              unit="mm"
-              valueSi={plateT}
-              mmStep={1}
-              minMm={4}
-              onChange={setPlateT}
-              testId="connection-plate-t"
-            />
-            <DimRow
-              label={t`Gorge de soudure a`}
-              unit="mm"
-              valueSi={weldA}
-              mmStep={0.5}
-              minMm={0}
-              onChange={setWeldA}
-              testId="connection-weld-a"
-            />
-            <DimRow
-              label={t`Longueur de soudure`}
-              unit="mm"
-              valueSi={weldL}
-              mmStep={10}
-              minMm={0}
-              onChange={setWeldL}
-              testId="connection-weld-l"
-            />
-          </div>
-          {result !== null ? (
-            <div className="mt-4 min-h-0" data-testid="connection-trace">
-              <div className="flex items-center justify-between">
-                <h3 className="text-[13px] font-semibold text-ink-secondary">
-                  <Trans>Vérification EN 1993-1-8</Trans>
-                </h3>
-                <CopyButton value={tsv} label={t`Copier pour Excel`} />
-              </div>
-              <dl className="grid gap-x-4 gap-y-1">
-                {result.trace.map((node) => (
-                  <div key={`${node.clause}-${node.title}`} className="flex items-center gap-2">
-                    <dt className="w-52 shrink-0 text-[11px] text-ink-secondary">
-                      <span className="font-data block truncate text-[10px] text-ink-muted">
-                        {node.clause}
-                      </span>
-                      {node.title}
-                    </dt>
-                    <div className="h-1.5 flex-1 rounded bg-panel-subtle" role="presentation">
-                      <div
-                        className="h-1.5 rounded"
-                        style={{
-                          width: `${Math.min(100, node.value * 100).toFixed(0)}%`,
-                          background:
-                            node.value > 1
-                              ? "var(--color-svg-danger)"
-                              : node.value > 0.8
-                                ? "var(--color-svg-warn)"
-                                : "var(--color-svg-ok)",
-                        }}
-                      />
-                    </div>
-                    <dd className="font-data w-16 shrink-0 text-right text-[11px] text-ink-primary">
-                      {fr(node.value * 100, 1)} %
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-3 flex items-center gap-2">
-                <StatusBadge
-                  tone={result.utilization <= 1 ? "pass" : "fail"}
-                  mono
-                  testId="connection-utilization"
+          {/* LEFT — interactive dimensioned joint elevation. */}
+          <section className="border-b border-hairline p-4 lg:border-r lg:border-b-0">
+            <div
+              data-testid="connection-svg"
+              className="rounded-panel border border-hairline bg-canvas p-2"
+            >
+              {drawing !== null && result !== null ? (
+                <svg
+                  viewBox="0 0 420 320"
+                  className="h-auto w-full"
+                  role="img"
+                  aria-label={t`Élévation de l'assemblage`}
                 >
-                  {`η = ${fr(result.utilization, 2)} ${
-                    result.utilization <= 1 ? "· Conforme EC3-1-8" : "· Dépassement"
-                  }`}
-                </StatusBadge>
-                <span className="text-[11px] text-ink-muted">
-                  {result.n_bolts} boulons {result.grade} · {result.topology_label}
-                </span>
-              </div>
-              <p className="font-data mt-1 text-[10px] text-ink-muted">
-                Fv,Rd = {fr(result.fv_rd / 1000, 1)} kN · Fb,Rd = {fr(result.fb_rd / 1000, 1)} kN
-                {" · "}Ft,Rd = {fr(result.ft_rd / 1000, 1)} kN · Veff,1,Rd ={" "}
-                {fr(result.v_eff_rd / 1000, 1)} kN
-                {result.fw_rd > 0 ? ` · Fw,Rd = ${fr(result.fw_rd / 1000, 1)} kN` : ""}
-              </p>
-            </div>
-          ) : (
-            <p className="mt-4 text-[12px] text-ink-muted">
-              {busy ? (
-                <Trans>Vérification EN 1993-1-8 en cours…</Trans>
+                  {/* Plate outline centred in the canvas (mm scaled). */}
+                  {(() => {
+                    const scale = Math.min(
+                      300 / Math.max(drawing.height, 1),
+                      180 / Math.max(drawing.width, 1),
+                    );
+                    const h = drawing.height * scale;
+                    const w = drawing.width * scale;
+                    const x0 = 210 - w / 2;
+                    const y0 = 160 - h / 2;
+                    const rows = Math.max(1, nRows);
+                    const cols = Math.max(1, nCols);
+                    const rowStep = drawing.rowPitch * scale;
+                    const colStep = drawing.colPitch * scale;
+                    const holeR = (drawing.hole / 2) * scale;
+                    const bolts: { cx: number; cy: number }[] = [];
+                    for (let rIdx = 0; rIdx < rows; rIdx++) {
+                      for (let cIdx = 0; cIdx < cols; cIdx++) {
+                        bolts.push({
+                          cx: x0 + drawing.edge * scale + cIdx * colStep,
+                          cy: y0 + drawing.end * scale + rIdx * rowStep,
+                        });
+                      }
+                    }
+                    return (
+                      <>
+                        {/* Plate */}
+                        <rect
+                          x={x0}
+                          y={y0}
+                          width={w}
+                          height={h}
+                          fill="var(--color-accent-tint)"
+                          stroke="var(--color-ink-primary)"
+                          strokeWidth={1.5}
+                        />
+                        {/* Beam stub to the left (connected member). */}
+                        <rect
+                          x={x0 - 64}
+                          y={y0 + h * 0.3}
+                          width={64}
+                          height={h * 0.4}
+                          fill="var(--color-panel)"
+                          stroke="var(--color-ink-secondary)"
+                          strokeWidth={1.2}
+                        />
+                        {/* Weld throat triangles along the joint line. */}
+                        <polygon
+                          points={`${x0 - 2},${y0 + h * 0.3} ${x0 + 6},${y0 + h * 0.3 + 8} ${x0 - 2},${y0 + h * 0.3 + 8}`}
+                          fill="var(--color-svg-warn)"
+                          stroke="var(--color-svg-warn)"
+                          strokeWidth={1}
+                        />
+                        <polygon
+                          points={`${x0 - 2},${y0 + h * 0.7} ${x0 + 6},${y0 + h * 0.7 - 8} ${x0 - 2},${y0 + h * 0.7 - 8}`}
+                          fill="var(--color-svg-warn)"
+                          stroke="var(--color-svg-warn)"
+                          strokeWidth={1}
+                        />
+                        {/* Bolt grid (clearance holes). */}
+                        {bolts.map((b, i) => (
+                          <g key={i}>
+                            <circle
+                              cx={b.cx}
+                              cy={b.cy}
+                              r={holeR}
+                              fill="var(--color-panel)"
+                              stroke="var(--color-accent)"
+                              strokeWidth={1.4}
+                            />
+                            <line
+                              x1={b.cx - 3}
+                              y1={b.cy}
+                              x2={b.cx + 3}
+                              y2={b.cy}
+                              stroke="var(--color-accent)"
+                              strokeWidth={0.8}
+                            />
+                            <line
+                              x1={b.cx}
+                              y1={b.cy - 3}
+                              x2={b.cx}
+                              y2={b.cy + 3}
+                              stroke="var(--color-accent)"
+                              strokeWidth={0.8}
+                            />
+                          </g>
+                        ))}
+                        {/* p1 pitch dimension (right side). */}
+                        {rows > 1 ? (
+                          <>
+                            <line
+                              x1={x0 + w + 12}
+                              y1={y0 + drawing.end * scale}
+                              x2={x0 + w + 12}
+                              y2={y0 + drawing.end * scale + rowStep}
+                              stroke="var(--color-ink-secondary)"
+                              strokeWidth={1}
+                              markerStart="url(#arrow)"
+                              markerEnd="url(#arrow)"
+                            />
+                            <text
+                              x={x0 + w + 18}
+                              y={y0 + drawing.end * scale + rowStep / 2}
+                              className="font-data"
+                              fontSize={10}
+                              fill="var(--color-ink-secondary)"
+                            >
+                              p₁ = {fr(drawing.rowPitch, 0)}
+                            </text>
+                          </>
+                        ) : null}
+                        {/* e1 end distance (left). */}
+                        <line
+                          x1={x0 - 84}
+                          y1={y0}
+                          x2={x0 - 84}
+                          y2={y0 + drawing.end * scale}
+                          stroke="var(--color-ink-secondary)"
+                          strokeWidth={1}
+                          markerStart="url(#arrow)"
+                          markerEnd="url(#arrow)"
+                        />
+                        <text
+                          x={x0 - 104}
+                          y={y0 + (drawing.end * scale) / 2}
+                          className="font-data"
+                          fontSize={10}
+                          fill="var(--color-ink-secondary)"
+                        >
+                          e₁ = {fr(drawing.end, 0)}
+                        </text>
+                        {/* e2 edge distance (top). */}
+                        <line
+                          x1={x0}
+                          y1={y0 - 14}
+                          x2={x0 + drawing.edge * scale}
+                          y2={y0 - 14}
+                          stroke="var(--color-ink-secondary)"
+                          strokeWidth={1}
+                          markerStart="url(#arrow)"
+                          markerEnd="url(#arrow)"
+                        />
+                        <text x={x0} y={y0 - 18} className="font-data" fontSize={10} fill="var(--color-ink-secondary)">
+                          e₂ = {fr(drawing.edge, 0)}
+                        </text>
+                        {/* Force vectors: V_Ed down, N_Ed right. */}
+                        <line
+                          x1={x0 + w / 2}
+                          y1={y0 + h + 6}
+                          x2={x0 + w / 2}
+                          y2={y0 + h + 42}
+                          stroke="var(--color-svg-danger)"
+                          strokeWidth={2}
+                          markerEnd="url(#arrowRed)"
+                        />
+                        <text
+                          x={x0 + w / 2 + 6}
+                          y={y0 + h + 38}
+                          className="font-data"
+                          fontSize={10}
+                          fill="var(--color-svg-danger)"
+                        >
+                          V = {fr(result.v_ed / 1000, 0)} kN
+                        </text>
+                        <line
+                          x1={x0 - 64}
+                          y1={y0 + h * 0.5}
+                          x2={x0 - 110}
+                          y2={y0 + h * 0.5}
+                          stroke="var(--color-accent)"
+                          strokeWidth={2}
+                          markerEnd="url(#arrowBlue)"
+                        />
+                        <text
+                          x={x0 - 108}
+                          y={y0 + h * 0.5 - 6}
+                          className="font-data"
+                          fontSize={10}
+                          fill="var(--color-accent)"
+                        >
+                          N = {fr(result.n_ed / 1000, 0)} kN
+                        </text>
+                        <text
+                          x={x0 - 64}
+                          y={y0 - 26}
+                          className="font-data"
+                          fontSize={10}
+                          fill="var(--color-ink-secondary)"
+                        >
+                          M = {fr(result.m_ed / 1000, 0)} kN·m
+                        </text>
+                        <defs>
+                          <marker
+                            id="arrow"
+                            markerWidth="6"
+                            markerHeight="6"
+                            refX="3"
+                            refY="3"
+                            orient="auto"
+                          >
+                            <circle cx="3" cy="3" r="1.4" fill="var(--color-ink-secondary)" />
+                          </marker>
+                          <marker
+                            id="arrowRed"
+                            markerWidth="7"
+                            markerHeight="7"
+                            refX="5"
+                            refY="3.5"
+                            orient="auto"
+                          >
+                            <polygon points="0,0 7,3.5 0,7" fill="var(--color-svg-danger)" />
+                          </marker>
+                          <marker
+                            id="arrowBlue"
+                            markerWidth="7"
+                            markerHeight="7"
+                            refX="5"
+                            refY="3.5"
+                            orient="auto"
+                          >
+                            <polygon points="0,0 7,3.5 0,7" fill="var(--color-accent)" />
+                          </marker>
+                        </defs>
+                      </>
+                    );
+                  })()}
+                </svg>
               ) : (
-                <Trans>Ajustez la géométrie pour lancer la vérification.</Trans>
+                <p className="text-[12px] text-ink-muted">
+                  <Trans>L'élévation de l'assemblage s'affiche au premier calcul.</Trans>
+                </p>
+              )}
+            </div>
+            {/* Auto-imported ULS design actions. */}
+            <div className="font-data mt-3 grid grid-cols-3 gap-2 text-[11px] [font-variant-numeric:tabular-nums]">
+              {result !== null ? (
+                <>
+                  <div className="rounded-panel border border-hairline bg-panel px-2 py-1.5">
+                    <p className="text-[10px] text-ink-muted">N Ed</p>
+                    <p className="text-ink-primary">{fr(result.n_ed / 1000, 1)} kN</p>
+                  </div>
+                  <div className="rounded-panel border border-hairline bg-panel px-2 py-1.5">
+                    <p className="text-[10px] text-ink-muted">V Ed</p>
+                    <p className="text-ink-primary">{fr(result.v_ed / 1000, 1)} kN</p>
+                  </div>
+                  <div className="rounded-panel border border-hairline bg-panel px-2 py-1.5">
+                    <p className="text-[10px] text-ink-muted">M Ed</p>
+                    <p className="text-ink-primary">{fr(result.m_ed / 1000, 1)} kN·m</p>
+                  </div>
+                </>
+              ) : null}
+            </div>
+            <p className="mt-1 text-[10px] text-ink-muted">
+              {beam !== null ? (
+                <Trans>
+                  Efforts auto-importés de l'enveloppe ELU active de la barre sélectionnée.
+                </Trans>
+              ) : (
+                <Trans>Sélectionnez une barre pour importer les efforts de l'enveloppe ELU.</Trans>
               )}
             </p>
-          )}
-        </section>
-      </div>
+          </section>
+          {/* RIGHT — inputs + clause-by-clause verification. */}
+          <section className="flex min-h-0 flex-col overflow-y-auto p-4">
+            <SegmentedControl
+              className="w-full"
+              label={t`Topologie`}
+              value={topology}
+              onValueChange={setTopology}
+              options={TOPOLOGIES.map((tOpt) => ({
+                value: tOpt.value,
+                label: tOpt.label,
+                testId: `connection-topology-${tOpt.value}`,
+              }))}
+            />
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <SegmentedControl
+                className="w-full"
+                label={t`Classe de boulon`}
+                value={grade}
+                onValueChange={setGrade}
+                options={BOLT_GRADES.map((g) => ({
+                  value: g,
+                  label: g,
+                  testId: `connection-grade-${g.replace(".", "_")}`,
+                }))}
+              />
+              <SegmentedControl
+                className="w-full"
+                label={t`Diamètre`}
+                value={size}
+                onValueChange={setSize}
+                options={BOLT_SIZES.map((s) => ({
+                  value: s,
+                  label: s,
+                  testId: `connection-size-${s}`,
+                }))}
+              />
+            </div>
+            <SegmentedControl
+              className="mt-2 w-full"
+              label={t`Acier de la platine`}
+              value={steelGrade}
+              onValueChange={setSteelGrade}
+              options={STEEL_GRADES.map((g) => ({
+                value: g,
+                label: g,
+                testId: `connection-steel-${g}`,
+              }))}
+            />
+            <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5">
+              <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
+                <span>
+                  <Trans>Rangées de boulons</Trans>
+                </span>
+                <NumberFieldRoot
+                  value={nRows}
+                  min={1}
+                  max={12}
+                  step={1}
+                  onValueChange={(v) => {
+                    if (v !== null) setNRows(Math.round(v));
+                  }}
+                >
+                  <NumberFieldInput
+                    className="font-data h-7 w-16 text-right text-[12px]"
+                    inputMode="numeric"
+                    data-testid="connection-n-rows"
+                  />
+                </NumberFieldRoot>
+              </label>
+              <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
+                <span>
+                  <Trans>Colonnes de boulons</Trans>
+                </span>
+                <NumberFieldRoot
+                  value={nCols}
+                  min={1}
+                  max={8}
+                  step={1}
+                  onValueChange={(v) => {
+                    if (v !== null) setNCols(Math.round(v));
+                  }}
+                >
+                  <NumberFieldInput
+                    className="font-data h-7 w-16 text-right text-[12px]"
+                    inputMode="numeric"
+                    data-testid="connection-n-cols"
+                  />
+                </NumberFieldRoot>
+              </label>
+              <DimRow
+                label={t`Pas p₁ (rangées)`}
+                unit="mm"
+                valueSi={p1}
+                mmStep={5}
+                minMm={20}
+                onChange={setP1}
+                testId="connection-p1"
+              />
+              <DimRow
+                label={t`Pas p₂ (colonnes)`}
+                unit="mm"
+                valueSi={p2}
+                mmStep={5}
+                minMm={20}
+                onChange={setP2}
+                testId="connection-p2"
+              />
+              <DimRow
+                label={t`Distance d'about (e₁)`}
+                unit="mm"
+                valueSi={e1}
+                mmStep={5}
+                minMm={20}
+                onChange={setE1}
+                testId="connection-e1"
+              />
+              <DimRow
+                label={t`Distance au bord (e₂)`}
+                unit="mm"
+                valueSi={e2}
+                mmStep={5}
+                minMm={20}
+                onChange={setE2}
+                testId="connection-e2"
+              />
+              <DimRow
+                label={t`Épaisseur platine`}
+                unit="mm"
+                valueSi={plateT}
+                mmStep={1}
+                minMm={4}
+                onChange={setPlateT}
+                testId="connection-plate-t"
+              />
+              <DimRow
+                label={t`Gorge de soudure a`}
+                unit="mm"
+                valueSi={weldA}
+                mmStep={0.5}
+                minMm={0}
+                onChange={setWeldA}
+                testId="connection-weld-a"
+              />
+              <DimRow
+                label={t`Longueur de soudure`}
+                unit="mm"
+                valueSi={weldL}
+                mmStep={10}
+                minMm={0}
+                onChange={setWeldL}
+                testId="connection-weld-l"
+              />
+            </div>
+            {result !== null ? (
+              <div className="mt-4 min-h-0" data-testid="connection-trace">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[13px] font-semibold text-ink-secondary">
+                    <Trans>Vérification EN 1993-1-8</Trans>
+                  </h3>
+                  <CopyButton value={tsv} label={t`Copier pour Excel`} />
+                </div>
+                <dl className="grid gap-x-4 gap-y-1">
+                  {result.trace.map((node) => (
+                    <div key={`${node.clause}-${node.title}`} className="flex items-center gap-2">
+                      <dt className="w-52 shrink-0 text-[11px] text-ink-secondary">
+                        <span className="font-data block truncate text-[10px] text-ink-muted">
+                          {node.clause}
+                        </span>
+                        {node.title}
+                      </dt>
+                      <div className="h-1.5 flex-1 rounded bg-panel-subtle" role="presentation">
+                        <div
+                          className="h-1.5 rounded"
+                          style={{
+                            width: `${Math.min(100, node.value * 100).toFixed(0)}%`,
+                            background:
+                              node.value > 1 ? "var(--color-svg-danger)" : node.value > 0.8 ? "var(--color-svg-warn)" : "var(--color-svg-ok)",
+                          }}
+                        />
+                      </div>
+                      <dd className="font-data w-16 shrink-0 text-right text-[11px] text-ink-primary">
+                        {fr(node.value * 100, 1)} %
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-3 flex items-center gap-2">
+                  <StatusBadge
+                    tone={result.utilization <= 1 ? "pass" : "fail"}
+                    mono
+                    testId="connection-utilization"
+                  >
+                    {`η = ${fr(result.utilization, 2)} ${
+                      result.utilization <= 1 ? "· Conforme EC3-1-8" : "· Dépassement"
+                    }`}
+                  </StatusBadge>
+                  <span className="text-[11px] text-ink-muted">
+                    {result.n_bolts} boulons {result.grade} · {result.topology_label}
+                  </span>
+                </div>
+                <p className="font-data mt-1 text-[10px] text-ink-muted">
+                  Fv,Rd = {fr(result.fv_rd / 1000, 1)} kN · Fb,Rd = {fr(result.fb_rd / 1000, 1)} kN
+                  {" · "}Ft,Rd = {fr(result.ft_rd / 1000, 1)} kN · Veff,1,Rd ={" "}
+                  {fr(result.v_eff_rd / 1000, 1)} kN
+                  {result.fw_rd > 0 ? ` · Fw,Rd = ${fr(result.fw_rd / 1000, 1)} kN` : ""}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-4 text-[12px] text-ink-muted">
+                {busy ? (
+                  <Trans>Vérification EN 1993-1-8 en cours…</Trans>
+                ) : (
+                  <Trans>Ajustez la géométrie pour lancer la vérification.</Trans>
+                )}
+              </p>
+            )}
+          </section>
+        </div>
     </StudioModal>
   );
 }

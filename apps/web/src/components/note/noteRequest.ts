@@ -239,7 +239,7 @@ export async function buildNoteRequest(
     {
       projet: project.name,
       date: new Date().toISOString().slice(0, 10),
-      bet: license.firmName,
+      bet: license.tier === "pro" ? license.firmName : "",
       redacteur: license.engineerName,
       verificateur: license.checkerName,
     },
@@ -390,7 +390,7 @@ export async function renderNoteBytes(
     {
       watermark: useLicenseStore.getState().tier !== "pro",
       modal: options?.modal ?? getLastModalReport(),
-      firmLogoDataUrl: useLicenseStore.getState().firmLogoDataUrl,
+      firmLogoDataUrl: useLicenseStore.getState().tier === "pro" ? useLicenseStore.getState().firmLogoDataUrl : null,
       noteRequestJson: requestJson,
     },
   );

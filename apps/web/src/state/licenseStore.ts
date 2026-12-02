@@ -1,54 +1,90 @@
+import { ed25519 } from "@noble/curves/ed25519.js";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-/**
- * Local-first commercial license store (v2.3.0): Offline Pro tier + firm
- * branding with signed license keys (Ed25519), persisted in localStorage
- * (never a server — the zero-cloud GDPR stance is part of the product).
- * Step 5's ReportBuilder cover metadata pre-fills from this store.
- */
-
 export type LicenseTier = "free" | "pro";
+
+export interface ParsedLicenseClaims {
+  email: string;
+  customerId: string;
+  subscriptionId: string;
+  issuedAt: number;
+  expiresAt: number;
+}
 
 export interface LicenseState {
   tier: LicenseTier;
-  /** `RDM-PRO-<payload>.<signature>` key (offline Ed25519 signature check). */
   licenseKey: string | null;
-  /** Firm branding pre-filled into the A4 / .docx report cover. */
+  claims: ParsedLicenseClaims | null;
   firmName: string;
   engineerName: string;
   checkerName: string;
-  /** Firm logo Data URL (PNG/SVG/JPEG/WebP, stored locally in localStorage). */
   firmLogoDataUrl: string | null;
-  /** Validates the `RDM-PRO-` prefix, Ed25519 signature, and activates the Pro tier. */
-  activateKey: (key: string) => Promise<{ ok: boolean; error?: string }>;
-  /** 1-click demonstration Pro (evaluation, no key required). */
-  activateDemoPro: () => void;
+  activateKey: (key: string, overridePublicKeyB64?: string, nowSeconds?: number) => Promise<{ ok: boolean; error?: string }>;
   resetToFree: () => void;
 }
 
-/** Ed25519 public key (Base64) — shipped with the app for offline verification. */
-const LICENSE_PUBLIC_KEY_B64 = "RDM_STUDIO_PUBLIC_KEY_PLACEHOLDER"; // Replaced at build by mint-license.mjs
-const LICENSE_PREFIX = "RDM-PRO-";
+const DEFAULT_LICENSE_PUBLIC_KEY_B64 = "MCowBQYDK2VwAyEAkU5eSaBMPMxrl05VM2zNf9IJQ2BGnyVhNoeyp00J/fY=";
+const LICENSE_PREFIX = "RDM-PRO|";
+const ED25519_RAW_BYTES = 32;
+const ED25519_SIG_BYTES = 64;
 
-/** Verify Ed25519 signature offline (Web Crypto API). */
-async function verifyLicenseSignature(key: string): Promise<boolean> {
+function base64ToBytes(b64: string): Uint8Array {
+  const normalized = b64.trim().replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+  const binary = atob(padded);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i !== binary.length; i += 1) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+function extractRawEd25519PublicKey(keyB64: string): Uint8Array | null {
   try {
-    const parts = key.split(".");
-    if (parts.length !== 2) return false;
-    const [payload, signatureB64] = parts as [string, string];
-    const publicKey = await crypto.subtle.importKey(
-      "raw",
-      Uint8Array.from(atob(LICENSE_PUBLIC_KEY_B64), (c) => c.charCodeAt(0)),
-      { name: "Ed25519" },
-      false,
-      ["verify"],
-    );
-    const signature = Uint8Array.from(atob(signatureB64), (c) => c.charCodeAt(0));
-    const data = new TextEncoder().encode(payload);
-    return await crypto.subtle.verify("Ed25519", publicKey, signature, data);
+    const decoded = base64ToBytes(keyB64);
+    if (decoded.length === ED25519_RAW_BYTES) return decoded;
+    if (decoded.length === 44) return decoded.slice(12);
+    return null;
   } catch {
-    return false;
+    return null;
+  }
+}
+
+export function parseCanonicalLicensePayload(payload: string): ParsedLicenseClaims | null {
+  if (!payload.startsWith(LICENSE_PREFIX)) return null;
+  const parts = payload.split("|");
+  if (parts.length !== 6) return null;
+  const [, email, customerId, subscriptionId, issuedStr, expiresStr] = parts as [string, string, string, string, string, string];
+  const issuedAt = Number(issuedStr);
+  const expiresAt = Number(expiresStr);
+  if (!email || !customerId || !subscriptionId) return null;
+  if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt) || expiresAt <= issuedAt) return null;
+  return { email, customerId, subscriptionId, issuedAt, expiresAt };
+}
+
+export function verifyCanonicalLicenseKey(
+  key: string,
+  overridePublicKeyB64?: string,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+): { ok: true; claims: ParsedLicenseClaims } | { ok: false; error: string } {
+  const trimmed = key.trim();
+  const dotIdx = trimmed.lastIndexOf(".");
+  if (dotIdx <= 0 || dotIdx === trimmed.length - 1) return { ok: false, error: "invalid-format" };
+  const payload = trimmed.slice(0, dotIdx);
+  const signatureB64 = trimmed.slice(dotIdx + 1);
+  if (!payload.startsWith(LICENSE_PREFIX)) return { ok: false, error: "invalid-prefix" };
+  const claims = parseCanonicalLicensePayload(payload);
+  if (!claims) return { ok: false, error: "invalid-claims" };
+  if (claims.expiresAt <= nowSeconds) return { ok: false, error: "license-expired" };
+  const configuredB64 = overridePublicKeyB64 ?? (import.meta.env?.VITE_LICENSE_PUBLIC_KEY_B64 as string | undefined) ?? DEFAULT_LICENSE_PUBLIC_KEY_B64;
+  const pubBytes = extractRawEd25519PublicKey(configuredB64);
+  if (!pubBytes) return { ok: false, error: "invalid-public-key" };
+  try {
+    const sigBytes = base64ToBytes(signatureB64);
+    if (sigBytes.length !== ED25519_SIG_BYTES) return { ok: false, error: "invalid-signature" };
+    const valid = ed25519.verify(sigBytes, new TextEncoder().encode(payload), pubBytes);
+    return valid ? { ok: true, claims } : { ok: false, error: "invalid-signature" };
+  } catch {
+    return { ok: false, error: "invalid-signature" };
   }
 }
 
@@ -57,37 +93,18 @@ export const useLicenseStore = create<LicenseState>()(
     (set) => ({
       tier: "free",
       licenseKey: null,
+      claims: null,
       firmName: "",
       engineerName: "",
       checkerName: "",
       firmLogoDataUrl: null,
-      activateKey: async (key) => {
-        const trimmed = key.trim();
-        if (!trimmed.startsWith(LICENSE_PREFIX)) {
-          return { ok: false, error: "invalid-prefix" };
-        }
-        if (trimmed.length < LICENSE_PREFIX.length + 16) {
-          return { ok: false, error: "key-too-short" };
-        }
-        const valid = await verifyLicenseSignature(trimmed);
-        if (!valid) {
-          return { ok: false, error: "invalid-signature" };
-        }
-        set({ tier: "pro", licenseKey: trimmed });
+      activateKey: async (key, overridePublicKeyB64, nowSeconds) => {
+        const res = verifyCanonicalLicenseKey(key, overridePublicKeyB64, nowSeconds);
+        if (!res.ok) return { ok: false, error: res.error };
+        set({ tier: "pro", licenseKey: key.trim(), claims: res.claims });
         return { ok: true };
       },
-      activateDemoPro: () => {
-        set({ tier: "pro", licenseKey: `${LICENSE_PREFIX}DEMO` });
-      },
-      resetToFree: () =>
-        set({
-          tier: "free",
-          licenseKey: null,
-          firmName: "",
-          engineerName: "",
-          checkerName: "",
-          firmLogoDataUrl: null,
-        }),
+      resetToFree: () => set({ tier: "free", licenseKey: null, claims: null, firmName: "", engineerName: "", checkerName: "", firmLogoDataUrl: null }),
     }),
     { name: "rdm-license" },
   ),

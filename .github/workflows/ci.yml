@@ -6,24 +6,105 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
 
 jobs:
-  quality:
-    name: Polyglot Quality Gates
+  lint:
+    name: G0 Format, Lint & Budget Ratchet
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@v1
         with:
-          components: rustfmt, clippy
+          components: rustfmt
 
       - name: Setup Node
-        uses: actions/setup-node@v4.2.0
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install pnpm
+        run: corepack enable && corepack prepare pnpm@12.18.0 --activate
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Rust Format Check
+        run: cargo fmt --all --check
+
+      - name: TypeScript Format Check (oxfmt)
+        run: pnpm --filter web exec oxfmt --check
+
+      - name: TypeScript Lint (oxlint)
+        run: pnpm --filter web exec oxlint --deny-warnings
+
+      - name: Lint Budget (ratchet)
+        run: node scripts/lint-budget.mjs
+
+  rust:
+    name: G0/G1 Rust Clippy & Workspace Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@v1
+        with:
+          components: clippy
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2.9.3
+
+      - name: Linux system deps (webkit2gtk-4.1 for rdm-desktop)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config
+
+      - name: Rust Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Rust Tests
+        run: RUSTFLAGS="-D warnings" cargo test --workspace
+
+  web-and-e2e:
+    name: G2–G6 WASM, Web Build, Unit & 3-Browser E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@v1
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2.90.12
+        with:
+          tool: wasm-pack
+
+      - name: Cache Rust WASM build
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          key: wasm
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
 
@@ -34,7 +115,7 @@ jobs:
         run: pnpm approve-builds @swc/core esbuild --yes
 
       - name: Cache pnpm store
-        uses: actions/cache@v4.2.1
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.local/share/pnpm/store
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -44,76 +125,57 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Linux system deps (webkit2gtk-4.1)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config
-
-      # Gate G0 — Format & Lint
-      - name: Rust Format Check
-        run: cargo fmt --all --check
-
-      - name: Rust Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: TypeScript Format Check (oxfmt)
-        run: pnpm --filter web exec oxfmt --check
-
-      - name: TypeScript Lint (oxlint)
-        run: pnpm --filter web exec oxlint --deny-warnings
-
-      # R1 ratchet: counts may only go down (M22-audit).
-      - name: Lint Budget (ratchet)
-        run: node scripts/lint-budget.mjs
-
-      # Gate G1 — Rust Tests
-      - name: Rust Tests
-        run: RUSTFLAGS="-D warnings" cargo test --workspace
-
-      # Gate G2 — WASM Build
-      - name: Install wasm-pack
-        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
-
       - name: WASM Build
-        run: wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg
+        run: wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasmPkg
 
-      # Gate G2.5 — Route Tree Generation
       - name: Generate Route Tree
         run: pnpm --filter web exec tsr generate
 
-      # Gate G3 — TypeScript Typecheck
       - name: TypeScript Typecheck
         run: pnpm --filter web exec tsc --noEmit
 
-      # Gate G4 — i18n
       - name: i18n Extract & Compile
         run: pnpm --filter web i18n:extract && pnpm --filter web i18n:compile
 
-      # Gate G5 — Unit Tests
       - name: Unit Tests
         run: pnpm --filter web test:unit
 
-      # Gate G6 — E2E Tests
-      - name: Build Web Production Bundle (for vite preview)
+      - name: Build Web Production Bundle
         run: pnpm --filter web build
 
-      - name: Install Playwright Browsers
+      - name: Cache Playwright Browsers
+        id: playwright-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('apps/web/package.json', '**/pnpm-lock.yaml') }}
+
+      - name: Install Playwright Browsers & System Deps
         run: pnpm --filter web exec playwright install --with-deps chromium firefox webkit
 
-      - name: E2E Tests
+      - name: E2E Tests (Chromium, WebKit, Firefox)
         run: pnpm --filter web test:e2e
 
   g11-golden:
     name: G11 Golden Parity (native vs wasm, 1e-9)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@v1
+        with:
+          targets: wasm32-unknown-unknown
 
       - name: Install wasm-pack
-        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+        uses: taiki-e/install-action@v2.90.12
+        with:
+          tool: wasm-pack
+
+      - name: Cache Rust G11 build
+        uses: Swatinem/rust-cache@v2.9.3
+        with:
+          key: g11
 
       - name: Native golden dump
         run: cargo run -p rdm-api --bin g11_dump -- target/g11-native.json

@@ -90,15 +90,17 @@ pub struct RhsJointReport {
 pub fn validity_violations(input: &RhsJointInput) -> Vec<ValidityViolation> {
     let mut v = Vec::new();
     let b0t0 = input.b0 / input.t0;
-    let b1t1 = if input.t1 > 0.0 { input.b1 / input.t1 } else { f64::INFINITY };
+    let b1t1 = if input.t1 > 0.0 {
+        input.b1 / input.t1
+    } else {
+        f64::INFINITY
+    };
     if input.kind == RhsJointType::KGap {
         let sum = (input.b1 + input.b2) / (2.0 * input.b1);
         if !(0.6..=1.3).contains(&sum) {
             v.push(ValidityViolation {
                 parameter: "(b1+b2)/(2 b1)".to_owned(),
-                reason: format!(
-                    "(b1+b2)/(2 b1) = {sum:.3} hors [0,6 ; 1,3] (Tableau 7.1)"
-                ),
+                reason: format!("(b1+b2)/(2 b1) = {sum:.3} hors [0,6 ; 1,3] (Tableau 7.1)"),
             });
         }
         if b0t0 > 35.0 {
@@ -168,9 +170,11 @@ pub fn chord_face_tyx(input: &RhsJointInput) -> Result<f64, Ec3Error> {
     }
     let kn = kn_factor(beta, input.n);
     let sin_t = input.theta1.sin().max(1e-6);
-    Ok(kn * input.fy0 * input.t0 * input.t0 / ((1.0 - beta) * sin_t)
-        * (2.0 * beta / sin_t + 4.0 * (1.0 - beta).sqrt())
-        / GAMMA_M5)
+    Ok(
+        kn * input.fy0 * input.t0 * input.t0 / ((1.0 - beta) * sin_t)
+            * (2.0 * beta / sin_t + 4.0 * (1.0 - beta).sqrt())
+            / GAMMA_M5,
+    )
 }
 
 /// Punching shear resistance of a T/Y/X joint (Table 7.11): the perimeter
@@ -193,9 +197,10 @@ pub fn punching_shear_tyx(input: &RhsJointInput) -> Result<f64, Ec3Error> {
     } else {
         1.0 - 0.1 * (input.fy0 - 275e6) / 80e6
     };
-    Ok(0.58 * beta_p * input.fy0 * input.t0
-        * (2.0 * input.b1 + 2.0 * input.h1 - 4.0 * input.t1)
-        / GAMMA_M5)
+    Ok(
+        0.58 * beta_p * input.fy0 * input.t0 * (2.0 * input.b1 + 2.0 * input.h1 - 4.0 * input.t1)
+            / GAMMA_M5,
+    )
 }
 
 /// Chord-face failure of a K/N gap joint (Table 7.12):
@@ -213,9 +218,11 @@ pub fn chord_face_k_gap(input: &RhsJointInput) -> Result<f64, Ec3Error> {
     let gamma = input.b0 / (2.0 * input.t0);
     let kn = kn_factor((input.b1 / input.b0).min(input.b2 / input.b0), input.n);
     let sin_t = input.theta1.sin().max(1e-6);
-    Ok(8.9 * gamma.sqrt() * kn * input.fy0 * input.t0 * input.t0 / sin_t
-        * ((input.b1 + input.b2) / (2.0 * input.b0))
-        / GAMMA_M5)
+    Ok(
+        8.9 * gamma.sqrt() * kn * input.fy0 * input.t0 * input.t0 / sin_t
+            * ((input.b1 + input.b2) / (2.0 * input.b0))
+            / GAMMA_M5,
+    )
 }
 
 /// Available chord shear resistance of a K/N gap joint after the axial
@@ -247,10 +254,7 @@ pub fn chord_shear_k_gap(input: &RhsJointInput, n0_ed: f64) -> Result<f64, Ec3Er
 /// Returns [`Ec3Error::CheckUnavailable`] when the joint is outside the
 /// validity ranges (the caller surfaces the refusal reason) or the geometry
 /// is degenerate.
-pub fn rhs_joint_check(
-    input: &RhsJointInput,
-    n0_ed: f64,
-) -> Result<RhsJointReport, Ec3Error> {
+pub fn rhs_joint_check(input: &RhsJointInput, n0_ed: f64) -> Result<RhsJointReport, Ec3Error> {
     let violations = validity_violations(input);
     if !violations.is_empty() {
         return Err(Ec3Error::CheckUnavailable(format!(
@@ -338,9 +342,8 @@ mod tests {
                 h2: brace[1].as_f64().expect("h2"),
                 t2: brace[2].as_f64().expect("t2"),
                 gap: case["gap_m"].as_f64().unwrap_or(0.05),
-                theta1: std::f64::consts::FRAC_PI_2.min(
-                    std::f64::consts::PI / 180.0 * case["theta_deg"].as_f64().unwrap_or(90.0),
-                ),
+                theta1: std::f64::consts::FRAC_PI_2
+                    .min(std::f64::consts::PI / 180.0 * case["theta_deg"].as_f64().unwrap_or(90.0)),
                 n: case["n"].as_f64().unwrap_or(0.0),
                 fy0: 235e6,
             };
@@ -378,7 +381,6 @@ mod tests {
                 let v = validity_violations(&input);
                 assert_eq!(v.len(), 1);
             }
-
         }
     }
 

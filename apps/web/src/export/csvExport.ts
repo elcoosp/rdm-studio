@@ -8,14 +8,23 @@ import type { SolveReport } from "@/wasmBridge/workerClient";
  */
 
 function csvEscape(value: string): string {
-  return /[",;\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+  // Neutralize CSV/DDE formula injection (Excel `=`, `+`, `-`, `@`, tab, CR):
+  // a leading formula character is prefixed with a single quote so the cell is
+  // treated as literal text. Quote when the value carries a delimiter / quote.
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /["',;\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+}
+
+/** French-locale decimal (comma) for semicolon-delimited French Excel. */
+function fr(value: number, digits: number): string {
+  return value.toFixed(digits).replace(".", ",");
 }
 
 /** Builds the results CSV (semicolon-separated, French Excel locale). */
 export function buildResultsCsv(project: ProjectData, report: SolveReport | null): string {
   const lines: string[] = [];
   lines.push("RDM Studio — Résultats");
-  lines.push(`Projet;${project.name}`);
+  lines.push(`Projet;${csvEscape(project.name)}`);
   lines.push(`Noeuds;${project.structure.nodes.length}`);
   lines.push(`Poutres;${project.structure.beams.length}`);
   lines.push("");
@@ -32,8 +41,8 @@ export function buildResultsCsv(project: ProjectData, report: SolveReport | null
         `P${beam.id}`,
         beam.section_id,
         beam.material_id,
-        eta === undefined ? "" : eta.toFixed(3),
-        delta === undefined ? "" : (delta * 1000).toFixed(1),
+        eta === undefined || !Number.isFinite(eta) ? "—" : fr(eta, 3),
+        delta === undefined || !Number.isFinite(delta) ? "—" : fr(delta * 1000, 1),
       ]
         .map(csvEscape)
         .join(";"),
@@ -47,7 +56,7 @@ export function buildResultsCsv(project: ProjectData, report: SolveReport | null
       );
     }
     for (const c of report.combinations) {
-      lines.push(`Combinaison;${c.kind};${c.label}`);
+      lines.push(`Combinaison;${csvEscape(c.kind)};${csvEscape(c.label)}`);
     }
     // M22-audit R3: support reactions read directly from the Rust-side
     // superposed ULS combination (`uls.reactions`), not recombined
@@ -59,7 +68,7 @@ export function buildResultsCsv(project: ProjectData, report: SolveReport | null
       project.structure.supports.some((sp) => sp.node_id === n.id),
     );
     const fmtReaction = (v: number | undefined): string =>
-      v === undefined || !Number.isFinite(v) ? "—" : (v / 1000).toFixed(2);
+      v === undefined || !Number.isFinite(v) ? "—" : fr(v / 1000, 2);
     // `r` is `undefined` only when no ULS combination was solved.
     const r = uls?.reactions;
     if (supportNodes.length > 0) {

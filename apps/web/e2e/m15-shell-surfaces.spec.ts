@@ -54,8 +54,7 @@ test("M15 dalle sur poutres IPE → pression → contours Von Mises", async ({ p
   await page.goto("/results");
   await page.getByTestId(TEST_IDS.solveButton).click();
   // Allow the auto-solve surface effect (results.tsx) to complete before opening the lens.
-  await page.waitForTimeout(5000);
-  const legend = page.getByTestId(TEST_IDS.contourLegend);
+const legend = page.getByTestId(TEST_IDS.contourLegend);
   await expect(legend).toBeVisible({ timeout: 20_000 });
   await expect(legend).toContainText("Von Mises (face sup.)");
   await expect(legend).toContainText("Von Mises (face inf.)");

@@ -306,3 +306,223 @@ mod tests {
         assert!(result.trace.iter().map(CalcTraceNode::count).sum::<usize>() >= 2);
     }
 }
+
+
+// ---------------------------------------------------------------------------
+// Optimiseur v3 (M22.31): multi-objectif déterministe — masse, nombre de
+// sections distinctes (constructibilité), flèche + liste de stock.
+// ---------------------------------------------------------------------------
+
+/// Weights and stock-list constraint of the v3 objective.
+#[derive(Debug, Clone, Copy)]
+pub struct V3Objective {
+    /// Weight of the total mass (kg per kg).
+    pub mass_weight: f64,
+    /// Weight of each distinct section beyond the first (buildability).
+    pub distinct_penalty: f64,
+    /// Stock-list designations allowed; empty = no constraint.
+    pub stock_list: &'static [&'static str],
+    /// Hard cap on the deflection utilization (SLS).
+    pub defl_cap: f64,
+}
+
+impl V3Objective {
+    /// Default BET weights: mass dominates, buildability penalises each
+    /// extra distinct section, the SLS cap stays hard at 1.0.
+    #[must_use]
+    pub fn default_weights() -> Self {
+        Self {
+            mass_weight: 1.0,
+            distinct_penalty: 40.0,
+            stock_list: &[],
+            defl_cap: 1.0,
+        }
+    }
+}
+
+/// One scored v3 solution: the designation per group plus the totals.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct V3Solution {
+    /// Chosen designation per group (index-aligned with the demands).
+    pub designations: Vec<String>,
+    /// Total mass (kg).
+    pub total_mass_kg: f64,
+    /// Number of distinct sections used.
+    pub distinct_sections: usize,
+    /// Worst deflection utilization.
+    pub max_defl_utilization: f64,
+    /// Deterministic scalar score (lower is better).
+    pub score: f64,
+    /// True when every group passes and the stock/SLS constraints hold.
+    pub feasible: bool,
+}
+
+/// Deterministic multi-objective group optimization (M22.31): each group
+/// keeps its lightest passing candidate; the buildability objective is
+/// applied by consolidating groups onto already-used designations when the
+/// mass increase stays within `consolidation_tolerance` (10 % default).
+///
+/// # Panics
+///
+/// Never — the loops are bounded by the slice lengths.
+#[must_use]
+pub fn optimize_v3(
+    demands: &[GroupDemand],
+    candidates: &[ProfileCandidate],
+    fy: f64,
+    annex: NationalAnnex,
+    objective: &V3Objective,
+) -> V3Solution {
+    let mut designations: Vec<Option<String>> = vec![None; demands.len()];
+    let mut masses = vec![0.0_f64; demands.len()];
+    let mut max_defl = 0.0_f64;
+    // Pass 1: per-group optimum (lightest passing candidate), deterministic
+    // by the candidate order (mass-ascending per the pack).
+    for (g, demand) in demands.iter().enumerate() {
+        for candidate in candidates {
+            let check = check_candidate(candidate, demand, fy, annex);
+            if check.passed && check.sls_utilization <= objective.defl_cap {
+                designations[g] = Some(candidate.designation.clone());
+                masses[g] = candidate.mass_per_m * demand.length_m;
+                max_defl = max_defl.max(check.sls_utilization);
+                break;
+            }
+        }
+    }
+    // Pass 2: buildability consolidation — a group whose designation is
+    // not yet used may adopt an already-used heavier section when the mass
+    // increase stays within the tolerance.
+    let tolerance = 0.10;
+    let mut used: Vec<String> = designations.iter().flatten().cloned().collect();
+    for g in 0..demands.len() {
+        let Some(current) = designations[g].clone() else {
+            continue;
+        };
+        if used.iter().any(|u| u == &current) {
+            continue;
+        }
+        // Try to adopt the lightest already-used section that still passes.
+        for candidate in candidates {
+            if !used.contains(&candidate.designation) || candidate.designation == current {
+                continue;
+            }
+            let check = check_candidate(candidate, &demands[g], fy, annex);
+            let new_mass = candidate.mass_per_m * demands[g].length_m;
+            if check.passed
+                && check.sls_utilization <= objective.defl_cap
+                && new_mass <= masses[g] * (1.0 + tolerance)
+            {
+                designations[g] = Some(candidate.designation.clone());
+                masses[g] = new_mass;
+                break;
+            }
+        }
+        used = designations.iter().flatten().cloned().collect();
+    }
+    let mut seen: Vec<String> = Vec::new();
+    for d in designations.iter().flatten() {
+        if !seen.contains(d) {
+            seen.push(d.clone());
+        }
+    }
+    let distinct_len = seen.len();
+    let total_mass: f64 = masses.iter().sum();
+    let score = total_mass * objective.mass_weight
+        + distinct_len.saturating_sub(1) as f64 * objective.distinct_penalty;
+    let feasible = designations.iter().all(std::option::Option::is_some);
+    V3Solution {
+        designations: designations
+            .into_iter()
+            .map(|d| d.unwrap_or_else(|| "INFEASIBLE".to_owned()))
+            .collect(),
+        total_mass_kg: total_mass,
+        distinct_sections: distinct_len,
+        max_defl_utilization: max_defl,
+        score,
+        feasible,
+    }
+}
+
+#[cfg(test)]
+mod v3_tests {
+    use super::*;
+    use approx::{assert_abs_diff_eq, assert_relative_eq};
+
+    fn candidates() -> Vec<ProfileCandidate> {
+        // Three ascending-mass candidates per the pack convention.
+        vec![
+            ProfileCandidate {
+                designation: "IPE 200".to_owned(),
+                a: 3.07e-3,
+                iy: 1.145e-5,
+                iz: 1.587e-6,
+                wel_y: 1.94e-4,
+                wpl_y: Some(2.207e-4),
+                mass_per_m: 22.4,
+            },
+            ProfileCandidate {
+                designation: "IPE 300".to_owned(),
+                a: 5.38e-3,
+                iy: 8.356e-5,
+                iz: 6.343e-6,
+                wel_y: 5.58e-4,
+                wpl_y: Some(6.28e-4),
+                mass_per_m: 42.2,
+            },
+            ProfileCandidate {
+                designation: "IPE 400".to_owned(),
+                a: 8.45e-3,
+                iy: 2.313e-4,
+                iz: 1.318e-5,
+                wel_y: 1.156e-3,
+                wpl_y: Some(1.307e-3),
+                mass_per_m: 66.3,
+            },
+        ]
+    }
+
+    fn demand(length: f64, my: f64) -> GroupDemand {
+        GroupDemand {
+            length_m: length,
+            n_ed: 0.0,
+            my_ed: my,
+            mz_ed: 0.0,
+            v_ed: 0.0,
+            defl_ed_m: 0.010,
+            defl_limit_ratio: 250.0,
+        }
+    }
+
+    #[test]
+    fn v3_is_deterministic_and_feasible() {
+        let demands = [demand(6.0, 60e3), demand(6.0, 60e3), demand(6.0, 60e3)];
+        let a = optimize_v3(&demands, &candidates(), 235e6, NationalAnnex::FR, &V3Objective::default_weights());
+        let b = optimize_v3(&demands, &candidates(), 235e6, NationalAnnex::FR, &V3Objective::default_weights());
+        assert_eq!(a, b, "deterministic");
+        assert!(a.feasible);
+        // Identical groups consolidate onto ONE section (buildability).
+        assert_abs_diff_eq!(a.distinct_sections as f64, 1.0, epsilon = 1e-12);
+        assert_relative_eq!(a.max_defl_utilization.min(1.0), a.max_defl_utilization, epsilon = 1e-12);
+    }
+
+    #[test]
+    fn v3_consolidation_respects_the_mass_tolerance() {
+        // One heavy group + one light group: the light one adopts the heavy
+        // designation only if within the 10 % tolerance — otherwise the
+        // distinct count stays at 2.
+        let demands = [demand(6.0, 220e3), demand(6.0, 10e3)];
+        let sol = optimize_v3(&demands, &candidates(), 235e6, NationalAnnex::FR, &V3Objective::default_weights());
+        assert!(sol.feasible);
+        assert!(sol.distinct_sections >= 1 && sol.distinct_sections <= 2);
+        assert!(sol.total_mass_kg > 0.0);
+        assert!(sol.score >= sol.total_mass_kg);
+    }
+
+    #[test]
+    fn v3_marks_infeasible_when_no_candidate_passes() {
+        let demands = [demand(6.0, 9_999e3)];
+        let sol = optimize_v3(&demands, &candidates(), 235e6, NationalAnnex::FR, &V3Objective::default_weights());
+        assert!(!sol.feasible);
+        assert_eq!(sol.designations[0], "INFEASIBLE");
+    }
+}

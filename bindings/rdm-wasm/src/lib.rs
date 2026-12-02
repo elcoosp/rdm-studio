@@ -466,6 +466,71 @@ pub fn buckling_analysis_json(project_json: &str, n_modes: usize) -> Result<JsVa
     to_js(rdm_api::buckling::buckling_analysis(project_json, n_modes))
 }
 
+/// M22.19: semi-rigid two-spring sway stiffness of the portal (N/m).
+///
+/// # Errors
+///
+/// Never — pure computation.
+#[wasm_bindgen]
+pub fn semi_rigid_sway_stiffness_json(e_i: f64, h: f64, sj: f64) -> Result<JsValue, JsValue> {
+    to_js(Ok(rdm_api::charpente::semi_rigid_sway_stiffness(e_i, h, sj)))
+}
+
+/// M22.23: second-order workflow decision (alpha_cr classification,
+/// imperfection forces, no-double-counting trace), as JSON.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` for a non-positive `alpha_cr`.
+#[wasm_bindgen]
+pub fn second_order_workflow_json(
+    alpha_cr: f64,
+    phi: f64,
+    n_ed_total: f64,
+    h_other_ed: f64,
+) -> Result<JsValue, JsValue> {
+    to_js(rdm_api::charpente::second_order_workflow(
+        alpha_cr,
+        phi,
+        n_ed_total,
+        h_other_ed,
+    ))
+}
+
+/// M22.27: fire check at the R30/R60/R90 checkpoints, as JSON.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` when the heating cannot be integrated.
+#[wasm_bindgen]
+pub fn fire_check_json(a_m_over_v: f64, a_m_over_v_box: f64, mu0: f64) -> Result<JsValue, JsValue> {
+    to_js(rdm_api::charpente::fire_check(
+        a_m_over_v,
+        a_m_over_v_box,
+        mu0,
+    ))
+}
+
+/// M22.35: complete industrial hall template skeleton, as JSON.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` for non-positive dimensions.
+#[wasm_bindgen]
+pub fn hall_template_json(span: f64, height: f64, bay: f64, n_bays: usize) -> Result<JsValue, JsValue> {
+    to_js(rdm_api::charpente::hall_template(span, height, bay, n_bays))
+}
+
+/// M22.29: purlin selection from the manufacturer pack, as JSON.
+///
+/// # Errors
+///
+/// Returns a fault-shaped `JsValue` when no section carries the demand.
+#[wasm_bindgen]
+pub fn select_purlin_json(w_ed: f64, span: f64, lu: f64) -> Result<JsValue, JsValue> {
+    to_js(rdm_api::charpente::select_purlin(w_ed, span, lu))
+}
+
 /// M14.2: sway classifier + auto buckling lengths, as a JSON string.
 ///
 /// # Errors

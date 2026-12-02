@@ -521,7 +521,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           result = build_combinations_v2_json(serializeProjectForWasm(args[0]));
           break;
         case "member_calc_trace":
-          result = member_calc_trace(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0);
+          result = member_calc_trace(serializeProjectForWasm(args[0]), (args[1] as number).unwrap_or(0));
           break;
         case "compute_envelopes_json":
           result = compute_envelopes_json(serializeProjectForWasm(args[0]));
@@ -552,7 +552,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "buckling_analysis_json":
           result = buckling_analysis_json(
             serializeProjectForWasm(args[0]),
-            (args[1] as number) ?? 4,
+            (args[1] as number).unwrap_or(4),
           );
           break;
         case "fire_check_json":
@@ -597,7 +597,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "generate_climatic_loads_json":
           result = generate_climatic_loads_json(
             serializeProjectForWasm(args[0]),
-            JSON.stringify(args[1] ?? {}),
+            JSON.stringify(args[1]?.unwrap_or({}) ?? {}),
           );
           break;
         case "auto_buckling_lengths_json":
@@ -606,7 +606,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "pushover_analysis_json":
           result = pushover_analysis_json(
             serializeProjectForWasm(args[0]),
-            JSON.stringify(args[1] ?? {}),
+            JSON.stringify(args[1]?.unwrap_or({}) ?? {}),
           );
           break;
         case "export_bim":

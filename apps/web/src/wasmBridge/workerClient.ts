@@ -1540,7 +1540,7 @@ class FeaClient {
       JSON.stringify(options),
     ).then((r) => {
       if (r !== null && typeof r === "object" && (r as { kind?: unknown }).kind === "Fault") {
-        throw new Error((r as { message?: string }).message ?? "footing design fault");
+        throw new Error((r as { message?: string }).message.unwrap_or("footing design fault"));
       }
       return r as FootingDesignDto;
     });
@@ -1550,7 +1550,7 @@ class FeaClient {
   importDynRecord(text: string, format = ""): Promise<Record<string, unknown>> {
     return this.engineCall("dyn_import_record", text, format).then((r) => {
       if (r !== null && typeof r === "object" && (r as { kind?: unknown }).kind === "Fault") {
-        throw new Error((r as { message?: string }).message ?? "record import fault");
+        throw new Error((r as { message?: string }).message.unwrap_or("record import fault"));
       }
       return r as Record<string, unknown>;
     });
@@ -1560,7 +1560,7 @@ class FeaClient {
   processDynRecord(text: string, format = "", optionsJson = ""): Promise<ProcessedRecordDto> {
     return this.engineCall("dyn_process_record", text, format, optionsJson).then((r) => {
       if (r !== null && typeof r === "object" && (r as { kind?: unknown }).kind === "Fault") {
-        throw new Error((r as { message?: string }).message ?? "record processing fault");
+        throw new Error((r as { message?: string }).message.unwrap_or("record processing fault"));
       }
       return r as ProcessedRecordDto;
     });
@@ -1570,7 +1570,7 @@ class FeaClient {
   synthesizeDynRecord(spec: Record<string, unknown>): Promise<SynthRecordDto> {
     return this.engineCall("dyn_synthesize_record", spec).then((r) => {
       if (r !== null && typeof r === "object" && (r as { kind?: unknown }).kind === "Fault") {
-        throw new Error((r as { message?: string }).message ?? "synthesis fault");
+        throw new Error((r as { message?: string }).message.unwrap_or("synthesis fault"));
       }
       return r as SynthRecordDto;
     });

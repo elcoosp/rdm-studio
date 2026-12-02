@@ -91,6 +91,16 @@ impl Beam12 {
             k[i4][i2] = k24;
             k[i4][i3] = k34;
             k[i4][i4] = k44;
+        // Shell library stores rotations as -physical: K_stored = S K S with
+        // S = diag(1,1,1,-1,-1,-1) per node. frames.rs T = blockdiag(R,R)
+        // then applies unchanged.
+        for a in 0..12 {
+            let sa = if a % 6 >= 3 { -1.0 } else { 1.0 };
+            for b in 0..12 {
+                let sb = if b % 6 >= 3 { -1.0 } else { 1.0 };
+                k[a][b] *= sa * sb;
+            }
+        }
         }
         // End releases: zero the released-DOF rows/cols (simple hinge model:
         // the diagonal pinned DOF gets a small residual for stability).

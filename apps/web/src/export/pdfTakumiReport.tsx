@@ -1,6 +1,6 @@
 import type { ProjectData } from "@/state/projectStore";
 import type { ModalReport, SolveReport } from "@/wasmBridge/workerClient";
-import { esc, renderBetBody, type ParsedNoteRequest } from "./pdfBetChapters";
+import { esc, renderBetBody, type NoteRequestPayload } from "./pdfBetChapters";
 
 export interface ReportMeta {
   /** Interactive 3D share URL encoded in the QR code. */
@@ -23,10 +23,10 @@ export function buildReportHtml(
     noteRequestJson?: string;
   },
 ): { html: string; images?: { src: string; data: Uint8Array }[] } {
-  let req: ParsedNoteRequest = {};
+  let req: NoteRequestPayload = {};
   if (options?.noteRequestJson) {
     try {
-      req = JSON.parse(options.noteRequestJson) as ParsedNoteRequest;
+      req = JSON.parse(options.noteRequestJson) as NoteRequestPayload;
     } catch {
       req = {};
     }

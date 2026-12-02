@@ -1,22 +1,25 @@
+import type { NoteCartoucheData } from "@/state/noteStore";
 import type { ProjectData } from "@/state/projectStore";
-import type { SolveReport } from "@/wasmBridge/workerClient";
+import type { GraphDto, SolveReport } from "@/wasmBridge/workerClient";
 
-export interface ParsedNoteRequest {
+export interface NoteRequestPayload {
   locale?: string;
   indice?: string;
   modelHash?: string;
   mass_kg?: number;
   annex_full?: boolean;
-  cartouche?: Record<string, string>;
+  cartouche?: Partial<NoteCartoucheData>;
   layout?: { chapters?: Array<{ id: string; enabled: boolean }> };
-  packs?: Array<{ code?: string; pack?: string; title?: string; edition?: string; version?: string; draft?: boolean }>;
-  reactions?: Record<string, number>;
-  free_texts?: Array<{ chapter: string; text: string }>;
-  graph?: {
-    nodes?:
-      | Record<string, { kind?: string; key?: string; eta?: number; limit?: number; value?: number; unit?: string }>
-      | Array<{ id: string; kind?: string; key?: string; eta?: number; limit?: number; value?: number; unit?: string }>;
-  };
+  packs?: Array<{
+    pack?: string;
+    code?: string;
+    title?: string;
+    version?: string;
+    edition?: string;
+    draft?: boolean;
+  }>;
+  free_texts?: Record<string, string[]>;
+  graph?: GraphDto;
   revisions?: Array<{ indice: string; date: string; summary?: string }>;
 }
 
@@ -50,7 +53,7 @@ export function kvRow(label: string, value: string): string {
 }
 
 export function renderBetBody(
-  req: ParsedNoteRequest,
+  req: NoteRequestPayload,
   project: ProjectData,
   report: SolveReport | null,
   stagePng?: { src: string },
@@ -67,33 +70,26 @@ export function renderBetBody(
   const nodeById = new Map(project.structure.nodes.map((n) => [n.id, n]));
   const beamById = new Map(project.structure.beams.map((b) => [b.id, b]));
 
-  const rawNodes = req.graph?.nodes;
-  const nodeList = Array.isArray(rawNodes)
-    ? rawNodes
-    : rawNodes && typeof rawNodes === "object"
-      ? Object.entries(rawNodes).map(([id, n]) => ({ id, ...n }))
-      : [];
-  const checkNodes = nodeList.filter(
-    (n) => (n.kind === "RootCheck" || n.kind === "Check") && typeof (n.eta ?? n.value) === "number",
+  const graphNodes = req.graph ? Object.entries(req.graph.nodes) : [];
+  const checkNodes = graphNodes.filter(
+    (entry): entry is [string, Extract<(typeof entry)[1], { kind: "check" }>] =>
+      entry[1].kind === "check",
   );
   const maxEta = Math.max(
     ...(uls?.beams ?? []).map((b) => b.utilization),
-    ...checkNodes.map((n) => n.eta ?? n.value ?? 0),
+    ...checkNodes.map(([, n]) => n.eta),
     0,
   );
   const allOk = maxEta <= 1.0;
 
-  const freeText = (id: string): string => {
-    const raw = req.free_texts as unknown;
-    const entries: string[] = Array.isArray(raw)
-      ? raw.filter((ft) => ft && ft.chapter === id && typeof ft.text === "string" && ft.text.trim() !== "").map((ft) => ft.text)
-      : raw && typeof raw === "object" && typeof (raw as Record<string, unknown>)[id] === "string" && String((raw as Record<string, unknown>)[id]).trim() !== ""
-        ? [String((raw as Record<string, unknown>)[id])]
-        : [];
-    return entries
-      .map((txt) => `<div style="padding: 4px 10px; border-left: 2px solid #94A3B8; background: #F8FAFC; font-size: 9.5px; color: #334155;">${esc(txt)}</div>`)
+  const freeText = (id: string): string =>
+    (req.free_texts?.[id] ?? [])
+      .filter((txt) => txt.trim() !== "")
+      .map(
+        (txt) =>
+          `<div style="padding: 4px 10px; border-left: 2px solid #94A3B8; background: #F8FAFC; font-size: 9.5px; color: #334155;">${esc(txt)}</div>`,
+      )
       .join("");
-  };
 
   const enabled =
     req.layout?.chapters && req.layout.chapters.length > 0
@@ -120,16 +116,16 @@ export function renderBetBody(
 
         case "normes_packs": {
           const packs = req.packs ?? [
-            { code: "EN 1990", title: L("Bases de calcul des structures", "Basis of structural design"), edition: "2002", draft: false },
-            { code: "EN 1993-1-1", title: L("Calcul des structures en acier", "Design of steel structures"), edition: "2005", draft: false },
+            { pack: "EN 1990", title: L("Bases de calcul des structures", "Basis of structural design"), version: "2002", draft: false },
+            { pack: "EN 1993-1-1", title: L("Calcul des structures en acier", "Design of steel structures"), version: "2005", draft: false },
           ];
           return `<div style="display: flex; flex-direction: column; gap: 3px;">
             <span style="font-size: 12px; font-weight: 700;">${idx}. ${L("Normes et référentiel", "Standards & Design Codes")}</span>
             ${packs
               .map((p) => `<div style="display: flex; gap: 12px; padding: 3px 10px; font-family: JetBrains Mono; font-size: 9.5px; border-bottom: 1px solid #F1F5F9;">
-                <span style="width: 96px; font-weight: 600;">${esc(p.code ?? p.pack ?? "")}</span>
+                <span style="width: 96px; font-weight: 600;">${esc(p.pack ?? p.code ?? "")}</span>
                 <span style="flex: 1;">${esc(p.title ?? "")}</span>
-                <span style="width: 48px; color: #64748B;">${esc(p.edition ?? p.version ?? "")}</span>
+                <span style="width: 48px; color: #64748B;">${esc(p.version ?? p.edition ?? "")}</span>
                 <span style="width: 72px; color: #059669;">${p.draft ? L("Projet", "Draft") : L("Normatif", "Normative")}</span>
               </div>`)
               .join("")}
@@ -141,7 +137,7 @@ export function renderBetBody(
           return `<div style="display: flex; flex-direction: column; gap: 3px;">
             <span style="font-size: 12px; font-weight: 700;">${idx}. ${L("Matériaux", "Materials")}</span>
             <div style="padding: 4px 10px; font-family: JetBrains Mono; font-size: 9.5px; background: #F8FAFC; border-radius: 4px;">
-              ${L("Acier S235 (EN 10025-2)", "Steel S235 (EN 10025-2)")} : fy = 235,0 MPa · fu = 360,0 MPa · E = 210 000 MPa · G = 80 769 MPa · rho = 7 850 kg/m³ · gamma_M0 = 1,00 · gamma_M1 = 1,00 · gamma_M2 = 1,25
+              ${L("Acier S235 (EN 10025-2)", "Steel S235 (EN 10025-2)")} : fy = 235,0 MPa · fu = 360,0 MPa · E = 210 000 MPa · G = 80 769 MPa · rho = 7 850 kg/m3 · gamma_M0 = 1,00 · gamma_M1 = 1,00 · gamma_M2 = 1,25
             </div>
             ${freeText(id)}
           </div>`;
@@ -188,10 +184,11 @@ export function renderBetBody(
         case "combinaisons":
           return `<div style="display: flex; flex-direction: column; gap: 3px;">
             <span style="font-size: 12px; font-weight: 700;">${idx}. ${L("Combinaisons d'actions (EN 1990)", "Load Combinations (EN 1990)")}</span>
-
-        ELU / ULS
-        1,35 G + 1,50 Q (EN 1990 §6.4.3.2)
-
+            <div style="display: flex; gap: 12px; padding: 3px 10px; font-family: JetBrains Mono; font-size: 9.5px; background: #F8FAFC; border-bottom: 1px solid #F1F5F9;">
+              <span style="width: 96px; font-weight: 600;">ELU / ULS</span>
+              <span>1,35 G + 1,50 Q (EN 1990 §6.4.3.2)</span>
+            </div>
+            <div style="display: flex; gap: 12px; padding: 3px 10px; font-family: JetBrains Mono; font-size: 9.5px; background: #F8FAFC;">
 
         ELS / SLS
         1,00 G + 1,00 Q (EN 1990 §6.5.3) · ${L("Flèche limite L/250", "Deflection limit L/250")}
@@ -205,10 +202,10 @@ export function renderBetBody(
           return `<div style="display: flex; flex-direction: column; gap: 4px;"> <span style="font-size: 12px; font-weight: 700;">${idx}. ${L("Modèle de calcul", "Calculation Model")}</span> <span style="font-size: 9.5px; font-family: JetBrains Mono; color: #475569; padding: 2px 10px;"> ${L("Éléments poutres 3D (6 DDL/nœud). Appuis", "3D beam elements (6 DOF/node). Supports")} : ${esc(supports || "—")} </span> ${stagePng ? `` : ""} ${freeText(id)} </div>`;
         }
         case "resultats": {
-          const byCode = new Map((report?.cases ?? []).map((c) => [c.code, c.reactions as number[] | undefined]));
-          const combos: Array<{ name: string; mult: [string, number][] }> = [
-            { name: "ELU", mult: (uls?.multipliers as [string, number][]) ?? [["G", 1.35], ["Q", 1.5]] },
-            { name: "ELS", mult: (sls?.multipliers as [string, number][]) ?? [["G", 1.0], ["Q", 1.0]] },
+          const byCode = new Map((report?.cases ?? []).map((c) => [c.code, c.reactions]));
+          const combos: Array<{ name: string; mult: readonly (readonly [string, number])[] }> = [
+            { name: "ELU", mult: uls?.multipliers ?? [["G", 1.35], ["Q", 1.5]] },
+            { name: "ELS", mult: sls?.multipliers ?? [["G", 1.0], ["Q", 1.0]] },
           ];
           const rows: string[] = [];
           for (const combo of combos) {
@@ -258,12 +255,11 @@ export function renderBetBody(
         case "conclusions":
         return `<div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1.5px solid ${allOk ? "#059669" : "#DC2626"}; border-radius: 6px; background: ${allOk ? "#ECFDF5" : "#FEF2F2"};"> <div style="display: flex; justify-content: space-between; align-items: center;"> <span style="font-size: 12px; font-weight: 700;">${idx}. ${L("Conclusions", "Conclusions")}</span> <span style="font-size: 11px; font-weight: 700; color: ${allOk ? "#059669" : "#DC2626"};">${allOk ? L("STRUCTURE VÉRIFIÉE (EN 1993-1-1)", "STRUCTURE VERIFIED (EN 1993-1-1)") : L("NON VÉRIFIÉ — RENFORCEMENT REQUIS", "NOT VERIFIED — STRENGTHENING REQUIRED")}</span> </div> <span style="font-size: 9.5px; font-family: JetBrains Mono; color: #334155;">${L("Taux maximal global", "Maximum global utilization")} : eta_max = ${fmt(maxEta, 3)} <= 1,000 · ${L("Critères contrôlés", "Checked criteria")} : ${Math.max(checkNodes.length, (uls?.beams ?? []).length)}</span> ${freeText(id)} </div>`;
         case "annexe_trace": {
-          const list = req.annex_full ? nodeList : checkNodes;
-          return `<div style="display: flex; flex-direction: column; gap: 3px;"> <span style="font-size: 11px; font-weight: 700;">${idx}. ${L(`Annexe — Traçabilité (${req.annex_full ? "Complète" : "Synthèse"} · ${nodeList.length} nœuds)`, `Appendix — Traceability (${req.annex_full ? "Full" : "Summary"} · ${nodeList.length} nodes)`)}</span> ${ list.length === 0 ? `${L("Graphe de traçabilité validé (0 violation G9).", "Traceability graph verified (0 G9 violations).")}`: list .slice(0, req.annex_full ? 60 : 20) .map((r) => { const val = r.eta ?? r.value ?? 0; const lim = r.limit ?? 1; const ok = val <= lim; return`
-          ${esc(r.key ?? r.id)}
-          ${fmt(val, 3)} ${esc(r.unit ?? "")}
-          lim = ${fmt(lim, 3)}
-          <span style="width: 84px; color: ${ok ? "#059669" : "#DC2626"}; font-weight: 600;">${ok ? L("Vérifié", "Verified") : L("Fail", "Fail")}
+          const list = req.annex_full ? graphNodes : checkNodes;
+          return `<div style="display: flex; flex-direction: column; gap: 3px;"> <span style="font-size: 11px; font-weight: 700;">${idx}. ${L(`Annexe — Traçabilité (${req.annex_full ? "Complète" : "Synthèse"} · ${graphNodes.length} nœuds)`, `Appendix — Traceability (${req.annex_full ? "Full" : "Summary"} · ${graphNodes.length} nodes)`)}</span> ${ list.length === 0 ? `${L("Graphe de traçabilité validé (0 violation G9).", "Traceability graph verified (0 G9 violations).")}`: list .slice(0, req.annex_full ? 60 : 20) .map(([nid, node]) => { const label = node.kind === "check" ? node.key : nid; const val = node.kind === "check" ? node.eta : node.kind === "input" ? node.value : 0; const ok = node.kind !== "check" || node.eta <= 1.0; return`
+          ${esc(label)}
+          ${fmt(val, 3)}
+          <span style="width: 84px; color: ${ok ? "#059669" : "#DC2626"}; font-weight: 600;">${ok ? L("Vérifié", "Verified") : "Fail"}
           `; }) .join("") } ${freeText(id)} </div>`;
         }
         default:

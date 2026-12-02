@@ -1,3 +1,4 @@
+import { getConnectionCheck, getMovingEnvelope } from "@/export/sessionChecks";
 import { buildReportHtml } from "@/export/pdfTakumiReport";
 import type { ProjectData } from "@/state/projectStore";
 import { useProjectStore } from "@/state/projectStore";
@@ -291,10 +292,12 @@ export async function buildNoteRequest(
   // engine falls back to `NoteLayout::default_layout()` (all 13 BET
   // chapters) instead of rendering an empty cover sheet.
   const chapters = settings.layout.map((entry) => ({ id: entry.id, enabled: entry.enabled }));
+  const modelHash = await feaClient.projectFingerprint(JSON.stringify(project)).catch(() => "");
   const request = {
     project: JSON.stringify(project),
     locale: settings.noteLanguage,
     indice: cartouche.indice === "" ? "A" : cartouche.indice,
+    modelHash,
     cartouche,
     layout: chapters.length > 0 ? { chapters } : undefined,
     annex_full: settings.annexMode === "full",
@@ -303,6 +306,11 @@ export async function buildNoteRequest(
     mass_kg: computeModelMassKg(project, await catalogAreas()),
     free_texts: freeTexts,
     figures,
+    graph,
+    revisions: settings.ledger,
+    connectionCheck: getConnectionCheck(),
+    movingEnvelope: getMovingEnvelope(),
+    footingSession: (() => { try { const r = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("rdm-footing-session") : null; return r ? JSON.parse(r) : null; } catch { return null; } })(),
   };
   return JSON.stringify(request);
 }

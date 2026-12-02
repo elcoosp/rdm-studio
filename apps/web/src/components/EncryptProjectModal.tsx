@@ -18,7 +18,10 @@ import { StudioModal } from "@rdm-studio/ui/interior";
 import { useProjectStore } from "@/state/projectStore";
 import { feaClient } from "@/wasmBridge/workerClient";
 import { trackProductEvent } from "@/lib/productTelemetry";
-import { passphraseStrengthBits, strengthBand } from "@/lib/passphraseStrength";
+import {
+  passphraseStrengthBits,
+  strengthBand,
+} from "@/lib/passphraseStrength";
 import {
   rememberVaultKey,
   scheduleIdleLock,
@@ -54,7 +57,8 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
   const band = strengthBand(bits);
   const tooShort = passphrase.length > 0 && passphrase.length < 12;
   const mismatch = confirm.length > 0 && confirm !== passphrase;
-  const canEncrypt = passphrase.length >= 12 && passphrase === confirm && acknowledged && !busy;
+  const canEncrypt =
+    passphrase.length >= 12 && passphrase === confirm && acknowledged && !busy;
 
   const strengthLabel: Record<string, string> = {
     empty: t(i18n)`` as unknown as string,
@@ -205,9 +209,9 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
           />
           <span>
             <Trans>
-              <strong>Aucune récupération possible</strong> : si vous perdez cette phrase secrète,
-              le projet est définitivement illisible. Il n'existe ni service de récupération, ni
-              copie de secours.
+              <strong>Aucune récupération possible</strong> : si vous perdez cette phrase
+              secrète, le projet est définitivement illisible. Il n'existe ni service de
+              récupération, ni copie de secours.
             </Trans>
           </span>
         </label>
@@ -220,8 +224,8 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
           />
           <span>
             <Trans>
-              Mémoriser ici (cet onglet uniquement, effacée après {IDLE_LOCK_MINUTES} min
-              d'inactivité)
+              Mémoriser ici (cet onglet uniquement, effacée après{" "}
+              {IDLE_LOCK_MINUTES} min d'inactivité)
             </Trans>
           </span>
         </label>

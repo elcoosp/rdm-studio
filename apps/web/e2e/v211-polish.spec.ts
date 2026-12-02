@@ -24,9 +24,7 @@ async function openPalette(page: Page): Promise<void> {
   await expect(page.getByTestId(TEST_IDS.commandPalette)).toBeVisible();
 }
 
-test("clicking Fonctionnalités from /legal navigates to /geometry", async ({
-  page,
-}) => {
+test("clicking Fonctionnalités from /legal navigates to /geometry", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/legal");
   await page.getByRole("link", { name: "Fonctionnalités" }).first().click();
@@ -125,7 +123,10 @@ test("⌘K palette renders icons + Kbd chips and executes CAD, modal and locale 
 
   // Locale command: Basculer FR / EN flips the active catalog in place.
   await openPalette(page);
-  await page.getByTestId(TEST_IDS.commandPalette).getByText("Basculer FR / EN", { exact: true }).click();
+  await page
+    .getByTestId(TEST_IDS.commandPalette)
+    .getByText("Basculer FR / EN", { exact: true })
+    .click();
   // Open SettingsPopover to reveal the locale radios (content unmounts when closed).
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("radio", { name: "EN", exact: true }).first()).toHaveAttribute(
@@ -172,15 +173,17 @@ test("Step 1 Importer CAO is unclipped and Step 4 cockpit stays 100dvh with a cl
   expect(bodyText).not.toContain("1/1/70");
   expect(bodyText).not.toContain("1/1/70, ");
 
-  const boxes = await page.evaluate(([legendId, stageId]) => {
-    const legend = document.querySelector(`[data-testid="${legendId}"]`);
-    const stage = document.querySelector(`[data-testid="${stageId}"]`);
-    if (legend === null || stage === null) return null;
-    const l = legend.getBoundingClientRect();
-    const s = stage.getBoundingClientRect();
-    return { legendRight: l.right, stageLeft: s.left, stageWidth: s.width };
-  
-  }, [TEST_IDS.feaLegend, TEST_IDS.resultsStageSlot] as const);
+  const boxes = await page.evaluate(
+    ([legendId, stageId]) => {
+      const legend = document.querySelector(`[data-testid="${legendId}"]`);
+      const stage = document.querySelector(`[data-testid="${stageId}"]`);
+      if (legend === null || stage === null) return null;
+      const l = legend.getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      return { legendRight: l.right, stageLeft: s.left, stageWidth: s.width };
+    },
+    [TEST_IDS.feaLegend, TEST_IDS.resultsStageSlot] as const,
+  );
   expect(boxes).not.toBeNull();
   if (boxes !== null) {
     // The legend lives in the LEFT third of the stage — the XYZ gizmo

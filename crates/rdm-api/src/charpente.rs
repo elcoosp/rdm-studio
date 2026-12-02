@@ -87,6 +87,8 @@ pub fn ltb_check(query: &LtbQuery) -> ApiResult<LtbDto> {
         kw: 1.0,
         fy: 235e6,
         alpha_lt,
+        gamma_m1: 1.0,
+        section_class: None,
     };
     let report = rdm_eurocode::ltb::ltb_check(&input, query.special, query.kc, query.lc, query.ltz)
         .map_err(|e| ApiFault::new("check_unavailable", e.to_string()))?;

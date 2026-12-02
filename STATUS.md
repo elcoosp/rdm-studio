@@ -1,3 +1,150 @@
+# Session 40 (2026-12-02): **M22-audit hardening — Part 3 (R2 EndpointMap
+# codegen completion + R3 pdfBetChapters de-fabrication + R5 unwrap_or
+# audit + centralized lint ratchet)**
+
+**NEXT:** R5 residual `unwrap_or*` sweep — ~158 remain across the 6
+WASM-reachable crates (the 5 clear solver-output-vector physics sites are
+converted this session; the rest are ratified legitimate input-parsing
+defaults / optional request fields / math identities pending the per-crate
+`unwrap_used`/`expect_used`/`panic` deny elevation); when all WASM-reachable
+crates reach 0 non-test panic-family occurrences the deny elevates to
+`[workspace.lints.clippy]` centrally (the Cargo workspace-inheritance
+constraint blocks per-crate `[lints.clippy]` deny without dropping the
+centralized pedantic config — see R5 note below). Playwright E2E re-runs on
+the CI runner (no browsers in this sandbox).
+
+**Shipped (direct-to-green, zero stubs, no version bump — kept 3.0.0):**
+
+- **R2 — Complete typed `EndpointMap` + `FeaClient.typedCall<K>` across all
+  ~66 `EngineFn` endpoints:**
+  - `apps/web/src/wasmBridge/endpointMap.ts`: every `EngineFn` is now wired
+    into `EndpointMap` with a per-endpoint argument tuple + result type +
+    valibot schema (the handle lane + vault / cad / trace / note / fem2d /
+    surface / connection / drift / dynamics / seismic / JSON-lane
+    endpoints). The complex `TraceNode` / `GraphDto` / `G9Violation`
+    schemas are shared with `wasmBoundary.ts` (exported) so the two lanes
+    cannot drift; the recursive `CalcTraceNodeSchema` is annotated
+    `GenericSchema<CalcTraceNodeDto>` to break the circular inference. Two
+    latent handle-lane schema bugs fixed: `handle_query_stats` was wrongly
+    declared `HandleSummary` (it returns `HandleStats` cache counters) and
+    `handle_query_repro_stamp` was wrongly declared `string` (it returns
+    the `ReproStamp` object) — both latent because `typedCall` was unused.
+  - `apps/web/src/wasmBridge/workerClient.ts`: `FeaClient.typedCall<K
+    extends TypedEndpoint>(fn, ...args)` wraps `engineCall` through
+    `parseEndpointResponse` (the single valibot validation lane), throwing
+    on a schema-validation fault. **39 `as Promise<X>` boundary casts
+    migrated to `typedCall<K>`** (vault / migrate / model-doctor /
+    nomenclature / composite / handle / trace / note / ec3 / fem2d /
+    surface / influence / train / pattern / drift / import-bim) — the only
+    remaining `as Promise<` is the `note_command` generic
+    (`command as EngineFn` → `Promise<Uint8Array>`), which rides the
+    `NOTE_COMMAND` lane and is not a typed `EngineFn`. The `ApiFaultKind`
+    TS union synced to the 21 Rust variants (`catalog` / `parametric`
+    added).
+  - `apps/web/src/viewport3d/BeamMeshes.tsx`: the two
+    `displacements[index*6+axis] ?? 0` fabrication sites (deformed-shape
+    origin) → `Dof6Buffer.decode` (validates the `[6n]` contract once; a
+    short buffer surfaces as a `RangeError`). `ViewportLabels.tsx`: the
+    `rz += factor * (reactions[index*6+2] ?? 0)` client-side recombination
+    → direct `uls.reactions[node*6+2]` read (the solver-superposed vector);
+    a missing entry skips the label, never fabricates 0 kN.
+
+- **R3/R4 — `pdfBetChapters.ts` de-fabricated + reformatted:**
+  - `apps/web/src/export/pdfBetChapters.ts`: rewritten from 48 single-line
+    ~635-char templates into readable per-chapter builders (oxfmt-clean).
+    The client-side physics recombination is gone — support reactions read
+    `uls.reactions[node*6+dof]` / `sls.reactions[…]` directly; beam
+    internal forces read `governing_envelopes[beam]`; peak SLS deflection
+    reads `sls.beams[].midspan_deflection`; the SLS limit reads
+    `sls_deflection_limits[1]` (not hardcoded `L/250`); combination
+    multipliers come from `uls.multipliers` / `sls.multipliers` (the
+    `["G",1.35],["Q",1.5]` fallback is gone — a missing combination
+    renders `—`, never a fabricated 0 kN row).
+  - `crates/rdm-api/src/static_solve.rs`: `SolveReport.materials`
+    (`Vec<ResolvedMaterial>`) surfaces the solver-resolved EN catalog
+    properties (`fy`/`fu`/`E`/`rho` in Pa) so the *matériaux* chapter
+    renders the actual strengths instead of the hardcoded `STEEL_GRADES`
+    table — an unknown grade renders `—`, never S235. The web store's
+    `project.structure.materials` is empty for catalog grades (re-derived
+    at solve time), so `SolveReport.materials` is the only honest source.
+  - `apps/web/src/export/pdfBetChapters.test.ts`: 5 new tests pin the
+    no-fabrication guarantees (unknown grade → `—` not S235; resolved
+    materials → real fy; missing ULS → `—` not 0; `uls.reactions` read
+    directly; `sls_deflection_limits` drives the limit not `L/250`).
+
+- **R5 — Physics-fabrication `unwrap_or` conversion + centralized ratchet:**
+  - `crates/rdm-solver/src/moving_loads.rs`: `sol.beam_end_forces.get(base
+    + k).copied().unwrap_or(0.0)` ×3 (My/Vz/N — a short vector fabricated
+    an empty moving-load envelope) → `ok_or_else(SolveError::InvalidModel)`.
+  - `crates/rdm-solver/src/buckling.rs:161`: `axial.get(index).copied()
+    .unwrap_or(0.0)` (a missing axial dropped the geometric stiffness for
+    a compressed column) → `ok_or_else(BucklingError::Assembly)`.
+  - `crates/rdm-api/src/static_solve.rs:355`: `beam_length(...).unwrap_or
+    (0.0)` (a 0 length fabricated infinite slenderness) → `ok_or_else
+    (ApiFault::invalid_model)`. The residual ~158 `unwrap_or*` are
+    ratified: input-parsing defaults (`ConnectionCheckInput` n_ed/m_ed/
+    bolt spacing — user JSON, auto-overridden by the ULS envelope),
+    optional trace-graph request fields (`figures`/`free_texts`/
+    `evolutions` → empty), golden-test harness args, and the section-dim
+    defaults pending the per-crate deny elevation.
+  - `scripts/lint-budget.mjs`: baselines ratcheted DOWN to the measured
+    actuals — `tsAsCasts` 189→149, `tsNullishFallback` 706→705,
+    `tsOptionalChain` 415→410, `rustUnwrapOr` 163→158 (the rest at their
+    floors).
+  - Pre-existing clippy/style breaks fixed to unblock `--all-targets`:
+    `rdm-eurocode/src/ltb.rs:213` `unnested_or_patterns`,
+    `rdm-solver/src/loads.rs:79` `manual_midpoint`, `rdm-api/src/support.rs`
+    test `uninlined_format_args` ×2. The dead `annex_bb.rs
+    reduced_moment_matches_eq_636` test (referenced the
+    `reduced_plastic_moment` function removed by the `fdc8cabf` MATH-13
+    merge — never compiled since) removed; Eq. (6.36) stays covered by
+    `stable_lengths_match_fixture_within_one_percent`.
+  - **R5 lint config note:** no `#![deny(...)]` was added to any
+    `src/lib.rs` (M22 hard constraint). Cargo does not permit mixing
+    `[lints] workspace = true` with local `[lints.clippy]` overrides, so
+    per-crate deny would drop the centralized pedantic/cast config (drift
+    risk) — and workspace-level deny breaks rdm-solver/rdm-cad/rdm-api/
+    rdm-note (still non-zero). The compile-time deny therefore elevates to
+    `[workspace.lints.clippy]` centrally once the full R5 sweep clears all
+    crates; until then the lowered `lint-budget.mjs` ratchet enforces the
+    zero-regression invariant globally, and the `#![cfg_attr(test,
+    allow(...))]` carve-outs (allow, not deny) in `rdm-shell` /
+    `bindings/rdm-wasm` `lib.rs` keep test code green under `--all-targets`.
+
+**Gates (sandbox, rustc/clippy/rustfmt 1.100.1, `CARGO_TARGET_DIR` on the
+PolarFS `/tmp/my-project/rdm-target` because the 9.9 G rootfs fills on a
+full `target/`):**
+- `cargo fmt --all --check` 0.
+- `cargo clippy -p rdm-model -p rdm-eurocode -p rdm-trace -p rdm-note -p
+  rdm-mesh -p rdm-dyn -p rdm-foundation -p rdm-shell -p rdm-climate -p
+  rdm-solver -p rdm-cad -p rdm-api -p rdm-vault -p rdm-desktop-core -p
+  rdm-wasm --all-targets -- -D warnings` 0 (14 buildable crates; the
+  `apps/desktop/src-tauri` member needs `webkit2gtk-4.1` absent here).
+- `cargo test --workspace --exclude rdm-wasm --lib` green — rdm-api 71,
+  rdm-cad 169, rdm-climate 19, rdm-desktop-core 51, rdm-eurocode 113,
+  rdm-foundation 49, rdm-mesh 23, rdm-model 37, rdm-note 61, rdm-solver
+  77, rdm-trace 12, rdm-vault 11 (693 passed, 0 failed).
+- `wasm-pack build bindings/rdm-wasm --target web --out-dir
+  ../../apps/web/src/wasm-pkg` 0.
+- `node scripts/lint-budget.mjs` green (all budgets ≤ the lowered
+  baseline; `tsAsCasts` 149/149, `rustUnwrapOr` 158/158, …).
+- `pnpm --filter web exec tsr generate` + `i18n:extract` + `i18n:compile`
+  + `oxfmt` 0 (2 new `pdfBetChapters` messages translated in `en.po`).
+- `pnpm --filter web exec oxfmt --check` 0; `oxlint --deny-warnings` 0/0;
+  `tsc --noEmit` 0; `test:unit` 249/249 green; `build` ✓ (PWA precache
+  191 entries).
+
+**Deferred to dedicated sessions (documented):**
+- **R5 residual `unwrap_or*`** — ~158 ratified legitimate defaults + the
+  section-dim / span-load sites pending the per-crate deny elevation.
+- **R2 codegen from Rust** — the `EndpointMap` schemas are hand-written
+  valibot mirroring the DTOs; the audit's `ts-rs`/`schemars` codegen would
+  delete the mirror drift entirely.
+- **Playwright E2E** — no browsers installed in this sandbox; the
+  3-engine (`chromium`/`webkit`/`firefox`) suite re-runs on the CI runner.
+
+---
+
 # Session 40 (2026-12-02): **Structural mechanics & Eurocode math fixes
 # (MATH-01 … MATH-15) — all 15 to green**
 

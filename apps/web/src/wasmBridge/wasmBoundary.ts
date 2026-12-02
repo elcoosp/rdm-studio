@@ -28,7 +28,7 @@ const SourceRefSchema = v.object({
   draft: v.boolean(),
 });
 
-const TraceNodeSchema = v.variant("kind", [
+export const TraceNodeSchema = v.variant("kind", [
   v.object({
     kind: v.literal("input"),
     id: v.string(),
@@ -84,13 +84,13 @@ const GraphMetaSchema = v.object({
   stamp: v.string(),
 });
 
-const GraphDtoSchema = v.object({
+export const GraphDtoSchema = v.object({
   nodes: v.record(v.string(), TraceNodeSchema),
   roots: v.array(v.string()),
   meta: GraphMetaSchema,
 });
 
-const G9ViolationSchema = v.object({
+export const G9ViolationSchema = v.object({
   chapter: v.string(),
   block_index: v.number(),
   row: v.union([v.number(), v.null()]),

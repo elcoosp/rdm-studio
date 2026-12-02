@@ -91,16 +91,20 @@ export function ViewportLabels({
     if (uls === undefined) {
       return map;
     }
-    const byCode = new Map(report.cases.map((c) => [c.code, c.reactions as number[] | undefined]));
+    // M22-audit R3: read the solver-superposed `uls.reactions[6n]` directly
+    // instead of recomputing `rz += factor * (reactions[i] ?? 0)` from the
+    // elementary-case arrays (a fabrication path when a case vector is short).
+    // A missing entry (short buffer) is skipped — the label renders nothing,
+    // never a fabricated 0 kN.
+    const reactions = uls.reactions;
+    if (reactions.length === 0) {
+      return map;
+    }
     for (const support of supports) {
       const index = nodes.findIndex((n) => n.id === support.node_id);
       if (index < 0) continue;
-      let rz = 0;
-      for (const [code, factor] of uls.multipliers) {
-        const reactions = byCode.get(code);
-        if (reactions === undefined) continue;
-        rz += factor * (reactions[index * 6 + 2] ?? 0);
-      }
+      const rz = reactions[index * 6 + 2];
+      if (typeof rz !== "number") continue;
       map.set(support.node_id, rz / 1000);
     }
     return map;

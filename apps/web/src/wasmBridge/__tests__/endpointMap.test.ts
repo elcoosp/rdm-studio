@@ -78,9 +78,74 @@ describe("endpointMap handle lane", () => {
     expect(res.ok).toBe(true);
   });
 
-  it("detects typed vs untyped endpoints", () => {
+  it("every EngineFn endpoint is typed (exhaustive wiring)", () => {
+    // M22-audit R2: every `EngineFn` is wired into `EndpointMap` — no
+    // endpoint stays on the unvalidated raw lane. Spot-check one endpoint
+    // from each domain (handle / vault / note / fem2d / surface).
     expect(isTypedEndpoint("handle_open")).toBe(true);
-    expect(isTypedEndpoint("note_g9_audit")).toBe(false);
+    expect(isTypedEndpoint("vault_header")).toBe(true);
+    expect(isTypedEndpoint("note_g9_audit")).toBe(true);
+    expect(isTypedEndpoint("solve_fem2d_json")).toBe(true);
+    expect(isTypedEndpoint("solve_surface_json")).toBe(true);
+    expect(isTypedEndpoint("ec3_connection_check")).toBe(true);
+  });
+
+  it("validates a handle_query_stats response (cache counters, not summary)", () => {
+    const res = parseEndpointResponse("handle_query_stats", {
+      k_assemblies: 1,
+      factorizations: 2,
+      solves: 3,
+      cache_hits: 4,
+    });
+    expect(res.ok).toBe(true);
+  });
+
+  it("rejects a summary-shaped payload for handle_query_stats (schema drift guard)", () => {
+    // The prior skeleton wrongly reused HandleSummarySchema here; this test
+    // pins that the stats endpoint expects the HandleStats counters, not the
+    // summary fields (so the drift cannot return).
+    const res = parseEndpointResponse("handle_query_stats", {
+      n_nodes: 4,
+      n_beams: 3,
+      model_hash: "abc",
+    });
+    expect(res.ok).toBe(false);
+  });
+
+  it("validates a handle_query_repro_stamp response (the stamp object)", () => {
+    const res = parseEndpointResponse("handle_query_repro_stamp", {
+      solver_version: "3.0.0",
+      pack_hashes: { "EN 1993-1-1": "deadbeef" },
+      model_hash: "abc123",
+    });
+    expect(res.ok).toBe(true);
+  });
+
+  it("validates a vault_header response", () => {
+    const res = parseEndpointResponse("vault_header", {
+      version: 1,
+      memory_kib: 64,
+      iterations: 3,
+      parallelism: 1,
+      deflated: true,
+    });
+    expect(res.ok).toBe(true);
+  });
+
+  it("validates a note_g9_audit response (empty = fully traceable)", () => {
+    const res = parseEndpointResponse("note_g9_audit", []);
+    expect(res.ok).toBe(true);
+  });
+
+  it("rejects a malformed vault_header (deflated must be boolean)", () => {
+    const res = parseEndpointResponse("vault_header", {
+      version: 1,
+      memory_kib: 64,
+      iterations: 3,
+      parallelism: 1,
+      deflated: "yes",
+    });
+    expect(res.ok).toBe(false);
   });
 });
 

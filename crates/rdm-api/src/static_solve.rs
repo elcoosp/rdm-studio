@@ -124,6 +124,32 @@ pub struct BeamEnvelope {
     pub mz: [f64; 2],
 }
 
+/// (M22-audit R3) A material designation resolved against the EN catalog
+/// (`resolve_properties`) — the actual nominal SI strengths the report
+/// renders in the *matériaux* chapter instead of a hardcoded `STEEL_GRADES`
+/// table. An unknown designation is simply absent from this list, so the
+/// renderer prints `—` rather than fabricating S235 properties in a
+/// legally-signed note de calcul.
+#[derive(Debug, Clone, Serialize)]
+pub struct ResolvedMaterial {
+    /// Catalog designation (`S235JR`, `S355`, ...).
+    pub designation: String,
+    /// Young's modulus `E` (Pa).
+    pub e: f64,
+    /// Shear modulus `G` (Pa).
+    pub g: f64,
+    /// Poisson's ratio (dimensionless).
+    pub nu: f64,
+    /// Density `rho` (`kg/m³`).
+    pub rho: f64,
+    /// Nominal yield strength `f_y` (Pa).
+    pub fy: f64,
+    /// Nominal ultimate strength `f_u` (Pa).
+    pub fu: f64,
+    /// Linear thermal expansion coefficient `alpha_t` (1/K).
+    pub alpha_t: f64,
+}
+
 /// Complete typed report returned to the worker.
 #[derive(Debug, Clone, Serialize)]
 pub struct SolveReport {
@@ -142,6 +168,14 @@ pub struct SolveReport {
     /// ULS combinations. The report renderer reads these directly instead
     /// of recombining elementary-case end-force arrays client-side.
     pub governing_envelopes: Vec<BeamEnvelope>,
+    /// (M22-audit R3) Material designations resolved against the EN catalog
+    /// by `resolve_properties` — the actual nominal strengths (`fy`, `fu`,
+    /// `E`, `rho`) the *matériaux* chapter renders instead of a hardcoded
+    /// `STEEL_GRADES` table. The web store's `project.structure.materials`
+    /// is empty for catalog grades (they are re-derived by designation at
+    /// solve time), so the only honest source of these numbers is the
+    /// solver-resolved table surfaced here.
+    pub materials: Vec<ResolvedMaterial>,
 }
 
 /// Builds the full report (validation + solve + combinations + EC3 checks).
@@ -194,6 +228,25 @@ fn report_from_parts(
     }
 
     let (combinations, governing_envelopes) = build_combination_reports(structure, solved)?;
+    // (M22-audit R3) surface the solver-resolved material table so the report
+    // renders the actual nominal strengths instead of a hardcoded
+    // `STEEL_GRADES` lookup. `structure.materials` is populated by
+    // `resolve_properties` against the EN catalog; an unknown designation is
+    // simply absent (the renderer prints `—`, never S235).
+    let materials = structure
+        .materials
+        .iter()
+        .map(|(designation, m)| ResolvedMaterial {
+            designation: designation.clone(),
+            e: m.e,
+            g: m.g,
+            nu: m.nu,
+            rho: m.rho,
+            fy: m.fy,
+            fu: m.fu,
+            alpha_t: m.alpha_t,
+        })
+        .collect();
     Ok(SolveReport {
         n_nodes: solved.n_nodes,
         n_beams: solved.n_beams,
@@ -201,6 +254,7 @@ fn report_from_parts(
         combinations,
         inactive_beam_ids: solved.inactive_beam_ids.clone(),
         governing_envelopes,
+        materials,
     })
 }
 
@@ -298,7 +352,15 @@ fn build_combination_reports(
                 length,
             ) = match (section, material) {
                 (Some(section), Some(material)) => {
-                    let length = beam_length(structure, beam).unwrap_or(0.0);
+                    // M22-audit R5: a beam whose endpoints are missing is a
+                    // model error, not a 0-length member (a 0 length
+                    // fabricates infinite slenderness in the EC3 check).
+                    let length = beam_length(structure, beam).ok_or_else(|| {
+                        ApiFault::invalid_model(format!(
+                            "beam {} references a missing node",
+                            beam.id
+                        ))
+                    })?;
                     // v1.0.0 bug 3: evaluate the EN 1993-1-1 check at span
                     // stations [0, 0.25, 0.5, 0.75, 1] — end forces alone
                     // miss midspan sagging (PL/4, qL²/8). Span loads are

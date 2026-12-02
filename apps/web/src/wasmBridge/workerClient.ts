@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { SurfaceData } from "@/state/projectStore";
 import type { WorkerRequest } from "./fea.worker";
 import { MockEngineTransport, WasmWorkerTransport, type EngineTransport } from "./engineTransport";
+import { type EndpointMap, parseEndpointResponse, type TypedEndpoint } from "./endpointMap";
 
 // ---------------------------------------------------------------------------
 // M16.13–M16.16 — chunked time-history dynamics (DYN_* priority lane).
@@ -218,6 +219,21 @@ export interface BeamEnvelope {
   mz: [number, number];
 }
 
+/** M22-audit R3: a material designation resolved against the EN catalog by
+ * the solver (`resolve_properties`) — the actual nominal SI strengths the
+ * *matériaux* chapter renders instead of a hardcoded `STEEL_GRADES` table.
+ * An unknown designation is absent, so the renderer prints `—` (never S235). */
+export interface ResolvedMaterial {
+  designation: string;
+  e: number;
+  g: number;
+  nu: number;
+  rho: number;
+  fy: number;
+  fu: number;
+  alpha_t: number;
+}
+
 export interface CaseReport {
   code: string;
   displacements: number[];
@@ -237,6 +253,13 @@ export interface SolveReport {
    * combinations. The renderer reads these directly instead of recombining
    * elementary-case end-force arrays client-side. */
   governing_envelopes: BeamEnvelope[];
+  /** M22-audit R3: material designations resolved against the EN catalog by
+   * the solver — the actual nominal strengths (`fy`, `fu`, `E`, `rho`) the
+   * *matériaux* chapter renders instead of a hardcoded `STEEL_GRADES` table.
+   * The web store's `project.structure.materials` is empty for catalog
+   * grades (re-derived by designation at solve time), so this is the only
+   * honest source of those numbers at render time. */
+  materials: ResolvedMaterial[];
 }
 
 export interface SolveFault {
@@ -1353,7 +1376,7 @@ class FeaClient {
   /** Encrypts the project JSON into an `.rdmx` container (random salt +
    * nonce, default Argon2id parameters, DEFLATE payload). */
   vaultSeal(passphrase: string, projectJson: string): Promise<number[]> {
-    return this.engineCall("vault_seal", passphrase, projectJson) as Promise<number[]>;
+    return this.typedCall("vault_seal", passphrase, projectJson);
   }
 
   /** Autosave-weighted seal: lighter pinned Argon2id parameters. */
@@ -1365,7 +1388,7 @@ class FeaClient {
     parallelism: number,
     compress: boolean,
   ): Promise<number[]> {
-    return this.engineCall(
+    return this.typedCall(
       "vault_seal_with_params",
       passphrase,
       projectJson,
@@ -1373,18 +1396,18 @@ class FeaClient {
       iterations,
       parallelism,
       compress,
-    ) as Promise<number[]>;
+    );
   }
 
   /** Decrypts an `.rdmx` container back to the project JSON (fails closed
    * on a wrong passphrase or tampering). */
   vaultOpen(passphrase: string, containerBytes: number[]): Promise<string> {
-    return this.engineCall("vault_open", passphrase, containerBytes) as Promise<string>;
+    return this.typedCall("vault_open", passphrase, containerBytes);
   }
 
   /** Reads the container header without decrypting. */
   vaultHeader(containerBytes: number[]): Promise<VaultHeaderInfo> {
-    return this.engineCall("vault_header", containerBytes) as Promise<VaultHeaderInfo>;
+    return this.typedCall("vault_header", containerBytes);
   }
 
   fetchValidationSuite(): Promise<BenchResultDto[]> {
@@ -1406,47 +1429,47 @@ class FeaClient {
 
   /** v2.0.2: legacy v1 `.rdm` migration through the worker. */
   migrateProjectJson(projectJson: string): Promise<string> {
-    return this.engineCall("migrate_project_json", projectJson) as Promise<string>;
+    return this.typedCall("migrate_project_json", projectJson);
   }
 
   /** M21.32: model-doctor findings over the current project. */
   modelDoctorFindings(projectJson: string): Promise<unknown> {
-    return this.engineCall("model_doctor_findings", projectJson) as Promise<unknown>;
+    return this.typedCall("model_doctor_findings", projectJson);
   }
 
   /** M21.35: nomenclature rows + mass parity payload. */
   nomenclatureRows(projectJson: string): Promise<unknown> {
-    return this.engineCall("nomenclature_rows", projectJson) as Promise<unknown>;
+    return this.typedCall("nomenclature_rows", projectJson);
   }
 
   /** M21.36: paint / fire-protection schedule rows. */
   paintScheduleRows(projectJson: string): Promise<unknown> {
-    return this.engineCall("paint_schedule_rows", projectJson) as Promise<unknown>;
+    return this.typedCall("paint_schedule_rows", projectJson);
   }
 
   /** M21.37: weights by level + centre of gravity. */
   weightsByLevel(projectJson: string): Promise<unknown> {
-    return this.engineCall("weights_by_level_payload", projectJson) as Promise<unknown>;
+    return this.typedCall("weights_by_level_payload", projectJson);
   }
 
   /** M21.03: command-line coordinate parse (`@3,0,0`, `6<45`). */
   parseCommandCoordinate(input: string, base: number[], dir: number[]): Promise<unknown> {
-    return this.engineCall("parse_command_coordinate", input, base, dir) as Promise<unknown>;
+    return this.typedCall("parse_command_coordinate", input, base, dir);
   }
 
   /** M21.29: shortcut conflict detection over the bindings map. */
   shortcutConflicts(bindings: unknown): Promise<unknown> {
-    return this.engineCall("shortcut_conflicts", bindings) as Promise<unknown>;
+    return this.typedCall("shortcut_conflicts", bindings);
   }
 
   /** M21.21: DXF v2 import report (units, layers, skipped entities). */
   importDxfV2Report(bytes: Uint8Array): Promise<unknown> {
-    return this.engineCall("import_dxf_v2_report", bytes) as Promise<unknown>;
+    return this.typedCall("import_dxf_v2_report", bytes);
   }
 
   /** M21.21: layer → section mapping suggestions. */
   suggestLayerSections(layers: string[]): Promise<unknown> {
-    return this.engineCall("suggest_layer_sections", layers) as Promise<unknown>;
+    return this.typedCall("suggest_layer_sections", layers);
   }
 
   /**
@@ -1558,11 +1581,7 @@ class FeaClient {
    * studio canvas telemetry runs through the same engine the solver uses.
    */
   computeCompositeSection(defJson: string): Promise<CompositeSectionResult> {
-    return this.engineCall("compute_composite_section", defJson).then((r) =>
-      typeof r === "string"
-        ? (JSON.parse(r) as CompositeSectionResult)
-        : (r as CompositeSectionResult),
-    ) as Promise<CompositeSectionResult>;
+    return this.typedCall("compute_composite_section", defJson);
   }
 
   // ---- M19.10/M19.11 — ProjectHandle over the boundary -------------------
@@ -1572,25 +1591,22 @@ class FeaClient {
 
   /** Opens the handle (parse once on the Rust side): id + small summary. */
   handleOpen(projectJson: string): Promise<{ handleId: number; summary: HandleSummaryDto }> {
-    return this.engineCall("handle_open", projectJson) as Promise<{
-      handleId: number;
-      summary: HandleSummaryDto;
-    }>;
+    return this.typedCall("handle_open", projectJson);
   }
 
   /** Applies one typed reversible patch; the outcome carries the inverse. */
   handleApplyPatch(handleId: number, patchJson: string): Promise<PatchOutcomeDto> {
-    return this.engineCall("handle_apply_patch", handleId, patchJson) as Promise<PatchOutcomeDto>;
+    return this.typedCall("handle_apply_patch", handleId, patchJson);
   }
 
   /** Applies an exact inverse patch (the undo path — same atomicity). */
   handleUndo(handleId: number, inverseJson: string): Promise<PatchOutcomeDto> {
-    return this.engineCall("handle_undo", handleId, inverseJson) as Promise<PatchOutcomeDto>;
+    return this.typedCall("handle_undo", handleId, inverseJson);
   }
 
   /** The small per-edit summary (counts, model hash, next arena ids). */
   handleQuerySummary(handleId: number): Promise<HandleSummaryDto> {
-    return this.engineCall("handle_query_summary", handleId) as Promise<HandleSummaryDto>;
+    return this.typedCall("handle_query_summary", handleId);
   }
 
   /** One elementary case solution from the content-addressed cache. */
@@ -1600,17 +1616,17 @@ class FeaClient {
 
   /** Cache counters (M19.12 counter-test evidence over the boundary). */
   handleQueryStats(handleId: number): Promise<HandleStatsDto> {
-    return this.engineCall("handle_query_stats", handleId) as Promise<HandleStatsDto>;
+    return this.typedCall("handle_query_stats", handleId);
   }
 
   /** The M19.16 result stamp (solver version, pack hashes, model hash). */
   handleQueryReproStamp(handleId: number): Promise<ReproStampDto> {
-    return this.engineCall("handle_query_repro_stamp", handleId) as Promise<ReproStampDto>;
+    return this.typedCall("handle_query_repro_stamp", handleId);
   }
 
   /** Whole-project export (the only large payload — caller-initiated). */
   handleExportJson(handleId: number): Promise<string> {
-    return this.engineCall("handle_export_json", handleId) as Promise<string>;
+    return this.typedCall("handle_export_json", handleId);
   }
 
   /** Closes the handle (drops the parsed model + caches). */
@@ -1625,29 +1641,29 @@ class FeaClient {
 
   /** The merged full-note calculation graph of one project (M20.03–M20.08). */
   traceGraph(project: unknown): Promise<GraphDto> {
-    return this.engineCall("trace_graph_json", project) as Promise<GraphDto>;
+    return this.typedCall("trace_graph_json", project);
   }
 
   /** The EC3 member-check graph of ONE member (M20.03) — any beam index. */
   traceMemberGraph(project: unknown, beamIndex: number): Promise<GraphDto> {
-    return this.engineCall("trace_member_graph", project, beamIndex) as Promise<GraphDto>;
+    return this.typedCall("trace_member_graph", project, beamIndex);
   }
 
   /** M20.10 — the "Why?" transitive chain of one trace id (check → formula
    * → substituted values → inputs → clause → source pack). */
   traceWhyChain(graphJson: string, traceId: string): Promise<TraceNodeDto[]> {
-    return this.engineCall("trace_why_chain", graphJson, traceId) as Promise<TraceNodeDto[]>;
+    return this.typedCall("trace_why_chain", graphJson, traceId);
   }
 
   /** M20.21/M20.28 — the trade-preset chapter registry with the
    * ENGINE-resolved print formats (never re-derived in the web layer). */
   noteLayout(preset: string): Promise<ChapterLayoutEntryDto[]> {
-    return this.engineCall("note_layout_json", preset) as Promise<ChapterLayoutEntryDto[]>;
+    return this.typedCall("note_layout_json", preset);
   }
 
   /** M20.16 — derives the checker visa Ed25519 keypair from a 32-byte seed. */
   noteVisaKeypair(seedHex: string): Promise<VisaKeypairDto> {
-    return this.engineCall("note_visa_keypair", seedHex) as Promise<VisaKeypairDto>;
+    return this.typedCall("note_visa_keypair", seedHex);
   }
 
   /** M20.16 — signs the note identity over the rendered document bytes. */
@@ -1656,32 +1672,27 @@ class FeaClient {
     documentBytes: Uint8Array,
     seedHex: string,
   ): Promise<VisaDto> {
-    return this.engineCall(
-      "note_visa_sign_bytes",
-      meta,
-      documentBytes,
-      seedHex,
-    ) as Promise<VisaDto>;
+    return this.typedCall("note_visa_sign_bytes", meta, documentBytes, seedHex);
   }
 
   /** M20.16 — `false` ⇒ « visa invalide » (tampered or wrong key). */
   noteVisaVerifyBytes(visa: VisaDto, documentBytes: Uint8Array): Promise<boolean> {
-    return this.engineCall("note_visa_verify_bytes", visa, documentBytes) as Promise<boolean>;
+    return this.typedCall("note_visa_verify_bytes", visa, documentBytes);
   }
 
   /** M20.30 — « verify note »: does the document embed THIS project's hash? */
   noteVerifyBytes(documentBytes: Uint8Array, project: unknown): Promise<boolean> {
-    return this.engineCall("note_verify_bytes", documentBytes, project) as Promise<boolean>;
+    return this.typedCall("note_verify_bytes", documentBytes, project);
   }
 
   /** M20.15 — the automatic « tableau des évolutions » between two indices. */
   noteRevisionDiff(from: NoteSnapshotDto, to: NoteSnapshotDto): Promise<EvolutionDto[]> {
-    return this.engineCall("note_revision_diff", from, to) as Promise<EvolutionDto[]>;
+    return this.typedCall("note_revision_diff", from, to);
   }
 
   /** G9 client-side audit: empty list = every number traceable (M20.09). */
   noteG9Audit(requestJson: string): Promise<G9ViolationDto[]> {
-    return this.engineCall("note_g9_audit", requestJson) as Promise<G9ViolationDto[]>;
+    return this.typedCall("note_g9_audit", requestJson);
   }
 
   /**
@@ -1742,9 +1753,32 @@ class FeaClient {
     return this.transport.call(fn, ...args);
   }
 
+  /**
+   * M22-audit R2: the single typed boundary. Every fully-typed endpoint call
+   * routes through here — the raw `engineCall` result is validated against
+   * the endpoint's valibot schema (`parseEndpointResponse`), so a malformed
+   * payload throws instead of becoming a partially-typed object that `?? 0`
+   * later. The transport already rejects `{kind, message}` fault payloads;
+   * this is the second defense (shape validation).
+   *
+   * A non-validated endpoint stays on the raw `engineCall` lane (incremental
+   * migration); every `EngineFn` is wired in `EndpointMap` today.
+   */
+  async typedCall<K extends TypedEndpoint>(
+    fn: K,
+    ...args: EndpointMap[K]["args"]
+  ): Promise<EndpointMap[K]["result"]> {
+    const raw = await this.engineCall(fn, ...args);
+    const result = parseEndpointResponse(fn, raw);
+    if (!result.ok) {
+      throw new Error(result.fault.message ?? result.fault.code ?? "engine fault");
+    }
+    return result.data;
+  }
+
   /** M12.1: complete EN 1993-1-8 connection check (bolt group + welds). */
   ec3ConnectionCheck(input: Record<string, unknown>): Promise<ConnectionCheckResult> {
-    return this.engineCall("ec3_connection_check", input) as Promise<ConnectionCheckResult>;
+    return this.typedCall("ec3_connection_check", input);
   }
 
   /**
@@ -1804,7 +1838,7 @@ class FeaClient {
 
   /** M13.2b/M13.3: 2D plane stress/strain or DKT plate solve (strict SI). */
   solveFem2d(spec: Record<string, unknown>): Promise<Fem2dResult> {
-    return this.engineCall("solve_fem2d_json", spec) as Promise<Fem2dResult>;
+    return this.typedCall("solve_fem2d_json", spec);
   }
 
   /** M15 Part 2: solves a surface (slab / wall) spec in the worker. */
@@ -1823,7 +1857,7 @@ class FeaClient {
       loads: s.pressure !== undefined ? [{ kind: { UniformPressure: { p: s.pressure } } }] : [],
       supports: [],
     };
-    return this.engineCall("solve_surface_json", surfaceSpec) as Promise<SurfaceResult>;
+    return this.typedCall("solve_surface_json", surfaceSpec);
   }
 
   /** M12.2: influence line η(x) of one response along a member. */
@@ -1833,13 +1867,7 @@ class FeaClient {
     stationRatio: number,
     responseKind: string,
   ): Promise<InfluenceLineResult> {
-    return this.engineCall(
-      "influence_line_json",
-      project,
-      beamId,
-      stationRatio,
-      responseKind,
-    ) as Promise<InfluenceLineResult>;
+    return this.typedCall("influence_line_json", project, beamId, stationRatio, responseKind);
   }
 
   /** M12.2: moving-load envelope of an axle-train crossing. */
@@ -1849,35 +1877,22 @@ class FeaClient {
     train: Record<string, unknown>,
     nPositions: number,
   ): Promise<TrainEnvelopeResult> {
-    return this.engineCall(
-      "moving_load_train_json",
-      project,
-      beamId,
-      train,
-      nPositions,
-    ) as Promise<TrainEnvelopeResult>;
+    return this.typedCall("moving_load_train_json", project, beamId, train, nPositions);
   }
 
   /** M12.4: EN 1990 checkerboard pattern sub-case envelope. */
   patternLoadsEnvelope(project: unknown): Promise<PatternEnvelopeResult> {
-    return this.engineCall(
-      "pattern_loads_envelope_json",
-      project,
-    ) as Promise<PatternEnvelopeResult>;
+    return this.typedCall("pattern_loads_envelope_json", project);
   }
 
   /** M12.3: SLS inter-storey drift check. */
   storeyDrift(project: unknown, limitDenominator: number): Promise<StoreyDriftResult> {
-    return this.engineCall(
-      "storey_drift_json",
-      project,
-      limitDenominator,
-    ) as Promise<StoreyDriftResult>;
+    return this.typedCall("storey_drift_json", project, limitDenominator);
   }
 
   /** M12.5: bidirectional BIM import (.ifc / .saf.json → project JSON). */
   importBim(text: string, format: string, name: string): Promise<string> {
-    return this.engineCall("import_bim", text, format, name) as Promise<string>;
+    return this.typedCall("import_bim", text, format, name);
   }
 
   solveModel(project: unknown): Promise<SolveReport> {

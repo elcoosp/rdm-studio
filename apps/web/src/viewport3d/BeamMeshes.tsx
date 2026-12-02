@@ -10,6 +10,7 @@ import {
 } from "@rdm-studio/ui/viewport";
 import type { ThreeEvent } from "@react-three/fiber";
 import type { BeamData, NodeData } from "@/state/projectStore";
+import { Dof6Buffer } from "@/wasmBridge/strides";
 import { beamProfileLookup, profileOutline, type ProfileDims } from "./ProfileShapes";
 
 /**
@@ -175,6 +176,13 @@ export function buildBeamGeometry(
 ): THREE.BufferGeometry {
   const width = options.width ?? 0.08;
   const nodeIndex = new Map(nodes.map((n, i) => [n.id, i]));
+  // M22-audit R2: validate the `[6n]` displacement contract once at decode so
+  // a short buffer surfaces as a RangeError instead of fabricating 0
+  // displacement (a deformed shape silently rendered at the origin).
+  const dispBuf =
+    options.displacements !== undefined && options.displacements.length > 0
+      ? Dof6Buffer.decode(options.displacements, "beam-displacements")
+      : null;
   const positions: number[] = [];
   const colors: number[] = [];
   const beamIds: number[] = [];
@@ -190,10 +198,10 @@ export function buildBeamGeometry(
       return 0;
     }
     const base = axis === 0 ? node.x : axis === 1 ? node.y : node.z;
-    if (options.displacements === undefined) {
+    if (dispBuf === null) {
       return base;
     }
-    const raw = options.displacements[index * 6 + axis] ?? 0;
+    const raw = dispBuf.dofs(index)[axis];
     return base + (Number.isFinite(raw) ? raw * (options.deformScale ?? 1) : 0);
   };
 
@@ -661,6 +669,11 @@ export function TurnbuckleMarkers({
 }): React.ReactElement {
   const markers = useMemo(() => {
     const nodeIndex = new Map(nodes.map((n, i) => [n.id, i]));
+    // M22-audit R2: validate the `[6n]` displacement contract once at decode.
+    const dispBuf =
+      displacements !== undefined && displacements.length > 0
+        ? Dof6Buffer.decode(displacements, "tension-only-displacements")
+        : null;
     const displaced = (nodeId: number, axis: 0 | 1 | 2): number => {
       const index = nodeIndex.get(nodeId);
       if (index === undefined) {
@@ -671,10 +684,10 @@ export function TurnbuckleMarkers({
         return 0;
       }
       const base = axis === 0 ? node.x : axis === 1 ? node.y : node.z;
-      if (displacements === undefined) {
+      if (dispBuf === null) {
         return base;
       }
-      const raw = displacements[index * 6 + axis] ?? 0;
+      const raw = dispBuf.dofs(index)[axis];
       return base + (Number.isFinite(raw) ? raw * deformScale : 0);
     };
     const out: {

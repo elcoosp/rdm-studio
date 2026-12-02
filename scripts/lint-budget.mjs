@@ -29,12 +29,20 @@ const GITHUB_API = "https://api.github.com";
 //     down only — raise = regression) ----------------------------------------
 const BASELINE = {
   // TS boundary hygiene (apps/web/src, prod only)
-  tsAsCasts: 189, // `as X` (excl. `as const`, `as unknown as` double-casts)
+  // M22-audit R2 (Part 3): the ~40 `as Promise<X>` boundary casts migrated
+  // to `FeaClient.typedCall<K>` (validated through `parseEndpointResponse`)
+  // cut `tsAsCasts` 169 → 149; the `pdfBetChapters.ts` de-fabrication
+  // (reactions/forces/displacements read from `SolveReport` directly) and
+  // the `ViewportLabels` reaction-recombination removal cut `??`/`?.`.
+  tsAsCasts: 149, // `as X` (excl. `as const`, `as unknown as` double-casts)
   tsAsUnknownAs: 16, // `as unknown as` double-casts (boundary laundering)
-  tsNullishFallback: 706, // `??` fallbacks (silent data fabrication)
-  tsOptionalChain: 415, // `?.` optional chains (symptom of untyped payloads)
+  tsNullishFallback: 705, // `??` fallbacks (silent data fabrication)
+  tsOptionalChain: 410, // `?.` optional chains (symptom of untyped payloads)
   // Rust fabrication/panic hygiene (prod, lib targets only)
-  rustUnwrapOr: 163, // `unwrap_or*` silent defaults in WASM-reachable crates
+  // M22-audit R5 (Part 3): the physics-fabrication `unwrap_or(0.0)` sites on
+  // solver-output vectors (`moving_loads` My/Vz/N, `buckling` axial,
+  // `static_solve` beam_length) converted to typed faults → 163 → 158.
+  rustUnwrapOr: 158, // `unwrap_or*` silent defaults in WASM-reachable crates
   rustMapErrToString: 40, // `map_err(|e| e.to_string())` stringly-typed errors
   // panic-family + .expect/.unwrap in WASM-reachable lib targets. The
   // hardening pass fixes the S1 audit sites; the clippy `deny` lints in

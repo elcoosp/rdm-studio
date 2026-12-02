@@ -158,7 +158,12 @@ pub fn assemble_geometric_with_axials(
     let n_free = free.len();
     let mut g_map: BTreeMap<(usize, usize), f64> = BTreeMap::new();
     for (index, data) in elements.iter().enumerate() {
-        let n = axial.get(index).copied().unwrap_or(0.0);
+        // M22-audit R5: a missing axial force for an element is a solver
+        // output bug, not 0 N — fabricating zero compression here drops the
+        // geometric stiffness for a column that IS compressed.
+        let n = axial.get(index).copied().ok_or_else(|| {
+            BucklingError::Assembly(format!("axial force missing for element {index}"))
+        })?;
         let g_local = geometric_stiffness_local(n, data.frame.length);
         // MATH-11: condense Kg with the SAME release pattern as Ke so released
         // members do not carry a spurious geometric stiffness.

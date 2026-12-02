@@ -377,9 +377,30 @@ pub fn train_envelope(
             continue;
         };
         let base = 12 * beam_index;
-        let my = sol.beam_end_forces.get(base + 4).copied().unwrap_or(0.0);
-        let vz = sol.beam_end_forces.get(base + 2).copied().unwrap_or(0.0);
-        let n = sol.beam_end_forces.get(base).copied().unwrap_or(0.0);
+        // M22-audit R5: a short `beam_end_forces` vector is a solver output
+        // bug, not a 0 N / 0 kN·m envelope — fabricating zero forces here
+        // reports an empty moving-load envelope for a loaded beam.
+        let my =
+            sol.beam_end_forces
+                .get(base + 4)
+                .copied()
+                .ok_or_else(|| SolveError::InvalidModel {
+                    message: format!("beam_end_forces missing My for beam {beam_id}"),
+                })?;
+        let vz =
+            sol.beam_end_forces
+                .get(base + 2)
+                .copied()
+                .ok_or_else(|| SolveError::InvalidModel {
+                    message: format!("beam_end_forces missing Vz for beam {beam_id}"),
+                })?;
+        let n = sol
+            .beam_end_forces
+            .get(base)
+            .copied()
+            .ok_or_else(|| SolveError::InvalidModel {
+                message: format!("beam_end_forces missing N for beam {beam_id}"),
+            })?;
         let rz = sol
             .reactions
             .iter()

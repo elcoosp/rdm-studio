@@ -131,7 +131,7 @@ function buildBetChaptersHtml(noteRequestJson?: string): string {
         <span style="font-size: 13px; font-weight: 600;">${L("Réactions d'appuis détaillées ELU / ELS", "Detailed Support Reactions ULS / SLS")}</span>
         ${rxEntries.map((r) => `<div style="display: flex; gap: 12px; padding: 3px 12px; font-family: JetBrains Mono; font-size: 10px; border-bottom: 1px solid #F3F4F6;">
           <span style="flex: 1;">${escape(r.label)}</span>
-          <span style="width: 110px;">${fmt(r.value, 2)} ${escape(r.unit)}</span>
+          <span style="width: 110px;">${fmt(r.value / 1000, 2)} ${escape(r.unit)}</span>
         </div>`).join("")}
       </div>`;
 

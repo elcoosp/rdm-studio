@@ -1,0 +1,40 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "m_ed_Nm": 54000.0,
+    "m_pl_rd_Nm": 468050.0,
+    "utilization": 0.115372
+   },
+   "fy_MPa": 275.0,
+   "id": "rafter_bending",
+   "profile": "IPE 450",
+   "q_uls_kN_per_m": 12.0,
+   "segment_m": 6.0
+  },
+  {
+   "eps": 1.0,
+   "expected": {
+    "i_fz_m": 0.0451566,
+    "lambda_bar_c": 0.510241,
+    "limit": 0.5,
+    "not_susceptible": false
+   },
+   "id": "rafter_lateral_restraint_6_3_2_4",
+   "kc": 1.0,
+   "lc_m": 2.0
+  },
+  {
+   "cross_reference": "FX-EC3-ANNEX-BB",
+   "expected": {
+    "lm_m": 1.55298,
+    "ls_m": 4.54278
+   },
+   "id": "rafter_stable_lengths_bb"
+  }
+ ],
+ "fixture": "FX-SCI-WORKED",
+ "kind": "validation_bundle",
+ "source": "SCI P399 'Design of steel portal frame buildings to Eurocode 3' (2015), sections 8-9 et annexe C ; exemple recalculé (valeurs N-version)",
+ "url": "https://steelconstruction.info/upload/Wiki-Files/4/45/SCI_P399.pdf"
+}

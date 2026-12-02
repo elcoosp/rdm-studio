@@ -1,0 +1,36 @@
+{
+ "cases": [
+  {
+   "cross_reference": "FX-EC3-ENDPLATE",
+   "id": "end_plate_heb140_ipe220",
+   "published": {
+    "m_j_rd_kNm": 22.91,
+    "s_j_ini_kNm_per_rad": 6234
+   }
+  },
+  {
+   "cross_reference": "FX-EC3-FIRE",
+   "id": "fire_ipe360_unprotected",
+   "published": {
+    "mu0": 0.308,
+    "theta_cr_C": 660
+   }
+  },
+  {
+   "curve": "c",
+   "expected": {
+    "chi": 0.870533,
+    "lambda_bar": 0.450008,
+    "n_b_rd_N": 1100610.0,
+    "n_cr_N": 6243230.0
+   },
+   "fy_MPa": 235.0,
+   "id": "column_buckling_heb140_3p5m",
+   "length_m": 3.5,
+   "profile": "HEA 200"
+  }
+ ],
+ "fixture": "FX-JRC-EC3",
+ "kind": "validation_bundle",
+ "source": "JRC workshop 'Design of steel buildings with worked examples' (Brussels, 16-17 Oct 2014) - joints (Weynand) et fire (Zhao) modules"
+}

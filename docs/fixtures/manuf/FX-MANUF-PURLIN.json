@@ -1,0 +1,123 @@
+{
+ "draft_mode": true,
+ "expected_interpolation": {
+  "designation": "09Z10",
+  "lu_query_m": 2.7432,
+  "mr_interpolated_kNm": 27.7265,
+  "w_allow_kN_per_m": 29.4761
+ },
+ "fixture": "FX-MANUF-PURLIN",
+ "gamma_m0": 1.1,
+ "kind": "manufacturer_data_pack",
+ "notes": "Fy = 55 ksi = 380 MPa; résistances conformes au 2004 NAS Canada (LSD); w_allow = 8·Mr(Lu)/L² pour une travée isostatique sous charge uniforme.",
+ "reviewed_on": "2026-12-01",
+ "reviewer": "PROVISOIRE — à signer par un ingénieur structure avant tout usage en production",
+ "sections": [
+  {
+   "designation": "06Z14",
+   "lu_ft": 4.04,
+   "mass_kg_m": 4.71747,
+   "mr_kNm": [
+    9.08399,
+    8.40608,
+    6.7791,
+    4.74537,
+    3.38955,
+    2.44048,
+    1.89815,
+    1.62698
+   ],
+   "unbraced_lengths_m": [
+    1.8288,
+    2.4384,
+    3.048,
+    3.6576,
+    4.2672,
+    4.8768,
+    5.4864,
+    6.096
+   ],
+   "w_allow_kN_per_m": [
+    21.7287,
+    11.3103,
+    5.83757,
+    2.83771,
+    1.48918,
+    0.820908,
+    0.504481,
+    0.350254
+   ]
+  },
+  {
+   "designation": "09Z10",
+   "lu_ft": 4.48,
+   "mass_kg_m": 11.0868,
+   "mr_kNm": [
+    33.082,
+    30.2348,
+    25.2183,
+    19.1171,
+    13.6938,
+    10.3042,
+    8.13492,
+    5.42328
+   ],
+   "unbraced_lengths_m": [
+    1.8288,
+    2.4384,
+    3.048,
+    3.6576,
+    4.2672,
+    4.8768,
+    5.4864,
+    6.096
+   ],
+   "w_allow_kN_per_m": [
+    79.1315,
+    40.6806,
+    21.7158,
+    11.4319,
+    6.01627,
+    3.46606,
+    2.16206,
+    1.16751
+   ]
+  },
+  {
+   "designation": "10Z12",
+   "lu_ft": 4.73,
+   "mass_kg_m": 9.4647,
+   "mr_kNm": [
+    30.6415,
+    29.1501,
+    24.9471,
+    19.5238,
+    13.9649,
+    10.4398,
+    7.99934,
+    6.50794
+   ],
+   "unbraced_lengths_m": [
+    1.8288,
+    2.4384,
+    3.048,
+    3.6576,
+    4.2672,
+    4.8768,
+    5.4864,
+    6.096
+   ],
+   "w_allow_kN_per_m": [
+    73.2939,
+    39.2212,
+    21.4823,
+    11.6751,
+    6.13541,
+    3.51166,
+    2.12603,
+    1.40102
+   ]
+  }
+ ],
+ "source": "Steelway Building Systems, 'Z-Section Load Table' (LIMIT STATES DESIGN - 2004 NAS Canada), https://steelway.com/wp-content/uploads/SBS_Z-Section-Load-Table-1.pdf (imperial -> SI: 1 kip-ft = 1.35582 kN·m, 1 lb/ft = 1.48816 kg/m, 1 ft = 0.3048 m)"
+}

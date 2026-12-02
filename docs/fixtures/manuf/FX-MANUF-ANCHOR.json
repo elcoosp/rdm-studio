@@ -1,0 +1,108 @@
+{
+ "anchors": [
+  {
+   "as_mm2": 157.0,
+   "d_mm": 16.0,
+   "designation": "M16-4.6",
+   "expected": {
+    "ft_rd_N": 45216.0,
+    "fv_rd_N": 25120.0,
+    "fv_rd_anchor_N": 18488.3
+   },
+   "fuk_MPa": 400.0,
+   "fyk_MPa": 240.0
+  },
+  {
+   "as_mm2": 157.0,
+   "d_mm": 16.0,
+   "designation": "M16-8.8",
+   "expected": {
+    "ft_rd_N": 90432.0,
+    "fv_rd_N": 50240.0,
+    "fv_rd_anchor_N": 24919.0
+   },
+   "fuk_MPa": 800.0,
+   "fyk_MPa": 640.0
+  },
+  {
+   "as_mm2": 245.0,
+   "d_mm": 20.0,
+   "designation": "M20-4.6",
+   "expected": {
+    "ft_rd_N": 70560.0,
+    "fv_rd_N": 39200.0,
+    "fv_rd_anchor_N": 28851.2
+   },
+   "fuk_MPa": 400.0,
+   "fyk_MPa": 240.0
+  },
+  {
+   "as_mm2": 245.0,
+   "d_mm": 20.0,
+   "designation": "M20-8.8",
+   "expected": {
+    "ft_rd_N": 141120.0,
+    "fv_rd_N": 78400.0,
+    "fv_rd_anchor_N": 38886.4
+   },
+   "fuk_MPa": 800.0,
+   "fyk_MPa": 640.0
+  },
+  {
+   "as_mm2": 353.0,
+   "d_mm": 24.0,
+   "designation": "M24-4.6",
+   "expected": {
+    "ft_rd_N": 101664.0,
+    "fv_rd_N": 56480.0,
+    "fv_rd_anchor_N": 41569.3
+   },
+   "fuk_MPa": 400.0,
+   "fyk_MPa": 240.0
+  },
+  {
+   "as_mm2": 353.0,
+   "d_mm": 24.0,
+   "designation": "M24-8.8",
+   "expected": {
+    "ft_rd_N": 203328.0,
+    "fv_rd_N": 112960.0,
+    "fv_rd_anchor_N": 56028.2
+   },
+   "fuk_MPa": 800.0,
+   "fyk_MPa": 640.0
+  },
+  {
+   "as_mm2": 561.0,
+   "d_mm": 30.0,
+   "designation": "M30-4.6",
+   "expected": {
+    "ft_rd_N": 161568.0,
+    "fv_rd_N": 89760.0,
+    "fv_rd_anchor_N": 66063.4
+   },
+   "fuk_MPa": 400.0,
+   "fyk_MPa": 240.0
+  },
+  {
+   "as_mm2": 561.0,
+   "d_mm": 30.0,
+   "designation": "M30-8.8",
+   "expected": {
+    "ft_rd_N": 323136.0,
+    "fv_rd_N": 179520.0,
+    "fv_rd_anchor_N": 89041.9
+   },
+   "fuk_MPa": 800.0,
+   "fyk_MPa": 640.0
+  }
+ ],
+ "draft_mode": true,
+ "fixture": "FX-MANUF-ANCHOR",
+ "gamma_m2": 1.25,
+ "kind": "manufacturer_data_pack",
+ "reviewed_on": "2026-12-01",
+ "reviewer": "PROVISOIRE — à signer par un ingénieur structure avant tout usage en production",
+ "scope_note": "Résistances acier uniquement : la vérification béton (cône, adhérence) relève de l'EN 1992-4 avec un pack réel du fabricant (ETA) en production.",
+ "source": "Résistances acier dérivées des formules publiées EN 1993-1-8:2005 §3.6.1 ( Ft,Rd = 0.9 fub As / gamma_M2 ; Fv,Rd = 0.5 fub As / gamma_M2 ) et §6.2.2 (6.2) (alpha_b = 0.44 - 0.0003 fyb pour les ancrages). Aucune valeur inventée."
+}

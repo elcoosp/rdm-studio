@@ -27,3 +27,4 @@ export * from "./viewport";
 
 // Lib utilities
 export { cn } from "./lib/cn";
+export { formatFrNumber, formatFrWithUnit, formatTsv } from "./lib/format";

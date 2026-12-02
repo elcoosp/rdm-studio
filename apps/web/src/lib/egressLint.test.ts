@@ -34,7 +34,8 @@ describe("egress lint (M18.13)", () => {
 
   it("fails on an injected CDN URL (negative test)", () => {
     const dir = fixture({
-      "assets/injected.js": "import { font } from 'https://cdn.example.com/fonts/inter.js';",
+      "assets/injected.js":
+        "import { font } from 'https://cdn.example.com/fonts/inter.js';",
     });
     try {
       const violations = lintAll([dir]);
@@ -53,10 +54,12 @@ describe("egress lint (M18.13)", () => {
       "assets/api.js": "const API = `http://api.studio.example/v1`;",
     });
     try {
-      const hosts = lintAll([dir])
-        .map((v: { host: string }) => v.host)
-        .sort();
-      expect(hosts).toEqual(["api.studio.example", "static.example.org", "umami.cloud"]);
+      const hosts = lintAll([dir]).map((v: { host: string }) => v.host).sort();
+      expect(hosts).toEqual([
+        "api.studio.example",
+        "static.example.org",
+        "umami.cloud",
+      ]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -86,11 +89,15 @@ describe("egress lint (M18.13)", () => {
     try {
       const violations = lintAll([dir]);
       const hosts = violations.map((v: { host: string }) => v.host).sort();
-      expect(hosts).toEqual(["cdn.example.org", "fonts.example-cdn.com", "static.example.net"]);
+      expect(hosts).toEqual([
+        "cdn.example.org",
+        "fonts.example-cdn.com",
+        "static.example.net",
+      ]);
       // The offending file kinds are the asset extensions themselves.
-      expect(violations.every((v: { path: string }) => /\.(ttf|woff2|png)$/.test(v.path))).toBe(
-        true,
-      );
+      expect(violations.every((v: { path: string }) =>
+        /\.(ttf|woff2|png)$/.test(v.path),
+      )).toBe(true);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -99,8 +106,7 @@ describe("egress lint (M18.13)", () => {
   it("binary font bytes with no embedded URL pass", () => {
     const dir = fixture({
       "assets/fonts/local.ttf": "local binary font data — no URL inside",
-      "assets/manifest.webmanifest":
-        '{"name":"RDM Studio","icons":[{"src":"/icons/icon-512.png"}]}',
+      "assets/manifest.webmanifest": '{"name":"RDM Studio","icons":[{"src":"/icons/icon-512.png"}]}',
     });
     try {
       expect(lintAll([dir])).toEqual([]);

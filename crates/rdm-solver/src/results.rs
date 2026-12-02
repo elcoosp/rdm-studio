@@ -78,45 +78,33 @@ pub fn span_loads_local(
             } if beam_id == data.beam_id => {
                 let a1 = a_start.unwrap_or(0.0);
                 let a2 = a_end.unwrap_or(1.0);
-                let full_span = a1 <= 1e-9 && a2 >= 1.0 - 1e-9;
-                if full_span && !local_axes.unwrap_or(false) {
-                    let ex = local_axis(data, 0);
-                    let ey = local_axis(data, 1);
-                    let ez = local_axis(data, 2);
-                    let dir = glam::DVec3::new(direction.x, direction.y, direction.z);
-                    out.trapezoids.push((
-                        q_start * ey.dot(dir),
-                        q_end * ey.dot(dir),
-                        q_start * ez.dot(dir),
-                        q_end * ez.dot(dir),
-                    ));
-                    // MATH-03: axial distributed component feeds N(x).
-                    out.axial_trapezoids
-                        .push((q_start * ex.dot(dir), q_end * ex.dot(dir)));
+                let is_local = local_axes.unwrap_or(false);
+                let ex = local_axis(data, 0);
+                let ey = local_axis(data, 1);
+                let ez = local_axis(data, 2);
+                let dir = glam::DVec3::new(direction.x, direction.y, direction.z);
+                let (cy, cz, cx) = if is_local {
+                    (direction.y, direction.z, direction.x)
                 } else {
-                    // v1.7.0: partial-span / local-axis trapezoids reduce to
-                    // their resultant at the segment centroid for the
-                    // station reconstruction (exact outside the loaded
-                    // segment, documented first-order inside).
+                    (ey.dot(dir), ez.dot(dir), ex.dot(dir))
+                };
+                let full_span = a1 <= 1e-9 && a2 >= 1.0 - 1e-9;
+                if full_span {
+                    out.trapezoids
+                        .push((q_start * cy, q_end * cy, q_start * cz, q_end * cz));
+                    out.axial_trapezoids.push((q_start * cx, q_end * cx));
+                } else {
                     let span = (a2 - a1).max(1e-9);
                     let qm = q_start.midpoint(q_end);
-                    let centroid =
-                        a1 + span * (q_start + 2.0 * q_end) / (3.0 * (q_start + q_end).max(1e-12));
-                    // (midpoint-style interpolation guarded against overflow by
-                    // the 1e-12 floor above)
+                    let sum = q_start + q_end;
+                    let centroid = if sum.abs() > 1e-12 * (q_start.abs() + q_end.abs()).max(1.0) {
+                        a1 + span * (q_start + 2.0 * q_end) / (3.0 * sum)
+                    } else {
+                        a1 + 2.0 * span / 3.0
+                    };
                     let r = qm * span;
-                    let ex = local_axis(data, 0);
-                    let ey = local_axis(data, 1);
-                    let ez = local_axis(data, 2);
-                    // Local-axes vs global interpretation differ only in
-                    // the ASSEMBLY path; the reconstruction consumes the
-                    // already-projected intensities.
-                    let dir = glam::DVec3::new(direction.x, direction.y, direction.z);
-                    let fy = r * ey.dot(dir);
-                    let fz = r * ez.dot(dir);
-                    out.points.push((centroid.clamp(0.0, 1.0), fy, fz));
-                    out.axial_points
-                        .push((centroid.clamp(0.0, 1.0), r * ex.dot(dir)));
+                    out.points.push((centroid.clamp(0.0, 1.0), r * cy, r * cz));
+                    out.axial_points.push((centroid.clamp(0.0, 1.0), r * cx));
                 }
             }
             // v1.7.0: thermal actions enter through the end-force array

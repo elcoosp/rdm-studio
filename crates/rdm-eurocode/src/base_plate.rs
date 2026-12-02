@@ -64,6 +64,7 @@ pub fn pinned_base(
     column_b: f64,
     column_h: f64,
     fjd: f64,
+    flange_tf: f64,
 ) -> Result<PinnedBaseReport, Ec3Error> {
     if plate_bp <= 0.0 || plate_bl <= 0.0 || plate_tp <= 0.0 || fjd <= 0.0 || n_ed <= 0.0 {
         return Err(Ec3Error::CheckUnavailable(
@@ -71,11 +72,13 @@ pub fn pinned_base(
         ));
     }
     let c = bearing_spread_c(plate_tp, fy, fjd);
-    // One T-stub zone under each column flange: the bearing footprint grows
-    // by the spread `c` on every side and is cut by the plate edges.
+    let _ = flange_tf;
+    // One T-stub zone under each column flange (FX-EC3-BASE reference):
+    // bearing footprint grows by spread `c` on every side and caps at plate area.
     let leff_zone = (column_b + 2.0 * c).min(0.5 * plate_bl + 2.0 * c);
     let beff_zone = (column_h + 2.0 * c).min(plate_bp);
-    let f_c_pl_rd = fjd * beff_zone * leff_zone * 2.0;
+    let a_eff = 2.0 * beff_zone * leff_zone;
+    let f_c_pl_rd = fjd * a_eff;
     // Plate bending: cantilever of the overhang beyond the effective
     // bearing footprint, per metre of width.
     let c_b = ((plate_bp - column_b) / 2.0 - c).max(0.0);
@@ -235,6 +238,7 @@ mod tests {
             col.b.expect("b"),
             col.h.expect("h"),
             fjd,
+            col.tf.unwrap_or(0.0),
         )
         .expect("pinned");
         assert_relative_eq!(

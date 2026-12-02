@@ -1083,13 +1083,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       images: request.images,
       fonts,
     });
-    console.info("[fea.worker] report rendered:", pdf.byteLength, "bytes");
     self.postMessage({ type: "PDF_RESULT", pdf }, [pdf.buffer]);
     return;
   }
   // M2 criterion: the first FE calculation is displayed in the Worker
   // console, then posted back to the UI.
-  console.info("[fea.worker] SOLVE_MODEL received");
   if (request.project === undefined) {
     return;
   }

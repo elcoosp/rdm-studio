@@ -178,10 +178,6 @@ fn main() {
 
 /// JSON engine lane: `(endpoint, args) -> result | fault`.
 #[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "tauri::command requires State<'_, T> by value"
-)]
 fn engine_call(
     state: State<'_, EngineState>,
     endpoint: &str,
@@ -209,10 +205,6 @@ fn engine_call(
 /// boundary as a raw `InvokeResponseBody::Raw` — **no JSON string
 /// copy**). Used for exports (IFC/DOCX) and big solve reports.
 #[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "tauri::command requires State<'_, T> by value"
-)]
 fn engine_call_binary(
     state: State<'_, EngineState>,
     endpoint: &str,
@@ -231,10 +223,6 @@ fn engine_call_binary(
 /// Progress-streaming engine lane: long endpoints tick through the
 /// channel; the return value is the final payload as raw bytes.
 #[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "tauri::command requires State<'_, T> by value"
-)]
 fn engine_call_progress(
     state: State<'_, EngineState>,
     endpoint: &str,
@@ -269,10 +257,6 @@ fn engine_call_progress(
 /// M18.05/M18.10: flips the shared cancel flag; long engine calls poll it
 /// between iterations and return a `cancelled` fault in < 100 ms.
 #[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "tauri::command requires State<'_, T> by value"
-)]
 fn engine_cancel(state: State<'_, EngineState>) {
     state.engine.cancel_flag().cancel();
 }
@@ -289,11 +273,9 @@ fn desktop_system_info() -> rdm_desktop_core::commands::SystemInfo {
 #[tauri::command]
 fn save_project_file(path: &str, bytes: &[u8], backups: usize) -> Result<(), FaultDto> {
     let resolved = resolve_scoped_path(path)?;
-    rdm_desktop_core::save::save_atomic(&resolved, bytes, backups).map_err(|e| {
-        FaultDto {
-            kind: "io".to_owned(),
-            message: e.to_string(),
-        }
+    rdm_desktop_core::save::save_atomic(&resolved, bytes, backups).map_err(|e| FaultDto {
+        kind: "io".to_owned(),
+        message: e.to_string(),
     })
 }
 
@@ -344,7 +326,7 @@ fn reveal_in_folder(app: AppHandle, path: &str) -> Result<(), FaultDto> {
     let resolved = resolve_scoped_path(path)?;
     let res = app
         .opener()
-        .reveal_item_in_dir(&resolved.to_string_lossy())
+        .reveal_item_in_dir(&resolved)
         .map_err(|e| FaultDto {
             kind: "io".to_owned(),
             message: e.to_string(),

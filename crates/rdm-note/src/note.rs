@@ -128,14 +128,19 @@ pub fn build_note(
                     .values()
                     .filter(|node| matches!(node, rdm_trace::Node::Input { .. }))
                     .take(24)
-                    .map(|node| match node {
-                        rdm_trace::Node::Input {
+                    .filter_map(|node| {
+                        let rdm_trace::Node::Input {
                             key,
                             label,
                             value,
                             unit,
                             ..
-                        } => Block::Table {
+                        } = node
+                        else {
+                            // Filtered above; defensive — never reached.
+                            return None;
+                        };
+                        Some(Block::Table {
                             caption: label.clone(),
                             header: vec![
                                 locale_label(locale, "Paramètre", "Parameter"),
@@ -151,8 +156,7 @@ pub fn build_note(
                                 ),
                             ]],
                             repeat_header: false,
-                        },
-                        _ => unreachable!(),
+                        })
                     })
                     .collect();
                 blocks.extend(free_text_blocks(&inputs.free_texts, ChapterId::Materiaux));

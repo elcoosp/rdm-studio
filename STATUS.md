@@ -1,3 +1,58 @@
+# Session 40 (2026-12-02): **Structural mechanics & Eurocode math fixes
+# (MATH-01 … MATH-15) — all 15 to green**
+
+**NEXT:** R2 multi-session codegen continuation (see Session 39 below) — the
+math audit fixes are complete and do not block it.
+
+**Shipped (direct-to-green, exact analytical unit tests per fix, zero
+regressions — version kept 3.0.0):**
+
+- **MATH-01** `crates/rdm-solver/src/loads.rs` — local-axes trapezoid load now
+  scales `q` by each `direction` component (was applying `q` 3×).
+- **MATH-02** `crates/rdm-solver/src/internal_forces.rs` — `station_forces`
+  uses free-body equilibrium from node 1 (fixed-fixed UDL midspan `−wL²/24`,
+  constant-moment span constant).
+- **MATH-03** `internal_forces.rs` / `results.rs` — `fy` stays in `Vy`, `fz` in
+  `Vz`; axial point/distributed loads feed `N(x)`; torsion `T = −end[3]`.
+- **MATH-04** `crates/rdm-eurocode/src/ltb.rs` — `mcr_closed_form` NCCI SN003
+  with `kz·L` and `(kz/kw)²`.
+- **MATH-05** `ltb.rs` / `en1993.rs` — `Mb,Rd` uses `γ_M1`; class-based `W_y`
+  (Class 3 → `Wel,y`, Class 4 → `Weff,y`); general/special `χ_LT` fields.
+- **MATH-06** `stiffness.rs` — Timoshenko consistent fixed-end forces
+  (`phi_y`/`phi_z` threaded through `partial_trapezoid_local_vector` /
+  `point_local_vector`).
+- **MATH-07** `rdm-model` + `loads.rs` — `MaterialProperties.alpha_t`
+  (`#[serde(default)]` → 1.2e-5); thermal uses `material.alpha_t`.
+- **MATH-08** `loads.rs` — flexibility-equivalent taper `I_eq = 2s²/(s+1)`,
+  `A_eq = (1+s)/2` for `EA`/`GJ`/self-weight; validation R16 updated.
+- **MATH-09** `stiffness.rs` — relative pivot threshold (`1e-10·k_diag_original`)
+  drops roundoff pivots instead of blowing up (truss / fully-released safe).
+- **MATH-10** `loads.rs` — EC3 §6.2.6(3)(e) shear areas (`A·h/(b+h)` RHS,
+  `2A/π` CHS).
+- **MATH-11** `p_delta.rs` / `buckling.rs` / `static_sparse.rs` / `rdm-model` —
+  relative displacement tolerance + iteration-cap convergence fault;
+  `Kg` condensed with the same release pattern as `Ke`
+  (`condensed_matrix_global`); `p_delta_max_passes`/`p_delta_tol` settings.
+- **MATH-12** `en1993.rs` — Table 6.4 rolled-I LTB curve (h/b≤2 → a, else b; no
+  3.1 break, no curve d).
+- **MATH-13** `annex_bb.rs` — Eq. 6.36 reduced plastic moment
+  `Mpl(1−n)/(1−0.5a)`, `a = (A−2b·tf)/A` clamped, continuous (no 0.9 jump).
+- **MATH-14** `en1990.rs` — EN 1990 Eq. 6.10/6.10a/6.10b `γ_Q·ψ0` and `ξ=0.85`.
+- **MATH-15** `ltb.rs` — `fz_correction` Eq. 6.58 `(kc, λ̄_LT)`; `χ_LT,mod`
+  capped by `1/λ̄_LT²` (Eq. 6.57).
+
+**Gates (all green):** `cargo fmt --check`, `cargo clippy --workspace
+--all-targets -- -D warnings`, `cargo test --workspace --exclude rdm-wasm`,
+`wasm-pack build bindings/rdm-wasm --target web --out-dir
+../../apps/web/src/wasm-pkg`, `node scripts/lint-budget.mjs` (all budgets within
+baseline), `pnpm --filter web exec oxlint --deny-warnings`, `tsc --noEmit`,
+`test:unit` (238 passed), `build`. Snapshots re-accepted: `golden__fingerprint`
+(MATH-11), `report_snapshots__ipe200_bending` §6.61/6.62 (MATH-13). Also fixed
+a pre-existing `rdm-desktop` `ApiFaultKind`→`String` mismatch and two
+`uninlined_format_args` clippy lints in `rdm-api` tests.
+
+---
+
 # Session 39 (2026-12-02): **M22-audit hardening — Part 2 (R2 typed
 # boundary + R3 pure reports + R5 deny ratchet)**
 

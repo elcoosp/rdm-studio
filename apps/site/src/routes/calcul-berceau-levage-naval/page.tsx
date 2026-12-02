@@ -1,7 +1,7 @@
 import { I18nProvider, Trans } from "@lingui/react";
 import { i18n as siteI18n } from "../../i18n/i18n";
 import { i18n } from "@lingui/core";
-import { Breadcrumb, DocsHandoff, FaqList, Formula, SeoCta } from "../../components/seo";
+import { Breadcrumb, DocsHandoff, FaqList, Formula, GuideSchematic, SeoCta } from "../../components/seo";
 
 /**
  * `/calcul-berceau-levage-naval` — programmatic SEO landing page: berceau
@@ -75,7 +75,8 @@ export default function CalculBerceauNavalPage(): React.ReactElement {
           />
         </p>
 
-        <SeoCta />
+        <GuideSchematic kind="naval-cradle" />
+          <SeoCta />
 
         <h2 className="mt-10 text-[20px] font-semibold text-ink-primary">
           <Trans

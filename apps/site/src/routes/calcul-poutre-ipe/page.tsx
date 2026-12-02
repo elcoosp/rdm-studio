@@ -1,7 +1,7 @@
 import { I18nProvider, Trans } from "@lingui/react";
 import { i18n as siteI18n } from "../../i18n/i18n";
 import { i18n } from "@lingui/core";
-import { Breadcrumb, DocsHandoff, FaqList, Formula, SeoCta } from "../../components/seo";
+import { Breadcrumb, DocsHandoff, FaqList, Formula, GuideSchematic, SeoCta } from "../../components/seo";
 
 /**
  * `/calcul-poutre-ipe` — programmatic Eurocode SEO landing page: flexion
@@ -84,7 +84,8 @@ export default function CalculPoutreIpePage(): React.ReactElement {
           />
         </p>
 
-        <SeoCta template="continuous-beam" />
+        <GuideSchematic kind="ipe-beam" />
+          <SeoCta template="continuous-beam" />
 
         <h2 className="mt-10 text-[20px] font-semibold text-ink-primary">
           <Trans id="site.calc.ipe.s1.title" message="1. Données du problème" />

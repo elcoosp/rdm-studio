@@ -106,3 +106,17 @@ export function DocsHandoff({ path }: { path: string }) {
     </div>
   );
 }
+
+export type GuideSchematicKind = "ipe-beam" | "portal-frame" | "naval-cradle" | "timber-beam";
+
+export function GuideSchematic({ kind }: { kind: GuideSchematicKind }) {
+  return (
+    <figure data-testid={`schematic-${kind}`} className="my-6 rounded-lg border border-hairline bg-canvas p-4">
+      <svg viewBox="0 0 640 140" role="img" aria-label={kind} className="h-32 w-full text-ink-primary">
+        <line x1="80" y1="84" x2="560" y2="84" stroke="currentColor" strokeWidth="3" />
+        <polygon points="80,84 70,102 90,102" fill="none" stroke="currentColor" strokeWidth="2" />
+        <polygon points="560,84 550,102 570,102" fill="none" stroke="currentColor" strokeWidth="2" />
+      </svg>
+    </figure>
+  );
+}

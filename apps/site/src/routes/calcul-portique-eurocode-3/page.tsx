@@ -1,7 +1,7 @@
 import { I18nProvider, Trans } from "@lingui/react";
 import { i18n as siteI18n } from "../../i18n/i18n";
 import { i18n } from "@lingui/core";
-import { Breadcrumb, DocsHandoff, FaqList, Formula, SeoCta } from "../../components/seo";
+import { Breadcrumb, DocsHandoff, FaqList, Formula, GuideSchematic, SeoCta } from "../../components/seo";
 
 /**
  * `/calcul-portique-eurocode-3` — programmatic SEO landing page: portique
@@ -75,7 +75,8 @@ export default function CalculPortiquePage(): React.ReactElement {
           />
         </p>
 
-        <SeoCta template="portal-frame" />
+        <GuideSchematic kind="portal-frame" />
+          <SeoCta template="portal-frame" />
 
         <h2 className="mt-10 text-[20px] font-semibold text-ink-primary">
           <Trans id="site.calc.portal.s1.title" message="1. Modèle et charges" />

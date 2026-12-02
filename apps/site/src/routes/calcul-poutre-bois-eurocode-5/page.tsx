@@ -1,7 +1,7 @@
 import { I18nProvider, Trans } from "@lingui/react";
 import { i18n as siteI18n } from "../../i18n/i18n";
 import { i18n } from "@lingui/core";
-import { Breadcrumb, DocsHandoff, FaqList, Formula, SeoCta } from "../../components/seo";
+import { Breadcrumb, DocsHandoff, FaqList, Formula, GuideSchematic, SeoCta } from "../../components/seo";
 
 /**
  * `/calcul-poutre-bois-eurocode-5` — programmatic SEO landing page: poutre
@@ -75,7 +75,8 @@ export default function CalculPoutreBoisPage(): React.ReactElement {
           />
         </p>
 
-        <SeoCta
+        <GuideSchematic kind="timber-beam" />
+          <SeoCta
           template="glulam-beam"
           label={i18n._({
             id: "site.calc.timber.ctaLabel",

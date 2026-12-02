@@ -132,15 +132,31 @@ export const StringSchema = v.string();
  * incremental and never breaks the build).
  */
 export interface EndpointMap {
-  handle_open: { args: [projectJson: string]; result: HandleOpenResult; schema: typeof HandleOpenResultSchema };
+  handle_open: {
+    args: [projectJson: string];
+    result: HandleOpenResult;
+    schema: typeof HandleOpenResultSchema;
+  };
   handle_apply_patch: {
     args: [handleId: number, patchJson: string];
     result: PatchOutcome;
     schema: typeof PatchOutcomeSchema;
   };
-  handle_query_summary: { args: [handleId: number]; result: HandleSummary; schema: typeof HandleSummarySchema };
-  handle_query_stats: { args: [handleId: number]; result: HandleSummary; schema: typeof HandleSummarySchema };
-  handle_query_repro_stamp: { args: [handleId: number]; result: string; schema: typeof StringSchema };
+  handle_query_summary: {
+    args: [handleId: number];
+    result: HandleSummary;
+    schema: typeof HandleSummarySchema;
+  };
+  handle_query_stats: {
+    args: [handleId: number];
+    result: HandleSummary;
+    schema: typeof HandleSummarySchema;
+  };
+  handle_query_repro_stamp: {
+    args: [handleId: number];
+    result: string;
+    schema: typeof StringSchema;
+  };
 }
 
 /** A key of `EndpointMap` (the wired, fully-typed endpoints). */

@@ -1,17 +1,19 @@
-// M22-audit R5: import three from the pinned package (three@0.187.0) instead
-// of a vendored `vendor/three.module.js` copy that could drift from the
-// locked dependency. Vite resolves the package `module` entry
-// (`build/three.module.js`) and `?raw` inlines it so the standalone report
-// stays fully offline.
-import threeSource from "three?raw";
 import type { ProjectData } from "@/state/projectStore";
 import type { SolveReport } from "@/wasmBridge/workerClient";
 
 /**
  * Self-contained interactive 3D HTML report (ARCHITECTURE.md section 5,
- * `standaloneHtml3d.ts`; section 18 M8/e2): embeds three.js source, the
- * model JSON and the ELU thermal colors into ONE .html file that opens in
- * any browser — fully offline, no server, no CDN.
+ * `standaloneHtml3d.ts`; section 18 M8/e2): embeds the model JSON and the
+ * ELU thermal colors into ONE .html file that opens in any browser — fully
+ * offline, no server, no CDN, and **zero external module imports**.
+ *
+ * M22-audit R5: `three@0.187.0/build/three.module.js` internally imports
+ * `./three.core.js` and never assigns `window.THREE`, so the previous
+ * `three?raw` inline script threw `Failed to resolve module specifier`
+ * when the report was opened over `file://`. The renderer below is a
+ * dependency-free Canvas2D isometric/orbit wireframe+solid painter that
+ * reads the exact `MODEL.nodes` / `MODEL.beams` / thermal colors already
+ * embedded in the document, so the export works 100% offline.
  */
 /**
  * HTML-escapes a project name for safe interpolation into the standalone
@@ -30,6 +32,7 @@ function escapeHtml(text: string): string {
 export function buildStandaloneHtml3d(project: ProjectData, report: SolveReport | null): string {
   const uls = report?.combinations.find((c) => c.kind === "ULS");
   const sls = report?.combinations.find((c) => c.kind === "SLS");
+  const hasUls = uls !== undefined && uls.beams.length > 0;
   const model = {
     name: project.name,
     nodes: project.structure.nodes.map((n) => [n.x, n.y, n.z]),
@@ -46,10 +49,15 @@ export function buildStandaloneHtml3d(project: ProjectData, report: SolveReport 
   };
   // v1.6.0 security audit A: `</script>` (or any `<`) inside the JSON —
   // e.g. a beam named from a hostile .rdm import — used to break out of the
-  // inline `<script type="module">`. Unicode-escape the angle brackets so
-  // the embedded JSON can never close the script element.
+  // inline `<script>`. Unicode-escape the angle brackets so the embedded
+  // JSON can never close the script element.
   const data = JSON.stringify(model).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e");
   const safeName = escapeHtml(project.name);
+  // M22-audit R5: a solved model carries a real η; an unsolved one renders a
+  // neutral "Non calculé" HUD instead of a fabricated green 0.5 utilization.
+  const statusLabel = hasUls
+    ? "ELU η = exploitation (EN 1990 / EN 1993-1-1)"
+    : "Non calculé — lancer le calcul (étape 4)";
 
   return `<!doctype html>
 <html lang="fr">
@@ -64,79 +72,145 @@ export function buildStandaloneHtml3d(project: ProjectData, report: SolveReport 
   header h1 { font-size: 15px; margin: 0; }
   header span { font-size: 11px; color: #94A3B8; }
   #scene { position: absolute; inset: 57px 0 0 0; }
+  #scene canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   #legend { position: absolute; right: 16px; top: 72px; background: #fff; border: 1px solid #E2E8F0; border-radius: 6px; padding: 10px 12px; font-size: 11px; }
-  #bar { height: 8px; width: 140px; margin-top: 6px; background: linear-gradient(to right, #1D4ED8, #06B6D4, #10b981, #F59E0B, #DC2626); border-radius: 4px; }
+  #bar { height: 8px; width: 140px; margin-top: 6px; background: linear-gradient(to right, #1D4ED8, #06B6D4, #10B981, #F59E0B, #DC2626); border-radius: 4px; }
   #hint { position: absolute; left: 16px; bottom: 12px; font-size: 11px; color: #94A3B8; }
 </style>
 </head>
 <body>
-<header><h1>RDM Studio — ${safeName}</h1><span>Rapport 3D autonome — ELU η = exploitation (EN 1990 / EN 1993-1-1)</span></header>
+<header><h1>RDM Studio — ${safeName}</h1><span>Rapport 3D autonome — ${esc(statusLabel)}</span></header>
 <div id="scene"></div>
 <div id="legend">η (ELU)<div id="bar"></div><span>0.00</span> — <span>1.25</span></div>
 <div id="hint">Glisser: orbite · Molette: zoom · Clic droit: pan</div>
-<script type="module">
+<script>
 const MODEL = ${data};
-${threeSource}
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xF8FAFC);
-const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.01, 500);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-document.getElementById("scene").appendChild(renderer.domElement);
+const HAS_ULS = ${hasUls ? "true" : "false"};
 
-// Thermal spectrum (section 17)
-const STOPS = [[0,0x1D4ED8],[0.25,0x06B6D4],[0.5,0x10B981],[0.75,0xF59E0B],[1,0xDC2626]].map(([t, c]) => [t, new THREE.Color(c)]);
+// --- Thermal spectrum (matches the in-app section 17 palette) --------------
+const STOPS = [[0,[0x1D,0x4E,0xD8]],[0.25,[0x06,0xB6,0xD4]],[0.5,[0x10,0xB9,0x81]],[0.75,[0xF5,0x9E,0x0B]],[1,[0xDC,0x26,0x26]]];
 function spectrum(ratio) {
   const t = Math.min(1, Math.max(0, ratio || 0));
   for (let i = 1; i < STOPS.length; i++) {
     if (t <= STOPS[i][0]) {
-      const [t0, c0] = STOPS[i-1]; const [t1, c1] = STOPS[i];
-      return c0.clone().lerp(c1, (t - t0) / (t1 - t0));
+      const [t0, c0] = STOPS[i-1], [t1, c1] = STOPS[i];
+      const f = (t - t0) / (t1 - t0);
+      const r = Math.round(c0[0] + (c1[0]-c0[0])*f);
+      const g = Math.round(c0[1] + (c1[1]-c0[1])*f);
+      const b = Math.round(c0[2] + (c1[2]-c0[2])*f);
+      return "rgb(" + r + "," + g + "," + b + ")";
     }
   }
-  return STOPS.at(-1)[1];
+  const c = STOPS[STOPS.length-1][1];
+  return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
 }
 
-const group = new THREE.Group();
+// --- Geometry: center the model on its bounding box -----------------------
+const nodes = MODEL.nodes || [];
+const beams = MODEL.beams || [];
+let cx = 0, cy = 0, cz = 0;
+for (const p of nodes) { cx += p[0]; cy += p[1]; cz += p[2]; }
+const nCount = nodes.length || 1;
+cx /= nCount; cy /= nCount; cz /= nCount;
+let radius = 0.001;
+for (const p of nodes) {
+  const dx = p[0]-cx, dy = p[1]-cy, dz = p[2]-cz;
+  const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
+  if (d > radius) radius = d;
+}
+
+// Peak deflection for the deformed-shape exaggeration.
 let maxDefl = 0.000001;
-for (const id in MODEL.deflections) maxDefl = Math.max(maxDefl, Math.abs(MODEL.deflections[id]));
-const scale = (0.05 * 6) / maxDefl;
-for (const beam of MODEL.beams) {
-  const a = MODEL.nodes[beam.n1], b = MODEL.nodes[beam.n2];
-  const start = new THREE.Vector3(...a);
-  const end = new THREE.Vector3(...b);
-  const dir = end.clone().sub(start);
-  const length = dir.length();
-  const geo = new THREE.CylinderGeometry(0.04, 0.04, length, 10);
-  const eta = MODEL.utilizations[beam.id] !== undefined ? MODEL.utilizations[beam.id] / 1.25 : 0.5;
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: spectrum(eta) }));
-  mesh.position.copy(start.clone().add(end).multiplyScalar(0.5));
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-  group.add(mesh);
+for (const id in MODEL.deflections) {
+  const v = Math.abs(MODEL.deflections[id]);
+  if (v > maxDefl) maxDefl = v;
 }
-scene.add(group);
-scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-sun.position.set(4, -6, 8);
-scene.add(sun);
 
-// Hand-rolled orbit/pan/zoom (no drei in the standalone file)
-let theta = Math.PI / 4, phi = Math.PI / 3, radius = 12;
-const target = new THREE.Vector3(0, 0, 0.5);
-function applyCamera() {
-  camera.position.set(
-    target.x + radius * Math.sin(phi) * Math.cos(theta),
-    target.y + radius * Math.sin(phi) * Math.sin(theta),
-    target.z + radius * Math.cos(phi),
-  );
-  camera.lookAt(target);
-}
-applyCamera();
+// --- Canvas / camera state ------------------------------------------------
+const canvas = document.createElement("canvas");
+document.getElementById("scene").appendChild(canvas);
+const ctx = canvas.getContext("2d");
+let theta = Math.PI / 4, phi = Math.PI / 3.4, zoom = 1;
+let panX = 0, panY = 0;
 let dragging = null, lastX = 0, lastY = 0;
-const dom = renderer.domElement;
-dom.addEventListener("pointerdown", (e) => { dragging = e.button === 2 ? "pan" : "orbit"; lastX = e.clientX; lastY = e.clientY; dom.setPointerCapture(e.pointerId); });
-dom.addEventListener("pointermove", (e) => {
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(canvas.clientWidth * dpr);
+  canvas.height = Math.floor(canvas.clientHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", resize);
+
+// Orthographic isometric projection with azimuth (theta) + elevation (phi).
+function project(x, y, z) {
+  const ct = Math.cos(theta), st = Math.sin(theta);
+  const cp = Math.cos(phi), sp = Math.sin(phi);
+  const dx = x - cx, dy = y - cy, dz = z - cz;
+  const x1 = dx * ct - dy * st;
+  const y1 = dx * st + dy * ct;
+  const sx = x1;
+  const sy = y1 * sp - dz * cp;
+  const scale = (Math.min(canvas.clientWidth, canvas.clientHeight) * 0.42 * zoom) / radius;
+  return [
+    canvas.clientWidth / 2 + sx * scale + panX,
+    canvas.clientHeight / 2 + sy * scale + panY,
+  ];
+}
+
+function draw() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#F8FAFC";
+  ctx.fillRect(0, 0, w, h);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  // Solid-ish beams coloured by ELU utilization (neutral blue when unsolved).
+  for (const beam of beams) {
+    const a = nodes[beam.n1], b = nodes[beam.n2];
+    if (!a || !b) continue;
+    const eta = HAS_ULS && MODEL.utilizations[beam.id] !== undefined
+      ? MODEL.utilizations[beam.id] / 1.25
+      : 0;
+    const pa = project(a[0], a[1], a[2]);
+    const pb = project(b[0], b[1], b[2]);
+    ctx.strokeStyle = spectrum(eta);
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(pa[0], pa[1]);
+    ctx.lineTo(pb[0], pb[1]);
+    ctx.stroke();
+    // Deformed shape overlay (SLS, exaggerated) when deflections are known.
+    const defl = MODEL.deflections[beam.id];
+    if (defl !== undefined && maxDefl > 0) {
+      const ex = (0.05 * radius * 6) / maxDefl;
+      const da = project(a[0], a[1], a[2] + defl * ex);
+      const db = project(b[0], b[1], b[2] + defl * ex);
+      ctx.strokeStyle = "rgba(15,23,42,0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(da[0], da[1]);
+      ctx.lineTo(db[0], db[1]);
+      ctx.stroke();
+    }
+  }
+  // Support / node markers.
+  ctx.fillStyle = "#0F172A";
+  for (const p of nodes) {
+    const s = project(p[0], p[1], p[2]);
+    ctx.beginPath();
+    ctx.arc(s[0], s[1], 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// --- Orbit / pan / zoom (pointer events, no dependencies) -----------------
+canvas.addEventListener("pointerdown", (e) => {
+  dragging = e.button === 2 ? "pan" : "orbit";
+  lastX = e.clientX; lastY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", (e) => {
   if (dragging === null) return;
   const dx = e.clientX - lastX, dy = e.clientY - lastY;
   lastX = e.clientX; lastY = e.clientY;
@@ -144,21 +218,20 @@ dom.addEventListener("pointermove", (e) => {
     theta -= dx * 0.01;
     phi = Math.min(Math.PI - 0.05, Math.max(0.05, phi - dy * 0.01));
   } else {
-    const right = new THREE.Vector3().subVectors(camera.position, target).cross(camera.up).normalize();
-    target.addScaledVector(right, dx * radius * 0.002);
-    target.z += dy * radius * 0.002;
+    panX += dx; panY += dy;
   }
-  applyCamera();
+  draw();
 });
-dom.addEventListener("pointerup", () => { dragging = null; });
-dom.addEventListener("contextmenu", (e) => e.preventDefault());
-dom.addEventListener("wheel", (e) => { radius *= 1 + Math.sign(e.deltaY) * 0.1; applyCamera(); }, { passive: true });
-addEventListener("resize", () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
-renderer.setAnimationLoop(() => renderer.render(scene, camera));
+canvas.addEventListener("pointerup", () => { dragging = null; });
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+canvas.addEventListener("wheel", (e) => {
+  zoom *= 1 + Math.sign(e.deltaY) * 0.1;
+  zoom = Math.min(8, Math.max(0.2, zoom));
+  draw();
+}, { passive: true });
+
+resize();
+draw();
 </script>
 </body>
 </html>`;

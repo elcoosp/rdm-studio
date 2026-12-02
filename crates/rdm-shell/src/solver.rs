@@ -560,10 +560,24 @@ pub fn smooth_nodal_membrane_stress(
             u_e[6 * i..6 * i + 6].copy_from_slice(&u_global[6 * nid..6 * nid + 6]);
         }
 
-        // Recover element stress at centroid.
+        // Recover element stress at centroid. The element node count is
+        // statically known (Quad24 → 24 DOF, Tri18 → 18 DOF) so the slice→array
+        // conversion is infallible by construction; a length mismatch would be
+        // a programming error and the element is skipped defensively rather
+        // than panicking the WASM shell.
         let stress = match element {
-            ShellElementRef::Quad24(q, _) => q.recover_stress_global(&u_e.try_into().unwrap()),
-            ShellElementRef::Tri18(t, _) => t.recover_stress_global(&u_e.try_into().unwrap()),
+            ShellElementRef::Quad24(q, _) => {
+                let Ok(u_fixed) = u_e.as_slice().try_into() else {
+                    continue;
+                };
+                q.recover_stress_global(u_fixed)
+            }
+            ShellElementRef::Tri18(t, _) => {
+                let Ok(u_fixed) = u_e.as_slice().try_into() else {
+                    continue;
+                };
+                t.recover_stress_global(u_fixed)
+            }
         };
 
         // Add to each node's accumulator for this smoothing group.

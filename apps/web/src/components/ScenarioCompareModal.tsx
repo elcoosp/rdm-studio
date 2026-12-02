@@ -88,104 +88,104 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
       testId="scenario-compare-modal"
     >
       <div className="mb-4 flex flex-wrap gap-2">
-        <Input
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          placeholder={t`Nom du scénario`}
-          aria-label={t`Nom du scénario`}
-          className="h-8"
-        />
-        <button
-          type="button"
-          onClick={() => {
-            if (newName.trim().length === 0) {
-              return;
-            }
-            void saveSnapshot(newName.trim(), project).then(() => {
-              void listSnapshots().then(setNames);
-              setNewName("");
-            });
-          }}
-          className="rounded bg-accent px-3 py-1 text-sm font-semibold text-white"
-        >
-          <Trans>Photographier le modèle actuel</Trans>
-        </button>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        {(
-          [
-            ["A", left, setLeft],
-            ["B", right, setRight],
-          ] as const
-        ).map(([slot, value, setter]) => (
-          <div key={slot} className="rounded-lg border border-hairline p-3 ">
-            <p className="mb-1 text-xs font-bold text-ink-muted">{slot}</p>
-            {/* v2.1.2: scenario picker as a Base UI Select (zero raw selects). */}
-            <SelectRoot
-              value={value?.name ?? ""}
-              onValueChange={(next) => {
-                if (next === null || next === "__none__" || next === "") return;
-                void loadSnapshot(next).then((loaded) => {
-                  if (loaded !== null) {
-                    setter({ name: next, project: loaded, meta: computeMeta(loaded) });
-                  }
-                });
-              }}
-            >
-              <SelectTrigger
-                aria-label={t`Scénario ${slot}`}
-                className="h-8 text-sm"
-                data-testid={`scenario-slot-${slot}`}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__none__">—</SelectItem>
-                {names.map((n) => (
-                  <SelectItem key={n.name} value={n.name}>
-                    {n.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </SelectRoot>
-            {value !== null ? (
-              <ul className="mt-2 text-xs text-ink-secondary ">
-                <li>
-                  {t`Masse`}: {value.meta.massKg.toFixed(1)} kg
-                </li>
-                <li>
-                  {t`Taux max`}: {value.meta.maxUtilization.toFixed(2)}
-                </li>
-                <li>
-                  {t`Flèche max`}: {(value.meta.maxDeflectionM * 1000).toFixed(1)} mm
-                </li>
-              </ul>
-            ) : null}
-            {value !== null ? (
-              <button
-                type="button"
-                onClick={() => {
-                  void deleteSnapshot(value.name).then(() => {
-                    void listSnapshots().then(setNames);
-                    setter(null);
+          <Input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder={t`Nom du scénario`}
+            aria-label={t`Nom du scénario`}
+            className="h-8"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              if (newName.trim().length === 0) {
+                return;
+              }
+              void saveSnapshot(newName.trim(), project).then(() => {
+                void listSnapshots().then(setNames);
+                setNewName("");
+              });
+            }}
+            className="rounded bg-accent px-3 py-1 text-sm font-semibold text-white"
+          >
+            <Trans>Photographier le modèle actuel</Trans>
+          </button>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {(
+            [
+              ["A", left, setLeft],
+              ["B", right, setRight],
+            ] as const
+          ).map(([slot, value, setter]) => (
+            <div key={slot} className="rounded-lg border border-hairline p-3 ">
+              <p className="mb-1 text-xs font-bold text-ink-muted">{slot}</p>
+              {/* v2.1.2: scenario picker as a Base UI Select (zero raw selects). */}
+              <SelectRoot
+                value={value?.name ?? ""}
+                onValueChange={(next) => {
+                  if (next === null || next === "__none__" || next === "") return;
+                  void loadSnapshot(next).then((loaded) => {
+                    if (loaded !== null) {
+                      setter({ name: next, project: loaded, meta: computeMeta(loaded) });
+                    }
                   });
                 }}
-                className="mt-2 text-xs text-rose-600"
               >
-                <Trans>Supprimer</Trans>
-              </button>
-            ) : null}
-          </div>
-        ))}
-      </div>
-      {deltas !== null ? (
-        <div className="mt-4 flex flex-wrap gap-2" aria-live="polite">
-          {chip(t`Δ Masse`, deltas.mass, "kg")}
-          {chip(t`Δ CO₂`, deltas.carbon, "kg")}
-          {chip(t`Δ η`, deltas.utilization, "")}
-          {chip(t`Δ δ`, deltas.deflection * 1000, "mm")}
+                <SelectTrigger
+                  aria-label={t`Scénario ${slot}`}
+                  className="h-8 text-sm"
+                  data-testid={`scenario-slot-${slot}`}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">—</SelectItem>
+                  {names.map((n) => (
+                    <SelectItem key={n.name} value={n.name}>
+                      {n.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </SelectRoot>
+              {value !== null ? (
+                <ul className="mt-2 text-xs text-ink-secondary ">
+                  <li>
+                    {t`Masse`}: {value.meta.massKg.toFixed(1)} kg
+                  </li>
+                  <li>
+                    {t`Taux max`}: {value.meta.maxUtilization.toFixed(2)}
+                  </li>
+                  <li>
+                    {t`Flèche max`}: {(value.meta.maxDeflectionM * 1000).toFixed(1)} mm
+                  </li>
+                </ul>
+              ) : null}
+              {value !== null ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void deleteSnapshot(value.name).then(() => {
+                      void listSnapshots().then(setNames);
+                      setter(null);
+                    });
+                  }}
+                  className="mt-2 text-xs text-rose-600"
+                >
+                  <Trans>Supprimer</Trans>
+                </button>
+              ) : null}
+            </div>
+          ))}
         </div>
-      ) : null}
+        {deltas !== null ? (
+          <div className="mt-4 flex flex-wrap gap-2" aria-live="polite">
+            {chip(t`Δ Masse`, deltas.mass, "kg")}
+            {chip(t`Δ CO₂`, deltas.carbon, "kg")}
+            {chip(t`Δ η`, deltas.utilization, "")}
+            {chip(t`Δ δ`, deltas.deflection * 1000, "mm")}
+          </div>
+        ) : null}
     </StudioModal>
   );
 }

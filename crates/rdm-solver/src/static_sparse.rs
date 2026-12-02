@@ -620,7 +620,12 @@ fn solve_once(
                 f_reduced[slot] = rhs[dof] - settle[dof];
             }
             let (u_refined, report) = crate::p_delta::refine_with_geometric(
-                structure, &ke_dense, &f_reduced, &u_linear, 8, 1e-9,
+                structure,
+                &ke_dense,
+                &f_reduced,
+                &u_linear,
+                structure.settings.p_delta_max_passes,
+                structure.settings.p_delta_tol,
             )
             .map_err(|e| SolveError::UnstableMechanism {
                 message: e.to_string(),

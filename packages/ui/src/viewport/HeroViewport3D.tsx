@@ -3,13 +3,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Grid, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { spectrumColor } from "./spectrum";
-import {
-  SVG_ACCENT,
-  SVG_DANGER,
-  SVG_GRID,
-  SVG_INK,
-  SVG_SURFACE,
-} from "./palette";
+import { SVG_ACCENT, SVG_DANGER, SVG_GRID, SVG_INK, SVG_SURFACE } from "./palette";
 
 /**
  * HeroViewport3D (v2.1.2): the single-context Three.js / R3F structural
@@ -371,10 +365,7 @@ function AccelArrow({
 }) {
   const quat = useMemo(() => new THREE.Quaternion().setFromUnitVectors(Y_AXIS, dir), [dir]);
   return (
-    <group
-      position={[origin.x, origin.y, origin.z]}
-      quaternion={[quat.x, quat.y, quat.z, quat.w]}
-    >
+    <group position={[origin.x, origin.y, origin.z]} quaternion={[quat.x, quat.y, quat.z, quat.w]}>
       <mesh>
         <cylinderGeometry args={[0.035, 0.035, length, 10]} />
         <meshStandardMaterial color={color} roughness={0.4} />
@@ -528,7 +519,14 @@ export function HeroViewport3D({
   }, []);
 
   if (!webgl || !webglAlive) {
-    return <HeroFallbackSvg model={model} loadKN={loadKN} ariaLabel={ariaLabel} fallbackText={fallbackText} />;
+    return (
+      <HeroFallbackSvg
+        model={model}
+        loadKN={loadKN}
+        ariaLabel={ariaLabel}
+        fallbackText={fallbackText}
+      />
+    );
   }
 
   return (
@@ -537,7 +535,11 @@ export function HeroViewport3D({
         key={model}
         dpr={[1, 1.5]}
         frameloop={inView ? "always" : "never"}
-        camera={{ position: CAMERA[normalizeModel(model)].position, fov: CAMERA[normalizeModel(model)].fov, up: [0, 0, 1] }}
+        camera={{
+          position: CAMERA[normalizeModel(model)].position,
+          fov: CAMERA[normalizeModel(model)].fov,
+          up: [0, 0, 1],
+        }}
         gl={{ antialias: true, preserveDrawingBuffer: true }}
         style={{ background: "var(--color-canvas)" }}
         onCreated={({ gl }) => {
@@ -567,12 +569,7 @@ export function HeroFallbackSvg({
   void b;
   return (
     <div className="flex h-full w-full items-center justify-center" data-testid="hero-3d-stage">
-      <svg
-        viewBox="0 0 420 240"
-        className="h-full w-full"
-        role="img"
-        aria-label={ariaLabel}
-      >
+      <svg viewBox="0 0 420 240" className="h-full w-full" role="img" aria-label={ariaLabel}>
         <g stroke={SVG_GRID} strokeWidth="1">
           {[0, 1, 2, 3, 4].map((i) => (
             <line key={`v${i}`} x1={40 + i * 85} y1="30" x2={40 + i * 85} y2="215" />

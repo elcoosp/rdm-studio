@@ -32,10 +32,10 @@ proptest! {
         tf in MIN_TF_M..MAX_TF_M,
     ) {
         let outline = rdm_cad::welded_sections::WeldedISection { h, b, tw, tf }.outline();
-        let (area, _cx, _cy, iy, iz, _ixy) = rdm_cad::polygon_math::polygon_properties(&outline, &[]).expect("polygon_properties");
+        let poly = rdm_cad::polygon_math::polygon_properties(&outline, &[]).expect("polygon_properties");
         let ec_i = rdm_eurocode::custom_section::welded_i(h - 2.0 * tf, b, tw, tf);
-        assert_rel_close("area", area, ec_i.a);
-        assert_rel_close("iy", iy, ec_i.iy);
-        assert_rel_close("iz", iz, ec_i.iz);
+        assert_rel_close("area", poly.0, ec_i.a);
+        assert_rel_close("iy", poly.3, ec_i.iy);
+        assert_rel_close("iz", poly.4, ec_i.iz);
     }
 }

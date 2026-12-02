@@ -28,8 +28,9 @@ import type { CalcTraceNodeDto } from "../wasmBridge/workerClient";
  * line) instead of raw text tuples.
  */
 
-const CARBON_KG_PER_KG = 1.9;
-const COST_EUR_PER_KG = 1.85;
+// M22.32: mass, carbon and cost all come from the engine totals. Cost is
+// opt-in (number | null) — off unless the user supplies a CostPack; the UI
+// never hardcodes a €/kg price.
 
 /** M12.3: one optimizer row per member GROUP (named groups share a single
  * uniform profile); ungrouped members keep their own row. */
@@ -138,7 +139,7 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
   const [totals, setTotals] = useState<{
     mass_kg: number;
     carbon_kg: number;
-    cost_eur: number;
+    cost_eur: number | null;
   } | null>(null);
 
   useEffect(() => {
@@ -164,7 +165,10 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
         candidates.length > 0 ? candidates : CATALOG_CANDIDATES,
       )
       .then((payload) => {
-        const [optimizations, totalsValue] = payload as [OptimizedGroupDto[], { mass_kg: number }];
+        const [optimizations, totalsValue] = payload as [
+          OptimizedGroupDto[],
+          { mass_kg: number; carbon_kg: number; cost_eur: number | null },
+        ];
         setRows(
           optimizations.map((o) => ({
             ...o,
@@ -173,8 +177,8 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
         );
         setTotals({
           mass_kg: totalsValue.mass_kg,
-          carbon_kg: totalsValue.mass_kg * CARBON_KG_PER_KG,
-          cost_eur: totalsValue.mass_kg * COST_EUR_PER_KG,
+          carbon_kg: totalsValue.carbon_kg,
+          cost_eur: totalsValue.cost_eur,
         });
       })
       .catch(() => setRows([]));
@@ -244,9 +248,14 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
       {totals !== null ? (
         <p className="mb-3 text-sm" aria-live="polite">
           <Trans>
-            Masse {totals.mass_kg.toFixed(1)} kg · Carbone {totals.carbon_kg.toFixed(0)} kg CO₂e ·
-            Coût {totals.cost_eur.toFixed(0)} € ({COST_EUR_PER_KG} €/kg)
+            Masse {totals.mass_kg.toFixed(1)} kg · Carbone {totals.carbon_kg.toFixed(0)} kg CO₂e
           </Trans>
+          {totals.cost_eur !== null ? (
+            <>
+              {" · "}
+              <Trans>Coût {totals.cost_eur.toFixed(0)} €</Trans>
+            </>
+          ) : null}
         </p>
       ) : null}
       {/* v2.0.1: interactive Pareto frontier (recharts ScatterChart) —

@@ -7,9 +7,7 @@ export interface EngineFaultPayload {
   detail?: string;
 }
 
-export type EngineResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; fault: EngineFaultPayload };
+export type EngineResult<T> = { ok: true; data: T } | { ok: false; fault: EngineFaultPayload };
 
 /** Type guard detecting `{ kind: "Fault" }` payloads returned across the WASM boundary. */
 export function isEngineFault(value: unknown): value is EngineFaultPayload {
@@ -39,10 +37,9 @@ export function toEngineResult<T>(
 }
 
 /** Parses JSON text or an already-parsed object and validates it against a Valibot schema. */
-export function parseValidatedEngineJson<TSchema extends v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>(
-  raw: unknown,
-  schema: TSchema,
-): EngineResult<v.InferOutput<TSchema>> {
+export function parseValidatedEngineJson<
+  TSchema extends v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
+>(raw: unknown, schema: TSchema): EngineResult<v.InferOutput<TSchema>> {
   let candidate: unknown = raw;
   if (typeof raw === "string") {
     try {

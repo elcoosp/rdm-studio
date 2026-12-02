@@ -190,7 +190,7 @@ def k_sigma_internal(psi):
         return 8.2 / (1.05 + psi)
     if psi >= -1.0:
         return 7.81 - 6.29 * psi + 9.78 * psi * psi
-    return 5.98 * (1.0 - psi)
+    return 5.98 * (1.0 - psi) ** 2
 
 
 def rho_internal(psi, lam_p):

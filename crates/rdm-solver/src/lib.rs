@@ -6,9 +6,11 @@
 //! reactions and local beam end forces; ULS/SLS superposition is delegated
 //! to `rdm-eurocode` (linear superposition, ARCHITECTURE.md §4).
 
+// M22-audit R1: panic-hygiene carve-out — `unwrap`/`expect`/`panic` are denied
+// in this crate's lib code; the test module may still use them.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
 pub mod buckling;
-pub mod second_order;
-pub mod semi_rigid;
 pub mod drift;
 pub mod eigen_sparse;
 pub mod envelopes;
@@ -23,8 +25,10 @@ pub mod p_delta;
 pub mod progress;
 pub mod pushover;
 pub mod results;
+pub mod second_order;
 pub mod section_cut;
 pub mod seismic;
+pub mod semi_rigid;
 pub mod static_sparse;
 
 /// Cached symbolic `LLᵀ` ordering re-exported for the handle layer (M19.14).

@@ -847,7 +847,7 @@ mod tests {
         let props = ipe200();
         let av = shear_area_major(&props).unwrap();
         // A - 2 b tf + (tw + 2r) tf = 2848 - 1700 + 29.6*8.5 = 1399.6 mm^2
-        assert_relative_eq!(av, 1.3996e-3, epsilon = 1e-4);
+        assert_relative_eq!(av, 1.3996e-3, max_relative = 2e-5);
     }
 
     #[test]

@@ -122,8 +122,8 @@ pub fn annex_a_factors(input: &InteractionInput) -> InteractionFactors {
     // of assuming lambda_bar >= 1.0 for stocky columns.
     let ky_y = cm * (1.0 + (lambda_y - 0.2).clamp(0.0, 0.8) * n_ratio_y);
     let kz_z = cm * (1.0 + (2.0 * lambda_z - 0.6).clamp(0.0, 1.4) * n_ratio_z);
-    let kz_y = 0.6 * kz_z;
-    let ky_z = 0.6 * ky_y;
+    let kz_y = 0.6 * ky_y;
+    let ky_z = 0.6 * kz_z;
     let k_lt = cm * (1.0 + (input.lambda_bar_y_sq.min(2.0)) * n_ratio_y);
     InteractionFactors {
         ky_y,
@@ -147,8 +147,8 @@ pub fn annex_b_factors(input: &InteractionInput) -> InteractionFactors {
     // k_zz = C_mz * (1 + min(2*lambda_z - 0.6, 1.4) * N_Ed / N_b,Rd,z)
     let ky_y = cm * (1.0 + (lambda_y - 0.2).clamp(0.0, 0.8) * n_ratio_y);
     let kz_z = cm * (1.0 + (2.0 * lambda_z - 0.6).clamp(0.0, 1.4) * n_ratio_z);
-    let kz_y = 0.6 * kz_z;
-    let ky_z = 0.6 * ky_y;
+    let kz_y = 0.6 * ky_y;
+    let ky_z = 0.6 * kz_z;
     let k_lt = cm * (1.0 + input.lambda_bar_y_sq.min(2.0) * n_ratio_y);
     InteractionFactors {
         ky_y,
@@ -230,14 +230,14 @@ pub fn torsional_buckling_ncr(g_it: f64, e_iw: f64, iy_plus_iz: f64, l_cr: f64) 
 #[must_use]
 pub fn c1_from_moment_ratio(psi: f64) -> f64 {
     let psi = psi.clamp(-1.0, 1.0);
-    // Table 6.3 beam cases: ψ = 1 → 1.0; ψ = 0 → 1.77; ψ = -1 → 2.578
+    // Table 6.3 beam cases: ψ = 1 → 1.0; ψ = 0 → 1.7711; ψ = -1 → 2.5576
     // (monopitch r=1). Piecewise interpolation keeps all three anchors.
     let table = [
         (1.0_f64, 1.0_f64),
-        (0.5, 1.28),
-        (0.0, 1.77),
-        (-0.5, 2.15),
-        (-1.0, 2.578),
+        (0.5, 1.3117),
+        (0.0, 1.7711),
+        (-0.5, 2.3339),
+        (-1.0, 2.5576),
     ];
     for pair in table.windows(2) {
         let (x0, y0) = pair[0];
@@ -269,7 +269,7 @@ pub fn class4_reduction(e: f64, fy: f64, plate_width: f64, plate_thickness: f64)
     if lambda_bar <= 0.5 {
         return 1.0;
     }
-    ((1.0 - 0.05 / lambda_bar) / lambda_bar).clamp(0.2, 1.0)
+    crate::class4::rho_outstand(lambda_bar)
 }
 
 #[cfg(test)]
@@ -318,8 +318,8 @@ mod tests {
     #[test]
     fn c1_interpolates_the_table_anchors() {
         assert_abs_diff_eq!(c1_from_moment_ratio(1.0), 1.0, epsilon = 1e-9);
-        assert_abs_diff_eq!(c1_from_moment_ratio(0.0), 1.77, epsilon = 1e-9);
-        assert_abs_diff_eq!(c1_from_moment_ratio(-1.0), 2.578, epsilon = 1e-9);
+        assert_abs_diff_eq!(c1_from_moment_ratio(0.0), 1.7711, epsilon = 1e-9);
+        assert_abs_diff_eq!(c1_from_moment_ratio(-1.0), 2.5576, epsilon = 1e-9);
     }
 
     #[test]

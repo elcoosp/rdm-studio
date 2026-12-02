@@ -129,7 +129,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: WASM Build
-        run: wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasmPkg
+        run: wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg
 
       - name: Generate Route Tree
         run: pnpm --filter web exec tsr generate

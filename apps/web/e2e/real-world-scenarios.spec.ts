@@ -20,7 +20,6 @@ async function insertTemplate(page: Page, kind: string): Promise<void> {
   await card.click();
   // The modal closes once the template is loaded into the store.
   await expect(card).toBeHidden({ timeout: 10_000 });
-  await page.waitForTimeout(600);
 }
 
 async function solveOnResults(page: Page): Promise<void> {
@@ -57,14 +56,14 @@ test("industrial portal frame: wind + snow + P-Δ + EC3 optimizer apply + ⌘Z u
   await expect(page.getByTestId(TEST_IDS.ec3Rail)).toBeVisible({ timeout: 20_000 });
 
   // 1-click optimizer apply drops the utilization to η ≤ 1.0, ⌘Z undoes.
+  await expect(page.getByTestId(TEST_IDS.kpiUtilization)).toBeVisible({ timeout: 20_000 });
   await page
     .getByRole("button", { name: /Optimiseur EC3/ })
     .first()
     .click();
   await expect(page.getByTestId(TEST_IDS.paretoScatter)).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: /Appliquer les profilés optimisés/ }).click();
-  await page.waitForTimeout(800);
-  const taux = page.getByTestId(TEST_IDS.kpiUtilization);
+const taux = page.getByTestId(TEST_IDS.kpiUtilization);
   await expect(taux).toBeVisible({ timeout: 20_000 });
   // v2.1.1: the percentage is read from the VALUE element only
   // (`kpi-utilization-value`) — the card label "Taux max EC3" used to
@@ -107,9 +106,7 @@ test("Warren truss 24 m: articulated diagonals + linear buckling λcr modes", as
 
   // Toggle the truss-member behavior on the diagonal members.
   await page.getByRole("link", { name: /Étape 1/ }).click();
-  await page.waitForTimeout(400);
-
-  await solveOnResults(page);
+await solveOnResults(page);
   // Linear buckling analysis renders λcr modes in the advanced panels.
   // v2.1.1: the rail splits into 2 tabs — open `Analyses avancées` first.
   await page.getByTestId(TEST_IDS.railTabAdvanced).click();
@@ -263,8 +260,7 @@ test("Extruder CAD action stays responsive and doubles the model (no tab freeze)
   await expect(page.getByTestId(TEST_IDS.addNode)).toBeVisible();
   // Seed a minimal two-node model.
   await page.getByTestId(TEST_IDS.addNode).click();
-  await page.waitForTimeout(300);
-  // v2.1.0: the store persists in IndexedDB — the node count is read from
+// v2.1.0: the store persists in IndexedDB — the node count is read from
   // the data dock counter instead of a localStorage snapshot.
   const countOf = async () => {
     const text = (await page.getByTestId(TEST_IDS.dockTabNodes).textContent()) ?? "";
@@ -273,8 +269,7 @@ test("Extruder CAD action stays responsive and doubles the model (no tab freeze)
   const nodesBefore = await countOf();
   // The extrude button must return control quickly (v2.0.2 regression).
   await page.getByRole("button", { name: "Extruder" }).click({ timeout: 5_000 });
-  await page.waitForTimeout(500);
-  const nodesAfter = await countOf();
+const nodesAfter = await countOf();
   // The page is still alive: the header link is clickable right after.
   await expect(page.getByRole("link", { name: /Étape 2/ })).toBeVisible({ timeout: 5_000 });
   if (nodesBefore > 0 && nodesAfter > 0) {

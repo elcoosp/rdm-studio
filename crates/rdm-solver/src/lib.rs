@@ -7,6 +7,8 @@
 //! to `rdm-eurocode` (linear superposition, ARCHITECTURE.md §4).
 
 pub mod buckling;
+pub mod second_order;
+pub mod semi_rigid;
 pub mod drift;
 pub mod eigen_sparse;
 pub mod envelopes;

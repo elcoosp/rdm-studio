@@ -72,14 +72,35 @@ pub fn audit_note(document: &NoteDocument, graph: &Graph) -> Vec<G9Violation> {
                                     // The traced number must agree with the
                                     // graph node it claims to resolve to — a
                                     // hand-edited value is a G9 violation.
-                                    if let Some((node_value, node_unit)) = node_numeric(node)
-                                        && !values_agree(
-                                            value.value,
-                                            &value.unit,
-                                            node_value,
-                                            &node_unit,
-                                        )
-                                    {
+                                    let check_mismatch = match node {
+                                        rdm_trace::Node::Check {
+                                            eta, limit, unit, ..
+                                        } => {
+                                            let ok =
+                                                values_agree(value.value, &value.unit, *eta, unit)
+                                                    || values_agree(
+                                                        value.value,
+                                                        &value.unit,
+                                                        *limit,
+                                                        unit,
+                                                    );
+                                            if ok { None } else { Some((*eta, unit.clone())) }
+                                        }
+                                        _ => match node_numeric(node) {
+                                            Some((nv, nu))
+                                                if !values_agree(
+                                                    value.value,
+                                                    &value.unit,
+                                                    nv,
+                                                    &nu,
+                                                ) =>
+                                            {
+                                                Some((nv, nu))
+                                            }
+                                            _ => None,
+                                        },
+                                    };
+                                    if let Some((node_value, node_unit)) = check_mismatch {
                                         violations.push(G9Violation {
                                             chapter: format!("{:?}", chapter.id),
                                             block_index,

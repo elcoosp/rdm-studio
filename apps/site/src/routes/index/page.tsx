@@ -589,7 +589,7 @@ export default function LandingPage(): React.ReactElement {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-data rounded-xs border border-accent/30 bg-accent-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
-                      <Trans id="site.landing.desktop.badge" message="APPLICATION DESKTOP NATIVE · TAURI V2" />
+                      <Trans id="site.landing.desktop.badge" message="Application desktop native · Tauri v2" />
                     </span>
                     <span className="font-data rounded-xs border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
                       macOS · Windows · Linux
@@ -716,7 +716,7 @@ export default function LandingPage(): React.ReactElement {
         <MotionReveal>
           <div className="max-w-2xl">
             <span className="font-data inline-flex items-center rounded-xs border border-hairline bg-panel px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
-              <Trans id="site.landing.opensource.eyebrow" message="MODÈLE OUVERT & TRANSPARENT" />
+              <Trans id="site.landing.opensource.eyebrow" message="Modèle ouvert & transparent" />
             </span>
             <h2 className="mt-3 text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
               <Trans id="site.landing.opensource.h2" message="100 % des calculs gratuits — Option Branding BET à 29 €/mois" />
@@ -740,8 +740,8 @@ export default function LandingPage(): React.ReactElement {
                   <h3 className="text-[16px] font-semibold text-ink-primary">
                     <Trans id="site.landing.opensource.edition.title" message="Édition Open Source" />
                   </h3>
-                  <span className="font-data rounded-xs border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
-                    <Trans id="site.landing.opensource.edition.badge" message="MIT · HORS-LIGNE" />
+                  <span className="font-data rounded-xs border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-secondary">
+                    <Trans id="site.landing.opensource.edition.badge" message="MIT · Hors-ligne" />
                   </span>
                 </div>
 
@@ -811,8 +811,8 @@ export default function LandingPage(): React.ReactElement {
                   <h3 className="text-[16px] font-semibold text-ink-primary">
                     <Trans id="site.landing.branding.title" message="Branding Bureau d'Études" />
                   </h3>
-                  <span className="font-data rounded-xs bg-accent-tint px-2 py-0.5 text-[10px] font-semibold text-accent">
-                    <Trans id="site.landing.branding.badge" message="MARQUE BLANCHE BET" />
+                  <span className="font-data rounded-xs bg-accent-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                    <Trans id="site.landing.branding.badge" message="Marque blanche BET" />
                   </span>
                 </div>
 
@@ -884,7 +884,7 @@ export default function LandingPage(): React.ReactElement {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="font-data inline-flex items-center rounded-xs border border-hairline bg-canvas px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
-                  <Trans id="site.landing.faq.eyebrow" message="SPÉCIFICATIONS & ARCHITECTURE" />
+                  <Trans id="site.landing.faq.eyebrow" message="Spécifications & architecture" />
                 </span>
                 <h2 className="mt-2 text-balance text-[24px] font-semibold leading-8 tracking-tight text-ink-primary">
                   <Trans id="site.landing.faq.h2" message="Questions d'ingénieurs" />

@@ -1052,8 +1052,7 @@ function LoadsPage() {
               if (section == null || material == null || length <= 0) continue;
               total += (material.rho ?? 0) * (section.a ?? 0) * length;
             }
-            const label =
-              total >= 1000 ? `${(total ).toFixed(2)} t` : `${total.toFixed(1)} kg`;
+            const label = total >= 1000 ? `${total.toFixed(2)} t` : `${total.toFixed(1)} kg`;
             return `Masse à vide estimée : ${label}`;
           })()}
         </p>
@@ -1120,12 +1119,12 @@ function LoadsPage() {
           let sumFz = 0;
           for (const { l } of indexed) {
             if (l.kind === "Nodal" || l.kind === "PointOnSpan") {
-              sumFx += (l.forces?.fx ?? 0) ;
-              sumFy += (l.forces?.fy ?? 0) ;
-              sumFz += (l.forces?.fz ?? 0) ;
+              sumFx += l.forces?.fx ?? 0;
+              sumFy += l.forces?.fy ?? 0;
+              sumFz += l.forces?.fz ?? 0;
             } else if (l.kind === "Trapezoid" || l.kind === "Uniform") {
               const len = beamLenMap.get(l.beam_id) ?? 0;
-              const fTot = ((((l.q_start ?? 0) + (l.q_end ?? 0)) * 0.5) ) * len;
+              const fTot = ((l.q_start ?? 0) + (l.q_end ?? 0)) * 0.5 * len;
               const dir = directionLabel(l);
               if (dir.includes("X")) sumFx += fTot;
               else if (dir.includes("Y")) sumFy += fTot;
@@ -1146,15 +1145,12 @@ function LoadsPage() {
                         : "3D";
                 const val =
                   l.kind === "Trapezoid" || l.kind === "Uniform"
-                    ? ((l.q_start ?? 0) ).toFixed(2) +
-                      " -> " +
-                      ((l.q_end ?? 0) ).toFixed(2) +
-                      " N/m"
+                    ? (l.q_start ?? 0).toFixed(2) + " -> " + (l.q_end ?? 0).toFixed(2) + " N/m"
                     : l.kind === "AccelerationField"
                       ? "(" + l.ax_g + ";" + l.ay_g + ";" + l.az_g + ") g"
                       : l.kind === "Thermal"
                         ? l.dt.toFixed(1) + " K"
-                        : ((l.forces?.fz ?? 0) ).toFixed(2) + " kN";
+                        : (l.forces?.fz ?? 0).toFixed(2) + " kN";
                 return [l.case, l.kind, target, directionLabel(l), val].join("\t");
               }),
             ];
@@ -1280,15 +1276,15 @@ function LoadsPage() {
                         </td>
                         <td>
                           {l.kind === "Trapezoid" || l.kind === "Uniform"
-                            ? ((l.q_start ?? 0) ).toFixed(2) +
+                            ? (l.q_start ?? 0).toFixed(2) +
                               " → " +
-                              ((l.q_end ?? 0) ).toFixed(2) +
+                              (l.q_end ?? 0).toFixed(2) +
                               " N/m"
                             : l.kind === "AccelerationField"
                               ? "(" + l.ax_g + " ; " + l.ay_g + " ; " + l.az_g + ") ×g"
                               : l.kind === "Thermal"
                                 ? "ΔT = " + l.dt.toFixed(1) + " K"
-                                : ((l.forces?.fz ?? 0) ).toFixed(2) + " kN"}
+                                : (l.forces?.fz ?? 0).toFixed(2) + " kN"}
                         </td>
                         <td className="text-right">
                           <button

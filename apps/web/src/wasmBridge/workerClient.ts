@@ -1683,8 +1683,13 @@ class FeaClient {
   /** v1.8.0/v1.9.0: named engine call over the generic lane.
    * v2.0.1: callId-keyed routing (owned by the transport, M18.06) so
    * concurrent calls never collide; fault payloads reject. */
-/** M22.23: second-order workflow decision (alpha_cr, imperfections). */
-  async secondOrderWorkflow(alphaCr: number, phi: number, nEd: number, hOther: number): Promise<unknown> {
+  /** M22.23: second-order workflow decision (alpha_cr, imperfections). */
+  async secondOrderWorkflow(
+    alphaCr: number,
+    phi: number,
+    nEd: number,
+    hOther: number,
+  ): Promise<unknown> {
     return this.engineCall("second_order_workflow_json", alphaCr, phi, nEd, hOther);
   }
 

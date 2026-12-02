@@ -60,16 +60,30 @@ impl FrenchSeismicZone {
         self.a_gr() / 9.81
     }
 
+    /// Spectrum type of NF EN 1998-1/NA (Zone 5 Antilles uses Type 1; Zones 1–4 use Type 2).
+    #[must_use]
+    pub const fn spectrum_type(self) -> rdm_solver::SpectrumType {
+        match self {
+            Self::Zone5 => rdm_solver::SpectrumType::Type1,
+            Self::Zone1 | Self::Zone2 | Self::Zone3 | Self::Zone4 => rdm_solver::SpectrumType::Type2,
+        }
+    }
+
     /// Soil factor `S` for a ground type A–E (NF EN 1998-1/NA Table NA.1).
     #[must_use]
-    pub fn soil_factor(self, ground: rdm_solver::GroundType) -> f64 {
+    pub const fn soil_factor(self, ground: rdm_solver::GroundType) -> f64 {
         use rdm_solver::GroundType;
-        match ground {
-            GroundType::A => 0.85,
-            GroundType::B => 1.0,
-            GroundType::C => 1.15,
-            GroundType::D => 1.25,
-            GroundType::E => 1.35,
+        match (self, ground) {
+            (Self::Zone5, GroundType::A) => 1.0,
+            (Self::Zone5, GroundType::B) => 1.20,
+            (Self::Zone5, GroundType::C) => 1.15,
+            (Self::Zone5, GroundType::D) => 1.35,
+            (Self::Zone5, GroundType::E) => 1.40,
+            (_, GroundType::A) => 1.0,
+            (_, GroundType::B) => 1.35,
+            (_, GroundType::C) => 1.50,
+            (_, GroundType::D) => 1.60,
+            (_, GroundType::E) => 1.80,
         }
     }
 }
@@ -385,8 +399,9 @@ mod seismic_combine_tests {
         assert!((FrenchSeismicZone::Zone4.ag_g() - 1.6 / 9.81).abs() < 1e-12);
         assert!((FrenchSeismicZone::Zone5.a_gr() - 3.0).abs() < 1e-12);
         // Soil factors S for ground A–E.
-        assert!((FrenchSeismicZone::Zone3.soil_factor(rdm_solver::GroundType::A) - 0.85).abs()
-            < 1e-12);
+        assert!((FrenchSeismicZone::Zone3.soil_factor(rdm_solver::GroundType::A) - 1.0).abs() < 1e-12);
+        assert!((FrenchSeismicZone::Zone3.soil_factor(rdm_solver::GroundType::D) - 1.60).abs() < 1e-12);
+        assert!((FrenchSeismicZone::Zone5.soil_factor(rdm_solver::GroundType::B) - 1.20).abs() < 1e-12);
         // Unknown zone / ground / spectrum are typed errors (no silent default).
         assert!(FrenchSeismicZone::parse("Zone9").is_err());
         assert!(parse_ground_type("Z").is_err());

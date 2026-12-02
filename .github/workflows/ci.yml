@@ -155,6 +155,9 @@ jobs:
       - name: Unit Tests
         run: pnpm --filter web test:unit
 
+      - name: Check i18n catalogs (site)
+        run: pnpm --filter @rdm-studio/site exec lingui check sync && pnpm --filter @rdm-studio/site exec lingui check missing
+
       - name: Build Web Production Bundle
         run: pnpm --filter web build
 

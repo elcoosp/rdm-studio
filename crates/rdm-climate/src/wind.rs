@@ -49,7 +49,7 @@ impl TerrainCategory {
 
     /// `(z0, zmin)` pair of Table 4.1 (m) / the French NA.
     #[must_use]
-    pub fn roughness(self) -> (f64, f64) {
+    pub const fn roughness(self) -> (f64, f64) {
         match self {
             Self::Zero => (0.003, 1.0),
             Self::I => (0.01, 1.0),
@@ -58,6 +58,17 @@ impl TerrainCategory {
             Self::IIIa => (0.20, 5.0),
             Self::IIIb => (0.50, 9.0),
             Self::IV => (1.0, 10.0),
+        }
+    }
+
+    /// Roughness pair `(z0, zmin)` for the selected National Annex (NF EN 1991-1-4/NA
+    /// uses `z0 = 0.005 m` for category 0 and `zmin = 15.0 m` for category IV).
+    #[must_use]
+    pub const fn roughness_for_annex(self, annex: crate::NationalAnnex) -> (f64, f64) {
+        match (annex, self) {
+            (crate::NationalAnnex::Fr, Self::Zero) => (0.005, 1.0),
+            (crate::NationalAnnex::Fr, Self::IV) => (1.0, 15.0),
+            _ => self.roughness(),
         }
     }
 }

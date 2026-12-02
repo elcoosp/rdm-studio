@@ -15,7 +15,7 @@ Everything the UI does routes through one engine boundary. This reference docume
 | `TauriTransport` | Tauri v2 desktop | Same function ids over IPC (M18.11) — zero call-site changes |
 | `MockEngineTransport` | Tests / offline tooling | Rejects everything deterministically |
 
-Web-only function ids include the 49-benchmark `run_validation_suite`, the v2 FEM2D/surface endpoints and the vault lane. Desktop-only ids add the shell commands (window, files, updates).
+Web-only function ids include the 41-benchmark `run_validation_suite`, the v2 FEM2D/surface endpoints and the vault lane. Desktop-only ids add the shell commands (window, files, updates).
 
 ## 2. ProjectHandle v3 — the incremental patch vocabulary
 
@@ -41,7 +41,7 @@ Instead of re-posting a whole project per edit, M19's `ProjectHandle` accepts **
 
 | Binary | Crate | Purpose |
 | --- | --- | --- |
-| `validation_book` | `rdm-solver/src/bin` | Runs the whole benchmark book headless; the CI bench gate compares against `bench_gate.py` budgets (49/49) |
+| `validation_book` | `rdm-solver/src/bin` | Runs the whole benchmark book headless; the CI bench gate compares against `bench_gate.py` budgets (41/41) |
 | `diff_export` | `rdm-solver/src/bin` | Dumps a solved model's envelopes/end-forces as JSON for golden-file diffs between two builds |
 | `g11_dump` | `rdm-api/src/bin` | Dumps the G11 validation corpus |
 | `rdm_vault_kat` | `rdm-vault/src/bin` | Known-answer tests of the AES-256-GCM container format |

@@ -34,7 +34,7 @@ Review comments attached to a shared model are signed with an **Ed25519** keypai
 - Open a `#k=` link with the network tab closed except for the document itself — the only request is the static shell.
 - `vault_header file.rdmx` prints only salt + KDF params; confirm nothing else leaks.
 - Compare two exports of the same model: the fingerprint must be identical (deterministic serialization).
-- Run the offline **49/49 validation benchmarks** (Réglages → Validation) — the same gate the CI enforces.
+- Run the offline **41/41 validation benchmarks** (Réglages → Validation) — the same gate the CI enforces.
 
 <DocMedia id="report-docx-export-flow" type="video" />
 

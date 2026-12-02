@@ -109,11 +109,6 @@ msgid "site.legal.nav.backHome"
 msgstr "← Back to home"
 
 #. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.readTime"
-msgstr "≈ 8 min read"
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.price"
 msgstr "0 €"
@@ -134,25 +129,22 @@ msgid "site.landing.proof.cloud"
 msgstr "0 bytes cloud"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s1.title"
 msgstr "1. Input data"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s1.title"
 msgstr "1. Problem statement"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s1.title"
 msgstr "1. From acceleration field to ULS actions"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.s1.title"
 msgstr "1. Model and loads"
 
@@ -187,25 +179,21 @@ msgid "site.landing.opensource.edition.b2"
 msgstr "15 engineering templates, built-up sections & EC3 Pareto optimizer"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s2.title"
 msgstr "2. Internal forces (ULS)"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.s2.title"
 msgstr "2. Strong-axis buckling — §6.3.1"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s2.title"
 msgstr "2. Crossbeam internal forces (IPE 200 S355, L = 2.40 m)"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s2.title"
 msgstr "2. Actions and resistances (ULS)"
@@ -221,54 +209,42 @@ msgid "site.email.starterKit.tipsTitle"
 msgstr "3 productivity tips for your first calculations"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s3.title"
 msgstr "3. SLS deflections — instantaneous and final (creep kdef)"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.s3.title"
 msgstr "3. Bending–compression interaction — equation 6.61"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s3.title"
 msgstr "3. Bending resistance — EN 1993-1-1 §6.2.5"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s3.title"
 msgstr "3. EN 1993-1-1 verification (S355J2, γM0 = 1.0)"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s4.title"
 msgstr "4. Shear resistance — §6.2.6"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.s4.title"
 msgstr "4. Second-order sensitivity (P-Δ)"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.feature.benchmarks"
-msgstr "49 embedded analytical benchmarks + Model Doctor (15 defects)"
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s5.title"
 msgstr "5. SLS deflection"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.kmod.q"
 msgstr "What are kmod and γM used for in Eurocode 5?"
 
@@ -294,24 +270,8 @@ msgstr "10/50/100 mm magnetic snapping, DXF / STEP / IGES import, custom PRS / R
 
 #. js-lingui-explicit-id
 #: src/components/seo.tsx
-#: src/lib/schema.ts
 msgid "site.seo.breadcrumb.home"
 msgstr "Home"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.param.material"
-msgstr "Steel"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.param.material"
-msgstr "Steel"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.param.material"
-msgstr "Steel"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -359,11 +319,6 @@ msgid "site.landing.bento.multimaterial.tag.alu"
 msgstr "Aluminium EN 1999"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.portal.howto.s4"
-msgstr "Second-order P-Δ sensitivity analysis via αcr."
-
-#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.docs.api"
 msgstr "API & validation"
@@ -372,11 +327,6 @@ msgstr "API & validation"
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.badge"
 msgstr "NATIVE DESKTOP APP · TAURI V2"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.param.support"
-msgstr "Supports"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -389,14 +339,9 @@ msgid "site.landing.desktop.f2.title"
 msgstr "OS file association & firm SMB/NFS shares"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.eyebrow"
-msgstr "Workshop · recent capabilities"
-
-#. js-lingui-explicit-id
 #: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.header.tagline"
-msgstr "3D structural engineering workshop"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -449,16 +394,6 @@ msgid "site.calc.ipe.f5"
 msgstr "Av = A − 2·b·tf + (tw + 2r)·tf = 2,568 mm² (≥ η·hw·tw)"
 
 #. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.param.ay"
-msgstr "ay (roll)"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.param.az"
-msgstr "az (lift)"
-
-#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.filter.building"
 msgstr "Building & Framing"
@@ -469,12 +404,6 @@ msgid "site.landing.proof.benchmarks"
 msgstr "analytical benchmarks"
 
 #. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.schematic.naval"
-msgstr "Lifting cradle: package on two IPE 200 transoms, field (ax, ay, az) × g"
-
-#. js-lingui-explicit-id
-#: src/components/seo.tsx
 #: src/routes/index/page.tsx
 msgid "site.landing.guides.cradle"
 msgstr "Naval lifting cradle"
@@ -493,11 +422,6 @@ msgstr "DNV marine transport cradle"
 #: src/routes/layout.tsx
 msgid "site.footer.guides.cradle"
 msgstr "Naval lifting cradle"
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.keywords.guide.naval"
-msgstr "naval lifting cradle, ax ay az acceleration, S355, EN 1990, DNV-ST-N001, aluminium 6082-T6"
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -560,102 +484,49 @@ msgid "site.showcase.model.bracedFrame.title"
 msgstr "3-storey braced frame"
 
 #. js-lingui-explicit-id
-#: src/routes/legal/page.tsx
-msgid "site.legal.eyebrow"
-msgstr "Legal framework · local-first"
-
-#. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.tip2.title"
 msgstr "📐 CalcTrace (KaTeX)"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.breadcrumb"
 msgstr "Naval lifting cradle calculation"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.h1"
 msgstr "Naval lifting cradle calculation — (ax, ay, az) × g accelerations and S355"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.ipe.howto.s5"
-msgstr "Elastic deflection calculation and comparison to ELS limits."
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.breadcrumb"
 msgstr "Eurocode 3 portal frame calculation"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.h1"
 msgstr "Portal frame calculation to Eurocode 3 — beam-column interaction (6.61/6.62)"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.breadcrumb"
 msgstr "Eurocode 5 timber beam calculation"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.h1"
 msgstr "Timber beam calculation to Eurocode 5 — GL24h, kmod, deflections and creep"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.breadcrumb"
 msgstr "IPE beam calculation"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.h1"
 msgstr "IPE beam calculation to Eurocode 3 — bending, shear and deflection"
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.keywords.home"
-msgstr "3D structural calculation, Eurocodes, Timoshenko beam, 2D finite elements, IPE HEA, steel frame, calculation note, local-first, Rust WASM, IFC4, DXF, PDF/A"
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.portal.howto.s2"
-msgstr "Calculation of major axis buckling χy and resistance Nb,Rd."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.ipe.howto.s2"
-msgstr "Calculation of maximum moment at midspan and shear force on support."
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.keywords.guide.portal"
-msgstr "steel frame calculation, Eurocode 3, HEA 200, buckling χy, interaction 6.61 6.62, P-Δ, αcr"
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.keywords.guide.timber"
-msgstr "timber beam calculation, Eurocode 5, GL24h, kmod, γM, deflection winst ufin, creep kdef, EN 1995-1-1"
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.keywords.guide.ipe"
-msgstr "IPE beam calculation, Eurocode 3, EN 1993-1-1, Mc,Rd, Vpl,Rd, deflection ELS, lateral-torsional buckling χLT, S235"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s1.desc"
-msgstr "CAD @x,y,z, 8 parametric generators"
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -663,19 +534,9 @@ msgid "site.faq.import.topic"
 msgstr "CAD & BIM"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.feature.cad"
-msgstr "AutoCAD-style 3D CAD (@x,y,z, L<θ), 12-mode snapping v2, 8 parametric generators"
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.cad.title"
 msgstr "Interactive 3D CAD + EC3 optimizer"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.aria"
-msgstr "Studio capabilities M15 to M22"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
@@ -708,29 +569,14 @@ msgid "site.hero.naval.note"
 msgstr "Acceleration field (ax, ay, az) = (0.8 g ; 0.6 g ; −1.5 g)"
 
 #. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.params.title"
-msgstr "Acceleration field and geometry"
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.body"
 msgstr "3D roll / pitch / heave acceleration fields, modal analysis f₁..f₆, CQC / SRSS combinations (EN 1998-1) and EN 1991-2 LM1 moving loads — built for moving structures."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.combine.a"
 msgstr "Each acceleration component becomes a variable action: the fundamental combination becomes G + az·g + ψ0,1·ay·g (+ ψ0,2·ax·g), with ψ0 taken from marine warranty rules or defined by the engineer, including sign reversals."
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.signed.body"
-msgstr "Each PDF/A vector note (Takumi) and .docx report carries the Ed25519 signature of the model and the SHA-256 fingerprint of the calculated geometry — verifiable offline by the counter-signatory, without network call."
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.intro"
-msgstr "Each pill opens the corresponding workshop step, in your language — the same backbone as in the studio."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
@@ -743,26 +589,6 @@ msgid "site.calc.naval.s2.body"
 msgstr "Point load Fd at mid-span of a 2.40 m simply supported crossbeam:"
 
 #. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.param.qels"
-msgstr "ELS load"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.param.qels"
-msgstr "ELS load"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.param.qelu"
-msgstr "ELU load"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.param.qelu"
-msgstr "ULS Load"
-
-#. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
 msgid "site.hero.load.label"
 msgstr "Load q · {load} kN"
@@ -771,11 +597,6 @@ msgstr "Load q · {load} kN"
 #: src/islands/hero-3d.tsx
 msgid "site.hero.slider.label"
 msgstr "Distributed load (kN)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s3"
-msgstr "Loads & Climate 3D"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
@@ -814,11 +635,6 @@ msgid "site.calc.naval.row.shear"
 msgstr "Shear §6.62 (ay = 0.4 g)"
 
 #. js-lingui-explicit-id
-#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.param.service"
-msgstr "Service Class"
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.liability.title"
 msgstr "Engineer Technical Liability Clause"
@@ -840,11 +656,6 @@ msgstr "Encrypted .rdmx vault & air-gapped IT"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.param.mass"
-msgstr "Package"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s1.body"
 msgstr "12 t cargo package resting on two crossbeams (one cradle = 2 line supports), lifted with dynamic amplification az = 1.3 g and handling roll ay = 0.4 g. Each crossbeam carries half the amplified package weight:"
 
@@ -854,17 +665,17 @@ msgid "site.email.proLicense.step2"
 msgstr "Paste the key above into the « Pro License » field → Validate"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.combine.q"
 msgstr "How should acceleration components be combined?"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.pdelta.q"
 msgstr "How is P-Δ accounted for in a portal frame?"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.solver.q"
 msgstr "How does the solver verify timber members?"
 
@@ -874,14 +685,9 @@ msgid "site.email.betSample.preheader"
 msgstr "How to produce a checker-ready calculation note (Socotec / Apave) in 2 minutes"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.deflection.q"
 msgstr "How do you check IPE beam deflection to Eurocode 3?"
-
-#. js-lingui-explicit-id
-#: src/routes/legal/page.tsx
-msgid "site.legal.clause.terms"
-msgstr "Terms of Use & Sale"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -914,18 +720,8 @@ msgid "site.hero.copy.copied"
 msgstr "Copied"
 
 #. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.calc.step.copied"
-msgstr "Copied"
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.copyFormula"
-msgstr "Copy formula"
-
-#. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.calc.step.copy"
 msgstr "Copy formula"
 
 #. js-lingui-explicit-id
@@ -980,12 +776,6 @@ msgid "site.email.productDiscovery.option4"
 msgstr "Load takedown multi-story → foundations"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.doctor.body"
-msgstr "1-click detection of duplicate nodes, double bars, redundant supports, orphaned masses, unprofiled sections, and 10 other families; automatic repair logged in grouped undo journal."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.intro"
 msgstr "Designing a transport/lifting cradle means turning a 3D acceleration field into ULS actions and verifying crossbeams in bending. EN 1990 + EN 1993-1-1 workflow with a worked 12 t lift at az = 1.3 g solved locally in RDM Studio."
@@ -1032,39 +822,14 @@ msgid "site.landing.faq.docsLink"
 msgstr "Technical documentation ↗"
 
 #. js-lingui-explicit-id
-#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.params.title"
-msgstr "Data"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.params.title"
-msgstr "Problem Data"
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.timber.howto.s1"
-msgstr "GL24h data, section 160×320, kmod and γM."
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.rgpd.p2"
 msgstr "Data processed locally: active project (geometry, sections, loads, results), viewport settings in URL, language preference, and optional firm branding metadata. Clearing browser storage permanently erases all local data."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
-msgid "site.landing.pipeline.title"
-msgstr "From model to signed note, in 5 steps."
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
 msgid "site.landing.bento.cad.tag.import"
 msgstr "DXF / STEP / IGES"
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.feature.exports"
-msgstr "DXF v2 (→m), IFC4, SAF, OpenSees, glTF, vector PDF/A note, .docx, Ed25519 + SHA-256"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1077,18 +842,8 @@ msgid "site.hash.notices"
 msgstr "legal-notice"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.org.description"
-msgstr "Open-source editor of RDM Studio, the local-first 3D structural engineering workshop at Eurocodes (Rust/WASM, zero cloud)."
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.opensource.edition.title"
-msgstr "Open Source Edition"
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.offer.opensource"
 msgstr "Open Source Edition"
 
 #. js-lingui-explicit-id
@@ -1100,11 +855,6 @@ msgstr "2D finite elements"
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.feature3"
 msgstr "SHA-256 fingerprint of the .rdm model — full model ↔ note traceability"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.eyebrow"
-msgstr "EN 1990 · DNV-ST-N001 · lifting"
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -1120,32 +870,6 @@ msgstr "EN 1990 / 1991 / 1992 / 1993 / 1995 / 1998 / 1999"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.tag.lm1"
 msgstr "EN 1991-2 LM1"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.eyebrow"
-msgstr "EN 1993-1-1 · simple bending"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.eyebrow"
-msgstr "EN 1993-1-1 · bending-compression"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.eyebrow"
-msgstr "EN 1995-1-1 · GL24h · creep"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s2.desc"
-msgstr "Fixings, hinges, elastic supports"
-
-#. js-lingui-explicit-id
-#: src/components/seo.tsx
-#: src/routes/index/page.tsx
-msgid "site.calc.params.input"
-msgstr "Input"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -1166,11 +890,6 @@ msgstr "Eurocodes"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.eurocodes"
 msgstr "Eurocodes"
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.feature.eurocodes"
-msgstr "Eurocodes EN 1990 → 1999 (steel, stainless steel, aluminum, timber, concrete, fire)"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1273,11 +992,6 @@ msgid "site.hero.readout.deflection"
 msgstr "Deflection δ"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.timber.howto.s3"
-msgstr "Instantaneous and final deflections with creep kdef."
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.row.bending"
 msgstr "Bending §6.11"
@@ -1333,11 +1047,6 @@ msgid "site.email.starterKit.tip3.desc"
 msgstr "Native A4 vector export with embedded fonts (Inter + JetBrains Mono), zero cloud dependency."
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s1"
-msgstr "Geometry & Generators"
-
-#. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.portalCta"
 msgstr "Manage subscription / Invoices / Cancel (1 click) →"
@@ -1346,11 +1055,6 @@ msgstr "Manage subscription / Invoices / Cancel (1 click) →"
 #: src/routes/index/page.tsx
 msgid "site.landing.faq.discussionsLink"
 msgstr "GitHub Discussions ↗"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.guides.timber.input"
-msgstr "GL24h · 160×320 · 6 m"
 
 #. js-lingui-explicit-id
 #: src/islands/spectral-logo-cube.tsx
@@ -1373,25 +1077,14 @@ msgid "site.footer.docs.guides"
 msgstr "Guides & tutorials"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
 #: src/routes/layout.tsx
 msgid "site.footer.col.guides"
 msgstr "Calculation guides"
 
 #. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.related.title"
-msgstr "Related Calculation Guides"
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.guides.label"
 msgstr "Step-by-step calculation guides (worked examples)"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.guides.portal.input"
-msgstr "HEA 200 · 18 m · NEd 180 kN"
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -1434,24 +1127,9 @@ msgid "site.calc.portal.row.interaction"
 msgstr "Interaction 6.61 (kyy = 1.0)"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.guides.cradle.input"
-msgstr "IPE 200 · 12 t · az 1,3 g"
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.s3.body"
 msgstr "IPE 200 (Wpl,y = 220.6 cm³) in S355, Class 1 section in major-axis bending (flange c/t = 10.5 ≤ 33ε, web c/t = 23 ≤ 72ε with ε = √(235/355)):"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.guides.beam.input"
-msgstr "IPE 300 · 6 m · q 15 kN/m"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.param.Iy"
-msgstr "Iy"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
@@ -1480,16 +1158,11 @@ msgstr "Eurocode Starter Kit unlocked: cheat sheet + 5 .rdm models"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.param.kmod"
-msgstr "kmod"
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 msgid "site.calc.timber.faq.kmod.a"
 msgstr "kmod (EN 1995-1-1 §3.1.3, Table 3.1) modifies strength for service class (moisture) and load duration: 0.8 for GL24h in Service Class 1 under medium-term load. γM (Table 2.3) is 1.3 for glulam, giving fm,d = 0.8 × 24 / 1.3 = 14.8 MPa."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.a"
 msgstr "S355 steel provides 355 MPa yield strength and low-temperature toughness (J2/K2); 6082-T6 aluminium (EN 1999-1-1, fo = 250 MPa) excels when weight is critical. RDM Studio checks both in the same model (EN 1993-1-1 and EN 1999-1-1)."
 
@@ -1499,17 +1172,17 @@ msgid "site.calc.timber.s3.body2"
 msgstr "Final governing deflection depends on the true quasi-permanent share of variable loads: G·(1 + kdef) + Q·(1 + ψ2·kdef), traced step by step in RDM Studio's CalcTrace."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.deflection.a"
 msgstr "EN 1993-1-1 Table 7.2 delegates numerical deflection limits to the National Annex. Common practice uses w ≤ L/250 (general floors/roofs) to L/500 (brittle finishes) under characteristic SLS combinations."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.deflection.a"
 msgstr "EN 1995-1-1 Table 7.2 recommends winst ≤ L/300 to L/500 and wnet,fin ≤ L/150 to L/250 depending on finish sensitivity, accounting for creep via kdef (0.8 for glulam in Service Class 1)."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.interaction.a"
 msgstr "Equation 6.61 covers members not susceptible to torsional deformations, while 6.62 covers members susceptible to LTB. RDM Studio evaluates both and takes the governing ratio with full kyy/kyz and Cmy,C0 traceability in CalcTrace."
 
@@ -1519,29 +1192,14 @@ msgid "site.calc.ipe.s3.body"
 msgstr "Rolled IPE 300 is Class 1 in major-axis bending, so full plastic moment resistance applies (γM0 = 1.0):"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.ltb.q"
 msgstr "Must an IPE beam be checked for lateral-torsional buckling?"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.title"
-msgstr "The precision of a CAD workshop, the rigor of a Eurocode engine."
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.header.language.label"
 msgstr "Language"
-
-#. js-lingui-explicit-id
-#: src/routes/legal/page.tsx
-msgid "site.legal.clause.notices"
-msgstr "LCEN art. 6 III 1°"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.param.Lcr"
-msgstr "Lcr,y"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1569,7 +1227,7 @@ msgid "site.calc.portal.s4.body2"
 msgstr "The solver computes global linear buckling λcr (first eigenmode of the full frame) and, when required, assembles geometric stiffness [Ke + Kg(N)]·u = F directly."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.solver.a"
 msgstr "The solver computes internal forces (N, V, M) independent of material, then applies EN 1995-1-1 clauses (6.11 bending, 6.13 shear) using built-in GL24h/GL28h/GL32h properties alongside steel (EC3) and concrete (EC2) members."
 
@@ -1579,7 +1237,7 @@ msgid "site.calc.ipe.s3.body2"
 msgstr "A 46% utilization ratio leaves generous reserve; S275 or IPE 240 become optimization candidates — ranked in one click by mass and EC3 ratio in the Pareto optimizer."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.web.q"
 msgstr "Does web shear buckling need to be checked on a rolled IPE?"
 
@@ -1599,24 +1257,9 @@ msgid "site.faq.trace.q"
 msgstr "Are intermediate formulas and Eurocode coefficients fully traceable?"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s2"
-msgstr "Connections & Floors"
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.cgu.p1"
 msgstr "Software license. The Open Source edition is provided free of charge for commercial or educational use, with zero calculation throttling. Only the optional Engineering Firm Branding add-on (€29/month, cancel anytime) customizes the logo and title block on results, A4 PDF reports, and .docx deliverables."
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.cmdline.title"
-msgstr "AutoCAD-style command line"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.intro"
-msgstr "Metric command line, Model Doctor, automatic takeoff and signed notes — the capabilities that save time on every project, locally on your workstation."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1642,11 +1285,6 @@ msgstr "Firm logo in header (SVG/PNG upload, auto-resized)"
 #: src/routes/index/page.tsx
 msgid "site.landing.branding.b1"
 msgstr "Your firm's logo, header and full title block on every deliverable"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.param.span"
-msgstr "Transverse length"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1679,11 +1317,6 @@ msgid "site.email.betSample.feature4"
 msgstr "Participating modal masses (EN 1998-1 §4.3.3.3.1) with Σm_x, Σm_y, Σm_z sums"
 
 #. js-lingui-explicit-id
-#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.param.material"
-msgstr "Material"
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.f5"
 msgstr "Mc,Rd = Wpl,y · fy / γM0 = 220.6 cm³ × 355 MPa = 78.3 kN·m"
@@ -1697,11 +1330,6 @@ msgstr "Mc,Rd = Wpl,y · fy / γM0 = 430 cm³ × 235 MPa = 101.1 kN·m"
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.f3"
 msgstr "Mc,Rd = Wpl,y · fy / γM0 = 628.4 cm³ × 235 MPa = 147.7 kN·m"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.param.MEd"
-msgstr "MEd"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
@@ -1724,7 +1352,6 @@ msgid "site.landing.bento.fem2d.tag.cst"
 msgstr "CST Membrane"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
 #: src/routes/layout.tsx
 msgid "site.footer.legal.notices"
 msgstr "Legal notice"
@@ -1740,17 +1367,6 @@ msgid "site.legal.editeur.title"
 msgstr "Legal notice"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.keywords.legal"
-msgstr "legal notices LCEN, ToS, PP, GDPR, privacy, local-first, engineer liability, Eurocodes"
-
-#. js-lingui-explicit-id
-#: src/routes/layout.tsx
-msgid "site.header.nav.menu"
-msgstr "Menu"
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.intro"
 msgstr "Complete verification workflow for a rolled steel IPE beam (EN 10365) in major-axis bending: plastic resistance Mc,Rd, shear resistance Vpl,Rd, and SLS deflection — solved locally in RDM Studio with zero cloud."
@@ -1761,7 +1377,6 @@ msgid "site.seo.docsHandoff.text"
 msgstr "Full derivation, assumptions, and code limits in the documentation:"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.intro"
 msgstr "Verification of an HEA 200 portal frame column under combined compression and bending: flexural buckling χy (§6.3.1), plastic resistance Mc,Rd, interaction 6.61, and P-Δ sensitivity (αcr) — solved in under 20 ms in your browser."
@@ -1775,21 +1390,6 @@ msgstr "MIT · OFFLINE"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.naval.tag.modal"
 msgstr "Modal f₁..f₆"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.doctor.title"
-msgstr "Model Doctor — 15 defect families"
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.portal.howto.s1"
-msgstr "18 m portal frame model and ultimate limit state actions for HEA 200 column."
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.params.title"
-msgstr "Model and loads"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1838,11 +1438,6 @@ msgstr "Ncr,y = π²·E·Iy / Lcr² = π² × 210,000 × 3,690 cm⁴ / 4.00² = 
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.param.NEd"
-msgstr "NEd"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.f5"
 msgstr "NEd / Nb,Rd + kyy · MEd / Mc,Rd = 0.16 + 1.0 × 45 / 101.1 = 0.61 ≤ 1.00 → pass"
 
@@ -1850,16 +1445,6 @@ msgstr "NEd / Nb,Rd + kyy · MEd / Mc,Rd = 0.16 + 1.0 × 45 / 101.1 = 0.61 ≤ 1
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.climatePushover.tag.snow"
 msgstr "Snow EN 1991-1-3"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.nomenclature.body"
-msgstr "Automatic CSV/XLSX nomenclature (solver mass parity 1e-9), painting surface Am/V per profile and 3D center of gravity per level — exported ready for takeoff and lifting logistics."
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.nomenclature.title"
-msgstr "Nomenclature, painting Am/V & 3D CoG"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
@@ -1875,16 +1460,6 @@ msgstr "Checker-ready calculation note (Socotec / Apave) — BET branding demo"
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.report.title"
 msgstr "Vector calculation report & BIM"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s5"
-msgstr "PDF/A note & BIM"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.signed.title"
-msgstr "Calculation notes signed with Ed25519 + SHA-256 fingerprint"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1927,7 +1502,7 @@ msgid "site.faq.import.a"
 msgstr "Yes — drag and drop a .dxf, .step, or .igs file: wireframe geometry becomes nodes and members ready for section assignment. You can also build custom compound cross-sections (Huygens-Steiner, plastic neutral axis ANP, live σ(z) stress plot) and export to IFC4, SAF, OpenSees, glTF, standalone 3D HTML viewer, vector A4 PDF calculation notes, or .docx reports."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.ltb.a"
 msgstr "Yes whenever the compression flange is not laterally restrained: §6.3.2 with χLT applies. Here deck sheeting restrains LTB; without restraint, RDM Studio automatically computes Mcr, λ̄LT, and χLT (Method 1 or 2)."
 
@@ -1950,11 +1525,6 @@ msgstr "Double-click .rdm files to open, crash-safe atomic writes to network pro
 #: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.step1"
 msgstr "Open RDM Studio → ⌘K → « Edition & branding »"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.open"
-msgstr "Open"
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -2017,7 +1587,7 @@ msgid "site.showcase.model.liftingBeam.desc"
 msgstr "20 t lifting beam, 6 m span, IPE 500 with stiffeners. Lateral-torsional buckling χLT to EN 1993-1-1, modal natural frequencies f₁..f₆ and dynamic amplification for crane hooks."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.pdelta.a"
 msgstr "Using the elastic critical load factor αcr = Fcr/FEd (EN 1993-1-1 §5.2.1): if αcr ≥ 10 first-order analysis suffices; between 3 and 10 second-order effects apply. RDM Studio solves global buckling λcr and assembles [Ke + Kg(N)]·u = F for P-Δ."
 
@@ -2052,11 +1622,6 @@ msgid "site.landing.bento.report.body"
 msgstr "Vector A4 PDF via Takumi (embedded fonts), structured .docx, BIM IFC4 / SAF / OpenSees / glTF and standalone 3D HTML — ready to sign and issue."
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s5.desc"
-msgstr "Vector PDF/A, IFC4, SAF, signed .docx"
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.liability.p3"
 msgstr "Normative Scope & Liability Cap. Verifying National Annex parameters (EN 1990 through EN 1998) remains the sole responsibility of the signing structural engineer. The publisher's aggregate financial liability is capped at the net license fees paid during the preceding twelve (12) months."
@@ -2070,16 +1635,6 @@ msgstr "Customize my deliverables →"
 #: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.attachment"
 msgstr "Attachment: rdm-studio-eurocode-starter-kit.json"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.eyebrow"
-msgstr "Engineering pipeline"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.aria"
-msgstr "5-step engineering pipeline"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2100,21 +1655,6 @@ msgstr "30 m Pratt truss bridge"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.prattTruss.desc"
 msgstr "Simply supported 30 m Pratt truss for a pedestrian and cycle bridge. Bridge rules to EN 1993-2, fatigue check and LM1 traffic load to EN 1991-2."
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.param.span"
-msgstr "Span"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.param.span"
-msgstr "Span"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.param.span"
-msgstr "Span"
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -2142,15 +1682,9 @@ msgid "site.footer.guides.portal"
 msgstr "Steel portal frame EC3"
 
 #. js-lingui-explicit-id
-#: src/components/seo.tsx
 #: src/routes/index/page.tsx
 msgid "site.landing.guides.portal"
 msgstr "Steel portal frame HEA / IPE"
-
-#. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.schematic.portal"
-msgstr "Fixed-hinged portal frame: HEA columns + IPE beam, wind action"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -2168,11 +1702,6 @@ msgid "site.landing.desktop.title"
 msgstr "Offline native engineering workstation — macOS, Windows & Linux"
 
 #. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.param.column"
-msgstr "Column"
-
-#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.cantilever.title"
 msgstr "HEA 200 steel cantilever"
@@ -2183,24 +1712,19 @@ msgid "site.showcase.model.cantileverCanopy.title"
 msgstr "5 t workshop jib crane"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.curve.a"
 msgstr "For major-axis (y-y) buckling of rolled S235 H-sections with h/b ≤ 1.2 (HEA 200: 190/200), EN 1993-1-1 Table 6.2 assigns curve b (αimp = 0.34) for t ≤ 100 mm and curve c for minor axis (z-z). RDM Studio selects buckling curves automatically."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.accel.a"
 msgstr "For lifting, EN 13001 or crane dynamic amplification factors (φ = 1.2 to 1.4) amplify vertical gravity g. For sea transport, marine warranty rules (DNV-ST-N001) specify (ax, ay, az) in g fractions. RDM Studio applies body accelerations across the entire structure."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.web.a"
 msgstr "For rolled IPE beams in bending, webs remain non-slender (c/t ≤ 72ε for fy ≤ 460 MPa) unless heavy concentrated loads apply; VEd/Vpl,Rd and web crippling (§6.2.7) are always checked automatically."
-
-#. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.related.intro"
-msgstr "Continue with another Eurocode worked example in the same language."
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -2213,11 +1737,6 @@ msgid "site.footer.guides.timber"
 msgstr "Timber beam EC5"
 
 #. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.schematic.timber"
-msgstr "GL24h timber beam 160×320 on two supports — section and span"
-
-#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.continuousBeam.title"
 msgstr "18 m 3-span continuous beam"
@@ -2228,15 +1747,9 @@ msgid "site.footer.guides.beam"
 msgstr "IPE steel beam bending"
 
 #. js-lingui-explicit-id
-#: src/components/seo.tsx
 #: src/routes/index/page.tsx
 msgid "site.landing.guides.beam"
 msgstr "IPE beam bending & deflection"
-
-#. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.schematic.ipe"
-msgstr "IPE beam on two supports under uniform load q — elastic deflection at mid-span"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -2254,7 +1767,6 @@ msgid "site.calc.ipe.s1.body"
 msgstr "Simply supported IPE 300 beam in S235JR (fy = 235 MPa, E = 210 GPa, EN 10365: Wpl,y = 628.4 cm³, Iy = 8,356 cm⁴), span L = 6.00 m, continuous lateral restraint. Distributed loads: ULS q = 15 kN/m, characteristic SLS q = 10 kN/m."
 
 #. js-lingui-explicit-id
-#: src/components/seo.tsx
 #: src/routes/index/page.tsx
 msgid "site.landing.guides.timber"
 msgstr "Glulam timber beam GL24h"
@@ -2315,11 +1827,6 @@ msgid "site.showcase.section"
 msgstr "Section"
 
 #. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.param.profile"
-msgstr "Profile"
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.climatePushover.body"
 msgstr "Automatic 3D EN 1991-1-4 wind (qp(z), cpe,10) and EN 1991-1-3 snow (μ1/μ2) member projection, EN 1993-1-1 §5.2.2 sway classifier (αcr, ky/kz), and EN 1998-1 nonlinear plastic-hinge pushover analysis."
@@ -2355,32 +1862,32 @@ msgid "site.hero.svg.fallback"
 msgstr "q = {load} kN · 3D view unavailable (WebGL) — fallback diagram"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.interaction.q"
 msgstr "When does interaction formula 6.61 or 6.62 apply?"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.questionBold"
-msgstr "which Eurocode check or workflow takes the most time for you today?"
+msgstr ""
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.faq.curve.q"
 msgstr "Which buckling curve applies to a rolled HEA column?"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.wel.q"
 msgstr "What is the difference between Wel,y and Wpl,y on an IPE beam?"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.accel.q"
 msgstr "Which accelerations apply to marine transport or offshore lifting?"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.deflection.q"
 msgstr "What deflection limits apply to a timber beam?"
 
@@ -2468,11 +1975,6 @@ msgid "site.leadMagnet.subtitle"
 msgstr "Get our concise design checklists (buckling, LTB, EN 1998-1 spectra, EC7 footings) and load 5 benchmark models straight into RDM Studio."
 
 #. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.coordinate"
-msgstr "Coordinate"
-
-#. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.replyCall"
 msgstr "Reply directly to this email — it lands in my personal inbox, not a ticket system. Every reply shapes the next sprint."
@@ -2491,6 +1993,14 @@ msgstr "Open this model in the studio: GL24h beam, kmod and γM, EN 1995-1-1 che
 #: src/components/seo.tsx
 msgid "site.seo.cta.defaultLabel"
 msgstr "Open this model in the studio: EN 10365 sections, EN 1990 combinations, and EC3 6.61/6.62 checks ready to solve 100% locally."
+
+#. js-lingui-explicit-id
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.table.resistance"
+msgstr "Resistance"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx
@@ -2513,19 +2023,9 @@ msgid "site.legal.nav.liability"
 msgstr "Engineer liability"
 
 #. js-lingui-explicit-id
-#: src/routes/legal/page.tsx
-msgid "site.legal.clause.liability"
-msgstr "Engineer's liability"
-
-#. js-lingui-explicit-id
 #: src/lib/i18nRoutes.ts
 msgid "site.hash.privacy"
 msgstr "privacy"
-
-#. js-lingui-explicit-id
-#: src/routes/legal/page.tsx
-msgid "site.legal.clause.privacy"
-msgstr "GDPR · 0 byte cloud"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2533,29 +2033,14 @@ msgid "site.landing.hero.badge.solver"
 msgstr "Rust + WASM · < 20 ms"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.faq.material.q"
 msgstr "S355 steel or 6082-T6 aluminium for a lifting cradle?"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.cap.cmdline.body"
-msgstr "Coordinate input @x,y,z, cap length L<θ and double pitch L<θ<φ, magnetic attachment 12 modes v2 (node, mid, grid, intersection) and 8 parametric generators: Pratt, Howe, Warren, bow-string, gable frame, footbridge, mezzanine, frame structure."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.ipe.howto.s1"
-msgstr "Input of IPE 300 profile, S235 steel and distributed loads ELU/ELS."
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
 msgid "site.hero.realtime"
 msgstr "Real-time scene · WebGL"
-
-#. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.schematic.label"
-msgstr "Structural system diagram"
 
 #. js-lingui-explicit-id
 #: src/components/HeroViewport3D.tsx
@@ -2570,17 +2055,7 @@ msgstr "SCIA Engineer"
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.footer.unsubscribeCta"
-msgstr "Unsubscribe"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.param.section"
-msgstr "Section A / Wpl,y"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.param.section"
-msgstr "Section b×h"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2619,19 +2094,12 @@ msgid "site.showcase.model.offshoreSkid.desc"
 msgstr "12×6 m offshore module skid, multi-material (steel + grating). Stainless 304L to EN 1993-1-4, wind to EN 1991-1-4, seismic to EN 1998-1 and modal analysis."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.naval.howto.s2"
-msgstr "Internal forces of transverse IPE 200 under concentrated load."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.timber.howto.s2"
-msgstr "ELU internal forces and bending/shear checks."
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s4"
-msgstr "Solver & Eurocodes"
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.table.demand"
+msgstr "Action / Demand"
 
 #. js-lingui-explicit-id
 #: src/lib/content.ts
@@ -2659,11 +2127,6 @@ msgid "site.landing.bento.solver.metricLabel"
 msgstr "solver per time step"
 
 #. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.feature.solver"
-msgstr "3D Timoshenko beam solver 12 DOF (Rust/WASM, sparse Cholesky faer)"
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.solver.title"
 msgstr "3D Timoshenko solver + P-Δ + buckling"
@@ -2672,12 +2135,6 @@ msgstr "3D Timoshenko solver + P-Δ + buckling"
 #: src/routes/index/page.tsx
 msgid "site.landing.hero.badge.solver.tip"
 msgstr "3D Timoshenko beam solver compiled to WASM, sparse Cholesky solve < 20 ms per step, executed locally."
-
-#. js-lingui-explicit-id
-#: src/components/seo.tsx
-#: src/routes/index/page.tsx
-msgid "site.calc.params.output"
-msgstr "Output"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2721,6 +2178,14 @@ msgid "site.hero.readout.eta"
 msgstr "EC3 ratio η"
 
 #. js-lingui-explicit-id
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.table.rate"
+msgstr "Ratio η"
+
+#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.cta"
 msgstr "Download Desktop App"
@@ -2736,11 +2201,6 @@ msgid "site.leadMagnet.downloadLabel"
 msgstr "Download Starter Bundle (.json)"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s4.desc"
-msgstr "Timoshenko, P-Δ, buckling, EC3 6.61/6.62"
-
-#. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.filter.all"
 msgstr "All (15)"
@@ -2749,11 +2209,6 @@ msgstr "All (15)"
 #: src/routes/index/page.tsx
 msgid "site.landing.hero.badge.eurocodes.tip"
 msgstr "All structural Eurocodes: actions, steel, concrete, timber, aluminium, seismic, and fire."
-
-#. js-lingui-explicit-id
-#: src/components/seo.tsx
-msgid "site.guide.backToGuides"
-msgstr "All calculation guides"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2774,21 +2229,6 @@ msgstr "All ({count})"
 #: src/lib/content.ts
 msgid "site.faq.trace.topic"
 msgstr "Traceability"
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.naval.howto.s1"
-msgstr "Transformation of acceleration field (ax, ay, az) × g into ELU actions."
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.param.profile"
-msgstr "Transverse"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.param.rafter"
-msgstr "Rafter"
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -2843,7 +2283,7 @@ msgstr "A quick question about your daily structural engineering work"
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.questionLead"
-msgstr "Just one question to help us prioritize:"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -2872,11 +2312,6 @@ msgstr "3D Wind & Snow, Auto-Buckling §5.2.2 & Pushover"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
-msgid "site.landing.pipeline.s3.desc"
-msgstr "Wind & snow EN 1991, naval accelerations"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
 msgid "site.landing.bento.climatePushover.tag.wind"
 msgstr "Wind EN 1991-1-4"
 
@@ -2886,29 +2321,17 @@ msgid "site.legal.cgu.p2"
 msgstr "Sale. Because the calculation engine is 100% free, no purchase is required to calculate. The optional Firm Branding subscription (€29/month) is billed monthly with no lock-in and a statutory 14-day withdrawal right."
 
 #. js-lingui-explicit-id
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.table.check"
+msgstr "Check"
+
+#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.liability.p2"
 msgstr "Cross-verification. The 49 built-in analytical benchmarks verify the solver on every release, and every report carries the SHA-256 fingerprint of the solved model."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.ipe.howto.s4"
-msgstr "Check of shear resistance Vpl,Rd of the web."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.portal.howto.s3"
-msgstr "Check of bending-compression interaction 6.61."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.ipe.howto.s3"
-msgstr "Check of plastic resistance Mc,Rd in strong axis bending."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-msgid "site.calc.naval.howto.s3"
-msgstr "EN 1993-1-1 check of transverse in S355 (class 1)."
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -2921,7 +2344,6 @@ msgid "site.landing.bento.ec3.metricLabel"
 msgstr "EC3 checks"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.intro"
 msgstr "Verify a GL24h glulam beam to EN 1995-1-1: bending strength fm,d (kmod × fm,k / γM), shear fv,d, instantaneous deflection winst and final deflection ufin with creep kdef."
@@ -2969,7 +2391,7 @@ msgstr "Your 5 reference .rdm templates + Eurocode summary bundle are ready belo
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/_components/EmailLayout.tsx
 msgid "site.email.footer.unsubscribePrompt"
-msgstr "You no longer wish to receive these emails?"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -2987,7 +2409,7 @@ msgid "site.calc.ipe.f8"
 msgstr "w/L = 1/624 ≤ 1/500 → pass (1/250 = 24.0 mm)"
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.faq.wel.a"
 msgstr "Wel,y (elastic modulus) governs elastic stress σ = M/Wel for Class 3–4 or SLS checks. Wpl,y (plastic modulus) governs Mc,Rd = Wpl,y·fy/γM0 for Class 1–2 rolled IPE beams in strong-axis bending (~13–15% higher capacity)."
 
@@ -2995,16 +2417,6 @@ msgstr "Wel,y (elastic modulus) governs elastic stress σ = M/Wel for Class 3–
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.f6"
 msgstr "winst = 5·q·L⁴/(384·E0,mean·I) = 13.4 mm ≤ L/300 = 20.0 mm → pass"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.param.Wply"
-msgstr "Wpl,y"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.param.Wply"
-msgstr "Wpl,y"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -3022,31 +2434,6 @@ msgid "site.calc.portal.f6"
 msgstr "αcr = Fcr / FEd — if αcr ≥ 10: 1st-order analysis; if 3 ≤ αcr < 10: P-Δ required"
 
 #. js-lingui-explicit-id
-#: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
-msgid "site.calc.timber.param.gammaM"
-msgstr "γM"
-
-#. js-lingui-explicit-id
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.param.gamma"
-msgstr "γM0"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.guides.beam.output"
-msgstr "η deflection = 0.80"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.guides.cradle.output"
-msgstr "η bending = 0.59"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.guides.timber.output"
-msgstr "η bending = 0.67"
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.f6"
 msgstr "η bending = 45.9 / 78.3 = 0.59 ≤ 1.00 → pass"
@@ -3055,11 +2442,6 @@ msgstr "η bending = 45.9 / 78.3 = 0.59 ≤ 1.00 → pass"
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.f4"
 msgstr "η bending = MEd / Mc,Rd = 67.50 / 147.7 = 0.46 ≤ 1.00 → pass"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.guides.portal.output"
-msgstr "η interaction = 0.61"
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-portique-eurocode-3/page.tsx

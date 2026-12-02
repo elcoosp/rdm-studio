@@ -1192,9 +1192,29 @@ pub fn pattern_loads_envelope(project_json: &str) -> ApiResult<PatternEnvelopeDt
         };
         for (i, _beam) in structure.beams.iter().enumerate() {
             let base = 12 * i;
-            let my = sol.beam_end_forces.get(base + 4).copied().unwrap_or(0.0);
-            let vz = sol.beam_end_forces.get(base + 2).copied().unwrap_or(0.0);
-            let n = sol.beam_end_forces.get(base).copied().unwrap_or(0.0);
+            // M22-audit S0: a short solver output vector is an indexing
+            // regression, not a zero-force state — fabricating `0.0` would
+            // make the EC3 envelope silently pass. Surface a fault instead.
+            let my = sol.beam_end_forces.get(base + 4).copied().ok_or_else(|| {
+                ApiFault::invalid_model(format!(
+                    "beam {i} end-force vector short at index {} (got {} entries)",
+                    base + 4,
+                    sol.beam_end_forces.len()
+                ))
+            })?;
+            let vz = sol.beam_end_forces.get(base + 2).copied().ok_or_else(|| {
+                ApiFault::invalid_model(format!(
+                    "beam {i} end-force vector short at index {} (got {} entries)",
+                    base + 2,
+                    sol.beam_end_forces.len()
+                ))
+            })?;
+            let n = sol.beam_end_forces.get(base).copied().ok_or_else(|| {
+                ApiFault::invalid_model(format!(
+                    "beam {i} end-force vector short at index {base} (got {} entries)",
+                    sol.beam_end_forces.len()
+                ))
+            })?;
             let entry = &mut beams[i];
             entry.my[0] = entry.my[0].min(my);
             entry.my[1] = entry.my[1].max(my);

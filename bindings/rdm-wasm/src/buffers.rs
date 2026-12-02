@@ -13,22 +13,19 @@ pub trait Float64View {
 
     /// Zero-copy typed-array view over the backing slice.
     ///
+    /// An empty result is a legitimate state (a model with no beams, a
+    /// pattern with no envelope): the method returns a zero-length
+    /// `Float64Array` rather than panicking the WASM shell.
+    ///
     /// # Safety
     ///
     /// The returned `Float64Array` aliases WASM linear memory; it stays
     /// valid only while this object is alive and not mutated.
-    ///
-    /// # Panics
-    ///
-    /// Panics when the slice is empty (a zero-length view is meaningless).
     fn view(&self) -> js_sys::Float64Array {
         let slice = self.as_slice();
-        assert!(
-            !slice.is_empty(),
-            "cannot build a zero-copy view of an empty buffer"
-        );
         // SAFETY: the aliasing rules are documented on this method; the
-        // caller keeps the owner alive for the lifetime of the view.
+        // caller keeps the owner alive for the lifetime of the view. An
+        // empty slice yields a zero-length view, which is well defined.
         unsafe { js_sys::Float64Array::view(slice) }
     }
 }
@@ -52,9 +49,9 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "empty buffer")]
-    fn empty_buffer_panics() {
+    fn empty_buffer_yields_zero_length_view() {
         let data: Vec<f64> = Vec::new();
-        let _ = data.view();
+        let array = data.view();
+        assert_eq!(array.length() as usize, 0);
     }
 }

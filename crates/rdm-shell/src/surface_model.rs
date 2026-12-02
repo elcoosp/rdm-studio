@@ -968,7 +968,7 @@ pub fn distribute_to_beams(q: f64, lx: f64, ly: f64, span: SlabSpan) -> Vec<Beam
                     loads.push(BeamLineLoad { edge, q_start: peak, q_end: 0.0 });
                 }
             } else {
-                # Mirror for ly > lx: long edges are 1 and 3, short edges are 0 and 2.
+                // Mirror for ly > lx: long edges are 1 and 3, short edges are 0 and 2.
                 for edge in [1usize, 3] {
                     loads.push(BeamLineLoad { edge, q_start: 0.0, q_end: peak });
                     loads.push(BeamLineLoad { edge, q_start: peak, q_end: peak });

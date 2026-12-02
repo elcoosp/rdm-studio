@@ -17,10 +17,6 @@ import {
   Trash2,
 } from "lucide-react";
 import {
-  TooltipContent,
-  TooltipProvider,
-  TooltipRoot,
-  TooltipTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -213,145 +209,108 @@ export function CadToolbar(): ReactElement {
 
   return (
     <div
-      className="flex h-10 items-center justify-between gap-2 overflow-hidden border-b border-hairline bg-panel px-2.5 sm:px-3"
+      className="flex h-10 items-center justify-between gap-3 border-b border-hairline bg-panel px-3"
       role="toolbar"
       aria-label={t`Outils CAD`}
     >
-      {/* Left: icon-first CAD tools below xl with Base UI tooltips, full labels on xl+ */}
-      <TooltipProvider>
-        <div className="flex min-w-0 flex-1 items-center gap-0.5 sm:gap-1">
-          {PRIMARY.map((tool) => {
-            const shortcut = CAD_COMMANDS.find((c) => c.id === tool.id)?.shortcut;
-            return (
-              <TooltipRoot key={tool.id}>
-                <TooltipTrigger
-                  render={
-                    <button
-                      type="button"
-                      aria-label={tool.label}
-                      onClick={() => runCommand(tool.id)}
-                      data-testid={tool.id === "surface" ? "cad-surface-tool" : undefined}
-                      className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary active:bg-accent-tint active:text-accent"
-                    />
-                  }
-                >
-                  <ToolIcon
-                    Icon={tool.icon}
-                    size={15}
-                    className="text-ink-muted transition-colors group-hover:text-accent"
-                    aria-hidden
-                  />
-                  <span className="hidden xl:inline">{tool.label}</span>
-                  {shortcut !== undefined ? (
-                    <span className="font-data hidden rounded bg-canvas px-1 py-0.2 text-[10px] text-ink-muted group-hover:text-accent 2xl:inline">
-                      {shortcut}
-                    </span>
-                  ) : null}
-                </TooltipTrigger>
-                <TooltipContent>
-                  <span>{tool.label}</span>
-                  {shortcut !== undefined ? (
-                    <span className="font-data ml-1.5 rounded bg-white/15 px-1 py-0.2 text-[10px]">
-                      {shortcut}
-                    </span>
-                  ) : null}
-                </TooltipContent>
-              </TooltipRoot>
-            );
-          })}
-
-          <DropdownMenuRoot>
-            <DropdownMenuTrigger
-              aria-label={`${t`Plus`} — ${t`Outils CAD avancés`}`}
-              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
+      {/* Left: clean ghost CAD tool pills with inline monospaced keycaps (zero redundant tooltips) */}
+      <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {PRIMARY.map((tool) => {
+          const shortcut = CAD_COMMANDS.find((c) => c.id === tool.id)?.shortcut;
+          return (
+            <button
+              key={tool.id}
+              type="button"
+              onClick={() => runCommand(tool.id)}
+              data-testid={tool.id === "surface" ? "cad-surface-tool" : undefined}
+              className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary active:bg-accent-tint active:text-accent"
             >
-              <span className="hidden lg:inline">
-                <Trans>Plus</Trans>
-              </span>
-              <ChevronDown size={13} strokeWidth={1.6} className="text-ink-muted" aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuLabel>
-                <Trans>Outils CAD avancés</Trans>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {SECONDARY.map((tool) => (
-                <DropdownMenuItem
-                  key={tool.id}
-                  className="cursor-pointer"
-                  onSelect={() => runCommand(tool.id)}
-                >
-                  <ToolIcon Icon={tool.icon} size={15} className="text-ink-muted" aria-hidden />
-                  {tool.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenuRoot>
-
-          <span className="mx-0.5 h-4 w-px shrink-0 bg-hairline" aria-hidden />
-
-          <TooltipRoot>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  data-testid="compact-model"
-                  aria-label={t`Compacter le modèle`}
-                  onClick={runCompact}
-                  className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
-                />
-              }
-            >
-              <Merge
+              <ToolIcon
+                Icon={tool.icon}
                 size={15}
-                strokeWidth={1.6}
                 className="text-ink-muted transition-colors group-hover:text-accent"
                 aria-hidden
               />
-              <span className="hidden 2xl:inline">
-                <Trans>Compacter</Trans>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              <Trans>Compacter le modèle</Trans>
-            </TooltipContent>
-          </TooltipRoot>
+              <span className="hidden lg:inline">{tool.label}</span>
+              {shortcut !== undefined ? (
+                <span className="font-data hidden rounded bg-canvas px-1 py-0.2 text-[10px] text-ink-muted group-hover:text-accent xl:inline">
+                  {shortcut}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
 
-          <TooltipRoot>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  data-testid="delete-beam-mode"
-                  aria-pressed={deleteBeamMode}
-                  aria-label={t`Supprimer des poutres`}
-                  onClick={() => toggleDeleteBeamMode()}
-                  className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors ${
-                    deleteBeamMode
-                      ? "bg-fea-max/12 text-fea-max ring-1 ring-fea-max/30"
-                      : "text-ink-secondary hover:bg-fea-max/10 hover:text-fea-max"
-                  }`}
-                />
-              }
-            >
-              <Trash2 size={15} strokeWidth={1.6} aria-hidden />
-              <span className="hidden 2xl:inline">
-                <Trans>Supprimer</Trans>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              <Trans>Supprimer des poutres</Trans>
-            </TooltipContent>
-          </TooltipRoot>
-        </div>
-      </TooltipProvider>
+        <DropdownMenuRoot>
+          <DropdownMenuTrigger
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
+          >
+            <Trans>Plus</Trans>
+            <ChevronDown size={13} strokeWidth={1.6} className="text-ink-muted" aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuLabel>
+              <Trans>Outils CAD avancés</Trans>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {SECONDARY.map((tool) => (
+              <DropdownMenuItem
+                key={tool.id}
+                className="cursor-pointer"
+                onSelect={() => runCommand(tool.id)}
+              >
+                <ToolIcon Icon={tool.icon} size={15} className="text-ink-muted" aria-hidden />
+                {tool.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenuRoot>
+
+        <span className="mx-1 h-4 w-px shrink-0 bg-hairline" aria-hidden />
+
+        <button
+          type="button"
+          data-testid="compact-model"
+          aria-label={t`Compacter le modèle`}
+          onClick={runCompact}
+          className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
+        >
+          <Merge
+            size={15}
+            strokeWidth={1.6}
+            className="text-ink-muted transition-colors group-hover:text-accent"
+            aria-hidden
+          />
+          <span className="hidden 2xl:inline">
+            <Trans>Compacter</Trans>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="delete-beam-mode"
+          aria-pressed={deleteBeamMode}
+          aria-label={t`Supprimer des poutres`}
+          onClick={() => toggleDeleteBeamMode()}
+          className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors ${
+            deleteBeamMode
+              ? "bg-fea-max/12 text-fea-max ring-1 ring-fea-max/30"
+              : "text-ink-secondary hover:bg-fea-max/10 hover:text-fea-max"
+          }`}
+        >
+          <Trash2 size={15} strokeWidth={1.6} aria-hidden />
+          <span className="hidden 2xl:inline">
+            <Trans>Supprimer</Trans>
+          </span>
+        </button>
+      </div>
 
       {/* Right: crisp inline metrology step & shortcuts */}
       <div className="flex shrink-0 items-center gap-2">
         <div className="inline-flex h-7 items-center gap-1.5 rounded-md border border-hairline bg-canvas/70 px-2">
           <label
             htmlFor="cad-unit-value"
-            className="hidden shrink-0 whitespace-nowrap text-[11px] font-medium text-ink-muted md:inline"
+            className="hidden shrink-0 whitespace-nowrap text-[11px] font-medium text-ink-muted sm:inline"
           >
             <Trans>Pas</Trans>
           </label>
@@ -373,25 +332,15 @@ export function CadToolbar(): ReactElement {
           </span>
         </div>
 
-        <TooltipProvider>
-          <TooltipRoot>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  onClick={() => setCheatOpen(true)}
-                  aria-label={t`Raccourcis clavier`}
-                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
-                />
-              }
-            >
-              <Kbd className="font-data px-1.5 py-0.5 text-[10.5px]">?</Kbd>
-            </TooltipTrigger>
-            <TooltipContent>
-              <Trans>Raccourcis clavier</Trans>
-            </TooltipContent>
-          </TooltipRoot>
-        </TooltipProvider>
+        <button
+          type="button"
+          onClick={() => setCheatOpen(true)}
+          aria-label={t`Raccourcis clavier`}
+          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
+        >
+          <Trans>Raccourcis</Trans>
+          <Kbd className="font-data px-1 py-0 text-[10px]">?</Kbd>
+        </button>
       </div>
       <StudioModal
         open={cheatOpen}
@@ -412,54 +361,55 @@ export function CadToolbar(): ReactElement {
         }
       >
         <div className="space-y-3">
-          <div>
-            <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              <Trans>Dessin &amp; Transformations</Trans>
-            </p>
-            <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
-              {CAD_COMMANDS.slice(0, 7).map((c) => (
-                <li
-                  key={c.id}
-                  className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary"
-                >
-                  <span>{c.label}</span>
-                  <Kbd className="font-data px-2 py-0.5 text-[11px]">{c.shortcut}</Kbd>
+            <div>
+              <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                <Trans>Dessin &amp; Transformations</Trans>
+              </p>
+              <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
+                {CAD_COMMANDS.slice(0, 7).map((c) => (
+                  <li
+                    key={c.id}
+                    className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary"
+                  >
+                    <span>{c.label}</span>
+                    <Kbd className="font-data px-2 py-0.5 text-[11px]">{c.shortcut}</Kbd>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                <Trans>Sélection, Magnétisme &amp; Vue</Trans>
+              </p>
+              <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
+                {CAD_COMMANDS.slice(7).map((c) => (
+                  <li
+                    key={c.id}
+                    className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary"
+                  >
+                    <span>{c.label}</span>
+                    <Kbd className="font-data px-2 py-0.5 text-[11px]">{c.shortcut}</Kbd>
+                  </li>
+                ))}
+                <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
+                  <span>{t`Accrochage polaire (15°)`}</span>
+                  <Kbd className="font-data px-2 py-0.5 text-[11px]">
+                    {`Shift · ${Math.round(snapPolar({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }).x * 15)}°`}
+                  </Kbd>
                 </li>
-              ))}
-            </ul>
+                <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
+                  <span>{t`Cadrer la structure`}</span>
+                  <Kbd className="font-data px-2 py-0.5 text-[11px]">F</Kbd>
+                </li>
+                <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
+                  <span>{t`Palette de commandes`}</span>
+                  <Kbd className="font-data px-2 py-0.5 text-[11px]">⌘K</Kbd>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div>
-            <p className="font-data mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              <Trans>Sélection, Magnétisme &amp; Vue</Trans>
-            </p>
-            <ul className="divide-y divide-hairline rounded-md border border-hairline bg-panel">
-              {CAD_COMMANDS.slice(7).map((c) => (
-                <li
-                  key={c.id}
-                  className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary"
-                >
-                  <span>{c.label}</span>
-                  <Kbd className="font-data px-2 py-0.5 text-[11px]">{c.shortcut}</Kbd>
-                </li>
-              ))}
-              <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
-                <span>{t`Accrochage polaire (15°)`}</span>
-                <Kbd className="font-data px-2 py-0.5 text-[11px]">
-                  {`Shift · ${Math.round(snapPolar({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }).x * 15)}°`}
-                </Kbd>
-              </li>
-              <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
-                <span>{t`Cadrer la structure`}</span>
-                <Kbd className="font-data px-2 py-0.5 text-[11px]">F</Kbd>
-              </li>
-              <li className="flex items-center justify-between px-3 py-1.5 text-[12px] text-ink-primary">
-                <span>{t`Palette de commandes`}</span>
-                <Kbd className="font-data px-2 py-0.5 text-[11px]">⌘K</Kbd>
-              </li>
-            </ul>
-          </div>
-        </div>
       </StudioModal>
     </div>
   );

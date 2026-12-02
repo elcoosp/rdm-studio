@@ -232,138 +232,141 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
       onOpenChange={(next) => (next ? undefined : onClose())}
       title={t`Partager l'instantané chiffré`}
       size="md"
-      headerExtra={<span className="font-data ml-2 text-[12px] text-ink-muted">M16.37–40</span>}
+      headerExtra={
+        <span className="font-data ml-2 text-[12px] text-ink-muted">M16.37–40</span>
+      }
     >
       <div className="flex flex-col gap-3">
-        <p className="text-[12px] text-ink-secondary">
-          <Trans>
-            Le modèle ET la vue exacte (caméra, sélection, calques) partent chiffrés en AES-256-GCM
-            — la clé vit dans le fragment d'URL, jamais sur un serveur (0-bytes-cloud).
-          </Trans>
-        </p>
+          <p className="text-[12px] text-ink-secondary">
+            <Trans>
+              Le modèle ET la vue exacte (caméra, sélection, calques) partent chiffrés en
+              AES-256-GCM — la clé vit dans le fragment d'URL, jamais sur un serveur
+              (0-bytes-cloud).
+            </Trans>
+          </p>
 
-        {/* Size estimator + warning (M16.38). */}
-        <div className="flex flex-wrap items-center gap-2" data-testid="share-estimate">
-          <span className="font-data text-[11px] text-ink-muted">
-            {t`Taille estimée du lien`} : {estimate !== null ? estimate.toLocaleString() : "…"} /{" "}
-            {SAFE_LINK_CHARS.toLocaleString()} {t`caractères`}
-          </span>
-          {overLimit ? (
-            <span
-              data-testid="share-estimate-warning"
-              className="rounded-xs border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-700"
-            >
-              {t`Lien trop long pour les navigateurs / messageries — préférez le fichier .rdmshare`}
+          {/* Size estimator + warning (M16.38). */}
+          <div className="flex flex-wrap items-center gap-2" data-testid="share-estimate">
+            <span className="font-data text-[11px] text-ink-muted">
+              {t`Taille estimée du lien`} : {estimate !== null ? estimate.toLocaleString() : "…"} /{" "}
+              {SAFE_LINK_CHARS.toLocaleString()} {t`caractères`}
             </span>
-          ) : null}
-        </div>
-
-        {/* Link creation. */}
-        <div className="rounded-lg border border-hairline p-3">
-          <h3 className="mb-2 text-[13px] font-semibold">
-            <Trans>Lien chiffré</Trans>
-          </h3>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
-              disabled={busy}
-              onClick={createLink}
-            >
-              <Trans>Chiffrer & créer le lien</Trans>
-            </button>
-            {link !== null ? (
-              <button
-                type="button"
-                className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent"
-                onClick={copyLink}
+            {overLimit ? (
+              <span
+                data-testid="share-estimate-warning"
+                className="rounded-xs border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-700"
               >
-                <Trans>Copier</Trans>
-              </button>
+                {t`Lien trop long pour les navigateurs / messageries — préférez le fichier .rdmshare`}
+              </span>
             ) : null}
           </div>
-          <textarea
-            data-testid="share-link-output"
-            readOnly
-            className="font-data mt-2 min-h-12 w-full rounded-sm border border-hairline bg-canvas p-2 text-[11px] text-ink-secondary"
-            placeholder={t`Le lien apparaîtra ici — il contient le modèle chiffré + la vue`}
-            value={link ?? ""}
-          />
-        </div>
 
-        {/* .rdmshare file. */}
-        <div className="rounded-lg border border-hairline p-3">
-          <h3 className="mb-2 text-[13px] font-semibold">
-            <Trans>Fichier .rdmshare (phrase de passe optionnelle)</Trans>
-          </h3>
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="password"
-              className="font-data h-7 w-48 rounded-sm border border-hairline bg-panel px-1.5 text-[12px]"
-              placeholder={t`Phrase de passe (optionnelle)`}
-              value={passphrase}
-              onChange={(e) => setPassphrase(e.target.value)}
-            />
-            <button
-              type="button"
-              className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
-              data-testid="share-file-download"
-              disabled={busy}
-              onClick={() => void downloadFile()}
-            >
-              <Trans>Télécharger .rdmshare</Trans>
-            </button>
-            <button
-              type="button"
-              className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
-              data-testid="share-file-import"
-              disabled={busy}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Trans>Ouvrir un .rdmshare…</Trans>
-            </button>
-            <button
-              type="button"
-              className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent disabled:opacity-50"
-              disabled={busy}
-              onClick={() => void importLink()}
-            >
-              <Trans>Ouvrir un lien…</Trans>
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".rdmshare,application/octet-stream"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file !== undefined) void importFile(file);
-                e.target.value = "";
-              }}
-            />
-            <input
-              type="password"
-              className="font-data h-7 w-48 rounded-sm border border-hairline bg-panel px-1.5 text-[12px]"
-              placeholder={t`Phrase de passe à l'ouverture`}
-              value={importPassphrase}
-              onChange={(e) => setImportPassphrase(e.target.value)}
+          {/* Link creation. */}
+          <div className="rounded-lg border border-hairline p-3">
+            <h3 className="mb-2 text-[13px] font-semibold">
+              <Trans>Lien chiffré</Trans>
+            </h3>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
+                disabled={busy}
+                onClick={createLink}
+              >
+                <Trans>Chiffrer & créer le lien</Trans>
+              </button>
+              {link !== null ? (
+                <button
+                  type="button"
+                  className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent"
+                  onClick={copyLink}
+                >
+                  <Trans>Copier</Trans>
+                </button>
+              ) : null}
+            </div>
+            <textarea
+              data-testid="share-link-output"
+              readOnly
+              className="font-data mt-2 min-h-12 w-full rounded-sm border border-hairline bg-canvas p-2 text-[11px] text-ink-secondary"
+              placeholder={t`Le lien apparaîtra ici — il contient le modèle chiffré + la vue`}
+              value={link ?? ""}
             />
           </div>
-        </div>
 
-        {error !== null ? (
-          <p className="text-[11px] text-red-600" data-testid="share-error">
-            {error}
+          {/* .rdmshare file. */}
+          <div className="rounded-lg border border-hairline p-3">
+            <h3 className="mb-2 text-[13px] font-semibold">
+              <Trans>Fichier .rdmshare (phrase de passe optionnelle)</Trans>
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="password"
+                className="font-data h-7 w-48 rounded-sm border border-hairline bg-panel px-1.5 text-[12px]"
+                placeholder={t`Phrase de passe (optionnelle)`}
+                value={passphrase}
+                onChange={(e) => setPassphrase(e.target.value)}
+              />
+              <button
+                type="button"
+                className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
+                data-testid="share-file-download"
+                disabled={busy}
+                onClick={() => void downloadFile()}
+              >
+                <Trans>Télécharger .rdmshare</Trans>
+              </button>
+              <button
+                type="button"
+                className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
+                data-testid="share-file-import"
+                disabled={busy}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Trans>Ouvrir un .rdmshare…</Trans>
+              </button>
+              <button
+                type="button"
+                className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent disabled:opacity-50"
+                disabled={busy}
+                onClick={() => void importLink()}
+              >
+                <Trans>Ouvrir un lien…</Trans>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".rdmshare,application/octet-stream"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file !== undefined) void importFile(file);
+                  e.target.value = "";
+                }}
+              />
+              <input
+                type="password"
+                className="font-data h-7 w-48 rounded-sm border border-hairline bg-panel px-1.5 text-[12px]"
+                placeholder={t`Phrase de passe à l'ouverture`}
+                value={importPassphrase}
+                onChange={(e) => setImportPassphrase(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {error !== null ? (
+            <p className="text-[11px] text-red-600" data-testid="share-error">
+              {error}
+            </p>
+          ) : null}
+          {restored !== null ? (
+            <StatusBadge tone="pass" mono testId="share-restored">
+              {restored}
+            </StatusBadge>
+          ) : null}
+          <p className="font-data text-[10px] text-ink-muted">
+            RDMS1 : PBKDF2-HMAC-SHA-256 · 310 000 itérations · mauvaise phrase = échec fermé (GCM).
           </p>
-        ) : null}
-        {restored !== null ? (
-          <StatusBadge tone="pass" mono testId="share-restored">
-            {restored}
-          </StatusBadge>
-        ) : null}
-        <p className="font-data text-[10px] text-ink-muted">
-          RDMS1 : PBKDF2-HMAC-SHA-256 · 310 000 itérations · mauvaise phrase = échec fermé (GCM).
-        </p>
       </div>
     </StudioModal>
   );

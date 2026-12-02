@@ -52,9 +52,20 @@ export function NoteExportPanel(): ReactElement {
       setG9(Array.isArray(violations) ? violations : []);
       return Array.isArray(violations) ? violations : [];
     } catch (err) {
-      setG9([]);
+      // Fail CLOSED: an audit that could not run must block the export,
+      // never allow an untraced note through.
+      const blocking: G9ViolationDto[] = [
+        {
+          chapter: "G9",
+          block_index: 0,
+          row: null,
+          column: null,
+          reason: "Échec de vérification G9 — export bloqué",
+        },
+      ];
+      setG9(blocking);
       toast.error(String(err));
-      return [];
+      return blocking;
     }
   };
 

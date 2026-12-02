@@ -69,7 +69,7 @@ pub fn flange_splice(
     let force = my_ed / lever_arm;
     let governing = bolts
         .iter()
-        .map(|b| b.governing_shear())
+        .map(BoltResistance::governing_shear)
         .fold(f64::INFINITY, f64::min)
         * bolts.len() as f64;
     let net_rd = plate_net_area * plate_fy / GAMMA_M0;
@@ -105,7 +105,7 @@ pub fn web_splice(
     let force = (vz_ed * vz_ed + (mz_web / lever_arm_web) * (mz_web / lever_arm_web)).sqrt();
     let governing = bolts
         .iter()
-        .map(|b| b.governing_shear())
+        .map(BoltResistance::governing_shear)
         .fold(f64::INFINITY, f64::min)
         * bolts.len() as f64;
     let net_rd = web_gross_shear_area * fy / (3.0f64.sqrt() * GAMMA_M0);
@@ -155,7 +155,10 @@ pub fn gusset_check(
     fy: f64,
     whitmore_plate_length: f64,
 ) -> Result<GussetReport, Ec3Error> {
-    if n_bolt_rows == 0 || pitch <= 0.0 || plate_thickness <= 0.0 || fy <= 0.0
+    if n_bolt_rows == 0
+        || pitch <= 0.0
+        || plate_thickness <= 0.0
+        || fy <= 0.0
         || whitmore_plate_length <= 0.0
     {
         return Err(Ec3Error::CheckUnavailable(
@@ -164,8 +167,8 @@ pub fn gusset_check(
     }
     // Whitmore: the 30° dispersion from the first to the last bolt row.
     let spread = (n_bolt_rows - 1) as f64 * pitch;
-    let whitmore = (spread + 2.0 * edge_distance_w * (30.0_f64.to_radians().tan()))
-        .min(whitmore_plate_length);
+    let whitmore =
+        (spread + 2.0 * edge_distance_w * (30.0_f64.to_radians().tan())).min(whitmore_plate_length);
     let whitmore_rd = whitmore * plate_thickness * fy / GAMMA_M0;
     // Net areas: one hole per bolt row across the tension face, two shear
     // planes of length (n-1) p per block.
@@ -199,13 +202,16 @@ mod tests {
             fb_rd: 102e3,
             ft_rd: 125.3e3,
         };
-        let report = flange_splice(120e3, 0.270, &[bolt; 4], 900e-6, 235e6)
-            .expect("splice");
+        let report = flange_splice(120e3, 0.270, &[bolt; 4], 900e-6, 235e6).expect("splice");
         let force = 120e3 / 0.270;
         assert_relative_eq!(report.force, force, epsilon = 1e-12);
         // 444.4 kN on 4 bolts of 62.8 kN -> utilization above 1 (refusal
         // case by design; the hand calc checks the arithmetic).
-        assert_relative_eq!(report.utilization_bolts, force / (4.0 * 62.8e3), epsilon = 1e-12);
+        assert_relative_eq!(
+            report.utilization_bolts,
+            force / (4.0 * 62.8e3),
+            epsilon = 1e-12
+        );
         assert_relative_eq!(report.net_tension_rd, 900e-6 * 235e6, epsilon = 1e-12);
         // With 8 bolts the bolts pass and the plate governs.
         let ok = flange_splice(120e3, 0.270, &[bolt; 8], 900e-6, 235e6).expect("splice");
@@ -217,8 +223,8 @@ mod tests {
     /// 3-row gusset, pitch 70 mm, w = 40 mm, 10 mm plate, M16 bolts.
     #[test]
     fn gusset_hand_calculation() {
-        let report = gusset_check(180e3, 3, 0.070, 0.040, 0.010, 0.016, 235e6, 0.200)
-            .expect("gusset");
+        let report =
+            gusset_check(180e3, 3, 0.070, 0.040, 0.010, 0.016, 235e6, 0.200).expect("gusset");
         // bw = 2*70 + 2*40*tan30 = 140 + 46.19 = 186.19 mm (< plate 200).
         let expected_w = 2.0 * 0.070 + 2.0 * 0.040 * (30f64).to_radians().tan();
         assert_relative_eq!(report.whitmore_width, expected_w, epsilon = 1e-12);
@@ -235,9 +241,12 @@ mod tests {
 
     #[test]
     fn web_splice_combines_shear_and_moment() {
-        let bolt = BoltResistance { fv_rd: 62.8e3, fb_rd: 102e3, ft_rd: 125.3e3 };
-        let report = web_splice(100e3, 10e3, 0.250, &[bolt; 6], 2.4e-3, 235e6)
-            .expect("web splice");
+        let bolt = BoltResistance {
+            fv_rd: 62.8e3,
+            fb_rd: 102e3,
+            ft_rd: 125.3e3,
+        };
+        let report = web_splice(100e3, 10e3, 0.250, &[bolt; 6], 2.4e-3, 235e6).expect("web splice");
         let force = (100e3_f64 * 100e3 + 40e3 * 40e3).sqrt();
         assert_relative_eq!(report.force, force, epsilon = 1e-12);
         assert_abs_diff_eq!(report.n_bolts, 6.0, epsilon = 1e-12);

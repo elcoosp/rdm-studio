@@ -1,6 +1,4 @@
 [package]
-publish.workspace = true
-license.workspace = true
 name = "rdm-note"
 description = "BET-grade Note de calcul engine (M20): chapter registry, cartouche, revision indices, Ed25519 visa, DOCX v2 + PDF/A-2b v2 writers, G9 traceability audit"
 version.workspace = true
@@ -8,6 +6,7 @@ edition.workspace = true
 authors.workspace = true
 
 [dependencies]
+rdm-model = { path = "../rdm-model" }
 rdm-trace = { path = "../rdm-trace" }
 serde = { workspace = true }
 serde_json = { workspace = true }

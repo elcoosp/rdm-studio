@@ -47,7 +47,9 @@ pub use fem2d::{
     EdgeRestraint, Fem2dError, Fem2dReport, Fem2dSpec, Fem2dTelemetry, FemMaterial, FemPointLoad,
     FemTheory, PlaneElement, solve_fem2d,
 };
-pub use internal_forces::{STATIONS, StationForces, member_stations, station_envelope, station_forces};
+pub use internal_forces::{
+    STATIONS, StationForces, member_stations, station_envelope, station_forces,
+};
 pub use loads::{
     BeamElementData, LoadVectorError, assemble_case_vector, beam_case_load_local,
     build_case_element, build_elements, scatter_element_load,
@@ -74,8 +76,9 @@ pub use section_cut::{
     BeamState, StressGrid, StressPoint, beam_forces_at, superimposed_beam_state, von_mises_grid,
 };
 pub use seismic::{
-    GroundType, ModalResponse, SpectrumType, combine_cqc, combine_cqc_damping, combine_srss, cumulative_mass_ratio,
-    damping_correction, elastic_spectrum, elastic_spectrum_with_damping, spectrum_parameters,
+    GroundType, ModalResponse, SpectrumType, combine_cqc, combine_cqc_damping, combine_srss,
+    cumulative_mass_ratio, damping_correction, elastic_spectrum, elastic_spectrum_with_damping,
+    spectrum_parameters,
 };
 pub use static_sparse::{
     BucklingError, CaseSolution, SolveError, SolvedModel, permanent_axial_forces, solve_model,

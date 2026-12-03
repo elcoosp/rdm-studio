@@ -65,7 +65,9 @@ export function buildIpeFaq(): GuideFaqItem[] {
       }),
       a: i18n._({
         id: "site.calc.ipe.faq.deflection.a",
-        message: `L'EN 1993-1-1 ne fixe pas de limite numérique : le tableau 7.2 de l'EN 1993-1-1 renvoie à l'Annexe nationale. En pratique courante en France, on retient w ≤ L/250 (éléments standard) à L/500 (éléments fragiles, matériaux de couverture sensibles) sous combinaison caractéristique ELS. ${BRAND.name} affiche ces deux limites avec le rapport w/L calculé.`,
+        message:
+          "L'EN 1993-1-1 ne fixe pas de limite numérique : le tableau 7.2 de l'EN 1993-1-1 renvoie à l'Annexe nationale. En pratique courante en France, on retient w ≤ L/250 (éléments standard) à L/500 (éléments fragiles, matériaux de couverture sensibles) sous combinaison caractéristique ELS. {brandName} affiche ces deux limites avec le rapport w/L calculé.",
+        values: { brandName: BRAND.name },
       }),
     },
     {
@@ -86,7 +88,9 @@ export function buildIpeFaq(): GuideFaqItem[] {
       }),
       a: i18n._({
         id: "site.calc.ipe.faq.ltb.a",
-        message: `Oui dès que la compression n'est pas bridée latéralement : la vérification §6.3.2 avec χLT s'applique (LTB). Sur la poutre d'exemple, un pontage ou un béton de dallage connecté empêche le déversement ; sans bridage, ${BRAND.name} calcule automatiquement Mcr, λ̄LT et χLT avec la méthode 1 ou 2 au choix.`,
+        message:
+          "Oui dès que la compression n'est pas bridée latéralement : la vérification §6.3.2 avec χLT s'applique (LTB). Sur la poutre d'exemple, un pontage ou un béton de dallage connecté empêche le déversement ; sans bridage, {brandName} calcule automatiquement Mcr, λ̄LT et χLT avec la méthode 1 ou 2 au choix.",
+        values: { brandName: BRAND.name },
       }),
     },
   ];
@@ -101,7 +105,9 @@ export function buildPortalFaq(): GuideFaqItem[] {
       }),
       a: i18n._({
         id: "site.calc.portal.faq.interaction.a",
-        message: `L'équation 6.61 (NEd/MEd, profilés laminés, torsion négligeable) couvre le déversement pour sections bi-symétriques en flexion simple axe, la 6.62 la flexion bi-axiale. On choisit la plus défavorable des deux ; ${BRAND.name} calcule les deux taux et retient le maximum, avec le détail kyy/kyz et les facteurs d'équivalence Cmy,C0 traçables dans le CalcTrace.`,
+        message:
+          "L'équation 6.61 (NEd/MEd, profilés laminés, torsion négligeable) couvre le déversement pour sections bi-symétriques en flexion simple axe, la 6.62 la flexion bi-axiale. On choisit la plus défavorable des deux ; {brandName} calcule les deux taux et retient le maximum, avec le détail kyy/kyz et les facteurs d'équivalence Cmy,C0 traçables dans le CalcTrace.",
+        values: { brandName: BRAND.name },
       }),
     },
     {
@@ -111,7 +117,9 @@ export function buildPortalFaq(): GuideFaqItem[] {
       }),
       a: i18n._({
         id: "site.calc.portal.faq.pdelta.a",
-        message: `Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur ${BRAND.name} calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F.`,
+        message:
+          "Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur {brandName} calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F.",
+        values: { brandName: BRAND.name },
       }),
     },
     {
@@ -121,7 +129,9 @@ export function buildPortalFaq(): GuideFaqItem[] {
       }),
       a: i18n._({
         id: "site.calc.portal.faq.curve.a",
-        message: `Pour le flambement d'axe fort (y-y) d'un laminé en S235 avec h/b ≤ 1,2 (cas du HEA 200 : 190/200), l'annexe tabulaire du §6.3.1.2 donne la courbe b (αimp = 0,34) pour t ≤ 100 mm ; l'axe faible (z-z) prend la courbe c. ${BRAND.name} sélectionne la courbe automatiquement selon h/b, tf et l'acier.`,
+        message:
+          "Pour le flambement d'axe fort (y-y) d'un laminé en S235 avec h/b ≤ 1,2 (cas du HEA 200 : 190/200), l'annexe tabulaire du §6.3.1.2 donne la courbe b (αimp = 0,34) pour t ≤ 100 mm ; l'axe faible (z-z) prend la courbe c. {brandName} sélectionne la courbe automatiquement selon h/b, tf et l'acier.",
+        values: { brandName: BRAND.name },
       }),
     },
   ];
@@ -136,7 +146,9 @@ export function buildNavalFaq(): GuideFaqItem[] {
       }),
       a: i18n._({
         id: "site.calc.naval.faq.accel.a",
-        message: `Pour le levage, l'EN 13001 ou les coefficients d'amplification dynamique du manutentionnaire (φ = 1,2 à 1,4 selon la grue et le marnage) majorent g selon l'axe vertical. Pour le transport maritime, les règles de transport (DNV-ST-N001, Cargo Resistance) donnent (ax, ay, az) en fraction de g selon la zone de mer. ${BRAND.name} modélise ces champs comme des accélérations volumiques (ax, ay, az) × g appliquées à toute la structure, puis génère les combinaisons EN 1990 associées.`,
+        message:
+          "Pour le levage, l'EN 13001 ou les coefficients d'amplification dynamique du manutentionnaire (φ = 1,2 à 1,4 selon la grue et le marnage) majorent g selon l'axe vertical. Pour le transport maritime, les règles de transport (DNV-ST-N001, Cargo Resistance) donnent (ax, ay, az) en fraction de g selon la zone de mer. {brandName} modélise ces champs comme des accélérations volumiques (ax, ay, az) × g appliquées à toute la structure, puis génère les combinaisons EN 1990 associées.",
+        values: { brandName: BRAND.name },
       }),
     },
     {
@@ -157,7 +169,9 @@ export function buildNavalFaq(): GuideFaqItem[] {
       }),
       a: i18n._({
         id: "site.calc.naval.faq.material.a",
-        message: `L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). ${BRAND.name} vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.`,
+        message:
+          "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). {brandName} vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.",
+        values: { brandName: BRAND.name },
       }),
     },
   ];
@@ -238,7 +252,9 @@ export function buildGuideSchemaData(key: GuideKey): GuideSchemaData {
         }),
         description: i18n._({
           id: "site.calc.ipe.intro",
-          message: `Méthode complète de vérification d'une poutre métallique IPE (catalogue EN 10365) en flexion simple : résistance plastique Mc,Rd, effort tranchant Vpl,Rd et flèche ELS, avec un exemple chiffré de bout en bout — exactement ce que reproduit ${BRAND.name} sur votre poste, sans cloud.`,
+          message:
+            "Méthode complète de vérification d'une poutre métallique IPE (catalogue EN 10365) en flexion simple : résistance plastique Mc,Rd, effort tranchant Vpl,Rd et flèche ELS, avec un exemple chiffré de bout en bout — exactement ce que reproduit {brandName} sur votre poste, sans cloud.",
+          values: { brandName: BRAND.name },
         }),
         datePublished: "2026-11-01",
         howToSteps: [
@@ -297,7 +313,9 @@ export function buildGuideSchemaData(key: GuideKey): GuideSchemaData {
         }),
         description: i18n._({
           id: "site.calc.portal.intro",
-          message: `Méthode de vérification d'un poteau de portique HEA 200 en compression et flexion : flambement χy (§6.3.1), résistance plastique Mc,Rd, interaction 6.61, sensibilité P-Δ (αcr) — avec l'exemple chiffré complet que l'atelier ${BRAND.name} recalcule en moins de 20 ms dans votre navigateur.`,
+          message:
+            "Méthode de vérification d'un poteau de portique HEA 200 en compression et flexion : flambement χy (§6.3.1), résistance plastique Mc,Rd, interaction 6.61, sensibilité P-Δ (αcr) — avec l'exemple chiffré complet que l'atelier {brandName} recalcule en moins de 20 ms dans votre navigateur.",
+          values: { brandName: BRAND.name },
         }),
         datePublished: "2026-11-01",
         howToSteps: [
@@ -350,7 +368,9 @@ export function buildGuideSchemaData(key: GuideKey): GuideSchemaData {
         }),
         description: i18n._({
           id: "site.calc.naval.intro",
-          message: `Dimensionner un berceau de transport/levage, c'est transformer un champ d'accélération en charges ELU puis vérifier les transverses en flexion. Méthode EN 1990 + EN 1993-1-1 avec l'exemple chiffré d'un colis de 12 t levé à az = 1,3 g — le type de modèle que ${BRAND.name} résout localement, accélération volumique comprise.`,
+          message:
+            "Dimensionner un berceau de transport/levage, c'est transformer un champ d'accélération en charges ELU puis vérifier les transverses en flexion. Méthode EN 1990 + EN 1993-1-1 avec l'exemple chiffré d'un colis de 12 t levé à az = 1,3 g — le type de modèle que {brandName} résout localement, accélération volumique comprise.",
+          values: { brandName: BRAND.name },
         }),
         datePublished: "2026-11-01",
         howToSteps: [
@@ -396,7 +416,9 @@ export function buildGuideSchemaData(key: GuideKey): GuideSchemaData {
         }),
         description: i18n._({
           id: "site.calc.timber.intro",
-          message: `Vérifier une poutre en lamellé-collé GL24h selon l'EN 1995-1-1 : résistance en flexion fm,d (kmod × fm,k / γM), cisaillement fv,d, flèches instantanée winst et finale ufin avec fluage kdef. Exemple chiffré complet — le multi-matériaux que ${BRAND.name} vérifie dans le même modèle que l'acier et le béton.`,
+          message:
+            "Vérifier une poutre en lamellé-collé GL24h selon l'EN 1995-1-1 : résistance en flexion fm,d (kmod × fm,k / γM), cisaillement fv,d, flèches instantanée winst et finale ufin avec fluage kdef. Exemple chiffré complet — le multi-matériaux que {brandName} vérifie dans le même modèle que l'acier et le béton.",
+          values: { brandName: BRAND.name },
         }),
         datePublished: "2026-11-01",
         howToSteps: [

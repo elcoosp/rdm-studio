@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
@@ -19,6 +19,11 @@ import { TEAM_SEATS_INCLUDED, TEAM_SEAT_PRICE_EUR, catalogEntry } from "./catalo
 import { featureDeliverable, featureRoi, metricLabel, planLabel } from "./copy";
 import { useUpgradeDrawer } from "./upgradeDrawerStore";
 import { licenseGraceState, useLicenseStore } from "@/state/licenseStore";
+import {
+  desktopActivateLicense,
+  desktopMachineFingerprint,
+  isDesktopLicenseRuntime,
+} from "./desktopLicenseBridge";
 
 /// Marketing-site pricing page (Stripe checkout + plan picker live on the site).
 const SITE_PRICING_URL = `${BRAND.siteUrl}/#pricing`;
@@ -55,8 +60,32 @@ export function EntitlementDrawer(): React.ReactElement | null {
   const [cycle, setCycle] = useState<BillingCycle>("annual");
   const [tab, setTab] = useState<"upgrade" | "activate">("upgrade");
   const [keyInput, setKeyInput] = useState("");
+  const [desktopFingerprint, setDesktopFingerprint] = useState<string | null>(null);
   const nowSeconds = Math.floor(Date.now() / 1000);
   const grace = licenseGraceState(claims, nowSeconds);
+  const inDesktop = isDesktopLicenseRuntime();
+
+  // In the Tauri desktop shell, fetch the host machine fingerprint so the
+  // drawer can show a copyable binding id (a licence minted off-machine can be
+  // bound to this host via `machine_hash`). The web build has no host
+  // fingerprint — the copy box stays hidden.
+  useEffect(() => {
+    if (!inDesktop || !open) {
+      setDesktopFingerprint(null);
+      return;
+    }
+    let cancelled = false;
+    void desktopMachineFingerprint()
+      .then((fp) => {
+        if (!cancelled) setDesktopFingerprint(fp);
+      })
+      .catch(() => {
+        if (!cancelled) setDesktopFingerprint(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [inDesktop, open]);
 
   if (!open || !context) return null;
   const feature: FeatureId = context.feature;
@@ -64,7 +93,21 @@ export function EntitlementDrawer(): React.ReactElement | null {
   const metric = entry ? metricLabel(entry.metricKey, context.metricValue) : t`Active model ready`;
 
   const handleActivate = async () => {
-    const res = await activateKey(keyInput);
+    // In the Tauri desktop shell, delegate activation to the native
+    // `desktop_activate_license` command — the Ed25519 signature, plan/feature
+    // id, clock-rollback and machine-binding checks run in Rust (never
+    // bypassed). On success, sync the web store so the entitlements hook +
+    // drawer stay consistent; the web verifier runs identically client-side.
+    if (inDesktop) {
+      try {
+        await desktopActivateLicense(keyInput, nowSeconds);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        toast.error(t`Clé de licence invalide`, { description: message });
+        return;
+      }
+    }
+    const res = await activateKey(keyInput, undefined, nowSeconds);
     if (!res.ok) {
       toast.error(t`Clé de licence invalide`, {
         description: res.error || "invalid-signature",
@@ -209,12 +252,35 @@ export function EntitlementDrawer(): React.ReactElement | null {
       ) : (
         <div className="mt-3 flex flex-col gap-2">
           <p className="text-[12px] text-ink-secondary">
-            {t`Collez votre clé de licence Ed25519 (format RDM2|... ou RDM-PRO|...). La vérification est 100 % hors ligne — aucun aller-retour cloud.`}
+            {t`Collez votre clé de licence Ed25519 (RDM-LIC2 — base64). La vérification est 100 % hors ligne — aucun aller-retour cloud.`}
           </p>
+          {inDesktop && desktopFingerprint !== null ? (
+            <div
+              className="flex items-center justify-between gap-2 rounded-sm border border-hairline bg-panel-subtle px-2.5 py-1.5 text-[11px]"
+              data-testid="entitlement-drawer-machine-fingerprint"
+            >
+              <span className="flex min-w-0 items-center gap-1.5 text-ink-secondary">
+                <ShieldAlert size={12} className="shrink-0 text-accent" aria-hidden />
+                <span className="truncate font-data">{desktopFingerprint}</span>
+              </span>
+              <button
+                type="button"
+                className="shrink-0 text-accent hover:text-accent-hover"
+                onClick={() => {
+                  void navigator.clipboard
+                    .writeText(desktopFingerprint)
+                    .then(() => toast.success(t`Empreinte copiée`))
+                    .catch(() => undefined);
+                }}
+              >
+                {t`Copier`}
+              </button>
+            </div>
+          ) : null}
           <Input
             value={keyInput}
             onChange={(e) => setKeyInput(e.target.value)}
-            placeholder="RDM2|email@bet.fr|cus_...|sub_...|pro|...|sig"
+            placeholder="UkRNLUxJQzI…"
             data-testid={TEST_IDS.entitlementDrawerActivateInput}
             className="font-data h-8 text-[12px]"
           />

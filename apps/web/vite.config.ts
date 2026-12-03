@@ -5,10 +5,21 @@ import tailwindcss from "@tailwindcss/vite";
 import wasm from "vite-plugin-wasm";
 import { lingui } from "@lingui/vite-plugin";
 import { VitePWA } from "vite-plugin-pwa";
+import brand from "../../brand.config.json";
 
 export default defineConfig({
   // Vite 8 resolves tsconfig paths natively (replaces vite-tsconfig-paths).
-  resolve: { tsconfigPaths: true },
+  resolve: {
+    tsconfigPaths: true,
+    // Explicit alias: the tsconfig exact pattern `@rdm-studio/ui` would
+    // otherwise swallow the `@rdm-studio/ui/brand` subpath (file target).
+    alias: [
+      {
+        find: /^@rdm-studio\/ui\/brand$/,
+        replacement: new URL("../../packages/ui/src/brand.ts", import.meta.url).pathname,
+      },
+    ],
+  },
   plugins: [
     // TanStack Router plugin MUST come before react()
     TanStackRouterVite({
@@ -25,10 +36,10 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: null,
-      includeAssets: ["logo-rdm-studio.png"],
+      includeAssets: [brand.logoPath.slice(1)],
       manifest: {
-        name: "RDM Studio",
-        short_name: "RDM",
+        name: brand.name,
+        short_name: brand.shortName,
         description: "3D Structural Engineering Workstation",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },

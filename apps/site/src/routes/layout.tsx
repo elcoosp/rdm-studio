@@ -8,11 +8,9 @@ import { BrandMark } from "@rdm-studio/ui/primitives";
 import { docsHref, studioHref, UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from "../lib/env";
 import { activateSiteLocale, currentSiteLocale, i18n } from "../i18n/i18n";
 import { trackSiteEvent } from "../lib/productTelemetry";
-import {
-  localeFromPath,
-  normalizeRoutePath,
-  type SiteLocale,
-} from "../lib/i18nRoutes";
+import { BRAND } from "@rdm-studio/ui/brand";
+
+import { localeFromPath, normalizeRoutePath, type SiteLocale } from "../lib/i18nRoutes";
 import "../styles/app.css";
 
 /**
@@ -42,11 +40,35 @@ interface Props {
 export const meta = {
   meta: [{ name: "theme-color", content: "#F8FAFC" }],
   link: [
-    { rel: "icon", type: "image/png", href: "/logo-rdm-studio.png" },
-    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-400-normal.woff2", crossOrigin: "anonymous" },
-    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-600-normal.woff2", crossOrigin: "anonymous" },
-    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/jetbrains-mono-latin-400-normal.woff2", crossOrigin: "anonymous" },
-    { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/jetbrains-mono-latin-600-normal.woff2", crossOrigin: "anonymous" },
+    { rel: "icon", type: "image/png", href: BRAND.logoPath },
+    {
+      rel: "preload",
+      as: "font",
+      type: "font/woff2",
+      href: "/fonts/inter-latin-400-normal.woff2",
+      crossOrigin: "anonymous",
+    },
+    {
+      rel: "preload",
+      as: "font",
+      type: "font/woff2",
+      href: "/fonts/inter-latin-600-normal.woff2",
+      crossOrigin: "anonymous",
+    },
+    {
+      rel: "preload",
+      as: "font",
+      type: "font/woff2",
+      href: "/fonts/jetbrains-mono-latin-400-normal.woff2",
+      crossOrigin: "anonymous",
+    },
+    {
+      rel: "preload",
+      as: "font",
+      type: "font/woff2",
+      href: "/fonts/jetbrains-mono-latin-600-normal.woff2",
+      crossOrigin: "anonymous",
+    },
   ],
 };
 
@@ -55,7 +77,11 @@ function locPath(locale: SiteLocale, path: string): string {
   return locale === "fr" ? path : `/${locale}${path}`;
 }
 
-function sectionAnchor(locale: SiteLocale, currentPath: string | undefined, key: SectionHashKey): string {
+function sectionAnchor(
+  locale: SiteLocale,
+  currentPath: string | undefined,
+  key: SectionHashKey,
+): string {
   const hash = sectionHash(key);
   const home = locPath(locale, "/");
   const isHome = currentPath === (locale === "fr" ? "/" : `/${locale}`);
@@ -91,7 +117,11 @@ function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentP
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-panel/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href={home} onClick={(e) => handleRouteClick(e, home)} className="flex shrink-0 items-center gap-2 text-accent">
+        <a
+          href={home}
+          onClick={(e) => handleRouteClick(e, home)}
+          className="flex shrink-0 items-center gap-2 text-accent"
+        >
           <BrandMark size="sm" />
         </a>
         <nav
@@ -99,25 +129,29 @@ function MarketingHeader({ locale, currentPath }: { locale: SiteLocale; currentP
           aria-label={i18n._({ id: "site.header.nav.aria", message: "principale" })}
         >
           <a
-            href={sectionAnchor(locale, currentPath, "features")} onClick={(e) => handleSectionClick(e, locale, currentPath, "features")}
+            href={sectionAnchor(locale, currentPath, "features")}
+            onClick={(e) => handleSectionClick(e, locale, currentPath, "features")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.features" message="Fonctionnalités" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "models")} onClick={(e) => handleSectionClick(e, locale, currentPath, "models")}
+            href={sectionAnchor(locale, currentPath, "models")}
+            onClick={(e) => handleSectionClick(e, locale, currentPath, "models")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.models" message="Modèles" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "openSource")} onClick={(e) => handleSectionClick(e, locale, currentPath, "openSource")}
+            href={sectionAnchor(locale, currentPath, "openSource")}
+            onClick={(e) => handleSectionClick(e, locale, currentPath, "openSource")}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.openSource" message="Open Source" />
           </a>
           <a
-            href={locPath(locale, "/legal")} onClick={(e) => handleRouteClick(e, locPath(locale, "/legal"))}
+            href={locPath(locale, "/legal")}
+            onClick={(e) => handleRouteClick(e, locPath(locale, "/legal"))}
             className="rounded px-2 py-1 hover:text-ink-primary hover:bg-accent-tint"
           >
             <Trans id="site.header.nav.legal" message="Légal" />
@@ -218,19 +252,22 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             <Trans id="site.footer.col.product" message="Produit" />
           </p>
           <a
-            href={sectionAnchor(locale, currentPath, "features")} onClick={(e) => handleSectionClick(e, locale, currentPath, "features")}
+            href={sectionAnchor(locale, currentPath, "features")}
+            onClick={(e) => handleSectionClick(e, locale, currentPath, "features")}
             className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.features" message="Fonctionnalités" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "models")} onClick={(e) => handleSectionClick(e, locale, currentPath, "models")}
+            href={sectionAnchor(locale, currentPath, "models")}
+            onClick={(e) => handleSectionClick(e, locale, currentPath, "models")}
             className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.models" message="Modèles" />
           </a>
           <a
-            href={sectionAnchor(locale, currentPath, "openSource")} onClick={(e) => handleSectionClick(e, locale, currentPath, "openSource")}
+            href={sectionAnchor(locale, currentPath, "openSource")}
+            onClick={(e) => handleSectionClick(e, locale, currentPath, "openSource")}
             className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
             <Trans id="site.header.nav.openSource" message="Open Source" />
@@ -250,16 +287,32 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
           <p className="font-data mb-1.5 text-[11px] text-ink-secondary">
             <Trans id="site.footer.col.guides" message="Guides de calcul" />
           </p>
-          <a href={guides.portal} onClick={(e) => handleRouteClick(e, guides.portal)} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
+          <a
+            href={guides.portal}
+            onClick={(e) => handleRouteClick(e, guides.portal)}
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
+          >
             <Trans id="site.footer.guides.portal" message="Portique acier EC3" />
           </a>
-          <a href={guides.beam} onClick={(e) => handleRouteClick(e, guides.beam)} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
+          <a
+            href={guides.beam}
+            onClick={(e) => handleRouteClick(e, guides.beam)}
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
+          >
             <Trans id="site.footer.guides.beam" message="Poutre IPE fléchie" />
           </a>
-          <a href={guides.cradle} onClick={(e) => handleRouteClick(e, guides.cradle)} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
+          <a
+            href={guides.cradle}
+            onClick={(e) => handleRouteClick(e, guides.cradle)}
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
+          >
             <Trans id="site.footer.guides.cradle" message="Berceau levage naval" />
           </a>
-          <a href={guides.timber} onClick={(e) => handleRouteClick(e, guides.timber)} className="block py-1.5 text-ink-secondary hover:text-ink-primary">
+          <a
+            href={guides.timber}
+            onClick={(e) => handleRouteClick(e, guides.timber)}
+            className="block py-1.5 text-ink-secondary hover:text-ink-primary"
+          >
             <Trans id="site.footer.guides.timber" message="Poutre bois EC5" />
           </a>
         </nav>
@@ -285,7 +338,8 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             rel="noreferrer"
             className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
-            <Trans id="site.footer.docs.api" message="API & validation" /> <span aria-hidden>↗</span>
+            <Trans id="site.footer.docs.api" message="API & validation" />{" "}
+            <span aria-hidden>↗</span>
           </a>
         </nav>
         <nav
@@ -308,10 +362,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
             href={`${legal}#${sectionHash("liability")}`}
             className="block py-1.5 text-ink-secondary hover:text-ink-primary"
           >
-            <Trans
-              id="site.footer.legal.liability"
-              message="Responsabilité de l'ingénieur"
-            />
+            <Trans id="site.footer.legal.liability" message="Responsabilité de l'ingénieur" />
           </a>
         </nav>
       </div>
@@ -319,7 +370,7 @@ function MarketingFooter({ locale, currentPath }: { locale: SiteLocale; currentP
         <p className="font-data mx-auto max-w-6xl px-4 py-3 text-[11px] text-ink-secondary sm:px-6">
           <Trans
             id="site.footer.copyright"
-            message="© {year} RDM Studio — fonctionne entièrement sur votre poste."
+            message={`© {year} ${BRAND.name} — fonctionne entièrement sur votre poste.`}
             values={{ year: new Date().getFullYear() }}
           />
         </p>
@@ -338,7 +389,7 @@ export default function RootLayout({ children, route, url }: Props) {
   activateSiteLocale(locale);
   return (
     <I18nProvider i18n={i18n}>
-      <link rel="preload" as="image" href="/logo-rdm-studio.png" fetchPriority="high" />
+      <link rel="preload" as="image" href={BRAND.logoPath} fetchPriority="high" />
       <div className="flex min-h-[100dvh] flex-col bg-canvas">
         <MarketingHeader locale={locale} currentPath={currentPath} />
         <main className="flex-1">{children}</main>

@@ -1,4 +1,5 @@
 [package]
+publish = false
 name = "rdm-eurocode"
 description = "Data-driven EN 1990 / EN 1993-1-1 normative engine for RDM Studio"
 version.workspace = true

@@ -1,6 +1,6 @@
-import type { ReactElement, ReactNode } from "react"
+import type { ReactElement, ReactNode } from "react";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /**
  * Standardized metrology key-value `<dl>` readout (DESIGN.md §3 & §6):
@@ -10,15 +10,15 @@ import { cn } from "../lib/cn"
  * `FootingStudioModal`, `ClimaticLoadsModal`, and `DynamicsLensModal`.
  */
 export interface MetrologySpecItem {
-  label: string
-  value: ReactNode
-  unit?: string
+  label: string;
+  value: ReactNode;
+  unit?: string;
 }
 
 export interface MetrologySpecListProps {
-  items: readonly MetrologySpecItem[]
-  columns?: 2 | 3
-  className?: string
+  items: readonly MetrologySpecItem[];
+  columns?: 2 | 3;
+  className?: string;
 }
 
 export function MetrologySpecList({
@@ -35,10 +35,7 @@ export function MetrologySpecList({
       )}
     >
       {items.map((item) => (
-        <div
-          key={item.label}
-          className="flex items-baseline justify-between gap-2"
-        >
+        <div key={item.label} className="flex items-baseline justify-between gap-2">
           <dt className="text-ink-muted">{item.label}</dt>
           <dd className="text-right text-ink-primary">
             {item.value}
@@ -49,7 +46,7 @@ export function MetrologySpecList({
         </div>
       ))}
     </dl>
-  )
+  );
 }
 
 /**
@@ -60,15 +57,15 @@ export function MetrologySpecList({
  * `FootingStudioModal`, and `DynamicsLensModal`.
  */
 export interface MetrologyStat {
-  label: string
-  value: ReactNode
-  unit?: string
+  label: string;
+  value: ReactNode;
+  unit?: string;
 }
 
 export interface MetrologyStatGridProps {
-  stats: readonly MetrologyStat[]
-  columns?: 2 | 3 | 4
-  className?: string
+  stats: readonly MetrologyStat[];
+  columns?: 2 | 3 | 4;
+  className?: string;
 }
 
 export function MetrologyStatGrid({
@@ -80,19 +77,12 @@ export function MetrologyStatGrid({
     <div
       className={cn(
         "font-data grid gap-2 text-[11px] [font-variant-numeric:tabular-nums]",
-        columns === 2
-          ? "grid-cols-2"
-          : columns === 3
-            ? "grid-cols-3"
-            : "grid-cols-4",
+        columns === 2 ? "grid-cols-2" : columns === 3 ? "grid-cols-3" : "grid-cols-4",
         className,
       )}
     >
       {stats.map((stat) => (
-        <div
-          key={stat.label}
-          className="rounded-panel border border-hairline bg-panel px-2 py-1.5"
-        >
+        <div key={stat.label} className="rounded-panel border border-hairline bg-panel px-2 py-1.5">
           <p className="text-[10px] text-ink-muted">{stat.label}</p>
           <p className="text-right text-[11px] text-ink-primary">
             {stat.value}
@@ -103,5 +93,5 @@ export function MetrologyStatGrid({
         </div>
       ))}
     </div>
-  )
+  );
 }

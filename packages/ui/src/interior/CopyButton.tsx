@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { motion, useReducedMotion } from "motion/react"
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 
 /**
  * CopyButton (interior.dev, "Copy to tick, width locked, reverts after 2s"):
@@ -9,57 +9,46 @@ import { motion, useReducedMotion } from "motion/react"
  * border, emerald tick.
  */
 
-const CELL = {
-  type: "spring",
-  stiffness: 520,
-  damping: 34,
-  mass: 0.45,
-} as const
-const CROSSFADE = {
-  type: "spring",
-  stiffness: 260,
-  damping: 34,
-  mass: 0.8,
-} as const
-const DRAW = { duration: 0.26, ease: [0.22, 1, 0.36, 1] } as const
-const INSTANT = { duration: 0 } as const
+const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
+const DRAW = { duration: 0.26, ease: [0.22, 1, 0.36, 1] } as const;
+const INSTANT = { duration: 0 } as const;
 
-export type CopyStatus = "idle" | "copied" | "error"
+export type CopyStatus = "idle" | "copied" | "error";
 
 export type UseCopyToClipboardOptions = {
-  timeout?: number
-  onCopy?: (value: string) => void
-  onError?: (reason: unknown) => void
-}
+  timeout?: number;
+  onCopy?: (value: string) => void;
+  onError?: (reason: unknown) => void;
+};
 
 function writeFallback(text: string): boolean {
-  const area = document.createElement("textarea")
-  area.value = text
-  area.setAttribute("readonly", "")
-  area.style.position = "fixed"
-  area.style.top = "0"
-  area.style.left = "0"
-  area.style.opacity = "0"
-  document.body.appendChild(area)
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.top = "0";
+  area.style.left = "0";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
 
-  const selection = document.getSelection()
-  const previous =
-    selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null
+  const selection = document.getSelection();
+  const previous = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
 
-  area.select()
-  let ok = false
+  area.select();
+  let ok = false;
   try {
-    ok = document.execCommand("copy")
+    ok = document.execCommand("copy");
   } catch {
-    ok = false
+    ok = false;
   }
 
-  document.body.removeChild(area)
+  document.body.removeChild(area);
   if (selection && previous) {
-    selection.removeAllRanges()
-    selection.addRange(previous)
+    selection.removeAllRanges();
+    selection.addRange(previous);
   }
-  return ok
+  return ok;
 }
 
 export function useCopyToClipboard({
@@ -67,83 +56,83 @@ export function useCopyToClipboard({
   onCopy,
   onError,
 }: UseCopyToClipboardOptions = {}) {
-  const [status, setStatus] = useState<CopyStatus>("idle")
-  const [ticket, setTicket] = useState(0)
+  const [status, setStatus] = useState<CopyStatus>("idle");
+  const [ticket, setTicket] = useState(0);
 
-  const mounted = useRef(true)
-  const copied = useRef(onCopy)
-  copied.current = onCopy
-  const failed = useRef(onError)
-  failed.current = onError
+  const mounted = useRef(true);
+  const copied = useRef(onCopy);
+  copied.current = onCopy;
+  const failed = useRef(onError);
+  failed.current = onError;
 
   useEffect(() => {
-    mounted.current = true
+    mounted.current = true;
     return () => {
-      mounted.current = false
-    }
-  }, [])
+      mounted.current = false;
+    };
+  }, []);
 
   const reset = useCallback(() => {
-    setStatus("idle")
-    setTicket(0)
-  }, [])
+    setStatus("idle");
+    setTicket(0);
+  }, []);
 
   const copy = useCallback(async (text: string) => {
-    if (!text) return false
+    if (!text) return false;
 
-    let ok = false
-    let reason: unknown = null
+    let ok = false;
+    let reason: unknown = null;
 
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text)
-        ok = true
+        await navigator.clipboard.writeText(text);
+        ok = true;
       } else {
-        ok = writeFallback(text)
+        ok = writeFallback(text);
       }
     } catch (error) {
-      reason = error
+      reason = error;
       try {
-        ok = writeFallback(text)
+        ok = writeFallback(text);
       } catch {
-        ok = false
+        ok = false;
       }
     }
 
-    if (!mounted.current) return ok
+    if (!mounted.current) return ok;
 
-    setStatus(ok ? "copied" : "error")
-    setTicket((t) => t + 1)
+    setStatus(ok ? "copied" : "error");
+    setTicket((t) => t + 1);
 
-    if (ok) copied.current?.(text)
-    else failed.current?.(reason)
+    if (ok) copied.current?.(text);
+    else failed.current?.(reason);
 
-    return ok
-  }, [])
+    return ok;
+  }, []);
 
   useEffect(() => {
-    if (ticket === 0 || status === "idle") return
-    const id = setTimeout(() => setStatus("idle"), timeout)
-    return () => clearTimeout(id)
-  }, [ticket, status, timeout])
+    if (ticket === 0 || status === "idle") return;
+    const id = setTimeout(() => setStatus("idle"), timeout);
+    return () => clearTimeout(id);
+  }, [ticket, status, timeout]);
 
-  return { copy, reset, status, copied: status === "copied" }
+  return { copy, reset, status, copied: status === "copied" };
 }
 
 export type CopyButtonProps = {
-  value: string
-  label?: string
-  copiedLabel?: string
-  errorLabel?: string
-  timeout?: number
-  onCopy?: (value: string) => void
-  onError?: (reason: unknown) => void
-  disabled?: boolean
-  className?: string
-  testId?: string
+  value: string;
+  label?: string;
+  copiedLabel?: string;
+  errorLabel?: string;
+  timeout?: number;
+  onCopy?: (value: string) => void;
+  onError?: (reason: unknown) => void;
+  disabled?: boolean;
+  className?: string;
+  testId?: string;
   /** Icon-only pill (no label) for tight rows like the TSV table headers. */
-  iconOnly?: boolean
-}
+  iconOnly?: boolean;
+};
 
 export function CopyButton({
   value,
@@ -158,17 +147,17 @@ export function CopyButton({
   testId,
   iconOnly = false,
 }: CopyButtonProps): React.ReactElement {
-  const { copy, status } = useCopyToClipboard({ timeout, onCopy, onError })
-  const reduced = useReducedMotion()
+  const { copy, status } = useCopyToClipboard({ timeout, onCopy, onError });
+  const reduced = useReducedMotion();
 
-  const fade = reduced ? INSTANT : CROSSFADE
-  const draw = reduced ? INSTANT : DRAW
+  const fade = reduced ? INSTANT : CROSSFADE;
+  const draw = reduced ? INSTANT : DRAW;
 
   const labels: Array<[CopyStatus, string]> = [
     ["idle", label],
     ["copied", copiedLabel ?? "Copié"],
     ["error", errorLabel ?? "Échec"],
-  ]
+  ];
 
   return (
     <motion.button
@@ -177,7 +166,7 @@ export function CopyButton({
       data-testid={testId}
       aria-label={label}
       onClick={() => {
-        void copy(value)
+        void copy(value);
       }}
       whileTap={disabled || reduced ? undefined : { y: 1 }}
       transition={CELL}
@@ -275,5 +264,5 @@ export function CopyButton({
             : ""}
       </span>
     </motion.button>
-  )
+  );
 }

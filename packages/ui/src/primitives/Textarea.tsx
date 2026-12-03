@@ -1,12 +1,9 @@
-import type { JSX } from "react"
+import type { JSX } from "react";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** Multiline input sharing the control chrome of `Input`. */
-export function Textarea({
-  className,
-  ...props
-}: JSX.IntrinsicElements["textarea"]) {
+export function Textarea({ className, ...props }: JSX.IntrinsicElements["textarea"]) {
   return (
     <textarea
       className={cn(
@@ -15,5 +12,5 @@ export function Textarea({
       )}
       {...props}
     />
-  )
+  );
 }

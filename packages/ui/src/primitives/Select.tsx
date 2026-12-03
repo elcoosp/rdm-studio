@@ -1,17 +1,13 @@
-import { Select as SelectPrimitive } from "@base-ui/react/select"
-import { Check, ChevronDown } from "lucide-react"
+import { Select as SelectPrimitive } from "@base-ui/react/select";
+import { Check, ChevronDown } from "lucide-react";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** Closed single-line select (Base UI, DESIGN.md §4): 30px trigger. */
-export const SelectRoot = SelectPrimitive.Root
-export const SelectValue = SelectPrimitive.Value
+export const SelectRoot = SelectPrimitive.Root;
+export const SelectValue = SelectPrimitive.Value;
 
-export function SelectTrigger({
-  className,
-  children,
-  ...props
-}: SelectPrimitive.Trigger.Props) {
+export function SelectTrigger({ className, children, ...props }: SelectPrimitive.Trigger.Props) {
   return (
     <SelectPrimitive.Trigger
       className={cn(
@@ -25,14 +21,10 @@ export function SelectTrigger({
         <ChevronDown size={12} strokeWidth={1.5} aria-hidden />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
-  )
+  );
 }
 
-export function SelectContent({
-  className,
-  children,
-  ...props
-}: SelectPrimitive.Popup.Props) {
+export function SelectContent({ className, children, ...props }: SelectPrimitive.Popup.Props) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner sideOffset={4} className="z-50">
@@ -47,14 +39,10 @@ export function SelectContent({
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
-  )
+  );
 }
 
-export function SelectItem({
-  className,
-  children,
-  ...props
-}: SelectPrimitive.Item.Props) {
+export function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
   return (
     <SelectPrimitive.Item
       className={cn(
@@ -63,12 +51,10 @@ export function SelectItem({
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex-1">
-        {children}
-      </SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemText className="flex-1">{children}</SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator className="text-[11px] text-accent">
         <Check size={12} strokeWidth={1.5} aria-hidden />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
-  )
+  );
 }

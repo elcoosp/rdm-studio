@@ -470,7 +470,7 @@ export const TEST_IDS = {
   whyNodeCheck: "why-node-check",
   whyNodeClause: "why-node-clause",
   whyNodeFormula: "why-node-formula",
-} as const
+} as const;
 
-export type TestIdKey = keyof typeof TEST_IDS
-export type TestId = typeof TEST_IDS[TestIdKey]
+export type TestIdKey = keyof typeof TEST_IDS;
+export type TestId = (typeof TEST_IDS)[TestIdKey];

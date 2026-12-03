@@ -1,6 +1,6 @@
-import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
+import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** Themed scroll surface replacing raw `overflow-auto` panes. */
 export function ScrollArea({
@@ -10,10 +10,7 @@ export function ScrollArea({
   ...props
 }: ScrollAreaPrimitive.Root.Props & { viewportClassName?: string }) {
   return (
-    <ScrollAreaPrimitive.Root
-      className={cn("overflow-hidden", className)}
-      {...props}
-    >
+    <ScrollAreaPrimitive.Root className={cn("overflow-hidden", className)} {...props}>
       <ScrollAreaPrimitive.Viewport
         className={cn("h-full w-full overscroll-contain", viewportClassName)}
       >
@@ -23,5 +20,5 @@ export function ScrollArea({
         <ScrollAreaPrimitive.Thumb className="rounded-full border-hairline bg-border-subtle" />
       </ScrollAreaPrimitive.Scrollbar>
     </ScrollAreaPrimitive.Root>
-  )
+  );
 }

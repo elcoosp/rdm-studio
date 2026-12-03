@@ -1,14 +1,8 @@
-import {
-  Component,
-  useEffect,
-  useState,
-  type ErrorInfo,
-  type ReactNode,
-} from "react"
-import { createPortal } from "react-dom"
+import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
-import { cn } from "../lib/cn"
-import { Button } from "../primitives/Button"
+import { cn } from "../lib/cn";
+import { Button } from "../primitives/Button";
 
 // ── M19 design sync — the 8 flexible composed components ─────────────────
 // The studio surfaces (18 modals, 5 studio routes, panels) were measured
@@ -23,21 +17,21 @@ import { Button } from "../primitives/Button"
  * the canonical radius/spacing scale; `size="full"` covers the sheet.
  */
 export interface StudioModalProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  title: string
-  subtitle?: string
-  icon?: ReactNode
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  subtitle?: string;
+  icon?: ReactNode;
   /** Normative reference badge (`EN 1993-1-1 §6.2.5`). */
-  normBadge?: string
-  size?: "sm" | "md" | "lg" | "xl" | "full"
-  headerExtra?: ReactNode
-  footerLeft?: ReactNode
-  footerRight?: ReactNode
-  bodyClassName?: string
-  closeTestId?: string
-  testId?: string
-  children: ReactNode
+  normBadge?: string;
+  size?: "sm" | "md" | "lg" | "xl" | "full";
+  headerExtra?: ReactNode;
+  footerLeft?: ReactNode;
+  footerRight?: ReactNode;
+  bodyClassName?: string;
+  closeTestId?: string;
+  testId?: string;
+  children: ReactNode;
 }
 
 const modalSizes = {
@@ -46,27 +40,23 @@ const modalSizes = {
   lg: "max-w-4xl rounded-lg",
   xl: "max-w-6xl rounded-lg",
   full: "h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] rounded-lg",
-}
+};
 
-class ModalErrorBoundary extends Component<{
-  children: ReactNode
-  onClose: () => void
-}, { error: Error | null }> {
-  state: { error: Error | null } = { error: null }
+class ModalErrorBoundary extends Component<
+  { children: ReactNode; onClose: () => void },
+  { error: Error | null }
+> {
+  override state: { error: Error | null } = { error: null };
 
   static getDerivedStateFromError(error: Error): { error: Error } {
-    return { error }
+    return { error };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error(
-      "[StudioModal] isolated render error:",
-      error,
-      info.componentStack,
-    )
+  override componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error("[StudioModal] isolated render error:", error, info.componentStack);
   }
 
-  render(): ReactNode {
+  override render(): ReactNode {
     if (this.state.error !== null) {
       return (
         <div
@@ -80,8 +70,7 @@ class ModalErrorBoundary extends Component<{
             {this.state.error.message}
           </p>
           <p className="max-w-md text-[12px] text-ink-secondary">
-            Votre modèle et l&apos;atelier derrière restent intacts et
-            sauvegardés en local.
+            Votre modèle et l&apos;atelier derrière restent intacts et sauvegardés en local.
           </p>
           <div className="mt-1 flex items-center gap-2">
             <Button
@@ -92,19 +81,14 @@ class ModalErrorBoundary extends Component<{
             >
               Réessayer
             </Button>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={this.props.onClose}
-            >
+            <Button type="button" variant="primary" size="sm" onClick={this.props.onClose}>
               Fermer l&apos;outil
             </Button>
           </div>
         </div>
-      )
+      );
     }
-    return this.props.children
+    return this.props.children;
   }
 }
 
@@ -125,15 +109,15 @@ export function StudioModal({
   children,
 }: StudioModalProps) {
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
     const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onOpenChange(false)
-    }
-    window.addEventListener("keydown", handler)
-    return () => window.removeEventListener("keydown", handler)
-  }, [open, onOpenChange])
+      if (event.key === "Escape") onOpenChange(false);
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, onOpenChange]);
   if (!open || typeof document === "undefined") {
-    return null
+    return null;
   }
   return createPortal(
     <div
@@ -141,7 +125,7 @@ export function StudioModal({
       role="presentation"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
-          onOpenChange(false)
+          onOpenChange(false);
         }
       }}
     >
@@ -193,15 +177,8 @@ export function StudioModal({
             </svg>
           </Button>
         </header>
-        <div
-          className={cn(
-            "min-h-0 flex-1 overflow-y-auto px-5 py-4",
-            bodyClassName,
-          )}
-        >
-          <ModalErrorBoundary onClose={() => onOpenChange(false)}>
-            {children}
-          </ModalErrorBoundary>
+        <div className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", bodyClassName)}>
+          <ModalErrorBoundary onClose={() => onOpenChange(false)}>{children}</ModalErrorBoundary>
         </div>
         {(footerLeft !== undefined || footerRight !== undefined) && (
           <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-hairline bg-panel-subtle/60 px-5 py-3">
@@ -212,11 +189,11 @@ export function StudioModal({
       </div>
     </div>,
     document.body,
-  )
+  );
 }
 
 /** Surface tones (DESIGN.md §2 daylight surfaces + status tones). */
-export type SurfaceTone = "panel" | "canvas" | "subtle" | "accent" | "pass" | "warn" | "fail"
+export type SurfaceTone = "panel" | "canvas" | "subtle" | "accent" | "pass" | "warn" | "fail";
 
 const surfaceTones: Record<SurfaceTone, string> = {
   panel: "bg-panel border-hairline",
@@ -226,14 +203,14 @@ const surfaceTones: Record<SurfaceTone, string> = {
   pass: "bg-pass-bg border-pass-border",
   warn: "bg-warn-bg border-warn-border",
   fail: "bg-fail-bg border-fail-border",
-}
+};
 
 const surfacePaddings = {
   none: "",
   xs: "p-2",
   sm: "p-3",
   md: "p-4",
-}
+};
 
 /** The metrology surface panel: one tone + padding + radius step for the
  * 297 measured `border-hairline` card duplications. */
@@ -245,12 +222,12 @@ export function SurfacePanel({
   testId,
   children,
 }: {
-  tone?: SurfaceTone
-  padding?: "none" | "xs" | "sm" | "md"
-  radius?: "sm" | "md" | "lg"
-  className?: string
-  testId?: string
-  children: ReactNode
+  tone?: SurfaceTone;
+  padding?: "none" | "xs" | "sm" | "md";
+  radius?: "sm" | "md" | "lg";
+  className?: string;
+  testId?: string;
+  children: ReactNode;
 }) {
   return (
     <section
@@ -267,24 +244,24 @@ export function SurfacePanel({
     >
       {children}
     </section>
-  )
+  );
 }
 
 /** KPI value tone (neutral measurement, pass/warn/fail verdict). */
-export type KpiTone = "neutral" | "pass" | "warn" | "fail"
+export type KpiTone = "neutral" | "pass" | "warn" | "fail";
 
 const kpiTones: Record<KpiTone, string> = {
   neutral: "text-ink-primary",
   pass: "text-pass-text",
   warn: "text-warn-text",
   fail: "text-fail-text",
-}
+};
 
 function formatKpiValue(value: number, precision: number): string {
   return value.toLocaleString("fr-FR", {
     minimumFractionDigits: precision,
     maximumFractionDigits: precision,
-  })
+  });
 }
 
 /** One KPI tile: label + tabular-numeral value + optional unit. */
@@ -297,13 +274,13 @@ export function KpiTile({
   compact = false,
   testId,
 }: {
-  label: string
-  value: number
-  unit?: string
-  tone?: KpiTone
-  precision?: number
-  compact?: boolean
-  testId?: string
+  label: string;
+  value: number;
+  unit?: string;
+  tone?: KpiTone;
+  precision?: number;
+  compact?: boolean;
+  testId?: string;
 }) {
   return (
     <div
@@ -314,9 +291,7 @@ export function KpiTile({
         "rounded-sm",
       )}
     >
-      <div className="text-caption uppercase tracking-wide text-ink-muted">
-        {label}
-      </div>
+      <div className="text-caption uppercase tracking-wide text-ink-muted">{label}</div>
       <div
         className={cn(
           "font-data tabular-nums leading-tight",
@@ -325,12 +300,10 @@ export function KpiTile({
         )}
       >
         {formatKpiValue(value, precision)}
-        {unit !== undefined && (
-          <span className="ml-1 text-caption text-ink-muted">{unit}</span>
-        )}
+        {unit !== undefined && <span className="ml-1 text-caption text-ink-muted">{unit}</span>}
       </div>
     </div>
-  )
+  );
 }
 
 /** A horizontal strip of KPI tiles (results headers, report summaries). */
@@ -340,27 +313,23 @@ export function KpiStrip({
   className,
 }: {
   items: {
-    label: string
-    value: number
-    unit?: string
-    tone?: KpiTone
-    precision?: number
-    testId?: string
-  }[]
-  compact?: boolean
-  className?: string
+    label: string;
+    value: number;
+    unit?: string;
+    tone?: KpiTone;
+    precision?: number;
+    testId?: string;
+  }[];
+  compact?: boolean;
+  className?: string;
 }) {
   return (
-    <div
-      className={cn("grid gap-2", className)}
-      role="group"
-      aria-label="Indicateurs"
-    >
+    <div className={cn("grid gap-2", className)} role="group" aria-label="Indicateurs">
       {items.map((item) => (
         <KpiTile key={item.label} compact={compact} {...item} />
       ))}
     </div>
-  )
+  );
 }
 
 /** Collapsible inspector section (title + badge + actions + body). */
@@ -372,14 +341,14 @@ export function InspectorSection({
   defaultOpen = true,
   children,
 }: {
-  title: string
-  badge?: ReactNode
-  actions?: ReactNode
-  collapsible?: boolean
-  defaultOpen?: boolean
-  children: ReactNode
+  title: string;
+  badge?: ReactNode;
+  actions?: ReactNode;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
+  children: ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen)
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <section className="border-b border-hairline last:border-b-0">
       <div className="flex items-center gap-2 px-3 py-2">
@@ -390,45 +359,35 @@ export function InspectorSection({
           className="flex min-w-0 flex-1 items-center gap-2 text-left"
           onClick={() => {
             if (collapsible) {
-              setOpen((v) => !v)
+              setOpen((v) => !v);
             }
           }}
         >
           {collapsible && (
             <svg
               viewBox="0 0 24 24"
-              className={cn(
-                "h-3.5 w-3.5 text-ink-muted transition-transform",
-                open && "rotate-90",
-              )}
+              className={cn("h-3.5 w-3.5 text-ink-muted transition-transform", open && "rotate-90")}
               aria-hidden="true"
             >
-              <path
-                d="M9 6l6 6-6 6"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                fill="none"
-              />
+              <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.5" fill="none" />
             </svg>
           )}
-          <span className="text-body font-semibold text-ink-primary">
-            {title}
-          </span>
+          <span className="text-body font-semibold text-ink-primary">{title}</span>
           {badge}
         </button>
         {actions}
       </div>
       {open && <div className="px-3 pb-3">{children}</div>}
     </section>
-  )
+  );
 }
 
 /** Preset chip item (label + optional value + shortcut). */
 export interface PresetChipItem {
-  id: string
-  label: string
-  value?: string
-  shortcut?: string
+  id: string;
+  label: string;
+  value?: string;
+  shortcut?: string;
 }
 
 /** The preset chip group (loads / combinations / spectra presets). */
@@ -440,12 +399,12 @@ export function PresetChipGroup({
   wrap = true,
   testId,
 }: {
-  items: PresetChipItem[]
-  value?: string
-  onSelect: (id: string) => void
-  size?: "xs" | "sm"
-  wrap?: boolean
-  testId?: string
+  items: PresetChipItem[];
+  value?: string;
+  onSelect: (id: string) => void;
+  size?: "xs" | "sm";
+  wrap?: boolean;
+  testId?: string;
 }) {
   return (
     <div
@@ -455,7 +414,7 @@ export function PresetChipGroup({
       className={cn("flex gap-1.5", wrap ? "flex-wrap" : "overflow-x-auto")}
     >
       {items.map((item) => {
-        const selected = value === item.id
+        const selected = value === item.id;
         return (
           <Button
             key={item.id}
@@ -463,23 +422,19 @@ export function PresetChipGroup({
             size={size === "xs" ? "xs" : "sm"}
             active={selected}
             aria-pressed={selected}
-            data-testid={
-              testId !== undefined ? `${testId}-${item.id}` : undefined
-            }
+            data-testid={testId !== undefined ? `${testId}-${item.id}` : undefined}
             onClick={() => onSelect(item.id)}
             shortcut={item.shortcut}
           >
             {item.label}
             {item.value !== undefined && (
-              <span className="font-data text-caption text-ink-muted">
-                {item.value}
-              </span>
+              <span className="font-data text-caption text-ink-muted">{item.value}</span>
             )}
           </Button>
-        )
+        );
       })}
     </div>
-  )
+  );
 }
 
 /** The SVG diagram frame: titled, legend-able, action-able container for
@@ -493,27 +448,21 @@ export function SvgDiagramFrame({
   testId,
   children,
 }: {
-  title?: string
-  subtitle?: string
-  legend?: ReactNode
-  actions?: ReactNode
-  minHeight?: number
-  testId?: string
-  children: ReactNode
+  title?: string;
+  subtitle?: string;
+  legend?: ReactNode;
+  actions?: ReactNode;
+  minHeight?: number;
+  testId?: string;
+  children: ReactNode;
 }) {
   return (
-    <figure
-      data-testid={testId}
-      className="border border-hairline bg-panel"
-      style={{ minHeight }}
-    >
+    <figure data-testid={testId} className="border border-hairline bg-panel" style={{ minHeight }}>
       {(title !== undefined || actions !== undefined) && (
         <figcaption className="flex items-center justify-between gap-2 border-b border-hairline px-3 py-2">
           <div className="min-w-0">
             {title !== undefined && (
-              <div className="text-body-sm font-semibold text-ink-primary">
-                {title}
-              </div>
+              <div className="text-body-sm font-semibold text-ink-primary">{title}</div>
             )}
             {subtitle !== undefined && (
               <div className="text-caption text-ink-muted">{subtitle}</div>
@@ -529,21 +478,16 @@ export function SvgDiagramFrame({
         </div>
       )}
     </figure>
-  )
+  );
 }
 
 /** Export formats (the download buttons of results / report). */
-export type ExportFormat = "pdf" | "json" | "csv" | "dxf" | "bim" | "html"
+export type ExportFormat = "pdf" | "json" | "csv" | "dxf" | "bim" | "html";
 
 const exportIcons: Record<ExportFormat, ReactNode> = {
   pdf: (
     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-      <path
-        d="M7 3h7l4 4v14H7z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        fill="none"
-      />
+      <path d="M7 3h7l4 4v14H7z" stroke="currentColor" strokeWidth="1.5" fill="none" />
       <path d="M14 3v4h4" stroke="currentColor" strokeWidth="1.5" fill="none" />
     </svg>
   ),
@@ -559,11 +503,7 @@ const exportIcons: Record<ExportFormat, ReactNode> = {
   ),
   csv: (
     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-      <path
-        d="M4 6h16M4 12h16M4 18h16"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
+      <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   ),
   dxf: (
@@ -582,31 +522,16 @@ const exportIcons: Record<ExportFormat, ReactNode> = {
   ),
   bim: (
     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-      <path
-        d="M3 10l9-6 9 6-9 6z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        fill="none"
-      />
-      <path
-        d="M7 12v5l5 3 5-3v-5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        fill="none"
-      />
+      <path d="M3 10l9-6 9 6-9 6z" stroke="currentColor" strokeWidth="1.5" fill="none" />
+      <path d="M7 12v5l5 3 5-3v-5" stroke="currentColor" strokeWidth="1.5" fill="none" />
     </svg>
   ),
   html: (
     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-      <path
-        d="M8 8l-4 4 4 4M16 8l4 4-4 4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        fill="none"
-      />
+      <path d="M8 8l-4 4 4 4M16 8l4 4-4 4" stroke="currentColor" strokeWidth="1.5" fill="none" />
     </svg>
   ),
-}
+};
 
 /** The export action button (format icon + label + loading state). */
 export function ExportActionButton({
@@ -617,12 +542,12 @@ export function ExportActionButton({
   disabled = false,
   testId,
 }: {
-  format: ExportFormat
-  label: string
-  onClick: () => void
-  loading?: boolean
-  disabled?: boolean
-  testId?: string
+  format: ExportFormat;
+  label: string;
+  onClick: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+  testId?: string;
 }) {
   return (
     <Button
@@ -636,5 +561,5 @@ export function ExportActionButton({
     >
       {label}
     </Button>
-  )
+  );
 }

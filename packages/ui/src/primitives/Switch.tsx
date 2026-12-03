@@ -1,6 +1,6 @@
-import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
+import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** Settings switch (Base UI): hairline track, cobalt when on. */
 export function Switch({ className, ...props }: SwitchPrimitive.Root.Props) {
@@ -14,5 +14,5 @@ export function Switch({ className, ...props }: SwitchPrimitive.Root.Props) {
     >
       <SwitchPrimitive.Thumb className="size-3 rounded-full border-hairline bg-panel shadow-none transition-transform data-[checked]:translate-x-3.5" />
     </SwitchPrimitive.Root>
-  )
+  );
 }

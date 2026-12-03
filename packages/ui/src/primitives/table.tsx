@@ -1,5 +1,5 @@
-import type { ComponentProps } from "react"
-import { cn } from "../lib/cn"
+import type { ComponentProps } from "react";
+import { cn } from "../lib/cn";
 
 /** shadcn/ui Table primitives (tabular figures via .font-data on cells). */
 export function Table({ className, ...props }: ComponentProps<"table">) {
@@ -9,7 +9,7 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
       data-slot="table"
       {...props}
     />
-  )
+  );
 }
 
 export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
@@ -21,23 +21,23 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
       )}
       {...props}
     />
-  )
+  );
 }
 
 export function TableBody({ className, ...props }: ComponentProps<"tbody">) {
-  return <tbody className={cn("font-data", className)} {...props} />
+  return <tbody className={cn("font-data", className)} {...props} />;
 }
 
 export function TableRow({ className, ...props }: ComponentProps<"tr">) {
-  return <tr className={cn("border-t border-hairline", className)} {...props} />
+  return <tr className={cn("border-t border-hairline", className)} {...props} />;
 }
 
 export function TableHead({ className, ...props }: ComponentProps<"th">) {
-  return <th className={cn("py-1 font-normal", className)} {...props} />
+  return <th className={cn("py-1 font-normal", className)} {...props} />;
 }
 
 export function TableCell({ className, ...props }: ComponentProps<"td">) {
-  return <td className={cn("py-1 pr-2 align-middle", className)} {...props} />
+  return <td className={cn("py-1 pr-2 align-middle", className)} {...props} />;
 }
 
 /** Shared Swiss Metrology sticky header & footer primitives for all listings. */
@@ -53,13 +53,10 @@ export function ListingTableHead({
       )}
       {...props}
     />
-  )
+  );
 }
 
-export function ListingTh({
-  className,
-  ...props
-}: React.ThHTMLAttributes<HTMLTableCellElement>) {
+export function ListingTh({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
       className={cn(
@@ -68,7 +65,7 @@ export function ListingTh({
       )}
       {...props}
     />
-  )
+  );
 }
 
 export function ListingTfoot({
@@ -83,5 +80,5 @@ export function ListingTfoot({
       )}
       {...props}
     />
-  )
+  );
 }

@@ -11,6 +11,19 @@ use rdm_model::{MaterialProperties, SectionProperties};
 
 use crate::Ec3Error;
 
+/// Extracted normative/numerical constant (`0.2`).
+const R2_0_2: f64 = 0.2;
+/// Extracted normative/numerical constant (`0.4`).
+const R2_0_4: f64 = 0.4;
+/// Extracted normative/numerical constant (`0.75`).
+const R2_0_75: f64 = 0.75;
+/// Extracted normative/numerical constant (`0.8`).
+const R2_0_8: f64 = 0.8;
+/// Extracted normative/numerical constant (`1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Extracted normative/numerical constant (`4.0`).
+const R2_4_0: f64 = 4.0;
+
 /// Inputs of the §6.3.2.2 general-method check for one bending segment.
 #[derive(Debug, Clone)]
 pub struct LtbInput<'a> {
@@ -140,7 +153,7 @@ pub fn mcr_closed_form(input: &LtbInput<'_>) -> Result<f64, Ec3Error> {
     on = "2026-12-03"
 )]
 pub fn chi_lt_general(lambda_lt: f64, alpha_lt: f64) -> f64 {
-    let phi = 0.5 * (1.0 + alpha_lt * (lambda_lt - 0.2) + lambda_lt * lambda_lt);
+    let phi = 0.5 * (1.0 + alpha_lt * (lambda_lt - R2_0_2) + lambda_lt * lambda_lt);
     let disc = (phi * phi - lambda_lt * lambda_lt).max(0.0);
     let chi = (1.0 / (phi + disc.sqrt())).min(1.0);
     // EN 1993-1-1 §6.3.2.3(1) upper bound chi_LT <= 1 / lambda_LT^2.
@@ -163,8 +176,8 @@ pub fn chi_lt_general(lambda_lt: f64, alpha_lt: f64) -> f64 {
     on = "2026-12-03"
 )]
 pub fn chi_lt_special(lambda_lt: f64, alpha_lt: f64, fz: f64) -> f64 {
-    let beta = 0.75;
-    let lambda_lt0 = 0.4;
+    let beta = R2_0_75;
+    let lambda_lt0 = R2_0_4;
     let phi = 0.5 * (1.0 + alpha_lt * (lambda_lt - lambda_lt0) + beta * lambda_lt * lambda_lt);
     let disc = (phi * phi - beta * lambda_lt * lambda_lt).max(0.0);
     let mut chi0 = (1.0 / (phi + disc.sqrt())).min(1.0);
@@ -191,7 +204,7 @@ pub fn chi_lt_special(lambda_lt: f64, alpha_lt: f64, fz: f64) -> f64 {
     on = "2026-12-03"
 )]
 pub fn fz_correction(kc: f64, lambda_lt: f64) -> f64 {
-    (1.0 - 0.5 * (1.0 - kc) * (1.0 - 2.0 * (lambda_lt - 0.8).powi(2))).min(1.0)
+    (1.0 - 0.5 * (1.0 - kc) * (1.0 - 2.0 * (lambda_lt - R2_0_8).powi(2))).min(1.0)
 }
 
 /// Runs the complete LTB verification (general or special method).
@@ -335,9 +348,9 @@ pub fn purlin_torsional_restraint(
     let c_theta_req = m_pl_k * m_pl_k / e_iz * k_theta * k_u;
     // (BB.4): the continuum, connection and distortion stiffnesses add in
     // series; the distortion term is neglected for usual rolled profiles.
-    let c_theta_k = 1.0 / (1.0 / c_theta_r.max(1e-9) + 1.0 / c_theta_c.max(1e-9));
+    let c_theta_k = 1.0 / (1.0 / c_theta_r.max(R2_1E_9) + 1.0 / c_theta_c.max(R2_1E_9));
     // Engineering heuristic: segment effective length shrinks with rotational stiffness surplus (clamped [1, 4]).
-    let surplus = (c_theta_k / c_theta_req).clamp(1.0, 4.0);
+    let surplus = (c_theta_k / c_theta_req).clamp(1.0, R2_4_0);
     let l_cr = l_cr_raw / surplus;
     Ok(RestraintReport {
         l_cr_raw,

@@ -1,17 +1,13 @@
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** Centered modal (Base UI): 8px radius, soft overlay shadow. */
-export const DialogRoot = DialogPrimitive.Root
-export const DialogTrigger = DialogPrimitive.Trigger
-export const DialogClose = DialogPrimitive.Close
+export const DialogRoot = DialogPrimitive.Root;
+export const DialogTrigger = DialogPrimitive.Trigger;
+export const DialogClose = DialogPrimitive.Close;
 
-export function DialogContent({
-  className,
-  children,
-  ...props
-}: DialogPrimitive.Popup.Props) {
+export function DialogContent({ className, children, ...props }: DialogPrimitive.Popup.Props) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-ink-primary/25" />
@@ -27,36 +23,27 @@ export function DialogContent({
         {children}
       </DialogPrimitive.Popup>
     </DialogPrimitive.Portal>
-  )
+  );
 }
 
-export function DialogHeader({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mb-2", className)} {...props} />
+export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("mb-2", className)} {...props} />;
 }
 
-export function DialogTitle({
-  className,
-  ...props
-}: DialogPrimitive.Title.Props) {
+export function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       className={cn("text-[15px] font-semibold text-ink-primary", className)}
       {...props}
     />
-  )
+  );
 }
 
-export function DialogDescription({
-  className,
-  ...props
-}: DialogPrimitive.Description.Props) {
+export function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
   return (
     <DialogPrimitive.Description
       className={cn("mt-0.5 text-[12px] text-ink-secondary", className)}
       {...props}
     />
-  )
+  );
 }

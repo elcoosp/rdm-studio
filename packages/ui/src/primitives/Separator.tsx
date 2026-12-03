@@ -1,6 +1,6 @@
-import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
+import { Separator as SeparatorPrimitive } from "@base-ui/react/separator";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** Hairline separator (`#E2E8F0`), horizontal by default (DESIGN.md §2). */
 export function Separator({
@@ -18,5 +18,5 @@ export function Separator({
       )}
       {...props}
     />
-  )
+  );
 }

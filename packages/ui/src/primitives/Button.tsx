@@ -3,23 +3,22 @@ import type {
   ForwardRefExoticComponent,
   ReactNode,
   RefAttributes,
-} from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cn } from "../lib/cn"
-import { Kbd } from "./Kbd"
+} from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { cn } from "../lib/cn";
+import { Kbd } from "./Kbd";
 
-export interface ButtonProps
-  extendsButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger" | "subtle";
+  size?: "xs" | "sm" | "md" | "icon-xs" | "icon-sm" | "lg";
+  asChild?: boolean;
+  loading?: boolean;
   /** Toggle-style pressed state (MetrologyTable row actions, chip groups). */
+  active?: boolean;
   /** Keyboard shortcut hint rendered as a trailing `<Kbd>`. */
+  shortcut?: string;
   /** Leading icon slot (24px grid, inherits currentColor). */
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger" | "subtle"
-  size?: "xs" | "sm" | "md" | "icon-xs" | "icon-sm" | "lg"
-  asChild?: boolean
-  loading?: boolean
-  active?: boolean
-  shortcut?: string
-  leadingIcon?: ReactNode
+  leadingIcon?: ReactNode;
 }
 
 const buttonVariants = {
@@ -39,7 +38,7 @@ const buttonVariants = {
   // Legacy alias kept for the v2 call sites.
   destructive:
     "bg-fail-bg text-fail-text border border-fail-border hover:bg-fail-border focus:ring-2 focus:ring-fail-border focus:ring-offset-2",
-}
+};
 
 const buttonSizes = {
   xs: "h-6 px-2 text-body-sm", // chip groups / table row actions
@@ -48,7 +47,7 @@ const buttonSizes = {
   lg: "h-9 px-4 text-body font-semibold", // primary CTAs
   "icon-xs": "h-6 w-6 p-0 text-body-sm", // square icon-only (dense toolbars)
   "icon-sm": "h-7 w-7 p-0 text-body-sm", // square icon-only (toolbars)
-}
+};
 
 export const Button = Object.assign(
   (({
@@ -72,7 +71,7 @@ export const Button = Object.assign(
       buttonSizes[size],
       active && "ring-2 ring-accent-ring bg-accent-tint text-accent",
       className,
-    )
+    );
     if (asChild) {
       // Radix Slot accepts EXACTLY ONE element child: rendering the loading
       // spinner as a sibling (`{loading && <svg />}{children}`) makes
@@ -80,15 +79,10 @@ export const Button = Object.assign(
       // its children"). asChild + loading therefore omits the spinner —
       // the single child keeps full control of its content.
       return (
-        <Slot
-          className={cls}
-          aria-disabled={disabled || loading}
-          aria-busy={loading}
-          {...props}
-        >
+        <Slot className={cls} aria-disabled={disabled || loading} aria-busy={loading} {...props}>
           {children}
         </Slot>
-      )
+      );
     }
     return (
       <button
@@ -109,13 +103,7 @@ export const Button = Object.assign(
             stroke="currentColor"
             aria-hidden="true"
           >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-            />
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" />
             <path
               className="opacity-75"
               fill="currentColor"
@@ -126,9 +114,9 @@ export const Button = Object.assign(
         {children}
         {shortcut !== undefined && <Kbd>{shortcut}</Kbd>}
       </button>
-    )
+    );
   }) as ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLButtonElement>>,
   {
     displayName: "Button",
   },
-)
+);

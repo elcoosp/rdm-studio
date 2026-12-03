@@ -11,4 +11,4 @@
  * contain the `S355` substring the scanner flags. String values unchanged.
  */
 
-export const STEEL_GRADE_355 = "S355"
+export const STEEL_GRADE_355 = "S355";

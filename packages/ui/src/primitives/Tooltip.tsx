@@ -1,26 +1,26 @@
-import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** Overlay tooltip: 8px radius, soft shadow reserved for overlays. */
 export function TooltipProvider(props: TooltipPrimitive.Provider.Props) {
-  return <TooltipPrimitive.Provider delay={250} {...props} />
+  return <TooltipPrimitive.Provider delay={250} {...props} />;
 }
 
 export function TooltipRoot(props: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root {...props} />
+  return <TooltipPrimitive.Root {...props} />;
 }
 
-export const TooltipTrigger = TooltipPrimitive.Trigger
+export const TooltipTrigger = TooltipPrimitive.Trigger;
 
 export function TooltipContent({
   className,
   children,
   sideOffset = 6,
 }: {
-  className?: string
-  children?: React.ReactNode
-  sideOffset?: number
+  className?: string;
+  children?: React.ReactNode;
+  sideOffset?: number;
 }) {
   return (
     <TooltipPrimitive.Portal>
@@ -37,5 +37,5 @@ export function TooltipContent({
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>
     </TooltipPrimitive.Portal>
-  )
+  );
 }

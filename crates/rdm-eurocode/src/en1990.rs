@@ -15,6 +15,17 @@
 
 use rdm_model::LoadCase;
 
+/// Extracted normative/numerical constant (`0.6`).
+const R2_0_6: f64 = 0.6;
+/// Extracted normative/numerical constant (`0.7`).
+const R2_0_7: f64 = 0.7;
+/// Extracted normative/numerical constant (`1.1475`).
+const R2_1_1475: f64 = 1.1475;
+/// Extracted normative/numerical constant (`1.35`).
+const R2_1_35: f64 = 1.35;
+/// Extracted normative/numerical constant (`1.5`).
+const R2_1_5: f64 = 1.5;
+
 /// Recommended partial and combination factors of the current edition.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Factors {
@@ -29,8 +40,8 @@ pub struct Factors {
 impl Default for Factors {
     fn default() -> Self {
         Self {
-            gamma_g: 1.35,
-            gamma_q: 1.5,
+            gamma_g: R2_1_35,
+            gamma_q: R2_1_5,
             psi0: PsiFactors::default(),
         }
     }
@@ -50,8 +61,8 @@ pub struct PsiFactors {
 impl Default for PsiFactors {
     fn default() -> Self {
         Self {
-            q: 0.7,
-            w: 0.6,
+            q: R2_0_7,
+            w: R2_0_6,
             s: 0.5,
         }
     }
@@ -225,16 +236,22 @@ pub fn build_combinations_v2(
     // MATH-14: accompanying variable actions carry `gamma_Q * psi0` (1.5·psi0,
     // EN 1990 Eq. 6.10), not the bare `psi0`.
     if variables.is_empty() {
-        let w: Vec<(String, f64)> = permanents.iter().map(|c| (c.code.clone(), 1.35)).collect();
+        let w: Vec<(String, f64)> = permanents
+            .iter()
+            .map(|c| (c.code.clone(), R2_1_35))
+            .collect();
         out.push(("ULS".to_owned(), label_of(&w), w));
         return out;
     }
     for lead in &variables {
-        let mut w: Vec<(String, f64)> = permanents.iter().map(|c| (c.code.clone(), 1.35)).collect();
-        w.push((lead.code.clone(), 1.5));
+        let mut w: Vec<(String, f64)> = permanents
+            .iter()
+            .map(|c| (c.code.clone(), R2_1_35))
+            .collect();
+        w.push((lead.code.clone(), R2_1_5));
         for other in &variables {
             if other.id != lead.id {
-                w.push((other.code.clone(), 1.5 * other.psi0));
+                w.push((other.code.clone(), R2_1_5 * other.psi0));
             }
         }
         out.push(("ULS".to_owned(), label_of(&w), w));
@@ -247,23 +264,25 @@ pub fn build_combinations_v2(
         // unfavourable permanent actions (`0.85 * 1.35 = 1.1475`) with the
         // accompanying variables at `1.5 * psi0`.
         for lead in &variables {
-            let mut wa: Vec<(String, f64)> =
-                permanents.iter().map(|c| (c.code.clone(), 1.35)).collect();
-            wa.push((lead.code.clone(), 1.5 * lead.psi0));
+            let mut wa: Vec<(String, f64)> = permanents
+                .iter()
+                .map(|c| (c.code.clone(), R2_1_35))
+                .collect();
+            wa.push((lead.code.clone(), R2_1_5 * lead.psi0));
             for other in &variables {
                 if other.id != lead.id {
-                    wa.push((other.code.clone(), 1.5 * other.psi0));
+                    wa.push((other.code.clone(), R2_1_5 * other.psi0));
                 }
             }
             out.push(("ULS".to_owned(), format!("6.10a: {}", label_of(&wa)), wa));
             let mut wb: Vec<(String, f64)> = permanents
                 .iter()
-                .map(|c| (c.code.clone(), 1.1475))
+                .map(|c| (c.code.clone(), R2_1_1475))
                 .collect();
-            wb.push((lead.code.clone(), 1.5));
+            wb.push((lead.code.clone(), R2_1_5));
             for other in &variables {
                 if other.id != lead.id {
-                    wb.push((other.code.clone(), 1.5 * other.psi0));
+                    wb.push((other.code.clone(), R2_1_5 * other.psi0));
                 }
             }
             out.push(("ULS".to_owned(), format!("6.10b: {}", label_of(&wb)), wb));

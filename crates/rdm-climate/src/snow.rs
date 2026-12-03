@@ -3,6 +3,55 @@
 //! coefficients `μ1(α)` / `μ2(α)` of Table 5.2 with the undrifted and
 //! drifted load arrangements of Figures 5.2 / 5.3.
 
+/// Extracted normative/numerical constant (`0.20`).
+const R2_0_20: f64 = 0.20;
+/// Extracted normative/numerical constant (`0.40`).
+const R2_0_40: f64 = 0.40;
+/// Extracted normative/numerical constant (`0.60`).
+const R2_0_60: f64 = 0.60;
+/// Extracted normative/numerical constant (`0.70`).
+const R2_0_70: f64 = 0.70;
+/// Extracted normative/numerical constant (`0.8`).
+const R2_0_8: f64 = 0.8;
+/// Extracted normative/numerical constant (`0.80`).
+const R2_0_80: f64 = 0.80;
+/// Extracted normative/numerical constant (`1000.0`).
+const R2_1000_0: f64 = 1000.0;
+/// Extracted normative/numerical constant (`100.0`).
+const R2_100_0: f64 = 100.0;
+/// Extracted normative/numerical constant (`10.0`).
+const R2_10_0: f64 = 10.0;
+/// Extracted normative/numerical constant (`1400.0`).
+const R2_1400_0: f64 = 1400.0;
+/// Extracted normative/numerical constant (`1.20`).
+const R2_1_20: f64 = 1.20;
+/// Extracted normative/numerical constant (`1.40`).
+const R2_1_40: f64 = 1.40;
+/// Extracted normative/numerical constant (`1.6`).
+const R2_1_6: f64 = 1.6;
+/// Extracted normative/numerical constant (`2000.0`).
+const R2_2000_0: f64 = 2000.0;
+/// Extracted normative/numerical constant (`200.0`).
+const R2_200_0: f64 = 200.0;
+/// Extracted normative/numerical constant (`2.60`).
+const R2_2_60: f64 = 2.60;
+/// Extracted normative/numerical constant (`30.0`).
+const R2_30_0: f64 = 30.0;
+/// Extracted normative/numerical constant (`450.0`).
+const R2_450_0: f64 = 450.0;
+/// Extracted normative/numerical constant (`500.0`).
+const R2_500_0: f64 = 500.0;
+/// Extracted normative/numerical constant (`550.0`).
+const R2_550_0: f64 = 550.0;
+/// Extracted normative/numerical constant (`5.20`).
+const R2_5_20: f64 = 5.20;
+/// Extracted normative/numerical constant (`60.0`).
+const R2_60_0: f64 = 60.0;
+/// Extracted normative/numerical constant (`650.0`).
+const R2_650_0: f64 = 650.0;
+/// Extracted normative/numerical constant (`900.0`).
+const R2_900_0: f64 = 900.0;
+
 /// Snow load shape coefficient `μ1(α)` of Table 5.2:
 /// `0.8` up to 30°, `0.8·(60−α)/30` up to 60°, `0` beyond.
 #[must_use]
@@ -13,10 +62,10 @@
     on = "2026-12-03"
 )]
 pub fn mu1(alpha_deg: f64) -> f64 {
-    if alpha_deg <= 30.0 {
-        0.8
-    } else if alpha_deg < 60.0 {
-        0.8 * (60.0 - alpha_deg) / 30.0
+    if alpha_deg <= R2_30_0 {
+        R2_0_8
+    } else if alpha_deg < R2_60_0 {
+        R2_0_8 * (R2_60_0 - alpha_deg) / R2_30_0
     } else {
         0.0
     }
@@ -33,10 +82,10 @@ pub fn mu1(alpha_deg: f64) -> f64 {
     on = "2026-12-03"
 )]
 pub fn mu2(alpha_deg: f64) -> f64 {
-    if alpha_deg <= 30.0 {
-        0.8 + 0.8 * alpha_deg / 30.0
-    } else if alpha_deg <= 60.0 {
-        1.6
+    if alpha_deg <= R2_30_0 {
+        R2_0_8 + R2_0_8 * alpha_deg / R2_30_0
+    } else if alpha_deg <= R2_60_0 {
+        R2_1_6
     } else {
         0.0
     }
@@ -55,11 +104,11 @@ pub fn mu2(alpha_deg: f64) -> f64 {
 )]
 pub fn zone_ground_snow_load(zone: &str) -> Option<f64> {
     match zone {
-        "A1" | "A2" => Some(450.0),
-        "B1" | "B2" => Some(550.0),
-        "C1" | "C2" => Some(650.0),
-        "D" => Some(900.0),
-        "E" => Some(1400.0),
+        "A1" | "A2" => Some(R2_450_0),
+        "B1" | "B2" => Some(R2_550_0),
+        "C1" | "C2" => Some(R2_650_0),
+        "D" => Some(R2_900_0),
+        "E" => Some(R2_1400_0),
         _ => None,
     }
 }
@@ -76,23 +125,23 @@ pub fn zone_ground_snow_load(zone: &str) -> Option<f64> {
 )]
 pub fn altitude_increment(zone: &str, altitude_m: f64) -> f64 {
     let a = altitude_m;
-    if a <= 200.0 {
+    if a <= R2_200_0 {
         return 0.0;
     }
     // (slope_200_500, base_500, slope_500_1000, base_1000, slope_1000_2000)
     let (s0, b1, s1, b2, s2) = if zone == "E" {
-        (0.40, 1.20, 0.80, 5.20, 1.40)
+        (R2_0_40, R2_1_20, R2_0_80, R2_5_20, R2_1_40)
     } else {
-        (0.20, 0.60, 0.40, 2.60, 0.70)
+        (R2_0_20, R2_0_60, R2_0_40, R2_2_60, R2_0_70)
     };
-    if a <= 500.0 {
-        s0 * (a - 200.0) / 100.0
-    } else if a <= 1000.0 {
-        b1 + s1 * (a - 500.0) / 100.0
-    } else if a <= 2000.0 {
-        b2 + s2 * (a - 1000.0) / 100.0
+    if a <= R2_500_0 {
+        s0 * (a - R2_200_0) / R2_100_0
+    } else if a <= R2_1000_0 {
+        b1 + s1 * (a - R2_500_0) / R2_100_0
+    } else if a <= R2_2000_0 {
+        b2 + s2 * (a - R2_1000_0) / R2_100_0
     } else {
-        b2 + s2 * 10.0
+        b2 + s2 * R2_10_0
     }
 }
 
@@ -108,7 +157,7 @@ pub fn altitude_increment(zone: &str, altitude_m: f64) -> f64 {
 pub fn ground_snow_load_with_altitude(zone: &str, altitude_m: Option<f64>) -> Option<f64> {
     let base = zone_ground_snow_load(zone)?;
     let ramp = altitude_m.map_or(0.0, |a| altitude_increment(zone, a));
-    Some(base + ramp * 1000.0)
+    Some(base + ramp * R2_1000_0)
 }
 
 /// Roof snow load `s = μi·Ce·Ct·sk` (§5.2(3)(5), Pa).

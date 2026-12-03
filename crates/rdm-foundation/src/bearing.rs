@@ -28,6 +28,23 @@
 use crate::error::DesignError;
 use serde::{Deserialize, Serialize};
 
+/// Extracted normative/numerical constant (`0.2`).
+const R2_0_2: f64 = 0.2;
+/// Extracted normative/numerical constant (`0.3`).
+const R2_0_3: f64 = 0.3;
+/// Extracted normative/numerical constant (`0.7`).
+const R2_0_7: f64 = 0.7;
+/// Extracted normative/numerical constant (`1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Extracted normative/numerical constant (`1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Extracted normative/numerical constant (`1.2`).
+const R2_1_2: f64 = 1.2;
+/// Extracted normative/numerical constant (`45.0`).
+const R2_45_0: f64 = 45.0;
+/// Extracted normative/numerical constant (`4.0`).
+const R2_4_0: f64 = 4.0;
+
 /// Partial factor on sliding resistance `gamma_R;h` (French NA value 1.1).
 pub const GAMMA_R_H_SLIDING: f64 = 1.1;
 
@@ -60,7 +77,7 @@ pub fn bearing_factors(phi_prime_deg: f64) -> Result<BearingFactors, DesignError
         });
     }
     let tan_phi = phi_prime_deg.to_radians().tan();
-    if phi_prime_deg < 1e-9 {
+    if phi_prime_deg < R2_1E_9 {
         return Ok(BearingFactors {
             nq: 1.0,
             nc: std::f64::consts::PI + 2.0,
@@ -68,7 +85,7 @@ pub fn bearing_factors(phi_prime_deg: f64) -> Result<BearingFactors, DesignError
         });
     }
     let nq = (std::f64::consts::PI * tan_phi).exp()
-        * (45.0 + phi_prime_deg / 2.0).to_radians().tan().powi(2);
+        * (R2_45_0 + phi_prime_deg / 2.0).to_radians().tan().powi(2);
     let nc = (nq - 1.0) / tan_phi;
     let ngamma = 2.0 * (nq - 1.0) * tan_phi;
     Ok(BearingFactors { nq, nc, ngamma })
@@ -104,16 +121,16 @@ pub fn drained_shape_factors(
     let b_min = b_prime_m.min(l_prime_m);
     let l_max = b_prime_m.max(l_prime_m);
     let sin_phi = phi_prime_deg.to_radians().sin();
-    let square = (l_max - b_min) <= 1e-9 * l_max.max(1.0);
+    let square = (l_max - b_min) <= R2_1E_9 * l_max.max(1.0);
     let sq = if square {
         1.0 + sin_phi
     } else {
         1.0 + (b_min / l_max) * sin_phi
     };
     let sgamma = if square {
-        0.7
+        R2_0_7
     } else {
-        1.0 - 0.3 * (b_min / l_max)
+        1.0 - R2_0_3 * (b_min / l_max)
     };
     let sc = (sq * nq - 1.0) / (nq - 1.0);
     DrainedShapeFactors { sc, sq, sgamma }
@@ -233,7 +250,7 @@ pub fn drained_bearing(input: DrainedInput) -> Result<DrainedBearing, DesignErro
         .clamp(0.0, std::f64::consts::FRAC_PI_2);
     let bq = (1.0 - alpha * tan_phi * tan_phi).max(0.0);
     let bgamma = bq;
-    let bc = if tan_phi < 1e-12 {
+    let bc = if tan_phi < R2_1E_12 {
         // phi' -> 0: the bc correction term vanishes.
         bq
     } else {
@@ -241,7 +258,7 @@ pub fn drained_bearing(input: DrainedInput) -> Result<DrainedBearing, DesignErro
     };
     // Load inclination factors.
     let area = input.b_prime_m * input.l_prime_m;
-    let denom = if tan_phi < 1e-12 {
+    let denom = if tan_phi < R2_1E_12 {
         // c' cot(0) -> infinity: any V > 0 with c' > 0 is unconditionally
         // stable against inclination.
         f64::INFINITY
@@ -262,7 +279,7 @@ pub fn drained_bearing(input: DrainedInput) -> Result<DrainedBearing, DesignErro
     let base = 1.0 - input.h_kn / denom;
     let iq = base.powf(m);
     let igamma = base.powf(m + 1.0);
-    let ic = if tan_phi < 1e-12 {
+    let ic = if tan_phi < R2_1E_12 {
         iq
     } else {
         iq - (1.0 - iq) / (factors.nc * tan_phi)
@@ -354,11 +371,11 @@ pub fn undrained_bearing(input: UndrainedInput) -> Result<UndrainedBearing, Desi
     }
     let b_min = input.b_prime_m.min(input.l_prime_m);
     let l_max = input.b_prime_m.max(input.l_prime_m);
-    let square = (l_max - b_min) <= 1e-9 * l_max.max(1.0);
+    let square = (l_max - b_min) <= R2_1E_9 * l_max.max(1.0);
     let sc = if square {
-        1.2
+        R2_1_2
     } else {
-        1.0 + 0.2 * (b_min / l_max)
+        1.0 + R2_0_2 * (b_min / l_max)
     };
     let alpha = input
         .base_inclination_rad
@@ -462,7 +479,7 @@ pub fn overturning_ratio(e_b_m: f64, e_l_m: f64, b_m: f64, l_m: f64) -> f64 {
     on = "2026-12-03"
 )]
 pub fn equ_eccentricity_ratio(e_b_m: f64, e_l_m: f64, b_m: f64, l_m: f64) -> f64 {
-    (4.0 * e_b_m.abs() / b_m).max(4.0 * e_l_m.abs() / l_m)
+    (R2_4_0 * e_b_m.abs() / b_m).max(R2_4_0 * e_l_m.abs() / l_m)
 }
 
 fn validate_dim(value: f64, name: &str) -> Result<(), DesignError> {

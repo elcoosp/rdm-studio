@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useReducer } from "react"
-import NumberFlow, { type Format } from "@number-flow/react"
+import { useEffect, useMemo, useReducer } from "react";
+import NumberFlow, { type Format } from "@number-flow/react";
 
 /**
  * Rolling tabular telemetry (DESIGN.md §8.1): JetBrains Mono tabular-nums
@@ -9,59 +9,49 @@ import NumberFlow, { type Format } from "@number-flow/react"
  * after `document.fonts` settle so headless font probing never races paint.
  */
 
-let fontsReady =
-  typeof document !== "undefined" && document.fonts?.status === "loaded"
-const pending: () => void[] = []
+let fontsReady = typeof document !== "undefined" && document.fonts?.status === "loaded";
+const pending: (() => void)[] = [];
 if (typeof document !== "undefined" && fontsReady !== true) {
   void document.fonts?.ready.then(() => {
-    fontsReady = true
+    fontsReady = true;
     for (const notify of pending.splice(0)) {
-      notify()
+      notify();
     }
-  })
+  });
 }
 
 function useFontsReady(): boolean {
-  const [, force] = useReducer((n: number) => n + 1, 0)
+  const [, force] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
     if (fontsReady) {
-      return
+      return;
     }
-    pending.push(force)
+    pending.push(force);
     return () => {
-      const i = pending.indexOf(force)
+      const i = pending.indexOf(force);
       if (i >= 0) {
-        pending.splice(i, 1)
+        pending.splice(i, 1);
       }
-    }
-  }, [])
-  return fontsReady
+    };
+  }, []);
+  return fontsReady;
 }
 
 export interface NumberFlowValueProps {
-  value: number
+  value: number;
   /** number-flow format, e.g. `{ maximumFractionDigits: 2 }`. */
-  format?: Format
-  className?: string
-  testId?: string
+  format?: Format;
+  className?: string;
+  testId?: string;
 }
 
-export function NumberFlowValue({
-  value,
-  format,
-  className,
-  testId,
-}: NumberFlowValueProps) {
-  const ready = useFontsReady()
-  const stableFormat = useMemo(
-    () => JSON.stringify(format ?? {}),
-    [format],
-  ) as string
+export function NumberFlowValue({ value, format, className, testId }: NumberFlowValueProps) {
+  const ready = useFontsReady();
+  const stableFormat = useMemo(() => JSON.stringify(format ?? {}), [format]) as string;
   const formatObj = useMemo<Format | undefined>(
-    () =>
-      stableFormat === "{}" ? undefined : JSON.parse(stableFormat) as Format,
+    () => (stableFormat === "{}" ? undefined : (JSON.parse(stableFormat) as Format)),
     [stableFormat],
-  )
+  );
   if (!ready) {
     return (
       <span
@@ -71,7 +61,7 @@ export function NumberFlowValue({
       >
         {value.toFixed(formatObj?.maximumFractionDigits ?? 2)}
       </span>
-    )
+    );
   }
   return (
     <span className={className} data-testid={testId}>
@@ -85,5 +75,5 @@ export function NumberFlowValue({
         style={{ fontFamily: "var(--font-mono)" }}
       />
     </span>
-  )
+  );
 }

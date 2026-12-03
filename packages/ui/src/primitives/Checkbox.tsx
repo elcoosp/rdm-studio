@@ -1,13 +1,10 @@
-import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
-import { Check } from "lucide-react"
+import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
+import { Check } from "lucide-react";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** DOF-matrix checkbox: 16px box, cobalt check on press. */
-export function Checkbox({
-  className,
-  ...props
-}: CheckboxPrimitive.Root.Props) {
+export function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   return (
     <CheckboxPrimitive.Root
       className={cn(
@@ -20,5 +17,5 @@ export function Checkbox({
         <Check size={10} strokeWidth={2} aria-hidden />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
-  )
+  );
 }

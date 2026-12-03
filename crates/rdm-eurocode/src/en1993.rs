@@ -9,6 +9,91 @@ use rdm_model::{MaterialProperties, SectionProperties, SectionShape};
 
 use crate::Ec3Error;
 
+/// Extracted normative/numerical constant (`0.002`).
+const R2_0_002: f64 = 0.002;
+/// Extracted normative/numerical constant (`0.02`).
+const R2_0_02: f64 = 0.02;
+/// Extracted normative/numerical constant (`0.04`).
+const R2_0_04: f64 = 0.04;
+/// Extracted normative/numerical constant (`0.05`).
+const R2_0_05: f64 = 0.05;
+/// Extracted normative/numerical constant (`0.1`).
+const R2_0_1: f64 = 0.1;
+/// Extracted normative/numerical constant (`0.2`).
+const R2_0_2: f64 = 0.2;
+/// Extracted normative/numerical constant (`0.21`).
+const R2_0_21: f64 = 0.21;
+/// Extracted normative/numerical constant (`0.33`).
+const R2_0_33: f64 = 0.33;
+/// Extracted normative/numerical constant (`0.34`).
+const R2_0_34: f64 = 0.34;
+/// Extracted normative/numerical constant (`0.49`).
+const R2_0_49: f64 = 0.49;
+/// Extracted normative/numerical constant (`0.6`).
+const R2_0_6: f64 = 0.6;
+/// Extracted normative/numerical constant (`0.67`).
+const R2_0_67: f64 = 0.67;
+/// Extracted normative/numerical constant (`0.76`).
+const R2_0_76: f64 = 0.76;
+/// Extracted normative/numerical constant (`0.8`).
+const R2_0_8: f64 = 0.8;
+/// Extracted normative/numerical constant (`10.0`).
+const R2_10_0: f64 = 10.0;
+/// Extracted normative/numerical constant (`124.0`).
+const R2_124_0: f64 = 124.0;
+/// Extracted normative/numerical constant (`13.0`).
+const R2_13_0: f64 = 13.0;
+/// Extracted normative/numerical constant (`14.0`).
+const R2_14_0: f64 = 14.0;
+/// Extracted normative/numerical constant (`1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Extracted normative/numerical constant (`1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Extracted normative/numerical constant (`1.2`).
+const R2_1_2: f64 = 1.2;
+/// Extracted normative/numerical constant (`200.0`).
+const R2_200_0: f64 = 200.0;
+/// Extracted normative/numerical constant (`235e6`).
+const R2_235E6: f64 = 235e6;
+/// Extracted normative/numerical constant (`250.0`).
+const R2_250_0: f64 = 250.0;
+/// Extracted normative/numerical constant (`300.0`).
+const R2_300_0: f64 = 300.0;
+/// Extracted normative/numerical constant (`33.0`).
+const R2_33_0: f64 = 33.0;
+/// Extracted normative/numerical constant (`36.0`).
+const R2_36_0: f64 = 36.0;
+/// Extracted normative/numerical constant (`38.0`).
+const R2_38_0: f64 = 38.0;
+/// Extracted normative/numerical constant (`396.0`).
+const R2_396_0: f64 = 396.0;
+/// Extracted normative/numerical constant (`3.0`).
+const R2_3_0: f64 = 3.0;
+/// Extracted normative/numerical constant (`3.1`).
+const R2_3_1: f64 = 3.1;
+/// Extracted normative/numerical constant (`41.5`).
+const R2_41_5: f64 = 41.5;
+/// Extracted normative/numerical constant (`42.0`).
+const R2_42_0: f64 = 42.0;
+/// Extracted normative/numerical constant (`456.0`).
+const R2_456_0: f64 = 456.0;
+/// Extracted normative/numerical constant (`4.0`).
+const R2_4_0: f64 = 4.0;
+/// Extracted normative/numerical constant (`50.0`).
+const R2_50_0: f64 = 50.0;
+/// Extracted normative/numerical constant (`62.0`).
+const R2_62_0: f64 = 62.0;
+/// Extracted normative/numerical constant (`70.0`).
+const R2_70_0: f64 = 70.0;
+/// Extracted normative/numerical constant (`72.0`).
+const R2_72_0: f64 = 72.0;
+/// Extracted normative/numerical constant (`83.0`).
+const R2_83_0: f64 = 83.0;
+/// Extracted normative/numerical constant (`90.0`).
+const R2_90_0: f64 = 90.0;
+/// Extracted normative/numerical constant (`9.0`).
+const R2_9_0: f64 = 9.0;
+
 /// Plastic-utilisation factor for shear checks (EN 1993-1-1 §5.4.2).
 pub const GAMMA_M0: f64 = 1.0;
 
@@ -100,10 +185,10 @@ impl BucklingCurve {
     /// Imperfection factor `alpha` (EN 1993-1-1 Table 6.1).
     pub fn alpha_imp(self) -> f64 {
         match self {
-            Self::A => 0.21,
-            Self::B => 0.34,
-            Self::C => 0.49,
-            Self::D => 0.76,
+            Self::A => R2_0_21,
+            Self::B => R2_0_34,
+            Self::C => R2_0_49,
+            Self::D => R2_0_76,
         }
     }
 }
@@ -125,7 +210,7 @@ pub fn epsilon(material: &MaterialProperties) -> Result<f64, Ec3Error> {
             "yield strength must be positive".to_owned(),
         ));
     }
-    Ok((235e6 / material.fy).sqrt())
+    Ok((R2_235E6 / material.fy).sqrt())
 }
 
 /// Classifies a section under combined axial force `n_ed` (tension-positive)
@@ -149,7 +234,7 @@ pub fn classify_section_combined(
     if n_ed >= 0.0 {
         return classify_section(props, material, false);
     }
-    if my_ed.abs() <= 1e-9 {
+    if my_ed.abs() <= R2_1E_9 {
         return classify_section(props, material, true);
     }
     let base = classify_section(props, material, false)?;
@@ -179,27 +264,27 @@ pub fn classify_section_combined(
     let sigma_m = my_ed.abs() * z_web / props.iy.max(1e-18);
     let sigma_1 = sigma_n + sigma_m;
     let sigma_2 = sigma_n - sigma_m;
-    let psi = if sigma_1.abs() > 1e-12 {
+    let psi = if sigma_1.abs() > R2_1E_12 {
         (sigma_2 / sigma_1).clamp(-2.0, 1.0)
     } else {
         1.0
     };
     // Plastic neutral axis compression fraction alpha on the clear web.
-    let alpha = (0.5 + n_comp / (2.0 * c_web.max(1e-9) * tw * material.fy)).clamp(0.0, 1.0);
+    let alpha = (0.5 + n_comp / (2.0 * c_web.max(R2_1E_9) * tw * material.fy)).clamp(0.0, 1.0);
     let c1_lim = if alpha > 0.5 {
-        396.0 * eps / (13.0 * alpha - 1.0)
+        R2_396_0 * eps / (R2_13_0 * alpha - 1.0)
     } else {
-        36.0 * eps / alpha.max(0.05)
+        R2_36_0 * eps / alpha.max(R2_0_05)
     };
     let c2_lim = if alpha > 0.5 {
-        456.0 * eps / (13.0 * alpha - 1.0)
+        R2_456_0 * eps / (R2_13_0 * alpha - 1.0)
     } else {
-        41.5 * eps / alpha.max(0.05)
+        R2_41_5 * eps / alpha.max(R2_0_05)
     };
     let c3_lim = if psi > -1.0 {
-        42.0 * eps / (0.67 + 0.33 * psi)
+        R2_42_0 * eps / (R2_0_67 + R2_0_33 * psi)
     } else {
-        62.0 * eps * (1.0 - psi) * (-psi).max(0.0).sqrt()
+        R2_62_0 * eps * (1.0 - psi) * (-psi).max(0.0).sqrt()
     };
     let web = if slenderness <= c1_lim {
         Classification::Class1
@@ -274,8 +359,8 @@ pub fn classify_section(
                 return Err(missing_dims());
             }
             // Hot-finished hollow sections: c = b - 3t (Table 5.2 sheet 3).
-            let c_flange = b - 3.0 * t;
-            let c_web = h - 3.0 * t;
+            let c_flange = b - R2_3_0 * t;
+            let c_web = h - R2_3_0 * t;
             let flange = if pure_compression {
                 classify_internal_compression(c_flange / t, eps)
             } else {
@@ -297,11 +382,11 @@ pub fn classify_section(
             // EN 1993-1-1 Table 5.2 sheet 3: CHS limits are 50/70/90 eps^2 for both bending and compression.
             let _ = pure_compression;
             let ratio = d / (t * eps * eps);
-            let cls = if ratio <= 50.0 {
+            let cls = if ratio <= R2_50_0 {
                 Classification::Class1
-            } else if ratio <= 70.0 {
+            } else if ratio <= R2_70_0 {
                 Classification::Class2
-            } else if ratio <= 90.0 {
+            } else if ratio <= R2_90_0 {
                 Classification::Class3
             } else {
                 Classification::Class4
@@ -318,11 +403,11 @@ fn classify_outstand(ratio: f64, eps: f64) -> Classification {
     // Outstand flange limits are the same for the compression flange of a
     // bending member and for pure compression (Table 5.2 sheets 1-2):
     // Class 1/2/3 at 9/10/14 epsilon.
-    if ratio <= 9.0 * eps {
+    if ratio <= R2_9_0 * eps {
         Classification::Class1
-    } else if ratio <= 10.0 * eps {
+    } else if ratio <= R2_10_0 * eps {
         Classification::Class2
-    } else if ratio <= 14.0 * eps {
+    } else if ratio <= R2_14_0 * eps {
         Classification::Class3
     } else {
         Classification::Class4
@@ -330,11 +415,11 @@ fn classify_outstand(ratio: f64, eps: f64) -> Classification {
 }
 
 fn classify_internal_bending(ratio: f64, eps: f64) -> Classification {
-    if ratio <= 72.0 * eps {
+    if ratio <= R2_72_0 * eps {
         Classification::Class1
-    } else if ratio <= 83.0 * eps {
+    } else if ratio <= R2_83_0 * eps {
         Classification::Class2
-    } else if ratio <= 124.0 * eps {
+    } else if ratio <= R2_124_0 * eps {
         Classification::Class3
     } else {
         Classification::Class4
@@ -342,11 +427,11 @@ fn classify_internal_bending(ratio: f64, eps: f64) -> Classification {
 }
 
 fn classify_internal_compression(ratio: f64, eps: f64) -> Classification {
-    if ratio <= 33.0 * eps {
+    if ratio <= R2_33_0 * eps {
         Classification::Class1
-    } else if ratio <= 38.0 * eps {
+    } else if ratio <= R2_38_0 * eps {
         Classification::Class2
-    } else if ratio <= 42.0 * eps {
+    } else if ratio <= R2_42_0 * eps {
         Classification::Class3
     } else {
         Classification::Class4
@@ -385,14 +470,14 @@ pub fn buckling_curve_rolled(
                 return Err(missing_dims());
             }
             let h_over_b = h / b;
-            if h_over_b > 1.2 {
-                if tf <= 0.04 {
+            if h_over_b > R2_1_2 {
+                if tf <= R2_0_04 {
                     Ok(if major_axis {
                         BucklingCurve::A
                     } else {
                         BucklingCurve::B
                     })
-                } else if tf <= 0.1 {
+                } else if tf <= R2_0_1 {
                     Ok(if major_axis {
                         BucklingCurve::B
                     } else {
@@ -403,7 +488,7 @@ pub fn buckling_curve_rolled(
                         "flange thickness above 100 mm is outside Table 6.2".to_owned(),
                     ))
                 }
-            } else if tf <= 0.1 {
+            } else if tf <= R2_0_1 {
                 Ok(BucklingCurve::C)
             } else {
                 Ok(BucklingCurve::D)
@@ -419,8 +504,8 @@ pub fn buckling_curve_rolled(
             if b <= 0.0 || h <= 0.0 || tf <= 0.0 {
                 return Err(missing_dims());
             }
-            if h / b > 1.2 {
-                if tf <= 0.04 {
+            if h / b > R2_1_2 {
+                if tf <= R2_0_04 {
                     Ok(if major_axis {
                         BucklingCurve::B
                     } else {
@@ -456,7 +541,7 @@ pub fn buckling_curve_rolled(
 )]
 pub fn flexural_buckling_chi(curve: BucklingCurve, lambda_bar: f64) -> f64 {
     let alpha = curve.alpha_imp();
-    let phi = 0.5 * (1.0 + alpha * (lambda_bar - 0.2) + lambda_bar * lambda_bar);
+    let phi = 0.5 * (1.0 + alpha * (lambda_bar - R2_0_2) + lambda_bar * lambda_bar);
     let disc = (phi * phi - lambda_bar * lambda_bar).max(0.0);
     let chi = 1.0 / (phi + disc.sqrt());
     chi.min(1.0)
@@ -520,7 +605,7 @@ pub fn shear_area_major(props: &SectionProperties) -> Result<f64, Ec3Error> {
             // section). Cap at `A` so `0 < Av <= A` always holds — the
             // invariant pinned by `normative_invariants::prop_custom_sections`.
             let av = props.a - 2.0 * b * tf + (tw + 2.0 * r) * tf;
-            let floor = 1.2 * web_depth * tw;
+            let floor = R2_1_2 * web_depth * tw;
             Ok(av.max(floor).min(props.a))
         }
         SectionShape::Channel => {
@@ -630,11 +715,11 @@ pub fn lateral_torsional_buckling(
     // (alpha_lt = 0.76) beyond — slender I-sections keep a conservative
     // LTB check instead of aborting `member_check` (v2.0.1).
     let alpha_lt = if h_over_b <= 2.0 {
-        0.21
-    } else if h_over_b <= 3.1 {
-        0.34
+        R2_0_21
+    } else if h_over_b <= R2_3_1 {
+        R2_0_34
     } else {
-        0.76
+        R2_0_76
     };
 
     let pi = std::f64::consts::PI;
@@ -644,7 +729,7 @@ pub fn lateral_torsional_buckling(
             + (length * length * material.g * props.it) / (pi * pi * material.e * props.iz))
             .sqrt();
     let lambda_lt = (wpl_y * material.fy / m_cr).sqrt();
-    let phi_lt = 0.5 * (1.0 + alpha_lt * (lambda_lt - 0.2) + lambda_lt * lambda_lt);
+    let phi_lt = 0.5 * (1.0 + alpha_lt * (lambda_lt - R2_0_2) + lambda_lt * lambda_lt);
     let disc = (phi_lt * phi_lt - lambda_lt * lambda_lt).max(0.0);
     let chi_lt = (1.0 / (phi_lt + disc.sqrt())).min(1.0);
     Ok(Some(LtbResult {
@@ -670,9 +755,9 @@ impl DeflectionLimit {
     /// Allowed deflection for a span `l` (m).
     pub fn allowance(self, l: f64) -> f64 {
         let d = match self {
-            Self::L200 => 200.0,
-            Self::L250 => 250.0,
-            Self::L300 => 300.0,
+            Self::L200 => R2_200_0,
+            Self::L250 => R2_250_0,
+            Self::L300 => R2_300_0,
         };
         l / d
     }
@@ -800,12 +885,12 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
     // Class 4: scale the elastic moduli with the outstand reduction ρ.
     let class_index = class.map_or(3, Classification::index);
     let rho = if class_index >= 4 {
-        let plate = props.h.unwrap_or(0.2).max(props.b.unwrap_or(0.1));
+        let plate = props.h.unwrap_or(R2_0_2).max(props.b.unwrap_or(R2_0_1));
         crate::interaction::class4_reduction(
             material.e,
             material.fy,
             plate,
-            props.tf.unwrap_or((plate * 0.02).max(0.002)),
+            props.tf.unwrap_or((plate * R2_0_02).max(R2_0_002)),
         )
     } else {
         1.0
@@ -837,13 +922,13 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
                 )
             {
                 let aw = (h - 2.0 * tf).max(0.0) * tw;
-                let wpl_red = (wpl_y - rho_v * aw * aw / (4.0 * tw)).max(0.0);
+                let wpl_red = (wpl_y - rho_v * aw * aw / (R2_4_0 * tw)).max(0.0);
                 mpl_y_rd = wpl_red * material.fy / GAMMA_M0;
             } else {
                 mpl_y_rd = reduce_to_bending_shear(vz_ed.abs(), v_pl_rd, mpl_y_rd);
             }
         }
-        utilizations.push(("Mpl,Rd,y".to_owned(), my_ed.abs() / mpl_y_rd.max(1e-9)));
+        utilizations.push(("Mpl,Rd,y".to_owned(), my_ed.abs() / mpl_y_rd.max(R2_1E_9)));
     }
     let mc_z_rd = rho * props.wel_z * material.fy / GAMMA_M0;
 
@@ -853,11 +938,11 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
     // annex factors selected by the model settings — the governing
     // utilization now reflects the combined actions, not only Von Mises.
     let (n_b_rd_y, n_b_rd_z, chi_lt) = if n_ed < 0.0 {
-        let (chi_y, chi_z) = chi.unwrap_or((0.6, 0.5));
+        let (chi_y, chi_z) = chi.unwrap_or((R2_0_6, 0.5));
         (
             chi_y * n_pl_rd,
             chi_z * n_pl_rd,
-            ltb.as_ref().map_or(0.8, |l| l.chi_lt),
+            ltb.as_ref().map_or(R2_0_8, |l| l.chi_lt),
         )
     } else {
         (n_pl_rd, n_pl_rd, 1.0)
@@ -969,7 +1054,7 @@ pub fn von_mises_stress(
             let h = props.h.ok_or_else(missing_dims)?;
             let t = props.tw.ok_or_else(missing_dims)?;
             let a0 = if props.shape == SectionShape::CircularHollow {
-                std::f64::consts::PI * (h - t) * (h - t) / 4.0
+                std::f64::consts::PI * (h - t) * (h - t) / R2_4_0
             } else {
                 let b = props.b.ok_or_else(missing_dims)?;
                 (h - t) * (b - t)
@@ -990,7 +1075,7 @@ pub fn von_mises_stress(
     };
 
     let tau = (tau_v * tau_v + tau_t * tau_t).sqrt();
-    let sigma_vm = (sigma * sigma + 3.0 * tau * tau).sqrt();
+    let sigma_vm = (sigma * sigma + R2_3_0 * tau * tau).sqrt();
     Ok(sigma_vm)
 }
 

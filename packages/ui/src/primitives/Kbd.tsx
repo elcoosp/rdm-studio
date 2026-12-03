@@ -1,6 +1,6 @@
-import type { JSX } from "react"
+import type { JSX } from "react";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** JetBrains Mono keycap chip (`⌘K`, `Shift+Click`) with hairline border. */
 export function Kbd({ className, ...props }: JSX.IntrinsicElements["kbd"]) {
@@ -12,5 +12,5 @@ export function Kbd({ className, ...props }: JSX.IntrinsicElements["kbd"]) {
       )}
       {...props}
     />
-  )
+  );
 }

@@ -12,6 +12,51 @@ use serde::Serialize;
 
 use crate::Ec3Error;
 
+/// Extracted normative/numerical constant (`0.02`).
+const R2_0_02: f64 = 0.02;
+/// Extracted normative/numerical constant (`0.7`).
+const R2_0_7: f64 = 0.7;
+/// Extracted normative/numerical constant (`0.9`).
+const R2_0_9: f64 = 0.9;
+/// Extracted normative/numerical constant (`0.9674`).
+const R2_0_9674: f64 = 0.9674;
+/// Extracted normative/numerical constant (`10.0`).
+const R2_10_0: f64 = 10.0;
+/// Extracted normative/numerical constant (`15.0`).
+const R2_15_0: f64 = 15.0;
+/// Extracted normative/numerical constant (`1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Extracted normative/numerical constant (`1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Extracted normative/numerical constant (`20.0`).
+const R2_20_0: f64 = 20.0;
+/// Extracted normative/numerical constant (`240.0`).
+const R2_240_0: f64 = 240.0;
+/// Extracted normative/numerical constant (`25.0`).
+const R2_25_0: f64 = 25.0;
+/// Extracted normative/numerical constant (`273.0`).
+const R2_273_0: f64 = 273.0;
+/// Extracted normative/numerical constant (`30.0`).
+const R2_30_0: f64 = 30.0;
+/// Extracted normative/numerical constant (`345.0`).
+const R2_345_0: f64 = 345.0;
+/// Extracted normative/numerical constant (`39.19`).
+const R2_39_19: f64 = 39.19;
+/// Extracted normative/numerical constant (`3.0`).
+const R2_3_0: f64 = 3.0;
+/// Extracted normative/numerical constant (`3.833`).
+const R2_3_833: f64 = 3.833;
+/// Extracted normative/numerical constant (`482.0`).
+const R2_482_0: f64 = 482.0;
+/// Extracted normative/numerical constant (`5.67e-8`).
+const R2_5_67E_8: f64 = 5.67e-8;
+/// Extracted normative/numerical constant (`60.0`).
+const R2_60_0: f64 = 60.0;
+/// Extracted normative/numerical constant (`8.0`).
+const R2_8_0: f64 = 8.0;
+/// Extracted normative/numerical constant (`90.0`).
+const R2_90_0: f64 = 90.0;
+
 /// Constant steel properties of EN 1993-1-2 §3.1.2 / §4.2.5.
 pub const RHO_A: f64 = 7850.0; // kg/m3
 /// Specific heat used by the JRC stepwise example (constant, conservative).
@@ -29,7 +74,7 @@ pub const DT_SECONDS: f64 = 5.0;
     on = "2026-12-03"
 )]
 pub fn iso834_gas_temperature(t_minutes: f64) -> f64 {
-    20.0 + 345.0 * (8.0 * t_minutes + 1.0).log10()
+    R2_20_0 + R2_345_0 * (R2_8_0 * t_minutes + 1.0).log10()
 }
 
 /// Critical temperature from the degree of utilisation `mu0`
@@ -42,8 +87,8 @@ pub fn iso834_gas_temperature(t_minutes: f64) -> f64 {
     on = "2026-12-03"
 )]
 pub fn critical_temperature(mu0: f64) -> f64 {
-    let clamped = mu0.clamp(0.02, 1.0);
-    39.19 * (1.0 / (0.9674 * clamped.powf(3.833)) - 1.0).ln() + 482.0
+    let clamped = mu0.clamp(R2_0_02, 1.0);
+    R2_39_19 * (1.0 / (R2_0_9674 * clamped.powf(R2_3_833)) - 1.0).ln() + R2_482_0
 }
 
 /// Insulation data of a protected member (§4.2.5.2).
@@ -96,10 +141,10 @@ impl Exposure {
         on = "2026-12-03"
     )]
     pub fn k_sh(&self) -> f64 {
-        if self.a_m_over_v <= 0.0 || (self.a_m_over_v_box - self.a_m_over_v).abs() < 1e-12 {
+        if self.a_m_over_v <= 0.0 || (self.a_m_over_v_box - self.a_m_over_v).abs() < R2_1E_12 {
             1.0
         } else {
-            0.9 * self.a_m_over_v_box / self.a_m_over_v
+            R2_0_9 * self.a_m_over_v_box / self.a_m_over_v
         }
     }
 }
@@ -173,19 +218,19 @@ pub fn heat_unprotected(
     }
     let k_sh = exposure.k_sh();
     let mut history = Vec::new();
-    let mut theta: f64 = 20.0;
+    let mut theta: f64 = R2_20_0;
     let mut t_min = 0.0;
-    while t_min <= minutes_limit + 1e-9 {
+    while t_min <= minutes_limit + R2_1E_9 {
         history.push((t_min, theta));
         let g0 = iso834_gas_temperature(t_min);
-        let g1 = iso834_gas_temperature(t_min + DT_SECONDS / 60.0);
+        let g1 = iso834_gas_temperature(t_min + DT_SECONDS / R2_60_0);
         // Mean radiative flux over the interval (JRC implementation).
-        let h_r = 5.67e-8 * ((g0 + 273.0).powi(4) + (g1 + 273.0).powi(4)) / 2.0 * 0.7
-            - 5.67e-8 * 0.7 * (theta + 273.0).powi(4);
-        let h_c = 25.0 * (g0 - theta);
+        let h_r = R2_5_67E_8 * ((g0 + R2_273_0).powi(4) + (g1 + R2_273_0).powi(4)) / 2.0 * R2_0_7
+            - R2_5_67E_8 * R2_0_7 * (theta + R2_273_0).powi(4);
+        let h_c = R2_25_0 * (g0 - theta);
         let h_net = h_r + h_c;
         theta += k_sh * exposure.a_m_over_v * h_net * DT_SECONDS / (C_A * RHO_A);
-        t_min += DT_SECONDS / 60.0;
+        t_min += DT_SECONDS / R2_60_0;
     }
     Ok(history)
 }
@@ -214,24 +259,24 @@ pub fn heat_protected(
     }
     let phi = protection.phi_factor();
     let mut history = Vec::new();
-    let mut theta = 20.0;
+    let mut theta = R2_20_0;
     let mut t_min = 0.0;
-    while t_min <= minutes_limit + 1e-9 {
+    while t_min <= minutes_limit + R2_1E_9 {
         history.push((t_min, theta));
         let g0 = iso834_gas_temperature(t_min);
-        let dg = iso834_gas_temperature(t_min + DT_SECONDS / 60.0) - g0;
+        let dg = iso834_gas_temperature(t_min + DT_SECONDS / R2_60_0) - g0;
         theta += (protection.lambda_p / protection.d_p) * protection.a_p_over_v
-            / (C_A * RHO_A * (1.0 + phi / 3.0))
+            / (C_A * RHO_A * (1.0 + phi / R2_3_0))
             * (g0 - theta)
             * DT_SECONDS
-            - ((phi / 10.0).exp() - 1.0) * dg.max(0.0);
-        t_min += DT_SECONDS / 60.0;
+            - ((phi / R2_10_0).exp() - 1.0) * dg.max(0.0);
+        t_min += DT_SECONDS / R2_60_0;
     }
     Ok(history)
 }
 
 fn theta_at(history: &[(f64, f64)], minutes: f64) -> f64 {
-    let idx = ((minutes * 60.0 / DT_SECONDS).round() as usize).min(history.len() - 1);
+    let idx = ((minutes * R2_60_0 / DT_SECONDS).round() as usize).min(history.len() - 1);
     history[idx].1
 }
 
@@ -254,27 +299,27 @@ pub fn fire_check(
 ) -> Result<FireReport, Ec3Error> {
     let theta_cr = critical_temperature(mu0);
     let history = match protection {
-        None => heat_unprotected(exposure, 240.0)?,
-        Some(p) => heat_protected(exposure, p, 240.0)?,
+        None => heat_unprotected(exposure, R2_240_0)?,
+        Some(p) => heat_protected(exposure, p, R2_240_0)?,
     };
     let t_cr = history
         .iter()
         .find(|(_, theta)| *theta >= theta_cr)
-        .map_or(240.0, |(t, _)| *t);
-    let rating = if t_cr >= 90.0 {
+        .map_or(R2_240_0, |(t, _)| *t);
+    let rating = if t_cr >= R2_90_0 {
         FireRating::R90
-    } else if t_cr >= 60.0 {
+    } else if t_cr >= R2_60_0 {
         FireRating::R60
-    } else if t_cr >= 30.0 {
+    } else if t_cr >= R2_30_0 {
         FireRating::R30
     } else {
         FireRating::None
     };
     Ok(FireReport {
-        theta_15: theta_at(&history, 15.0),
-        theta_30: theta_at(&history, 30.0),
-        theta_60: theta_at(&history, 60.0),
-        theta_90: theta_at(&history, 90.0),
+        theta_15: theta_at(&history, R2_15_0),
+        theta_30: theta_at(&history, R2_30_0),
+        theta_60: theta_at(&history, R2_60_0),
+        theta_90: theta_at(&history, R2_90_0),
         t_critical_min: t_cr,
         theta_cr,
         rating,

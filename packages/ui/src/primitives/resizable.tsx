@@ -1,6 +1,6 @@
-import type { ReactNode } from "react"
+import type { ReactNode } from "react";
 
-import { useMediaQuery } from "../lib/useMediaQuery"
+import { useMediaQuery } from "../lib/useMediaQuery";
 
 /**
  * Locked workstation split (v1.5.0, DESIGN.md §4 + AGENTS.md split-screen
@@ -10,14 +10,8 @@ import { useMediaQuery } from "../lib/useMediaQuery"
  * panels, no bottom sheet, no mobile tab bar. Below 768 px the children
  * stack for the phone layout (drawer overlay + full-bleed viewport).
  */
-export function DesktopSplit({
-  inspector,
-  main,
-}: {
-  inspector: ReactNode
-  main: ReactNode
-}) {
-  const isDesktop = useMediaQuery("(min-width: 768px)")
+export function DesktopSplit({ inspector, main }: { inspector: ReactNode; main: ReactNode }) {
+  const isDesktop = useMediaQuery("(min-width: 768px)");
   if (!isDesktop) {
     // Phone: main viewport FIRST at full remaining height, the drawer
     // trigger last (bottom-sheet ergonomics above the h-14 tab bar). The
@@ -27,12 +21,12 @@ export function DesktopSplit({
         {main}
         {inspector}
       </div>
-    )
+    );
   }
   return (
     <div className="flex h-full min-h-0 w-full items-stretch">
       {inspector}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">{main}</div>
     </div>
-  )
+  );
 }

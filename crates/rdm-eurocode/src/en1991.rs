@@ -4,6 +4,23 @@
 
 use rdm_model::{Direction, GlobalForces, Load, LoadCase, LoadKind};
 
+/// Extracted normative/numerical constant (`0.8`).
+const R2_0_8: f64 = 0.8;
+/// Extracted normative/numerical constant (`2000.0`).
+const R2_2000_0: f64 = 2000.0;
+/// Extracted normative/numerical constant (`3000.0`).
+const R2_3000_0: f64 = 3000.0;
+/// Extracted normative/numerical constant (`30.0`).
+const R2_30_0: f64 = 30.0;
+/// Extracted normative/numerical constant (`4000.0`).
+const R2_4000_0: f64 = 4000.0;
+/// Extracted normative/numerical constant (`5000.0`).
+const R2_5000_0: f64 = 5000.0;
+/// Extracted normative/numerical constant (`60.0`).
+const R2_60_0: f64 = 60.0;
+/// Extracted normative/numerical constant (`7500.0`).
+const R2_7500_0: f64 = 7500.0;
+
 /// Imposed-load categories of EN 1991-1-1 Table 6.2 (recommended `q_k`
 /// and `Q_k` values, kN/m² and kN).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,11 +47,11 @@ pub enum ImposedCategory {
 )]
 pub fn imposed_qk(category: ImposedCategory) -> f64 {
     match category {
-        ImposedCategory::A => 2_000.0,
-        ImposedCategory::B => 3_000.0,
-        ImposedCategory::C => 4_000.0,
-        ImposedCategory::D => 5_000.0,
-        ImposedCategory::E => 7_500.0,
+        ImposedCategory::A => R2_2000_0,
+        ImposedCategory::B => R2_3000_0,
+        ImposedCategory::C => R2_4000_0,
+        ImposedCategory::D => R2_5000_0,
+        ImposedCategory::E => R2_7500_0,
     }
 }
 
@@ -73,12 +90,12 @@ pub fn imposed_load(beam_id: u32, category: ImposedCategory, tributary_width_m: 
     on = "2026-12-03"
 )]
 pub fn snow_load(beam_id: u32, sk: f64, roof_slope_deg: f64, tributary_width_m: f64) -> Load {
-    let alpha = roof_slope_deg.clamp(0.0, 60.0);
+    let alpha = roof_slope_deg.clamp(0.0, R2_60_0);
     // EN 1991-1-3 Table 5.2: μ1 = 0.8 up to 30°, linear 0.8 → 0 to 60°.
-    let mu1 = if alpha <= 30.0 {
-        0.8
+    let mu1 = if alpha <= R2_30_0 {
+        R2_0_8
     } else {
-        0.8 * (60.0 - alpha) / 30.0
+        R2_0_8 * (R2_60_0 - alpha) / R2_30_0
     };
     let s = mu1 * 1.0 * 1.0 * sk * tributary_width_m;
     Load {

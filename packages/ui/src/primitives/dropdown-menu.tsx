@@ -1,17 +1,13 @@
-import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-import { Check } from "lucide-react"
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { Check } from "lucide-react";
 
-import { cn } from "../lib/cn"
+import { cn } from "../lib/cn";
 
 /** Project switcher menu (Base UI Menu, DESIGN.md §4 header). */
-export const DropdownMenuRoot = MenuPrimitive.Root
-export const DropdownMenuTrigger = MenuPrimitive.Trigger
+export const DropdownMenuRoot = MenuPrimitive.Root;
+export const DropdownMenuTrigger = MenuPrimitive.Trigger;
 
-export function DropdownMenuContent({
-  className,
-  children,
-  ...props
-}: MenuPrimitive.Popup.Props) {
+export function DropdownMenuContent({ className, children, ...props }: MenuPrimitive.Popup.Props) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner sideOffset={4} className="z-50">
@@ -28,14 +24,10 @@ export function DropdownMenuContent({
         </MenuPrimitive.Popup>
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
-  )
+  );
 }
 
-export function DropdownMenuItem({
-  className,
-  children,
-  ...props
-}: MenuPrimitive.Item.Props) {
+export function DropdownMenuItem({ className, children, ...props }: MenuPrimitive.Item.Props) {
   return (
     <MenuPrimitive.Item
       className={cn(
@@ -46,7 +38,7 @@ export function DropdownMenuItem({
     >
       {children}
     </MenuPrimitive.Item>
-  )
+  );
 }
 
 export function DropdownMenuCheckboxItem({
@@ -67,29 +59,13 @@ export function DropdownMenuCheckboxItem({
       </MenuPrimitive.CheckboxItemIndicator>
       {children}
     </MenuPrimitive.CheckboxItem>
-  )
+  );
 }
 
-export function DropdownMenuLabel({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn("px-2 py-1 text-[11px] text-ink-muted", className)}
-      {...props}
-    />
-  )
+export function DropdownMenuLabel({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("px-2 py-1 text-[11px] text-ink-muted", className)} {...props} />;
 }
 
-export function DropdownMenuSeparator({
-  className,
-  ...props
-}: MenuPrimitive.Separator.Props) {
-  return (
-    <MenuPrimitive.Separator
-      className={cn("my-1 h-px bg-hairline", className)}
-      {...props}
-    />
-  )
+export function DropdownMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
+  return <MenuPrimitive.Separator className={cn("my-1 h-px bg-hairline", className)} {...props} />;
 }

@@ -4,6 +4,47 @@
 //! (Tables 7.2, 7.3a, 7.4a) — the values are the EN recommended ones
 //! (BS EN 1991-1-4:2005+A1:2010, pages 37-45).
 
+/// Extracted normative/numerical constant (`0.003`).
+const R2_0_003: f64 = 0.003;
+/// Extracted normative/numerical constant (`0.005`).
+const R2_0_005: f64 = 0.005;
+/// Extracted normative/numerical constant (`0.01`).
+const R2_0_01: f64 = 0.01;
+/// Extracted normative/numerical constant (`0.05`).
+const R2_0_05: f64 = 0.05;
+/// Extracted normative/numerical constant (`0.07`).
+const R2_0_07: f64 = 0.07;
+/// Extracted normative/numerical constant (`0.19`).
+const R2_0_19: f64 = 0.19;
+/// Extracted normative/numerical constant (`0.20`).
+const R2_0_20: f64 = 0.20;
+/// Extracted normative/numerical constant (`0.25`).
+const R2_0_25: f64 = 0.25;
+/// Extracted normative/numerical constant (`0.3`).
+const R2_0_3: f64 = 0.3;
+/// Extracted normative/numerical constant (`0.7`).
+const R2_0_7: f64 = 0.7;
+/// Extracted normative/numerical constant (`0.8`).
+const R2_0_8: f64 = 0.8;
+/// Extracted normative/numerical constant (`10.0`).
+const R2_10_0: f64 = 10.0;
+/// Extracted normative/numerical constant (`15.0`).
+const R2_15_0: f64 = 15.0;
+/// Extracted normative/numerical constant (`1.0e-6`).
+const R2_1_0E_6: f64 = 1.0e-6;
+/// Extracted normative/numerical constant (`1.2`).
+const R2_1_2: f64 = 1.2;
+/// Extracted normative/numerical constant (`45.0`).
+const R2_45_0: f64 = 45.0;
+/// Extracted normative/numerical constant (`5.0`).
+const R2_5_0: f64 = 5.0;
+/// Extracted normative/numerical constant (`75.0`).
+const R2_75_0: f64 = 75.0;
+/// Extracted normative/numerical constant (`7.0`).
+const R2_7_0: f64 = 7.0;
+/// Extracted normative/numerical constant (`9.0`).
+const R2_9_0: f64 = 9.0;
+
 /// Terrain categories of EN 1991-1-4 Table 4.1 (`z0`, `zmin`) in metres,
 /// extended with the French National Annex sub-categories `IIIa` / `IIIb`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,13 +98,13 @@ impl TerrainCategory {
     )]
     pub const fn roughness(self) -> (f64, f64) {
         match self {
-            Self::Zero => (0.003, 1.0),
-            Self::I => (0.01, 1.0),
-            Self::II => (0.05, 2.0),
-            Self::III => (0.3, 5.0),
-            Self::IIIa => (0.20, 5.0),
-            Self::IIIb => (0.50, 9.0),
-            Self::IV => (1.0, 10.0),
+            Self::Zero => (R2_0_003, 1.0),
+            Self::I => (R2_0_01, 1.0),
+            Self::II => (R2_0_05, 2.0),
+            Self::III => (R2_0_3, R2_5_0),
+            Self::IIIa => (R2_0_20, R2_5_0),
+            Self::IIIb => (0.50, R2_9_0),
+            Self::IV => (1.0, R2_10_0),
         }
     }
 
@@ -78,8 +119,8 @@ impl TerrainCategory {
     )]
     pub const fn roughness_for_annex(self, annex: crate::NationalAnnex) -> (f64, f64) {
         match (annex, self) {
-            (crate::NationalAnnex::Fr, Self::Zero) => (0.005, 1.0),
-            (crate::NationalAnnex::Fr, Self::IV) => (1.0, 15.0),
+            (crate::NationalAnnex::Fr, Self::Zero) => (R2_0_005, 1.0),
+            (crate::NationalAnnex::Fr, Self::IV) => (1.0, R2_15_0),
             _ => self.roughness(),
         }
     }
@@ -97,7 +138,7 @@ pub const AIR_DENSITY: f64 = 1.25;
     on = "2026-12-03"
 )]
 pub fn terrain_factor(z0: f64) -> f64 {
-    0.19 * (z0 / 0.05).powf(0.07)
+    R2_0_19 * (z0 / R2_0_05).powf(R2_0_07)
 }
 
 /// Roughness factor `cr(z) = kr·ln(z/z0)·c0` with the `zmin` floor
@@ -128,7 +169,7 @@ pub fn roughness_factor(z: f64, category: TerrainCategory, c0: f64) -> f64 {
 pub fn turbulence_intensity(z: f64, category: TerrainCategory, c0: f64) -> f64 {
     let (z0, zmin) = category.roughness();
     let z_eff = z.max(zmin);
-    1.0 / (c0 * (z_eff / z0).ln().max(1.0e-6))
+    1.0 / (c0 * (z_eff / z0).ln().max(R2_1_0E_6))
 }
 
 /// Basic wind velocity `vb = cdir·cseason·vb,map` (§4.2(2)P, m/s).
@@ -168,7 +209,7 @@ pub fn basic_velocity_pressure(vb: f64) -> f64 {
 pub fn peak_velocity_pressure(z: f64, vb: f64, category: TerrainCategory, c0: f64) -> f64 {
     let cr = roughness_factor(z, category, c0);
     let iv = turbulence_intensity(z, category, c0);
-    let gust_factor = 1.0 + 7.0 * iv;
+    let gust_factor = 1.0 + R2_7_0 * iv;
     let ve = vb * cr;
     gust_factor * 0.5 * AIR_DENSITY * ve * ve
 }
@@ -239,11 +280,14 @@ pub struct WallCoefficients {
 )]
 pub fn wall_coefficients(h_over_d: f64) -> Result<WallCoefficients, crate::ClimateError> {
     // E anchors (D anchors differ only below h/d = 1).
-    let e = interpolate_anchors(&[(0.25, -0.3), (1.0, -0.5), (5.0, -0.7)], h_over_d)?;
-    let d = interpolate_anchors(&[(0.25, 0.7), (1.0, 0.8)], h_over_d)?;
+    let e = interpolate_anchors(
+        &[(R2_0_25, -R2_0_3), (1.0, -0.5), (R2_5_0, -R2_0_7)],
+        h_over_d,
+    )?;
+    let d = interpolate_anchors(&[(R2_0_25, R2_0_7), (1.0, R2_0_8)], h_over_d)?;
     Ok(WallCoefficients {
-        a: -1.2,
-        b: -0.8,
+        a: -R2_1_2,
+        b: -R2_0_8,
         c: -0.5,
         d,
         e,
@@ -570,10 +614,10 @@ pub fn duopitch_anchor_table() -> Vec<(f64, [ZoneCoefficient; 5])> {
 pub fn duopitch_coefficients(alpha_deg: f64) -> Result<[ZoneCoefficient; 5], crate::ClimateError> {
     let table = duopitch_anchor_table();
     // Note 2: no interpolation between a +5° and a −5° — clamp the flat band.
-    let alpha = if (-5.0..5.0).contains(&alpha_deg) {
-        -5.0
+    let alpha = if (-R2_5_0..R2_5_0).contains(&alpha_deg) {
+        -R2_5_0
     } else {
-        alpha_deg.clamp(-45.0, 75.0)
+        alpha_deg.clamp(-R2_45_0, R2_75_0)
     };
     let mut out = [ZoneCoefficient {
         zone: 'F',
@@ -641,7 +685,7 @@ pub fn monopitch_coefficients(alpha_deg: f64) -> Result<[ZoneCoefficient; 3], cr
             positive_up[slot].push((angle, coefficient.positive));
         }
     }
-    let alpha = alpha_deg.clamp(5.0, 75.0);
+    let alpha = alpha_deg.clamp(R2_5_0, R2_75_0);
     let mut out = [ZoneCoefficient {
         zone: 'F',
         negative: 0.0,

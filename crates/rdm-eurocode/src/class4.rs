@@ -9,6 +9,63 @@
 
 use crate::Ec3Error;
 
+/// Extracted normative/numerical constant (`0.055`).
+const R2_0_055: f64 = 0.055;
+/// Extracted normative/numerical constant (`0.085`).
+const R2_0_085: f64 = 0.085;
+/// Extracted normative/numerical constant (`0.188`).
+const R2_0_188: f64 = 0.188;
+/// Extracted normative/numerical constant (`0.4`).
+const R2_0_4: f64 = 0.4;
+/// Extracted normative/numerical constant (`0.43`).
+const R2_0_43: f64 = 0.43;
+/// Extracted normative/numerical constant (`0.6`).
+const R2_0_6: f64 = 0.6;
+/// Extracted normative/numerical constant (`0.7`).
+const R2_0_7: f64 = 0.7;
+/// Extracted normative/numerical constant (`0.748`).
+const R2_0_748: f64 = 0.748;
+/// Extracted normative/numerical constant (`0.83`).
+const R2_0_83: f64 = 0.83;
+/// Extracted normative/numerical constant (`12.0`).
+const R2_12_0: f64 = 12.0;
+/// Extracted normative/numerical constant (`1e12`).
+const R2_1E12: f64 = 1e12;
+/// Extracted normative/numerical constant (`1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Extracted normative/numerical constant (`1e-14`).
+const R2_1E_14: f64 = 1e-14;
+/// Extracted normative/numerical constant (`1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Extracted normative/numerical constant (`1.05`).
+const R2_1_05: f64 = 1.05;
+/// Extracted normative/numerical constant (`1.08`).
+const R2_1_08: f64 = 1.08;
+/// Extracted normative/numerical constant (`1.37`).
+const R2_1_37: f64 = 1.37;
+/// Extracted normative/numerical constant (`235e6`).
+const R2_235E6: f64 = 235e6;
+/// Extracted normative/numerical constant (`28.4`).
+const R2_28_4: f64 = 28.4;
+/// Extracted normative/numerical constant (`3.0`).
+const R2_3_0: f64 = 3.0;
+/// Extracted normative/numerical constant (`4.0`).
+const R2_4_0: f64 = 4.0;
+/// Extracted normative/numerical constant (`5.0`).
+const R2_5_0: f64 = 5.0;
+/// Extracted normative/numerical constant (`5.98`).
+const R2_5_98: f64 = 5.98;
+/// Extracted normative/numerical constant (`6.29`).
+const R2_6_29: f64 = 6.29;
+/// Extracted normative/numerical constant (`7.81`).
+const R2_7_81: f64 = 7.81;
+/// Extracted normative/numerical constant (`86.4`).
+const R2_86_4: f64 = 86.4;
+/// Extracted normative/numerical constant (`8.2`).
+const R2_8_2: f64 = 8.2;
+/// Extracted normative/numerical constant (`9.78`).
+const R2_9_78: f64 = 9.78;
+
 /// Buckling factor `k_sigma` of an internal compression element
 /// (EN 1993-1-5 Table 4.1).
 #[must_use]
@@ -20,14 +77,14 @@ use crate::Ec3Error;
 )]
 pub fn k_sigma_internal(psi: f64) -> f64 {
     if psi >= 1.0 {
-        4.0
+        R2_4_0
     } else if psi >= 0.0 {
-        8.2 / (1.05 + psi)
+        R2_8_2 / (R2_1_05 + psi)
     } else if psi >= -1.0 {
-        7.81 - 6.29 * psi + 9.78 * psi * psi
+        R2_7_81 - R2_6_29 * psi + R2_9_78 * psi * psi
     } else {
         // MATH-15: EN 1993-1-5 Table 4.1 requires (1 - psi)^2 for psi < -1.
-        5.98 * (1.0 - psi).powi(2)
+        R2_5_98 * (1.0 - psi).powi(2)
     }
 }
 
@@ -45,7 +102,7 @@ pub fn k_sigma_internal(psi: f64) -> f64 {
 pub fn k_sigma_from_solver_stresses(sigma_min: f64, sigma_max: f64) -> f64 {
     let s1_ec = -sigma_min.min(sigma_max);
     let s2_ec = -sigma_min.max(sigma_max);
-    let psi = if s1_ec.abs() < 1e-9 {
+    let psi = if s1_ec.abs() < R2_1E_9 {
         1.0
     } else {
         s2_ec / s1_ec
@@ -63,7 +120,7 @@ pub fn k_sigma_from_solver_stresses(sigma_min: f64, sigma_max: f64) -> f64 {
     on = "2026-12-03"
 )]
 pub fn k_sigma_outstand_uniform() -> f64 {
-    0.43
+    R2_0_43
 }
 
 /// Reduction factor `rho` of an internal element, expression (4.2).
@@ -75,11 +132,11 @@ pub fn k_sigma_outstand_uniform() -> f64 {
     on = "2026-12-03"
 )]
 pub fn rho_internal(psi: f64, lambda_p: f64) -> f64 {
-    let limit = 0.5 + (0.085 - 0.055 * psi).max(0.0).sqrt();
+    let limit = 0.5 + (R2_0_085 - R2_0_055 * psi).max(0.0).sqrt();
     if lambda_p <= limit {
         1.0
     } else {
-        ((lambda_p - 0.055 * (3.0 + psi)) / (lambda_p * lambda_p)).clamp(0.0, 1.0)
+        ((lambda_p - R2_0_055 * (R2_3_0 + psi)) / (lambda_p * lambda_p)).clamp(0.0, 1.0)
     }
 }
 
@@ -92,10 +149,10 @@ pub fn rho_internal(psi: f64, lambda_p: f64) -> f64 {
     on = "2026-12-03"
 )]
 pub fn rho_outstand(lambda_p: f64) -> f64 {
-    if lambda_p <= 0.748 {
+    if lambda_p <= R2_0_748 {
         1.0
     } else {
-        ((lambda_p - 0.188) / (lambda_p * lambda_p)).clamp(0.0, 1.0)
+        ((lambda_p - R2_0_188) / (lambda_p * lambda_p)).clamp(0.0, 1.0)
     }
 }
 
@@ -108,7 +165,7 @@ pub fn rho_outstand(lambda_p: f64) -> f64 {
     on = "2026-12-03"
 )]
 pub fn lambda_p(width_over_thickness: f64, eps: f64, k_sigma: f64) -> f64 {
-    width_over_thickness / (28.4 * eps * k_sigma.sqrt())
+    width_over_thickness / (R2_28_4 * eps * k_sigma.sqrt())
 }
 
 /// Geometry of the welded I-section the Class 4 check runs on.
@@ -181,7 +238,7 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
             "Class 4 check needs positive section dimensions".to_owned(),
         ));
     }
-    let eps = (235e6 / fy).sqrt();
+    let eps = (R2_235E6 / fy).sqrt();
     let c_flange = (bf - tw) / 2.0;
     let af = bf * tf;
     let lam_f = lambda_p(c_flange / tf, eps, k_sigma_outstand_uniform());
@@ -198,9 +255,9 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
         let rho_w = rho_internal(psi, lam_w);
         let beff = rho_w * bc;
         let (be1, be2) = if psi < 0.0 {
-            (0.4 * beff, 0.6 * beff)
+            (R2_0_4 * beff, R2_0_6 * beff)
         } else if psi < 1.0 {
-            let b1 = 2.0 / (5.0 - psi) * beff;
+            let b1 = 2.0 / (R2_5_0 - psi) * beff;
             (b1, beff - b1)
         } else {
             (0.5 * beff, 0.5 * beff)
@@ -219,8 +276,8 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
         let a_eff: f64 = areas.iter().map(|(a, _)| a).sum();
         let s_top: f64 = areas.iter().map(|(a, z)| a * z).sum();
         let z_na = s_top / a_eff;
-        let psi_new = (z_na - tf - hw).max(-1e12) / (z_na - tf).max(1e-12);
-        if (psi_new - psi).abs() < 1e-14 {
+        let psi_new = (z_na - tf - hw).max(-R2_1E12) / (z_na - tf).max(R2_1E_12);
+        if (psi_new - psi).abs() < R2_1E_14 {
             psi = psi_new;
             break;
         }
@@ -233,9 +290,9 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
     let rho_w = rho_internal(psi, lam_w);
     let beff = rho_w * bc;
     let (be1, be2) = if psi < 0.0 {
-        (0.4 * beff, 0.6 * beff)
+        (R2_0_4 * beff, R2_0_6 * beff)
     } else if psi < 1.0 {
-        let b1 = 2.0 / (5.0 - psi) * beff;
+        let b1 = 2.0 / (R2_5_0 - psi) * beff;
         (b1, beff - b1)
     } else {
         (0.5 * beff, 0.5 * beff)
@@ -244,11 +301,11 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
     let z2 = tf + be1 + (hc - be1 - be2) + be2 / 2.0;
     let z_web_tens = tf + hc + (hw - hc) / 2.0;
     let a_fl_eff = (2.0 * beff_f + tw) * tf;
-    let own_i = (2.0 * beff_f + tw) * tf.powi(3) / 12.0
-        + tw * be1.powi(3) / 12.0
-        + tw * be2.powi(3) / 12.0
-        + tw * (hw - hc).powi(3) / 12.0
-        + bf * tf.powi(3) / 12.0;
+    let own_i = (2.0 * beff_f + tw) * tf.powi(3) / R2_12_0
+        + tw * be1.powi(3) / R2_12_0
+        + tw * be2.powi(3) / R2_12_0
+        + tw * (hw - hc).powi(3) / R2_12_0
+        + bf * tf.powi(3) / R2_12_0;
     let areas = [
         (a_fl_eff, tf / 2.0),
         (be1 * tw, tf + be1 / 2.0),
@@ -265,8 +322,8 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
             .map(|(a, z)| a * (z - z_na) * (z - z_na))
             .sum::<f64>();
     let a_gross = 2.0 * af + hw * tw;
-    let i_gross = 2.0 * (bf * tf.powi(3) / 12.0 + af * (height / 2.0 - tf / 2.0).powi(2))
-        + tw * hw.powi(3) / 12.0;
+    let i_gross = 2.0 * (bf * tf.powi(3) / R2_12_0 + af * (height / 2.0 - tf / 2.0).powi(2))
+        + tw * hw.powi(3) / R2_12_0;
 
     Ok(EffectiveSection {
         c_flange,
@@ -307,15 +364,15 @@ pub enum EndPost {
     on = "2026-12-03"
 )]
 pub fn chi_w(lambda_w: f64, end_post: EndPost, eta: f64) -> f64 {
-    let small = 0.83 / eta;
+    let small = R2_0_83 / eta;
     if lambda_w < small {
         eta
-    } else if lambda_w < 1.08 {
-        0.83 / lambda_w
+    } else if lambda_w < R2_1_08 {
+        R2_0_83 / lambda_w
     } else if matches!(end_post, EndPost::Rigid) {
-        1.37 / (0.7 + lambda_w)
+        R2_1_37 / (R2_0_7 + lambda_w)
     } else {
-        0.83 / lambda_w
+        R2_0_83 / lambda_w
     }
 }
 
@@ -328,7 +385,7 @@ pub fn chi_w(lambda_w: f64, end_post: EndPost, eta: f64) -> f64 {
     on = "2026-12-03"
 )]
 pub fn lambda_w_unstiffened(hw: f64, tw: f64, eps: f64) -> f64 {
-    (hw / tw) / (86.4 * eps)
+    (hw / tw) / (R2_86_4 * eps)
 }
 
 /// Shear buckling verification output.
@@ -368,11 +425,11 @@ pub fn shear_buckling_check(
             "shear buckling needs positive web dimensions".to_owned(),
         ));
     }
-    let eps = (235e6 / fyw).sqrt();
+    let eps = (R2_235E6 / fyw).sqrt();
     let lambda = lambda_w_unstiffened(hw, tw, eps);
     let chi = chi_w(lambda, end_post, eta);
-    let v_b_rd_c = chi * fyw * hw * tw / (3.0f64.sqrt());
-    let v_limit = eta * fyw * hw * tw / 3.0f64.sqrt();
+    let v_b_rd_c = chi * fyw * hw * tw / (R2_3_0.sqrt());
+    let v_limit = eta * fyw * hw * tw / R2_3_0.sqrt();
     Ok(ShearBucklingReport {
         lambda_w: lambda,
         chi_w: chi,

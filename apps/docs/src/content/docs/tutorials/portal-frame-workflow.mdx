@@ -5,31 +5,29 @@ sidebar:
   order: 3
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
-import TryInStudio from '../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
+import TryInStudio from "../../../components/TryInStudio.astro";
 
 This tutorial guides you through the **entire 5-step workspace** on a real steel portal frame: the 18 m single-span frame with HEA 200 columns and IPE 300 rafter, fixed-pinned bases, gravity load, and EN 1990 combination `1.35·G + 1.50·Q`. The model is one of the 14 canonical catalog entries — you can open it instantly with the button below.
 
 <TryInStudio template="portal-frame" />
 
-<DocMedia
-  id="portal-frame-workspace"
-  type="screenshot"
-/>
+<DocMedia id="portal-frame-workspace" type="screenshot" />
 
 ## Step 1 — Geometry: Load the template
 
-Open the studio at `rdm-studio-app.vercel.app`. The gallery (header → gallery icon) lists all 14 catalog models by sector. Choose **Building & Framing → Steel Portal Frame 18 m**. The model opens with:
+Open the studio at <code>{brandHost}</code>. The gallery (header → gallery icon) lists all 14 catalog models by sector. Choose **Building & Framing → Steel Portal Frame 18 m**. The model opens with:
 
 - 2 columns: HEA 200, 5.2 m each
 - 1 rafter: IPE 300, 18.0 m span
 - Magnetic snap grid: 50 mm (adjustable to 10/100 mm)
 - Nodes at column bases and haunch connections
 
-<DocMedia
-  id="portal-frame-geometry"
-  type="screenshot"
-/>
+<DocMedia id="portal-frame-geometry" type="screenshot" />
 
 ## Step 2 — Sections & Mass
 
@@ -41,10 +39,7 @@ At **Liaisons**: Column A (left) is **Pinned** (releases Rx, Ry, Rz), Column B (
 
 At **Charges**: One uniform gravity load case on the rafter, vector `{ x: 0, y: 0, z: -1.5 }` kN/m. The combination is `1.35·G + 1.50·Q` (EN 1990 6.10). Switch to `6.10a/b` to see ψ-weighted combinations.
 
-<DocMedia
-  id="portal-frame-loads"
-  type="screenshot"
-/>
+<DocMedia id="portal-frame-loads" type="screenshot" />
 
 ## Step 4 — Solver & Results
 
@@ -55,10 +50,7 @@ Press **Calculer**. The Cholesky LDLᵀ factorization solves the 6-DOF system in
 - EC3 verification table: Nb,Rd, Mc,Rd, Vpl,Rd, LTB χLT per member
 - Cutting plane slider (0 to 1.0 L) with synchronized 2D section cut
 
-<DocMedia
-  id="portal-frame-results"
-  type="screenshot"
-/>
+<DocMedia id="portal-frame-results" type="screenshot" />
 
 ## Step 5 — Export Calculation Note
 
@@ -73,10 +65,7 @@ At **Rapport**, the A4 vector PDF (Takumi renderer, embedded Inter + JetBrains M
 
 Generate PDF, `.docx`, or copy tables as TSV.
 
-<DocMedia
-  id="portal-frame-report"
-  type="screenshot"
-/>
+<DocMedia id="portal-frame-report" type="screenshot" />
 
 ## Key Takeaways
 

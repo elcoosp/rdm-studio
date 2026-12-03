@@ -5,16 +5,13 @@ sidebar:
   order: 1
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import DocMedia from "../../../../components/DocMedia.astro";
 
 Cette page explique la conception du moteur — le modèle physique, les choix
 numériques et la raison pour laquelle tout tourne dans votre navigateur. C'est la page
 à lire avant de faire confiance aux chiffres ou de contester un résultat.
 
-<DocMedia
-  id="solver-architecture-wasm"
-  type="screenshot"
-/>
+<DocMedia id="solver-architecture-wasm" type="screenshot" />
 
 ## L'élément : poutres 3D Timoshenko, 12 DDL
 
@@ -79,7 +76,7 @@ Le cœur Rust ne panique jamais dans les chemins accessibles au WASM : aucun `.u
 `bindings/rdm-wasm`. Tout se propage en erreurs de domaine `thiserror` typées,
 présentées par l'interface sous forme de carte pédagogique (avec le correctif en un clic
 `Activer Plan 2D & recalculer` pour le mécanisme classique du portique plan). Une
-matrice singulière est un *rapport*, pas un crash — le modèle non déformé reste visible
+matrice singulière est un _rapport_, pas un crash — le modèle non déformé reste visible
 dans la scène 3D pendant que vous corrigez l'appui.
 
 ## Local-first par architecture, pas par promesse

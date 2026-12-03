@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
+import { BRAND_URLS } from "@rdm-studio/ui/brand";
 
 /**
  * v2.1.0 commercial layer E2E (G6): the legal surface at `/legal` and the
@@ -44,7 +45,7 @@ test("legal page covers LCEN, CGU/CGV, RGPD and the responsibility clause", asyn
   // bundled inside the PWA) — an external link to the docs host.
   await expect(page.getByTestId(TEST_IDS.docsLink)).toHaveAttribute(
     "href",
-    "https://rdm-studio-docs.vercel.app/",
+    `https://${BRAND_URLS.docs}/`,
   );
   // The RGPD anchor from the footer scrolls to the section.
   await page.goto("/legal");

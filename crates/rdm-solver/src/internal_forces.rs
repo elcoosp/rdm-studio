@@ -106,20 +106,33 @@ pub fn member_stations(spans: &SpanLoads) -> Vec<f64> {
     let mut ratios: Vec<f64> = STATIONS.to_vec();
     let mut push_r = |r: f64| {
         let c = r.clamp(0.0, 1.0);
-        if c > STEP_EPS { ratios.push((c - STEP_EPS).max(0.0)); }
+        if c > STEP_EPS {
+            ratios.push((c - STEP_EPS).max(0.0));
+        }
         ratios.push(c);
-        if c < 1.0 - STEP_EPS { ratios.push((c + STEP_EPS).min(1.0)); }
+        if c < 1.0 - STEP_EPS {
+            ratios.push((c + STEP_EPS).min(1.0));
+        }
     };
-    for &(r, _, _) in &spans.points { push_r(r); }
-    for &(r, _) in &spans.axial_points { push_r(r); }
-    for &(r, _, _, _) in &spans.moment_points { push_r(r); }
+    for &(r, _, _) in &spans.points {
+        push_r(r);
+    }
+    for &(r, _) in &spans.axial_points {
+        push_r(r);
+    }
+    for &(r, _, _, _) in &spans.moment_points {
+        push_r(r);
+    }
     ratios.sort_by(f64::total_cmp);
     ratios.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
     ratios
 }
 
 pub fn station_envelope(end: &[f64], spans: &SpanLoads, length: f64) -> Vec<(f64, StationForces)> {
-    member_stations(spans).into_iter().map(|a| (a, station_forces(end, spans, length, a))).collect()
+    member_stations(spans)
+        .into_iter()
+        .map(|a| (a, station_forces(end, spans, length, a)))
+        .collect()
 }
 
 #[cfg(test)]

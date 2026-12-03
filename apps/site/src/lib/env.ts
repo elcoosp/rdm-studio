@@ -11,9 +11,9 @@
  *   silent French alias resolution.
  */
 
-const DEFAULT_SITE_URL = "https://rdm-studio-site.vercel.app";
-const DEFAULT_APP_URL = "https://rdm-studio-app.vercel.app";
-const DEFAULT_DOCS_URL = "https://rdm-studio-docs.vercel.app";
+const DEFAULT_SITE_URL = BRAND_URLS.site;
+const DEFAULT_APP_URL = BRAND_URLS.app;
+const DEFAULT_DOCS_URL = BRAND_URLS.docs;
 const DEFAULT_SPONSOR_URL = "https://github.com/sponsors/elcoosp";
 const DEFAULT_CONTACT_URL = "https://github.com/elcoosp/rdm-studio/discussions";
 
@@ -39,6 +39,7 @@ export const CONTACT_URL = readEnv("PUBLIC_CONTACT_URL", DEFAULT_CONTACT_URL);
 import { buildStudioUrl } from "@rdm-studio/ui/deeplinks";
 import { currentSiteLocale } from "../i18n/i18n";
 import type { SiteLocale } from "./i18nRoutes";
+import { BRAND_URLS } from "@rdm-studio/ui/brand";
 
 export { buildStudioUrl };
 
@@ -68,7 +69,10 @@ export function studioHref(path = "/geometry", lang: SiteLocale = currentSiteLoc
 /** Build a studio deep link with canonical English template slug.
  * Silent French aliases (portique, warren, travees, potence) are resolved
  * by the studio's SearchParamsSchema. */
-export function studioTemplateHref(template: string, lang: SiteLocale = currentSiteLocale()): string {
+export function studioTemplateHref(
+  template: string,
+  lang: SiteLocale = currentSiteLocale(),
+): string {
   return buildStudioUrl({ baseUrl: APP_URL, step: "geometry", template, lang });
 }
 
@@ -80,6 +84,15 @@ export function docsHref(path = "/", lang: SiteLocale = currentSiteLocale()): st
 
 export const SITE_VERSION = readEnv("PUBLIC_SITE_VERSION", readEnv("npm_package_version", "3.4.0"));
 
-export const UMAMI_WEBSITE_ID = readEnv("PUBLIC_UMAMI_WEBSITE_ID", readEnv("VITE_UMAMI_WEBSITE_ID", ""));
-export const UMAMI_SCRIPT_URL = readEnv("PUBLIC_UMAMI_SCRIPT_URL", readEnv("VITE_UMAMI_SCRIPT_URL", "https://cloud.umami.is/script.js"));
-export const LEAD_MAGNET_ENDPOINT = readEnv("PUBLIC_LEAD_MAGNET_ENDPOINT", readEnv("VITE_LEAD_MAGNET_ENDPOINT", "/api/lead-magnet"));
+export const UMAMI_WEBSITE_ID = readEnv(
+  "PUBLIC_UMAMI_WEBSITE_ID",
+  readEnv("VITE_UMAMI_WEBSITE_ID", ""),
+);
+export const UMAMI_SCRIPT_URL = readEnv(
+  "PUBLIC_UMAMI_SCRIPT_URL",
+  readEnv("VITE_UMAMI_SCRIPT_URL", "https://cloud.umami.is/script.js"),
+);
+export const LEAD_MAGNET_ENDPOINT = readEnv(
+  "PUBLIC_LEAD_MAGNET_ENDPOINT",
+  readEnv("VITE_LEAD_MAGNET_ENDPOINT", "/api/lead-magnet"),
+);

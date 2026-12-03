@@ -81,6 +81,30 @@ pub fn ground_snow_load_with_altitude(zone: &str, altitude_m: Option<f64>) -> Op
     Some(base + ramp * 1000.0)
 }
 
+/// NF EN 1991-1-3/NA §4.3 Table NA.3 accidental ground snow load `s_Ad` (Pa)
+/// for zones A1, B1, C1, D, E (`1.0 kN/m² = 1000 Pa`).
+pub const ACCIDENTAL_SNOW_STANDARD_PA: f64 = 1000.0;
+/// NF EN 1991-1-3/NA §4.3 Table NA.3 accidental ground snow load `s_Ad` (Pa)
+/// for zones A2, B2, C2 (`1.5 kN/m² = 1500 Pa`).
+pub const ACCIDENTAL_SNOW_ENHANCED_PA: f64 = 1500.0;
+
+/// Characteristic accidental ground snow load `s_Ad` (N/m²) per NF EN 1991-1-3/NA
+/// §4.3 Table NA.3 (used in accidental design situations per EN 1991-1-3 §5.3).
+#[must_use]
+pub fn accidental_snow_load(zone: &str) -> Option<f64> {
+    match zone.trim() {
+        "A1" | "B1" | "C1" | "D" | "E" => Some(ACCIDENTAL_SNOW_STANDARD_PA),
+        "A2" | "B2" | "C2" => Some(ACCIDENTAL_SNOW_ENHANCED_PA),
+        _ => None,
+    }
+}
+
+/// Accidental roof snow load `s_Ad,roof = μi·Ce·Ct·s_Ad` (EN 1991-1-3 §5.3, Pa).
+#[must_use]
+pub fn accidental_roof_snow_load(mu: f64, ce: f64, ct: f64, s_ad: f64) -> f64 {
+    mu * ce * ct * s_ad
+}
+
 /// Roof snow load `s = μi·Ce·Ct·sk` (§5.2(3)(5), Pa).
 #[must_use]
 pub fn roof_snow_load(mu: f64, ce: f64, ct: f64, sk: f64) -> f64 {
@@ -198,6 +222,26 @@ mod tests {
         assert_abs_diff_eq!(arrangements[1].mu_leeward, 0.8, epsilon = 1e-12);
         assert_abs_diff_eq!(arrangements[2].mu_windward, 0.8, epsilon = 1e-12);
         assert_abs_diff_eq!(arrangements[2].mu_leeward, 0.4, epsilon = 1e-12);
+    }
+
+    #[test]
+    fn french_accidental_snow_load_matches_table_na_3() {
+        assert_abs_diff_eq!(
+            accidental_snow_load("C1").unwrap_or_default(),
+            1000.0,
+            epsilon = 1e-12
+        );
+        assert_abs_diff_eq!(
+            accidental_snow_load("B2").unwrap_or_default(),
+            1500.0,
+            epsilon = 1e-12
+        );
+        assert_abs_diff_eq!(
+            accidental_roof_snow_load(0.8, 1.0, 1.0, 1500.0),
+            1200.0,
+            epsilon = 1e-12
+        );
+        assert_eq!(accidental_snow_load("Z9"), None);
     }
 
     #[test]

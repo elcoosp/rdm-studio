@@ -5,9 +5,13 @@ sidebar:
   order: 8
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
 
-Au-delà du calcul statique et modal, RDM Studio intègre la dynamique transitoire temporelle, le dimensionnement géotechnique des fondations et un circuit de revue cryptographique hors-ligne dans le même atelier local-first.
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
+
+Au-delà du calcul statique et modal, {brand.name} intègre la dynamique transitoire temporelle, le dimensionnement géotechnique des fondations et un circuit de revue cryptographique hors-ligne dans le même atelier local-first.
 
 ## Dynamique temporelle (Newmark-β)
 

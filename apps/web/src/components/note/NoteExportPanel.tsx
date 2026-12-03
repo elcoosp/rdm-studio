@@ -10,6 +10,7 @@ import { useNoteSettingsStore } from "@/state/noteStore";
 import { feaClient, type G9ViolationDto } from "@/wasmBridge/workerClient";
 import { downloadBytes } from "@/lib/download";
 import { buildLiveNoteRequest, renderNoteBytes } from "./noteRequest";
+import { useGatedAction, ProBadge } from "@/entitlements";
 
 /**
  * M20.09 / M20.16 / M20.17 / M20.20 / M20.30 — export & visa panel:
@@ -121,6 +122,20 @@ export function NoteExportPanel(): ReactElement {
     });
   };
 
+  // The signed visa PDF is the note_signable_export Pro deliverable. The
+  // contextual upgrade drawer pre-populates the live PDF page estimate (from
+  // the rendered bytes; ~40 KB per vector A4 page) so the ROI copy matches
+  // the engineer's note.
+  const gatedSignVisa = useGatedAction(
+    "note_signable_export",
+    () => void signVisa(),
+    () => {
+      const bytes = signedBytesRef.current;
+      if (bytes !== null && bytes.length > 0) return Math.max(1, Math.round(bytes.length / 40_000));
+      return project.structure.beams.length;
+    },
+  );
+
   /** M20.30 — drag-and-drop « Verify note »: integrity + visa validity. */
   const verifyFile = async (file: File): Promise<void> => {
     setVerifying(true);
@@ -227,11 +242,12 @@ export function NoteExportPanel(): ReactElement {
         <p className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold text-ink-secondary">
           <KeyRound size={12} strokeWidth={1.5} aria-hidden />
           {t`Visa vérificateur (Ed25519 local)`}
+          <ProBadge feature="note_signable_export" />
         </p>
         <LoadingButton
           testId="note-visa-sign"
           className="min-h-8 w-full"
-          onAction={() => signVisa()}
+          onAction={() => gatedSignVisa.run()}
           pendingLabel={t`Signature…`}
           successLabel={t`Visa signé`}
         >

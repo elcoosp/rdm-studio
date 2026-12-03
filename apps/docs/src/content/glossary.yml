@@ -1,4 +1,4 @@
-# RDM Studio documentation glossary (term-glossary plugin).
+# Studio documentation glossary (term-glossary plugin).
 # Flat line format parsed by @elcoosp/docs-toolkit: `- term: X` starts an
 # entry; `definition`, `href` and `locale` lines complete it. Terms are
 # auto-linked when they appear verbatim in prose of the matching locale.
@@ -19,7 +19,7 @@
   locale: en
 
 - term: Timoshenko
-  definition: Beam theory including shear deformation — the 12-DOF 3D element used by the RDM Studio solver.
+  definition: Beam theory including shear deformation — the 12-DOF 3D element used by the studio solver.
   href: /explanation/solver-architecture/
   locale: en
 
@@ -44,7 +44,7 @@
   locale: fr
 
 - term: Timoshenko
-  definition: Théorie de poutre incluant le cisaillement — l'élément 3D 12 DDL utilisé par le solveur RDM Studio.
+  definition: Théorie de poutre incluant le cisaillement — l'élément 3D 12 DDL utilisé par le solveur de l'atelier.
   href: /fr/explanation/solver-architecture/
   locale: fr
 

@@ -6,7 +6,6 @@ import Stripe from "stripe";
 import { APP_URL, DOCS_URL, SITE_URL } from "../src/lib/env";
 import { BRAND } from "@rdm-studio/ui/brand";
 
-
 // ─── 1. Ed25519 License Signing & Verification ──────────────────────────────
 describe("Ed25519 License Signing & Verification", () => {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
@@ -18,33 +17,45 @@ describe("Ed25519 License Signing & Verification", () => {
     publicKey.export({ type: "spki", format: "pem" }).toString(),
     "utf-8",
   ).toString("base64");
-  const privDerB64 = (privateKey.export({ type: "pkcs8", format: "der" }) as Buffer).toString("base64");
-  const pubDerB64 = (publicKey.export({ type: "spki", format: "der" }) as Buffer).toString("base64");
+  const privDerB64 = (privateKey.export({ type: "pkcs8", format: "der" }) as Buffer).toString(
+    "base64",
+  );
+  const pubDerB64 = (publicKey.export({ type: "spki", format: "der" }) as Buffer).toString(
+    "base64",
+  );
 
   afterEach(() => {
     delete process.env.LICENSE_PRIVATE_KEY_B64;
     vi.resetModules();
   });
 
-  test("signs and verifies real Ed25519 PEM keys end-to-end", async () => {
+  test("signs and verifies real Ed25519 PEM keys end-to-end (canonical RDM-LIC2)", async () => {
     process.env.LICENSE_PRIVATE_KEY_B64 = privPemB64;
     const { generateLicenseKey, verifyLicense } = await import("../api/stripe-webhook");
     const key = generateLicenseKey("bet@structure.fr", "cus_123", "sub_456");
-    const dotIdx = key.lastIndexOf(".");
-    expect(dotIdx).toBeGreaterThan(0);
-    const payload = key.slice(0, dotIdx);
-    const sig = key.slice(dotIdx + 1);
-
-    expect(payload.startsWith("RDM-PRO|bet@structure.fr|cus_123|sub_456|")).toBe(true);
-    expect(verifyLicense(payload, sig, pubPemB64)).toBe(true);
-    expect(verifyLicense(payload + "|tampered", sig, pubPemB64)).toBe(false);
-    expect(verifyLicense(payload, "invalid_sig", pubPemB64)).toBe(false);
+    // The canonical RDM-LIC2 key is the base64 of `RDM-LIC2` magic + 64-byte
+    // Ed25519 signature + JSON payload. Decode it to assert the layout.
+    const binary = Buffer.from(key, "base64");
+    expect(binary.subarray(0, 8).toString("utf-8")).toBe("RDM-LIC2");
+    const payloadBytes = binary.subarray(8 + 64);
+    const payload = JSON.parse(payloadBytes.toString("utf-8"));
+    expect(payload.plan).toBe("pro");
+    expect(payload.firm_name).toBe("bet@structure.fr");
+    expect(typeof payload.issued_at).toBe("number");
+    expect(payload.expires_at).toBeGreaterThan(payload.issued_at);
+    // The signature verifies against the canonical payload bytes.
+    const sig = binary.subarray(8, 8 + 64).toString("base64");
+    expect(verifyLicense(payloadBytes.toString("utf-8"), sig, pubPemB64)).toBe(true);
+    expect(verifyLicense(payloadBytes.toString("utf-8") + "tampered", sig, pubPemB64)).toBe(false);
+    expect(verifyLicense(payloadBytes.toString("utf-8"), "invalid_sig", pubPemB64)).toBe(false);
   });
 
   test("supports raw DER base64 keys as well as PEM base64 keys", async () => {
     process.env.LICENSE_PRIVATE_KEY_B64 = privDerB64;
     const { signLicense, verifyLicense } = await import("../api/stripe-webhook");
-    const payload = "RDM-PRO|ingenieur@cab.eu|cus_der|sub_der|1735000000";
+    // signLicense/verifyLicense are raw Ed25519 sign/verify primitives over a
+    // payload string (used by the portal token + the canonical RDM-LIC2 path).
+    const payload = "RDM-LIC2-portal-token-payload";
     const sig = signLicense(payload);
     expect(verifyLicense(payload, sig, pubDerB64)).toBe(true);
     expect(verifyLicense(payload, sig, pubPemB64)).toBe(true);
@@ -100,9 +111,8 @@ describe("UTM Attribution & Session Persistence", () => {
 // ─── 3. Routing, Hreflang, Deep Links & OG Card Rendering ───────────────────
 describe("i18n Routing, Hreflang & OG Card Localization", () => {
   test("all 6 route pairs map bidirectionally across fr, en, de, es", async () => {
-    const { LOCALE_ROUTE_PAIRS, localeFromPath, pairedRoute, hreflangLinks, SITE_LOCALES } = await import(
-      "../src/lib/i18nRoutes"
-    );
+    const { LOCALE_ROUTE_PAIRS, localeFromPath, pairedRoute, hreflangLinks, SITE_LOCALES } =
+      await import("../src/lib/i18nRoutes");
 
     expect(LOCALE_ROUTE_PAIRS).toHaveLength(6);
     for (const pair of LOCALE_ROUTE_PAIRS) {
@@ -124,8 +134,12 @@ describe("i18n Routing, Hreflang & OG Card Localization", () => {
     expect(studioHref("/geometry?template=portal-frame", "fr")).toContain("template=portal-frame");
     expect(studioHref("/geometry?template=portal-frame", "fr")).toContain("lang=fr");
     expect(studioHref("/geometry", "de")).toContain("lang=de");
-    expect(docsHref("/guides/ec3-check-and-optimizer/", "fr")).toBe(`${DOCS_URL}/fr/guides/ec3-check-and-optimizer/`);
-    expect(docsHref("/guides/ec3-check-and-optimizer/", "en")).toBe(`${DOCS_URL}/guides/ec3-check-and-optimizer/`);
+    expect(docsHref("/guides/ec3-check-and-optimizer/", "fr")).toBe(
+      `${DOCS_URL}/fr/guides/ec3-check-and-optimizer/`,
+    );
+    expect(docsHref("/guides/ec3-check-and-optimizer/", "en")).toBe(
+      `${DOCS_URL}/guides/ec3-check-and-optimizer/`,
+    );
   });
 
   test("OgCard decodes HTML entities, normalizes P-Δ/em-dashes, and localizes per route", async () => {
@@ -215,7 +229,9 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
     expect(createSpy).toHaveBeenCalledTimes(1);
 
     const params = createSpy.mock.calls[0]?.[0] as Record<string, unknown>;
-    expect(params.success_url).toBe(`${SITE_URL}/en/?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
+    expect(params.success_url).toBe(
+      `${SITE_URL}/en/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    );
     expect(params.cancel_url).toBe(`${SITE_URL}/en/#tarifs`);
     expect(params.metadata).toEqual({
       locale: "en",
@@ -239,95 +255,114 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
     const portalSpy = vi.fn().mockResolvedValue({ url: mockPortalUrl });
     vi.doMock("stripe", () => ({
       default: class extends Stripe {
-        override billingPortal = { sessions: { create: portalSpy } } as unknown as Stripe["billingPortal"];
+        override billingPortal = {
+          sessions: { create: portalSpy },
+        } as unknown as Stripe["billingPortal"];
       },
     }));
-        const { default: handler } = await import("../api/billing-portal");
-        const { createHmac } = await import("node:crypto");
-        const signPortalToken = (customer: string) => { const payload = Buffer.from(JSON.stringify({ customer, exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url"); const sig = createHmac("sha256", process.env.STRIPE_WEBHOOK_SECRET || process.env.LICENSE_SIGNING_SECRET || "test-secret").update(payload).digest("hex"); return `${payload}.${sig}`; };
-        const headers1: Record<string, string> = {};
-        let status1 = 0;
-        await handler(
-          { query: { customer: "invalid_id" } },
-          {
-            status(c) {
-              status1 = c;
-              return this;
-            },
-            setHeader(k, v) {
-              headers1[k] = v;
-              return this;
-            },
-            json() {},
-            end() {},
-          },
-        );
-        expect(status1).toBe(401);
-        expect(portalSpy).not.toHaveBeenCalled();
-        const headers2: Record<string, string> = {};
-        let status2 = 0;
-        await handler(
-          { query: { token: signPortalToken("cus_valid_123") } },
-          {
-            status(c) {
-              status2 = c;
-              return this;
-            },
-            setHeader(k, v) {
-              headers2[k] = v;
-              return this;
-            },
-            json() {},
-            end() {},
-          },
-        );
-        expect(status2).toBe(303);
-        expect(headers2.Location).toBe(mockPortalUrl);
-        expect(portalSpy).toHaveBeenCalledWith({
-            customer: "cus_valid_123",
-            return_url: `https://${BRAND.domain}`,
-        });
+    const { default: handler } = await import("../api/billing-portal");
+    const { createHmac } = await import("node:crypto");
+    const signPortalToken = (customer: string) => {
+      const payload = Buffer.from(
+        JSON.stringify({ customer, exp: Math.floor(Date.now() / 1000) + 3600 }),
+      ).toString("base64url");
+      const sig = createHmac(
+        "sha256",
+        process.env.STRIPE_WEBHOOK_SECRET || process.env.LICENSE_SIGNING_SECRET || "test-secret",
+      )
+        .update(payload)
+        .digest("hex");
+      return `${payload}.${sig}`;
+    };
+    const headers1: Record<string, string> = {};
+    let status1 = 0;
+    await handler(
+      { query: { customer: "invalid_id" } },
+      {
+        status(c) {
+          status1 = c;
+          return this;
+        },
+        setHeader(k, v) {
+          headers1[k] = v;
+          return this;
+        },
+        json() {},
+        end() {},
+      },
+    );
+    expect(status1).toBe(401);
+    expect(portalSpy).not.toHaveBeenCalled();
+    const headers2: Record<string, string> = {};
+    let status2 = 0;
+    await handler(
+      { query: { token: signPortalToken("cus_valid_123") } },
+      {
+        status(c) {
+          status2 = c;
+          return this;
+        },
+        setHeader(k, v) {
+          headers2[k] = v;
+          return this;
+        },
+        json() {},
+        end() {},
+      },
+    );
+    expect(status2).toBe(303);
+    expect(headers2.Location).toBe(mockPortalUrl);
+    expect(portalSpy).toHaveBeenCalledWith({
+      customer: "cus_valid_123",
+      return_url: `https://${BRAND.domain}`,
     });
-    test("POST /api/lead-magnet rejects invalid payloads with 400 and succeeds in dry-run without RESEND_API_KEY", async () => {
-        const { POST } = await import("../api/lead-magnet");
-        const badReq = new Request(`${SITE_URL}/api/lead-magnet`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: "not-an-email", role: "steel_ec3", orgType: "bet", currentTool: "robot", locale: "fr" }),
-        });
-        const badRes = await POST({ request: badReq } as never);
-        expect(badRes.status).toBe(400);
-        const okReq = new Request(`${SITE_URL}/api/lead-magnet`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                email: "inge@bet-paris.fr",
-                role: "steel_ec3",
-                orgType: "bet",
-                currentTool: "robot",
-                locale: "fr",
-                sourcePath: "/calcul-portique-eurocode-3",
-                utm: { utm_source: "linkedin" },
-            }),
-        });
-        const okRes = await POST({ request: okReq } as never);
-        expect(okRes.status).toBe(200);
-        expect(await okRes.json()).toEqual({ ok: true, mode: "dry-run" });
+  });
+  test("POST /api/lead-magnet rejects invalid payloads with 400 and succeeds in dry-run without RESEND_API_KEY", async () => {
+    const { POST } = await import("../api/lead-magnet");
+    const badReq = new Request(`${SITE_URL}/api/lead-magnet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "not-an-email",
+        role: "steel_ec3",
+        orgType: "bet",
+        currentTool: "robot",
+        locale: "fr",
+      }),
     });
-    test("POST /api/stripe-webhook verifies signature, generates Ed25519 key, and emails customer with valid portal URL", async () => {
-        const { publicKey, privateKey } = generateKeyPairSync("ed25519");
-        process.env.STRIPE_SECRET_KEY = "sk_test_mock_key";
-        process.env.STRIPE_WEBHOOK_SECRET = "whsec_test_secret";
-        process.env.LICENSE_PRIVATE_KEY_B64 = Buffer.from(
-          privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
-          "utf-8",
-        ).toString("base64");
-        process.env.RESEND_API_KEY = "re_test_mock_key";
-        const pubPemB64 = Buffer.from(
-          publicKey.export({ type: "spki", format: "pem" }).toString(),
-          "utf-8",
-        ).toString("base64");
-        vi.doMock("stripe", () => ({
+    const badRes = await POST({ request: badReq } as never);
+    expect(badRes.status).toBe(400);
+    const okReq = new Request(`${SITE_URL}/api/lead-magnet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "inge@bet-paris.fr",
+        role: "steel_ec3",
+        orgType: "bet",
+        currentTool: "robot",
+        locale: "fr",
+        sourcePath: "/calcul-portique-eurocode-3",
+        utm: { utm_source: "linkedin" },
+      }),
+    });
+    const okRes = await POST({ request: okReq } as never);
+    expect(okRes.status).toBe(200);
+    expect(await okRes.json()).toEqual({ ok: true, mode: "dry-run" });
+  });
+  test("POST /api/stripe-webhook verifies signature, generates Ed25519 key, and emails customer with valid portal URL", async () => {
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+    process.env.STRIPE_SECRET_KEY = "sk_test_mock_key";
+    process.env.STRIPE_WEBHOOK_SECRET = "whsec_test_secret";
+    process.env.LICENSE_PRIVATE_KEY_B64 = Buffer.from(
+      privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+      "utf-8",
+    ).toString("base64");
+    process.env.RESEND_API_KEY = "re_test_mock_key";
+    const pubPemB64 = Buffer.from(
+      publicKey.export({ type: "spki", format: "pem" }).toString(),
+      "utf-8",
+    ).toString("base64");
+    vi.doMock("stripe", () => ({
       default: class extends Stripe {
         override subscriptions = {
           retrieve: vi.fn().mockResolvedValue({ id: "sub_live_777" }),
@@ -341,82 +376,92 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
         } as unknown as Stripe["customers"];
       },
     }));
-        const sentEmails: Array<Record<string, unknown>> = [];
-        vi.doMock("resend", () => ({
-              Resend: class {
-                emails = {
-                  send: async (payload: Record<string, unknown>) => {
-                    sentEmails.push(payload);
-                    return { id: "email_1" };
-                  },
-                };
-              },
-        }));
-        const stripe = new Stripe("sk_test_mock_key");
-        const eventPayload = JSON.stringify({
-            id: "evt_test_1",
-            object: "event",
-            type: "checkout.session.completed",
-            data: {
-              object: {
-                id: "cs_live_1",
-                mode: "subscription",
-                subscription: "sub_live_777",
-                customer: "cus_live_888",
-                metadata: { locale: "fr", utm_source: "linkedin" },
-              },
-            },
-        });
-        const sigHeader = stripe.webhooks.generateTestHeaderString({
-            payload: eventPayload,
-            secret: "whsec_test_secret",
-        });
-        const { POST, verifyLicense } = await import("../api/stripe-webhook");
-        const req = new Request(`${SITE_URL}/api/stripe-webhook`, {
-            method: "POST",
-            headers: { "stripe-signature": sigHeader },
-            body: eventPayload,
-        });
-        const res = await POST({ request: req } as never);
-        expect(res.status).toBe(200);
-        expect(sentEmails).toHaveLength(1);
-        expect(sentEmails[0]?.to).toBe("directeur@cabinet-structure.fr");
-        const html = String(sentEmails[0]?.html ?? "");
-        expect(html).toContain("/api/billing-portal?token=");
-        const match = html.replace(/&#x27;|&apos;/g, "'").match(/RDM-PRO\|directeur@cabinet-structure\.fr\|cus_live_888\|sub_live_777\|\d+\|\d+\.[A-Za-z0-9+/=]+/);
-        expect(match).not.toBeNull();
-        const fullKey = match![0];
-        const dot = fullKey.lastIndexOf(".");
-        expect(verifyLicense(fullKey.slice(0, dot), fullKey.slice(dot + 1), pubPemB64)).toBe(true);
+    const sentEmails: Array<Record<string, unknown>> = [];
+    vi.doMock("resend", () => ({
+      Resend: class {
+        emails = {
+          send: async (payload: Record<string, unknown>) => {
+            sentEmails.push(payload);
+            return { id: "email_1" };
+          },
+        };
+      },
+    }));
+    const stripe = new Stripe("sk_test_mock_key");
+    const eventPayload = JSON.stringify({
+      id: "evt_test_1",
+      object: "event",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: "cs_live_1",
+          mode: "subscription",
+          subscription: "sub_live_777",
+          customer: "cus_live_888",
+          metadata: { locale: "fr", utm_source: "linkedin" },
+        },
+      },
     });
+    const sigHeader = stripe.webhooks.generateTestHeaderString({
+      payload: eventPayload,
+      secret: "whsec_test_secret",
+    });
+    const { POST, verifyLicense } = await import("../api/stripe-webhook");
+    const req = new Request(`${SITE_URL}/api/stripe-webhook`, {
+      method: "POST",
+      headers: { "stripe-signature": sigHeader },
+      body: eventPayload,
+    });
+    const res = await POST({ request: req } as never);
+    expect(res.status).toBe(200);
+    expect(sentEmails).toHaveLength(1);
+    expect(sentEmails[0]?.to).toBe("directeur@cabinet-structure.fr");
+    const html = String(sentEmails[0]?.html ?? "");
+    expect(html).toContain("/api/billing-portal?token=");
+    // The canonical RDM-LIC2 licence key is a base64 blob embedded in the
+    // email (magic + Ed25519 signature + JSON payload). Match a long
+    // base64 run; the legacy `RDM-PRO|…` pipe key was removed.
+    const match = html.replace(/&#x27;|&apos;/g, "'").match(/[A-Za-z0-9+/]{120,}={0,2}/);
+    expect(match).not.toBeNull();
+    const fullKey = match![0];
+    // Decode + assert the canonical RDM-LIC2 layout the verifier accepts.
+    const binary = Buffer.from(fullKey, "base64");
+    expect(binary.subarray(0, 8).toString("utf-8")).toBe("RDM-LIC2");
+    const payloadBytes = binary.subarray(8 + 64);
+    const payload = JSON.parse(payloadBytes.toString("utf-8"));
+    expect(payload.plan).toBe("pro");
+    expect(payload.firm_name).toBe("directeur@cabinet-structure.fr");
+    const sig = binary.subarray(8, 8 + 64).toString("base64");
+    expect(verifyLicense(payloadBytes.toString("utf-8"), sig, pubPemB64)).toBe(true);
+  });
 });
 // ─── 5. Privacy-Safe Telemetry Allowlist & Opt-Out ───────────────────────────
 describe("Product Telemetry Sanitization & Opt-Out", () => {
-    beforeEach(() => {
-        window.localStorage.clear();
-        document.body.innerHTML = "";
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.body.innerHTML = "";
+  });
+  test("enforces allowlist, truncates paths, and honors rdm-telemetry-optout", async () => {
+    const script = document.createElement("script");
+    script.setAttribute("data-website-id", "test-umami-id");
+    document.body.appendChild(script);
+    const tracked: Array<{ event: string; data?: Record<string, unknown> }> = [];
+    window.umami = {
+      track: (event, data) => tracked.push({ event, data }),
+    };
+    const { trackSiteEvent } = await import("../src/lib/productTelemetry");
+    trackSiteEvent("pro_checkout_started", {
+      locale: "fr",
+      utm_source: "linkedin",
+      secret_email: "must_be_stripped@example.com",
     });
-    test("enforces allowlist, truncates paths, and honors rdm-telemetry-optout", async () => {
-        const script = document.createElement("script");
-        script.setAttribute("data-website-id", "test-umami-id");
-        document.body.appendChild(script);
-        const tracked: Array<{ event: string; data?: Record<string, unknown> }> = [];
-        window.umami = {
-          track: (event, data) => tracked.push({ event, data }),
-        };
-        const { trackSiteEvent } = await import("../src/lib/productTelemetry");
-        trackSiteEvent("pro_checkout_started", {
-            locale: "fr",
-            utm_source: "linkedin",
-            secret_email: "must_be_stripped@example.com",
-        });
-        expect(tracked).toHaveLength(1);
-        expect(tracked[0]).toEqual({
-            event: "pro_checkout_started",
-            data: { locale: "fr", utm_source: "linkedin" },
-        });
-        window.localStorage.setItem("rdm-telemetry-optout", "1");
-        trackSiteEvent("pro_checkout_started", { locale: "fr" });
-        expect(tracked).toHaveLength(1);
+    expect(tracked).toHaveLength(1);
+    expect(tracked[0]).toEqual({
+      event: "pro_checkout_started",
+      data: { locale: "fr", utm_source: "linkedin" },
     });
+    window.localStorage.setItem("rdm-telemetry-optout", "1");
+    trackSiteEvent("pro_checkout_started", { locale: "fr" });
+    expect(tracked).toHaveLength(1);
+  });
 });

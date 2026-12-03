@@ -10,6 +10,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 rdm-api = { path = "../rdm-api" }
+rdm-entitlements = { path = "../rdm-entitlements" }
 rdm-model = { path = "../rdm-model" }
 rdm-note = { path = "../rdm-note" }
 rdm-solver = { path = "../rdm-solver" }

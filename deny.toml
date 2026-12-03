@@ -3,12 +3,16 @@
 all-features = true
 
 [advisories]
-ignore = [
-  # curve25519-dalek AVX-512 backend only exists on nightly rustc; we compile on stable without AVX-512.
-  "RUSTSEC-2026-0620",
-]
 version = 2
 yanked = "deny"
+ignore = [
+  # Transitive unmaintained advisories from upstream dependencies (dxf, faer/gemm, tauri/zbus):
+  "RUSTSEC-2026-0543", # chrono (via dxf)
+  "RUSTSEC-2024-0436", # paste (via faer/gemm/approx)
+  "RUSTSEC-2026-0370", # zvariant (via tauri -> zbus 5)
+  "RUSTSEC-2026-0371", # zbus_names (via tauri -> zbus 5)
+  "RUSTSEC-2026-0372", # zvariant_derive (via tauri -> zbus 5)
+]
 
 [licenses]
 version = 2
@@ -19,9 +23,9 @@ expression = "(MIT OR Apache-2.0) AND Unicode-3.0"
 license-files = [{ path = "LICENSE-APACHE", hash = 0xbd0eed23 }]
 
 [bans]
-allow-wildcard-paths = true
 multiple-versions = "warn"
 wildcards = "deny"
+allow-wildcard-paths = true
 
 [sources]
 unknown-registry = "deny"

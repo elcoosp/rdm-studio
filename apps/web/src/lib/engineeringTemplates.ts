@@ -91,7 +91,7 @@ const bm = (
   section_id: s,
   material_id: m,
 });
-// v2.1.0 (22fd9fa audit): RDM Studio's canonical frame is Z-up (X-Z plane,
+// v2.1.0 (22fd9fa audit): the studio's canonical frame is Z-up (X-Z plane,
 // gravity -Z) — every template now lives in the solver's own vertical axis
 // so all 12 gallery models solve under vertical gravity out of the box.
 const gravity = { x: 0, y: 0, z: -1 };

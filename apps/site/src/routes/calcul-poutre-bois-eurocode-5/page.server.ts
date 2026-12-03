@@ -7,6 +7,7 @@
 import { defineLoad, defineMeta } from "@oxide-fw/core/shared";
 import { SITE_URL } from "../../lib/env";
 import { buildHeadTags } from "../../lib/meta";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 const FAQ = [
   {
@@ -38,7 +39,7 @@ export const meta = defineMeta(() => {
   const appLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "RDM Studio — calcul de poutre bois Eurocode 5",
+    name: `${BRAND.name} — calcul de poutre bois Eurocode 5`,
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/calcul-poutre-bois-eurocode-5`,
@@ -47,7 +48,7 @@ export const meta = defineMeta(() => {
       "Vérification d'une poutre lamellé-collé GL24h selon EN 1995-1-1 : fm,d avec kmod/γM, cisaillement fv,d, flèches winst/ufin avec kdef — calcul local-first multi-matériaux.",
   };
   return buildHeadTags({
-    title: "Calcul de poutre bois Eurocode 5 (GL24h, kmod, flèche) — RDM Studio",
+    title: `Calcul de poutre bois Eurocode 5 (GL24h, kmod, flèche) — ${BRAND.name}`,
     description:
       "Méthode EN 1995-1-1 pour une poutre lamellé-collé : fm,d = kmod·fm,k/γM, cisaillement, flèche instantanée et finale avec fluage kdef — exemple chiffré 160×320 mm de 6 m.",
     canonicalPath: "/calcul-poutre-bois-eurocode-5",

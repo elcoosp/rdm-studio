@@ -1,10 +1,12 @@
 ---
 title: Page introuvable
-description: "Cette page n'existe pas ou a été déplacée dans la documentation RDM Studio. Utilisez la recherche ou revenez à l'accueil."
+description: "Cette page n'existe pas ou a été déplacée dans la documentation de l'atelier. Utilisez la recherche ou revenez à l'accueil."
 template: splash
 ---
 
-import { DiataxisGrid } from '@elcoosp/docs-toolkit/components';
+import brand from "../../../../../../brand.config.json";
+
+import { DiataxisGrid } from "@elcoosp/docs-toolkit/components";
 
 La page demandée n'existe pas — elle a peut-être été renommée, ou l'URL ne comporte
 pas son préfixe de langue (`/` pour l'édition anglaise).
@@ -14,6 +16,6 @@ pas son préfixe de langue (`/` pour l'édition anglaise).
 ## Sorties rapides
 
 - Revenir à l'[aperçu de la documentation](/fr/).
-- Ouvrir [l'atelier](https://rdm-studio-app.vercel.app/geometry) pour continuer à calculer.
+- Ouvrir <a href={`https://${brand.slug}-app.vercel.app/geometry`}>l'atelier</a> pour continuer à calculer.
 - Lire le [tutoriel de démarrage](/fr/tutorials/getting-started/) — le chemin le plus court vers un modèle résolu.
 - Parcourir la [référence des 41 benchmarks](/fr/reference/validation-benchmarks/) si vous cherchiez la validation du solveur.

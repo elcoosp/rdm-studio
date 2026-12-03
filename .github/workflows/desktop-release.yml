@@ -9,15 +9,6 @@ on:
       - "bindings/rdm-wasm/**"
       - "Cargo.toml"
       - "Cargo.lock"
-  push:
-    tags: ["v*"]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Existing release tag to build & attach binaries to (e.g. v3.4.0)"
-        required: true
-        default: "v3.4.0"
-        type: string
 
 concurrency:
   group: desktop-${{ github.ref }}

@@ -26,10 +26,15 @@ pub fn trace_graph_json(project_json: &str) -> Result<JsValue, JsValue> {
 /// Returns a fault-shaped `JsValue` on malformed payloads / solve failures.
 #[wasm_bindgen]
 pub fn trace_member_graph(project_json: &str, beam_index: usize) -> Result<JsValue, JsValue> {
-    to_js(rdm_api::tracegraph::member_check_graph(
-        project_json,
-        beam_index,
-    ))
+    // AGENTS.md §2.4: `serde_wasm_bindgen` turns `Graph.nodes` (a BTreeMap)
+    // into a JS `Map`, which the worker's JSON transport flattens to `{}`.
+    // Serialize the graph to a JSON string so the plain-object shape survives.
+    match rdm_api::tracegraph::member_check_graph(project_json, beam_index) {
+        Ok(graph) => serde_json::to_string(&graph)
+            .map(|json| JsValue::from_str(&json))
+            .map_err(|e| JsValue::from_str(&format!("graph serialize: {e}"))),
+        Err(fault) => serde_wasm_bindgen::to_value(&fault).map_err(Into::into),
+    }
 }
 
 /// M20.10 — the "Why?" chain of one trace id: the transitive ancestors

@@ -2,6 +2,7 @@
 name = "rdm-wasm"
 description = "WASM bridge exposing the RDM Studio core to the web worker (thin facades over rdm-api, M18.02)"
 version.workspace = true
+license.workspace = true
 edition.workspace = true
 authors.workspace = true
 

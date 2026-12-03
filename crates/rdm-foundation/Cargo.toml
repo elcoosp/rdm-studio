@@ -2,6 +2,7 @@
 name = "rdm-foundation"
 description = "Pad and strip footing design to EC2 / EC7 for RDM Studio"
 version.workspace = true
+license.workspace = true
 edition.workspace = true
 authors.workspace = true
 

@@ -256,7 +256,9 @@ export function renderBetBody(
   const maxEta = hasUls ? Math.max(...uls!.beams.map((b) => b.utilization)) : Number.NaN;
   const slsOk = (sls?.beams ?? []).every((b) => {
     const limit = b.sls_deflection_limits?.[1];
-    return limit == null || (Number.isFinite(b.midspan_deflection) && b.midspan_deflection <= limit);
+    return (
+      limit == null || (Number.isFinite(b.midspan_deflection) && b.midspan_deflection <= limit)
+    );
   });
   const driftOk = (extra?.drift?.levels ?? []).every((lv) => lv.passed);
   const allOk = hasUls && Number.isFinite(maxEta) && maxEta <= 1.0 && slsOk && driftOk;

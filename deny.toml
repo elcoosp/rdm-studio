@@ -3,6 +3,10 @@
 all-features = true
 
 [advisories]
+ignore = [
+  # curve25519-dalek AVX-512 backend only exists on nightly rustc; we compile on stable without AVX-512.
+  "RUSTSEC-2026-0620",
+]
 version = 2
 yanked = "deny"
 
@@ -15,6 +19,7 @@ expression = "(MIT OR Apache-2.0) AND Unicode-3.0"
 license-files = [{ path = "LICENSE-APACHE", hash = 0xbd0eed23 }]
 
 [bans]
+allow-wildcard-paths = true
 multiple-versions = "warn"
 wildcards = "deny"
 

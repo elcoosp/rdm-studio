@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import wasm from "vite-plugin-wasm";
 import { lingui } from "@lingui/vite-plugin";
 import { VitePWA } from "vite-plugin-pwa";
-import brand from "../../brand.config.json";
+import brand from "../../brand.config.json" with { type: "json" };
 
 export default defineConfig({
   // Vite 8 resolves tsconfig paths natively (replaces vite-tsconfig-paths).

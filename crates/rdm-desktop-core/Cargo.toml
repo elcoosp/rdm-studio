@@ -2,6 +2,7 @@
 name = "rdm-desktop-core"
 description = "Portable desktop core: command layer over rdm-api, crash-safe atomic save, local settings, offline Ed25519 licence + update-manifest verification and the capability allowlist (M18) — shared by the Tauri shell and unit-testable on every OS"
 version.workspace = true
+license.workspace = true
 edition.workspace = true
 authors.workspace = true
 

@@ -20,7 +20,12 @@ export * from "./Textarea";
 export * from "./Tooltip";
 export * from "./table";
 export { Slider } from "./slider";
-export { DataTable, dataTableFeatures, type DataTableColumnDef, type DataTableFeatures } from "./data-table";
+export {
+  DataTable,
+  dataTableFeatures,
+  type DataTableColumnDef,
+  type DataTableFeatures,
+} from "./data-table";
 export { ToggleGroupRoot, ToggleGroupItem } from "./toggle-group";
 export { ScrollArea } from "./scroll-area";
 export { DesktopSplit } from "./resizable";

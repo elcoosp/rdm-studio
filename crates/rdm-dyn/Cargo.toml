@@ -2,6 +2,7 @@
 name = "rdm-dyn"
 description = "Linear time-history dynamics for RDM Studio: Newmark-beta, modal superposition, records and spectrum-matched synthesis"
 version.workspace = true
+license.workspace = true
 edition.workspace = true
 authors.workspace = true
 

@@ -7,7 +7,7 @@
 // PUBLIC_DOCS_URL (beta default: https://rdm-studio-docs.vercel.app) — the
 // same env var the marketing site and the studio use for cross-app links.
 import { defineDocsConfig } from "@elcoosp/docs-toolkit/config";
-import brand from "../../brand.config.json";
+import brand from "../../brand.config.json" with { type: "json" };
 
 const docsUrl = process.env.PUBLIC_DOCS_URL ?? `https://${brand.slug}-docs.vercel.app`;
 

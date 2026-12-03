@@ -2,6 +2,7 @@
 name = "rdm-solver"
 description = "3D finite-element static solver (sparse Cholesky via faer) for RDM Studio"
 version.workspace = true
+license.workspace = true
 edition.workspace = true
 authors.workspace = true
 

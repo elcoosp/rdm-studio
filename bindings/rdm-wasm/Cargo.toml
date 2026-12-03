@@ -22,7 +22,7 @@ wasm-bindgen = { workspace = true }
 js-sys = { workspace = true }
 
 [dev-dependencies]
-wasm-bindgen-test = "0.3.50"
+wasm-bindgen-test = "0.3.80"
 
 [lints]
 workspace = true

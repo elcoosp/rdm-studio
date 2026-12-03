@@ -11,10 +11,8 @@
 //   PUBLIC_SITE_URL (this site), PUBLIC_APP_URL (studio), PUBLIC_DOCS_URL.
 import react from "@oxide-fw/react";
 import { tailwind } from "@oxide-fw/tailwind";
-import brand from "../brand.config.json";
-import brand from "../brand.config.json";
-import brand from "../brand.config.json";
 import { defineConfig } from "@oxide-fw/core";
+import brand from "../../brand.config.json" with { type: "json" };
 
 // §16.3: origin used by the emitted sitemap.xml and robots.txt. The CLI's
 // static config extractor reads this string literal directly, so the beta

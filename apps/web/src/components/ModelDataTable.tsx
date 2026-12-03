@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearch } from "@tanstack/react-router";
-import type { ColumnDef } from "@tanstack/react-table";
 import { useLingui } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, ClipboardCopy, ClipboardPaste, Search, X } from "lucide-react";
 import { STEEL_GRADE_235JR, STEEL_GRADE_355J2 } from "@/lib/catalogDefaults";
 import { Badge } from "@rdm-studio/ui/primitives";
 import { formatNumber } from "@rdm-studio/ui";
-import { DataTable } from "@rdm-studio/ui/primitives";
+import { DataTable, type DataTableColumnDef } from "@rdm-studio/ui/primitives";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import {
   ComboboxContent,
@@ -361,7 +360,7 @@ function NodesSheet({
     row?.scrollIntoView({ block: "nearest" });
   }, [nodeId, nodes]);
 
-  const columns = useMemo<ColumnDef<NodeData, unknown>[]>(
+  const columns = useMemo<DataTableColumnDef<NodeData, unknown>[]>(
     () => [
       {
         accessorKey: "id",
@@ -522,7 +521,7 @@ function BeamsSheet({
     row?.scrollIntoView({ block: "nearest" });
   }, [beamId, beams]);
 
-  const columns = useMemo<ColumnDef<BeamData, unknown>[]>(
+  const columns = useMemo<DataTableColumnDef<BeamData, unknown>[]>(
     () => [
       {
         accessorKey: "id",

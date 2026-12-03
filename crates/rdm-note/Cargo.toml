@@ -15,10 +15,10 @@ thiserror = { workspace = true }
 # M20.16: local Ed25519 checker visa. No RNG at signing time (RFC 8032 is
 # deterministic); seeds come from the caller (OS / web-crypto entropy), so
 # the crate stays wasm-compatible without getrandom.
-ed25519-dalek = { version = "2.1.5", default-features = false, features = ["fast", "std"] }
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["fast"] }
 # M20.19/20: PNG figures are decoded (inflate + unfilter) and re-embedded
 # as FlateDecode XObjects; the PDF writer stays dependency-light.
-flate2 = { version = "1.1.2", default-features = false, features = ["rust_backend"] }
+flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
 
 [dev-dependencies]
 approx = { workspace = true }

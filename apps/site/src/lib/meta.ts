@@ -61,25 +61,25 @@ export function buildHeadTags(input: PageMetaInput): Record<string, unknown> {
   const routeKind = classifyRoute(input.canonicalPath);
 
   const keywords =
-    routeKind.kind === "home"
-      ? homeKeywords(input.locale)
-      : routeKind.kind === "legal"
-        ? legalKeywords(input.locale)
-        : guideKeywords(routeKind.key);
+    routeKind.kind === "guide"
+      ? guideKeywords(routeKind.key)
+      : routeKind.kind === "home"
+        ? homeKeywords(input.locale)
+        : legalKeywords(input.locale);
 
   const resolvedJsonLd =
-    routeKind.kind === "home"
-      ? homeJsonLd(input.locale, {
-          canonicalPath: input.canonicalPath,
-          description: input.description,
-        })
-      : routeKind.kind === "legal"
-        ? legalJsonLd(input.locale, {
+    routeKind.kind === "guide"
+      ? guideJsonLd(input.locale, routeKind.key, { canonicalPath: input.canonicalPath })
+      : routeKind.kind === "home"
+        ? homeJsonLd(input.locale, {
+            canonicalPath: input.canonicalPath,
+            description: input.description,
+          })
+        : legalJsonLd(input.locale, {
             canonicalPath: input.canonicalPath,
             title: input.title,
             description: input.description,
-          })
-        : guideJsonLd(input.locale, routeKind.key, { canonicalPath: input.canonicalPath });
+          });
 
   return {
     title: input.title,

@@ -1,10 +1,14 @@
 import { useRef, useState } from "react";
 import {
+  createSortedRowModel,
   flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
-  useReactTable,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFns,
+  tableFeatures,
+  useTable,
   type ColumnDef,
+  type RowData,
   type RowSelectionState,
   type SortingState,
 } from "@tanstack/react-table";
@@ -12,7 +16,22 @@ import {
 import { cn } from "../lib/cn";
 import { ListingTableHead, ListingTfoot, ListingTh } from "./table";
 
-export function DataTable<T>({
+export const dataTableFeatures = tableFeatures({
+  rowSortingFeature,
+  rowSelectionFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+});
+
+export type DataTableFeatures = typeof dataTableFeatures;
+
+export type DataTableColumnDef<T extends RowData, TValue = unknown> = ColumnDef<
+  DataTableFeatures,
+  T,
+  TValue
+>;
+
+export function DataTable<T extends RowData>({
   columns,
   data,
   rowSelection,
@@ -26,7 +45,7 @@ export function DataTable<T>({
   footer,
   className,
 }: {
-  columns: ColumnDef<T, unknown>[];
+  columns: DataTableColumnDef<T, unknown>[];
   data: T[];
   rowSelection?: RowSelectionState;
   onRowSelectionChange?: (next: RowSelectionState) => void;
@@ -42,7 +61,8 @@ export function DataTable<T>({
   const [sorting, setSorting] = useState<SortingState>([]);
   const hostRef = useRef<HTMLDivElement>(null);
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data,
     columns,
     state: {
@@ -58,8 +78,6 @@ export function DataTable<T>({
             onRowSelectionChange(next);
           },
     enableRowSelection,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   });
 
   const rows = table.getRowModel().rows;
@@ -171,13 +189,13 @@ export function DataTable<T>({
                   next[row.id] = true;
                   onRowSelectionChange?.(next);
                 } else {
-                  onRowSelectionChange?.({ [row.id]: !row.getIsSelected() });
+                  onRowSelectionChange?.(row.getIsSelected() ? {} : { [row.id]: true });
                 }
               }}
               onMouseEnter={() => onRowHover?.(row.original)}
               onMouseLeave={() => onRowHover?.(null)}
             >
-              {row.getVisibleCells().map((cell) => (
+              {row.getAllCells().map((cell) => (
                 <td key={cell.id} className="py-1 pr-2">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
@@ -189,7 +207,7 @@ export function DataTable<T>({
           <ListingTfoot>
             <tr>
               <td
-                colSpan={Math.max(1, table.getVisibleLeafColumns().length)}
+                colSpan={Math.max(1, table.getAllLeafColumns().length)}
                 className="border-t border-hairline bg-panel py-1 pr-2"
               >
                 {footer}

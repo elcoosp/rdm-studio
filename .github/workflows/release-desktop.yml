@@ -150,14 +150,14 @@ jobs:
       # ----- macOS: Developer ID signing + notarization + stapling -----
       - name: Import Apple Developer ID certificate
         if: matrix.label == 'macos'
-        uses: apple-actions/import-codesign-certs@v3
+        uses: apple-actions/import-codesign-certs@v7
         with:
           p12-file-base64: ${{ secrets.APPLE_CERTIFICATE }}
           p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
 
       - name: Build, sign & notarize macOS bundle
         if: matrix.label == 'macos'
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
@@ -202,7 +202,7 @@ jobs:
       # ----- Windows: Authenticode signing -----
       - name: Build & Authenticode-sign Windows bundle
         if: matrix.label == 'windows'
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -287,7 +287,7 @@ jobs:
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
       - name: Download all release-desktop artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: release-desktop-*
           merge-multiple: true

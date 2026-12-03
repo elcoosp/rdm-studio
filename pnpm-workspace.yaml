@@ -13,10 +13,9 @@ minimumReleaseAgeExclude:
   - "@types/react@19.3.1"
   - three-mesh-bvh@0.10.0
   - "@types/node@26.6.11"
-  - lucide-react@1.81.0
+  - lucide-react@1.81.0 || 1.87.0
 
 overrides:
-  "@tanstack/router-generator": 1.99.9
   # Oxide v0.18.0 is not on the npm registry: the TS packages resolve to the
   # local oxide checkout (../oxide, git repo) via overrides so `^0.18.0`
   # specifiers link locally. Rebuild dist/ there with

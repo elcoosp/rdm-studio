@@ -8,7 +8,7 @@
  * 
  * Usage:
  *   PUBLIC_APP_URL=http://localhost:4173 node scripts/capture-docs-media.mjs
- *   PUBLIC_APP_URL=https://rdm-studio-app.vercel.app node scripts/capture-docs-media.mjs
+ *   PUBLIC_APP_URL=https://<slug-derived-app-host> node scripts/capture-docs-media.mjs
  */
 
 import fs from 'fs';

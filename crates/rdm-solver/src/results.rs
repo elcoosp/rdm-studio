@@ -70,7 +70,8 @@ pub fn span_loads_local(
                 out.axial_points.push((position_ratio, ex.dot(dir)));
                 let mom = glam::DVec3::new(forces.mx, forces.my, forces.mz);
                 if mom.length_squared() > 0.0 {
-                    out.moment_points.push((position_ratio, ex.dot(mom), ey.dot(mom), ez.dot(mom)));
+                    out.moment_points
+                        .push((position_ratio, ex.dot(mom), ey.dot(mom), ez.dot(mom)));
                 }
             }
             LoadKind::Trapezoid {
@@ -324,11 +325,15 @@ fn particular_part(
     let mut cuts: Vec<f64> = vec![0.0, x];
     for &(ratio, _, _) in &span_loads.points {
         let a = ratio * length;
-        if a > 1e-12 && a < x - 1e-12 { cuts.push(a); }
+        if a > 1e-12 && a < x - 1e-12 {
+            cuts.push(a);
+        }
     }
     for &(ratio, _, _, _) in &span_loads.moment_points {
         let a = ratio * length;
-        if a > 1e-12 && a < x - 1e-12 { cuts.push(a); }
+        if a > 1e-12 && a < x - 1e-12 {
+            cuts.push(a);
+        }
     }
     // R5-ratified: partial_cmp returns None only for NaN; treating NaN as
     // Equal keeps the cut-coordinate sort total and stable (math identity).

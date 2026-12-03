@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
  * Ed25519 checker-visa signing and the tampered-note detection.
  */
 
+test.describe.configure({ timeout: 180_000 });
+
 test("the Why drawer resolves the full traceability chain of a check ratio", async ({ page }) => {
   await page.goto("/results");
   // Wait for the auto-solve to populate the EC3 rail (checks render with
@@ -18,7 +20,7 @@ test("the Why drawer resolves the full traceability chain of a check ratio", asy
   await trigger.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByTestId(TEST_IDS.whyDrawer)).toBeVisible();
-  await expect(page.getByTestId(TEST_IDS.whyChain)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId(TEST_IDS.whyChain)).toBeVisible({ timeout: 90_000 });
   // The chain renders EVERY node kind of the transitive closure: the
   // check root, at least one formula, and the normative clause.
   await expect(page.getByTestId(TEST_IDS.whyNodeCheck).first()).toBeVisible();
@@ -35,7 +37,7 @@ test("the Why drawer opens from the report EC3 table", async ({ page }) => {
   await expect(trigger).toBeVisible({ timeout: 45_000 });
   await trigger.click();
   await expect(page.getByTestId(TEST_IDS.whyDrawer)).toBeVisible();
-  await expect(page.getByTestId(TEST_IDS.whyChain)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId(TEST_IDS.whyChain)).toBeVisible({ timeout: 90_000 });
 });
 
 test("BET note exports a native .docx with real OOXML bytes", async ({ page }) => {

@@ -55,7 +55,7 @@
     }
   },
   "scripts": {
-    "build": "tsdown && cp src/tour.css dist/tour.css && cp src/tokens-base.css dist/tokens-base.css",
+    "build": "tsdown && cp src/tokens.css dist/style.css && cp src/tour.css dist/tour.css && cp src/tokens-base.css dist/tokens-base.css",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",

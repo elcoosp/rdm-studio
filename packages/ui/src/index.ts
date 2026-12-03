@@ -5,7 +5,6 @@
  */
 
 // Tokens (import CSS separately: import "@rdm-studio/ui/tokens.css")
-export * from "./tokens.css";
 
 // Icons (44 engineering + 5 workflow + brand)
 export * from "./icons";

@@ -10,6 +10,7 @@ import { formatNumber } from "@rdm-studio/ui";
 import { CopyButton, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { Input } from "@rdm-studio/ui/primitives";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 const BENCH_TITLES_FR: Record<string, string> = {
   R01: "Poutre isostatique P à mi-travée — réaction P/2",
@@ -341,7 +342,7 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
             <span className="font-semibold">{t`Modèle`}:</span> {fingerprint}
           </span>
           <span>
-            <span className="font-semibold">{t`Version`}:</span> RDM Studio v2.3.0
+            <span className="font-semibold">{t`Version`}:</span> {BRAND.name} v2.3.0
           </span>
           <span>
             <span className="font-semibold">{t`Date`}:</span>{" "}

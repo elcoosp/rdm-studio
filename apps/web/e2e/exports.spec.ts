@@ -34,7 +34,7 @@ test("CSV export carries the UTF-8 BOM", async ({ page }) => {
   expect(bytes.toString("utf8")).toContain("eta ELU");
 });
 
-test("standalone 3D HTML report embeds three.js offline", async ({ page }) => {
+test("standalone 3D HTML report renders the scene fully offline", async ({ page }) => {
   await page.goto("/report");
   const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
   await page.getByTestId(TEST_IDS.exportHtmlBtn).click();
@@ -43,8 +43,13 @@ test("standalone 3D HTML report embeds three.js offline", async ({ page }) => {
   const path = await download.path();
   const { readFileSync } = await import("node:fs");
   const html = readFileSync(path!, "utf8");
-  expect(html).toContain("new THREE.Scene()");
-  expect(html).not.toMatch(/src="https?:\/\//);
+  // M22-audit R5: the report ships a dependency-free Canvas2D painter (the
+  // pinned three ESM build cannot resolve its sibling `three.core.js` over
+  // `file://`). Assert the embedded model + the offline render surface.
+  expect(html).toContain('id="scene"');
+  expect(html).toContain("const MODEL =");
+  expect(html).not.toMatch(/<script[^>]+src="https?:\/\//);
+  expect(html).not.toMatch(/import\s+["']https?:\/\//);
 });
 
 test("deep links restore the shared project state", async ({ page }) => {

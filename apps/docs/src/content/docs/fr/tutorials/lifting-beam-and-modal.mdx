@@ -5,18 +5,19 @@ sidebar:
   order: 5
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
 
 Ce tutoriel modélise une **ber de levage navale de 24 m** avec deux traverses, une masse de charge suspendue et un champ d'accélération 3D. Vous lancerez l'analyse modale (f₁…f₆), animerez le premier mode de flexion et vérifierez le taux EC3 de flambement latéral-torsion (FLT) sur l'aile gouvernante en IPE 550.
 
-<DocMedia
-  id="lifting-beam-workspace"
-  type="screenshot"
-/>
+<DocMedia id="lifting-beam-workspace" type="screenshot" />
 
 ## Étape 1 — Ouvrir le modèle ber de levage naval
 
-Ouvrez l'atelier sur `rdm-studio-app.vercel.app`. Depuis la galerie (icône dans l'en-tête 48 px) ou le bouton du hero, choisissez le modèle **Ber de levage naval 24 m**. Le modèle s'ouvre avec :
+Ouvrez l'atelier sur <code>{brandHost}</code>. Depuis la galerie (icône dans l'en-tête 48 px) ou le bouton du hero, choisissez le modèle **Ber de levage naval 24 m**. Le modèle s'ouvre avec :
 
 - Deux traverses IPE 550 de 24 m (nœuds N1–N2 et N3–N4)
 - Un raidisseur longitudinal HEB 300 entre les traverses
@@ -29,38 +30,32 @@ Pour partir de zéro, utilisez l'outil `Créer une poutre` sur la grille : dessi
 
 Allez à **Charges** → **Champs d'accélération (g)**. Les trois composantes sont :
 
-| Composante | Valeur | Signification |
-|------------|--------|---------------|
+| Composante | Valeur | Signification          |
+| ---------- | ------ | ---------------------- |
 | `ax`       | 0      | Roulis (avant-arrière) |
-| `ay`       | 0,4    | Tangage (latéral) |
-| `az`       | 1,3    | Levage (vertical) |
+| `ay`       | 0,4    | Tangage (latéral)      |
+| `az`       | 1,3    | Levage (vertical)      |
 
 Le solveur multiplie chaque composante par la masse nodale (12 t) pour produire le vecteur de force équivalent statique dans la combinaison. La masse de charge est déclarée à **Géométrie** → cliquez le nœud de milieu de portée → **Masse nodale (kg)** = `12000`.
 
-<DocMedia
-  id="lifting-acceleration-panel"
-  type="screenshot"
-/>
+<DocMedia id="lifting-acceleration-panel" type="screenshot" />
 
 ## Étape 3 — Lancer le solveur et ouvrir l'analyse modale
 
 Appuyez sur **Calculer**. La factorisation Cholesky LDLᵀ résout le système 6 DDL en ~15 ms. Puis ouvrez le panneau **Modal** (dans l'étape Calcul, dock inférieur). Le tableau liste les six premières fréquences propres :
 
-| Mode | f (Hz) | Description |
-|------|--------|-------------|
+| Mode | f (Hz) | Description               |
+| ---- | ------ | ------------------------- |
 | 1    | ~1,8   | Flexion verticale globale |
-| 2    | ~5,2   | Dévier tangage (torsion) |
+| 2    | ~5,2   | Dévier tangage (torsion)  |
 | 3    | ~8,7   | Seconde flexion verticale |
 | 4    | ~12,1  | Respiration locale d'aile |
-| 5    | ~16,4  | Participation raidisseur |
-| 6    | ~21,8  | Torsion supérieure |
+| 5    | ~16,4  | Participation raidisseur  |
+| 6    | ~21,8  | Torsion supérieure        |
 
 Cliquez **▶ animer** sur le mode 1 pour voir la déformée balayer une période. L'animation utilise le vecteur propre exact du solveur creux — pas d'approximation post-traitée.
 
-<DocMedia
-  id="lifting-modal-table"
-  type="screenshot"
-/>
+<DocMedia id="lifting-modal-table" type="screenshot" />
 
 ## Étape 4 — Lire la vérification FLT sur l'aile gouvernante
 
@@ -73,10 +68,7 @@ Le barreau gouvernant est l'aile d'IPE 550 à mi-portée sous flexion composée 
 
 Le taux d'utilisation EC3 `η = Med / Mb,Rd` s'affiche en badge. Pour ce modèle d'ouverture il vaut **η = 0,87** — dans la limite 1,00 avec marge.
 
-<DocMedia
-  id="lifting-ltb-panel"
-  type="screenshot"
-/>
+<DocMedia id="lifting-ltb-panel" type="screenshot" />
 
 ## Étape 5 — Exporter la note de calcul
 

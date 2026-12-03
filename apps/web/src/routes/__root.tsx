@@ -88,7 +88,7 @@ function RootLayout() {
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       {licenseOpen ? <LicenseModal onClose={() => setLicenseOpen(false)} /> : null}
       <EntitlementDrawer />
-      <DesktopUpdateBanner signedManifestB64={null} currentVersion={APP_VERSION} />
+      <DesktopUpdateBanner currentVersion={APP_VERSION} />
     </>
   );
 }

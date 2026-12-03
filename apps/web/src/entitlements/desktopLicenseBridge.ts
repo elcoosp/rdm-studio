@@ -129,6 +129,59 @@ export async function desktopVerifyUpdateManifest(
   });
 }
 
+/** Persisted local desktop settings returned by `desktop_get_settings` /
+ * `desktop_set_updates_enabled` (mirrors Rust `DesktopSettings`). */
+export interface DesktopLocalSettings {
+  thread_count: number | null;
+  memory_cap_mib: number | null;
+  language: string;
+  national_annex: string;
+  firm_branding: {
+    name: string;
+    address: string;
+    logo_file: string | null;
+  } | null;
+  updates_enabled: boolean;
+}
+
+/** Reads persisted local desktop settings (updates default OFF per M18.24). */
+export async function desktopGetSettings(): Promise<DesktopLocalSettings> {
+  return invokeDesktop<DesktopLocalSettings>("desktop_get_settings", {});
+}
+
+/** Toggles `DesktopSettings.updates_enabled` atomically on disk (M18.24 opt-in). */
+export async function desktopSetUpdatesEnabled(enabled: boolean): Promise<DesktopLocalSettings> {
+  return invokeDesktop<DesktopLocalSettings>("desktop_set_updates_enabled", { enabled });
+}
+
+/**
+ * Checks for a staged signed update manifest under `<app_data_dir>/updates/latest.manifest`.
+ * Returns `null` when updates are disabled (M18.24 default) or when no manifest is staged;
+ * verifies Ed25519 signature + platform + SemVer in Rust before returning metadata.
+ */
+export async function desktopCheckUpdateManifest(
+  currentVersion: string,
+): Promise<DesktopVerifiedManifest | null> {
+  return invokeDesktop<DesktopVerifiedManifest | null>("desktop_check_update_manifest", {
+    currentVersion,
+  });
+}
+
+/**
+ * Imports a user-picked signed manifest file from Documents / Downloads / app-data,
+ * verifies its Ed25519 signature + platform + SemVer before staging, and saves it
+ * atomically under `<app_data_dir>/updates/latest.manifest`.
+ */
+export async function desktopStageUpdateManifestFile(
+  path: string,
+  currentVersion: string,
+): Promise<DesktopVerifiedManifest> {
+  return invokeDesktop<DesktopVerifiedManifest>("desktop_stage_update_manifest_file", {
+    path,
+    currentVersion,
+  });
+}
+
 /** Re-export the structural Tauri internals type so callers don't reach into
  * the engine transport module directly. */
 export type { TauriInternals };

@@ -11,7 +11,7 @@ vi.mock("@lingui/react/macro", () => ({
   Trans: ({ children }: { children: ReactNode }) => createElement("span", null, children),
 }));
 
-import { UpdatePrompt } from "./UpdatePrompt";
+import { DesktopUpdateBanner, UpdatePrompt } from "./UpdatePrompt";
 
 class FakeServiceWorker extends EventTarget {
   state: ServiceWorkerState;
@@ -228,6 +228,96 @@ describe("UpdatePrompt (real workbox-window)", () => {
     });
     expect(h.sw.postedMessages).toContainEqual({ type: "SKIP_WAITING" });
     expect(nextWorker.state).toBe("installed");
+    h.unmount();
+  });
+});
+
+describe("DesktopUpdateBanner", () => {
+  afterEach(() => {
+    delete (globalThis as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
+  });
+
+  function mountBanner(signedManifestB64?: string | null) {
+    const dom = parseHTML("<!doctype html><html><body><div id='root'></div></body></html>");
+    const prevWin = globalThis.window;
+    const prevDoc = globalThis.document;
+    (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+      true;
+    (globalThis as unknown as { window: unknown }).window = dom.window;
+    (globalThis as unknown as { document: unknown }).document = dom.window.document;
+    const container = dom.window.document.getElementById("root")!;
+    const root = createRoot(container);
+    act(() => {
+      root.render(
+        createElement(
+          I18nProvider,
+          { i18n },
+          createElement(DesktopUpdateBanner, { signedManifestB64, currentVersion: "3.0.0" }),
+        ),
+      );
+    });
+    return {
+      container,
+      unmount() {
+        act(() => root.unmount());
+        (globalThis as unknown as { window: unknown }).window = prevWin;
+        (globalThis as unknown as { document: unknown }).document = prevDoc;
+      },
+    };
+  }
+
+  it("renders verified update metadata from desktop_check_update_manifest in Tauri mode", async () => {
+    (globalThis as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+      invoke: async (cmd: string) => {
+        expect(cmd).toBe("desktop_check_update_manifest");
+        return {
+          version: "3.1.0",
+          notes: "Release",
+          artifact_name: "rdm-studio_3.1.0_aarch64.dmg",
+          artifact_sha256: "deadbeef",
+          artifact_platform: "darwin-aarch64",
+        };
+      },
+    };
+    const h = mountBanner();
+    await act(async () => {
+      await flushMicrotasks();
+    });
+    const banner = h.container.querySelector('[data-testid="desktop-update-prompt"]');
+    expect(banner).not.toBeNull();
+    expect(banner!.textContent).toContain("3.1.0");
+    expect(banner!.textContent).toContain("rdm-studio_3.1.0_aarch64.dmg");
+    h.unmount();
+  });
+
+  it("surfaces a clean error alert when verification rejects a downgrade or wrong-platform manifest", async () => {
+    (globalThis as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+      invoke: async () =>
+        Promise.reject({
+          kind: "update",
+          message: "update version 2.0.0 is not greater than the running version 3.0.0",
+        }),
+    };
+    const h = mountBanner();
+    await act(async () => {
+      await flushMicrotasks();
+    });
+    const alert = h.container.querySelector('[data-testid="desktop-update-error"]');
+    expect(alert).not.toBeNull();
+    expect(alert!.textContent).toContain("2.0.0");
+    h.unmount();
+  });
+
+  it("stays hidden when desktop_check_update_manifest returns null (updates disabled or none staged)", async () => {
+    (globalThis as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+      invoke: async () => null,
+    };
+    const h = mountBanner();
+    await act(async () => {
+      await flushMicrotasks();
+    });
+    expect(h.container.querySelector('[data-testid="desktop-update-prompt"]')).toBeNull();
+    expect(h.container.querySelector('[data-testid="desktop-update-error"]')).toBeNull();
     h.unmount();
   });
 });

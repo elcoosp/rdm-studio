@@ -5,6 +5,7 @@ import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { BRAND } from "@rdm-studio/ui/brand";
 import {
+  desktopCheckUpdateManifest,
   desktopVerifyUpdateManifest,
   isDesktopLicenseRuntime,
   type DesktopVerifiedManifest,
@@ -158,7 +159,7 @@ export function DesktopUpdateBanner({
   signedManifestB64,
   currentVersion,
 }: {
-  signedManifestB64: string | null;
+  signedManifestB64?: string | null;
   currentVersion: string;
 }): React.ReactElement | null {
   const [verified, setVerified] = useState<DesktopVerifiedManifest | null>(null);
@@ -171,7 +172,11 @@ export function DesktopUpdateBanner({
       return;
     }
     let cancelled = false;
-    void desktopVerifyUpdateManifest(signedManifestB64, currentVersion)
+    const checkPromise =
+      signedManifestB64 !== undefined
+        ? desktopVerifyUpdateManifest(signedManifestB64, currentVersion)
+        : desktopCheckUpdateManifest(currentVersion);
+    void checkPromise
       .then((manifest) => {
         if (!cancelled) {
           setVerified(manifest);

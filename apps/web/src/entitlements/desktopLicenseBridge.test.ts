@@ -3,6 +3,10 @@ import {
   desktopActivateLicense,
   desktopLicenseStatus,
   desktopMachineFingerprint,
+  desktopCheckUpdateManifest,
+  desktopGetSettings,
+  desktopSetUpdatesEnabled,
+  desktopStageUpdateManifestFile,
   desktopVerifyUpdateManifest,
   isDesktopLicenseRuntime,
 } from "./desktopLicenseBridge";
@@ -192,5 +196,70 @@ describe("desktop licence + update IPC bridge", () => {
     await expect(desktopVerifyUpdateManifest("UkRNLVVQRDE=", "3.0.0")).rejects.toThrow(
       /signature verification failed/,
     );
+  });
+
+  it("checks staged update manifest via desktop_check_update_manifest (null when disabled/absent)", async () => {
+    setInternals(
+      fakeInternals((cmd, args) => {
+        expect(cmd).toBe("desktop_check_update_manifest");
+        expect(args).toMatchObject({ currentVersion: "3.0.0" });
+        return null;
+      }),
+    );
+    expect(await desktopCheckUpdateManifest("3.0.0")).toBeNull();
+  });
+
+  it("stages and verifies a picked manifest file via desktop_stage_update_manifest_file", async () => {
+    setInternals(
+      fakeInternals((cmd, args) => {
+        expect(cmd).toBe("desktop_stage_update_manifest_file");
+        expect(args).toMatchObject({
+          path: "/Users/test/Downloads/latest.manifest",
+          currentVersion: "3.0.0",
+        });
+        return {
+          version: "3.2.0",
+          notes: "Security release",
+          artifact_name: "rdm-studio_3.2.0.dmg",
+          artifact_sha256: "deadbeef",
+          artifact_platform: "darwin-aarch64",
+        };
+      }),
+    );
+    const verified = await desktopStageUpdateManifestFile(
+      "/Users/test/Downloads/latest.manifest",
+      "3.0.0",
+    );
+    expect(verified.version).toBe("3.2.0");
+    expect(verified.artifact_platform).toBe("darwin-aarch64");
+  });
+
+  it("reads and toggles desktop settings via desktop_get_settings and desktop_set_updates_enabled", async () => {
+    setInternals(
+      fakeInternals((cmd, args) => {
+        if (cmd === "desktop_get_settings") {
+          return {
+            thread_count: null,
+            memory_cap_mib: null,
+            language: "fr",
+            national_annex: "FR",
+            firm_branding: null,
+            updates_enabled: false,
+          };
+        }
+        expect(cmd).toBe("desktop_set_updates_enabled");
+        expect(args).toMatchObject({ enabled: true });
+        return {
+          thread_count: null,
+          memory_cap_mib: null,
+          language: "fr",
+          national_annex: "FR",
+          firm_branding: null,
+          updates_enabled: true,
+        };
+      }),
+    );
+    expect((await desktopGetSettings()).updates_enabled).toBe(false);
+    expect((await desktopSetUpdatesEnabled(true)).updates_enabled).toBe(true);
   });
 });

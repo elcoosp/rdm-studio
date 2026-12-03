@@ -183,6 +183,10 @@ fn main() {
             desktop_activate_license,
             desktop_license_status,
             desktop_verify_update_manifest,
+            desktop_get_settings,
+            desktop_set_updates_enabled,
+            desktop_check_update_manifest,
+            desktop_stage_update_manifest_file,
         ])
         .run(tauri::generate_context!())
         .unwrap_or_else(|e| {
@@ -477,6 +481,169 @@ fn desktop_verify_update_manifest(
     })
 }
 
+fn verify_signed_manifest_bytes(
+    signed_manifest: &[u8],
+    current_version: &str,
+) -> Result<VerifiedManifestDto, FaultDto> {
+    let public_key_hex =
+        std::env::var("RDM_DESKTOP_UPDATE_PUBLIC_KEY_HEX").map_err(|_| FaultDto {
+            kind: "update".to_owned(),
+            message: "RDM_DESKTOP_UPDATE_PUBLIC_KEY_HEX not configured".to_owned(),
+        })?;
+    let manifest =
+        updates::verify_manifest_for_current(&public_key_hex, signed_manifest, current_version)
+            .map_err(|e| FaultDto {
+                kind: "update".to_owned(),
+                message: e.to_string(),
+            })?;
+    let artifact = manifest.artifacts.first().ok_or_else(|| FaultDto {
+        kind: "update".to_owned(),
+        message: "verified manifest carries no artifact".to_owned(),
+    })?;
+    let platform = artifact
+        .platform
+        .map(|p| p.as_str().to_owned())
+        .unwrap_or_default();
+    Ok(VerifiedManifestDto {
+        version: manifest.version,
+        notes: manifest.notes,
+        artifact_name: artifact.name.clone(),
+        artifact_sha256: artifact.sha256.clone(),
+        artifact_platform: platform,
+    })
+}
+
+fn staged_manifest_path_in(data_dir: &Path) -> PathBuf {
+    data_dir.join("updates").join("latest.manifest")
+}
+
+/// Reads persisted local desktop settings (M18.18 / M18.24 — updates default OFF).
+#[tauri::command]
+fn desktop_get_settings() -> Result<rdm_desktop_core::settings::DesktopSettings, FaultDto> {
+    rdm_desktop_core::settings::SettingsStore::open(&app_data_dir())
+        .load()
+        .map_err(|e| FaultDto {
+            kind: "io".to_owned(),
+            message: e.to_string(),
+        })
+}
+
+/// Toggles `DesktopSettings.updates_enabled` atomically on disk (M18.24 opt-in gate).
+#[tauri::command]
+fn desktop_set_updates_enabled(
+    enabled: bool,
+) -> Result<rdm_desktop_core::settings::DesktopSettings, FaultDto> {
+    let dir = app_data_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| FaultDto {
+        kind: "io".to_owned(),
+        message: e.to_string(),
+    })?;
+    let store = rdm_desktop_core::settings::SettingsStore::open(&dir);
+    let mut settings = store.load().map_err(|e| FaultDto {
+        kind: "io".to_owned(),
+        message: e.to_string(),
+    })?;
+    settings.updates_enabled = enabled;
+    store.store(&settings).map_err(|e| FaultDto {
+        kind: "io".to_owned(),
+        message: e.to_string(),
+    })?;
+    Ok(settings)
+}
+
+fn check_staged_manifest_in(
+    data_dir: &Path,
+    current_version: &str,
+) -> Result<Option<VerifiedManifestDto>, FaultDto> {
+    let settings = rdm_desktop_core::settings::SettingsStore::open(data_dir)
+        .load()
+        .map_err(|e| FaultDto {
+            kind: "io".to_owned(),
+            message: e.to_string(),
+        })?;
+    if !settings.updates_enabled {
+        return Ok(None);
+    }
+    let manifest_path = staged_manifest_path_in(data_dir);
+    let raw = match std::fs::read(&manifest_path) {
+        Ok(bytes) => bytes,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) => {
+            return Err(FaultDto {
+                kind: "io".to_owned(),
+                message: err.to_string(),
+            });
+        }
+    };
+    let signed_bytes = if raw.starts_with(updates::MANIFEST_MAGIC) {
+        raw
+    } else {
+        let text = std::str::from_utf8(&raw).map_err(|e| FaultDto {
+            kind: "update".to_owned(),
+            message: format!("invalid staged manifest encoding: {e}"),
+        })?;
+        general_purpose::STANDARD
+            .decode(text.trim())
+            .map_err(|e| FaultDto {
+                kind: "update".to_owned(),
+                message: format!("invalid base64 staged manifest: {e}"),
+            })?
+    };
+    verify_signed_manifest_bytes(&signed_bytes, current_version).map(Some)
+}
+
+/// Checks for a staged signed update manifest under `<app_data_dir>/updates/latest.manifest`.
+/// Returns `Ok(None)` when `DesktopSettings.updates_enabled` is false (M18.24 default)
+/// or when no manifest is staged; verifies Ed25519 signature + platform + SemVer when present.
+#[tauri::command]
+fn desktop_check_update_manifest(
+    current_version: &str,
+) -> Result<Option<VerifiedManifestDto>, FaultDto> {
+    check_staged_manifest_in(&app_data_dir(), current_version)
+}
+
+/// Imports a user-picked signed manifest file from Documents / Downloads / app-data,
+/// verifies its Ed25519 signature + platform + SemVer before staging, and saves it
+/// atomically under `<app_data_dir>/updates/latest.manifest`.
+#[tauri::command]
+fn desktop_stage_update_manifest_file(
+    path: &str,
+    current_version: &str,
+) -> Result<VerifiedManifestDto, FaultDto> {
+    let resolved = resolve_scoped_path(path)?;
+    let raw = std::fs::read(&resolved).map_err(|e| FaultDto {
+        kind: "io".to_owned(),
+        message: e.to_string(),
+    })?;
+    let signed_bytes = if raw.starts_with(updates::MANIFEST_MAGIC) {
+        raw
+    } else {
+        let text = std::str::from_utf8(&raw).map_err(|e| FaultDto {
+            kind: "update".to_owned(),
+            message: format!("invalid manifest encoding: {e}"),
+        })?;
+        general_purpose::STANDARD
+            .decode(text.trim())
+            .map_err(|e| FaultDto {
+                kind: "update".to_owned(),
+                message: format!("invalid base64 manifest: {e}"),
+            })?
+    };
+    let verified = verify_signed_manifest_bytes(&signed_bytes, current_version)?;
+    let dst = staged_manifest_path_in(&app_data_dir());
+    if let Some(parent) = dst.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| FaultDto {
+            kind: "io".to_owned(),
+            message: e.to_string(),
+        })?;
+    }
+    rdm_desktop_core::save::save_atomic(&dst, &signed_bytes, 0).map_err(|e| FaultDto {
+        kind: "io".to_owned(),
+        message: e.to_string(),
+    })?;
+    Ok(verified)
+}
+
 /// M18.15/M18.17: crash-safe native save (temp → fsync → rename →
 /// rotating backups). Encrypted `.rdmx` payload bytes are written
 /// verbatim so autosaves keep their AEAD container (M18.23).
@@ -671,5 +838,66 @@ mod tests {
         let err = res.expect_err("missing env key must fault");
         assert_eq!(err.kind, "update");
         assert!(err.message.contains("RDM_DESKTOP_UPDATE_PUBLIC_KEY_HEX"));
+    }
+
+    #[test]
+    fn check_staged_manifest_is_noop_when_updates_disabled() {
+        let dir = std::env::temp_dir().join(format!("rdm-upd-off-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("updates")).expect("mkdir");
+        std::fs::write(staged_manifest_path_in(&dir), b"RDM-UPD1-staged").expect("write");
+        let res = check_staged_manifest_in(&dir, "3.0.0").expect("disabled check must succeed");
+        assert!(
+            res.is_none(),
+            "M18.24: disabled updates must ignore staged manifest"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn check_staged_manifest_is_noop_when_enabled_but_no_file() {
+        let dir = std::env::temp_dir().join(format!("rdm-upd-empty-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("mkdir");
+        let store = rdm_desktop_core::settings::SettingsStore::open(&dir);
+        let settings = rdm_desktop_core::settings::DesktopSettings {
+            updates_enabled: true,
+            ..Default::default()
+        };
+        store.store(&settings).expect("store");
+        let res = check_staged_manifest_in(&dir, "3.0.0").expect("missing file is Ok(None)");
+        assert!(res.is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn check_staged_manifest_verifies_when_enabled_and_present() {
+        let dir = std::env::temp_dir().join(format!("rdm-upd-check-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("mkdir");
+        let store = rdm_desktop_core::settings::SettingsStore::open(&dir);
+        let settings = rdm_desktop_core::settings::DesktopSettings {
+            updates_enabled: true,
+            ..Default::default()
+        };
+        store.store(&settings).expect("store");
+        std::fs::create_dir_all(dir.join("updates")).expect("mkdir");
+        std::fs::write(staged_manifest_path_in(&dir), b"RDM-UPD1-staged").expect("write");
+        unsafe {
+            std::env::remove_var("RDM_DESKTOP_UPDATE_PUBLIC_KEY_HEX");
+        }
+        let err = check_staged_manifest_in(&dir, "3.0.0")
+            .expect_err("enabled + staged manifest must reach verifier");
+        assert_eq!(err.kind, "update");
+        assert!(err.message.contains("RDM_DESKTOP_UPDATE_PUBLIC_KEY_HEX"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn stage_update_manifest_rejects_unscoped_path() {
+        let err = desktop_stage_update_manifest_file("/etc/passwd", "3.0.0")
+            .expect_err("path outside Documents/Downloads/app-data must be rejected");
+        assert_eq!(err.kind, "io");
+        assert!(err.message.contains("escapes"));
     }
 }

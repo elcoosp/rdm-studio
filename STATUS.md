@@ -33,8 +33,8 @@ Built on `origin/main` (`b8f6f264`). The legacy `RDM-LIC1` / `RDM-PRO|` licence 
 **Sandbox constraints hit (documented, ride CI):**
 
 1. **macOS runner notarization boundary (§4B.4):** `codesign` / `xcrun notarytool` only run on macOS runners. The desktop `main.rs` IPC commands + the 7 Rust unit tests ride CI (the desktop crate is not a workspace member — no `webkit2gtk-4.1` in this sandbox; the full Ed25519 + platform + SemVer verification is covered by the 84 `rdm-desktop-core` tests that run here).
-2. **`rdm-desktop` (Tauri) clippy/tests** need `libwebkit2gtk-4.1-dev` / GTK dev libs — not installable without sudo. Clippy ran `--exclude rdm-desktop`; the desktop-crate IPC tests ride CI.
-3. **DesktopUpdateBanner manifest fetch wiring:** the banner is mounted + wired to `desktop_verify_update_manifest`; the signed-manifest-bytes fetch (the desktop shell fetching `latest.json` and passing the bytes to the banner) is the remaining follow-up — the banner no-ops when `signedManifestB64` is `null`.
+2. **`rdm-desktop` (Tauri) clippy/tests** verified on macOS (`14 passed, 0 skipped`, `cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings` exit 0); Linux sandbox without `libwebkit2gtk-4.1-dev` uses `--exclude rdm-desktop`.
+3. **DesktopUpdateBanner staged manifest check + opt-in settings IPC (completed):** `desktop_get_settings`, `desktop_set_updates_enabled`, `desktop_check_update_manifest`, and `desktop_stage_update_manifest_file` are wired in `main.rs` + `desktopLicenseBridge.ts` + `DesktopUpdateBanner` (`__root.tsx`), keeping `updates_enabled: false` by default (M18.24) and preserving the zero-HTTP capability allowlist (M18.12).
 4. **Disk budget (§4B.1):** the workspace clippy + wasm build pushed `target/` to ~7.6 GB on the 10 GB rootfs (peaked at 81% used); `target/debug/incremental` pruned between builds kept the gate within budget.
 
 **Next milestone:** commit as `feat(desktop): purge legacy licence + artifact back-compat, wire studio gating + desktop IPC` per AGENTS.md §5 packaging.

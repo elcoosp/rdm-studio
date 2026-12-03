@@ -1,4 +1,4 @@
-//! `rdm-dyn` — Linear time-history dynamics for RDM Studio (milestone
+//! `rdm-dyn` — Linear time-history dynamics for the studio (milestone
 //! M16 part A).
 //!
 //! Strict SI units (`m`, `s`, `N`, `kg`, `m/s²`) throughout. The crate is

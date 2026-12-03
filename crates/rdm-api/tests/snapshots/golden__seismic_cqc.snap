@@ -4,53 +4,53 @@ expression: value
 ---
 {
   "ag_g": 0.25,
-  "combined_g": 0.0805390774,
-  "cumulative_mass_ratio": 0.3542755803,
+  "combined_g": 0.08055873541,
+  "cumulative_mass_ratio": 0.3544292835,
   "direction": "Z",
   "ground": "A",
   "method": "cqc",
   "modes": [
     {
-      "frequency_hz": 7.976117962,
-      "mass_ratio": 4.588298659e-35,
+      "frequency_hz": 7.979075702,
+      "mass_ratio": 6.166287208e-34,
       "mode_index": 1.0,
-      "period_s": 0.1253742741,
-      "spectral_g": 0.5634356854
+      "period_s": 0.1253277995,
+      "spectral_g": 0.5633194988
     },
     {
-      "frequency_hz": 11.38805247,
-      "mass_ratio": 1.526179637e-31,
+      "frequency_hz": 11.39227638,
+      "mass_ratio": 2.784571141e-32,
       "mode_index": 2.0,
-      "period_s": 0.08781132703,
-      "spectral_g": 0.4695283176
+      "period_s": 0.08777876927,
+      "spectral_g": 0.4694469232
     },
     {
-      "frequency_hz": 35.46623654,
-      "mass_ratio": 1.260177021e-27,
+      "frequency_hz": 35.30000557,
+      "mass_ratio": 3.117140241e-27,
       "mode_index": 3.0,
-      "period_s": 0.02819583067,
-      "spectral_g": 0.3204895767
+      "period_s": 0.02832860743,
+      "spectral_g": 0.3208215186
     },
     {
-      "frequency_hz": 37.04682435,
-      "mass_ratio": 0.192774328,
+      "frequency_hz": 37.0837596,
+      "mass_ratio": 0.1928584828,
       "mode_index": 4.0,
-      "period_s": 0.02699286693,
-      "spectral_g": 0.3174821673
+      "period_s": 0.02696598217,
+      "spectral_g": 0.3174149554
     },
     {
-      "frequency_hz": 50.64662809,
-      "mass_ratio": 6.424985952e-27,
+      "frequency_hz": 50.40929046,
+      "mass_ratio": 6.072609863e-28,
       "mode_index": 5.0,
-      "period_s": 0.01974465108,
-      "spectral_g": 0.2993616277
+      "period_s": 0.01983761309,
+      "spectral_g": 0.2995940327
     },
     {
-      "frequency_hz": 52.5991241,
-      "mass_ratio": 0.1615012522,
+      "frequency_hz": 52.65131582,
+      "mass_ratio": 0.1615708007,
       "mode_index": 6.0,
-      "period_s": 0.01901172343,
-      "spectral_g": 0.2975293086
+      "period_s": 0.01899287766,
+      "spectral_g": 0.2974821941
     }
   ],
   "spectrum": "Type1"

@@ -539,7 +539,7 @@ fn plane_d_matrix(spec: &Fem2dSpec) -> ([[f64; 3]; 3], f64) {
                 [lambda, lambda + 2.0 * shear, 0.0],
                 [0.0, 0.0, shear],
             ],
-            nu / (1.0 - nu),
+            nu,
         )
     }
 }

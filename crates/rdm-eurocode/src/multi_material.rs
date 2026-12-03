@@ -266,7 +266,11 @@ pub fn ec2_shear(
     let fck = concrete_fck(class);
     let k = (1.0 + (effective_depth_d / 1.0_f64).sqrt().min(2.0)).min(2.0);
     let rho = as_tension_m2 / (width_bw * effective_depth_d).max(R2_1E_9);
-    let rho_c = rho.clamp(R2_0_02, 1.0);
+    // EN 1992-1-1:2004 §6.2.2 expr (6.4): ρ_l = A_sl/(b_w·d) ≤ 0.02
+    // (upper bound only). The prior `.clamp(0.02, 1.0)` treated 0.02 as a
+    // lower bound (forcing ρ up → ~14% unconservative V_Rd,c) and set the
+    // upper bound to 1.0 instead of 0.02.
+    let rho_c = rho.clamp(0.0, R2_0_02);
     let crdc = R2_0_12;
     let vrdc =
         crdc * k * (R2_100_0 * rho_c * fck).powf(1.0 / R2_3_0) * width_bw * effective_depth_d;
@@ -1207,6 +1211,29 @@ mod tests {
         let nodes = ec2_shear(120e3, 0.25, 0.45, ConcreteClass::C30, 1.5e-3, 1.0e-3, 500e6);
         assert!(nodes[0].limit > 0.0);
         assert!(nodes[1].limit > 0.0);
+    }
+
+    #[test]
+    fn ec2_shear_rho_l_uses_actual_ratio_not_floored_to_0_02() {
+        // oracle: EN 1992-1-1:2004 §6.2.2 expr (6.4) — ρ_l = A_sl/(b_w·d)
+        // with an UPPER bound of 0.02 only (no lower bound). For A_sl =
+        // 1.5e-3 m², b_w = 0.25 m, d = 0.45 m → ρ_l = 0.01333 < 0.02, used
+        // as-is. The prior `.clamp(0.02, 1.0)` forced it up to 0.02, which
+        // would make `low` equal to `capped`. V_Rd,c scales as ρ_l^(1/3)
+        // with identical k (same d), so the ratio low/capped must equal
+        // (ρ_low/0.02)^(1/3) = (0.01333/0.02)^(1/3) = 0.8773 — NOT 1.0.
+        let low = ec2_shear(120e3, 0.25, 0.45, ConcreteClass::C30, 1.5e-3, 1.0e-3, 500e6);
+        // A_sl = 3.0e-3 → ρ_l = 0.02667 > 0.02, capped to 0.02.
+        let capped = ec2_shear(120e3, 0.25, 0.45, ConcreteClass::C30, 3.0e-3, 1.0e-3, 500e6);
+        assert!(low[0].limit > 0.0);
+        assert!(capped[0].limit > 0.0);
+        assert!(
+            capped[0].limit > low[0].limit,
+            "capped ρ=0.02 must exceed unfloored ρ=0.01333"
+        );
+        let rho_low = 1.5e-3 / (0.25 * 0.45);
+        let ratio = low[0].limit / capped[0].limit;
+        assert_abs_diff_eq!(ratio, (rho_low / R2_0_02).cbrt(), epsilon = 2e-3);
     }
 
     #[test]

@@ -101,8 +101,11 @@ pub fn analytic_tip_deflection(
     let ratio = (spec.depth_end - spec.depth_start) / spec.depth_start;
     if ratio.abs() < 1.0e-4 {
         let i1 = spec.width * spec.depth_start.powi(3) / 12.0;
-        // delta = P L^3/(3 E I1) * (1 - 3/2 r + 3/2 r^2 + O(r^3)), r = dh/h1.
-        let series = 1.0 - 1.5 * ratio + 1.5 * ratio * ratio;
+        // delta = P L^3/(3 E I1) * (1 - 3/4 r + 3/5 r^2 + O(r^3)), r = dh/h1.
+        // Taylor expansion of the closed form 3·[ln(1+r)−r+r²/2]/r³
+        // (Abramowitz & Stegun §4.4.1 ln(1+r) series); the prior 3/2, 3/2
+        // coefficients were wrong by factors 2 and 2.5.
+        let series = 1.0 - 0.75 * ratio + 0.6 * ratio * ratio;
         return Ok(load * length.powi(3) / (3.0 * young_modulus * i1) * series);
     }
     if k.abs() < 1e-15 {
@@ -572,8 +575,10 @@ mod tests {
             let got = analytic_tip_deflection(&spec, length, modulus, load).expect("ok");
             let ratio = delta / 0.3;
             let i1 = width * 0.3_f64.powi(3) / 12.0;
+            // oracle: Taylor expansion 3·[ln(1+r)−r+r²/2]/r³ = 1 − 3r/4 + 3r²/5
+            // (Abramowitz & Stegun §4.4.1); closed form verified by quadrature.
             let want = load * length.powi(3) / (3.0 * modulus * i1)
-                * (1.0 - 1.5 * ratio + 1.5 * ratio * ratio);
+                * (1.0 - 0.75 * ratio + 0.6 * ratio * ratio);
             assert!(
                 (got / want - 1.0).abs() < 1e-6,
                 "delta={delta}: {got} vs {want}"

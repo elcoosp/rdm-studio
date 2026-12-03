@@ -120,7 +120,7 @@ fn consistent_mass_local(
         m[(t2, r1)] = 13.0 * coupling;
         m[(r1, t2)] = 13.0 * coupling;
         m[(t2, r2)] = -22.0 * coupling;
-        m[(r2, r2)] = -22.0 * coupling;
+        m[(r2, t2)] = -22.0 * coupling;
         m[(r1, r1)] = 4.0 * rotary;
         m[(r2, r2)] = 4.0 * rotary;
         m[(r1, r2)] = -3.0 * rotary;

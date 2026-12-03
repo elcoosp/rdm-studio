@@ -5,24 +5,25 @@ sidebar:
   order: 1
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
-import TryInStudio from '../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
+import TryInStudio from "../../../components/TryInStudio.astro";
 
 This tutorial takes you from an empty browser tab to a **solved, EC3-verified portal
 frame with a signed-ready A4 calculation note** in about five minutes. Everything runs
 locally: the Rust solver compiled to WebAssembly executes inside your tab, and no
 project data ever leaves your machine.
 
-<DocMedia
-  id="getting-started-workspace"
-  type="screenshot"
-/>
+<DocMedia id="getting-started-workspace" type="screenshot" />
 
 <TryInStudio template="portal-frame" />
 
 ## Step 1 — Open the studio and load a template
 
-Open the studio at `rdm-studio-app.vercel.app`. The app is a progressive web app: the
+Open the studio at <code>{brandHost}</code>. The app is a progressive web app: the
 first load caches the solver, the EN 10365 / EN 10210 / EN 10056 profile catalogs and
 the print fonts, so every later start works fully offline. From the gallery
 (gallery icon in the 48 px header) or the hero launch button, pick the
@@ -59,10 +60,7 @@ shape with the 5-tier thermal spectrum, the `My / Vz / N` uPlot diagrams and the
 verification rates per member. Scrub the cutting plane from `0` to `1,00 L` to see the
 synchronized 2D Von Mises section cut at any position.
 
-<DocMedia
-  id="results-deformed-3d"
-  type="screenshot"
-/>
+<DocMedia id="results-deformed-3d" type="screenshot" />
 
 ## Step 5 — Export the calculation note
 

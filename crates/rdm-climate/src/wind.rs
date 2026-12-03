@@ -101,6 +101,28 @@ pub fn turbulence_intensity(z: f64, category: TerrainCategory, c0: f64) -> f64 {
     1.0 / (c0 * (z_eff / z0).ln().max(1.0e-6))
 }
 
+/// NF EN 1991-1-4/NA Table NA.1 fundamental basic wind velocity `vb,0` (m/s)
+/// by French wind zone (`"1"` = 22 m/s, `"2"` = 24 m/s, `"3"` = 26 m/s, `"4"` = 28 m/s).
+pub const VB0_ZONE_1_MS: f64 = 22.0;
+/// NF EN 1991-1-4/NA Table NA.1 fundamental basic wind velocity for Zone 2 (m/s).
+pub const VB0_ZONE_2_MS: f64 = 24.0;
+/// NF EN 1991-1-4/NA Table NA.1 fundamental basic wind velocity for Zone 3 (m/s).
+pub const VB0_ZONE_3_MS: f64 = 26.0;
+/// NF EN 1991-1-4/NA Table NA.1 fundamental basic wind velocity for Zone 4 (m/s).
+pub const VB0_ZONE_4_MS: f64 = 28.0;
+
+/// Fundamental basic wind velocity `vb,0` (m/s) per NF EN 1991-1-4/NA Table NA.1.
+#[must_use]
+pub fn zone_basic_wind_velocity(zone: &str) -> Option<f64> {
+    match zone.trim() {
+        "1" | "Zone 1" | "Z1" => Some(VB0_ZONE_1_MS),
+        "2" | "Zone 2" | "Z2" => Some(VB0_ZONE_2_MS),
+        "3" | "Zone 3" | "Z3" => Some(VB0_ZONE_3_MS),
+        "4" | "Zone 4" | "Z4" => Some(VB0_ZONE_4_MS),
+        _ => None,
+    }
+}
+
 /// Basic wind velocity `vb = cdir·cseason·vb,map` (§4.2(2)P, m/s).
 #[must_use]
 pub fn reference_velocity(vb_map: f64, c_dir: f64, c_season: f64) -> f64 {
@@ -573,6 +595,15 @@ pub fn monopitch_coefficients(alpha_deg: f64) -> Result<[ZoneCoefficient; 3], cr
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn french_na_zone_basic_wind_velocities_match_table_na_1() {
+        assert!((zone_basic_wind_velocity("1").unwrap_or_default() - 22.0).abs() < 1e-12);
+        assert!((zone_basic_wind_velocity("2").unwrap_or_default() - 24.0).abs() < 1e-12);
+        assert!((zone_basic_wind_velocity("3").unwrap_or_default() - 26.0).abs() < 1e-12);
+        assert!((zone_basic_wind_velocity("4").unwrap_or_default() - 28.0).abs() < 1e-12);
+        assert_eq!(zone_basic_wind_velocity("9"), None);
+    }
     use approx::assert_abs_diff_eq;
 
     #[test]

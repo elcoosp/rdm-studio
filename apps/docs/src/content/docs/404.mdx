@@ -4,7 +4,9 @@ description: This documentation page does not exist. Use the search bar or retur
 template: splash
 ---
 
-import { DiataxisGrid } from '@elcoosp/docs-toolkit/components';
+import brand from "../../../../../brand.config.json";
+
+import { DiataxisGrid } from "@elcoosp/docs-toolkit/components";
 
 The page you requested does not exist — it may have been renamed, or the URL may be
 missing its locale prefix (`/fr/` for the French edition).
@@ -14,6 +16,6 @@ missing its locale prefix (`/fr/` for the French edition).
 ## Quick exits
 
 - Return to the [documentation overview](/).
-- Open the [studio](https://rdm-studio-app.vercel.app/geometry) to continue calculating.
+- Open the <a href={`https://${brand.slug}-app.vercel.app/geometry`}>studio</a> to continue calculating.
 - Read the [getting-started tutorial](/tutorials/getting-started/) — the shortest path to a solved model.
 - Browse the [41-benchmark reference](/reference/validation-benchmarks/) if you came here for solver validation.

@@ -5,16 +5,13 @@ sidebar:
   order: 2
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import DocMedia from "../../../../components/DocMedia.astro";
 
 Un appui supprime des degrés de liberté ; un relâchement supprime de la rigidité.
 L'atelier traite les deux comme des objets du modèle à part entière, avec un éditeur
 visuel et des diagnostics au niveau du solveur.
 
-<DocMedia
-  id="supports-rdm7"
-  type="screenshot"
-/>
+<DocMedia id="supports-rdm7" type="screenshot" />
 
 ## La matrice d'appui à 6 DDL
 
@@ -22,22 +19,22 @@ Chaque appui de nœud est une ligne booléenne des six DDL globaux dans l'ordre 
 `[Ux, Uy, Uz, Rx, Ry, Rz]`. La bibliothèque de presets reprend le vocabulaire
 classique de la RDM 7 :
 
-| Preset | DDL bloqués | Usage typique |
-| --- | --- | --- |
-| Encastrement | `[true, true, true, true, true, true]` | Pied de poteau fixe |
-| Rotule | `[true, true, true, false, false, false]` | Articulation, appui de treillis |
-| Appui simple (2D) | `[true, true, true, true, false, false]` | Appui planaire avec anti-roulis |
-| Glissière | `[false, true, true, true, false, false]` | Guide coulissant suivant X |
-| Appui élastique | ressorts au lieu de blocages | Raideur de sol / appareil d'appui |
+| Preset            | DDL bloqués                               | Usage typique                     |
+| ----------------- | ----------------------------------------- | --------------------------------- |
+| Encastrement      | `[true, true, true, true, true, true]`    | Pied de poteau fixe               |
+| Rotule            | `[true, true, true, false, false, false]` | Articulation, appui de treillis   |
+| Appui simple (2D) | `[true, true, true, true, false, false]`  | Appui planaire avec anti-roulis   |
+| Glissière         | `[false, true, true, true, false, false]` | Guide coulissant suivant X        |
+| Appui élastique   | ressorts au lieu de blocages              | Raideur de sol / appareil d'appui |
 
 L'éditeur montre la ligne booléenne exacte — pour un portique plan dans le plan XZ, les
 DDL hors plan `Uy`, `Rz` et le roulis `Rx` doivent être soutenus à la frontière : c'est
-le motif `[true, true, true, true, false, false]` du preset *appui simple*, et c'est le
+le motif `[true, true, true, true, false, false]` du preset _appui simple_, et c'est le
 réglage correct du modèle rapide `travees`.
 
 ## Ressorts élastiques
 
-Le preset *appui élastique* remplace les booléens par des raideurs
+Le preset _appui élastique_ remplace les booléens par des raideurs
 `kx, ky, kz, krx, kry, krz` (SI : N/m et N·m/rad). Les ressorts entrent dans la
 matrice globale sur la diagonale exactement comme un appui de valeur finie : un appareil
 d'appui partiellement rigide se modélise donc sans second calcul. Valeurs courantes :

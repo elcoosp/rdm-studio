@@ -143,6 +143,58 @@ pub fn combine_cqc(responses: &[ModalResponse]) -> f64 {
     combine_cqc_damping(responses, 0.05)
 }
 
+/// Der Kiureghian (1981) / EN 1998-1 §3.2.2.2 modal correlation coefficient
+/// for unequal modal damping ratios `zeta_i` and `zeta_j` with `r = omega_j / omega_i`:
+/// `rho_ij = 8 * sqrt(zeta_i * zeta_j) * (zeta_i + r * zeta_j) * r^1.5
+///          / [(1 - r^2)^2 + 4 * zeta_i * zeta_j * r * (1 + r^2) + 4 * (zeta_i^2 + zeta_j^2) * r^2]`.
+#[must_use]
+pub fn correlation_unequal_damping(omega_i: f64, omega_j: f64, zeta_i: f64, zeta_j: f64) -> f64 {
+    if omega_i.abs() < 1e-12 || omega_j.abs() < 1e-12 {
+        return 0.0;
+    }
+    let r = (omega_j / omega_i).abs();
+    let z_i = zeta_i.max(0.0);
+    let z_j = zeta_j.max(0.0);
+    if (r - 1.0).abs() < 1e-12 && (z_i - z_j).abs() < 1e-12 {
+        return 1.0;
+    }
+    let num = 8.0 * (z_i * z_j).sqrt() * (z_i + r * z_j) * r.powf(1.5);
+    let den = (1.0 - r * r).powi(2)
+        + 4.0 * z_i * z_j * r * (1.0 + r * r)
+        + 4.0 * (z_i * z_i + z_j * z_j) * r * r;
+    if den <= 0.0 {
+        return 1.0;
+    }
+    (num / den).clamp(0.0, 1.0)
+}
+
+/// Combined response via CQC with per-mode viscous damping ratios `zetas`
+/// (defaults to 0.05 for any mode beyond `zetas.len()`).
+#[must_use]
+pub fn combine_cqc_modal_damping(responses: &[ModalResponse], zetas: &[f64]) -> f64 {
+    let n = responses.len();
+    let mut total = 0.0_f64;
+    for i in 0..n {
+        for j in 0..n {
+            let wi = std::f64::consts::TAU * responses[i].frequency_hz;
+            let wj = std::f64::consts::TAU * responses[j].frequency_hz;
+            let zi = zetas.get(i).copied().unwrap_or(0.05);
+            let zj = zetas.get(j).copied().unwrap_or(0.05);
+            let rho = if i == j {
+                1.0
+            } else {
+                correlation_unequal_damping(wi, wj, zi, zj)
+            };
+            total += rho
+                * responses[i].mass_ratio
+                * responses[i].spectral_g
+                * responses[j].mass_ratio
+                * responses[j].spectral_g;
+        }
+    }
+    total.max(0.0).sqrt()
+}
+
 /// Combined response via CQC with explicit viscous damping ratio `zeta`.
 #[must_use]
 pub fn combine_cqc_damping(responses: &[ModalResponse], zeta: f64) -> f64 {
@@ -366,6 +418,51 @@ mod tests {
             cqc > srss * 1.05,
             "closely spaced modes must correlate: CQC {cqc} vs SRSS {srss}"
         );
+    }
+
+    /// MATH-22: Der Kiureghian unequal-damping CQC correlation coefficient
+    /// for structures with supplemental damping systems.
+    #[test]
+    fn test_cqc_der_kiureghian_unequal_damping() {
+        let omega_i = 10.0_f64;
+        let omega_j = 12.0_f64;
+        let z_i = 0.05_f64;
+        let z_j = 0.20_f64;
+        let r = omega_j / omega_i;
+        let num = 8.0 * (z_i * z_j).sqrt() * (z_i + r * z_j) * r.powf(1.5);
+        let den = (1.0 - r.powi(2)).powi(2)
+            + 4.0 * z_i * z_j * r * (1.0 + r.powi(2))
+            + 4.0 * (z_i.powi(2) + z_j.powi(2)) * r.powi(2);
+        let rho_expected = num / den;
+        let rho_got = correlation_unequal_damping(omega_i, omega_j, z_i, z_j);
+        assert_abs_diff_eq!(rho_got, rho_expected, epsilon = 1e-12);
+        // Symmetric in (i, j)
+        assert_abs_diff_eq!(
+            rho_got,
+            correlation_unequal_damping(omega_j, omega_i, z_j, z_i),
+            epsilon = 1e-12
+        );
+        // Distinct from equal-damping 5% approximation
+        let rho_equal = correlation_with_damping(omega_i / omega_j, 0.05);
+        assert!((rho_got - rho_equal).abs() > 0.05);
+
+        let responses = vec![
+            ModalResponse {
+                mode_index: 1,
+                frequency_hz: omega_i / std::f64::consts::TAU,
+                mass_ratio: 0.5,
+                spectral_g: 1.0,
+            },
+            ModalResponse {
+                mode_index: 2,
+                frequency_hz: omega_j / std::f64::consts::TAU,
+                mass_ratio: 0.4,
+                spectral_g: 0.9,
+            },
+        ];
+        let cqc_unequal = combine_cqc_modal_damping(&responses, &[z_i, z_j]);
+        let cqc_equal = combine_cqc(&responses);
+        assert!((cqc_unequal - cqc_equal).abs() > 0.01);
     }
 
     #[test]

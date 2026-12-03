@@ -5,12 +5,9 @@ sidebar:
   order: 3
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import DocMedia from "../../../../components/DocMedia.astro";
 
-<DocMedia
-  id="reference-command-palette"
-  type="screenshot"
-/>
+<DocMedia id="reference-command-palette" type="screenshot" />
 
 ## Palette de commandes ⌘K
 
@@ -21,20 +18,20 @@ exécute l'élément sélectionné.
 
 ## Raccourcis par surface
 
-| Contexte | Touche | Action |
-| --- | --- | --- |
-| Global | `⌘K` / `Ctrl+K` | Palette de commandes |
-| Global | `⌘Z` | Annuler (substitutions de l'optimiseur comprises) |
-| Global | `?` | Visite d'accueil (9 étapes illustrées) |
-| Vue 3D | `F` | Cadrer l'étendue (sur tout le modèle) |
-| Vue 3D | `I` | Preset isométrique |
-| Vue 3D | `1` / `2` / `3` | Presets Dessus XY / Face XZ / Côté YZ |
-| Vue 3D | `Espace` | Lecture/pause de l'animation modale |
-| CAO | `B` | Outil poutre |
-| CAO | `Shift` (maintenu) | Guide orthogonal des axes |
-| CAO | `Alt` (maintenu) | Indices clavier `[X] [Y] [Z]` de blocage d'axes |
-| CAO | `Ctrl+D` | Dupliquer la sélection |
-| Étapes | `⌘S` | Enregistrer le projet (IndexedDB, local) |
+| Contexte | Touche             | Action                                            |
+| -------- | ------------------ | ------------------------------------------------- |
+| Global   | `⌘K` / `Ctrl+K`    | Palette de commandes                              |
+| Global   | `⌘Z`               | Annuler (substitutions de l'optimiseur comprises) |
+| Global   | `?`                | Visite d'accueil (9 étapes illustrées)            |
+| Vue 3D   | `F`                | Cadrer l'étendue (sur tout le modèle)             |
+| Vue 3D   | `I`                | Preset isométrique                                |
+| Vue 3D   | `1` / `2` / `3`    | Presets Dessus XY / Face XZ / Côté YZ             |
+| Vue 3D   | `Espace`           | Lecture/pause de l'animation modale               |
+| CAO      | `B`                | Outil poutre                                      |
+| CAO      | `Shift` (maintenu) | Guide orthogonal des axes                         |
+| CAO      | `Alt` (maintenu)   | Indices clavier `[X] [Y] [Z]` de blocage d'axes   |
+| CAO      | `Ctrl+D`           | Dupliquer la sélection                            |
+| Étapes   | `⌘S`               | Enregistrer le projet (IndexedDB, local)          |
 
 ## Unités et formatage
 
@@ -54,12 +51,12 @@ tabulaire.
   "schema": "rdm/project@1",
   "meta": { "name": "Portique 18 m", "created": "2026-11-26T09:00:00Z" },
   "units": { "length": "m", "force": "N", "stress": "Pa" },
-  "nodes": [ { "id": 1, "x": 0.0, "y": 0.0, "z": 0.0 } ],
-  "beams": [ { "id": 1, "n1": 1, "n2": 2, "section": "IPE 300", "material": "S235JR" } ],
-  "sections": [ { "catalog": "en10365", "designation": "IPE 300" } ],
-  "materials": [ { "catalog": "en10025", "designation": "S235JR" } ],
-  "loads": [ { "kind": "uniform", "beam": 1, "q": [0, 0, -15000] } ],
-  "supports": [ { "node": 1, "locked_dofs": [true, true, true, true, false, false] } ],
+  "nodes": [{ "id": 1, "x": 0.0, "y": 0.0, "z": 0.0 }],
+  "beams": [{ "id": 1, "n1": 1, "n2": 2, "section": "IPE 300", "material": "S235JR" }],
+  "sections": [{ "catalog": "en10365", "designation": "IPE 300" }],
+  "materials": [{ "catalog": "en10025", "designation": "S235JR" }],
+  "loads": [{ "kind": "uniform", "beam": 1, "q": [0, 0, -15000] }],
+  "supports": [{ "node": 1, "locked_dofs": [true, true, true, true, false, false] }],
   "settings": { "plane_frame_2d": false, "pdelta": true, "annexe": "FR" }
 }
 ```

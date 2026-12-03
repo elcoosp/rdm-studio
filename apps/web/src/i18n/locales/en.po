@@ -500,7 +500,7 @@ msgstr "Steel (€/kg)"
 
 #: src/routes/_marketing/index.tsx
 msgid "Acier {STEEL_GRADE_235}–{STEEL_GRADE_460}"
-msgstr ""
+msgstr "Steel {STEEL_GRADE_235}–{STEEL_GRADE_460}"
 
 #: src/components/CharpenteWorkbenchPanel.tsx
 msgid "Acier €/kg"
@@ -568,7 +568,7 @@ msgstr "Activate 3D slab & shear-wall surface tool"
 
 #: src/components/LicenseModal.tsx
 msgid "Activer la clé"
-msgstr ""
+msgstr "Activate key"
 
 #: src/components/CharpenteWorkbenchPanel.tsx
 msgid "Activer le coût"
@@ -580,7 +580,7 @@ msgstr "Activer Plan 2D & recalculer"
 
 #: src/components/LicenseModal.tsx
 msgid "Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche"
-msgstr ""
+msgstr "Activate a Pro Branding license (€29/mo) to customize the title block"
 
 #: src/components/note/BetNoteStudio.tsx
 msgid "Adresse / contact"
@@ -1224,7 +1224,7 @@ msgstr "Branding Bureau d'Études"
 
 #: src/components/LicenseModal.tsx
 msgid "Branding du bureau d’études — 29 €/mois"
-msgstr ""
+msgstr "Engineering firm branding — €29/mo"
 
 #: src/components/LicenseModal.tsx
 msgid "Branding enregistré"
@@ -1493,7 +1493,7 @@ msgstr "Every solver is cross-checked against exact analytical solutions and Eur
 
 #: src/releases/userChangelog.ts
 msgid "Chaque test physique porte un commentaire oracle citant sa source externe (Chopra, Bathe, Eurocode, NAFEMS)."
-msgstr ""
+msgstr "Every physics test carries an oracle comment citing its external source (Chopra, Bathe, Eurocode, NAFEMS)."
 
 #: src/releases/userChangelog.ts
 msgid "Chaque vérification Eurocode relie la valeur affichée aux hypothèses, formules et clauses d'origine."
@@ -1736,7 +1736,7 @@ msgstr "Key"
 
 #: src/components/LicenseModal.tsx
 msgid "Clé de licence invalide"
-msgstr ""
+msgstr "Invalid license key"
 
 #: src/releases/userChangelog.ts
 msgid "Clé de licence locale, empreinte machine et branding personnalisé de la note de calcul."
@@ -2334,7 +2334,7 @@ msgstr "Untraced numbers are blocking the note (Export tab)."
 
 #: src/components/LicenseModal.tsx
 msgid "Désactiver"
-msgstr ""
+msgstr "Deactivate"
 
 #: src/export/pdfBetChapters.ts
 msgid "Descente de charges aux appuis selon l'EN 1997-1 : les efforts verticaux Rz, horizontaux Rx/Ry et moments d'encastrement Mx/My/Mz transmis aux fondations sont détaillés par combinaison ELU et ELS au chapitre Résultats."
@@ -2535,7 +2535,7 @@ msgstr "SLS drift d_r / h ≤ 1/300 — vertical node pairing between levels."
 
 #: src/releases/userChangelog.ts
 msgid "Durcissement M23 — porte anti-slop physique, mutation & fuzz"
-msgstr ""
+msgstr "M23 hardening — physics anti-slop gate, mutation & fuzz"
 
 #: src/components/CadImportDialog.tsx
 msgid "DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) convertis en barres."
@@ -3066,7 +3066,7 @@ msgstr "Strip"
 
 #: src/components/LicenseModal.tsx
 msgid "Filigrane actif"
-msgstr ""
+msgstr "Watermark active"
 
 #: src/routes/_studio/loads.tsx
 msgid "Filtrer B1, N2…"
@@ -3880,7 +3880,7 @@ msgstr "The engine solves in SI; display conversions (mm, kN) stay cosmetic."
 
 #: src/components/LicenseModal.tsx
 msgid "Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane."
-msgstr ""
+msgstr "The calculation engine is 100% free and open source. The Pro Branding license (€29/mo) unlocks the watermark-free engineering firm title block."
 
 #: src/releases/userChangelog.ts
 msgid "Le poids propre est un cas à part, activable et combinable sans saisie manuelle."
@@ -3904,7 +3904,7 @@ msgstr "The WASM solver re-runs with the exact composite section properties."
 
 #: src/releases/userChangelog.ts
 msgid "Le walker AST rdm-lint-physics applique désormais le périmètre R2 d'AGENTS.md (crates/*/src), détecte les panics en lib WASM-reachable (R5) et les constantes Eurocode dupliquées dans l'UI (R9). Budget 3034 → 2414."
-msgstr ""
+msgstr "The rdm-lint-physics AST walker now enforces AGENTS.md R2 scope (crates/*/src), detects panics in WASM-reachable libraries (R5), and catches duplicated Eurocode constants in the UI (R9). Budget 3034 → 2414."
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Lecture"
@@ -4017,7 +4017,7 @@ msgstr "Offline Pro license"
 
 #: src/components/LicenseModal.tsx
 msgid "Licence Pro Branding activée"
-msgstr ""
+msgstr "Pro Branding license activated"
 
 #: src/components/ShareSnapshotModal.tsx
 #: src/routes/_studio/report.tsx
@@ -4086,7 +4086,7 @@ msgstr "Firm logo, page-1 summary & SLS reactions"
 
 #: src/components/LicenseModal.tsx
 msgid "Logo du bureau d’études"
-msgstr ""
+msgstr "Engineering firm logo"
 
 #: src/components/LicenseModal.tsx
 msgid "Logo trop volumineux (max 512 Ko)"
@@ -4739,7 +4739,7 @@ msgstr "OK"
 
 #: src/components/LicenseBadge.tsx
 msgid "Open Source"
-msgstr ""
+msgstr "Open Source"
 
 #: src/components/LicenseBadge.tsx
 #~ msgid "Open Source — 100 % gratuit"
@@ -5203,7 +5203,7 @@ msgstr "EC7 Bearing & EC2 Punching"
 
 #: src/releases/userChangelog.ts
 msgid "Porte anti-slop physique durcie"
-msgstr ""
+msgstr "Hardened physics anti-slop gate"
 
 #: src/components/CompleteHallModal.tsx
 #: src/components/ProjectGalleryModal.tsx
@@ -5365,11 +5365,11 @@ msgstr "Shared Swiss Metrology Primitives"
 
 #: src/components/LicenseModal.tsx
 msgid "Pro actif"
-msgstr ""
+msgstr "Pro active"
 
 #: src/components/LicenseBadge.tsx
 msgid "Pro Branding"
-msgstr ""
+msgstr "Pro Branding"
 
 #: src/components/OnboardingTour.tsx
 msgid "Productivité clavier ⌘K"
@@ -5437,7 +5437,7 @@ msgstr "Protect your projects with a passphrase and automatic in-memory key zero
 
 #: src/releases/userChangelog.ts
 msgid "Provenance oracle systématique"
-msgstr ""
+msgstr "Systematic oracle provenance"
 
 #: src/routes/_marketing/index.tsx
 msgid "PRS / RHS / CHS"
@@ -5485,7 +5485,7 @@ msgstr "Legal questions: see <0>Legal notice (LCEN)</0> and the associated GDPR 
 
 #: src/releases/userChangelog.ts
 msgid "R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode dans l'UI) sont désormais des portes CI bloquantes."
-msgstr ""
+msgstr "R2 (magic literals), R5 (library panics), and R9 (Eurocode constants in the UI) are now blocking CI gates."
 
 #: src/components/CadToolbar.tsx
 msgid "Raccourcis"
@@ -6535,7 +6535,7 @@ msgstr "All"
 
 #: src/components/LicenseModal.tsx
 msgid "Tous les Eurocodes (EN 1990 → 1998)"
-msgstr ""
+msgstr "All Eurocodes (EN 1990 → 1998)"
 
 #: src/components/LicenseModal.tsx
 #~ msgid "Tous les Eurocodes (EN 1990 → 1999)"
@@ -6623,7 +6623,7 @@ msgstr "Constrained Delaunay triangulation & boundary conditions"
 
 #: src/releases/userChangelog.ts
 msgid "Triple contrôle mécanique"
-msgstr ""
+msgstr "Triple mechanical verification"
 
 #: src/releases/userChangelog.ts
 msgid "Trois applications"
@@ -6675,7 +6675,7 @@ msgstr "A load-case factor is an order of magnitude: SI-to-display conversions a
 
 #: src/routes/_marketing/index.tsx
 msgid "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, {STEEL_GRADE_235}–{STEEL_GRADE_460}, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2)."
-msgstr ""
+msgstr "One model spans all materials: EN 10365 / 10210 / 10056 sections, {STEEL_GRADE_235}–{STEEL_GRADE_460}, 304L stainless steel, 6061/6082-T6 aluminum (EN 1999), GL24h glulam (EN 1995), reinforced concrete (EN 1992), bolted connections (EC3-1-8), and fire R30–R120 (EC3-1-2)."
 
 #: src/routes/_marketing/index.tsx
 #~ msgid "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2)."

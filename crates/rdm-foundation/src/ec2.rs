@@ -57,7 +57,7 @@ const R2_0_8: f64 = 0.8;
 /// Extracted normative/numerical constant (`0.80`).
 const R2_0_80: f64 = 0.80;
 /// Extracted normative/numerical constant (`1000000.0`).
-const R2_1000000_0: f64 = 1000000.0;
+const R2_1000000_0: f64 = 1_000_000.0;
 /// Extracted normative/numerical constant (`1000.0`).
 const R2_1000_0: f64 = 1000.0;
 /// Extracted normative/numerical constant (`100.0`).

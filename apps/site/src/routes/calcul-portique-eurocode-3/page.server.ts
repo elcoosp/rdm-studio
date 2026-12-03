@@ -7,19 +7,20 @@
 import { defineLoad, defineMeta } from "@oxide-fw/core/shared";
 import { SITE_URL } from "../../lib/env";
 import { buildHeadTags } from "../../lib/meta";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 const FAQ = [
   {
     q: "Quand l'interaction 6.61 ou 6.62 s'applique-t-elle ?",
-    a: "L'équation 6.61 (NEd/MEd, profilés laminés, torsion négligeable) couvre le déversement pour sections bi-symétriques en flexion simple axe, la 6.62 la flexion bi-axiale. On choisit la plus défavorable des deux ; RDM Studio calcule les deux taux et retient le maximum, avec le détail kyy/kyz et les facteurs d'équivalence Cmy,C0 traçables dans le CalcTrace.",
+    a: `L'équation 6.61 (NEd/MEd, profilés laminés, torsion négligeable) couvre le déversement pour sections bi-symétriques en flexion simple axe, la 6.62 la flexion bi-axiale. On choisit la plus défavorable des deux ; ${BRAND.name} calcule les deux taux et retient le maximum, avec le détail kyy/kyz et les facteurs d'équivalence Cmy,C0 traçables dans le CalcTrace.`,
   },
   {
     q: "Comment le P-Δ est-il pris en compte dans un portique ?",
-    a: "Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur RDM Studio calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F.",
+    a: `Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur ${BRAND.name} calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F.`,
   },
   {
     q: "Quelle courbe de flambement pour un HEA laminé ?",
-    a: "Pour le flambement d'axe fort (y-y) d'un laminé en S235 avec h/b ≤ 1,2 (cas du HEA 200 : 190/200), l'annexe tabulaire du §6.3.1.2 donne la courbe b (αimp = 0,34) pour t ≤ 100 mm ; l'axe faible (z-z) prend la courbe c. RDM Studio sélectionne la courbe automatiquement selon h/b, tf et l'acier.",
+    a: `Pour le flambement d'axe fort (y-y) d'un laminé en S235 avec h/b ≤ 1,2 (cas du HEA 200 : 190/200), l'annexe tabulaire du §6.3.1.2 donne la courbe b (αimp = 0,34) pour t ≤ 100 mm ; l'axe faible (z-z) prend la courbe c. ${BRAND.name} sélectionne la courbe automatiquement selon h/b, tf et l'acier.`,
   },
 ];
 
@@ -38,7 +39,7 @@ export const meta = defineMeta(() => {
   const appLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "RDM Studio — calcul de portique Eurocode 3",
+    name: `${BRAND.name} — calcul de portique Eurocode 3`,
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/calcul-portique-eurocode-3`,
@@ -47,7 +48,7 @@ export const meta = defineMeta(() => {
       "Vérification d'un poteau de portique HEA 200 en flexion-compression : flambement χy, interaction EN 1993-1-1 6.61/6.62, sensibilité P-Δ αcr — calcul local-first.",
   };
   return buildHeadTags({
-    title: "Calcul de portique Eurocode 3 (flambement, interaction 6.61, P-Δ) — RDM Studio",
+    title: `Calcul de portique Eurocode 3 (flambement, interaction 6.61, P-Δ) — ${BRAND.name}`,
     description:
       "Poteau HEA 200 en flexion-compression selon EN 1993-1-1 : Ncr, λ̄y, χy, Nb,Rd, interaction 6.61 et sensibilité P-Δ αcr — exemple chiffré complet à recalculer dans l'atelier.",
     canonicalPath: "/calcul-portique-eurocode-3",

@@ -158,7 +158,11 @@ pub fn combine_cqc_damping(responses: &[ModalResponse], zeta: f64) -> f64 {
                 let ratio = (wi / wj).abs();
                 ratio.min(1.0 / ratio)
             };
-            let rho = if i == j { 1.0 } else { correlation_with_damping(beta, zeta) };
+            let rho = if i == j {
+                1.0
+            } else {
+                correlation_with_damping(beta, zeta)
+            };
             total += rho
                 * responses[i].mass_ratio
                 * responses[i].spectral_g

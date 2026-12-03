@@ -1,6 +1,4 @@
 [package]
-publish.workspace = true
-license.workspace = true
 name = "rdm-trace"
 description = "Calculation Graph IR (M20.01): deterministic traceable nodes (Input, Formula, Clause, Value, Check, SourceRef) behind every note number"
 version.workspace = true

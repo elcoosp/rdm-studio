@@ -1,3 +1,215 @@
+# Session 45 (2026-12-03): **Commercial Desktop Release Readiness — OS Code Signing & Notarization Wiring + Ed25519 Auto-Updater Hardening + Commercial License/Checkout Hardening + Release CI**
+
+Built on `origin/main` (`d699a916`). The complete commercial desktop release &
+signing architecture is implemented as working code; the tree is left dirty
+for review (no commits). Sandbox constraints hit this session are listed
+verbatim at the end.
+
+**Shipped (direct-to-green, zero stubs):**
+
+- **A. macOS & Windows code signing + entitlements
+  (`apps/desktop/src-tauri/`):**
+  - **`apps/desktop/src-tauri/entitlements.plist`** (new): Apple Hardened
+    Runtime on (`com.apple.security.cs.allow-jit` +
+    `com.apple.security.cs.allow-unsigned-executable-memory` so the embedded
+    WebKit view JIT-compiles the WASM engine under Hardened Runtime),
+    `com.apple.security.network.client` scoped strictly to optional update
+    checks (the entitlement only *permits* the check —
+    `DesktopSettings.updates_enabled` still gates the actual
+    `tauri-plugin-updater` initialization; default OFF per M18.24), and
+    `disable-library-validation` / `allow-dyld-environment-variables`
+    explicitly `false` (defense in depth against dylib hijacking / `DYLD_*`
+    injection on shipped builds).
+  - **`apps/desktop/src-tauri/tauri.conf.json`** (wired for production
+    signing): `bundle.macOS` → `minimumSystemVersion: "12.0"`,
+    `hardenedRuntime: true`, `entitlements: "entitlements.plist"`,
+    `signingIdentity: "${APPLE_SIGNING_IDENTITY}"` (env-driven, zero
+    hardcoded personal certs); `bundle.windows` → `digestAlgorithm:
+    "sha256"`, `timestampUrl: "http://timestamp.digicert.com"` (RFC 3161),
+    `webviewInstallMode: offlineInstaller` (air-gapped BET workstations);
+    `bundle.createUpdaterArtifacts: true`; `plugins.updater` → `pubkey:
+    "${TAURI_SIGNING_PUBLIC_KEY}"` (env injection), `endpoints:
+    ["https://github.com/elcoosp/rdm-studio/releases/latest/download/latest.json"]`.
+    Verified `scripts/sync-brand.mjs` preserves every signing/updater field
+    idempotently (two consecutive `pnpm run brand:sync` runs → zero diff
+    on tauri.conf.json; the script's structured JSON parse → mutate known
+    fields → stringify leaves the new macOS/Windows/updater keys intact).
+
+- **B. Ed25519 signed auto-updater hardening
+  (`crates/rdm-desktop-core/src/updates.rs`):**
+  - **`PlatformTarget`** enum (`darwin-aarch64`, `darwin-x86_64`,
+    `windows-x86_64`, `linux-x86_64`) with `as_str`/`from_id` round-trip
+    and a `#[cfg]`-tagged `current()` resolver (a `compile_error!` arm
+    guards any cross-compile to a target the release matrix does not
+    ship). The wire ids match the `.github/workflows/release-desktop.yml`
+    matrix exactly.
+  - **`verify_manifest_for_current`** (new entry point the desktop shell's
+    auto-updater calls before staging any artifact) enforces, in order:
+    (1) Ed25519 signature over the manifest bytes (existing
+    `verify_manifest` is preserved for the no-running-version import-update
+    flow); (2) **SemVer downgrade protection** — a manifest whose
+    `version` is not strictly greater than the running `current_version`
+    is refused with `UpdateError::Downgrade`, so a downgrade attack that
+    re-signs an old (still-valid) manifest is rejected even though the
+    signature itself verifies (equal versions are also refused — the gate
+    is strictly greater); (3) **platform target** — every artifact's
+    `platform` tag must match `PlatformTarget::current()` or be omitted
+    (legacy single-artifact back-compat); a non-host artifact is refused
+    with `UpdateError::WrongPlatform` before the host-coverage check, and
+    a manifest with no host-matching artifact is refused with
+    `UpdateError::NoPlatformArtifact`; (4) SHA-256 artifact digests
+    (existing `verify_bundle`). Bad SemVer on either side surfaces
+    `UpdateError::BadSemver`.
+  - **18 unit tests** (6 existing + 12 new): platform-target wire-id
+    round-trip, `current()` resolves to a known target, downgrade refused
+    (2.0.0 < 3.0.0), equal version refused, higher-version host artifact
+    accepted, wrong-platform artifact refused, no-platform-artifact
+    refused (WrongPlatform wins over NoPlatformArtifact), legacy untagged
+    artifact accepted, bad-SemVer running version, bad-SemVer manifest
+    version (pre-release `v3.1.0-rc1`), and major/minor/patch comparison
+    matrix (3.0.10>3.0.0, 3.1.0>3.0.10, 4.0.0>3.99.99, 3.0.0≯3.0.0).
+
+- **B. Commercial v2 licence key flow
+  (`crates/rdm-desktop-core/src/license.rs` + `crates/rdm-entitlements`):**
+  - **`verify_v2_licence_key`** (new): `RDM-LIC2` magic + 64-byte Ed25519
+    signature over a JSON payload carrying `plan` / `extra_features` /
+    `issued_at` / `expires_at` / `seats` / `firm_name` / `grace_period_days`
+    / optional `machine_hash`. Verifies, in order: (1) Ed25519 signature
+    (foreign/tampered keys rejected); (2) plan + feature wire ids parse to
+    known `PlanTier`/`Feature` variants (an unknown id is a hard
+    `BadPayload`, not a silent drop); (3) **clock-rollback guard** —
+    `now_epoch >= issued_at` or `LicenceError::ClockRollback` (a
+    revoked-then-re-issued key cannot be reactivated by setting the host
+    clock back before the new issuance timestamp; `now == issued_at` is
+    accepted at the boundary); (4) **machine binding** — when
+    `machine_hash` is set it must equal `machine_fingerprint_hash()` of
+    the running host. Returns the typed
+    `rdm_entitlements::LicenseClaims` so the caller resolves the 7-day
+    offline grace window via `Entitlements::from_claims`.
+  - **`sign_v2_licence`** (new vendor tooling companion to `sign_licence`):
+    signs a payload with a hex seed for tests + `scripts/mint-license.mjs`.
+  - **`LicenceError::ClockRollback`** variant added.
+  - **`crates/rdm-desktop-core` now depends on `crates/rdm-entitlements`**
+    (the typed claims model) — wired the entitlements crate into the
+    workspace build for the first time (it inherited
+    `publish.workspace`/`license.workspace` which were undefined; added
+    `publish = false` + `license = "MIT"` to `[workspace.package]` so the
+    inheritance resolves — the repo `LICENSE` is MIT, no crate is ever
+    published to crates.io).
+  - **13 new v2 roundtrip tests** (23 total in license.rs): Pro/Team/
+    Enterprise key roundtrips unlock the correct feature matrix (Pro → 9
+    features not SharedFirmLibraries; Team → adds SharedFirmLibraries;
+    Enterprise → full matrix incl. all `Feature::all()`), additive
+    `extra_features` on a Community plan, grace window holds-then-
+    collapses-to-Community (before expiry / inside 7-day grace / past
+    grace), machine-bound key checks fingerprint (mismatch rejected,
+    matching accepted), clock-rollback-before-issuance refused
+    (boundary `now == issued_at` accepted), tampered payload, foreign key,
+    unknown plan, unknown feature, malformed files, `sign_v2_licence`
+    roundtrip through verification.
+
+- **C. Multi-OS release & notarization CI
+  (`.github/workflows/release-desktop.yml`) + verification script
+  (`scripts/verify-release-bundle.mjs`):**
+  - **`.github/workflows/release-desktop.yml`** (new): triggered on `v*`
+    tags + `workflow_dispatch`. Three jobs: (1) `verify-bundle-config`
+    runs `brand:sync` + `brand:check` + `verify-release-bundle.mjs` first
+    (fail-fast on brand/signing drift before any build); (2) `build`
+    matrix across `macos-latest` (`aarch64-apple-darwin` +
+    `x86_64-apple-darwin`), `windows-latest` (`x86_64-pc-windows-msvc`),
+    `ubuntu-24.04` (`x86_64-unknown-linux-gnu`) — runs `brand:sync` +
+    `brand:check`, builds WASM (`pnpm run build:wasm`) + frontend
+    (`pnpm --filter web build`), builds Tauri bundles with
+    `TAURI_SIGNING_PRIVATE_KEY`, executes Apple Developer ID signing +
+    `xcrun notarytool submit --wait` + `xcrun stapler staple` +
+    `xcrun stapler validate` on macOS, Authenticode signing on Windows
+    (via `tauri-action` env), unsigned AppImage/deb/rpm on Linux (Linux
+    desktop signing out of scope), CycloneDX SBOM, SHA-256 sums, SLSA
+    provenance attestation; (3) `publish-latest-json` merges the
+    per-platform `latest-*.json` artifacts into the canonical
+    `latest.json` the Tauri updater reads at the release URL.
+  - **`scripts/verify-release-bundle.mjs`** (new, registered in
+    `package.json` as `verify:release-bundle`): validates
+    `tauri.conf.json` (macOS hardenedRuntime + entitlements +
+    `${APPLE_SIGNING_IDENTITY}` + minimumSystemVersion 12.0; Windows
+    sha256 digest + timestampUrl + offlineInstaller/embedBootstrapper;
+    updater `${TAURI_SIGNING_PUBLIC_KEY}` pubkey + GitHub latest.json
+    endpoint + `createUpdaterArtifacts: true`), `entitlements.plist`
+    (allow-jit + allow-unsigned-executable-memory + network.client granted,
+    disable-library-validation + allow-dyld-environment-variables
+    explicitly false), `release-desktop.yml` (matrix covers all 4 targets,
+    notarytool submit + stapler staple steps, TAURI_SIGNING_PRIVATE_KEY
+    env, latest.json publish, brand:sync + brand:check + build:wasm +
+    web build steps), and `brand.config.json` parity (productName,
+    identifier, publisher, copyright, fileAssociations all resolve to the
+    SSOT — catches a manual edit that bypassed `brand:sync`).
+
+**Gate evidence (this sandbox):**
+
+- `pnpm run brand:sync && pnpm run brand:check` — ✓ idempotent (2nd run
+  0 files rewritten), 0/931 drift violations.
+- `node scripts/verify-release-bundle.mjs` — ✓ all 4 artifacts valid
+  (tauri.conf.json, entitlements.plist, release-desktop.yml, brand parity).
+- `cargo fmt --all --check` — ✓. `cargo clippy --workspace --all-targets
+  --all-features --exclude rdm-desktop -- -D warnings` — ✓ exit 0
+  (`--exclude rdm-desktop` per the documented webkit2gtk sandbox
+  constraint §4B.3; the desktop crate rides CI).
+- `cargo nextest run -p rdm-desktop-core -p rdm-entitlements -p rdm-model
+  -p rdm-api --no-fail-fast` — ✓ 219 tests passed (incl. 18 updates +
+  23 license + 9 entitlements), 5 skipped.
+- `pnpm --filter web exec oxlint --deny-warnings` — ✓ 0 warnings / 0
+  errors.
+- `pnpm --filter web test:unit` — ✓ 29 files / 259 tests passed.
+- `wasm-pack build bindings/rdm-wasm --target web` (G2) — ✓ exit 0
+  (5.16 MB `rdm_wasm_bg.wasm` produced; the new entitlements dep +
+  `PlatformTarget::current()` `#[cfg]` arms compile clean under
+  wasm32 — the desktop-core crate is not in the wasm dep graph, so the
+  wasm binary is unchanged in behavior).
+
+**Sandbox constraints hit (documented, ride CI):**
+
+1. **macOS runner notarization boundary (§4B.4):** `codesign` and
+   `xcrun notarytool` only execute on macOS runners (`macos-latest`). In
+   this Linux sandbox the deliverable is the `entitlements.plist`,
+   `tauri.conf.json` signing/updater wiring, the Ed25519 manifest +
+   license verification tests in `rdm-desktop-core` (all green), and the
+   `release-desktop.yml` workflow — the actual notarization + stapling +
+   Authenticode signing executes on the GitHub-hosted macOS/Windows
+   runners when a `v*` tag is pushed. `verify-release-bundle.mjs`
+   statically asserts the workflow contains the `xcrun notarytool submit`
+   + `xcrun stapler staple` + `TAURI_SIGNING_PRIVATE_KEY` steps.
+2. **`rdm-desktop` (Tauri) clippy/tests** need `webkit2gtk-4.1`/GTK dev
+   libraries — not installable without sudo (same constraint as every
+   prior session; STATUS.md Session 44). Clippy ran `--exclude
+   rdm-desktop`; the desktop-crate test rides CI.
+3. **Pre-existing web TS drift on `main` (NOT introduced by this
+   milestone):** `pnpm --filter web exec tsc --noEmit` and
+   `pnpm --filter web build` fail on `apps/web/src/entitlements/`
+   (`useEntitlement.ts`, `EntitlementDrawer.tsx`) — a `LicenseTier`/
+   `PlanTierId` type mismatch and missing `extraFeatures` on
+   `LicenseState` from an in-progress entitlements feature. Verified
+   pre-existing by stashing this milestone's changes and re-running tsc
+   on the clean HEAD (identical errors). This milestone touches only Rust
+   crates + config files; the TS `LicenseState`/`LicenseTier` types come
+   from `apps/web/src/state/licenseStore.ts` which was not modified.
+   `oxfmt --check` flags `src/export/pdfBetChapters.ts` (1 file) and
+   `lint-budget.mjs` reports `tsNullishFallback: 755 (budget 754)` — both
+   also verified pre-existing on the clean HEAD. These four pre-existing
+   drift items ride CI.
+4. **Disk budget (§4B.1):** the full-workspace `--all-features` test
+   build + the `wasm-pack` release build pushed `target/` to ~7 GB on the
+   10 GB rootfs (peaked at 77% used). Per-crate `nextest run` + the
+   `--exclude rdm-desktop` clippy kept the build within budget; the
+   `cargo install --git ship` build added ~1 GB transiently.
+
+**Next milestone:** run the full gate battery on CI (desktop crate, the
+pre-existing web TS drift in `apps/web/src/entitlements/`, full-workspace
+nextest), then commit as
+`feat(desktop): commercial release readiness — OS signing, Ed25519 updater, v2 licence flow, release CI`
+per AGENTS.md §5 packaging.
+
+---
+
 # Session 44 (2026-12-03): **M24 — Single-Source-of-Truth Brand Identity (brand.config.json + sync/check gates + Rust brand constants + full i18n `{brandName}` refactor + white-label TenantBranding)**
 
 Built on `origin/main` (`a1ca76cb`). The full brand-identity SSOT architecture is

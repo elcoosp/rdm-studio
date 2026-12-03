@@ -16,6 +16,7 @@ import "uplot/dist/uPlot.min.css";
 import { useProjectStore } from "@/state/projectStore";
 import { feaClient, type AutoBucklingReport, type PushoverReport } from "@/wasmBridge/workerClient";
 import { toast } from "sonner";
+import { FeatureGate } from "@/entitlements";
 
 const fmt = formatFr;
 
@@ -200,63 +201,69 @@ export function PushoverPanel(): ReactElement {
   );
 
   return (
-    <div className="rounded-lg border border-hairline p-2" data-testid="pushover-panel">
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold">
-          <Trans>Pushover plastique (EN 1998-1)</Trans>
-        </p>
-        {collapseLabel !== null ? (
-          <span
-            className="rounded-xs border border-fea-warn/50 bg-fea-warn/10 px-1.5 py-0.5 text-[11px]"
-            data-testid="pushover-collapse"
-          >
-            <Trans> Mécanisme à λ = {collapseLabel}</Trans>
-          </span>
-        ) : null}
-      </div>
-      {report === null ? (
-        <p className="text-[11px] text-ink-muted">
-          <Trans>Analyse en cours…</Trans>
-        </p>
-      ) : (
-        <>
-          {/* The uPlot canvas mounts only for a real capacity curve
+    <FeatureGate
+      feature="second_order_p_delta"
+      mode="interactive-preview"
+      metricValue={project.structure.beams.length}
+    >
+      <div className="rounded-lg border border-hairline p-2" data-testid="pushover-panel">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <p className="text-xs font-semibold">
+            <Trans>Pushover plastique (EN 1998-1)</Trans>
+          </p>
+          {collapseLabel !== null ? (
+            <span
+              className="rounded-xs border border-fea-warn/50 bg-fea-warn/10 px-1.5 py-0.5 text-[11px]"
+              data-testid="pushover-collapse"
+            >
+              <Trans> Mécanisme à λ = {collapseLabel}</Trans>
+            </span>
+          ) : null}
+        </div>
+        {report === null ? (
+          <p className="text-[11px] text-ink-muted">
+            <Trans>Analyse en cours…</Trans>
+          </p>
+        ) : (
+          <>
+            {/* The uPlot canvas mounts only for a real capacity curve
               (points ≥ 2); below that the host keeps a visible canvas
               fallback so the panel never renders an empty plot box. */}
-          <div ref={hostRef} data-testid="pushover-plot" className="mb-2 w-full overflow-hidden">
-            {report.points.length < 2 ? (
-              <canvas
-                data-testid="pushover-plot-canvas"
-                width={240}
-                height={168}
-                className="h-[168px] w-full"
-              />
-            ) : null}
-          </div>
-          <MetrologyTable
-            bodyTestId="pushover-hinges"
-            columns={[
-              { header: "#" },
-              { header: "λ" },
-              { header: <Trans>Membre</Trans> },
-              { header: <Trans>Nœud</Trans> },
-              { header: "My/Mpl" },
-              { header: "Mz/Mpl" },
-              { header: "(N/Npl)²" },
-            ]}
-            rows={report.hinges.map((h, i) => [
-              i + 1,
-              fmt(h.lambda),
-              `P${h.beam_id}`,
-              `N${h.node_id}`,
-              fmt(h.demand_my),
-              fmt(h.demand_mz),
-              fmt(h.demand_n),
-            ])}
-            emptyMessage={<Trans>Aucune rotule plastique avant λmax — capacité élastique.</Trans>}
-          />
-        </>
-      )}
-    </div>
+            <div ref={hostRef} data-testid="pushover-plot" className="mb-2 w-full overflow-hidden">
+              {report.points.length < 2 ? (
+                <canvas
+                  data-testid="pushover-plot-canvas"
+                  width={240}
+                  height={168}
+                  className="h-[168px] w-full"
+                />
+              ) : null}
+            </div>
+            <MetrologyTable
+              bodyTestId="pushover-hinges"
+              columns={[
+                { header: "#" },
+                { header: "λ" },
+                { header: <Trans>Membre</Trans> },
+                { header: <Trans>Nœud</Trans> },
+                { header: "My/Mpl" },
+                { header: "Mz/Mpl" },
+                { header: "(N/Npl)²" },
+              ]}
+              rows={report.hinges.map((h, i) => [
+                i + 1,
+                fmt(h.lambda),
+                `P${h.beam_id}`,
+                `N${h.node_id}`,
+                fmt(h.demand_my),
+                fmt(h.demand_mz),
+                fmt(h.demand_n),
+              ])}
+              emptyMessage={<Trans>Aucune rotule plastique avant λmax — capacité élastique.</Trans>}
+            />
+          </>
+        )}
+      </div>
+    </FeatureGate>
   );
 }

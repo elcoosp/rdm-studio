@@ -57,9 +57,8 @@ pub struct VerdictRow {
     pub passed: bool,
 }
 
-/// Builds the note document: layout-ordered chapters, locale-formatted
-/// traced tables, conclusions from the graph, reactions & takedown,
-/// trace annex listing every root with its chain.
+/// Builds the note document with the canonical brand identity (no
+/// white-label tenant override) — see [`build_note_with_branding`].
 #[must_use]
 pub fn build_note(
     document_locale: NoteLocale,
@@ -69,6 +68,32 @@ pub fn build_note(
     inputs: &NoteInputs,
     indice: &str,
     evolutions: Vec<crate::revisions::Evolution>,
+) -> NoteDocument {
+    build_note_with_branding(
+        document_locale,
+        cartouche,
+        layout,
+        graph,
+        inputs,
+        indice,
+        evolutions,
+        &rdm_model::brand::DocumentBranding::canonical(),
+    )
+}
+
+/// Builds the note document: layout-ordered chapters, locale-formatted
+/// traced tables, conclusions from the graph, reactions & takedown,
+/// trace annex listing every root with its chain.
+#[must_use]
+pub fn build_note_with_branding(
+    document_locale: NoteLocale,
+    cartouche: &Cartouche,
+    layout: &NoteLayout,
+    graph: &Graph,
+    inputs: &NoteInputs,
+    indice: &str,
+    evolutions: Vec<crate::revisions::Evolution>,
+    branding: &rdm_model::brand::DocumentBranding,
 ) -> NoteDocument {
     let locale = document_locale;
     let chapter = |id: ChapterId, blocks: Vec<Block>| ChapterContent { id, blocks };
@@ -84,8 +109,14 @@ pub fn build_note(
                     Block::Paragraph {
                         text: locale_note_text(
                             locale,
-                            "Cette note est produite par RDM Studio. Tous les résultats sont tracés dans le graphe de calcul (annexe) et vérifiables numéro par numéro.",
-                            "This note is produced by RDM Studio. Every result is traced in the calculation graph (annex) and verifiable number by number.",
+                            &format!(
+                                "Cette note est produite par {}. Tous les résultats sont tracés dans le graphe de calcul (annexe) et vérifiables numéro par numéro.",
+                                branding.display_name
+                            ),
+                            &format!(
+                                "This note is produced by {}. Every result is traced in the calculation graph (annex) and verifiable number by number.",
+                                branding.display_name
+                            ),
                         ),
                     },
                     Block::Table {

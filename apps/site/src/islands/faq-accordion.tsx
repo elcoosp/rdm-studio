@@ -25,12 +25,23 @@ export default function FaqAccordionIsland({ faq }: { faq: FaqItem[] }): React.R
     return faq.filter((item) => item.topic === selectedTopic);
   }, [faq, selectedTopic]);
 
-  const allLabel = i18n._({ id: "site.faq.filter.all", message: "Toutes ({count})", values: { count: faq.length } });
+  const allLabel = i18n._({
+    id: "site.faq.filter.all",
+    message: "Toutes ({count})",
+    values: { count: faq.length },
+  });
 
   return (
     <I18nProvider i18n={i18n}>
       {topics.length > 1 && (
-        <div className="mb-4 flex flex-wrap items-center gap-1.5" role="tablist" aria-label={i18n._({ id: "site.faq.filter.aria", message: "Filtrer les questions par thème" })}>
+        <div
+          className="mb-4 flex flex-wrap items-center gap-1.5"
+          role="tablist"
+          aria-label={i18n._({
+            id: "site.faq.filter.aria",
+            message: "Filtrer les questions par thème",
+          })}
+        >
           <button
             type="button"
             onClick={() => setSelectedTopic("__all__")}

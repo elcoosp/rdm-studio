@@ -132,7 +132,9 @@ export function BetSampleNoteEmail({
       <EmailBodyText marginBottom={18}>
         {i18n._({
           id: "site.email.betSample.intro",
-          message: `Dans les BET, la note de calcul n'est pas qu'un livrable — c'est la preuve que votre structure tient la route face au contrôleur (Socotec, Apave, Bureau Veritas). ${BRAND.name} intègre le « Firm Branding » pour que cette note soit prête à signer, sans retouche Word.`,
+          message:
+            "Dans les BET, la note de calcul n'est pas qu'un livrable — c'est la preuve que votre structure tient la route face au contrôleur (Socotec, Apave, Bureau Veritas). {brandName} intègre le « Firm Branding » pour que cette note soit prête à signer, sans retouche Word.",
+          values: { brandName: BRAND.name },
         })}
       </EmailBodyText>
 

@@ -1135,9 +1135,10 @@ fn emit_pdf(
         &mut objects,
         &mut next_id,
         format!(
-            "<< /Title ({}) /Author ({}) /Producer (rdm-note v3.1.0) /Creator (RDM Studio) >>",
+            "<< /Title ({}) /Author ({}) /Producer (rdm-note v3.1.0) /Creator ({}) >>",
             pdf_escape(&document.cartouche.projet),
-            pdf_escape(&document.cartouche.bet)
+            pdf_escape(&document.cartouche.bet),
+            rdm_model::brand::BRAND_NAME
         )
         .into_bytes(),
     );
@@ -1221,13 +1222,14 @@ fn utf16_pdf_string(text: &str) -> String {
 /// XMP metadata packet: PDF/A-2b identification + model hash (M20.30).
 fn xmp_metadata(document: &NoteDocument) -> String {
     format!(
-        "<?xpacket begin=\"\u{feff}\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n<x:xmpmeta xmlns:x=\"adobe:ns:meta/\">\n <rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">\n  <rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:pdf=\"http://ns.adobe.com/pdf/1.3/\" xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\">\n   <dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Note de calcul — {} (indice {})</rdf:li></rdf:Alt></dc:title>\n   <dc:creator><rdf:Seq><rdf:li>{}</rdf:li></rdf:Seq></dc:creator>\n   <pdf:Producer>rdm-note v3.1.0</pdf:Producer>\n   <pdf:Keywords>RdmModelHash={}; RdmReproStamp={}; RdmIndice={}</pdf:Keywords>\n   <xmp:CreatorTool>RDM Studio</xmp:CreatorTool>\n   <pdfaid:part>2</pdfaid:part>\n   <pdfaid:conformance>B</pdfaid:conformance>\n  </rdf:Description>\n </rdf:RDF>\n</x:xmpmeta>\n<?xpacket end=\"w\"?>",
+        "<?xpacket begin=\"\u{feff}\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n<x:xmpmeta xmlns:x=\"adobe:ns:meta/\">\n <rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">\n  <rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:pdf=\"http://ns.adobe.com/pdf/1.3/\" xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\">\n   <dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">Note de calcul — {} (indice {})</rdf:li></rdf:Alt></dc:title>\n   <dc:creator><rdf:Seq><rdf:li>{}</rdf:li></rdf:Seq></dc:creator>\n   <pdf:Producer>rdm-note v3.1.0</pdf:Producer>\n   <pdf:Keywords>RdmModelHash={}; RdmReproStamp={}; RdmIndice={}</pdf:Keywords>\n   <xmp:CreatorTool>{}</xmp:CreatorTool>\n   <pdfaid:part>2</pdfaid:part>\n   <pdfaid:conformance>B</pdfaid:conformance>\n  </rdf:Description>\n </rdf:RDF>\n</x:xmpmeta>\n<?xpacket end=\"w\"?>",
         xml_escape_xmp(&document.cartouche.projet),
         xml_escape_xmp(&document.indice),
         xml_escape_xmp(&document.cartouche.bet),
         xml_escape_xmp(&document.model_hash),
         xml_escape_xmp(&document.repro_stamp),
-        xml_escape_xmp(&document.indice)
+        xml_escape_xmp(&document.indice),
+        rdm_model::brand::BRAND_NAME
     )
 }
 

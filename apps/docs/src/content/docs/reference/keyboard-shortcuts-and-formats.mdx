@@ -5,12 +5,9 @@ sidebar:
   order: 3
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import DocMedia from "../../../components/DocMedia.astro";
 
-<DocMedia
-  id="reference-command-palette"
-  type="screenshot"
-/>
+<DocMedia id="reference-command-palette" type="screenshot" />
 
 ## ⌘K command palette
 
@@ -21,20 +18,20 @@ selected item.
 
 ## Shortcuts by surface
 
-| Context | Key | Action |
-| --- | --- | --- |
-| Global | `⌘K` / `Ctrl+K` | Command palette |
-| Global | `⌘Z` | Undo (optimizer swaps included) |
-| Global | `?` | Onboarding tour (9 illustrated steps) |
-| Viewport | `F` | Zoom extents (framed on the whole model) |
-| Viewport | `I` | Isometric preset |
-| Viewport | `1` / `2` / `3` | Dessus XY / Face XZ / Côté YZ presets |
-| Viewport | `Space` | Play/pause the modal animation |
-| CAD | `B` | Beam tool |
-| CAD | `Shift` (hold) | Orthogonal axis guide |
-| CAD | `Alt` (hold) | Keycap hints `[X] [Y] [Z]` axis locks |
-| CAD | `Ctrl+D` | Duplicate selection |
-| Steps | `⌘S` | Save project (IndexedDB, local) |
+| Context  | Key             | Action                                   |
+| -------- | --------------- | ---------------------------------------- |
+| Global   | `⌘K` / `Ctrl+K` | Command palette                          |
+| Global   | `⌘Z`            | Undo (optimizer swaps included)          |
+| Global   | `?`             | Onboarding tour (9 illustrated steps)    |
+| Viewport | `F`             | Zoom extents (framed on the whole model) |
+| Viewport | `I`             | Isometric preset                         |
+| Viewport | `1` / `2` / `3` | Dessus XY / Face XZ / Côté YZ presets    |
+| Viewport | `Space`         | Play/pause the modal animation           |
+| CAD      | `B`             | Beam tool                                |
+| CAD      | `Shift` (hold)  | Orthogonal axis guide                    |
+| CAD      | `Alt` (hold)    | Keycap hints `[X] [Y] [Z]` axis locks    |
+| CAD      | `Ctrl+D`        | Duplicate selection                      |
+| Steps    | `⌘S`            | Save project (IndexedDB, local)          |
 
 ## Units and formatting
 
@@ -53,12 +50,12 @@ tabular discipline.
   "schema": "rdm/project@1",
   "meta": { "name": "Portique 18 m", "created": "2026-11-26T09:00:00Z" },
   "units": { "length": "m", "force": "N", "stress": "Pa" },
-  "nodes": [ { "id": 1, "x": 0.0, "y": 0.0, "z": 0.0 } ],
-  "beams": [ { "id": 1, "n1": 1, "n2": 2, "section": "IPE 300", "material": "S235JR" } ],
-  "sections": [ { "catalog": "en10365", "designation": "IPE 300" } ],
-  "materials": [ { "catalog": "en10025", "designation": "S235JR" } ],
-  "loads": [ { "kind": "uniform", "beam": 1, "q": [0, 0, -15000] } ],
-  "supports": [ { "node": 1, "locked_dofs": [true, true, true, true, false, false] } ],
+  "nodes": [{ "id": 1, "x": 0.0, "y": 0.0, "z": 0.0 }],
+  "beams": [{ "id": 1, "n1": 1, "n2": 2, "section": "IPE 300", "material": "S235JR" }],
+  "sections": [{ "catalog": "en10365", "designation": "IPE 300" }],
+  "materials": [{ "catalog": "en10025", "designation": "S235JR" }],
+  "loads": [{ "kind": "uniform", "beam": 1, "q": [0, 0, -15000] }],
+  "supports": [{ "node": 1, "locked_dofs": [true, true, true, true, false, false] }],
   "settings": { "plane_frame_2d": false, "pdelta": true, "annexe": "FR" }
 }
 ```

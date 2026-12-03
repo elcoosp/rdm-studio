@@ -1,6 +1,6 @@
 // apps/web/src/lib/productTelemetry.ts — Product Analytics & Diagnostic Architecture v2.3.1
 //
-// Core telemetry engine for RDM Studio. Every telemetry call passes through
+// Core telemetry engine for the studio. Every telemetry call passes through
 // `sanitizeTelemetryProps` (per-event allowlist + search-term truncation) and
 // is written to the IndexedDB black-box ring-buffer `rdm-diagnostic-log` (last
 // 100 sanitized events). Forwarding to Umami Cloud is gated on

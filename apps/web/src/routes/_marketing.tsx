@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { LicenseBadge } from "@/components/LicenseBadge";
 import { docsHref } from "@/lib/urls";
 import { LocaleSwitch } from "./_studio";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 /**
  * `_marketing` pathless layout (v2.1.0): the commercial surface of the
@@ -23,8 +24,8 @@ function MarketingHeader() {
     <header className="sticky top-0 z-40 border-b border-hairline bg-panel/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link to="/" className="flex shrink-0 items-center gap-2 text-accent">
-          <img src="/logo-rdm-studio.png" alt="" className="h-7 w-7 shrink-0" />
-          <span className="font-semibold tracking-tight text-ink-primary">RDM Studio</span>
+          <img src={BRAND.logoPath} alt="" className="h-7 w-7 shrink-0" />
+          <span className="font-semibold tracking-tight text-ink-primary">{BRAND.name}</span>
         </Link>
         <nav
           className="hidden items-center gap-5 text-[13px] text-ink-secondary md:flex"
@@ -99,9 +100,9 @@ function MarketingFooter() {
     <footer className="border-t border-hairline bg-panel">
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-[1fr_auto_auto_auto]">
         <div className="flex items-start gap-2 text-accent">
-          <img src="/logo-rdm-studio.png" alt="" className="h-7 w-7 shrink-0" />
+          <img src={BRAND.logoPath} alt="" className="h-7 w-7 shrink-0" />
           <div>
-            <p className="font-semibold tracking-tight text-ink-primary">RDM Studio</p>
+            <p className="font-semibold tracking-tight text-ink-primary">{BRAND.name}</p>
             <p className="mt-1 max-w-xs text-[12px] leading-4 text-ink-secondary">
               <Trans>
                 Atelier de calcul de structures 3D local-first — solveur Rust/WASM, Eurocodes EN
@@ -187,7 +188,7 @@ function MarketingFooter() {
       </div>
       <div className="border-t border-hairline">
         <p className="font-data mx-auto max-w-6xl px-4 py-3 text-[11px] text-ink-muted sm:px-6">
-          © {new Date().getFullYear()} RDM Studio —{" "}
+          © {new Date().getFullYear()} {BRAND.name} —{" "}
           <Trans>fonctionne entièrement sur votre poste.</Trans>
         </p>
       </div>

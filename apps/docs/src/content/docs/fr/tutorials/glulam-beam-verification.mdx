@@ -5,17 +5,14 @@ sidebar:
   order: 4
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
-import TryInStudio from '../../../../components/TryInStudio.astro';
+import DocMedia from "../../../../components/DocMedia.astro";
+import TryInStudio from "../../../../components/TryInStudio.astro";
 
 Ce tutoriel couvre l'entrée catalogue **Bois & Multi-matériaux** : une poutre lamellé-collé GL24h de 12 m simplement appuyée (200 × 600 mm), charges permanentes + variables, vérification EN 1995-1-1 pour la flexion, le cisaillement, la vibration et la flèche de fluage. Ouvrez-la instantanément ci-dessous.
 
 <TryInStudio template="glulam-beam" />
 
-<DocMedia
-  id="glulam-espace-travail"
-  type="screenshot"
-/>
+<DocMedia id="glulam-espace-travail" type="screenshot" />
 
 ## Étape 1 — Géométrie : Section lamellé-collé
 
@@ -26,10 +23,7 @@ Ouvrez l'atelier et choisissez **Bois & Multi-matériaux → Poutre GL24h 12 m**
 - Matériau : GL24h (fm,k = 24 MPa, fv,k = 2,5 MPa, E0,mean = 11 600 MPa, G0,mean = 720 MPa, ρk = 380 kg/m³)
 - Brilage latéral : continu (pas de vérification LTB nécessaire)
 
-<DocMedia
-  id="glulam-geometrie"
-  type="screenshot"
-/>
+<DocMedia id="glulam-geometrie" type="screenshot" />
 
 ## Étape 2 — Propriétés matériau
 
@@ -46,10 +40,7 @@ Combinaison ELU : `1,35·G + 1,50·Q` (EN 1990 6.10) → `qEd = 1,35×2,5 + 1,50
 
 Combinaison caractéristique (ELS) : `G + Q` → `qk = 6,5 kN/m`.
 
-<DocMedia
-  id="glulam-charges"
-  type="screenshot"
-/>
+<DocMedia id="glulam-charges" type="screenshot" />
 
 ## Étape 4 — Vérification EN 1995
 
@@ -85,10 +76,7 @@ Appuyez sur **Calculer**. Le solveur Timoshenko (cisaillement inclus) exécute l
 - Limite : `L/250 = 48 mm`
 - **Taux** : `η_creep = 19,7 / 48 = 0,41` ✓
 
-<DocMedia
-  id="glulam-resultats"
-  type="screenshot"
-/>
+<DocMedia id="glulam-resultats" type="screenshot" />
 
 ## Étape 5 — Note de calcul EN 1995
 
@@ -101,10 +89,7 @@ Au **Rapport**, le PDF vectoriel contient :
 - Empreinte SHA-256
 - CalcTrace : chaque taux s'ouvre sur la formule KaTeX
 
-<DocMedia
-  id="glulam-rapport"
-  type="screenshot"
-/>
+<DocMedia id="glulam-rapport" type="screenshot" />
 
 ## Points clés
 

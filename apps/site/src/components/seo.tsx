@@ -5,6 +5,7 @@ import { i18n } from "@lingui/core";
 import { docsHref, studioHref } from "../lib/env";
 import { currentSiteLocale } from "../i18n/i18n";
 import { trackSiteEvent } from "../lib/productTelemetry";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 /**
  * Shared building blocks for the 16 programmatic Eurocode SEO landing pages
@@ -27,7 +28,9 @@ export function SeoCta({ template, label }: { template?: string; label?: string 
         href={href}
         data-testid="seo-cta"
         className="flex shrink-0 items-center gap-1.5 rounded-sm bg-accent px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-accent-strong"
-        onClick={() => void trackSiteEvent("seo_page_cta_clicked", { template: template ?? "default" })}
+        onClick={() =>
+          void trackSiteEvent("seo_page_cta_clicked", { template: template ?? "default" })
+        }
       >
         <Trans id="site.seo.cta.open" message="Ouvrir dans l'atelier 3D" />
         <ArrowRight size={14} strokeWidth={1.5} aria-hidden />
@@ -74,7 +77,15 @@ export function Breadcrumb({ page }: { page: string }) {
       aria-label={i18n._({ id: "site.seo.breadcrumb.aria", message: "fil d'ariane" })}
       className="font-data mb-4 text-[11px] text-ink-muted"
     >
-      <a href={home} onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.assign(home); }} className="hover:text-accent">
+      <a
+        href={home}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          window.location.assign(home);
+        }}
+        className="hover:text-accent"
+      >
         <Trans id="site.seo.breadcrumb.home" message="Accueil" />
       </a>
       <span aria-hidden> / </span>
@@ -101,7 +112,7 @@ export function DocsHandoff({ path }: { path: string }) {
         rel="noreferrer"
         className="font-data shrink-0 rounded-sm border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-accent transition-colors hover:border-accent hover:bg-accent-tint"
       >
-        RDM Studio Docs <span aria-hidden>↗</span>
+        {BRAND.name} Docs <span aria-hidden>↗</span>
       </a>
     </div>
   );
@@ -111,11 +122,24 @@ export type GuideSchematicKind = "ipe-beam" | "portal-frame" | "naval-cradle" | 
 
 export function GuideSchematic({ kind }: { kind: GuideSchematicKind }) {
   return (
-    <figure data-testid={`schematic-${kind}`} className="my-6 rounded-lg border border-hairline bg-canvas p-4">
-      <svg viewBox="0 0 640 140" role="img" aria-label={kind} className="h-32 w-full text-ink-primary">
+    <figure
+      data-testid={`schematic-${kind}`}
+      className="my-6 rounded-lg border border-hairline bg-canvas p-4"
+    >
+      <svg
+        viewBox="0 0 640 140"
+        role="img"
+        aria-label={kind}
+        className="h-32 w-full text-ink-primary"
+      >
         <line x1="80" y1="84" x2="560" y2="84" stroke="currentColor" strokeWidth="3" />
         <polygon points="80,84 70,102 90,102" fill="none" stroke="currentColor" strokeWidth="2" />
-        <polygon points="560,84 550,102 570,102" fill="none" stroke="currentColor" strokeWidth="2" />
+        <polygon
+          points="560,84 550,102 570,102"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
       </svg>
     </figure>
   );

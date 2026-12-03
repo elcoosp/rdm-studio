@@ -7,11 +7,12 @@
 import { defineLoad, defineMeta } from "@oxide-fw/core/shared";
 import { SITE_URL } from "../../lib/env";
 import { buildHeadTags } from "../../lib/meta";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 const FAQ = [
   {
     q: "Quelles accélérations retenir pour un transport naval ou un levage ?",
-    a: "Pour le levage, l'EN 13001 ou les coefficients d'amplification dynamique du manutentionnaire (φ = 1,2 à 1,4 selon la grue et le marnage) majorent g selon l'axe vertical. Pour le transport maritime, les règles de transport (DNV-ST-N001, Cargo Resistance) donnent (ax, ay, az) en fraction de g selon la zone de mer. RDM Studio modélise ces champs comme des accélérations volumiques (ax, ay, az) × g appliquées à toute la structure, puis génère les combinaisons EN 1990 associées.",
+    a: `Pour le levage, l'EN 13001 ou les coefficients d'amplification dynamique du manutentionnaire (φ = 1,2 à 1,4 selon la grue et le marnage) majorent g selon l'axe vertical. Pour le transport maritime, les règles de transport (DNV-ST-N001, Cargo Resistance) donnent (ax, ay, az) en fraction de g selon la zone de mer. ${BRAND.name} modélise ces champs comme des accélérations volumiques (ax, ay, az) × g appliquées à toute la structure, puis génère les combinaisons EN 1990 associées.`,
   },
   {
     q: "Comment combiner les accélérations entre elles ?",
@@ -19,7 +20,7 @@ const FAQ = [
   },
   {
     q: "S355 ou aluminium 6061-T6 pour un berceau de levage ?",
-    a: "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). RDM Studio vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.",
+    a: `L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). ${BRAND.name} vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium.`,
   },
 ];
 
@@ -38,7 +39,7 @@ export const meta = defineMeta(() => {
   const appLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "RDM Studio — calcul de berceau de levage naval",
+    name: `${BRAND.name} — calcul de berceau de levage naval`,
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/calcul-berceau-levage-naval`,
@@ -47,7 +48,7 @@ export const meta = defineMeta(() => {
       "Dimensionnement d'un berceau de levage/transport naval sous champs d'accélération (ax, ay, az) × g : EN 1990, S355 et aluminium 6061-T6 (EN 1999), calcul local-first.",
   };
   return buildHeadTags({
-    title: "Calcul de berceau de levage naval ((ax, ay, az) × g, S355) — RDM Studio",
+    title: `Calcul de berceau de levage naval ((ax, ay, az) × g, S355) — ${BRAND.name}`,
     description:
       "Méthode EN 1990/EN 1993 pour un berceau de transport naval : transformation des accélérations (ax, ay, az) × g en ELU, vérification des transverses IPE 200 S355 — exemple 12 t à az = 1,3 g.",
     canonicalPath: "/calcul-berceau-levage-naval",

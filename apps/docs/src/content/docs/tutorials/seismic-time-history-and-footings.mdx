@@ -3,10 +3,14 @@ title: "Seismic time-history & footings"
 description: "EN 1998-1 synthetic accelerogram, sparse Newmark-β integration, EN 1997-1 bearing capacity, and EN 1992-1-1 punching."
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
-import TryInStudio from '../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
 
-This tutorial chains the two most "event-driven" engines of RDM Studio: the **dynamics time-history** lane (synthetic accelerogram + sparse Newmark-β integration) and the **footing batch designer** (EN 1992-1-1 punching shear + EN 1997-1 Annex D bearing resistance).
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
+import TryInStudio from "../../../components/TryInStudio.astro";
+
+This tutorial chains the two most "event-driven" engines of {brand.name}: the **dynamics time-history** lane (synthetic accelerogram + sparse Newmark-β integration) and the **footing batch designer** (EN 1992-1-1 punching shear + EN 1997-1 Annex D bearing resistance).
 
 ## Step 1 — Build the seismic demand
 
@@ -26,11 +30,11 @@ This tutorial chains the two most "event-driven" engines of RDM Studio: the **dy
 1. Open **Semelles** (`footing-studio-open`) and pick the support reactions source — the solver's ULS envelope per column, or a manual reaction table.
 2. For **every** support the batch designer checks:
 
-   | Check | Reference | Engine |
-   | --- | --- | --- |
-   | Bearing resistance | EN 1997-1 **Annexe D** drained (`N γ q_{ε}` factors from `φ'`) and undrained (`N_c = 5.14`) | `bearing_factors(φ')` |
-   | Punching shear | EN 1992-1-1 §6.4.3–6.4.5, control perimeter `u_1`, `W1` (expr. 6.41), `β` asymmetric factor | `punching_geometry`, `punching_w1_mm3` |
-   | Flexural rebar | §6.1 cantilever model, `f_yd` strain limits | `rebar.rs` |
+   | Check              | Reference                                                                                   | Engine                                 |
+   | ------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------- |
+   | Bearing resistance | EN 1997-1 **Annexe D** drained (`N γ q_{ε}` factors from `φ'`) and undrained (`N_c = 5.14`) | `bearing_factors(φ')`                  |
+   | Punching shear     | EN 1992-1-1 §6.4.3–6.4.5, control perimeter `u_1`, `W1` (expr. 6.41), `β` asymmetric factor | `punching_geometry`, `punching_w1_mm3` |
+   | Flexural rebar     | §6.1 cantilever model, `f_yd` strain limits                                                 | `rebar.rs`                             |
 
 3. Each footing renders a live **plan + section** drawing with the rebar bars, and the clause readout unfolds the exact CalcTrace nodes — exportable to the report chapter.
 
@@ -48,6 +52,10 @@ The batch table lists one row per support with `A' × B'`, effective depth `d`, 
 {
   "seismic": { "ground": "B", "ag_g": 0.16, "spectrum": "type1", "q": 3.0, "method": "CQC" },
   "time_history": { "dt_s": 0.005, "duration_s": 10, "scheme": "newmark_beta_1_4" },
-  "footing": { "soil": { "phi_prime_deg": 28, "c_kpa": 0, "q_ult_kpa": 180 }, "cover_mm": 40, "rebar": "HA12-s150" }
+  "footing": {
+    "soil": { "phi_prime_deg": 28, "c_kpa": 0, "q_ult_kpa": 180 },
+    "cover_mm": 40,
+    "rebar": "HA12-s150"
+  }
 }
 ```

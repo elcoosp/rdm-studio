@@ -3,10 +3,14 @@ title: "2D plates & 3D shell slabs"
 description: "MITC4 3D shells with Wood–Armer reinforcement moments and CDT 9-DOF DKT 2D plates validated on the Kirsch benchmark."
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
-import TryInStudio from '../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
 
-This tutorial covers RDM Studio's two surface-mechanics engines: the **3D shell solver** (MITC4 quads over slabs and walls, integrated into the full 3D frame) and the **standalone 2D FEM studio** (constrained Delaunay triangulation + CST/LST plane elements + 9-DOF DKT Kirchhoff plates).
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
+import TryInStudio from "../../../components/TryInStudio.astro";
+
+This tutorial covers {brand.name}'s two surface-mechanics engines: the **3D shell solver** (MITC4 quads over slabs and walls, integrated into the full 3D frame) and the **standalone 2D FEM studio** (constrained Delaunay triangulation + CST/LST plane elements + 9-DOF DKT Kirchhoff plates).
 
 <DocMedia id="fem2d-kirsch-fringe" type="video" />
 
@@ -20,6 +24,7 @@ This tutorial covers RDM Studio's two surface-mechanics engines: the **3D shell 
    $`m_{x,t} = m_x + |m_{xy}|,\qquad m_{y,t} = m_y + |m_{xy}|`$
 
    (and the `b` bottom pair with the opposite sign), the ASCE-secured standard for splitting `(m_x, m_y, m_xy)` into top/bottom rebar demands in each direction.
+
 5. Peak deflections and von Mises maps ride the same envelope machinery as the beams — the slab participates in the 3D P-Δ and seismic mass automatically.
 
 <DocMedia id="report-docx-export-flow" type="video" />
@@ -34,12 +39,12 @@ This tutorial covers RDM Studio's two surface-mechanics engines: the **3D shell 
 
 ## When to use which engine
 
-| Need | Engine | Elements |
-| --- | --- | --- |
-| Slab framing into a 3D steel frame | Shell solver | MITC4 quads + 6-DOF/frame beams |
-| Stress concentration, punch-through, connectivity plates | 2D studio | CST/LST triangles |
-| Plate bending without openings | 2D studio | DKT triangles (9 DOF/node set) |
-| Openings in a slab | 2D studio with holes | CDT honors every hole contour |
+| Need                                                     | Engine               | Elements                        |
+| -------------------------------------------------------- | -------------------- | ------------------------------- |
+| Slab framing into a 3D steel frame                       | Shell solver         | MITC4 quads + 6-DOF/frame beams |
+| Stress concentration, punch-through, connectivity plates | 2D studio            | CST/LST triangles               |
+| Plate bending without openings                           | 2D studio            | DKT triangles (9 DOF/node set)  |
+| Openings in a slab                                       | 2D studio with holes | CDT honors every hole contour   |
 
 <TryInStudio template="portal-frame" />
 
@@ -48,6 +53,12 @@ This tutorial covers RDM Studio's two surface-mechanics engines: the **3D shell 
 ```json
 {
   "slab": { "thickness_m": 0.2, "material": "C30/37", "mesh_m": 0.5, "wood_armer": true },
-  "plate2d": { "theory": "plane_stress", "element": "cst", "h_max_mm": 10, "h_refine_mm": 5, "hole_mm": 100 }
+  "plate2d": {
+    "theory": "plane_stress",
+    "element": "cst",
+    "h_max_mm": 10,
+    "h_refine_mm": 5,
+    "hole_mm": 100
+  }
 }
 ```

@@ -16,6 +16,7 @@ import { SITE_URL } from "../../lib/env";
 import { buildFaq } from "../../lib/content";
 import { buildHeadTags } from "../../lib/meta";
 import { activateSiteLocale } from "../../i18n/i18n";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 // Activate the route's locale before `meta` runs: `buildFaq()` resolves
 // its strings through the `i18n` singleton, and the worker renders routes
@@ -31,16 +32,14 @@ export const meta = defineMeta(() => {
   const softwareLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "RDM Studio",
+    name: BRAND.name,
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: SITE_URL,
     softwareVersion: "2.8.0",
     description:
       "Atelier de calcul de structures 3D aux Eurocodes local-first : solveur Timoshenko Rust/WASM, CAO 3D, vérifications EN 1990 → 1999, note de calcul vectorielle — zéro cloud.",
-    offers: [
-      { "@type": "Offer", name: "Édition Open Source", price: "0", priceCurrency: "EUR" },
-    ],
+    offers: [{ "@type": "Offer", name: "Édition Open Source", price: "0", priceCurrency: "EUR" }],
     featureList: [
       "Solveur poutres 3D Timoshenko 12 DDL (Rust/WASM, Cholesky creuse)",
       "Eurocodes EN 1990 → 1999 (acier, inox, alu, bois, béton, feu)",
@@ -59,12 +58,12 @@ export const meta = defineMeta(() => {
     })),
   };
   return buildHeadTags({
-    title: "RDM Studio — Le calcul de structures 3D aux Eurocodes, sur votre poste",
+    title: `${BRAND.name} — Le calcul de structures 3D aux Eurocodes, sur votre poste`,
     description:
       "Atelier local-first de calcul de structures 3D : solveur Timoshenko Rust/WASM, CAO interactive, vérifications EN 1990 → 1999, 41 benchmarks analytiques, note de calcul vectorielle. Zéro cloud.",
     canonicalPath: "/",
     ogType: "website",
-    ogTitle: "RDM Studio — calcul de structures 3D aux Eurocodes, 100 % local",
+    ogTitle: `${BRAND.name} — calcul de structures 3D aux Eurocodes, 100 % local`,
     ogDescription:
       "Solveur Timoshenko Rust/WASM, CAO 3D, vérifications EN 1990 → 1999 et 41 benchmarks analytiques — vos projets ne quittent jamais votre poste.",
     locale: "fr",

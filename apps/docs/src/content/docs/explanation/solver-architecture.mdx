@@ -5,16 +5,13 @@ sidebar:
   order: 1
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import DocMedia from "../../../components/DocMedia.astro";
 
 This page explains the design of the engine — the physics model, the numerical
 choices, and why everything runs in your browser. It is the page to read before
 trusting the numbers or questioning a result.
 
-<DocMedia
-  id="solver-architecture-wasm"
-  type="screenshot"
-/>
+<DocMedia id="solver-architecture-wasm" type="screenshot" />
 
 ## The element: Timoshenko 3D beams, 12 DOF
 
@@ -74,7 +71,7 @@ The Rust core never panics in WASM-reachable paths: no `.unwrap()`, `.expect()`,
 `panic!()` under `crates/rdm-shell` or `bindings/rdm-wasm`.
 Everything propagates as typed `thiserror` domain errors, surfaced by the UI as the
 pedagogical solver card (with the 1-click `Activer Plan 2D & recalculer` fix for the
-classic plane-frame mechanism). A singular matrix is a *report*, not a crash — the
+classic plane-frame mechanism). A singular matrix is a _report_, not a crash — the
 undeformed model stays visible in the 3D stage while you fix the restraint.
 
 ## Local-first by architecture, not by policy

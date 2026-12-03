@@ -1,12 +1,13 @@
 {
   "name": "rdm-studio",
-  "private": true,
   "version": "3.4.0",
-  "packageManager": "pnpm@12.18.0",
+  "private": true,
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
     "build:wasm": "RUSTFLAGS='-C panic=abort -C strip=symbols' wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg",
+    "brand:sync": "node scripts/sync-brand.mjs",
+    "brand:check": "node scripts/check-brand.mjs",
     "test:unit": "pnpm --filter web test:unit",
     "test:e2e": "pnpm --filter web test:e2e",
     "test:all": "cargo test --workspace && pnpm --filter web test:unit && pnpm --filter web test:e2e",
@@ -14,5 +15,6 @@
     "fmt": "cargo fmt --all && pnpm --filter web exec oxfmt",
     "i18n:extract": "pnpm --filter web i18n:extract",
     "i18n:compile": "pnpm --filter web i18n:compile"
-  }
+  },
+  "packageManager": "pnpm@12.18.0"
 }

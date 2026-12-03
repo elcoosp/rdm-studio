@@ -5,16 +5,13 @@ sidebar:
   order: 3
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import DocMedia from "../../../../components/DocMedia.astro";
 
 Les charges se génèrent à partir de paramètres normatifs, pas à la main. Ce guide
 couvre chaque générateur, les champs d'accélération et les deux recettes de
 combinaisons de l'EN 1990.
 
-<DocMedia
-  id="loads-en1990"
-  type="screenshot"
-/>
+<DocMedia id="loads-en1990" type="screenshot" />
 
 ## Familles d'actions
 
@@ -22,15 +19,15 @@ L'étape **Charges** organise les actions selon les familles de l'EN 1990. Chaqu
 porte son jeu de facteurs γG/γQ et les valeurs ψ exigées par les recettes de
 combinaisons.
 
-| Famille | Source | Entrées du générateur |
-| --- | --- | --- |
-| G — permanent | poids propre + superstructures | densités du catalogue de matériaux |
-| Q — exploitation | EN 1991-1-1 catégorie | catégorie A…K, qk, Qk |
-| W — vent | EN 1991-1-4 | vb, c/cd, classe de terrain, zones cpe |
-| S — neige | EN 1991-1-3 | sk, formes μ1/μ2, altitude |
-| T — thermique | EN 1991-1-5 | ΔT uniforme, gradient ΔT |
-| Acc — accélération | naval / levage / sismique | (ax, ay, az) × g |
-| LM1 — mobile | EN 1991-2 | essieux TS ×2 + UDL voies |
+| Famille            | Source                         | Entrées du générateur                  |
+| ------------------ | ------------------------------ | -------------------------------------- |
+| G — permanent      | poids propre + superstructures | densités du catalogue de matériaux     |
+| Q — exploitation   | EN 1991-1-1 catégorie          | catégorie A…K, qk, Qk                  |
+| W — vent           | EN 1991-1-4                    | vb, c/cd, classe de terrain, zones cpe |
+| S — neige          | EN 1991-1-3                    | sk, formes μ1/μ2, altitude             |
+| T — thermique      | EN 1991-1-5                    | ΔT uniforme, gradient ΔT               |
+| Acc — accélération | naval / levage / sismique      | (ax, ay, az) × g                       |
+| LM1 — mobile       | EN 1991-2                      | essieux TS ×2 + UDL voies              |
 
 ## Vent : de vb à la pression
 

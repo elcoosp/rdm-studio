@@ -1,4 +1,5 @@
 [package]
+publish = false
 name = "rdm-climate"
 description = "EN 1991-1-4 wind & EN 1991-1-3 snow climatic load generator (M14.1) for RDM Studio"
 version.workspace = true

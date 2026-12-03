@@ -84,9 +84,7 @@ export function StarterKitEmail({
       <EmailBodyText marginBottom={18}>
         {i18n._({
           id: "site.email.starterKit.intro",
-          message:
-            "Voici votre pack de démarrage Eurocodes — l'aide-mémoire technique (flambement, déversement, spectre sismique EN 1998-1, semelles EN 1997-1) et 5 modèles .rdm prêts à ouvrir dans {brandName}.",
-          values: { brandName: BRAND.name },
+          message: `Voici votre pack de démarrage Eurocodes — l'aide-mémoire technique (flambement, déversement, spectre sismique EN 1998-1, semelles EN 1997-1) et 5 modèles .rdm prêts à ouvrir dans ${BRAND.name}.`,
         })}
       </EmailBodyText>
 

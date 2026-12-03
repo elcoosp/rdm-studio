@@ -68,9 +68,7 @@ function offerName(): string {
 function orgDescription(): string {
   return i18n._({
     id: "site.schema.org.description",
-    message:
-      "Éditeur open source de {brandName}, l'atelier de calcul de structures 3D aux Eurocodes local-first (Rust/WASM, zéro cloud).",
-    values: { brandName: BRAND.name },
+    message: `Éditeur open source de ${BRAND.name}, l'atelier de calcul de structures 3D aux Eurocodes local-first (Rust/WASM, zéro cloud).`,
   });
 }
 

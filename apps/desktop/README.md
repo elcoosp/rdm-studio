@@ -1,4 +1,4 @@
-# RDM Studio — desktop shell (M18)
+# Desktop shell (M18) — the studio's Tauri app
 
 **Status: DRAFT scaffold (M18.09).** The Tauri v2 shell compiles and runs
 on machines with the per-OS webview SDK; this sandbox has no

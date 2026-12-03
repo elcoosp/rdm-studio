@@ -15,7 +15,7 @@ import { formatNumber } from "@rdm-studio/ui";
 import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "@rdm-studio/ui/primitives";
 import { Switch } from "@rdm-studio/ui/primitives";
 import { Input } from "@rdm-studio/ui/primitives";
-import { feaClient, type Fem2dResult } from "../wasmBridge/workerClient";
+import { feaClient, type Fem2dResult } from "@/wasmBridge/workerClient";
 
 // --- domain model (UI units: mm / MPa / kN — spec crosses as SI) ------------
 

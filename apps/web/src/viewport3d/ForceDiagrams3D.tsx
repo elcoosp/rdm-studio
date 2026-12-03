@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import * as THREE from "three";
 import { SVG_ACCENT, SVG_DANGER } from "@rdm-studio/ui/viewport";
+import { formatFr } from "@rdm-studio/ui";
 import { create } from "zustand";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { feaClient, type SpanForceSample } from "../wasmBridge/workerClient";
-import { useProjectStore, type BeamData, type NodeData } from "../state/projectStore";
+import { feaClient, type SpanForceSample } from "@/wasmBridge/workerClient";
+import { useProjectStore, type BeamData, type NodeData } from "@/state/projectStore";
 import { SelectContent, SelectItem, SelectRoot, SelectTrigger } from "@/components/ui/select";
 import { SliderDetents } from "@rdm-studio/ui/interior";
 import { BeamSegment, NodalPointLoad, TorqueMoment } from "@rdm-studio/ui/icons";
@@ -293,7 +294,7 @@ function PaletteSwatch({ name }: { name: keyof typeof PALETTES }): ReactElement 
 function formatForceEngineering(rawSi: number): string {
   const kVal = rawSi / 1000;
   if (Math.abs(kVal) < 0.005) return "0,00";
-  return kVal.toFixed(2).replace(".", ",");
+  return formatFr(kVal, 2);
 }
 
 export function ForceDiagrams3DPanel(): ReactElement {
@@ -357,7 +358,7 @@ export function ForceDiagrams3DPanel(): ReactElement {
             detents={[0.5, 1, 1.5, 2, 3]}
             magnetRadius={0.08}
             onValueChange={setAmplitude}
-            formatValue={(v) => v.toFixed(1).replace(".", ",") + "×"}
+            formatValue={(v) => formatFr(v, 1) + "×"}
             className="min-w-0 flex-1"
           />
         </div>

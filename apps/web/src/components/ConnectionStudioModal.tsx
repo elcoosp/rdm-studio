@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, SegmentedControl, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
-import { formatNumber } from "@rdm-studio/ui";
+import { formatFr, UnitNumberField, UtilizationMeterList } from "@rdm-studio/ui";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import { feaClient, type ConnectionCheckResult } from "@/wasmBridge/workerClient";
 import { useProjectStore } from "@/state/projectStore";
@@ -35,9 +35,7 @@ const BOLT_SIZES = ["M12", "M16", "M20", "M24", "M27", "M30", "M36"] as const;
 const STEEL_GRADES = ["S235", "S275", "S355", "S460"] as const;
 
 /** French decimal comma formatting for the telemetry table. */
-function fr(value: number, digits = 1): string {
-  return formatNumber(value, digits).replace(".", ",");
-}
+const fr = formatFr;
 
 /** Millimetre display of a SI metre input. */
 function mm(value: number): number {
@@ -63,26 +61,16 @@ function DimRow({
   testId?: string;
 }) {
   return (
-    <label className="flex items-center justify-between gap-2 text-[12px] text-ink-secondary">
-      <span>{label}</span>
-      <span className="flex items-center gap-1">
-        <NumberFieldRoot
-          value={mm(valueSi)}
-          min={minMm}
-          step={mmStep}
-          onValueChange={(next) => {
-            if (next !== null && Number.isFinite(next)) onChange(next / 1000);
-          }}
-        >
-          <NumberFieldInput
-            className="font-data h-7 w-20 text-right text-[12px]"
-            data-testid={testId}
-            inputMode="decimal"
-          />
-        </NumberFieldRoot>
-        <span className="w-7 text-[11px] text-ink-muted">{unit}</span>
-      </span>
-    </label>
+    <UnitNumberField
+      label={label}
+      unit={unit}
+      value={valueSi}
+      scale={1000}
+      min={minMm}
+      step={mmStep}
+      onValueChange={onChange}
+      testId={testId}
+    />
   );
 }
 
@@ -657,35 +645,13 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
                 </h3>
                 <CopyButton value={tsv} label={t`Copier pour Excel`} />
               </div>
-              <dl className="grid gap-x-4 gap-y-1">
-                {result.trace.map((node) => (
-                  <div key={`${node.clause}-${node.title}`} className="flex items-center gap-2">
-                    <dt className="w-52 shrink-0 text-[11px] text-ink-secondary">
-                      <span className="font-data block truncate text-[10px] text-ink-muted">
-                        {node.clause}
-                      </span>
-                      {node.title}
-                    </dt>
-                    <div className="h-1.5 flex-1 rounded bg-panel-subtle" role="presentation">
-                      <div
-                        className="h-1.5 rounded"
-                        style={{
-                          width: `${formatNumber(Math.min(100, node.value * 100), 0)}%`,
-                          background:
-                            node.value > 1
-                              ? "var(--color-svg-danger)"
-                              : node.value > 0.8
-                                ? "var(--color-svg-warn)"
-                                : "var(--color-svg-ok)",
-                        }}
-                      />
-                    </div>
-                    <dd className="font-data w-16 shrink-0 text-right text-[11px] text-ink-primary">
-                      {fr(node.value * 100, 1)} %
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <UtilizationMeterList
+                meters={result.trace.map((node) => ({
+                  clause: node.clause,
+                  label: node.title,
+                  ratio: node.value,
+                }))}
+              />
               <div className="mt-3 flex items-center gap-2">
                 <StatusBadge
                   tone={result.utilization <= 1 ? "pass" : "fail"}

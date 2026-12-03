@@ -6,6 +6,7 @@ import { useLicenseStore } from "@/state/licenseStore";
 import { useNoteSettingsStore, type NoteCartoucheData } from "@/state/noteStore";
 import { computeModelMassKg } from "@/lib/resultsMath";
 import { captureViewportPng } from "@/state/stageStore";
+import { dataUrlToBytes } from "@/lib/download";
 import {
   feaClient,
   type GraphDto,
@@ -22,12 +23,6 @@ import {
  * (graph roots, solve report multipliers, catalog areas) — zero Eurocode
  * or unit math is re-implemented here; this is pure serialization.
  */
-
-/** A data-URL → raw bytes (figures + firm logo embedding). */
-export async function dataUrlToBytes(dataUrl: string): Promise<Uint8Array> {
-  const response = await fetch(dataUrl);
-  return new Uint8Array(await response.arrayBuffer());
-}
 
 /** M20.13 — firm-profile prefill: every empty note field falls back to the
  * license/firm settings (the exact `Cartouche::prefill_from_firm` rule). */

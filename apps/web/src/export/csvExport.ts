@@ -1,6 +1,7 @@
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
-import { formatNumber } from "@rdm-studio/ui";
+import { formatFr } from "@rdm-studio/ui";
 import type { SolveReport } from "@/wasmBridge/workerClient";
+import { downloadText } from "@/lib/download";
 
 /**
  * CSV export (ARCHITECTURE.md section 5, `csvExport.ts`; section 18 M8/e2):
@@ -17,9 +18,7 @@ function csvEscape(value: string): string {
 }
 
 /** French-locale decimal (comma) for semicolon-delimited French Excel. */
-function fr(value: number, digits: number): string {
-  return formatNumber(value, digits).replace(".", ",");
-}
+const fr = formatFr;
 
 /** Builds the results CSV (semicolon-separated, French Excel locale). */
 export function buildResultsCsv(project: ProjectData, report: SolveReport | null): string {
@@ -94,21 +93,6 @@ export function buildResultsCsv(project: ProjectData, report: SolveReport | null
   }
   // UTF-8 BOM: Excel reads accents without an import wizard.
   return `\ufeff${lines.join("\n")}\n`;
-}
-
-/** Downloads a text blob with the browser file dialog. */
-export function downloadText(
-  filename: string,
-  text: string,
-  mime = "text/csv;charset=utf-8",
-): void {
-  const blob = new Blob([text], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }
 
 /** Convenience: current project + last report from the client cache. */

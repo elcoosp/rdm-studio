@@ -5,7 +5,7 @@
 // M18.23), so the web build produces the byte-identical `.rdmx` containers
 // the desktop shell opens (and vice versa).
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
@@ -19,6 +19,7 @@ import { useProjectStore } from "@/state/projectStore";
 import { feaClient } from "@/wasmBridge/workerClient";
 import { trackProductEvent } from "@/lib/productTelemetry";
 import { passphraseStrengthBits, strengthBand } from "@/lib/passphraseStrength";
+import { downloadBytes } from "@/lib/download";
 import {
   rememberVaultKey,
   scheduleIdleLock,
@@ -48,7 +49,6 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
   const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const downloadRef = useRef<HTMLAnchorElement | null>(null);
 
   const bits = useMemo(() => passphraseStrengthBits(passphrase), [passphrase]);
   const band = strengthBand(bits);
@@ -66,10 +66,10 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
 
   const bandColor: Record<string, string> = {
     empty: "bg-hairline",
-    "very-weak": "bg-red-500",
+    "very-weak": "bg-fea-max",
     weak: "bg-orange-500",
-    acceptable: "bg-amber-500",
-    strong: "bg-emerald-600",
+    acceptable: "bg-fea-warn",
+    strong: "bg-fea-mid",
   };
 
   async function handleEncrypt(): Promise<void> {
@@ -81,17 +81,11 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
     try {
       const serialized = JSON.stringify(projectJson);
       const containerBytes = (await feaClient.vaultSeal(passphrase, serialized)) as number[];
-      const blob = new Blob([new Uint8Array(containerBytes)], {
-        type: "application/octet-stream",
-      });
-      const url = URL.createObjectURL(blob);
-      const anchor = downloadRef.current;
-      if (anchor !== null) {
-        anchor.href = url;
-        anchor.download = `${(projectName ?? "projet").replace(/[^\p{L}\p{N}_-]+/gu, "-")}.rdmx`;
-        anchor.click();
-      }
-      URL.revokeObjectURL(url);
+      downloadBytes(
+        `${(projectName ?? "projet").replace(/[^\p{L}\p{N}_-]+/gu, "-")}.rdmx`,
+        new Uint8Array(containerBytes),
+        "application/octet-stream",
+      );
       if (remember) {
         // M18.22: session-only key memory + idle lock arming. The key is
         // never persisted; the idle lock zeroes it.
@@ -172,7 +166,7 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
             </span>
           </div>
           {tooShort ? (
-            <p className="text-[12px] text-red-600">
+            <p className="text-[12px] text-fail-text">
               <Trans>12 caractères minimum.</Trans>
             </p>
           ) : null}
@@ -190,13 +184,13 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
             autoComplete="new-password"
           />
           {mismatch ? (
-            <p className="text-[12px] text-red-600">
+            <p className="text-[12px] text-fail-text">
               <Trans>Les deux phrases ne correspondent pas.</Trans>
             </p>
           ) : null}
         </div>
 
-        <label className="flex items-start gap-2 rounded-lg border border-red-300/60 bg-red-500/5 p-3 text-[12px] text-red-700">
+        <label className="flex items-start gap-2 rounded-lg border border-fail-border bg-fail-bg p-3 text-[12px] text-fail-text">
           <Checkbox
             data-testid="rdmx-no-recovery"
             checked={acknowledged}
@@ -227,13 +221,11 @@ export function EncryptProjectModal({ open, onClose }: EncryptProjectModalProps)
         </label>
 
         {error !== null ? (
-          <p className="text-[12px] text-red-600" role="alert">
+          <p className="text-[12px] text-fail-text" role="alert">
             {error}
           </p>
         ) : null}
       </div>
-      {/* Hidden anchor driving the `.rdmx` download. */}
-      <a ref={downloadRef} className="hidden" aria-hidden="true" />
     </StudioModal>
   );
 }

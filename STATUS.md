@@ -908,3 +908,54 @@ strides.test.ts endpointMap.test.ts` 22/22 green;
 The full cargo workspace test + the pnpm web gate (i18n:extract/compile,
 test:unit, build, e2e) re-run on the CI runner (no browser/Playwright in
 this sandbox); the touched Rust crates + the new TS modules are green here.
+
+---
+
+## M23-ui-dry — DRY & UI Homogeneity Refactor (2026-12-03)
+
+Maximum-velocity DRY extraction + UI-homogeneity pass: every recurring
+frontend pattern now lives once in `@rdm-studio/ui`; every `apps/web`
+consumer reuses it. Full reviewer-facing breakdown in `.github/pr-body.md`.
+
+**Extracted primitives (`packages/ui/src/`):** `formatFr(value, digits=2,
+fallback="—")` (`lib/format.ts`); `<UnitNumberField />`, `<UtilizationMeterList />`,
+`<MetrologySpecList />` + `<MetrologyStatGrid />`, `<FileDropzone />`,
+`<EngineeringDiagramFrame />` + `<SvgDimensionLine />`, `<MetrologyTable />`
+(sticky-header `font-mono text-[11px]`; replaced the unused generic
+`MetrologyTable<Row>` whose `uppercase` headers violated DESIGN.md §1).
++23 Vitest unit tests (`lib/format.test.ts`, `interior/interior.test.ts` via
+`react-dom/server`; added `vitest.config.ts` pinning the automatic JSX runtime).
+
+**Refactored consumers:** `formatFr` adopted across 17 files; `UnitNumberField`
+(ConnectionStudioModal `DimRow`, ParametricFrameModal `ParamNumberField`,
+CompositeSectionStudio `mmField`); `UtilizationMeterList` (Connection, Footing);
+`FileDropzone` (CadImportDialog, NoteExportPanel, FeedbackModal, ProjectGalleryModal);
+27 raw `<button>` → `<Button>` across 10 files; 48 raw palette-color → semantic-token
+swaps across 12 files (zero raw palette classes remain in `apps/web/src`).
+
+**Hygiene:** new `apps/web/src/lib/download.ts` consolidating
+`downloadBytes`/`downloadText`/`dataUrlToBytes` (9 consumers refactored);
+deleted stale i18n `.js` artifacts (en.js, fr.js); normalized 16 mixed
+relative imports → `@/` aliases across 9 files.
+
+**lint-budget ratcheted DOWN:** `webToFixed` 31→18, `tsAsUnknownAs` 16→15,
+`tsAsCasts` 271→269 (`tsNullishFallback` 754 & `tsOptionalChain` 421 already
+at floor — refactor added zero `??`/`?.`).
+
+**Gates green (AGENTS.md §4):** ui test(23)+build; web oxfmt --check,
+oxlint --deny-warnings (0/0), tsc --noEmit, test:unit (251), build (PWA 182
+precache); docs build (82 pages, 0 errors); lint-budget; cargo clippy
+--workspace --all-targets -- -D warnings (Rust untouched). WASM rebuilt via
+`wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg`.
+
+**Blocked (pre-existing/env, not caused by this refactor):** `pnpm --filter
+site test:unit` (48 meta-test failures) & `site build` (`oxide: not found`)
+require the sibling `oxide` repo (`pnpm-workspace.yaml` resolves `@oxide-fw/*`
+to `link:../oxide`; Oxide v0.18.0 not on npm). `apps/site` is unchanged (git
+clean) — failures reproduce at HEAD.
+
+**Next:** adopt `MetrologyTable`/`MetrologySpecList`/`EngineeringDiagramFrame`
+across the remaining read-only table/spec/diagram sites (FoundationTablePanel,
+DynamicsLensModal, ScenarioCompareModal, OptimizerModal, AdvancedPanels,
+M14Panels) — primitives are extracted + tested + exported, ready for a
+follow-up adoption pass.

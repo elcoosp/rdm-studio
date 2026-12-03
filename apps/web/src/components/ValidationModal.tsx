@@ -3,8 +3,8 @@ import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
 import { Search } from "lucide-react";
-import { feaClient, type BenchResultDto } from "../wasmBridge/workerClient";
-import { useProjectStore } from "../state/projectStore";
+import { feaClient, type BenchResultDto } from "@/wasmBridge/workerClient";
+import { useProjectStore } from "@/state/projectStore";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
 import { formatNumber } from "@rdm-studio/ui";
 import { CopyButton, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
@@ -78,7 +78,7 @@ function SummaryCard({
     <div className="flex flex-col items-center gap-1 p-3 rounded-md border border-hairline bg-panel">
       <span className="font-data text-[11px] text-ink-muted">{label}</span>
       <span
-        className={`font-data text-[22px] font-semibold tabular-nums ${tone === "pass" ? "text-emerald-700" : tone === "fail" ? "text-rose-600" : "text-ink-primary"}`}
+        className={`font-data text-[22px] font-semibold tabular-nums ${tone === "pass" ? "text-pass-text" : tone === "fail" ? "text-fail-text" : "text-ink-primary"}`}
       >
         {value}
       </span>
@@ -90,7 +90,7 @@ function SummaryCard({
 function ToleranceGauge({ pct }: { pct: number }) {
   const clamped = Math.min(Math.max(pct, 0), 200);
   const isPass = pct <= 3;
-  const color = isPass ? "bg-emerald-500" : pct <= 10 ? "bg-amber-500" : "bg-rose-500";
+  const color = isPass ? "bg-fea-mid" : pct <= 10 ? "bg-fea-warn" : "bg-fea-max";
   return (
     <div
       className="relative w-full h-2 rounded-full bg-panel-subtle overflow-hidden"
@@ -101,7 +101,7 @@ function ToleranceGauge({ pct }: { pct: number }) {
         style={{ width: `${Math.min(clamped / 2, 100)}%` }}
       />
       {isPass && (
-        <span className="absolute right-1 top-1/2 -translate-y-1/2 text-[8px] text-emerald-800 font-bold">
+        <span className="absolute right-1 top-1/2 -translate-y-1/2 text-[8px] text-pass-text font-bold">
           OK
         </span>
       )}
@@ -434,7 +434,7 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
             <Trans>Exécution de la suite de validation…</Trans>
           </div>
         ) : fault !== null ? (
-          <div className="rounded-sm border border-rose-200 bg-rose-50 p-4 text-rose-600 text-[13px]">
+          <div className="rounded-sm border border-fail-border bg-fail-bg p-4 text-fail-text text-[13px]">
             {fault}
           </div>
         ) : (

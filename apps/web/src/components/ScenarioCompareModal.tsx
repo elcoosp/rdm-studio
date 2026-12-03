@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { deleteSnapshot, listSnapshots, loadSnapshot, saveSnapshot } from "../state/snapshots";
-import { useProjectStore, type ProjectData } from "../state/projectStore";
+import { deleteSnapshot, listSnapshots, loadSnapshot, saveSnapshot } from "@/state/snapshots";
+import { useProjectStore, type ProjectData } from "@/state/projectStore";
 import { computeModelMassKg } from "../lib/resultsMath";
 import { Input } from "@rdm-studio/ui/primitives";
-import { formatNumber } from "@rdm-studio/ui";
+import { Button, formatNumber } from "@rdm-studio/ui";
 import { StudioModal } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
@@ -96,7 +96,10 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
           aria-label={t`Nom du scénario`}
           className="h-8"
         />
-        <button
+        <Button
+          variant="primary"
+          size="md"
+          className="text-sm"
           type="button"
           onClick={() => {
             if (newName.trim().length === 0) {
@@ -107,10 +110,9 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
               setNewName("");
             });
           }}
-          className="rounded bg-accent px-3 py-1 text-sm font-semibold text-white"
         >
           <Trans>Photographier le modèle actuel</Trans>
-        </button>
+        </Button>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {(
@@ -163,7 +165,10 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
               </ul>
             ) : null}
             {value !== null ? (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-2 text-xs text-fail-text"
                 type="button"
                 onClick={() => {
                   void deleteSnapshot(value.name).then(() => {
@@ -171,10 +176,9 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
                     setter(null);
                   });
                 }}
-                className="mt-2 text-xs text-rose-600"
               >
                 <Trans>Supprimer</Trans>
-              </button>
+              </Button>
             ) : null}
           </div>
         ))}

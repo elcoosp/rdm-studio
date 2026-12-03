@@ -10,15 +10,16 @@ import {
   Lightbulb,
   Play,
   Terminal,
-  Upload,
 } from "lucide-react";
 import { Button, Checkbox, Input, Textarea } from "@rdm-studio/ui/primitives";
+import { FileDropzone } from "@rdm-studio/ui";
 import { StudioModal } from "@rdm-studio/ui/interior";
 import { toast } from "sonner";
 import type { SessionEvent } from "@/lib/sessionRecorder";
 import { APP_VERSION } from "@/releases/userChangelog";
 import { getSessionSnapshot, type DiagnosticLogEntry } from "@/lib/sessionRecorder";
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
+import { downloadText } from "@/lib/download";
 
 interface FeedbackBundle {
   format: "rdm-studio-feedback-v1";
@@ -52,7 +53,6 @@ export function FeedbackModal({ open, onClose }: Props) {
 
   const [loadedBundle, setLoadedBundle] = useState<FeedbackBundle | null>(null);
   const playerHostRef = useRef<HTMLDivElement | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const snapshot = useMemo(
     () => (open ? getSessionSnapshot() : { events: [], logs: [], durationSec: 0 }),
@@ -122,16 +122,8 @@ export function FeedbackModal({ open, onClose }: Props) {
   const handleDownloadBundle = () => {
     const bundle = buildBundle();
     const json = JSON.stringify(bundle, null, 2);
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
     const dateTag = new Date().toISOString().slice(0, 10);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `rdm-studio-${bundle.kind}-${dateTag}.rdm-bug.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadText(`rdm-studio-${bundle.kind}-${dateTag}.rdm-bug.json`, json, "application/json");
     setExported(true);
     toast.success(t`Pack diagnostic téléchargé (.rdm-bug.json)`);
   };
@@ -403,42 +395,21 @@ export function FeedbackModal({ open, onClose }: Props) {
         </div>
       ) : (
         <div className="space-y-3 p-5">
-          <div
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              const f = e.dataTransfer.files?.item(0);
-              if (f) void handleLoadReplayFile(f);
-            }}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-hairline bg-canvas px-4 py-3"
-          >
-            <div className="text-[12px] text-ink-secondary">
-              <Trans>Glissez-déposez un fichier</Trans>{" "}
-              <code className="font-data text-ink-primary">.rdm-bug.json</code>{" "}
-              <Trans>reçu d&apos;un collègue pour rejouer la session et charger son modèle.</Trans>
-            </div>
-            <input
-              ref={fileInputRef}
-
-              type="file"
-              accept=".json,.rdm-bug.json"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.item(0);
-                if (f) void handleLoadReplayFile(f);
-              }}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fileInputRef.current?.click()}
-              className="gap-1.5"
-            >
-              <Upload size={13} aria-hidden />
-              <Trans>Choisir un fichier</Trans>
-            </Button>
-          </div>
+          <FileDropzone
+            variant="full"
+            accept=".json,.rdm-bug.json"
+            onFile={handleLoadReplayFile}
+            label={
+              <>
+                <Trans>Glissez-déposez un fichier</Trans>{" "}
+                <code className="font-data text-ink-primary">.rdm-bug.json</code>{" "}
+                <Trans>
+                  reçu d&apos;un collègue pour rejouer la session et charger son modèle.
+                </Trans>
+              </>
+            }
+            hint=".json · .rdm-bug.json"
+          />
           {loadedBundle ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-hairline bg-panel-subtle px-3 py-2 text-[12px]">

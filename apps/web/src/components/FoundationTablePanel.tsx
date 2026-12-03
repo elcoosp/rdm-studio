@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
-import { formatNumber } from "@rdm-studio/ui";
+import { Button, formatFr } from "@rdm-studio/ui";
 import { useProjectStore } from "@/state/projectStore";
 import { useLastReport, feaClient } from "@/wasmBridge/workerClient";
 import type { FootingDesignDto } from "@/wasmBridge/workerClient";
@@ -23,7 +23,7 @@ import { recordFootingSession } from "@/export/footingReportChapter";
  * footing, so the heuristic only provides the starting geometry.
  */
 
-const fr = (v: number, digits = 2): string => formatNumber(v, digits).replace(".", ",");
+const fr = formatFr;
 
 interface SupportRow {
   nodeId: number;
@@ -226,9 +226,10 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
     >
       <div className="flex flex-col">
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <button
+          <Button
+            variant="primary"
+            size="sm"
             type="button"
-            className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
             data-testid="foundation-batch-design"
             disabled={running || rows.length === 0}
             onClick={() => void runBatch()}
@@ -236,7 +237,7 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
             {running
               ? t`Calcul en lot… (${progress} %)`
               : t`Dimensionner toutes les semelles (${rows.length})`}
-          </button>
+          </Button>
           {batch.length > 0 ? <CopyButton value={tsv} label={t`Copier TSV`} /> : null}
           {lastReport === null ? (
             <span className="text-[12px] text-ink-muted">
@@ -287,7 +288,7 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
                     <td className="py-1 pr-2">{row.mz !== null ? fr(row.mz, 1) : "—"}</td>
                     <td
                       className={`py-1 pr-2 font-semibold ${
-                        eta === null ? "" : eta > 1 ? "text-red-600" : "text-pass-text"
+                        eta === null ? "" : eta > 1 ? "text-fail-text" : "text-pass-text"
                       }`}
                     >
                       {eta !== null ? fr(eta, 2) : "—"}
@@ -306,7 +307,7 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
                       {b === undefined ? (
                         "—"
                       ) : b.error !== null ? (
-                        <span className="text-red-600">{b.error.slice(0, 40)}</span>
+                        <span className="text-fail-text">{b.error.slice(0, 40)}</span>
                       ) : (
                         <span className="text-pass-text">OK</span>
                       )}
@@ -358,13 +359,15 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
 /** Header trigger (house pattern). */
 export function FoundationTableTrigger({ onOpen }: { onOpen: () => void }): ReactElement {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
+      className="flex shrink-0 items-center font-medium"
       type="button"
       data-testid="foundation-table-open"
-      className="flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       onClick={onOpen}
     >
       <Trans>Tableau fondations</Trans>
-    </button>
+    </Button>
   );
 }

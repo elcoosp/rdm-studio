@@ -2,12 +2,13 @@ import { useRef, useState, type ReactElement } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { Trans } from "@lingui/react/macro";
 import { toast } from "sonner";
-import { FileCheck2, KeyRound, ShieldCheck } from "lucide-react";
-import { Input } from "@rdm-studio/ui";
+import { KeyRound, ShieldCheck } from "lucide-react";
+import { FileDropzone } from "@rdm-studio/ui";
 import { LoadingButton, StatusBadge } from "@rdm-studio/ui/interior";
 import { useProjectStore } from "@/state/projectStore";
 import { useNoteSettingsStore } from "@/state/noteStore";
 import { feaClient, type G9ViolationDto } from "@/wasmBridge/workerClient";
+import { downloadBytes } from "@/lib/download";
 import { buildLiveNoteRequest, renderNoteBytes } from "./noteRequest";
 
 /**
@@ -18,16 +19,6 @@ import { buildLiveNoteRequest, renderNoteBytes } from "./noteRequest";
  * rendered bytes, and the drag-and-drop « Verify note » checker showing
  * valid vs tampered (visa invalide / hash mismatch).
  */
-
-function downloadBytes(filename: string, bytes: Uint8Array, mime: string): void {
-  const blob = new Blob([bytes.buffer as ArrayBuffer], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
 
 export function NoteExportPanel(): ReactElement {
   const { t } = useLingui();
@@ -41,8 +32,7 @@ export function NoteExportPanel(): ReactElement {
   const [g9, setG9] = useState<G9ViolationDto[] | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [verifyResult, setVerifyResult] = useState<{ ok: boolean; detail: string } | null>(null);
-  const [dragOver, setDragOver] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLDivElement>(null);
 
   /** G9 gate: audit BEFORE export — violations block the export buttons. */
   const runG9 = async (prebuiltRequestJson?: string): Promise<G9ViolationDto[]> => {
@@ -255,46 +245,24 @@ export function NoteExportPanel(): ReactElement {
       </div>
 
       {/* Verify note (M20.30) */}
-      <div
-        className={`rounded-md border border-dashed p-2.5 text-center transition-colors ${
-          dragOver ? "border-accent bg-accent-tint/50" : "border-hairline bg-panel-subtle/40"
-        }`}
-        data-testid="note-verify-drop"
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragOver(false);
-          const file = e.dataTransfer.files[0];
-          if (file !== undefined) void verifyFile(file);
-        }}
-      >
-        <FileCheck2 size={16} strokeWidth={1.5} className="mx-auto text-ink-muted" aria-hidden />
-        <p className="mt-1 text-[11px] text-ink-secondary">
-          {t`Glissez une note (.docx / PDF) ici pour la vérifier`}
-        </p>
+      <div ref={fileRef} className="text-center">
+        <FileDropzone
+          variant="full"
+          accept=".docx,.pdf"
+          onFile={verifyFile}
+          label={t`Glissez une note (.docx / PDF) ici pour la vérifier`}
+          hint=".docx · .pdf"
+          testId="note-verify-drop"
+        />
         <button
           type="button"
           data-testid="note-verify-browse"
           disabled={verifying}
-          onClick={() => fileRef.current?.click()}
+          onClick={() => fileRef.current?.querySelector<HTMLElement>('[role="button"]')?.click()}
           className="mt-1 rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:border-accent hover:text-accent"
         >
           {t`Parcourir…`}
         </button>
-        <Input
-          ref={fileRef}
-          type="file"
-          accept=".docx,.pdf"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file !== undefined) void verifyFile(file);
-          }}
-        />
         {verifyResult !== null ? (
           <div className="mt-2" data-testid="note-verify-result" aria-live="polite">
             <StatusBadge tone={verifyResult.ok ? "pass" : "fail"} mono>

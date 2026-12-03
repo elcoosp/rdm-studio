@@ -12,6 +12,7 @@ import {
   SupportPinned,
   SupportRoller,
 } from "@rdm-studio/ui/icons";
+import { formatFr } from "@rdm-studio/ui";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useLocation, useMatches, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useLingui } from "@lingui/react/macro";
@@ -825,10 +826,8 @@ export function PersistentStage(): ReactElement {
                     )
                   ) : null}
                   <span className="truncate">
-                    {t`Sélection`} : N{selectedNode.id} (
-                    {selectedNode.x.toFixed(2).replace(".", ",")} ;{" "}
-                    {selectedNode.y.toFixed(2).replace(".", ",")} ;{" "}
-                    {selectedNode.z.toFixed(2).replace(".", ",")} m)
+                    {t`Sélection`} : N{selectedNode.id} ({formatFr(selectedNode.x, 2)} ;{" "}
+                    {formatFr(selectedNode.y, 2)} ; {formatFr(selectedNode.z, 2)} m)
                   </span>
                 </>
               ) : (

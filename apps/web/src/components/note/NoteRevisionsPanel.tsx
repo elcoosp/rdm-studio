@@ -4,7 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { Snowflake } from "lucide-react";
 import { LoadingButton, StatusBadge } from "@rdm-studio/ui/interior";
-import { formatNumber } from "@rdm-studio/ui";
+import { formatFr } from "@rdm-studio/ui";
 import { Input } from "@/components/ui/input";
 import {
   SelectContent,
@@ -52,8 +52,7 @@ const KIND_LABELS: Record<EvolutionDto["kind"], { fr: string; en: string }> = {
   reaction_change: { fr: "Réaction", en: "Reaction" },
 };
 
-const fmt = (v: number, digits = 4): string =>
-  Number.isFinite(v) ? formatNumber(v, digits).replace(".", ",") : "—";
+const fmt = (v: number, digits = 4): string => formatFr(v, digits);
 
 export function NoteRevisionsPanel(): ReactElement {
   const { t, i18n } = useLingui();

@@ -5,13 +5,13 @@ import { useViewportParams } from "@/hooks/useStudioQuery";
 import { feaClient, useLastReport, type BeamEnvelopeDto } from "@/wasmBridge/workerClient";
 import { useProjectStore } from "@/state/projectStore";
 import type { BeamData, NodeData } from "@/state/projectStore";
+import { formatFr } from "@rdm-studio/ui";
 
-const fr = (value: number, digits = 1): string =>
-  value.toFixed(digits).replace("-", "\u2212").replace(".", ",");
+const fr = (value: number, digits = 1): string => formatFr(value, digits).replace("-", "\u2212");
 
 function signedFr(value: number, digits = 1): string {
   const sign = value >= 0 ? "+" : "\u2212";
-  return `${sign}${Math.abs(value).toFixed(digits).replace(".", ",")}`;
+  return `${sign}${formatFr(Math.abs(value), digits)}`;
 }
 
 type BadgeKind = "node" | "beam" | "reaction" | "deflection" | "envelope";

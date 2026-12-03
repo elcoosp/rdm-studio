@@ -2,6 +2,7 @@ import { Html, Line } from "@react-three/drei";
 import { useMemo } from "react";
 import { useViewportParams } from "@/hooks/useStudioQuery";
 import type { BeamData, NodeData } from "@/state/projectStore";
+import { formatFr } from "@rdm-studio/ui";
 
 /**
  * Metric dimension lines (v1.6.0, requirement 3): RDM-style cotation
@@ -13,7 +14,7 @@ import type { BeamData, NodeData } from "@/state/projectStore";
 
 const ACCENT = "#1D4ED8";
 
-const fr = (value: number, digits = 2): string => value.toFixed(digits).replace(".", ",");
+const fr = formatFr;
 
 function DimensionLine({
   a,

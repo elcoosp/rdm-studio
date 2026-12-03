@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState, type ReactElement } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { FileSearch } from "lucide-react";
 import { StudioModal, StatusBadge } from "@rdm-studio/ui/interior";
-import { formatNumber } from "@rdm-studio/ui";
+import { formatFr } from "@rdm-studio/ui";
 import {
   feaClient,
   type GraphDto,
@@ -55,7 +55,7 @@ function DraftBadge({ source }: { source: SourceRefDto }): ReactElement {
 
 /** Formats an engine number for the drawer readouts (fr decimal comma). */
 function fmt(value: number, digits = 3): string {
-  return Number.isFinite(value) ? formatNumber(value, digits).replace(".", ",") : "—";
+  return formatFr(value, digits);
 }
 
 function ChainNode({

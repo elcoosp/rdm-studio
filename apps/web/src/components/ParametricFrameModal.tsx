@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { Badge } from "@rdm-studio/ui/primitives";
 import { PortalFrameIcon } from "@rdm-studio/ui/icons";
-import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
+import { UnitNumberField } from "@rdm-studio/ui";
 import {
   SelectContent,
   SelectItem,
@@ -106,20 +106,16 @@ function ParamNumberField({
   max,
 }: ParamNumberFieldProps): ReactElement {
   return (
-    <label className="flex min-w-0 flex-col gap-1">
-      <span className="font-data text-[10px] font-medium text-ink-muted">{label}</span>
-      <NumberFieldRoot
-        value={value}
-        step={step}
-        min={min}
-        max={max}
-        onValueChange={(v) => {
-          if (v !== null) onValue(v);
-        }}
-      >
-        <NumberFieldInput className="font-data h-8 w-full min-w-0 px-2 text-[12px]" />
-      </NumberFieldRoot>
-    </label>
+    <UnitNumberField
+      label={label}
+      value={value}
+      onValueChange={onValue}
+      step={step}
+      min={min}
+      max={max}
+      layout="stacked"
+      inputClassName="h-8 w-full min-w-0 px-2 text-left"
+    />
   );
 }
 

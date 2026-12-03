@@ -10,15 +10,15 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useProjectStore } from "../state/projectStore";
+import { useProjectStore } from "@/state/projectStore";
 import {
   feaClient,
   type BucklingReportDto,
   type ModalReport,
   type SeismicCombineReport,
-} from "../wasmBridge/workerClient";
+} from "@/wasmBridge/workerClient";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
-import { formatNumber } from "@rdm-studio/ui";
+import { Button, formatNumber } from "@rdm-studio/ui";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
@@ -170,18 +170,17 @@ export function AdvancedPanels(): ReactElement {
             ["materials", t`Multimatière / joints / feu`],
           ] as const
         ).map(([key, label]) => (
-          <button
+          <Button
             key={key}
             role="tab"
             type="button"
+            variant={tab === key ? "primary" : "subtle"}
+            size="sm"
             aria-selected={tab === key}
             onClick={() => setAdvancedTab(key)}
-            className={`rounded px-3 py-1 text-xs font-semibold ${
-              tab === key ? "bg-accent text-white" : "bg-panel-subtle"
-            }`}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -196,7 +195,7 @@ export function AdvancedPanels(): ReactElement {
               {(Array.isArray(buckling.modes) ? buckling.modes : []).map((mode) => (
                 <li key={mode.mode_index} className="flex justify-between font-mono text-xs">
                   <span>{t`Mode ${mode.mode_index}`}</span>
-                  <span className={mode.lambda_cr < 1 ? "text-rose-600" : "text-emerald-600"}>
+                  <span className={mode.lambda_cr < 1 ? "text-fail-text" : "text-pass-text"}>
                     λcr = {formatNumber(mode.lambda_cr, 2)}
                   </span>
                 </li>
@@ -296,13 +295,14 @@ export function AdvancedPanels(): ReactElement {
                 </SelectContent>
               </SelectRoot>
             </label>
-            <button
+            <Button
+              variant="subtle"
+              size="xs"
               type="button"
               onClick={() => setSpectrumType(spectrumType === "Type1" ? "Type2" : "Type1")}
-              className="rounded bg-panel-subtle px-2 py-0.5 "
             >
               {spectrumType}
-            </button>
+            </Button>
             <span className="font-data">
               {seValues !== null && seValues.length > 0
                 ? `Se(0.3s) = ${formatNumber(seValues[3] ?? 0, 2).replace(".", ",")} g`

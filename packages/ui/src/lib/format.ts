@@ -45,8 +45,29 @@ export function formatNumber(
   return getFormatter(digits, locale).format(value);
 }
 
+/**
+ * French-locale engineering formatter with a configurable fallback for
+ * `null` / `undefined` / `NaN` / `±Infinity` (DESIGN.md §3 & §7.5). The single
+ * replacement for the 11+ copy-pasted `formatNumber(v, d).replace(".", ",")`
+ * helpers across `apps/web` (`CompositeSectionStudio`, `ConnectionStudioModal`,
+ * `DynamicsLensModal`, `FootingStudioModal`, `FoundationTablePanel`,
+ * `MovingLoadPanel`, `ClimaticLoadsModal`, `M14Panels`, `WhyDrawer`,
+ * `csvExport`, `footingReportChapter`).
+ */
+export function formatFr(
+  value: number | null | undefined,
+  digits = 2,
+  fallback = "—",
+): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return fallback;
+  }
+  return getFormatter(digits, "fr-FR").format(value);
+}
+
+/** Legacy alias of `formatFr(value, digits)` (kept for existing call sites). */
 export function formatFrNumber(value: number | null | undefined, digits = 2): string {
-  return formatNumber(value, digits, "fr-FR");
+  return formatFr(value, digits);
 }
 
 export function formatNumberWithUnit(

@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { FileUp, Layers, PackageCheck } from "lucide-react";
 import { Button } from "@rdm-studio/ui/primitives";
 import { Checkbox } from "@rdm-studio/ui/primitives";
+import { FileDropzone } from "@rdm-studio/ui";
 import { StudioModal } from "@rdm-studio/ui/interior";
 
 /**
@@ -24,8 +25,7 @@ export function CadImportDialog({
   busy?: boolean;
   error?: string | null;
 }) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [dragOver, setDragOver] = useState(false);
+  const fileRef = useRef<HTMLDivElement>(null);
 
   const triggerImport = (file: File | undefined) => {
     if (file === undefined) return;
@@ -56,7 +56,7 @@ export function CadImportDialog({
             size="sm"
             disabled={busy}
             data-testid="cad-choose"
-            onClick={() => fileRef.current?.click()}
+            onClick={() => fileRef.current?.querySelector<HTMLElement>('[role="button"]')?.click()}
           >
             {busy ? "Import…" : <Trans>Choisir un fichier…</Trans>}
           </Button>
@@ -65,41 +65,16 @@ export function CadImportDialog({
     >
       <div className="space-y-3.5">
         {/* Interactive drag & drop zone */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fileRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              fileRef.current?.click();
-            }
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragOver(true);
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragOver(false);
-            triggerImport(e.dataTransfer.files?.[0]);
-          }}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-5 text-center transition-colors ${
-            dragOver
-              ? "border-accent bg-accent-tint/40"
-              : "border-hairline bg-canvas/55 hover:border-accent-ring hover:bg-accent-tint/20"
-          }`}
-        >
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-panel text-accent shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-            <FileUp size={17} strokeWidth={1.7} aria-hidden />
-          </div>
-          <p className="mt-2 text-[12.5px] font-medium text-ink-primary">
-            <Trans>Glissez un fichier ici ou cliquez pour parcourir</Trans>
-          </p>
-          <p className="font-data mt-1 text-[10.5px] text-ink-muted">
-            .dxf · .step · .stp · .iges · .igs · .ifc · .saf.json
-          </p>
+        <div ref={fileRef}>
+          <FileDropzone
+            variant="full"
+            accept=".dxf,.step,.stp,.iges,.igs,.ifc,.json"
+            onFile={triggerImport}
+            label={<Trans>Glissez un fichier ici ou cliquez pour parcourir</Trans>}
+            hint=".dxf · .step · .stp · .iges · .igs · .ifc · .saf.json"
+            extension=".dxf"
+            testId="cad-file-input"
+          />
         </div>
 
         {/* 2-column format breakdown */}
@@ -161,18 +136,6 @@ export function CadImportDialog({
             </span>
           </div>
         </label>
-
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".dxf,.step,.stp,.iges,.igs,.ifc,.json"
-          className="hidden"
-          data-testid="cad-file-input"
-          onChange={(e) => {
-            triggerImport(e.currentTarget.files?.[0]);
-            e.currentTarget.value = "";
-          }}
-        />
 
         {error !== null && error !== undefined && error !== "" ? (
           <div

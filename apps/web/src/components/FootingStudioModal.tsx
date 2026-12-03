@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { CopyButton, SegmentedControl, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
-import { formatNumber } from "@rdm-studio/ui";
+import { formatFr, UtilizationMeterList } from "@rdm-studio/ui";
 import {
   NumberFieldInput,
   NumberFieldRoot,
@@ -43,8 +43,7 @@ const CONCRETES = ["C20_25", "C25_30", "C30_37", "C35_45", "C40_50", "C45_55", "
 const EXPOSURES = ["X0", "Xc1", "Xc2", "Xc3", "Xc4", "Xd1", "Xd2"] as const;
 
 /** French decimal comma formatting (house display convention). */
-const fr = (v: number | undefined | null, digits = 2): string =>
-  typeof v === "number" && Number.isFinite(v) ? formatNumber(v, digits).replace(".", ",") : "—";
+const fr = formatFr;
 
 /** One dimensioned arrow line (SVG markers defined once per drawing). */
 function DimLine({
@@ -879,7 +878,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
             </label>
           </div>
 
-          {error !== null ? <p className="mt-3 text-[12px] text-red-600">{error}</p> : null}
+          {error !== null ? <p className="mt-3 text-[12px] text-fail-text">{error}</p> : null}
           {busy && design === null ? (
             <p className="mt-3 text-[12px] text-ink-muted">
               <Trans>Dimensionnement en cours…</Trans>
@@ -903,9 +902,9 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                     title={`${u.clause} — ${u.trace}`}
                     className={`rounded-xs border px-1.5 py-0.5 font-data text-[11px] ${
                       pillTone(u.ratio) === "fail"
-                        ? "border-red-600/50 bg-red-600/10 text-red-700"
+                        ? "border-fail-border bg-fail-bg text-fail-text"
                         : pillTone(u.ratio) === "warn"
-                          ? "border-amber-500/50 bg-amber-500/10 text-amber-700"
+                          ? "border-warn-border bg-warn-bg text-warn-text"
                           : "border-pass/40 bg-pass/10 text-pass-text"
                     }`}
                   >
@@ -913,35 +912,14 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                   </span>
                 ))}
               </div>
-              <dl className="mt-2 grid gap-x-4 gap-y-1">
-                {pills.map((u) => (
-                  <div key={u.check} className="flex items-center gap-2">
-                    <dt className="w-56 shrink-0 text-[11px] text-ink-secondary">
-                      <span className="font-data block truncate text-[10px] text-ink-muted">
-                        {u.clause}
-                      </span>
-                      {u.check}
-                    </dt>
-                    <div className="h-1.5 flex-1 rounded bg-panel-subtle" role="presentation">
-                      <div
-                        className="h-1.5 rounded"
-                        style={{
-                          width: `${formatNumber(Math.min(100, u.ratio * 100), 0)}%`,
-                          background:
-                            u.ratio > 1
-                              ? "var(--color-svg-danger)"
-                              : u.ratio > 0.8
-                                ? "var(--color-svg-warn)"
-                                : "var(--color-svg-ok)",
-                        }}
-                      />
-                    </div>
-                    <dd className="font-data w-16 shrink-0 text-right text-[11px] text-ink-primary">
-                      {fr(u.ratio * 100, 1)} %
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <UtilizationMeterList
+                className="mt-2"
+                meters={pills.map((u) => ({
+                  clause: u.clause,
+                  label: u.check,
+                  ratio: u.ratio,
+                }))}
+              />
               {design.punching != null ? (
                 <p className="font-data mt-2 text-[10px] text-ink-muted">
                   Poinçonnement: β = {fr(design.punching.beta, 2)} · v_Ed ={" "}

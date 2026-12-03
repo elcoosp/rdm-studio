@@ -55,7 +55,7 @@ import { captureViewportPng } from "@/state/stageStore";
 import { StudioBaseSearchSchema } from "@/schemas/searchParams.schema";
 import { IconReport } from "@rdm-studio/ui/icons";
 import { useLicenseStore } from "@/state/licenseStore";
-import { downloadText } from "@/export/csvExport";
+import { dataUrlToBytes, downloadText } from "@/lib/download";
 import { formatNumber } from "@rdm-studio/ui";
 import { CopyButton, LoadingButton, SegmentedControl } from "@rdm-studio/ui/interior";
 import { Input } from "@/components/ui/input";
@@ -79,11 +79,6 @@ export const Route = createFileRoute("/_studio/report")({
   validateSearch: StudioBaseSearchSchema,
   component: ReportPage,
 });
-
-async function dataUrlToBytes(dataUrl: string): Promise<Uint8Array> {
-  const response = await fetch(dataUrl);
-  return new Uint8Array(await response.arrayBuffer());
-}
 
 const sessionStartMs = Date.now();
 
@@ -523,7 +518,7 @@ function ReportPage() {
                 className="flex items-center justify-center gap-1 rounded bg-panel-subtle px-2 py-1.5 font-data text-[11px] text-ink-secondary hover:text-accent"
                 onClick={() =>
                   exportStandaloneHtml3d(project, getLastReport(), (name, text, mime) => {
-                    import("@/export/csvExport").then((m) => m.downloadText(name, text, mime));
+                    downloadText(name, text, mime);
                   })
                 }
               >

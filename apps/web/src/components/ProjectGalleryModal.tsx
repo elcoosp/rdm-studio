@@ -4,9 +4,9 @@ import { toast } from "sonner";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
-import { downloadText } from "@/export/csvExport";
+import { downloadText } from "@/lib/download";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
-import { formatNumber } from "@rdm-studio/ui";
+import { FileDropzone, formatNumber } from "@rdm-studio/ui";
 import { SelectContent, SelectItem, SelectRoot, SelectTrigger } from "@rdm-studio/ui/primitives";
 import {
   ComboboxContent,
@@ -769,22 +769,15 @@ export function ProjectGalleryModal({
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
         {/* v1.4.0: direct file import (.rdm / CAD). */}
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-hairline bg-panel px-2.5 py-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent">
-          Importer (.rdm, .dxf, .step, .igs)
-          <input
-            type="file"
-            accept=".rdm,.dxf,.step,.stp,.igs,.iges"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.currentTarget.files?.[0];
-              if (file !== undefined) {
-                onImportFile?.(file);
-                onClose();
-              }
-              e.currentTarget.value = "";
-            }}
-          />
-        </label>
+        <FileDropzone
+          variant="compact"
+          accept=".rdm,.dxf,.step,.stp,.igs,.iges"
+          onFile={(f) => {
+            onImportFile?.(f);
+            onClose();
+          }}
+          label="Importer (.rdm, .dxf, .step, .igs)"
+        />
         <div className="flex items-center gap-2">
           <button
             type="button"

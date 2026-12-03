@@ -4,7 +4,7 @@ import { Settings2 } from "lucide-react";
 import { PopoverContent, PopoverRoot, PopoverTrigger } from "@rdm-studio/ui/primitives";
 import { Switch } from "@rdm-studio/ui/primitives";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
-import { useProjectStore, type ModelSettingsData } from "../state/projectStore";
+import { useProjectStore, type ModelSettingsData } from "@/state/projectStore";
 import { LocaleSwitch } from "../routes/_studio";
 import { isTelemetryOptedOut, setTelemetryOptOut, trackProductEvent } from "@/lib/productTelemetry";
 

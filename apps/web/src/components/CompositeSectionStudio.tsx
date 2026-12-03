@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
 import { ProfileIpe } from "@rdm-studio/ui/icons";
-import { formatNumber } from "@rdm-studio/ui";
+import { formatFr, UnitNumberField } from "@rdm-studio/ui";
 import {
   CopyButton,
   SegmentedControl,
@@ -50,9 +50,7 @@ const GRADES = ["S235", "S275", "S355", "S460"] as const;
 const EMPTY_SECTIONS: CompositeSectionDefData[] = [];
 
 /** French decimal comma formatting for the telemetry table. */
-function fr(value: number, digits = 1): string {
-  return formatNumber(value, digits).replace(".", ",");
-}
+const fr = formatFr;
 
 /** M11.2 one-click presets: canonical built-ups, SI metres. */
 const PRESETS: { slug: string; label: string; build: () => CompositeSectionDefData }[] = [
@@ -498,7 +496,7 @@ export function CompositeSectionStudio({
                       type="button"
                       aria-label={t`Supprimer l'élément`}
                       data-testid={`composite-remove-${index}`}
-                      className="rounded border border-hairline px-1.5 py-0.5 text-[10px] text-ink-secondary hover:border-red-500 hover:text-red-500"
+                      className="rounded border border-hairline px-1.5 py-0.5 text-[10px] text-ink-secondary hover:border-fail-border hover:text-fail-text"
                       onClick={() => removeElement(index)}
                     >
                       ×
@@ -604,22 +602,16 @@ function ElementEditor({
     step = 1,
     testId?: string,
   ): React.ReactElement => (
-    <label className="flex flex-col gap-0.5">
-      <span className="font-data text-[10px] text-ink-muted">{label}</span>
-      <NumberFieldRoot
-        value={Math.round(value * 1000 * 100) / 100}
-        step={step}
-        onValueChange={(v) => {
-          if (v !== null) onValue(v / 1000);
-        }}
-      >
-        <NumberFieldInput
-          className="font-data h-7 w-full min-w-0 px-1.5 text-[12px]"
-          aria-label={label}
-          data-testid={testId}
-        />
-      </NumberFieldRoot>
-    </label>
+    <UnitNumberField
+      label={label}
+      value={value}
+      scale={1000}
+      onValueChange={onValue}
+      step={step}
+      testId={testId}
+      layout="stacked"
+      inputClassName="h-7 w-full min-w-0 px-1.5 text-left"
+    />
   );
 
   return (

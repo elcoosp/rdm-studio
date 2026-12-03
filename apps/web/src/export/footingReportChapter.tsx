@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { StatusBadge } from "@rdm-studio/ui/interior";
-import { formatNumber } from "@rdm-studio/ui";
+import { formatFr } from "@rdm-studio/ui";
 
 /**
  * M16.35 — «Semelles / Fondations» report chapter (HTML/PDF sheet +
@@ -91,12 +91,7 @@ export function subscribeFootingSession(listener: () => void): () => void {
 }
 
 /** French decimal comma, house `fr3` style (module-local). */
-function fr(value: number | null | undefined, digits: number): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) {
-    return "—";
-  }
-  return formatNumber(value, digits).replace(".", ",");
-}
+const fr = formatFr;
 
 /** Re-render on every recorded session (module singleton + listeners). */
 function useFootingSession(): FootingSessionRecord | null {

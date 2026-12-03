@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react/macro";
+import { formatFr } from "@rdm-studio/ui";
 
 const SPECTRUM_STOPS: string[] = [
   "rgb(29, 78, 216)",
@@ -93,7 +94,7 @@ export function SurfaceContourLegend({
             <Trans>Von Mises (face sup.)</Trans>
           </span>
           <span className="ml-auto font-data text-[10px] text-ink-muted">
-            {sigmaTop.toFixed(2).replace(".", ",")} MPa
+            {formatFr(sigmaTop, 2)} MPa
           </span>
         </div>
         <div className="flex items-center gap-1">
@@ -102,17 +103,17 @@ export function SurfaceContourLegend({
             <Trans>Von Mises (face inf.)</Trans>
           </span>
           <span className="ml-auto font-data text-[10px] text-ink-muted">
-            {sigmaBottom.toFixed(2).replace(".", ",")} MPa
+            {formatFr(sigmaBottom, 2)} MPa
           </span>
         </div>
         {contourQuantity === "uz" && (
           <div className="flex items-center gap-1 border-t border-hairline/50 pt-1">
-            <span className="w-3 h-3 rounded bg-emerald-500" aria-hidden />
+            <span className="w-3 h-3 rounded bg-fea-mid" aria-hidden />
             <span className="font-data text-[11px] text-ink-primary">
               <Trans>Flèche uz (m)</Trans>
             </span>
             <span className="ml-auto font-data text-[10px] text-ink-muted">
-              {uzMm.toFixed(3).replace(".", ",")} m
+              {formatFr(uzMm, 3)} m
             </span>
           </div>
         )}

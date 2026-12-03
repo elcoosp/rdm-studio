@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@rdm-studio/ui";
 import { Badge } from "@rdm-studio/ui/primitives";
 import { PortalFrameIcon } from "@rdm-studio/ui/icons";
 import {
@@ -116,15 +117,16 @@ export function CompleteHallModal({
       }
       footerRight={
         <>
-          <button
+          <Button
+            variant="primary"
+            size="sm"
             type="button"
             data-testid="complete-hall-generate"
-            className="rounded-sm bg-accent px-3 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-50"
             disabled={busy}
             onClick={() => void onGenerate()}
           >
             {busy ? t`Génération…` : t`Générer le hall`}
-          </button>
+          </Button>
         </>
       }
     >

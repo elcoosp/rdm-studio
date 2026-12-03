@@ -5,8 +5,8 @@ import { formatNumber } from "@rdm-studio/ui";
 import { CornerDownLeft, ListChecks, Stethoscope, Terminal, X } from "lucide-react";
 import type { ReactElement } from "react";
 import { useMemo, useRef, useState } from "react";
-import { useProjectStore } from "../state/projectStore";
-import { feaClient } from "../wasmBridge/workerClient";
+import { useProjectStore } from "@/state/projectStore";
+import { feaClient } from "@/wasmBridge/workerClient";
 
 export function M21StudioPanels(): ReactElement {
   const project = useProjectStore((s) => s.project);

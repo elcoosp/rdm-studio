@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
+import { Button } from "@rdm-studio/ui";
 import { StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { Textarea } from "@rdm-studio/ui/primitives";
 import { useProjectStore } from "@/state/projectStore";
@@ -19,6 +20,7 @@ import {
   type ReviewAuthorKey,
 } from "@/lib/review";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { downloadText } from "@/lib/download";
 
 /**
  * M16.43 — Panneau de revue (review UI): signed comments anchored to the
@@ -146,13 +148,7 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
       exported_at: new Date().toISOString(),
       events: memoryLog,
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "revue.rdmreview.json";
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText("revue.rdmreview.json", JSON.stringify(payload, null, 2), "application/json");
   };
 
   /** Import a .rdmreview JSON log (fail-closed validation per event). */
@@ -230,7 +226,7 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
           ) : null}
         </div>
         {binding !== null && !binding.ok ? (
-          <p className="mb-2 rounded-sm border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-700">
+          <p className="mb-2 rounded-sm border border-warn-border bg-warn-bg px-2 py-1 text-[11px] text-warn-text">
             {t`Le modèle a changé depuis ces commentaires`} — {binding.removed.length}{" "}
             {t`événement(s) d'une révision antérieure`} ({t`diff`} : +{binding.added.length} / −
             {binding.removed.length}).
@@ -253,31 +249,36 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
             }}
           />
           <div className="mt-1 flex items-center gap-2">
-            <button
+            <Button
+              variant="primary"
+              size="sm"
               type="button"
-              className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
               data-testid="review-submit"
               disabled={draft.trim().length === 0 || modelHash === null}
               onClick={submit}
             >
               <Trans>Signer & publier</Trans>
-            </button>
+            </Button>
             <span className="text-[10px] text-ink-muted">Ctrl+↵</span>
             <span className="ml-auto flex gap-1">
-              <button
+              <Button
+                variant="outline"
+                size="xs"
+                className="text-[11px]"
                 type="button"
-                className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
                 onClick={exportLog}
               >
                 <Trans>Exporter .rdmreview</Trans>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="xs"
+                className="text-[11px]"
                 type="button"
-                className="rounded-sm border border-hairline bg-panel px-2 py-1 text-[11px] text-ink-secondary hover:text-accent"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Trans>Importer…</Trans>
-              </button>
+              </Button>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -292,7 +293,7 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
             </span>
           </div>
           {importError !== null ? (
-            <p className="mt-1 text-[11px] text-red-600">{importError}</p>
+            <p className="mt-1 text-[11px] text-fail-text">{importError}</p>
           ) : null}
         </div>
 
@@ -344,14 +345,16 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
                   <span className="font-data text-[10px] text-ink-muted">
                     {t`par`} {shortKey(event.authorKeyId)}…
                   </span>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    className="ml-auto text-[10px] text-ink-muted hover:text-fail-text"
                     type="button"
-                    className="ml-auto text-[10px] text-ink-muted hover:text-red-600"
                     onClick={() => tombstone(event.id)}
                     aria-label={t`Masquer ce commentaire`}
                   >
                     ✕
-                  </button>
+                  </Button>
                 </div>
                 <p className="text-[12px] text-ink-primary">{event.body}</p>
               </div>
@@ -379,13 +382,15 @@ export function ReviewPanel({ open, onClose }: { open: boolean; onClose: () => v
 /** Header trigger (house pattern). */
 export function ReviewTrigger({ onOpen }: { onOpen: () => void }): ReactElement {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
+      className="flex shrink-0 items-center font-medium"
       type="button"
       data-testid="review-open"
-      className="flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       onClick={onOpen}
     >
       <Trans>Revue</Trans>
-    </button>
+    </Button>
   );
 }

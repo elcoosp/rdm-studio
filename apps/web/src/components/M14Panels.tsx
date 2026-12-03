@@ -6,7 +6,7 @@
  * display conversions (kN, cm) stay here.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatNumber } from "@rdm-studio/ui";
+import { Button, formatFr, formatNumber } from "@rdm-studio/ui";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
@@ -16,7 +16,7 @@ import { useProjectStore } from "@/state/projectStore";
 import { feaClient, type AutoBucklingReport, type PushoverReport } from "@/wasmBridge/workerClient";
 import { toast } from "sonner";
 
-const fmt = (v: number, digits = 2): string => formatNumber(v, digits).replace(".", ",");
+const fmt = formatFr;
 
 /** EN 1993-1-1 §5.2.2 auto-buckling card. */
 export function AutoBucklingCard(): ReactElement {
@@ -103,9 +103,11 @@ export function AutoBucklingCard(): ReactElement {
               ))}
             </tbody>
           </table>
-          <button
+          <Button
+            variant="primary"
+            size="sm"
+            className="mt-2 w-full"
             type="button"
-            className="mt-2 w-full rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90"
             data-testid="auto-buckling-btn"
             disabled={busy}
             onClick={() => {
@@ -115,7 +117,7 @@ export function AutoBucklingCard(): ReactElement {
             }}
           >
             <Trans>Appliquer (ky, kz) aux poteaux (1 clic)</Trans>
-          </button>
+          </Button>
         </>
       ) : (
         <p className="text-[11px] text-ink-muted">

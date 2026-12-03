@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState, type ReactElement } from "react";
 import { formatNumber } from "@rdm-studio/ui";
 import { t } from "@lingui/core/macro";
-import type { CalcTraceNodeDto } from "../wasmBridge/workerClient";
+import type { CalcTraceNodeDto } from "@/wasmBridge/workerClient";
 
 /**
  * Lazy-loaded KaTeX renderer — the ~340 kB bundle only loads when a
@@ -30,7 +30,7 @@ export function CalcTraceTree({
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-ink-muted">{node.clause}</span>
             <span
-              className={`text-xs font-bold ${node.passed ? "text-emerald-600" : "text-rose-600"}`}
+              className={`text-xs font-bold ${node.passed ? "text-pass-text" : "text-fail-text"}`}
             >
               {formatNumber(node.value, 3)} / {formatNumber(node.limit, 2)} {node.unit}{" "}
               {node.passed ? t`OK` : t`DÉPASSÉ`}

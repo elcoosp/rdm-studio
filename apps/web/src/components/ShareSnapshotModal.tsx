@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
+import { Button } from "@rdm-studio/ui";
 import { StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { Input, Textarea } from "@rdm-studio/ui/primitives";
 import { useNavigate } from "@tanstack/react-router";
@@ -19,6 +20,7 @@ import {
   type Bytes,
 } from "@/lib/cryptoShare";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { downloadBytes } from "@/lib/download";
 
 /**
  * M16.37–M16.40 + M16.45(G7) — Partager l'instantané (share/encrypt UI):
@@ -168,13 +170,11 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
         JSON.stringify(payload()),
         passphrase.length > 0 ? passphrase : undefined,
       );
-      const blob = new Blob([bytes as unknown as BlobPart], { type: "application/octet-stream" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${project.name.replace(/[^\w.-]+/g, "_") || "modele"}.rdmshare`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBytes(
+        `${project.name.replace(/[^\w.-]+/g, "_") || "modele"}.rdmshare`,
+        bytes,
+        "application/octet-stream",
+      );
     } catch (e) {
       setError(String(e));
     } finally {
@@ -252,7 +252,7 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
           {overLimit ? (
             <span
               data-testid="share-estimate-warning"
-              className="rounded-xs border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-700"
+              className="rounded-xs border border-warn-border bg-warn-bg px-1.5 py-0.5 text-[11px] text-warn-text"
             >
               {t`Lien trop long pour les navigateurs / messageries — préférez le fichier .rdmshare`}
             </span>
@@ -265,22 +265,13 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
             <Trans>Lien chiffré</Trans>
           </h3>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
-              disabled={busy}
-              onClick={createLink}
-            >
+            <Button variant="primary" size="sm" type="button" disabled={busy} onClick={createLink}>
               <Trans>Chiffrer & créer le lien</Trans>
-            </button>
+            </Button>
             {link !== null ? (
-              <button
-                type="button"
-                className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent"
-                onClick={copyLink}
-              >
+              <Button variant="outline" size="sm" type="button" onClick={copyLink}>
                 <Trans>Copier</Trans>
-              </button>
+              </Button>
             ) : null}
           </div>
           <Textarea
@@ -306,32 +297,35 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
               value={passphrase}
               onChange={(e) => setPassphrase(e.target.value)}
             />
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
-              className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
               data-testid="share-file-download"
               disabled={busy}
               onClick={() => void downloadFile()}
             >
               <Trans>Télécharger .rdmshare</Trans>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
-              className="rounded-sm border border-hairline bg-panel px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:text-accent disabled:opacity-50"
               data-testid="share-file-import"
               disabled={busy}
               onClick={() => fileInputRef.current?.click()}
             >
               <Trans>Ouvrir un .rdmshare…</Trans>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
-              className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs text-ink-secondary hover:text-accent disabled:opacity-50"
               disabled={busy}
               onClick={() => void importLink()}
             >
               <Trans>Ouvrir un lien…</Trans>
-            </button>
+            </Button>
             <input
               ref={fileInputRef}
               type="file"
@@ -355,7 +349,7 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
         </div>
 
         {error !== null ? (
-          <p className="text-[11px] text-red-600" data-testid="share-error">
+          <p className="text-[11px] text-fail-text" data-testid="share-error">
             {error}
           </p>
         ) : null}
@@ -375,13 +369,15 @@ export function ShareSnapshotModal({ open, onClose }: { open: boolean; onClose: 
 /** Header trigger (house pattern). */
 export function ShareTrigger({ onOpen }: { onOpen: () => void }): ReactElement {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
+      className="flex shrink-0 items-center font-medium"
       type="button"
       data-testid="share-encrypt-open"
-      className="flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       onClick={onOpen}
     >
       <Trans>Partager</Trans>
-    </button>
+    </Button>
   );
 }

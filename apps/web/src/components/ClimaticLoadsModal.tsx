@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { SegmentedControl, StudioModal } from "@rdm-studio/ui/interior";
-import { formatNumber } from "@rdm-studio/ui";
+import { Button, formatFr } from "@rdm-studio/ui";
 import {
   SelectRoot,
   SelectContent,
@@ -41,7 +41,7 @@ const ARRANGEMENTS = [
   { value: "drifted_right", label: t`Drangé aval (μ1 | 0,5μ1)` },
 ] as const;
 
-const fmt = (v: number, digits = 2): string => formatNumber(v, digits).replace(".", ",");
+const fmt = formatFr;
 
 /** Is this stored load one produced by the climatic generator? */
 function isClimaticLoad(load: LoadData): boolean {
@@ -113,15 +113,16 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
         </span>
       }
       footerRight={
-        <button
+        <Button
+          variant="primary"
+          size="sm"
           type="button"
-          className="rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-40"
           data-testid="climatic-inject"
           disabled={report === null || report.loads.length === 0}
           onClick={inject}
         >
           <Trans>Injecter dans le modèle (1 clic)</Trans>
-        </button>
+        </Button>
       }
     >
       <div className="grid gap-4 md:grid-cols-2">

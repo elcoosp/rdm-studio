@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { StudioModal } from "@rdm-studio/ui/interior";
-import { formatNumber } from "@rdm-studio/ui";
+import { Button, formatNumber } from "@rdm-studio/ui";
 import {
   CartesianGrid,
   ReferenceLine,
@@ -14,11 +14,11 @@ import {
   YAxis,
   ZAxis,
 } from "recharts";
-import { useProjectStore } from "../state/projectStore";
+import { useProjectStore } from "@/state/projectStore";
 import { toast } from "sonner";
-import { feaClient } from "../wasmBridge/workerClient";
+import { feaClient } from "@/wasmBridge/workerClient";
 import { CalcTrace } from "./CalcTraceTree";
-import type { CalcTraceNodeDto } from "../wasmBridge/workerClient";
+import type { CalcTraceNodeDto } from "@/wasmBridge/workerClient";
 
 /**
  * Optimizer modal (v1.8.0/v1.9.0): iterative EC3 lightest-profile search
@@ -386,17 +386,19 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
           </ul>
         </div>
       ) : null}
-      <button
+      <Button
+        variant="primary"
+        size="md"
+        className="mb-3 w-full"
         type="button"
         onClick={() => {
           applyOptimized();
           toast.success("Profilés optimisés appliqués (⌘Z pour annuler)");
           onClose();
         }}
-        className="mb-3 w-full rounded bg-accent py-2 text-sm font-bold text-white hover:bg-accent/90"
       >
         Appliquer les profilés optimisés (⌘Z)
-      </button>
+      </Button>
       <h3 className="mb-2 text-sm font-bold">
         <Trans>Trace de vérification (KaTeX)</Trans>
       </h3>

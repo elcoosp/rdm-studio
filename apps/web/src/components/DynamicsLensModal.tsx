@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@rdm-studio/ui/primitives";
 import { Checkbox } from "@rdm-studio/ui/primitives";
-import { formatNumber } from "@rdm-studio/ui";
+import { Button, formatFr } from "@rdm-studio/ui";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { useProjectStore } from "@/state/projectStore";
@@ -91,7 +91,7 @@ interface LensRecord {
 }
 
 /** French decimal comma formatting (house display convention). */
-const fr = (v: number, digits = 2): string => formatNumber(v, digits).replace(".", ",");
+const fr = formatFr;
 
 /** Physical unit scale of an rdm-dyn `RecordUnit` → m/s² multiplier. */
 function unitScale(unit: string): number {
@@ -753,22 +753,26 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
             </label>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1"
               type="button"
-              className="flex-1 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
               disabled={recordBusy}
               onClick={generateSynthetic}
             >
               <Trans>Générer un signal synthétique</Trans>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1"
               type="button"
-              className="flex-1 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-panel-subtle hover:text-accent"
               disabled={recordBusy}
               onClick={() => fileInputRef.current?.click()}
             >
               <Trans>Importer un accélérogramme…</Trans>
-            </button>
+            </Button>
             <Input
               ref={fileInputRef}
               type="file"
@@ -807,7 +811,9 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
             </SelectContent>
           </SelectRoot>
           <div ref={recordHostRef} data-testid="dynamics-record-plot" className="w-full" />
-          {recordError !== null ? <p className="text-[11px] text-red-600">{recordError}</p> : null}
+          {recordError !== null ? (
+            <p className="text-[11px] text-fail-text">{recordError}</p>
+          ) : null}
           {activeRecord !== null && activeRecord.acceptance !== null ? (
             <div
               className="rounded-lg border border-hairline p-2"
@@ -895,9 +901,11 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
 
           {/* Solve trigger + progress + cancel. */}
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="primary"
+              size="sm"
+              className="flex-1"
               type="button"
-              className="flex-1 rounded-sm bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90 disabled:opacity-50"
               data-testid="dynamics-solve-start"
               disabled={!canSolve}
               onClick={solve}
@@ -907,15 +915,17 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
               ) : (
                 <Trans>Lancer le solve temporel</Trans>
               )}
-            </button>
+            </Button>
             {solving ? (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
+                className="hover:text-fail-text"
                 type="button"
-                className="rounded-sm border border-hairline bg-panel px-2 py-1.5 text-xs font-semibold text-ink-secondary hover:text-red-600"
                 onClick={cancelSolve}
               >
                 <Trans>Annuler</Trans>
-              </button>
+              </Button>
             ) : null}
           </div>
           {progress !== null ? (
@@ -931,20 +941,22 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
               </p>
             </div>
           ) : null}
-          {solveError !== null ? <p className="text-[11px] text-red-600">{solveError}</p> : null}
+          {solveError !== null ? <p className="text-[11px] text-fail-text">{solveError}</p> : null}
 
           {/* Playback. */}
           {result !== null ? (
             <div className="space-y-2 rounded-lg border border-hairline p-2">
               <div className="flex items-center gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-accent"
                   type="button"
-                  className="rounded-sm border border-hairline bg-panel px-2 py-1 text-xs font-semibold text-accent hover:bg-panel-subtle"
                   data-testid="dynamics-play"
                   onClick={() => setPlaying((p) => !p)}
                 >
                   {playing ? <Trans>Pause</Trans> : <Trans>Lecture</Trans>}
-                </button>
+                </Button>
                 <div data-testid="dynamics-scrubber" className="min-w-0 flex-1">
                   <SliderDetents
                     label={t`Curseur temporel`}
@@ -1053,7 +1065,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                         <td className="py-0.5 pr-2">{fr(b.vRatio, 2)}</td>
                         <td
                           className={`py-0.5 pr-2 font-semibold ${
-                            b.ratio > 1 ? "text-red-600" : "text-pass-text"
+                            b.ratio > 1 ? "text-fail-text" : "text-pass-text"
                           }`}
                         >
                           {fr(b.ratio, 2)}
@@ -1112,13 +1124,15 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
 /** Header trigger (house pattern): the testid doubles as the Playwright opener. */
 export function DynamicsTrigger({ onOpen }: { onOpen: () => void }): ReactElement {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
+      className="flex shrink-0 items-center font-medium"
       type="button"
       data-testid="dynamics-lens-open"
-      className="flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
       onClick={onOpen}
     >
       <Trans>Lentille temporelle</Trans>
-    </button>
+    </Button>
   );
 }

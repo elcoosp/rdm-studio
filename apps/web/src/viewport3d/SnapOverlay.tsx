@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import type { BeamData, NodeData } from "@/state/projectStore";
+import { formatFr } from "@rdm-studio/ui";
 
 /**
  * 3D snap reticle & hover cursor pill (DESIGN.md §8.3/§8.4): a DOM overlay
@@ -101,7 +102,7 @@ export function SnapOverlay({
             kind: "midpoint",
             x: sx,
             y: sy,
-            label: `B-${b.id} · ${b.section_id} · L = ${length.toFixed(2).replace(".", ",")} m`,
+            label: `B-${b.id} · ${b.section_id} · L = ${formatFr(length, 2)} m`,
           };
         }
       }
@@ -127,7 +128,7 @@ export function SnapOverlay({
           beamHover = {
             x: ax + t * vx,
             y: ay + t * vy,
-            label: `B-${b.id} · ${b.section_id} · L = ${length.toFixed(2).replace(".", ",")} m`,
+            label: `B-${b.id} · ${b.section_id} · L = ${formatFr(length, 2)} m`,
           };
         }
       }

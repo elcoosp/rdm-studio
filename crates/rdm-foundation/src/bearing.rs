@@ -98,7 +98,11 @@ pub fn drained_shape_factors(
     } else {
         1.0 + (b_min / l_max) * sin_phi
     };
-    let sgamma = if square { 0.7 } else { 1.0 - 0.3 * (b_min / l_max) };
+    let sgamma = if square {
+        0.7
+    } else {
+        1.0 - 0.3 * (b_min / l_max)
+    };
     let sc = (sq * nq - 1.0) / (nq - 1.0);
     DrainedShapeFactors { sc, sq, sgamma }
 }

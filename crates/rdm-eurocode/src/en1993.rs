@@ -111,7 +111,10 @@ pub fn classify_section_combined(
         return classify_section(props, material, true);
     }
     let base = classify_section(props, material, false)?;
-    if !matches!(props.shape, SectionShape::DoubleSymmetricI | SectionShape::WeldedI | SectionShape::Channel) {
+    if !matches!(
+        props.shape,
+        SectionShape::DoubleSymmetricI | SectionShape::WeldedI | SectionShape::Channel
+    ) {
         return classify_section(props, material, true);
     }
     let eps = epsilon(material)?;
@@ -134,12 +137,28 @@ pub fn classify_section_combined(
     let sigma_m = my_ed.abs() * z_web / props.iy.max(1e-18);
     let sigma_1 = sigma_n + sigma_m;
     let sigma_2 = sigma_n - sigma_m;
-    let psi = if sigma_1.abs() > 1e-12 { (sigma_2 / sigma_1).clamp(-2.0, 1.0) } else { 1.0 };
+    let psi = if sigma_1.abs() > 1e-12 {
+        (sigma_2 / sigma_1).clamp(-2.0, 1.0)
+    } else {
+        1.0
+    };
     // Plastic neutral axis compression fraction alpha on the clear web.
     let alpha = (0.5 + n_comp / (2.0 * c_web.max(1e-9) * tw * material.fy)).clamp(0.0, 1.0);
-    let c1_lim = if alpha > 0.5 { 396.0 * eps / (13.0 * alpha - 1.0) } else { 36.0 * eps / alpha.max(0.05) };
-    let c2_lim = if alpha > 0.5 { 456.0 * eps / (13.0 * alpha - 1.0) } else { 41.5 * eps / alpha.max(0.05) };
-    let c3_lim = if psi > -1.0 { 42.0 * eps / (0.67 + 0.33 * psi) } else { 62.0 * eps * (1.0 - psi) * (-psi).max(0.0).sqrt() };
+    let c1_lim = if alpha > 0.5 {
+        396.0 * eps / (13.0 * alpha - 1.0)
+    } else {
+        36.0 * eps / alpha.max(0.05)
+    };
+    let c2_lim = if alpha > 0.5 {
+        456.0 * eps / (13.0 * alpha - 1.0)
+    } else {
+        41.5 * eps / alpha.max(0.05)
+    };
+    let c3_lim = if psi > -1.0 {
+        42.0 * eps / (0.67 + 0.33 * psi)
+    } else {
+        62.0 * eps * (1.0 - psi) * (-psi).max(0.0).sqrt()
+    };
     let web = if slenderness <= c1_lim {
         Classification::Class1
     } else if slenderness <= c2_lim {
@@ -150,7 +169,11 @@ pub fn classify_section_combined(
         Classification::Class4
     };
     let _ = base;
-    Ok(Some(if flange.index() >= web.index() { flange } else { web }))
+    Ok(Some(if flange.index() >= web.index() {
+        flange
+    } else {
+        web
+    }))
 }
 
 /// Classifies a section for bending + axial compression (EN 1993-1-1
@@ -717,7 +740,10 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
         if vz_ed.abs() > 0.5 * v_pl_rd {
             let rho_v = (2.0 * vz_ed.abs() / v_pl_rd - 1.0).powi(2);
             if let (Some(h), Some(tw), Some(tf)) = (props.h, props.tw, props.tf)
-                && matches!(props.shape, SectionShape::DoubleSymmetricI | SectionShape::WeldedI)
+                && matches!(
+                    props.shape,
+                    SectionShape::DoubleSymmetricI | SectionShape::WeldedI
+                )
             {
                 let aw = (h - 2.0 * tf).max(0.0) * tw;
                 let wpl_red = (wpl_y - rho_v * aw * aw / (4.0 * tw)).max(0.0);
@@ -726,10 +752,7 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
                 mpl_y_rd = reduce_to_bending_shear(vz_ed.abs(), v_pl_rd, mpl_y_rd);
             }
         }
-        utilizations.push((
-            "Mpl,Rd,y".to_owned(),
-            my_ed.abs() / mpl_y_rd.max(1e-9),
-        ));
+        utilizations.push(("Mpl,Rd,y".to_owned(), my_ed.abs() / mpl_y_rd.max(1e-9)));
     }
     let mc_z_rd = rho * props.wel_z * material.fy / GAMMA_M0;
 

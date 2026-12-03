@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 // @ts-expect-error untyped .mjs build script
 import { lintAll } from "../../scripts/egress-lint.mjs";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 function fixture(files: Record<string, string>) {
   const dir = mkdtempSync(join(tmpdir(), "egress-lint-"));
@@ -99,8 +100,7 @@ describe("egress lint (M18.13)", () => {
   it("binary font bytes with no embedded URL pass", () => {
     const dir = fixture({
       "assets/fonts/local.ttf": "local binary font data — no URL inside",
-      "assets/manifest.webmanifest":
-        '{"name":"RDM Studio","icons":[{"src":"/icons/icon-512.png"}]}',
+      "assets/manifest.webmanifest": `{"name":"${BRAND.name}","icons":[{"src":"/icons/icon-512.png"}]}`,
     });
     try {
       expect(lintAll([dir])).toEqual([]);

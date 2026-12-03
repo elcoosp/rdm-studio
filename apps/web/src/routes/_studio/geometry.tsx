@@ -35,6 +35,7 @@ import { useProjectStore, type BeamData, type NodeData } from "@/state/projectSt
 import { FamilyPills, familyOfDesignation, type FamilyName } from "@/components/FamilyPills";
 import { familyColorOf } from "@/viewport3d/BeamMeshes";
 import { CadToolbar } from "@/components/CadToolbar";
+import { FeatureGate, ProBadge } from "@/entitlements";
 import { M21StudioPanels } from "@/components/M21StudioPanels";
 import { StageContent, useStageSlot } from "@/state/stageStore";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -562,6 +563,25 @@ function GeometryPage() {
         {/* v2.0.2: family pills full-width above the grid, still filtering
             the profile list directly by designation family. */}
         <FamilyPills active={family} onPick={(picked: FamilyName) => setFamily(picked)} />
+        {/* Shared firm libraries (shared_firm_libraries) — the Team-only
+            locked company material/section/anchor packs with engineer
+            sign-off. The control is gated: a Community/Pro user sees the
+            Team pill + the deliverable summary and the upgrade CTA opens the
+            contextual drawer pre-populated with the model metric. */}
+        <FeatureGate feature="shared_firm_libraries" mode="interactive-preview" className="mt-2">
+          <div
+            className="flex items-center justify-between gap-2 rounded-sm border border-hairline bg-panel-subtle px-2.5 py-1.5 text-[12px]"
+            data-testid="firm-library-picker"
+          >
+            <span className="flex items-center gap-1.5 text-ink-primary">
+              <ProBadge feature="shared_firm_libraries" />
+              <Trans>Bibliothèques d'entreprise</Trans>
+            </span>
+            <span className="text-ink-muted">
+              <Trans>Packs matériaux / profilés / ancrages verrouillés</Trans>
+            </span>
+          </div>
+        </FeatureGate>
         <div className="mt-2.5 grid grid-cols-[84px_1fr] items-center gap-x-2 gap-y-2">
           <label className="text-xs font-medium text-ink-secondary" htmlFor="material-select">
             <Trans>Matériau</Trans>

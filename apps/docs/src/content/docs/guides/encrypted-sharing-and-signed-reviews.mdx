@@ -3,9 +3,13 @@ title: "Encrypted sharing & reviews"
 description: "Zero-knowledge #k= AES-256-GCM URLs, Argon2id .rdmx containers, and Ed25519-signed engineering review checklists."
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
 
-RDM Studio's sharing stack is **local-first by construction**: a model never touches a server. This guide documents the three layers — encrypted URLs, `.rdmx`/`.rdmshare` containers and signed reviews — from the engineer's and the auditor's point of view.
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
+
+{brand.name}'s sharing stack is **local-first by construction**: a model never touches a server. This guide documents the three layers — encrypted URLs, `.rdmx`/`.rdmshare` containers and signed reviews — from the engineer's and the auditor's point of view.
 
 ## 1. `#k=` encrypted URLs (zero-knowledge)
 
@@ -16,18 +20,18 @@ RDM Studio's sharing stack is **local-first by construction**: a model never tou
 
 ## 2. `.rdmx` vault containers
 
-| Property | Value |
-| --- | --- |
-| Cipher | AES-256-GCM, 96-bit random IV, auth-tag verified before parse |
-| KDF | Argon2id (pinned parameters; the autosave lane uses lighter ones via `vault_seal_with_params`) |
+| Property       | Value                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cipher         | AES-256-GCM, 96-bit random IV, auth-tag verified before parse                                                                              |
+| KDF            | Argon2id (pinned parameters; the autosave lane uses lighter ones via `vault_seal_with_params`)                                             |
 | Desktop parity | The Tauri shell seals and opens byte-identical containers through `rdm-desktop-core` — a file saved on desktop opens on web and vice-versa |
-| Header | `vault_header` exposes only the KDF salt + parameters (no plaintext hint of the model) |
+| Header         | `vault_header` exposes only the KDF salt + parameters (no plaintext hint of the model)                                                     |
 
 The KAT binary (`crates/rdm-vault/src/bin/rdm_vault_kat.rs`) runs known-answer tests against the sealed format on every release build.
 
 ## 3. Ed25519-signed review comments
 
-Review comments attached to a shared model are signed with an **Ed25519** keypair generated in the reviewer's browser (non-extractable, stored in IndexedDB). The signature covers the comment body + the model fingerprint (the SHA-256 `project_fingerprint` shown on the report cover), so a comment cannot be transplanted onto a modified model. Verifying a review recomputes the fingerprint of the *loaded* model and checks the signature before displaying the author badge.
+Review comments attached to a shared model are signed with an **Ed25519** keypair generated in the reviewer's browser (non-extractable, stored in IndexedDB). The signature covers the comment body + the model fingerprint (the SHA-256 `project_fingerprint` shown on the report cover), so a comment cannot be transplanted onto a modified model. Verifying a review recomputes the fingerprint of the _loaded_ model and checks the signature before displaying the author badge.
 
 ## Audit checklist
 

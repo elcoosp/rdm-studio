@@ -35,7 +35,7 @@ export interface SwissMetrologyTokens {
 let cachedTokens: SwissMetrologyTokens | null = null;
 
 /**
- * Reads `packages/ui/src/tokens.css` (the single source of truth for RDM Studio)
+ * Reads `packages/ui/src/tokens.css` (the design-token single source of truth)
  * so every Takumi banner/card matches `@rdm-studio/ui` tokens identically.
  */
 export function loadUiTokens(): SwissMetrologyTokens {

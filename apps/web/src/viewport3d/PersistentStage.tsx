@@ -1,4 +1,6 @@
 import { Kbd } from "@/components/ui/kbd";
+import { STEEL_GRADE_235JR } from "@/lib/catalogDefaults";
+import { formatFixed } from "@/lib/units";
 import {
   BeamSegment,
   NodePin,
@@ -304,7 +306,7 @@ function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: n
   };
 
   const completeBeam = (n1: number, n2: number): void => {
-    const newBeamId = addBeam(n1, n2, "IPE 200", "S235JR");
+    const newBeamId = addBeam(n1, n2, "IPE 200", STEEL_GRADE_235JR);
     setDrawGhost(null);
     // M9.1 Auto-Split on Draw: a member drawn onto an existing beam's
     // midpoint/interior cuts the host at the landing point so the model
@@ -515,7 +517,7 @@ export function PersistentStage(): ReactElement {
           }
         } else {
           const r = slot.getBoundingClientRect();
-          const key = `${r.left.toFixed(1)}|${r.top.toFixed(1)}|${r.width.toFixed(1)}|${r.height.toFixed(1)}`;
+          const key = `${formatFixed(r.left, 1)}|${formatFixed(r.top, 1)}|${formatFixed(r.width, 1)}|${formatFixed(r.height, 1)}`;
           if (lastKey !== key) {
             el.style.visibility = "visible";
             el.style.pointerEvents = "auto";

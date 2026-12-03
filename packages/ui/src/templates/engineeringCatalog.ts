@@ -4,6 +4,8 @@
  * Used across apps/site (gallery), apps/docs (TryInStudio), apps/web (quick-start)
  */
 
+import { STEEL_GRADE_355 } from "../catalogDefaults";
+
 export type Sector =
   | "Building & Framing"
   | "Naval & Lifting"
@@ -192,8 +194,7 @@ export const ENGINEERING_CATALOG: EngineeringModel[] = [
     slug: "pedestrian-bridge",
     title: "Pedestrian Bridge 40 m",
     sector: "Bridges & Frames",
-    description:
-      "Passerelle en arc tirant de 40 m, S355 J2. Fatigue EN 1993-2, charge de foule EN 1991-2 et limite de confort en accélération verticale 0,5 m/s².",
+    description: `Passerelle en arc tirant de 40 m, ${STEEL_GRADE_355} J2. Fatigue EN 1993-2, charge de foule EN 1991-2 et limite de confort en accélération verticale 0,5 m/s².`,
     previewSvg: pedestrianBridgeSvg,
     massKg: 12400,
     primarySection: "CHS 323.9×10 / CHS 168.3×6",

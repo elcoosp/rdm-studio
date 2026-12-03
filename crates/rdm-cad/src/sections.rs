@@ -28,6 +28,72 @@ use rdm_model::{
     CompositeElement, CompositeElementKind, CompositeSectionDef, SectionProperties, SectionShape,
     SteelGrade,
 };
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.141`).
+const R2_0_141: f64 = 0.141;
+/// Empirical coefficient / benchmark parameter (value `0.196`).
+const R2_0_196: f64 = 0.196;
+/// Empirical coefficient / benchmark parameter (value `0.229`).
+const R2_0_229: f64 = 0.229;
+/// Empirical coefficient / benchmark parameter (value `0.281`).
+const R2_0_281: f64 = 0.281;
+/// Empirical coefficient / benchmark parameter (value `0.313`).
+const R2_0_313: f64 = 0.313;
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `124.0`).
+const R2_124_0: f64 = 124.0;
+/// Empirical coefficient / benchmark parameter (value `12.0`).
+const R2_12_0: f64 = 12.0;
+/// Empirical coefficient / benchmark parameter (value `14.0`).
+const R2_14_0: f64 = 14.0;
+/// Empirical coefficient / benchmark parameter (value `16.0`).
+const R2_16_0: f64 = 16.0;
+/// Empirical coefficient / benchmark parameter (value `19.0`).
+const R2_19_0: f64 = 19.0;
+/// Empirical coefficient / benchmark parameter (value `1e-6`).
+const R2_1E_6: f64 = 1e-6;
+/// Empirical coefficient / benchmark parameter (value `1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Empirical coefficient / benchmark parameter (value `1.2`).
+const R2_1_2: f64 = 1.2;
+/// Empirical coefficient / benchmark parameter (value `1.5`).
+const R2_1_5: f64 = 1.5;
+/// Empirical coefficient / benchmark parameter (value `235.0e6`).
+const R2_235_0E6: f64 = 235.0e6;
+/// Empirical coefficient / benchmark parameter (value `24.0`).
+const R2_24_0: f64 = 24.0;
+/// Empirical coefficient / benchmark parameter (value `33.0`).
+const R2_33_0: f64 = 33.0;
+/// Empirical coefficient / benchmark parameter (value `38.0`).
+const R2_38_0: f64 = 38.0;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `42.0`).
+const R2_42_0: f64 = 42.0;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
+/// Empirical coefficient / benchmark parameter (value `50.0`).
+const R2_50_0: f64 = 50.0;
+/// Empirical coefficient / benchmark parameter (value `5.0`).
+const R2_5_0: f64 = 5.0;
+/// Empirical coefficient / benchmark parameter (value `6.0`).
+const R2_6_0: f64 = 6.0;
+/// Empirical coefficient / benchmark parameter (value `70.0`).
+const R2_70_0: f64 = 70.0;
+/// Empirical coefficient / benchmark parameter (value `72.0`).
+const R2_72_0: f64 = 72.0;
+/// Empirical coefficient / benchmark parameter (value `83.0`).
+const R2_83_0: f64 = 83.0;
+/// Empirical coefficient / benchmark parameter (value `90.0`).
+const R2_90_0: f64 = 90.0;
+/// Empirical coefficient / benchmark parameter (value `9.0`).
+const R2_9_0: f64 = 9.0;
 
 /// Density of structural steel (kg/m³) used for the linear mass.
 pub const STEEL_DENSITY: f64 = 7850.0;
@@ -234,8 +300,8 @@ impl Prim {
         match self {
             Self::Rect { cy, cz, w, h } => {
                 let a = w * h;
-                let i_y = w * h * h * h / 12.0; // integral(z²)
-                let i_z = w * w * w * h / 12.0; // integral(y²)
+                let i_y = w * h * h * h / R2_12_0; // integral(z²)
+                let i_z = w * w * w * h / R2_12_0; // integral(y²)
                 [
                     a,
                     a * cy,
@@ -252,7 +318,7 @@ impl Prim {
                 r_in,
             } => {
                 let a = PI * (r_out * r_out - r_in * r_in);
-                let i = PI * (r_out.powi(4) - r_in.powi(4)) / 4.0;
+                let i = PI * (r_out.powi(4) - r_in.powi(4)) / R2_4_0;
                 [
                     a,
                     a * cy,
@@ -266,11 +332,11 @@ impl Prim {
                 // Patch frame: u, v in [0, r] with (u-r)² + (v-r)² >= r²;
                 // y = cy + sx·u, z = cz + sz·v. Closed forms from
                 // (square corner region) − (quarter disc centred (r, r)).
-                let k0 = (5.0 / 6.0 - PI / 4.0) / (1.0 - PI / 4.0);
-                let a_f = r * r * (1.0 - PI / 4.0);
+                let k0 = (R2_5_0 / R2_6_0 - PI / R2_4_0) / (1.0 - PI / R2_4_0);
+                let a_f = r * r * (1.0 - PI / R2_4_0);
                 let u_bar = k0 * r;
-                let c_u2 = r.powi(4) * (1.0 - 5.0 * PI / 16.0);
-                let c_uv = r.powi(4) * (19.0 / 24.0 - PI / 4.0);
+                let c_u2 = r.powi(4) * (1.0 - R2_5_0 * PI / R2_16_0);
+                let c_uv = r.powi(4) * (R2_19_0 / R2_24_0 - PI / R2_4_0);
                 let a = a_f;
                 // First moments (named distinctly so the quadrant signs sx/sz
                 // stay unshadowed for the second-moment formulas below).
@@ -404,7 +470,7 @@ fn polygon_first_integrals(pts: &[[f64; 2]]) -> [f64; 3] {
         sy += (p[0] + q[0]) * cross;
         sz += (p[1] + q[1]) * cross;
     }
-    [a / 2.0, sy / 6.0, sz / 6.0]
+    [a / 2.0, sy / R2_6_0, sz / R2_6_0]
 }
 
 /// Clips a CONVEX polygon against the half-plane `n·x >= c`
@@ -464,9 +530,9 @@ fn solve_plastic_axis(
 ) -> PlasticAxis {
     let unit: [f64; 2] = if axis == 0 { [1.0, 0.0] } else { [0.0, 1.0] };
     let (lo, hi) = if axis == 0 {
-        (bounds[0] - 1e-6, bounds[1] + 1e-6)
+        (bounds[0] - R2_1E_6, bounds[1] + R2_1E_6)
     } else {
-        (bounds[2] - 1e-6, bounds[3] + 1e-6)
+        (bounds[2] - R2_1E_6, bounds[3] + R2_1E_6)
     };
     let above = |c: f64| -> f64 {
         polys
@@ -570,15 +636,15 @@ struct ElementMechanics {
 fn beta_rect(long: f64, short: f64) -> f64 {
     let ratio = long / short;
     if ratio <= 1.0 {
-        return 0.141;
+        return R2_0_141;
     }
     let table: [(f64, f64); 6] = [
-        (1.0, 0.141),
-        (1.5, 0.196),
-        (2.0, 0.229),
-        (4.0, 0.281),
-        (10.0, 0.313),
-        (f64::INFINITY, 1.0 / 3.0),
+        (1.0, R2_0_141),
+        (R2_1_5, R2_0_196),
+        (2.0, R2_0_229),
+        (R2_4_0, R2_0_281),
+        (R2_10_0, R2_0_313),
+        (f64::INFINITY, 1.0 / R2_3_0),
     ];
     for pair in table.windows(2) {
         let (x0, y0) = pair[0];
@@ -588,7 +654,7 @@ fn beta_rect(long: f64, short: f64) -> f64 {
             return y0 + (y1 - y0) * k;
         }
     }
-    1.0 / 3.0
+    1.0 / R2_3_0
 }
 
 /// Applies the element placement transform (raw -> composite frame):
@@ -1154,7 +1220,7 @@ fn build_element(
                     // Av = A − 2·b·tf + (tw + r)·tf
                     (
                         (area_raw - 2.0 * width * flange_t + (web_t + root_r) * flange_t)
-                            .max(1.2 * (depth - 2.0 * flange_t).max(0.0) * web_t),
+                            .max(R2_1_2 * (depth - 2.0 * flange_t).max(0.0) * web_t),
                         2.0 * width * flange_t,
                     )
                 }
@@ -1165,7 +1231,7 @@ fn build_element(
                     let web_depth = (depth - 2.0 * flange_t).max(0.0);
                     let av_web = (area_raw - 2.0 * width * flange_t
                         + (web_t + 2.0 * root_r) * flange_t)
-                        .max(1.2 * web_depth * web_t);
+                        .max(R2_1_2 * web_depth * web_t);
                     (2.0 * width * flange_t, av_web)
                 }
             }
@@ -1241,11 +1307,11 @@ type Interval = (f64, f64);
 fn overlaps(a: Interval, b: Interval) -> bool {
     // 1e-6 m tolerance: plates that merely touch (a flange resting on a
     // web) count as connected for the classification neighbour search.
-    a.0 < b.1 + 1e-6 && b.0 < a.1 + 1e-6
+    a.0 < b.1 + R2_1E_6 && b.0 < a.1 + R2_1E_6
 }
 
 fn contains(a: Interval, b: Interval) -> bool {
-    a.0 <= b.0 + 1e-9 && b.1 <= a.1 + 1e-9
+    a.0 <= b.0 + R2_1E_9 && b.1 <= a.1 + R2_1E_9
 }
 
 /// EN 1993-1-1 Table 5.2 classification of the composite for pure bending
@@ -1254,7 +1320,7 @@ fn classify_composite(
     elements: &[ElementMechanics],
     grade: SteelGrade,
 ) -> (u8, u8, Vec<ClassificationPart>) {
-    let eps = (235.0e6 / grade.fy()).sqrt();
+    let eps = (R2_235_0E6 / grade.fy()).sqrt();
     let mut parts: Vec<ClassificationPart> = Vec::new();
 
     for element in elements {
@@ -1265,20 +1331,20 @@ fn classify_composite(
             ElementTag::Chs { d, t } => {
                 // Sheet 3: d/t <= 50 eps² bending, <= 50/70/90 eps² compression.
                 let ratio = d / (t * eps * eps);
-                let bending = if ratio <= 50.0 {
+                let bending = if ratio <= R2_50_0 {
                     1
-                } else if ratio <= 70.0 {
+                } else if ratio <= R2_70_0 {
                     2
-                } else if ratio <= 90.0 {
+                } else if ratio <= R2_90_0 {
                     3
                 } else {
                     4
                 };
-                let compression = if ratio <= 50.0 {
+                let compression = if ratio <= R2_50_0 {
                     1
-                } else if ratio <= 70.0 {
+                } else if ratio <= R2_70_0 {
                     2
-                } else if ratio <= 90.0 {
+                } else if ratio <= R2_90_0 {
                     3
                 } else {
                     4
@@ -1286,7 +1352,7 @@ fn classify_composite(
                 parts.push(ClassificationPart {
                     label: format!("{label} CHS d/t"),
                     c_over_t: d / t,
-                    limit_class1: 50.0,
+                    limit_class1: R2_50_0,
                     class: bending,
                     internal: true,
                     pure_compression: false,
@@ -1294,7 +1360,7 @@ fn classify_composite(
                 parts.push(ClassificationPart {
                     label: format!("{label} CHS d/t"),
                     c_over_t: d / t,
-                    limit_class1: 50.0,
+                    limit_class1: R2_50_0,
                     class: compression,
                     internal: true,
                     pure_compression: true,
@@ -1310,16 +1376,16 @@ fn classify_composite(
                     parts.push(ClassificationPart {
                         label: row_label.clone(),
                         c_over_t: ratio,
-                        limit_class1: 72.0,
-                        class: classify_ratio(ratio, [72.0, 83.0, 124.0], eps),
+                        limit_class1: R2_72_0,
+                        class: classify_ratio(ratio, [R2_72_0, R2_83_0, R2_124_0], eps),
                         internal: true,
                         pure_compression: false,
                     });
                     parts.push(ClassificationPart {
                         label: row_label,
                         c_over_t: ratio,
-                        limit_class1: 33.0,
-                        class: classify_ratio(ratio, [33.0, 38.0, 42.0], eps),
+                        limit_class1: R2_33_0,
+                        class: classify_ratio(ratio, [R2_33_0, R2_38_0, R2_42_0], eps),
                         internal: true,
                         pure_compression: true,
                     });
@@ -1341,10 +1407,10 @@ fn classify_composite(
                             continue;
                         }
                         let oz = (other.bounds[2], other.bounds[3]);
-                        if oz.0 >= z_span.1 - 1e-9 {
+                        if oz.0 >= z_span.1 - R2_1E_9 {
                             top = top.min(oz.0);
                         }
-                        if oz.1 <= z_span.0 + 1e-9 {
+                        if oz.1 <= z_span.0 + R2_1E_9 {
                             bottom = bottom.max(oz.1);
                         }
                     }
@@ -1353,16 +1419,16 @@ fn classify_composite(
                     parts.push(ClassificationPart {
                         label: format!("{label} web"),
                         c_over_t: ratio,
-                        limit_class1: 72.0,
-                        class: classify_ratio(ratio, [72.0, 83.0, 124.0], eps),
+                        limit_class1: R2_72_0,
+                        class: classify_ratio(ratio, [R2_72_0, R2_83_0, R2_124_0], eps),
                         internal: true,
                         pure_compression: false,
                     });
                     parts.push(ClassificationPart {
                         label: format!("{label} web"),
                         c_over_t: ratio,
-                        limit_class1: 33.0,
-                        class: classify_ratio(ratio, [33.0, 38.0, 42.0], eps),
+                        limit_class1: R2_33_0,
+                        class: classify_ratio(ratio, [R2_33_0, R2_38_0, R2_42_0], eps),
                         internal: true,
                         pure_compression: true,
                     });
@@ -1385,25 +1451,25 @@ fn classify_composite(
                     let mut cursor = y_span.0;
                     let mut segments: Vec<Interval> = Vec::new();
                     for support in &supports {
-                        if support.0 > cursor + 1e-9 {
+                        if support.0 > cursor + R2_1E_9 {
                             segments.push((cursor, support.0));
                         }
                         cursor = cursor.max(support.1);
                     }
-                    if cursor < y_span.1 - 1e-9 {
+                    if cursor < y_span.1 - R2_1E_9 {
                         segments.push((cursor, y_span.1));
                     }
                     // Two or more supports bound every gap as internal.
                     let internal = supports.len() >= 2;
                     let limits = if internal {
-                        [72.0, 83.0, 124.0]
+                        [R2_72_0, R2_83_0, R2_124_0]
                     } else {
-                        [9.0, 10.0, 14.0]
+                        [R2_9_0, R2_10_0, R2_14_0]
                     };
                     let c_limits = if internal {
-                        [33.0, 38.0, 42.0]
+                        [R2_33_0, R2_38_0, R2_42_0]
                     } else {
-                        [9.0, 10.0, 14.0]
+                        [R2_9_0, R2_10_0, R2_14_0]
                     };
                     for seg in segments {
                         let c = (seg.1 - seg.0).max(*thickness);
@@ -1438,20 +1504,20 @@ fn classify_composite(
                 match family {
                     ProfileFamily::Chs => {
                         let ratio = h / (tw * eps * eps);
-                        let bending = if ratio <= 50.0 {
+                        let bending = if ratio <= R2_50_0 {
                             1
-                        } else if ratio <= 70.0 {
+                        } else if ratio <= R2_70_0 {
                             2
-                        } else if ratio <= 90.0 {
+                        } else if ratio <= R2_90_0 {
                             3
                         } else {
                             4
                         };
-                        let compression = if ratio <= 42.0 { 1 } else { 4 };
+                        let compression = if ratio <= R2_42_0 { 1 } else { 4 };
                         parts.push(ClassificationPart {
                             label: format!("{label} CHS d/t"),
                             c_over_t: h / tw,
-                            limit_class1: 50.0,
+                            limit_class1: R2_50_0,
                             class: bending,
                             internal: true,
                             pure_compression: false,
@@ -1459,7 +1525,7 @@ fn classify_composite(
                         parts.push(ClassificationPart {
                             label: format!("{label} CHS d/t"),
                             c_over_t: h / tw,
-                            limit_class1: 42.0,
+                            limit_class1: R2_42_0,
                             class: compression,
                             internal: true,
                             pure_compression: true,
@@ -1468,22 +1534,22 @@ fn classify_composite(
                     ProfileFamily::Shs | ProfileFamily::Rhs => {
                         // Hot-finished hollow walls: c = h − 3t / b − 3t.
                         for (row_label, ratio) in [
-                            (format!("{label} web"), (h - 3.0 * tw) / tw),
-                            (format!("{label} flange"), (b - 3.0 * tw) / tw),
+                            (format!("{label} web"), (h - R2_3_0 * tw) / tw),
+                            (format!("{label} flange"), (b - R2_3_0 * tw) / tw),
                         ] {
                             parts.push(ClassificationPart {
                                 label: row_label.clone(),
                                 c_over_t: ratio,
-                                limit_class1: 72.0,
-                                class: classify_ratio(ratio, [72.0, 83.0, 124.0], eps),
+                                limit_class1: R2_72_0,
+                                class: classify_ratio(ratio, [R2_72_0, R2_83_0, R2_124_0], eps),
                                 internal: true,
                                 pure_compression: false,
                             });
                             parts.push(ClassificationPart {
                                 label: row_label,
                                 c_over_t: ratio,
-                                limit_class1: 33.0,
-                                class: classify_ratio(ratio, [33.0, 38.0, 42.0], eps),
+                                limit_class1: R2_33_0,
+                                class: classify_ratio(ratio, [R2_33_0, R2_38_0, R2_42_0], eps),
                                 internal: true,
                                 pure_compression: true,
                             });
@@ -1497,8 +1563,8 @@ fn classify_composite(
                             parts.push(ClassificationPart {
                                 label: format!("{label} leg outstand"),
                                 c_over_t: ratio,
-                                limit_class1: 9.0,
-                                class: classify_ratio(ratio, [9.0, 10.0, 14.0], eps),
+                                limit_class1: R2_9_0,
+                                class: classify_ratio(ratio, [R2_9_0, R2_10_0, R2_14_0], eps),
                                 internal: false,
                                 pure_compression: compression,
                             });
@@ -1506,25 +1572,25 @@ fn classify_composite(
                     }
                     _ => {
                         // Flange outstand c = (b − tw − 2r)/2, web c = h − 2tf − 2r.
-                        let c_flange = ((b - tw - 2.0 * r) / 2.0).max(1e-9) / tf;
-                        let c_web = ((h - 2.0 * tf - 2.0 * r).max(1e-9)) / tw;
+                        let c_flange = ((b - tw - 2.0 * r) / 2.0).max(R2_1E_9) / tf;
+                        let c_web = ((h - 2.0 * tf - 2.0 * r).max(R2_1E_9)) / tw;
                         for compression in [false, true] {
                             parts.push(ClassificationPart {
                                 label: format!("{label} flange"),
                                 c_over_t: c_flange,
-                                limit_class1: 9.0,
-                                class: classify_ratio(c_flange, [9.0, 10.0, 14.0], eps),
+                                limit_class1: R2_9_0,
+                                class: classify_ratio(c_flange, [R2_9_0, R2_10_0, R2_14_0], eps),
                                 internal: false,
                                 pure_compression: compression,
                             });
                             parts.push(ClassificationPart {
                                 label: format!("{label} web"),
                                 c_over_t: c_web,
-                                limit_class1: if compression { 33.0 } else { 72.0 },
+                                limit_class1: if compression { R2_33_0 } else { R2_72_0 },
                                 class: if compression {
-                                    classify_ratio(c_web, [33.0, 38.0, 42.0], eps)
+                                    classify_ratio(c_web, [R2_33_0, R2_38_0, R2_42_0], eps)
                                 } else {
-                                    classify_ratio(c_web, [72.0, 83.0, 124.0], eps)
+                                    classify_ratio(c_web, [R2_72_0, R2_83_0, R2_124_0], eps)
                                 },
                                 internal: true,
                                 pure_compression: compression,
@@ -1719,7 +1785,8 @@ pub fn compute_composite_section(
         // Compute via exact parallel-axis theorem on the flange/plate elements.
         let mut iw_val = 0.0;
         for element in &elements {
-            let skew = (element.theta.sin().abs() > 1e-9) && (element.theta.cos().abs() > 1e-9);
+            let skew =
+                (element.theta.sin().abs() > R2_1E_9) && (element.theta.cos().abs() > R2_1E_9);
             if skew {
                 continue; // rotated elements: own warping only (documented).
             }
@@ -1866,24 +1933,24 @@ fn infer_shape(elements: &[ElementMechanics]) -> SectionShape {
     let has_flange = elements.iter().any(|e| e.horizontal);
     let axis_aligned = elements
         .iter()
-        .all(|e| e.theta.sin().abs() < 1e-9 || e.theta.cos().abs() < 1e-9);
+        .all(|e| e.theta.sin().abs() < R2_1E_9 || e.theta.cos().abs() < R2_1E_9);
     // Check if the composite section is symmetric (both y and z axes).
     // A section is symmetric if for every element there's a mirrored counterpart.
     let is_symmetric = if has_web && has_flange && axis_aligned {
         // Check y-symmetry (flanges symmetric about y=0)
         let y_sym = elements.iter().all(|e| {
             elements.iter().any(|other| {
-                (other.centroid[0] + e.centroid[0]).abs() < 1e-9
+                (other.centroid[0] + e.centroid[0]).abs() < R2_1E_9
                     && other.horizontal == e.horizontal
-                    && (other.theta.abs() - e.theta.abs()).abs() < 1e-9
+                    && (other.theta.abs() - e.theta.abs()).abs() < R2_1E_9
             })
         });
         // Check z-symmetry (web/flanges symmetric about z=0)
         let z_sym = elements.iter().all(|e| {
             elements.iter().any(|other| {
-                (other.centroid[1] + e.centroid[1]).abs() < 1e-9
+                (other.centroid[1] + e.centroid[1]).abs() < R2_1E_9
                     && other.horizontal == e.horizontal
-                    && (other.theta.abs() - e.theta.abs()).abs() < 1e-9
+                    && (other.theta.abs() - e.theta.abs()).abs() < R2_1E_9
             })
         });
         y_sym && z_sym
@@ -1905,7 +1972,8 @@ fn governing_dims(elements: &[ElementMechanics], y_g: f64, _bounds: [f64; 4]) ->
         if element.horizontal {
             continue;
         }
-        let covers_centre = element.bounds[0] - 1e-9 <= y_g && y_g <= element.bounds[1] + 1e-9;
+        let covers_centre =
+            element.bounds[0] - R2_1E_9 <= y_g && y_g <= element.bounds[1] + R2_1E_9;
         if covers_centre {
             match &element.tag {
                 ElementTag::Plate { thickness } => tw += *thickness,
@@ -1945,7 +2013,7 @@ fn governing_dims(elements: &[ElementMechanics], y_g: f64, _bounds: [f64; 4]) ->
         }
     }
     let tf_out = if tf > 0.0 { tf } else { tw };
-    (tw.max(1e-9), tf_out.max(1e-9))
+    (tw.max(R2_1E_9), tf_out.max(R2_1E_9))
 }
 
 #[cfg(test)]

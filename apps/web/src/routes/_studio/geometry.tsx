@@ -68,6 +68,12 @@ import {
 } from "@/components/StudioM12Panels";
 import { compactModel } from "@/modeling/modelCleanup";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import {
+  STEEL_GRADE_235,
+  STEEL_GRADE_235JR,
+  STEEL_GRADE_355,
+  STEEL_GRADE_355J2,
+} from "@/lib/catalogDefaults";
 
 export const Route = createFileRoute("/_studio/geometry")({
   staticData: {
@@ -114,7 +120,7 @@ function GeometryPage() {
   // a person examining (or re-linking) a specific pair.
   const userN1 = useRef(false);
   const userN2 = useRef(false);
-  const [material, setMaterial] = useState("S235JR");
+  const [material, setMaterial] = useState(STEEL_GRADE_235JR);
   const [cadError, setCadError] = useState<string | null>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [cadOpen, setCadOpen] = useState(false);
@@ -578,16 +584,16 @@ function GeometryPage() {
               </span>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="S235JR">
+              <SelectItem value={STEEL_GRADE_235JR}>
                 <span className="flex items-center gap-1.5">
                   <SteelJointIcon size={16} />
-                  Acier S235JR
+                  Acier {STEEL_GRADE_235JR}
                 </span>
               </SelectItem>
-              <SelectItem value="S355J2">
+              <SelectItem value={STEEL_GRADE_355J2}>
                 <span className="flex items-center gap-1.5">
                   <SteelJointIcon size={16} />
-                  Acier S355J2
+                  Acier {STEEL_GRADE_355J2}
                 </span>
               </SelectItem>
               <SelectItem value="304L">
@@ -1036,11 +1042,11 @@ function GeometryPage() {
                     <SelectItem value="C30/37">
                       <span className="flex items-center gap-1.5">Béton C30/37</span>
                     </SelectItem>
-                    <SelectItem value="S235">
-                      <span className="flex items-center gap-1.5">Acier S235</span>
+                    <SelectItem value={STEEL_GRADE_235}>
+                      <span className="flex items-center gap-1.5">Acier {STEEL_GRADE_235}</span>
                     </SelectItem>
-                    <SelectItem value="S355">
-                      <span className="flex items-center gap-1.5">Acier S355</span>
+                    <SelectItem value={STEEL_GRADE_355}>
+                      <span className="flex items-center gap-1.5">Acier {STEEL_GRADE_355}</span>
                     </SelectItem>
                   </SelectContent>
                 </SelectRoot>

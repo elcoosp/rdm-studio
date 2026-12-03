@@ -53,3 +53,14 @@ export function formatMpa(pa: number, digits = 1): string {
 export function formatRatio(ratio: number): string {
   return formatNumber(ratio, 2, "en-US");
 }
+
+/** Generic fixed-point formatting for non-SI display values (SVG coords,
+ *  aspect ratios, timing, mesh-quality metrics, cache keys). Routes raw
+ *  fixed-point formatting through the shared `formatNumber` so all numeric
+ *  formatting in `apps/web` is owned by `lib/units.ts` (AGENTS.md §2.1;
+ *  M22-audit R4 deterministic dot decimal). Returns `—` for non-finite
+ *  values (NaN / ±Infinity / null / undefined), matching the prior
+ *  finite-guard contract. */
+export function formatFixed(value: number, digits = 2): string {
+  return formatNumber(value, digits, "en-US");
+}

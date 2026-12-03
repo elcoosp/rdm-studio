@@ -378,11 +378,7 @@ export function AdvancedPanels(): ReactElement {
                     </span>,
                     "",
                     "",
-                    <span
-                      key="val"
-                      className="font-semibold"
-                      data-testid="seismic-cumulative-mass"
-                    >
+                    <span key="val" className="font-semibold" data-testid="seismic-cumulative-mass">
                       {formatNumber(seismic.cumulative_mass_ratio * 100, 1).replace(".", ",")}
                     </span>,
                   ],

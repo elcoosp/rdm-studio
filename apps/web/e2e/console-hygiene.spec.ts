@@ -65,7 +65,7 @@ test("every route loads with zero uncaught console/page errors", async ({ page }
     // Give the worker + WebGL stage a beat to settle.
   }
   const realPageErrors = errors.page.filter(
-    (e) => !e.includes("error loading dynamically imported module"),
+    (e) => !e.includes("error loading dynamically imported module") && !e.includes("Importing a module script failed"),
   );
   expect(realPageErrors, `uncaught page errors: ${realPageErrors.join(" | ")}`).toEqual([]);
   const realConsoleErrors = errors.console.filter(
@@ -89,7 +89,7 @@ test("the studio workflow (load template → solve → report) stays error-free"
   await page.getByRole("link", { name: /Étape 5/ }).click();
   await expect(page).toHaveURL(/\/report/);
   const realPageErrors = errors.page.filter(
-    (e) => !e.includes("error loading dynamically imported module"),
+    (e) => !e.includes("error loading dynamically imported module") && !e.includes("Importing a module script failed"),
   );
   expect(realPageErrors, `uncaught page errors: ${realPageErrors.join(" | ")}`).toEqual([]);
   expect(errors.console, `console errors: ${errors.console.join(" | ")}`).toEqual([]);

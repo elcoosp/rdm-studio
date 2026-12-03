@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Lock } from "lucide-react";
+import { STEEL_GRADE_235, STEEL_GRADE_460 } from "@/lib/catalogDefaults";
 import {
   ContinuousBeamIcon,
   ConcreteBeamIcon,
@@ -241,10 +242,10 @@ function buildBento(): BentoCard[] {
       metric: "EC2 · EC5 · EC8 · EC9",
       metricLabel: t`multi-matériaux`,
       title: t`Acier, inox, alu, bois, béton, boulons, feu`,
-      body: t`Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2).`,
+      body: t`Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, ${STEEL_GRADE_235}–${STEEL_GRADE_460}, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2).`,
       illustration: "/illustrations/bento-multimaterial.png",
       tags: [
-        t`Acier S235–S460`,
+        t`Acier ${STEEL_GRADE_235}–${STEEL_GRADE_460}`,
         t`Inox 304L`,
         t`Alu EN 1999`,
         t`Bois GL24h`,

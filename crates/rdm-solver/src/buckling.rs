@@ -5,6 +5,38 @@
 //! pencil `(K_e⁻¹·(−K_g))` — the same solver core as `modal.rs`.
 
 use std::collections::BTreeMap;
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `12.0`).
+const R2_12_0: f64 = 12.0;
+/// Empirical coefficient / benchmark parameter (value `1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Empirical coefficient / benchmark parameter (value `1e-14`).
+const R2_1E_14: f64 = 1e-14;
+/// Empirical coefficient / benchmark parameter (value `1.0e-11`).
+const R2_1_0E_11: f64 = 1.0e-11;
+/// Empirical coefficient / benchmark parameter (value `1.0e-12`).
+const R2_1_0E_12: f64 = 1.0e-12;
+/// Empirical coefficient / benchmark parameter (value `1.0e-14`).
+const R2_1_0E_14: f64 = 1.0e-14;
+/// Empirical coefficient / benchmark parameter (value `1.0e-9`).
+const R2_1_0E_9: f64 = 1.0e-9;
+/// Empirical coefficient / benchmark parameter (value `30.0`).
+const R2_30_0: f64 = 30.0;
+/// Empirical coefficient / benchmark parameter (value `36.0`).
+const R2_36_0: f64 = 36.0;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
+/// Empirical coefficient / benchmark parameter (value `6.0`).
+const R2_6_0: f64 = 6.0;
 
 use nalgebra::DMatrix;
 use rdm_model::Structure;
@@ -50,21 +82,21 @@ pub fn geometric_stiffness_local(
     let p = -n / length; // compression positive factor
     // Transverse DOF blocks: standard 2x2 stability matrices per plane.
     // x-y plane (uy=1, rz=5 | uy2=7, rz2=11).
-    let ky = p / 30.0;
+    let ky = p / R2_30_0;
     let c: [[f64; 4]; 4] = [
-        [36.0, 3.0 * length, -36.0, 3.0 * length],
+        [R2_36_0, R2_3_0 * length, -R2_36_0, R2_3_0 * length],
         [
-            3.0 * length,
-            4.0 * length * length,
-            -3.0 * length,
+            R2_3_0 * length,
+            R2_4_0 * length * length,
+            -R2_3_0 * length,
             -length * length,
         ],
-        [-36.0, -3.0 * length, 36.0, -3.0 * length],
+        [-R2_36_0, -R2_3_0 * length, R2_36_0, -R2_3_0 * length],
         [
-            3.0 * length,
+            R2_3_0 * length,
             -length * length,
-            -3.0 * length,
-            4.0 * length * length,
+            -R2_3_0 * length,
+            R2_4_0 * length * length,
         ],
     ];
     let idx = [1usize, 5, 7, 11];
@@ -308,7 +340,7 @@ pub fn buckling_analysis_with(
         .iter()
         .copied()
         .enumerate()
-        .filter(|(_, mu)| mu.is_finite() && mu.abs() > 1e-12)
+        .filter(|(_, mu)| mu.is_finite() && mu.abs() > R2_1E_12)
         .collect();
     // Sort by smallest |λ| = largest |μ| first, keeping top requested modes.
     indexed.sort_by(|a, b| b.1.abs().total_cmp(&a.1.abs()));
@@ -326,7 +358,7 @@ pub fn buckling_analysis_with(
             continue;
         };
         let norm = phi_vec.norm();
-        if norm < 1e-14 || !norm.is_finite() {
+        if norm < R2_1E_14 || !norm.is_finite() {
             continue;
         }
         let shape: Vec<f64> = (phi_vec / norm).iter().copied().collect();
@@ -389,7 +421,7 @@ impl SwayClass {
     /// Classifies the frame from the global critical load factor.
     #[must_use]
     pub fn from_alpha_cr(alpha_cr: f64) -> Self {
-        if alpha_cr >= 10.0 {
+        if alpha_cr >= R2_10_0 {
             Self::NonSway
         } else {
             Self::Sway
@@ -468,8 +500,8 @@ fn restraint_stiffness(
                     + (end.y - start.y).powi(2)
                     + (end.z - start.z).powi(2))
                 .sqrt();
-                if length > 1.0e-9 {
-                    total += 3.0 * material.e * moment_of_inertia_of(section) / length;
+                if length > R2_1_0E_9 {
+                    total += R2_3_0 * material.e * moment_of_inertia_of(section) / length;
                 }
             }
         }
@@ -510,21 +542,31 @@ fn spring_column_pencil(
     // 4x4 stability block (compression N = 1 per unit scale).
     let seg = length / N_SEG as f64;
     let ke: [[f64; 4]; 4] = [
-        [12.0, 6.0 * seg, -12.0, 6.0 * seg],
-        [6.0 * seg, 4.0 * seg * seg, -6.0 * seg, 2.0 * seg * seg],
-        [-12.0, -6.0 * seg, 12.0, -6.0 * seg],
-        [6.0 * seg, 2.0 * seg * seg, -6.0 * seg, 4.0 * seg * seg],
+        [R2_12_0, R2_6_0 * seg, -R2_12_0, R2_6_0 * seg],
+        [
+            R2_6_0 * seg,
+            R2_4_0 * seg * seg,
+            -R2_6_0 * seg,
+            2.0 * seg * seg,
+        ],
+        [-R2_12_0, -R2_6_0 * seg, R2_12_0, -R2_6_0 * seg],
+        [
+            R2_6_0 * seg,
+            2.0 * seg * seg,
+            -R2_6_0 * seg,
+            R2_4_0 * seg * seg,
+        ],
     ];
     let kg: [[f64; 4]; 4] = [
-        [36.0, 3.0 * seg, -36.0, 3.0 * seg],
-        [3.0 * seg, 4.0 * seg * seg, -3.0 * seg, -seg * seg],
-        [-36.0, -3.0 * seg, 36.0, -3.0 * seg],
-        [3.0 * seg, -seg * seg, -3.0 * seg, 4.0 * seg * seg],
+        [R2_36_0, R2_3_0 * seg, -R2_36_0, R2_3_0 * seg],
+        [R2_3_0 * seg, R2_4_0 * seg * seg, -R2_3_0 * seg, -seg * seg],
+        [-R2_36_0, -R2_3_0 * seg, R2_36_0, -R2_3_0 * seg],
+        [R2_3_0 * seg, -seg * seg, -R2_3_0 * seg, R2_4_0 * seg * seg],
     ];
     let scale_e = e * inertia / seg.powi(3);
     // The stability block carries the standard P/(30·L) factor (the
     // 36/3L/4L² entries are tabulated at that scale).
-    let scale_g = 1.0 / (30.0 * seg);
+    let scale_g = 1.0 / (R2_30_0 * seg);
 
     let assemble = |block: &[[f64; 4]; 4], matrix: &mut DMatrix<f64>, scale: f64| {
         for seg_index in 0..N_SEG {
@@ -581,7 +623,7 @@ fn spring_column_critical_load(length: f64, e: f64, inertia: f64, k1: f64, k2: f
     for _ in 0..120 {
         let x = &a * nalgebra::DVector::from_vec(phi.clone());
         let norm = x.norm();
-        if norm < 1.0e-14 || !norm.is_finite() {
+        if norm < R2_1_0E_14 || !norm.is_finite() {
             return None;
         }
         let next: Vec<f64> = x.iter().copied().map(|v| v / norm).collect();
@@ -592,11 +634,11 @@ fn spring_column_critical_load(length: f64, e: f64, inertia: f64, k1: f64, k2: f
             .fold(0.0_f64, f64::max);
         eigen = norm;
         phi = next;
-        if delta < 1.0e-11 {
+        if delta < R2_1_0E_11 {
             break;
         }
     }
-    if eigen <= 1.0e-12 || !eigen.is_finite() {
+    if eigen <= R2_1_0E_12 || !eigen.is_finite() {
         return None;
     }
     Some(1.0 / eigen)

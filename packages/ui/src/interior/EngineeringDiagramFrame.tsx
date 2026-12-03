@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useId,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useId, type ReactElement, type ReactNode } from "react";
 
 import { cn } from "../lib/cn";
 
@@ -70,9 +64,7 @@ export function EngineeringDiagramFrame({
           </marker>
           {defs}
         </defs>
-        <DiagramMarkerContext.Provider value={markerId}>
-          {children}
-        </DiagramMarkerContext.Provider>
+        <DiagramMarkerContext.Provider value={markerId}>{children}</DiagramMarkerContext.Provider>
       </svg>
       {caption !== undefined ? (
         <figcaption className="font-data mt-1 flex flex-wrap items-center justify-between gap-2 text-[12px] font-medium text-ink-primary">

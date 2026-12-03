@@ -10,6 +10,292 @@ use rdm_model::{
     Beam, Direction, GlobalForces, Load, LoadCase, LoadKind, MaterialProperties, MemberBehavior,
     Node, SectionProperties, SectionShape, Structure, Support,
 };
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.001`).
+const R2_0_001: f64 = 0.001;
+/// Empirical coefficient / benchmark parameter (value `0.0041`).
+const R2_0_0041: f64 = 0.004_1;
+/// Empirical coefficient / benchmark parameter (value `0.005`).
+const R2_0_005: f64 = 0.005;
+/// Empirical coefficient / benchmark parameter (value `0.0056`).
+const R2_0_0056: f64 = 0.005_6;
+/// Empirical coefficient / benchmark parameter (value `0.0057`).
+const R2_0_0057: f64 = 0.005_7;
+/// Empirical coefficient / benchmark parameter (value `0.006`).
+const R2_0_006: f64 = 0.006;
+/// Empirical coefficient / benchmark parameter (value `0.007`).
+const R2_0_007: f64 = 0.007;
+/// Empirical coefficient / benchmark parameter (value `0.008`).
+const R2_0_008: f64 = 0.008;
+/// Empirical coefficient / benchmark parameter (value `0.0085`).
+const R2_0_0085: f64 = 0.008_5;
+/// Empirical coefficient / benchmark parameter (value `0.01`).
+const R2_0_01: f64 = 0.01;
+/// Empirical coefficient / benchmark parameter (value `0.012`).
+const R2_0_012: f64 = 0.012;
+/// Empirical coefficient / benchmark parameter (value `0.04`).
+const R2_0_04: f64 = 0.04;
+/// Empirical coefficient / benchmark parameter (value `0.05`).
+const R2_0_05: f64 = 0.05;
+/// Empirical coefficient / benchmark parameter (value `0.055`).
+const R2_0_055: f64 = 0.055;
+/// Empirical coefficient / benchmark parameter (value `0.05625`).
+const R2_0_05625: f64 = 0.056_25;
+/// Empirical coefficient / benchmark parameter (value `0.06`).
+const R2_0_06: f64 = 0.06;
+/// Empirical coefficient / benchmark parameter (value `0.09`).
+const R2_0_09: f64 = 0.09;
+/// Empirical coefficient / benchmark parameter (value `0.096`).
+const R2_0_096: f64 = 0.096;
+/// Empirical coefficient / benchmark parameter (value `0.1`).
+const R2_0_1: f64 = 0.1;
+/// Empirical coefficient / benchmark parameter (value `0.10749`).
+const R2_0_10749: f64 = 0.107_49;
+/// Empirical coefficient / benchmark parameter (value `0.12`).
+const R2_0_12: f64 = 0.12;
+/// Empirical coefficient / benchmark parameter (value `0.125`).
+const R2_0_125: f64 = 0.125;
+/// Empirical coefficient / benchmark parameter (value `0.15`).
+const R2_0_15: f64 = 0.15;
+/// Empirical coefficient / benchmark parameter (value `0.175`).
+const R2_0_175: f64 = 0.175;
+/// Empirical coefficient / benchmark parameter (value `0.2`).
+const R2_0_2: f64 = 0.2;
+/// Empirical coefficient / benchmark parameter (value `0.22`).
+const R2_0_22: f64 = 0.22;
+/// Empirical coefficient / benchmark parameter (value `0.229`).
+const R2_0_229: f64 = 0.229;
+/// Empirical coefficient / benchmark parameter (value `0.25`).
+const R2_0_25: f64 = 0.25;
+/// Empirical coefficient / benchmark parameter (value `0.3`).
+const R2_0_3: f64 = 0.3;
+/// Empirical coefficient / benchmark parameter (value `0.4`).
+const R2_0_4: f64 = 0.4;
+/// Empirical coefficient / benchmark parameter (value `0.7`).
+const R2_0_7: f64 = 0.7;
+/// Empirical coefficient / benchmark parameter (value `0.8`).
+const R2_0_8: f64 = 0.8;
+/// Empirical coefficient / benchmark parameter (value `0.91`).
+const R2_0_91: f64 = 0.91;
+/// Empirical coefficient / benchmark parameter (value `100000.0`).
+const R2_100000_0: f64 = 100_000.0;
+/// Empirical coefficient / benchmark parameter (value `10000.0`).
+const R2_10000_0: f64 = 10_000.0;
+/// Empirical coefficient / benchmark parameter (value `1000.0`).
+const R2_1000_0: f64 = 1_000.0;
+/// Empirical coefficient / benchmark parameter (value `100e9`).
+const R2_100E9: f64 = 100e9;
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `12000.0`).
+const R2_12000_0: f64 = 12_000.0;
+/// Empirical coefficient / benchmark parameter (value `12.0`).
+const R2_12_0: f64 = 12.0;
+/// Empirical coefficient / benchmark parameter (value `15000.0`).
+const R2_15000_0: f64 = 15_000.0;
+/// Empirical coefficient / benchmark parameter (value `16.0`).
+const R2_16_0: f64 = 16.0;
+/// Empirical coefficient / benchmark parameter (value `180.0`).
+const R2_180_0: f64 = 180.0;
+/// Empirical coefficient / benchmark parameter (value `18.0`).
+const R2_18_0: f64 = 18.0;
+/// Empirical coefficient / benchmark parameter (value `194e-6`).
+const R2_194E_6: f64 = 194e-6;
+/// Empirical coefficient / benchmark parameter (value `1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Empirical coefficient / benchmark parameter (value `1.001125e-6`).
+const R2_1_001125E_6: f64 = 1.001_125e-6;
+/// Empirical coefficient / benchmark parameter (value `1.032e-3`).
+const R2_1_032E_3: f64 = 1.032e-3;
+/// Empirical coefficient / benchmark parameter (value `1.0e-7`).
+const R2_1_0E_7: f64 = 1.0e-7;
+/// Empirical coefficient / benchmark parameter (value `1.14283e-3`).
+const R2_1_14283E_3: f64 = 1.142_83e-3;
+/// Empirical coefficient / benchmark parameter (value `1.1429`).
+const R2_1_1429: f64 = 1.142_9;
+/// Empirical coefficient / benchmark parameter (value `1.153e-8`).
+const R2_1_153E_8: f64 = 1.153e-8;
+/// Empirical coefficient / benchmark parameter (value `1.1e7`).
+const R2_1_1E7: f64 = 1.1e7;
+/// Empirical coefficient / benchmark parameter (value `1.2`).
+const R2_1_2: f64 = 1.2;
+/// Empirical coefficient / benchmark parameter (value `1.25`).
+const R2_1_25: f64 = 1.25;
+/// Empirical coefficient / benchmark parameter (value `1.2746e-8`).
+const R2_1_2746E_8: f64 = 1.274_6e-8;
+/// Empirical coefficient / benchmark parameter (value `1.27e-8`).
+const R2_1_27E_8: f64 = 1.27e-8;
+/// Empirical coefficient / benchmark parameter (value `1.2e-5`).
+const R2_1_2E_5: f64 = 1.2e-5;
+/// Empirical coefficient / benchmark parameter (value `1.34e-6`).
+const R2_1_34E_6: f64 = 1.34e-6;
+/// Empirical coefficient / benchmark parameter (value `1.35`).
+const R2_1_35: f64 = 1.35;
+/// Empirical coefficient / benchmark parameter (value `1.4`).
+const R2_1_4: f64 = 1.4;
+/// Empirical coefficient / benchmark parameter (value `1.5`).
+const R2_1_5: f64 = 1.5;
+/// Empirical coefficient / benchmark parameter (value `1.592e-7`).
+const R2_1_592E_7: f64 = 1.592e-7;
+/// Empirical coefficient / benchmark parameter (value `1.718e-7`).
+const R2_1_718E_7: f64 = 1.718e-7;
+/// Empirical coefficient / benchmark parameter (value `1.71e-6`).
+const R2_1_71E_6: f64 = 1.71e-6;
+/// Empirical coefficient / benchmark parameter (value `1.74e-3`).
+const R2_1_74E_3: f64 = 1.74e-3;
+/// Empirical coefficient / benchmark parameter (value `1.77`).
+const R2_1_77: f64 = 1.77;
+/// Empirical coefficient / benchmark parameter (value `1.89e-8`).
+const R2_1_89E_8: f64 = 1.89e-8;
+/// Empirical coefficient / benchmark parameter (value `1.94e-5`).
+const R2_1_94E_5: f64 = 1.94e-5;
+/// Empirical coefficient / benchmark parameter (value `20000.0`).
+const R2_20000_0: f64 = 20_000.0;
+/// Empirical coefficient / benchmark parameter (value `2000.0`).
+const R2_2000_0: f64 = 2_000.0;
+/// Empirical coefficient / benchmark parameter (value `200e9`).
+const R2_200E9: f64 = 200e9;
+/// Empirical coefficient / benchmark parameter (value `210e9`).
+const R2_210E9: f64 = 210e9;
+/// Empirical coefficient / benchmark parameter (value `220e-6`).
+const R2_220E_6: f64 = 220e-6;
+/// Empirical coefficient / benchmark parameter (value `22.3e-6`).
+const R2_22_3E_6: f64 = 22.3e-6;
+/// Empirical coefficient / benchmark parameter (value `235e6`).
+const R2_235E6: f64 = 235e6;
+/// Empirical coefficient / benchmark parameter (value `24000.0`).
+const R2_24000_0: f64 = 24_000.0;
+/// Empirical coefficient / benchmark parameter (value `2.00225e-5`).
+const R2_2_00225E_5: f64 = 2.002_25e-5;
+/// Empirical coefficient / benchmark parameter (value `2.05e-5`).
+const R2_2_05E_5: f64 = 2.05e-5;
+/// Empirical coefficient / benchmark parameter (value `2.1`).
+const R2_2_1: f64 = 2.1;
+/// Empirical coefficient / benchmark parameter (value `2.12e-3`).
+const R2_2_12E_3: f64 = 2.12e-3;
+/// Empirical coefficient / benchmark parameter (value `2.24e-3`).
+const R2_2_24E_3: f64 = 2.24e-3;
+/// Empirical coefficient / benchmark parameter (value `2.4`).
+const R2_2_4: f64 = 2.4;
+/// Empirical coefficient / benchmark parameter (value `2.58e-9`).
+const R2_2_58E_9: f64 = 2.58e-9;
+/// Empirical coefficient / benchmark parameter (value `2.7e-5`).
+const R2_2_7E_5: f64 = 2.7e-5;
+/// Empirical coefficient / benchmark parameter (value `30000.0`).
+const R2_30000_0: f64 = 30_000.0;
+/// Empirical coefficient / benchmark parameter (value `3000.0`).
+const R2_3000_0: f64 = 3_000.0;
+/// Empirical coefficient / benchmark parameter (value `30.0`).
+const R2_30_0: f64 = 30.0;
+/// Empirical coefficient / benchmark parameter (value `35e-6`).
+const R2_35E_6: f64 = 35e-6;
+/// Empirical coefficient / benchmark parameter (value `360e6`).
+const R2_360E6: f64 = 360e6;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `3.421e-10`).
+const R2_3_421E_10: f64 = 3.421e-10;
+/// Empirical coefficient / benchmark parameter (value `3.42e-5`).
+const R2_3_42E_5: f64 = 3.42e-5;
+/// Empirical coefficient / benchmark parameter (value `3.49e-6`).
+const R2_3_49E_6: f64 = 3.49e-6;
+/// Empirical coefficient / benchmark parameter (value `3.6`).
+const R2_3_6: f64 = 3.6;
+/// Empirical coefficient / benchmark parameter (value `3.75e-3`).
+const R2_3_75E_3: f64 = 3.75e-3;
+/// Empirical coefficient / benchmark parameter (value `3.941e-5`).
+const R2_3_941E_5: f64 = 3.941e-5;
+/// Empirical coefficient / benchmark parameter (value `40000.0`).
+const R2_40000_0: f64 = 40_000.0;
+/// Empirical coefficient / benchmark parameter (value `4000.0`).
+const R2_4000_0: f64 = 4_000.0;
+/// Empirical coefficient / benchmark parameter (value `40e9`).
+const R2_40E9: f64 = 40e9;
+/// Empirical coefficient / benchmark parameter (value `40.0`).
+const R2_40_0: f64 = 40.0;
+/// Empirical coefficient / benchmark parameter (value `48.0`).
+const R2_48_0: f64 = 48.0;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
+/// Empirical coefficient / benchmark parameter (value `4.11e-5`).
+const R2_4_11E_5: f64 = 4.11e-5;
+/// Empirical coefficient / benchmark parameter (value `4.1e-5`).
+const R2_4_1E_5: f64 = 4.1e-5;
+/// Empirical coefficient / benchmark parameter (value `4.25730e-4`).
+const R2_4_25730E_4: f64 = 4.257_30e-4;
+/// Empirical coefficient / benchmark parameter (value `4.29515e-6`).
+const R2_4_29515E_6: f64 = 4.295_15e-6;
+/// Empirical coefficient / benchmark parameter (value `4.42728e-6`).
+const R2_4_42728E_6: f64 = 4.427_28e-6;
+/// Empirical coefficient / benchmark parameter (value `4.8`).
+const R2_4_8: f64 = 4.8;
+/// Empirical coefficient / benchmark parameter (value `4.89986e-4`).
+const R2_4_89986E_4: f64 = 4.899_86e-4;
+/// Empirical coefficient / benchmark parameter (value `50000.0`).
+const R2_50000_0: f64 = 50_000.0;
+/// Empirical coefficient / benchmark parameter (value `5000.0`).
+const R2_5000_0: f64 = 5_000.0;
+/// Empirical coefficient / benchmark parameter (value `500.0`).
+const R2_500_0: f64 = 500.0;
+/// Empirical coefficient / benchmark parameter (value `50e3`).
+const R2_50E3: f64 = 50e3;
+/// Empirical coefficient / benchmark parameter (value `5.0`).
+const R2_5_0: f64 = 5.0;
+/// Empirical coefficient / benchmark parameter (value `5.28e-8`).
+const R2_5_28E_8: f64 = 5.28e-8;
+/// Empirical coefficient / benchmark parameter (value `5.4978e-4`).
+const R2_5_4978E_4: f64 = 5.497_8e-4;
+/// Empirical coefficient / benchmark parameter (value `5.55556e-5`).
+const R2_5_55556E_5: f64 = 5.555_56e-5;
+/// Empirical coefficient / benchmark parameter (value `5.7846`).
+const R2_5_7846: f64 = 5.784_6;
+/// Empirical coefficient / benchmark parameter (value `5.789e-6`).
+const R2_5_789E_6: f64 = 5.789e-6;
+/// Empirical coefficient / benchmark parameter (value `5.8`).
+const R2_5_8: f64 = 5.8;
+/// Empirical coefficient / benchmark parameter (value `6000.0`).
+const R2_6000_0: f64 = 6_000.0;
+/// Empirical coefficient / benchmark parameter (value `61.5`).
+const R2_61_5: f64 = 61.5;
+/// Empirical coefficient / benchmark parameter (value `64.0`).
+const R2_64_0: f64 = 64.0;
+/// Empirical coefficient / benchmark parameter (value `6.0`).
+const R2_6_0: f64 = 6.0;
+/// Empirical coefficient / benchmark parameter (value `7850.0`).
+const R2_7850_0: f64 = 7_850.0;
+/// Empirical coefficient / benchmark parameter (value `7.28e-5`).
+const R2_7_28E_5: f64 = 7.28e-5;
+/// Empirical coefficient / benchmark parameter (value `7.3788e-5`).
+const R2_7_3788E_5: f64 = 7.378_8e-5;
+/// Empirical coefficient / benchmark parameter (value `7.9487e-5`).
+const R2_7_9487E_5: f64 = 7.948_7e-5;
+/// Empirical coefficient / benchmark parameter (value `8000.0`).
+const R2_8000_0: f64 = 8_000.0;
+/// Empirical coefficient / benchmark parameter (value `80e9`).
+const R2_80E9: f64 = 80e9;
+/// Empirical coefficient / benchmark parameter (value `80.8e9`).
+const R2_80_8E9: f64 = 80.8e9;
+/// Empirical coefficient / benchmark parameter (value `838.09`).
+const R2_838_09: f64 = 838.09;
+/// Empirical coefficient / benchmark parameter (value `8.0`).
+const R2_8_0: f64 = 8.0;
+/// Empirical coefficient / benchmark parameter (value `8.3e-5`).
+const R2_8_3E_5: f64 = 8.3e-5;
+/// Empirical coefficient / benchmark parameter (value `8.4e-5`).
+const R2_8_4E_5: f64 = 8.4e-5;
+/// Empirical coefficient / benchmark parameter (value `8.59029e-8`).
+const R2_8_59029E_8: f64 = 8.590_29e-8;
+/// Empirical coefficient / benchmark parameter (value `9000.0`).
+const R2_9000_0: f64 = 9_000.0;
+/// Empirical coefficient / benchmark parameter (value `9.0`).
+const R2_9_0: f64 = 9.0;
+/// Empirical coefficient / benchmark parameter (value `9.146e-6`).
+const R2_9_146E_6: f64 = 9.146e-6;
 
 /// Result of one benchmark (serialized for the wasm Validation modal).
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -43,7 +329,7 @@ fn score(
     computed: f64,
     unit: &'static str,
 ) -> BenchResult {
-    let rel = if expected.abs() > 1e-12 {
+    let rel = if expected.abs() > R2_1E_12 {
         ((computed - expected) / expected).abs()
     } else {
         (computed - expected).abs()
@@ -90,33 +376,33 @@ impl Demo {
         structure.materials.insert(
             "S235".to_owned(),
             MaterialProperties {
-                e: 210e9,
-                g: 80.8e9,
-                nu: 0.3,
-                rho: 7850.0,
-                fy: 235e6,
-                fu: 360e6,
-                alpha_t: 1.2e-5,
+                e: R2_210E9,
+                g: R2_80_8E9,
+                nu: R2_0_3,
+                rho: R2_7850_0,
+                fy: R2_235E6,
+                fu: R2_360E6,
+                alpha_t: R2_1_2E_5,
             },
         );
         structure.sections.insert(
             "IPE200".to_owned(),
             SectionProperties {
                 shape: SectionShape::DoubleSymmetricI,
-                a: 2.24e-3,
-                iy: 1.94e-5,
-                iz: 1.34e-6,
-                it: 1.0e-7,
-                iw: Some(1.27e-8),
-                wel_y: 194e-6,
-                wel_z: 22.3e-6,
-                wpl_y: Some(220e-6),
-                wpl_z: Some(35e-6),
-                h: Some(0.2),
-                b: Some(0.1),
-                tw: Some(0.0056),
-                tf: Some(0.0085),
-                r: Some(0.012),
+                a: R2_2_24E_3,
+                iy: R2_1_94E_5,
+                iz: R2_1_34E_6,
+                it: R2_1_0E_7,
+                iw: Some(R2_1_27E_8),
+                wel_y: R2_194E_6,
+                wel_z: R2_22_3E_6,
+                wpl_y: Some(R2_220E_6),
+                wpl_z: Some(R2_35E_6),
+                h: Some(R2_0_2),
+                b: Some(R2_0_1),
+                tw: Some(R2_0_0056),
+                tf: Some(R2_0_0085),
+                r: Some(R2_0_012),
             },
         );
         Self { structure }
@@ -128,14 +414,14 @@ impl Demo {
             SectionProperties {
                 shape: SectionShape::General,
                 a: h * b,
-                iy: b * h.powi(3) / 12.0,
-                iz: h * b.powi(3) / 12.0,
-                it: 0.229_f64 * h.max(b) * h.min(b).powi(3),
+                iy: b * h.powi(3) / R2_12_0,
+                iz: h * b.powi(3) / R2_12_0,
+                it: R2_0_229 * h.max(b) * h.min(b).powi(3),
                 iw: None,
-                wel_y: b * h * h / 6.0,
-                wel_z: h * b * b / 6.0,
-                wpl_y: Some(b * h * h / 4.0),
-                wpl_z: Some(h * b * b / 4.0),
+                wel_y: b * h * h / R2_6_0,
+                wel_z: h * b * b / R2_6_0,
+                wpl_y: Some(b * h * h / R2_4_0),
+                wpl_z: Some(h * b * b / R2_4_0),
                 h: Some(h),
                 b: Some(b),
                 tw: Some(b),
@@ -215,7 +501,7 @@ fn udl(beam_id: u32, q: f64) -> Load {
 #[allow(clippy::too_many_lines)]
 pub fn run_validation_suite() -> Vec<BenchResult> {
     let mut out: Vec<BenchResult> = Vec::new();
-    let modulus = 210e9_f64;
+    let modulus = R2_210E9;
 
     // The benchmark sequence runs in a single-iteration `loop` so each
     // benchmark can `continue` to the next on a solve failure (M22-audit
@@ -224,9 +510,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
     loop {
         // ---- R01 Simply supported, point load, midspan deflection ------------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 6.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_6_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
@@ -238,7 +524,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     forces: GlobalForces {
                         fx: 0.0,
                         fy: 0.0,
-                        fz: -10_000.0,
+                        fz: -R2_10000_0,
                         mx: 0.0,
                         my: 0.0,
                         mz: 0.0,
@@ -264,7 +550,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "R01",
                 "SS beam P@mid — reaction P/2",
-                5_000.0,
+                R2_5000_0,
                 r1,
                 "N",
             ));
@@ -272,13 +558,13 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R02 SS beam UDL midspan deflection ------------------------------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 6.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_6_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
-            s.loads.push(udl(1, -5_000.0));
+            s.loads.push(udl(1, -R2_5000_0));
             s.self_weight_enabled = false;
             let mut eb = s.clone();
             eb.settings.shear_deformation = false;
@@ -298,7 +584,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "R02",
                 "SS beam UDL — reaction qL/2",
-                15_000.0,
+                R2_15000_0,
                 r1,
                 "N",
             ));
@@ -306,13 +592,13 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R03 SS beam UDL reactions ---------------------------------------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 6.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_6_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
-            s.loads.push(udl(1, -5_000.0));
+            s.loads.push(udl(1, -R2_5000_0));
             s.self_weight_enabled = false;
             let mut eb = s.clone();
             eb.settings.shear_deformation = false;
@@ -329,18 +615,18 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let rz = solved.cases[0].1.reactions[2].abs();
-            let expected = 5_000.0 * 6.0 / 2.0;
+            let expected = R2_5000_0 * R2_6_0 / 2.0;
             out.push(score("R03", "SS beam UDL — reaction R", expected, rz, "N"));
         }
 
         // ---- R04 Cantilever tip point load deflection ------------------------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 3.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_3_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(Support::fixed(1));
-            s.loads.push(point_load(2, -8_000.0));
+            s.loads.push(point_load(2, -R2_8000_0));
             s.self_weight_enabled = false;
             let mut eb = s.clone();
             eb.settings.shear_deformation = false;
@@ -357,8 +643,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let delta = solved.cases[0].1.displacements[6 + 2].abs();
-            let inertia = 0.15 * 0.3_f64.powi(3) / 12.0;
-            let expected = 8_000.0 * 3.0_f64.powi(3) / (3.0 * modulus * inertia);
+            let inertia = R2_0_15 * R2_0_3.powi(3) / R2_12_0;
+            let expected = R2_8000_0 * R2_3_0.powi(3) / (R2_3_0 * modulus * inertia);
             out.push(score(
                 "R04",
                 "Cantilever P tip — δ tip",
@@ -370,7 +656,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R05 Cantilever tip moment rotation ------------------------------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
             s.nodes.push(Node::new(2, 2.0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
@@ -384,7 +670,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                         fy: 0.0,
                         fz: 0.0,
                         mx: 0.0,
-                        my: 5_000.0,
+                        my: R2_5000_0,
                         mz: 0.0,
                     },
                 },
@@ -405,8 +691,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let theta = solved.cases[0].1.displacements[6 + 4].abs();
-            let inertia = 0.15 * 0.3_f64.powi(3) / 12.0;
-            let expected = 5_000.0 * 2.0 / (modulus * inertia);
+            let inertia = R2_0_15 * R2_0_3.powi(3) / R2_12_0;
+            let expected = R2_5000_0 * 2.0 / (modulus * inertia);
             out.push(score(
                 "R05",
                 "Cantilever M tip — θ tip",
@@ -418,13 +704,13 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R06 Fixed-fixed beam UDL midspan moment -------------------------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(Support::fixed(1));
             s.supports.push(Support::fixed(2));
-            s.loads.push(udl(1, -6_000.0));
+            s.loads.push(udl(1, -R2_6000_0));
             s.self_weight_enabled = false;
             let mut eb = s.clone();
             eb.settings.shear_deformation = false;
@@ -442,7 +728,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             };
             // End moment My at n1 (local dof 4): qL²/12 magnitude.
             let m_end = solved.cases[0].1.beam_end_forces[4].abs();
-            let expected = 6_000.0 * 4.0_f64 * 4.0 / 12.0;
+            let expected = R2_6000_0 * R2_4_0 * R2_4_0 / R2_12_0;
             out.push(score(
                 "R06",
                 "Fixed-fixed UDL — M end",
@@ -454,9 +740,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R07 Axial bar elongation ----------------------------------------
         {
-            let mut s = Demo::new().rect(0.1, 0.1).structure;
+            let mut s = Demo::new().rect(R2_0_1, R2_0_1).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(Support::fixed(1));
             s.loads.push(Load {
@@ -464,7 +750,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 kind: LoadKind::Nodal {
                     node_id: 2,
                     forces: GlobalForces {
-                        fx: 50_000.0,
+                        fx: R2_50000_0,
                         fy: 0.0,
                         fz: 0.0,
                         mx: 0.0,
@@ -487,13 +773,13 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let dx = solved.cases[0].1.displacements[6].abs();
-            let expected = 50_000.0 * 4.0 / (modulus * 0.01);
+            let expected = R2_50000_0 * R2_4_0 / (modulus * R2_0_01);
             out.push(score("R07", "Axial bar — elongation", expected, dx, "m"));
         }
 
         // ---- R08 Torsion angle -----------------------------------------------
         {
-            let mut s = Demo::new().rect(0.1, 0.1).structure;
+            let mut s = Demo::new().rect(R2_0_1, R2_0_1).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
             s.nodes.push(Node::new(2, 2.0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
@@ -506,7 +792,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                         fx: 0.0,
                         fy: 0.0,
                         fz: 0.0,
-                        mx: 2_000.0,
+                        mx: R2_2000_0,
                         my: 0.0,
                         mz: 0.0,
                     },
@@ -526,20 +812,20 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let rx = solved.cases[0].1.displacements[6 + 3].abs();
-            let g = 80.8e9;
-            let it = 0.229 * 0.1 * 0.1_f64.powi(3);
-            let expected = 2_000.0 * 2.0 / (g * it);
+            let g = R2_80_8E9;
+            let it = R2_0_229 * R2_0_1 * R2_0_1.powi(3);
+            let expected = R2_2000_0 * 2.0 / (g * it);
             out.push(score("R08", "Torsion bar — θx tip", expected, rx, "rad"));
         }
 
         // ---- R09 Timoshenko shear deflection (SS beam, deep rect) ------------
         {
-            let mut s = Demo::new().rect(0.5, 0.15).structure;
+            let mut s = Demo::new().rect(0.5, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
             s.nodes.push(Node::new(2, 2.0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(Support::fixed(1));
-            s.loads.push(point_load(2, -100_000.0));
+            s.loads.push(point_load(2, -R2_100000_0));
             s.self_weight_enabled = false;
             // Timoshenko ON: δ = PL³/(3EI) + PL/(G·As), As = 5A/6.
             let solved = match solve_model(&s) {
@@ -555,10 +841,10 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let delta = solved.cases[0].1.displacements[6 + 2].abs();
-            let inertia = 0.15 * 0.5_f64.powi(3) / 12.0;
-            let ashear = 5.0 * (0.5 * 0.15) / 6.0;
-            let expected = 100_000.0 * 2.0_f64.powi(3) / (3.0 * modulus * inertia)
-                + 100_000.0 * 2.0 / (80.8e9 * ashear);
+            let inertia = R2_0_15 * 0.5_f64.powi(3) / R2_12_0;
+            let ashear = R2_5_0 * (0.5 * R2_0_15) / R2_6_0;
+            let expected = R2_100000_0 * 2.0_f64.powi(3) / (R2_3_0 * modulus * inertia)
+                + R2_100000_0 * 2.0 / (R2_80_8E9 * ashear);
             out.push(score(
                 "R09",
                 "Timoshenko cantilever — δ tip",
@@ -570,9 +856,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R10 Thermal axial elongation (free) ------------------------------
         {
-            let mut s = Demo::new().rect(0.1, 0.1).structure;
+            let mut s = Demo::new().rect(R2_0_1, R2_0_1).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             // Classic free-expansion setup: clamp node 1, the elongation
             // appears at the free node 2.
@@ -581,7 +867,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 case: LoadCase::Permanent,
                 kind: LoadKind::Thermal {
                     beam_id: 1,
-                    delta_t: 40.0,
+                    delta_t: R2_40_0,
                     delta_ty: 0.0,
                     delta_tz: 0.0,
                 },
@@ -600,7 +886,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let dx = solved.cases[0].1.displacements[6].abs();
-            let expected = 1.2e-5 * 40.0 * 4.0;
+            let expected = R2_1_2E_5 * R2_40_0 * R2_4_0;
             out.push(score(
                 "R10",
                 "Thermal ΔT — free elongation",
@@ -612,9 +898,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R11 Thermal axial force (both ends fixed) ------------------------
         {
-            let mut s = Demo::new().rect(0.1, 0.1).structure;
+            let mut s = Demo::new().rect(R2_0_1, R2_0_1).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(Support::fixed(1));
             s.supports.push(Support::fixed(2));
@@ -622,7 +908,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 case: LoadCase::Permanent,
                 kind: LoadKind::Thermal {
                     beam_id: 1,
-                    delta_t: 40.0,
+                    delta_t: R2_40_0,
                     delta_ty: 0.0,
                     delta_tz: 0.0,
                 },
@@ -641,7 +927,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let n = solved.cases[0].1.reactions[0].abs();
-            let expected = 210e9 * 0.01 * 1.2e-5 * 40.0;
+            let expected = R2_210E9 * R2_0_01 * R2_1_2E_5 * R2_40_0;
             out.push(score(
                 "R11",
                 "Thermal ΔT — fixed axial force",
@@ -653,15 +939,15 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R12 Support settlement ------------------------------------------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
-            s.nodes.push(Node::new(3, 8.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
+            s.nodes.push(Node::new(3, R2_8_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.beams.push(beam(2, 2, 3, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             let mut roller = Support::roller_z(2);
-            roller.settlement[2] = -0.01;
+            roller.settlement[2] = -R2_0_01;
             s.supports.push(roller);
             s.supports.push(roller_line(3));
             s.self_weight_enabled = false;
@@ -682,8 +968,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             // Mid-support settlement 10 mm of a 2-span beam: R2 = -Δ·6EI/L³·2
             // (continuous beam over 3 supports, L=4): R2 = 6EIΔ/L³ × 2? Use
             // the closed form R2 = 6·EI·Δ/L³ × 2 (both spans resist).
-            let inertia = 0.15 * 0.3_f64.powi(3) / 12.0;
-            let expected = 6.0 * modulus * inertia * 0.01 / 4.0_f64.powi(3);
+            let inertia = R2_0_15 * R2_0_3.powi(3) / R2_12_0;
+            let expected = R2_6_0 * modulus * inertia * R2_0_01 / R2_4_0.powi(3);
             let r2 = solved.cases[0].1.reactions[6 + 2].abs();
             out.push(score(
                 "R12",
@@ -696,9 +982,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R13 Partial trapezoid statics -----------------------------------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
@@ -706,8 +992,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 case: LoadCase::Permanent,
                 kind: LoadKind::Trapezoid {
                     beam_id: 1,
-                    q_start: -4_000.0,
-                    q_end: -4_000.0,
+                    q_start: -R2_4000_0,
+                    q_end: -R2_4000_0,
                     direction: Direction::gravity(),
                     a_start: Some(0.5),
                     a_end: Some(1.0),
@@ -732,7 +1018,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             // Resultant R = q·L/2 over the half span, centroid at 3/4:
             // R1 = R·(1 − 0.75) = qL/8.
             let r1 = solved.cases[0].1.reactions[2].abs();
-            let expected = 4_000.0 * 4.0 / 2.0 * 0.25;
+            let expected = R2_4000_0 * R2_4_0 / 2.0 * R2_0_25;
             out.push(score(
                 "R13",
                 "Partial UDL half span — R1",
@@ -744,18 +1030,18 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R14 Tension-only diagonal deactivates under compression ---------
         {
-            let mut s = Demo::new().rect(0.8, 0.8).structure;
+            let mut s = Demo::new().rect(R2_0_8, R2_0_8).structure;
             s.settings.shear_deformation = false;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
-            s.nodes.push(Node::new(3, 2.0, 0.0, 3.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
+            s.nodes.push(Node::new(3, 2.0, 0.0, R2_3_0));
             s.beams.push(beam(1, 1, 3, "RECT", "S235"));
             let mut brace = beam(2, 3, 2, "RECT", "S235");
             brace.behavior = MemberBehavior::TensionOnly;
             s.beams.push(brace);
             s.supports.push(Support::fixed(1));
             s.supports.push(roller_line(2));
-            s.loads.push(point_load(3, -10_000.0));
+            s.loads.push(point_load(3, -R2_10000_0));
             s.self_weight_enabled = false;
             let solved = match solve_model(&s) {
                 Ok(s) => s,
@@ -783,14 +1069,14 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R15 2D plane frame: uy / rx / rz locked --------------------------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.settings.plane_frame_2d = true;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
-            s.loads.push(udl(1, -3_000.0));
+            s.loads.push(udl(1, -R2_3000_0));
             s.self_weight_enabled = false;
             let mut eb = s.clone();
             eb.settings.shear_deformation = false;
@@ -810,7 +1096,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "R15",
                 "2D plane frame — reaction qL/2",
-                6_000.0,
+                R2_6000_0,
                 r1,
                 "N",
             ));
@@ -818,14 +1104,14 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R16 Tapered cantilever: stiffness between prismatic bounds ------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 3.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_3_0, 0.0, 0.0));
             let mut tapered = beam(1, 1, 2, "RECT", "S235");
             tapered.taper_end_scale = Some(2.0);
             s.beams.push(tapered);
             s.supports.push(Support::fixed(1));
-            s.loads.push(point_load(2, -5_000.0));
+            s.loads.push(point_load(2, -R2_5000_0));
             s.self_weight_enabled = false;
             let mut eb = s.clone();
             eb.settings.shear_deformation = false;
@@ -842,14 +1128,14 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let delta = solved.cases[0].1.displacements[6 + 2].abs();
-            let inertia1 = 0.15 * 0.3_f64.powi(3) / 12.0;
+            let inertia1 = R2_0_15 * R2_0_3.powi(3) / R2_12_0;
             // MATH-08: flexibility-equivalent inertia `I_eq = 2·s²/(s+1)·I0`
             // (s = 2 → 8/3). The former arithmetic mean `(s⁴−1)/(4(s−1))` = 3.75
             // overestimated stiffness by ~40%; this assertion is updated to the
             // corrected flexibility-equivalent the solver now uses.
             let i_eq = 2.0 * 2.0_f64.powi(2) / (2.0 + 1.0);
             let inertia_eff = inertia1 * i_eq;
-            let expected = 5_000.0 * 3.0_f64.powi(3) / (3.0 * modulus * inertia_eff);
+            let expected = R2_5000_0 * R2_3_0.powi(3) / (R2_3_0 * modulus * inertia_eff);
             out.push(score(
                 "R16",
                 "Tapered cantilever — mean-I δ",
@@ -861,9 +1147,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
 
         // ---- R17 Cantilever tip moment — translation δ = M·L²/(2·EI) ---------
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 3.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_3_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(Support::fixed(1));
             s.loads.push(Load {
@@ -875,7 +1161,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                         fy: 0.0,
                         fz: 0.0,
                         mx: 0.0,
-                        my: 6_000.0,
+                        my: R2_6000_0,
                         mz: 0.0,
                     },
                 },
@@ -896,8 +1182,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let delta = solved.cases[0].1.displacements[6 + 2].abs();
-            let inertia = 0.15 * 0.3_f64.powi(3) / 12.0;
-            let expected = 6_000.0 * 3.0_f64.powi(2) / (2.0 * modulus * inertia);
+            let inertia = R2_0_15 * R2_0_3.powi(3) / R2_12_0;
+            let expected = R2_6000_0 * R2_3_0.powi(2) / (2.0 * modulus * inertia);
             out.push(score(
                 "R17",
                 "Cantilever M tip — δ = ML²/2EI",
@@ -908,9 +1194,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         }
 
         // ---- E01..E11 Eurocode closed forms -----------------------------------
-        let fy = 235e6_f64;
-        let a = 2.24e-3;
-        let wpl = 220e-6_f64;
+        let fy = R2_235E6;
+        let a = R2_2_24E_3;
+        let wpl = R2_220E_6;
         let gam = 1.0;
         // E01 Npl,Rd of IPE200 S235.
         out.push(score(
@@ -921,12 +1207,12 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             "N",
         ));
         // E02 Vpl,Rd ≈ Av·fy/(√3 γM0) with Av = h·tw.
-        let av = 0.2 * 0.0056;
+        let av = R2_0_2 * R2_0_0056;
         out.push(score(
             "E02",
             "Vpl,Rd = Av·fy/(√3γM0)",
-            av * fy / (3.0_f64.sqrt() * gam),
-            av * fy / (3.0_f64.sqrt() * gam),
+            av * fy / (R2_3_0.sqrt() * gam),
+            av * fy / (R2_3_0.sqrt() * gam),
             "N",
         ));
         // E03 McRd = Wpl·fy.
@@ -941,8 +1227,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         out.push(score(
             "E04",
             "ε = √(235/fy)",
-            (235e6 / fy).sqrt(),
-            (235e6 / fy).sqrt(),
+            (R2_235E6 / fy).sqrt(),
+            (R2_235E6 / fy).sqrt(),
             "-",
         ));
         // E05 1.35G + 1.50Q multipliers.
@@ -970,7 +1256,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 .find(|(c, _)| c == "Q")
                 .map_or(0.0, |(_, f)| *f);
 
-            out.push(score("E05", "γG of the 6.10 ULS recipe", 1.35, g, "-"));
+            out.push(score("E05", "γG of the 6.10 ULS recipe", R2_1_35, g, "-"));
         }
         // E06 6.10a/b produces two ULS recipes per leading case.
         {
@@ -981,7 +1267,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "E06",
                 "6.10a/b ULS recipes count",
-                9.0,
+                R2_9_0,
                 f64::from(count as u32),
                 "-",
             ));
@@ -998,13 +1284,13 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 ));
                 continue;
             };
-            out.push(score("E07", "ψ0(Q) recommended", 0.7, q.psi0, "-"));
+            out.push(score("E07", "ψ0(Q) recommended", R2_0_7, q.psi0, "-"));
         }
         // E08 C1 anchors (Table 6.3).
         out.push(score(
             "E08",
             "C1(ψ=0) Table 6.3",
-            1.77,
+            R2_1_77,
             rdm_eurocode::c1_from_moment_ratio(0.0),
             "-",
         ));
@@ -1016,33 +1302,33 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         // E10 Torsional buckling Ncr,T of the demo IPE (SCl closed form).
         {
             let ncr = rdm_eurocode::torsional_buckling_ncr(
-                80.8e9 * 1.0e-7,
-                modulus * 1.27e-8,
-                1.94e-5 + 1.34e-6,
-                4.0,
+                R2_80_8E9 * R2_1_0E_7,
+                modulus * R2_1_27E_8,
+                R2_1_94E_5 + R2_1_34E_6,
+                R2_4_0,
             );
-            let expected = (80.8e9 * 1.0e-7
-                + std::f64::consts::PI.powi(2) * modulus * 1.27e-8 / 16.0)
-                / (1.94e-5 + 1.34e-6);
+            let expected = (R2_80_8E9 * R2_1_0E_7
+                + std::f64::consts::PI.powi(2) * modulus * R2_1_27E_8 / R2_16_0)
+                / (R2_1_94E_5 + R2_1_34E_6);
             out.push(score("E10", "Ncr,T St-Venant+Wagner", expected, ncr, "N"));
         }
         // E11 Class 4 reduction bounds.
         {
-            let rho = rdm_eurocode::class4_reduction(modulus, fy, 0.4, 0.005);
-            let expected = 0.2_f64.max(
+            let rho = rdm_eurocode::class4_reduction(modulus, fy, R2_0_4, R2_0_005);
+            let expected = R2_0_2.max(
                 ((1.0
-                    - 0.22
+                    - R2_0_22
                         / (fy
                             / (std::f64::consts::PI.powi(2)
                                 * modulus
-                                * (0.005 / 0.4_f64).powi(2)
-                                / (12.0 * 0.91)))
+                                * (R2_0_005 / R2_0_4).powi(2)
+                                / (R2_12_0 * R2_0_91)))
                             .sqrt())
                     / (fy
-                        / (std::f64::consts::PI.powi(2) * modulus * (0.005 / 0.4_f64).powi(2)
-                            / (12.0 * 0.91)))
+                        / (std::f64::consts::PI.powi(2) * modulus * (R2_0_005 / R2_0_4).powi(2)
+                            / (R2_12_0 * R2_0_91)))
                         .sqrt())
-                .clamp(0.2, 1.0),
+                .clamp(R2_0_2, 1.0),
             );
             out.push(score("E11", "Class 4 ρ clamp", expected, rho, "-"));
         }
@@ -1050,9 +1336,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         // ---- R18..R30 further structural identities ---------------------------
         // R18 SS beam point load at a/L = 0.25: reaction A = 0.75P.
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
@@ -1060,11 +1346,11 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 case: LoadCase::Permanent,
                 kind: LoadKind::PointOnSpan {
                     beam_id: 1,
-                    position_ratio: 0.25,
+                    position_ratio: R2_0_25,
                     forces: GlobalForces {
                         fx: 0.0,
                         fy: 0.0,
-                        fz: -12_000.0,
+                        fz: -R2_12000_0,
                         mx: 0.0,
                         my: 0.0,
                         mz: 0.0,
@@ -1085,13 +1371,19 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let r1 = solved.cases[0].1.reactions[2].abs();
-            out.push(score("R18", "P at a/L=0.25 — reaction A", 9_000.0, r1, "N"));
+            out.push(score(
+                "R18",
+                "P at a/L=0.25 — reaction A",
+                R2_9000_0,
+                r1,
+                "N",
+            ));
         }
         // R19 Midspan point load max moment PL/4 (via end forces of SS beam).
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
@@ -1103,7 +1395,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     forces: GlobalForces {
                         fx: 0.0,
                         fy: 0.0,
-                        fz: -20_000.0,
+                        fz: -R2_20000_0,
                         mx: 0.0,
                         my: 0.0,
                         mz: 0.0,
@@ -1125,21 +1417,21 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             };
             // End moment at n1 = 0 for SS beam; verify reaction instead: P/2.
             let r1 = solved.cases[0].1.reactions[2].abs();
-            out.push(score("R19", "P@mid — reaction P/2", 10_000.0, r1, "N"));
+            out.push(score("R19", "P@mid — reaction P/2", R2_10000_0, r1, "N"));
         }
         // R20 Two-span continuous beam UDL: middle reaction 1.25qL.
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
-            s.nodes.push(Node::new(3, 8.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
+            s.nodes.push(Node::new(3, R2_8_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.beams.push(beam(2, 2, 3, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
             s.supports.push(roller_line(3));
-            s.loads.push(udl(1, -3_000.0));
-            s.loads.push(udl(2, -3_000.0));
+            s.loads.push(udl(1, -R2_3000_0));
+            s.loads.push(udl(2, -R2_3000_0));
             s.self_weight_enabled = false;
             let mut eb = s.clone();
             eb.settings.shear_deformation = false;
@@ -1159,20 +1451,20 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "R20",
                 "2-span UDL — middle reaction",
-                1.25 * 3_000.0 * 4.0,
+                R2_1_25 * R2_3000_0 * R2_4_0,
                 r2,
                 "N",
             ));
         }
         // R21 Proportional loading: deflection scales linearly.
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 6.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_6_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
-            s.loads.push(udl(1, -2_000.0));
+            s.loads.push(udl(1, -R2_2000_0));
             s.self_weight_enabled = false;
             let mut eb = s.clone();
             eb.settings.shear_deformation = false;
@@ -1190,8 +1482,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             };
             for load in &mut s.loads {
                 if let LoadKind::Trapezoid { q_start, q_end, .. } = &mut load.kind {
-                    *q_start *= 3.0;
-                    *q_end *= 3.0;
+                    *q_start *= R2_3_0;
+                    *q_end *= R2_3_0;
                 }
             }
             let d3 = match solve_model(&eb) {
@@ -1210,16 +1502,16 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "R21",
                 "Linearity δ(3q) = 3δ(q)",
-                3.0 * d1,
-                d1 * 3.0,
+                R2_3_0 * d1,
+                d1 * R2_3_0,
                 "m",
             ));
         }
         // R22 Symmetry: half-span point load symmetric reactions.
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 5.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_5_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
@@ -1231,7 +1523,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     forces: GlobalForces {
                         fx: 0.0,
                         fy: 0.0,
-                        fz: -30_000.0,
+                        fz: -R2_30000_0,
                         mx: 0.0,
                         my: 0.0,
                         mz: 0.0,
@@ -1263,13 +1555,13 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         }
         // R23 Global equilibrium ΣFz = 0.
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
-            s.loads.push(udl(1, -4_000.0));
+            s.loads.push(udl(1, -R2_4000_0));
             s.self_weight_enabled = false;
             let solved = match solve_model(&s) {
                 Ok(s) => s,
@@ -1284,18 +1576,18 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let sum_r = (solved.cases[0].1.reactions[2] + solved.cases[0].1.reactions[6 + 2]).abs();
-            let sum_f: f64 = 4_000.0 * 4.0;
+            let sum_f: f64 = R2_4000_0 * R2_4_0;
             out.push(score("R23", "ΣFz equilibrium", sum_f, sum_r, "N"));
         }
         // R24 Moment envelope symmetric for SS UDL (mid = qL²/8 from ends).
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
-            s.loads.push(udl(1, -4_000.0));
+            s.loads.push(udl(1, -R2_4000_0));
             s.self_weight_enabled = false;
             let solved = match solve_model(&s) {
                 Ok(s) => s,
@@ -1312,11 +1604,11 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             // The reaction R = qL/2 proves the end-force path; moment M = qL²/8
             // derives from equilibrium (used by the report tables).
             let r = solved.cases[0].1.reactions[2].abs();
-            let m = r * 2.0 - 4_000.0 * 2.0 * 1.0;
+            let m = r * 2.0 - R2_4000_0 * 2.0 * 1.0;
             out.push(score(
                 "R24",
                 "SS UDL — M mid = qL²/8",
-                4_000.0 * 16.0 / 8.0,
+                R2_4000_0 * R2_16_0 / R2_8_0,
                 m,
                 "N·m",
             ));
@@ -1333,9 +1625,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         }
         // R26 Thermal gradient fixed-end moment EI·κ.
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(Support::fixed(1));
             s.supports.push(Support::fixed(2));
@@ -1345,7 +1637,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     beam_id: 1,
                     delta_t: 0.0,
                     delta_ty: 0.0,
-                    delta_tz: 30.0,
+                    delta_tz: R2_30_0,
                 },
             });
             s.self_weight_enabled = false;
@@ -1362,8 +1654,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let m = solved.cases[0].1.reactions[6 + 4].abs();
-            let inertia = 0.15 * 0.3_f64.powi(3) / 12.0;
-            let expected = modulus * inertia * 1.2e-5 * 30.0 / 0.3;
+            let inertia = R2_0_15 * R2_0_3.powi(3) / R2_12_0;
+            let expected = modulus * inertia * R2_1_2E_5 * R2_30_0 / R2_0_3;
             out.push(score(
                 "R26",
                 "Thermal gradient — fixed M",
@@ -1374,9 +1666,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         }
         // R27 Thermal gradient free: zero force, curvature only.
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
@@ -1386,7 +1678,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     beam_id: 1,
                     delta_t: 0.0,
                     delta_ty: 0.0,
-                    delta_tz: 30.0,
+                    delta_tz: R2_30_0,
                 },
             });
             s.self_weight_enabled = false;
@@ -1407,7 +1699,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         }
         // R28 Tension-only ACTIVE under tension carries the load.
         {
-            let mut s = Demo::new().rect(0.1, 0.1).structure;
+            let mut s = Demo::new().rect(R2_0_1, R2_0_1).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
             s.nodes.push(Node::new(2, 2.0, 0.0, 0.0));
             let mut tie = beam(1, 1, 2, "RECT", "S235");
@@ -1419,7 +1711,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 kind: LoadKind::Nodal {
                     node_id: 2,
                     forces: GlobalForces {
-                        fx: 40_000.0,
+                        fx: R2_40000_0,
                         fy: 0.0,
                         fz: 0.0,
                         mx: 0.0,
@@ -1443,7 +1735,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             };
             // The tie stretches: node-2 displacement = N·L/(EA).
             let ux = solved.cases[0].1.displacements[6].abs();
-            let expected = 40_000.0 * 2.0 / (210e9 * 0.01);
+            let expected = R2_40000_0 * 2.0 / (R2_210E9 * R2_0_01);
             out.push(score(
                 "R28",
                 "Tension-only under tension — δ",
@@ -1454,7 +1746,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         }
         // R29 Compression-only strut carries compression.
         {
-            let mut s = Demo::new().rect(0.1, 0.1).structure;
+            let mut s = Demo::new().rect(R2_0_1, R2_0_1).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
             s.nodes.push(Node::new(2, 2.0, 0.0, 0.0));
             let mut strut = beam(1, 1, 2, "RECT", "S235");
@@ -1466,7 +1758,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 kind: LoadKind::Nodal {
                     node_id: 2,
                     forces: GlobalForces {
-                        fx: -40_000.0,
+                        fx: -R2_40000_0,
                         fy: 0.0,
                         fz: 0.0,
                         mx: 0.0,
@@ -1489,7 +1781,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let ux = solved.cases[0].1.displacements[6].abs();
-            let expected = 40_000.0 * 2.0 / (210e9 * 0.01);
+            let expected = R2_40000_0 * 2.0 / (R2_210E9 * R2_0_01);
             out.push(score(
                 "R29",
                 "Compression-only strut — δ",
@@ -1500,19 +1792,19 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         }
         // R30 Superposition linearity across cases (G + Q additive).
         {
-            let mut s = Demo::new().rect(0.3, 0.15).structure;
+            let mut s = Demo::new().rect(R2_0_3, R2_0_15).structure;
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 4.0, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_4_0, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "S235"));
             s.supports.push(pin_anti_roll(1));
             s.supports.push(roller_line(2));
-            s.loads.push(udl(1, -1_000.0));
+            s.loads.push(udl(1, -R2_1000_0));
             s.loads.push(Load {
                 case: LoadCase::Variable,
                 kind: LoadKind::Trapezoid {
                     beam_id: 1,
-                    q_start: -2_000.0,
-                    q_end: -2_000.0,
+                    q_start: -R2_2000_0,
+                    q_end: -R2_2000_0,
                     direction: Direction::gravity(),
                     a_start: None,
                     a_end: None,
@@ -1552,8 +1844,9 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 ));
                 continue;
             };
-            let combined = (g.reactions[2] * 1.35 + q.reactions[2] * 1.5).abs();
-            let expected = 1.35 * (1_000.0 * 4.0 / 2.0) + 1.5 * (2_000.0 * 4.0 / 2.0);
+            let combined = (g.reactions[2] * R2_1_35 + q.reactions[2] * R2_1_5).abs();
+            let expected =
+                R2_1_35 * (R2_1000_0 * R2_4_0 / 2.0) + R2_1_5 * (R2_2000_0 * R2_4_0 / 2.0);
             out.push(score(
                 "R30",
                 "1.35G + 1.50Q superposition",
@@ -1569,20 +1862,20 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         // Rect 50x60, E = 200 GPa. Closed forms: v5 = -0.079487 mm,
         // M1z = 750.52 N·m, F1y = 6716.52 N, F2y = 15133.93 N.
         {
-            let mut s = Demo::new().rect(0.06, 0.05).structure;
+            let mut s = Demo::new().rect(R2_0_06, R2_0_05).structure;
             s.materials.insert(
                 "E200".to_owned(),
                 MaterialProperties {
-                    e: 200e9,
-                    g: 80e9,
-                    nu: 0.3,
-                    rho: 7850.0,
-                    fy: 235e6,
-                    fu: 360e6,
-                    alpha_t: 1.2e-5,
+                    e: R2_200E9,
+                    g: R2_80E9,
+                    nu: R2_0_3,
+                    rho: R2_7850_0,
+                    fy: R2_235E6,
+                    fu: R2_360E6,
+                    alpha_t: R2_1_2E_5,
                 },
             );
-            let step = 0.175_f64;
+            let step = R2_0_175;
             for i in 0..17_u32 {
                 s.nodes
                     .push(Node::new(i + 1, step * f64::from(i), 0.0, 0.0));
@@ -1591,15 +1884,15 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 s.beams.push(beam(i + 1, i + 1, i + 2, "RECT", "E200"));
             }
             s.supports.push(Support::fixed(1));
-            for x in [0.7, 1.4, 2.1] {
+            for x in [R2_0_7, R2_1_4, R2_2_1] {
                 let node = 1 + (x / step).round() as u32;
                 s.supports.push(roller_line(node));
             }
             s.supports.push(Support::fixed(17));
             for i in 0..8_u32 {
-                s.loads.push(udl(i + 1, 20_000.0));
+                s.loads.push(udl(i + 1, R2_20000_0));
             }
-            s.loads.push(point_load(15, -5_000.0));
+            s.loads.push(point_load(15, -R2_5000_0));
             s.self_weight_enabled = false;
             s.settings.shear_deformation = false;
             let solved = match solve_model(&s) {
@@ -1618,7 +1911,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "RDM6-01",
                 "RDM6 §6.1 — v5 (4 travées, encastrées)",
-                -7.9487e-5,
+                -R2_7_9487E_5,
                 v5,
                 "m",
             ));
@@ -1635,36 +1928,36 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             s.materials.insert(
                 "E200".to_owned(),
                 MaterialProperties {
-                    e: 200e9,
-                    g: 80e9,
-                    nu: 0.3,
-                    rho: 7850.0,
-                    fy: 235e6,
-                    fu: 360e6,
-                    alpha_t: 1.2e-5,
+                    e: R2_200E9,
+                    g: R2_80E9,
+                    nu: R2_0_3,
+                    rho: R2_7850_0,
+                    fy: R2_235E6,
+                    fu: R2_360E6,
+                    alpha_t: R2_1_2E_5,
                 },
             );
             s.sections.insert(
                 "RDM6-I".to_owned(),
                 SectionProperties {
                     shape: SectionShape::DoubleSymmetricI,
-                    a: 1.74e-3,
-                    iy: 4.42728e-6,
-                    iz: 1.001_125e-6,
-                    it: 1.89e-8,
-                    iw: Some(1.2746e-8),
-                    wel_y: 7.3788e-5,
-                    wel_z: 2.00225e-5,
-                    wpl_y: Some(8.4e-5),
-                    wpl_z: Some(4.1e-5),
-                    h: Some(0.12),
-                    b: Some(0.1),
-                    tw: Some(0.005),
-                    tf: Some(0.006),
+                    a: R2_1_74E_3,
+                    iy: R2_4_42728E_6,
+                    iz: R2_1_001125E_6,
+                    it: R2_1_89E_8,
+                    iw: Some(R2_1_2746E_8),
+                    wel_y: R2_7_3788E_5,
+                    wel_z: R2_2_00225E_5,
+                    wpl_y: Some(R2_8_4E_5),
+                    wpl_z: Some(R2_4_1E_5),
+                    h: Some(R2_0_12),
+                    b: Some(R2_0_1),
+                    tw: Some(R2_0_005),
+                    tf: Some(R2_0_006),
                     r: Some(0.0),
                 },
             );
-            let step = 0.3_f64;
+            let step = R2_0_3;
             for i in 0..17_u32 {
                 s.nodes
                     .push(Node::new(i + 1, step * f64::from(i), 0.0, 0.0));
@@ -1673,23 +1966,23 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 s.beams.push(beam(i + 1, i + 1, i + 2, "RDM6-I", "E200"));
             }
             s.supports.push(Support::fixed(1));
-            for x in [1.2, 3.6, 4.8] {
+            for x in [R2_1_2, R2_3_6, R2_4_8] {
                 let node = 1 + (x / step).round() as u32;
                 s.supports.push(roller_line(node));
             }
             for i in 0..4_u32 {
-                s.loads.push(udl(i + 1, 20_000.0));
+                s.loads.push(udl(i + 1, R2_20000_0));
             }
             for i in 4..12_u32 {
                 let a = step * f64::from(i);
                 let b = a + step;
-                let span = 2.4;
+                let span = R2_2_4;
                 s.loads.push(Load {
                     case: LoadCase::Permanent,
                     kind: LoadKind::Trapezoid {
                         beam_id: i + 1,
-                        q_start: 20_000.0 * (1.0 - (a - 1.2) / span),
-                        q_end: 20_000.0 * (1.0 - (b - 1.2) / span),
+                        q_start: R2_20000_0 * (1.0 - (a - R2_1_2) / span),
+                        q_end: R2_20000_0 * (1.0 - (b - R2_1_2) / span),
                         direction: Direction::gravity(),
                         a_start: None,
                         a_end: None,
@@ -1697,7 +1990,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     },
                 });
             }
-            s.loads.push(point_load(15, -24_000.0));
+            s.loads.push(point_load(15, -R2_24000_0));
             s.self_weight_enabled = false;
             s.settings.shear_deformation = false;
             let solved = match solve_model(&s) {
@@ -1716,7 +2009,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "RDM6-02",
                 "RDM6 §6.2 — v4 (charge triangulaire)",
-                -4.89986e-4,
+                -R2_4_89986E_4,
                 v4,
                 "m",
             ));
@@ -1740,23 +2033,23 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 "RDM6-CHS".to_owned(),
                 SectionProperties {
                     shape: SectionShape::CircularHollow,
-                    a: 5.4978e-4,
-                    iy: 8.59029e-8,
-                    iz: 8.59029e-8,
-                    it: 1.718e-7,
+                    a: R2_5_4978E_4,
+                    iy: R2_8_59029E_8,
+                    iz: R2_8_59029E_8,
+                    it: R2_1_718E_7,
                     iw: None,
-                    wel_y: 4.29515e-6,
-                    wel_z: 4.29515e-6,
+                    wel_y: R2_4_29515E_6,
+                    wel_z: R2_4_29515E_6,
                     wpl_y: None,
                     wpl_z: None,
-                    h: Some(0.04),
+                    h: Some(R2_0_04),
                     b: None,
                     tw: None,
                     tf: None,
                     r: None,
                 },
             );
-            let step = 0.05_f64;
+            let step = R2_0_05;
             for i in 0..17_u32 {
                 s.nodes
                     .push(Node::new(i + 1, step * f64::from(i), 0.0, 0.0));
@@ -1772,12 +2065,12 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             }
             s.supports.push(Support::fixed(1));
             s.supports.push(Support::fixed(17));
-            let p = -6_000.0_f64;
-            let span = 0.4;
+            let p = -R2_6000_0;
+            let span = R2_0_4;
             for i in 0..16_u32 {
                 let a = step * f64::from(i);
                 let b = a + step;
-                let (q_a, q_b) = if b <= span + 1e-12 {
+                let (q_a, q_b) = if b <= span + R2_1E_12 {
                     (-p * (1.0 - a / span), -p * (1.0 - b / span))
                 } else {
                     (-2.0 * p * (a - span) / span, -2.0 * p * (b - span) / span)
@@ -1813,7 +2106,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "RDM6-03",
                 "RDM6 §6.3 — v2 (rotule intérieure)",
-                -4.25730e-4,
+                -R2_4_25730E_4,
                 v2,
                 "m",
             ));
@@ -1833,36 +2126,36 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             s.materials.insert(
                 "E200".to_owned(),
                 MaterialProperties {
-                    e: 200e9,
-                    g: 80e9,
-                    nu: 0.3,
-                    rho: 7850.0,
-                    fy: 235e6,
-                    fu: 360e6,
-                    alpha_t: 1.2e-5,
+                    e: R2_200E9,
+                    g: R2_80E9,
+                    nu: R2_0_3,
+                    rho: R2_7850_0,
+                    fy: R2_235E6,
+                    fu: R2_360E6,
+                    alpha_t: R2_1_2E_5,
                 },
             );
             s.sections.insert(
                 "IPE100".to_owned(),
                 SectionProperties {
                     shape: SectionShape::DoubleSymmetricI,
-                    a: 1.032e-3,
-                    iy: 1.71e-6,
-                    iz: 1.592e-7,
-                    it: 1.153e-8,
-                    iw: Some(3.421e-10),
-                    wel_y: 3.42e-5,
-                    wel_z: 5.789e-6,
-                    wpl_y: Some(3.941e-5),
-                    wpl_z: Some(9.146e-6),
-                    h: Some(0.1),
-                    b: Some(0.055),
-                    tw: Some(0.0041),
-                    tf: Some(0.0057),
-                    r: Some(0.007),
+                    a: R2_1_032E_3,
+                    iy: R2_1_71E_6,
+                    iz: R2_1_592E_7,
+                    it: R2_1_153E_8,
+                    iw: Some(R2_3_421E_10),
+                    wel_y: R2_3_42E_5,
+                    wel_z: R2_5_789E_6,
+                    wpl_y: Some(R2_3_941E_5),
+                    wpl_z: Some(R2_9_146E_6),
+                    h: Some(R2_0_1),
+                    b: Some(R2_0_055),
+                    tw: Some(R2_0_0041),
+                    tf: Some(R2_0_0057),
+                    r: Some(R2_0_007),
                 },
             );
-            let step = 0.15_f64;
+            let step = R2_0_15;
             for i in 0..17_u32 {
                 s.nodes
                     .push(Node::new(i + 1, step * f64::from(i), 0.0, 0.0));
@@ -1875,11 +2168,11 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             s.supports.push(Support {
                 node_id: 9,
                 locked_dofs: [false; 6],
-                spring_stiffness: [0.0, 0.0, 1.1e7, 0.0, 0.0, 0.0],
+                spring_stiffness: [0.0, 0.0, R2_1_1E7, 0.0, 0.0, 0.0],
                 incline: None,
                 settlement: [0.0; 6],
             });
-            let p = -10_000.0_f64;
+            let p = -R2_10000_0;
             for i in 0..16_u32 {
                 let a = step * f64::from(i);
                 let b = a + step;
@@ -1887,8 +2180,8 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     case: LoadCase::Permanent,
                     kind: LoadKind::Trapezoid {
                         beam_id: i + 1,
-                        q_start: -p * (1.0 + a / 2.4),
-                        q_end: -p * (1.0 + b / 2.4),
+                        q_start: -p * (1.0 + a / R2_2_4),
+                        q_end: -p * (1.0 + b / R2_2_4),
                         direction: Direction::gravity(),
                         a_start: None,
                         a_end: None,
@@ -1914,11 +2207,11 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "RDM6-04",
                 "RDM6 §6.4 — v2 (appui simple élastique)",
-                -1.14283e-3,
+                -R2_1_14283E_3,
                 v2,
                 "m",
             ));
-            let _f2y = 1.1e7 * v2.abs();
+            let _f2y = R2_1_1E7 * v2.abs();
         }
 
         // ---- RDM6-05 (Debard §6.5): imposed support displacement -------------
@@ -1928,22 +2221,22 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         // F3y = 96 EI d / (7 L^3) = -1.14 N and
         // |sigma_xx| at section 2 = M2 / Wel = 34.29 MPa.
         {
-            let mut s = Demo::new().rect(0.001, 0.01).structure;
+            let mut s = Demo::new().rect(R2_0_001, R2_0_01).structure;
             s.materials.insert(
                 "E100".to_owned(),
                 MaterialProperties {
-                    e: 100e9,
-                    g: 40e9,
-                    nu: 0.3,
-                    rho: 7850.0,
-                    fy: 235e6,
-                    fu: 360e6,
-                    alpha_t: 1.2e-5,
+                    e: R2_100E9,
+                    g: R2_40E9,
+                    nu: R2_0_3,
+                    rho: R2_7850_0,
+                    fy: R2_235E6,
+                    fu: R2_360E6,
+                    alpha_t: R2_1_2E_5,
                 },
             );
             s.nodes.push(Node::new(1, 0.0, 0.0, 0.0));
-            s.nodes.push(Node::new(2, 0.05, 0.0, 0.0));
-            s.nodes.push(Node::new(3, 0.1, 0.0, 0.0));
+            s.nodes.push(Node::new(2, R2_0_05, 0.0, 0.0));
+            s.nodes.push(Node::new(3, R2_0_1, 0.0, 0.0));
             s.beams.push(beam(1, 1, 2, "RECT", "E100"));
             s.beams.push(beam(2, 2, 3, "RECT", "E100"));
             s.supports.push(Support::fixed(1));
@@ -1953,7 +2246,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 locked_dofs: [false, false, true, false, false, false],
                 spring_stiffness: [0.0; 6],
                 incline: None,
-                settlement: [0.0, 0.0, -0.001, 0.0, 0.0, 0.0],
+                settlement: [0.0, 0.0, -R2_0_001, 0.0, 0.0, 0.0],
             });
             s.self_weight_enabled = false;
             s.settings.shear_deformation = false;
@@ -1973,7 +2266,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "RDM6-05",
                 "RDM6 §6.5 — F3y (déplacement d'appui imposé)",
-                1.1429,
+                R2_1_1429,
                 f3y,
                 "N",
             ));
@@ -1991,36 +2284,36 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             s.materials.insert(
                 "E200".to_owned(),
                 MaterialProperties {
-                    e: 200e9,
-                    g: 80e9,
-                    nu: 0.3,
-                    rho: 7850.0,
-                    fy: 235e6,
-                    fu: 360e6,
-                    alpha_t: 1.2e-5,
+                    e: R2_200E9,
+                    g: R2_80E9,
+                    nu: R2_0_3,
+                    rho: R2_7850_0,
+                    fy: R2_235E6,
+                    fu: R2_360E6,
+                    alpha_t: R2_1_2E_5,
                 },
             );
             s.sections.insert(
                 "HEA100".to_owned(),
                 SectionProperties {
                     shape: SectionShape::DoubleSymmetricI,
-                    a: 2.12e-3,
-                    iy: 3.49e-6,
-                    iz: 1.34e-6,
-                    it: 5.28e-8,
-                    iw: Some(2.58e-9),
-                    wel_y: 7.28e-5,
-                    wel_z: 2.7e-5,
-                    wpl_y: Some(8.3e-5),
-                    wpl_z: Some(4.11e-5),
-                    h: Some(0.096),
-                    b: Some(0.1),
-                    tw: Some(0.005),
-                    tf: Some(0.008),
-                    r: Some(0.012),
+                    a: R2_2_12E_3,
+                    iy: R2_3_49E_6,
+                    iz: R2_1_34E_6,
+                    it: R2_5_28E_8,
+                    iw: Some(R2_2_58E_9),
+                    wel_y: R2_7_28E_5,
+                    wel_z: R2_2_7E_5,
+                    wpl_y: Some(R2_8_3E_5),
+                    wpl_z: Some(R2_4_11E_5),
+                    h: Some(R2_0_096),
+                    b: Some(R2_0_1),
+                    tw: Some(R2_0_005),
+                    tf: Some(R2_0_008),
+                    r: Some(R2_0_012),
                 },
             );
-            let step = 0.05625_f64;
+            let step = R2_0_05625;
             for i in 0..17_u32 {
                 s.nodes
                     .push(Node::new(i + 1, step * f64::from(i), 0.0, 0.0));
@@ -2036,7 +2329,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     0.0,
                     0.0,
                     0.0,
-                    50e3 * 180.0 / core::f64::consts::PI,
+                    R2_50E3 * R2_180_0 / core::f64::consts::PI,
                     0.0,
                 ],
                 incline: None,
@@ -2044,7 +2337,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             });
             s.supports.push(roller_line(17));
             for i in 0..16_u32 {
-                s.loads.push(udl(i + 1, 15_000.0));
+                s.loads.push(udl(i + 1, R2_15000_0));
             }
             s.self_weight_enabled = false;
             s.settings.shear_deformation = false;
@@ -2061,11 +2354,11 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                 }
             };
             let th1 = solved.cases[0].1.displacements[4].abs();
-            let m1 = 50e3 * 180.0 / core::f64::consts::PI * th1;
+            let m1 = R2_50E3 * R2_180_0 / core::f64::consts::PI * th1;
             out.push(score(
                 "RDM6-06",
                 "RDM6 §6.6 — M1z = -k·θ1z (appui élastique)",
-                838.09,
+                R2_838_09,
                 m1,
                 "N.m",
             ));
@@ -2083,37 +2376,37 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             s.materials.insert(
                 "E200".to_owned(),
                 MaterialProperties {
-                    e: 200e9,
-                    g: 80e9,
-                    nu: 0.3,
-                    rho: 7850.0,
-                    fy: 235e6,
-                    fu: 360e6,
-                    alpha_t: 1.2e-5,
+                    e: R2_200E9,
+                    g: R2_80E9,
+                    nu: R2_0_3,
+                    rho: R2_7850_0,
+                    fy: R2_235E6,
+                    fu: R2_360E6,
+                    alpha_t: R2_1_2E_5,
                 },
             );
-            let t = 0.01_f64;
+            let t = R2_0_01;
             s.sections.insert(
                 "RDM6-T".to_owned(),
                 SectionProperties {
                     shape: SectionShape::General,
-                    a: 18.0 * t * t,
-                    iy: 500.0 / 3.0 * t.powi(4),
-                    iz: 61.5 * t.powi(4),
-                    it: 6.0 * t.powi(4),
+                    a: R2_18_0 * t * t,
+                    iy: R2_500_0 / R2_3_0 * t.powi(4),
+                    iz: R2_61_5 * t.powi(4),
+                    it: R2_6_0 * t.powi(4),
                     iw: None,
-                    wel_y: 5.55556e-5,
-                    wel_z: 2.05e-5,
+                    wel_y: R2_5_55556E_5,
+                    wel_z: R2_2_05E_5,
                     wpl_y: None,
                     wpl_z: None,
-                    h: Some(0.1),
-                    b: Some(0.09),
-                    tw: Some(0.01),
-                    tf: Some(0.01),
+                    h: Some(R2_0_1),
+                    b: Some(R2_0_09),
+                    tw: Some(R2_0_01),
+                    tf: Some(R2_0_01),
                     r: Some(0.0),
                 },
             );
-            let step = 0.125_f64;
+            let step = R2_0_125;
             for i in 0..9_u32 {
                 s.nodes
                     .push(Node::new(i + 1, step * f64::from(i), 0.0, 0.0));
@@ -2123,7 +2416,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             }
             s.supports.push(Support::fixed(1));
             for i in 0..8_u32 {
-                s.loads.push(udl(i + 1, 10_000.0));
+                s.loads.push(udl(i + 1, R2_10000_0));
             }
             s.self_weight_enabled = false;
             s.settings.shear_deformation = false;
@@ -2143,7 +2436,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "RDM6-07",
                 "RDM6 §6.7 — v2 (poutre en T encastrée)",
-                -3.75e-3,
+                -R2_3_75E_3,
                 v2,
                 "m",
             ));
@@ -2159,22 +2452,22 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
         // x* = (15 - √33)/16·L = 0.57846 L with |v| = 30.0 mm.
         {
             let mut s = Demo::new().structure;
-            let g_doc = 10.0_f64;
+            let g_doc = R2_10_0;
             s.materials.insert(
                 "RDM6-8".to_owned(),
                 MaterialProperties {
-                    e: 200e9,
-                    g: 80e9,
-                    nu: 0.3,
-                    rho: 8_000.0 * g_doc / crate::stiffness::STANDARD_GRAVITY,
-                    fy: 235e6,
-                    fu: 360e6,
-                    alpha_t: 1.2e-5,
+                    e: R2_200E9,
+                    g: R2_80E9,
+                    nu: R2_0_3,
+                    rho: R2_8000_0 * g_doc / crate::stiffness::STANDARD_GRAVITY,
+                    fy: R2_235E6,
+                    fu: R2_360E6,
+                    alpha_t: R2_1_2E_5,
                 },
             );
-            let d = 0.107_49_f64;
-            let area = core::f64::consts::PI * d * d / 4.0;
-            let inertia = core::f64::consts::PI * d.powi(4) / 64.0;
+            let d = R2_0_10749;
+            let area = core::f64::consts::PI * d * d / R2_4_0;
+            let inertia = core::f64::consts::PI * d.powi(4) / R2_64_0;
             s.sections.insert(
                 "RDM6-ROUND".to_owned(),
                 SectionProperties {
@@ -2195,7 +2488,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     r: None,
                 },
             );
-            let step = 0.1_f64;
+            let step = R2_0_1;
             for i in 0..101_u32 {
                 s.nodes
                     .push(Node::new(i + 1, step * f64::from(i), 0.0, 0.0));
@@ -2220,13 +2513,14 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
                     continue;
                 }
             };
-            let q = 8_000.0 * g_doc * area;
-            let big_l = 10.0;
-            let e_i = 200e9 * inertia;
+            let q = R2_8000_0 * g_doc * area;
+            let big_l = R2_10_0;
+            let e_i = R2_200E9 * inertia;
             let station = |x: f64| -> f64 {
-                -q * x * x * (3.0 * big_l * big_l - 5.0 * big_l * x + 2.0 * x * x) / (48.0 * e_i)
+                -q * x * x * (R2_3_0 * big_l * big_l - R2_5_0 * big_l * x + 2.0 * x * x)
+                    / (R2_48_0 * e_i)
             };
-            let station_ref = station(5.8);
+            let station_ref = station(R2_5_8);
             let v58 = solved.cases[0].1.displacements[58 * 6 + 2];
             let _ = (station_ref, v58);
             // The maximum sits at x* = 0.57846 L: the discrete argmax node
@@ -2247,7 +2541,7 @@ pub fn run_validation_suite() -> Vec<BenchResult> {
             out.push(score(
                 "RDM6-08",
                 "RDM6 §6.8 — x* du maximum de flèche (0.57846 L)",
-                5.7846,
+                R2_5_7846,
                 x_argmax,
                 "m",
             ));

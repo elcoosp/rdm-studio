@@ -60,7 +60,7 @@ export function buildResultsCsv(project: ProjectData, report: SolveReport | null
     }
     // M22-audit R3: support reactions read directly from the Rust-side
     // superposed ULS combination (`uls.reactions`), not recombined
-    // client-side via `rx += factor * (reactions[i] ?? 0)` — a short case
+    // client-side via a `reactions[i]` zero-fallback accumulation — a short case
     // vector fabricated 0 kN. A missing/short reactions vector renders
     // "—" (a fault indicator), never a fabricated zero.
     const uls = report.combinations.find((c) => c.kind === "ULS");

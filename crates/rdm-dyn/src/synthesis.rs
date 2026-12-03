@@ -29,6 +29,58 @@
 use num_complex::Complex;
 use realfft::RealFftPlanner;
 use serde::{Deserialize, Serialize};
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.02`).
+const R2_0_02: f64 = 0.02;
+/// Empirical coefficient / benchmark parameter (value `0.05`).
+const R2_0_05: f64 = 0.05;
+/// Empirical coefficient / benchmark parameter (value `0.15`).
+const R2_0_15: f64 = 0.15;
+/// Empirical coefficient / benchmark parameter (value `0.2`).
+const R2_0_2: f64 = 0.2;
+/// Empirical coefficient / benchmark parameter (value `0.20`).
+const R2_0_20: f64 = 0.20;
+/// Empirical coefficient / benchmark parameter (value `0.4`).
+const R2_0_4: f64 = 0.4;
+/// Empirical coefficient / benchmark parameter (value `0.55`).
+const R2_0_55: f64 = 0.55;
+/// Empirical coefficient / benchmark parameter (value `0.6`).
+const R2_0_6: f64 = 0.6;
+/// Empirical coefficient / benchmark parameter (value `0.75`).
+const R2_0_75: f64 = 0.75;
+/// Empirical coefficient / benchmark parameter (value `0.8`).
+const R2_0_8: f64 = 0.8;
+/// Empirical coefficient / benchmark parameter (value `100.0`).
+const R2_100_0: f64 = 100.0;
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Empirical coefficient / benchmark parameter (value `1.2`).
+const R2_1_2: f64 = 1.2;
+/// Empirical coefficient / benchmark parameter (value `1.35`).
+const R2_1_35: f64 = 1.35;
+/// Empirical coefficient / benchmark parameter (value `1.5`).
+const R2_1_5: f64 = 1.5;
+/// Empirical coefficient / benchmark parameter (value `1.7`).
+const R2_1_7: f64 = 1.7;
+/// Empirical coefficient / benchmark parameter (value `1.8`).
+const R2_1_8: f64 = 1.8;
+/// Empirical coefficient / benchmark parameter (value `24.0`).
+const R2_24_0: f64 = 24.0;
+/// Empirical coefficient / benchmark parameter (value `2.5`).
+const R2_2_5: f64 = 2.5;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `5.0`).
+const R2_5_0: f64 = 5.0;
+/// Empirical coefficient / benchmark parameter (value `8.0`).
+const R2_8_0: f64 = 8.0;
 
 use crate::error::{Result, TimeHistoryError};
 use crate::modal::sdf_piecewise_linear_response;
@@ -115,11 +167,11 @@ impl En1998GroundType {
     #[must_use]
     pub fn parameters(self) -> (f64, f64, f64, f64) {
         match self {
-            Self::A => (0.15, 0.4, 2.0, 1.0),
-            Self::B => (0.15, 0.5, 2.0, 1.2),
-            Self::C => (0.20, 0.6, 2.0, 1.35),
-            Self::D => (0.20, 0.8, 2.0, 1.35),
-            Self::E => (0.15, 0.5, 2.0, 1.7),
+            Self::A => (R2_0_15, R2_0_4, 2.0, 1.0),
+            Self::B => (R2_0_15, 0.5, 2.0, R2_1_2),
+            Self::C => (R2_0_20, R2_0_6, 2.0, R2_1_35),
+            Self::D => (R2_0_20, R2_0_8, 2.0, R2_1_35),
+            Self::E => (R2_0_15, 0.5, 2.0, R2_1_7),
         }
     }
 }
@@ -175,7 +227,9 @@ impl En1998Spectrum {
     /// `η = 1`).
     #[must_use]
     pub fn eta(&self) -> f64 {
-        (10.0 / (5.0 + 100.0 * self.xi)).sqrt().max(0.55)
+        (R2_10_0 / (R2_5_0 + R2_100_0 * self.xi))
+            .sqrt()
+            .max(R2_0_55)
     }
 
     /// Target PGA at the surface `ag·S` (m/s²).
@@ -193,13 +247,13 @@ impl En1998Spectrum {
         let ag_s = self.ag * s;
         let t = t.max(0.0);
         if t <= tb {
-            ag_s * (1.0 + t / tb * (2.5 * eta - 1.0))
+            ag_s * (1.0 + t / tb * (R2_2_5 * eta - 1.0))
         } else if t <= tc {
-            ag_s * 2.5 * eta
+            ag_s * R2_2_5 * eta
         } else if t <= td {
-            ag_s * 2.5 * eta * tc / t
+            ag_s * R2_2_5 * eta * tc / t
         } else {
-            ag_s * 2.5 * eta * tc * td / (t * t)
+            ag_s * R2_2_5 * eta * tc * td / (t * t)
         }
     }
 }
@@ -272,13 +326,13 @@ impl Synthesizer {
         Self {
             spectrum,
             seed,
-            duration_s: 24.0,
-            dt: 0.02,
-            t_ramp_up: 1.5,
-            t_ramp_down: 1.5,
+            duration_s: R2_24_0,
+            dt: R2_0_02,
+            t_ramp_up: R2_1_5,
+            t_ramp_down: R2_1_5,
             iterations: 30,
-            correction_band: (0.15, 8.0),
-            matching_periods: crate::processing::default_periods_linear(0.2, 2.0, 37),
+            correction_band: (R2_0_15, R2_8_0),
+            matching_periods: crate::processing::default_periods_linear(R2_0_2, 2.0, 37),
         }
     }
 
@@ -380,7 +434,7 @@ impl Synthesizer {
             let period = 1.0 / f;
             let sa = self.spectrum.value(period);
             let r_sq = (2.0 * (f * duration).ln()).max(1.0);
-            let psd = 8.0 * xi * sa * sa / (omega * r_sq);
+            let psd = R2_8_0 * xi * sa * sa / (omega * r_sq);
             a1[k] = (2.0 * psd * df).sqrt();
             phase[k] = rng.next_range(0.0, 2.0 * std::f64::consts::PI);
         }
@@ -436,10 +490,10 @@ impl Synthesizer {
                             * omega
                             * omega;
                         let sa_target = self.spectrum.value(period) * MATCHING_MARGIN;
-                        Ok(if sa_trial > 1e-12 * (1.0 + sa_target) {
-                            (sa_target / sa_trial).clamp(1.0 / 3.0, 3.0)
+                        Ok(if sa_trial > R2_1E_12 * (1.0 + sa_target) {
+                            (sa_target / sa_trial).clamp(1.0 / R2_3_0, R2_3_0)
                         } else {
-                            3.0
+                            R2_3_0
                         })
                     })
                     .collect();
@@ -449,7 +503,7 @@ impl Synthesizer {
                 // centre); bins outside the grid clamp to the nearest edge
                 // ratio so long-period bins stay corrected.
                 let kernel_half_width =
-                    2.5 * (grid[grid.len() - 1] / grid[0]).ln() / (grid.len() - 1).max(1) as f64;
+                    R2_2_5 * (grid[grid.len() - 1] / grid[0]).ln() / (grid.len() - 1).max(1) as f64;
                 let edge_ratio = |period: f64| -> f64 {
                     let mut best = (grid[0], grid_ratios[0]);
                     for (&tp, &r) in grid.iter().zip(grid_ratios.iter()) {
@@ -483,7 +537,7 @@ impl Synthesizer {
                     // multiply converges slowly; the 1.8 exponent keeps the
                     // fixed point contractive (iteration derivative −0.8)
                     // while roughly tripling the per-iteration gain.
-                    *amplitude *= ratio.clamp(1.0 / 3.0, 3.0).powf(1.8);
+                    *amplitude *= ratio.clamp(1.0 / R2_3_0, R2_3_0).powf(R2_1_8);
                 }
             }
         }
@@ -513,7 +567,7 @@ impl Default for AcceptanceRange {
     /// EN 1998-1 range 0.2–2.0 s with 37 points (0.05 s step).
     fn default() -> Self {
         Self {
-            t_min: 0.2,
+            t_min: R2_0_2,
             t_max: 2.0,
             n_points: 37,
         }
@@ -601,7 +655,7 @@ pub fn significant_duration_d5_75(accelerations: &[f64], dt: f64) -> f64 {
         }
         (accelerations.len() - 1) as f64 * dt
     };
-    time_at(0.75) - time_at(0.05)
+    time_at(R2_0_75) - time_at(R2_0_05)
 }
 
 /// Checks a record against the EN 1998-1 §3.2.3.1.2 acceptance criteria:

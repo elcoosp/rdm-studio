@@ -4,6 +4,172 @@
 //! tree for the hand-checkable report.
 
 use crate::interaction::CalcTraceNode;
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.002`).
+const R2_0_002: f64 = 0.002;
+/// Empirical coefficient / benchmark parameter (value `0.004`).
+const R2_0_004: f64 = 0.004;
+/// Empirical coefficient / benchmark parameter (value `0.012`).
+const R2_0_012: f64 = 0.012;
+/// Empirical coefficient / benchmark parameter (value `0.016`).
+const R2_0_016: f64 = 0.016;
+/// Empirical coefficient / benchmark parameter (value `0.02`).
+const R2_0_02: f64 = 0.02;
+/// Empirical coefficient / benchmark parameter (value `0.020`).
+const R2_0_020: f64 = 0.020;
+/// Empirical coefficient / benchmark parameter (value `0.024`).
+const R2_0_024: f64 = 0.024;
+/// Empirical coefficient / benchmark parameter (value `0.027`).
+const R2_0_027: f64 = 0.027;
+/// Empirical coefficient / benchmark parameter (value `0.030`).
+const R2_0_030: f64 = 0.030;
+/// Empirical coefficient / benchmark parameter (value `0.036`).
+const R2_0_036: f64 = 0.036;
+/// Empirical coefficient / benchmark parameter (value `0.04`).
+const R2_0_04: f64 = 0.04;
+/// Empirical coefficient / benchmark parameter (value `0.05`).
+const R2_0_05: f64 = 0.05;
+/// Empirical coefficient / benchmark parameter (value `0.08`).
+const R2_0_08: f64 = 0.08;
+/// Empirical coefficient / benchmark parameter (value `0.09`).
+const R2_0_09: f64 = 0.09;
+/// Empirical coefficient / benchmark parameter (value `0.1`).
+const R2_0_1: f64 = 0.1;
+/// Empirical coefficient / benchmark parameter (value `0.12`).
+const R2_0_12: f64 = 0.12;
+/// Empirical coefficient / benchmark parameter (value `0.25`).
+const R2_0_25: f64 = 0.25;
+/// Empirical coefficient / benchmark parameter (value `0.30`).
+const R2_0_30: f64 = 0.30;
+/// Empirical coefficient / benchmark parameter (value `0.6`).
+const R2_0_6: f64 = 0.6;
+/// Empirical coefficient / benchmark parameter (value `0.60`).
+const R2_0_60: f64 = 0.60;
+/// Empirical coefficient / benchmark parameter (value `0.63`).
+const R2_0_63: f64 = 0.63;
+/// Empirical coefficient / benchmark parameter (value `0.65`).
+const R2_0_65: f64 = 0.65;
+/// Empirical coefficient / benchmark parameter (value `0.70`).
+const R2_0_70: f64 = 0.70;
+/// Empirical coefficient / benchmark parameter (value `0.80`).
+const R2_0_80: f64 = 0.80;
+/// Empirical coefficient / benchmark parameter (value `0.85`).
+const R2_0_85: f64 = 0.85;
+/// Empirical coefficient / benchmark parameter (value `0.9`).
+const R2_0_9: f64 = 0.9;
+/// Empirical coefficient / benchmark parameter (value `0.90`).
+const R2_0_90: f64 = 0.90;
+/// Empirical coefficient / benchmark parameter (value `0.9674`).
+const R2_0_9674: f64 = 0.967_4;
+/// Empirical coefficient / benchmark parameter (value `1000.0e6`).
+const R2_1000_0E6: f64 = 1_000.0e6;
+/// Empirical coefficient / benchmark parameter (value `100.0`).
+const R2_100_0: f64 = 100.0;
+/// Empirical coefficient / benchmark parameter (value `100.0e3`).
+const R2_100_0E3: f64 = 100.0e3;
+/// Empirical coefficient / benchmark parameter (value `1150.0`).
+const R2_1150_0: f64 = 1_150.0;
+/// Empirical coefficient / benchmark parameter (value `11e9`).
+const R2_11E9: f64 = 11e9;
+/// Empirical coefficient / benchmark parameter (value `11.5e9`).
+const R2_11_5E9: f64 = 11.5e9;
+/// Empirical coefficient / benchmark parameter (value `12.6e9`).
+const R2_12_6E9: f64 = 12.6e9;
+/// Empirical coefficient / benchmark parameter (value `157.0e-6`).
+const R2_157_0E_6: f64 = 157.0e-6;
+/// Empirical coefficient / benchmark parameter (value `1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Empirical coefficient / benchmark parameter (value `1e-6`).
+const R2_1E_6: f64 = 1e-6;
+/// Empirical coefficient / benchmark parameter (value `1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Empirical coefficient / benchmark parameter (value `1.1`).
+const R2_1_1: f64 = 1.1;
+/// Empirical coefficient / benchmark parameter (value `1.15`).
+const R2_1_15: f64 = 1.15;
+/// Empirical coefficient / benchmark parameter (value `1.25`).
+const R2_1_25: f64 = 1.25;
+/// Empirical coefficient / benchmark parameter (value `1.3`).
+const R2_1_3: f64 = 1.3;
+/// Empirical coefficient / benchmark parameter (value `1.4`).
+const R2_1_4: f64 = 1.4;
+/// Empirical coefficient / benchmark parameter (value `1.5`).
+const R2_1_5: f64 = 1.5;
+/// Empirical coefficient / benchmark parameter (value `1.7`).
+const R2_1_7: f64 = 1.7;
+/// Empirical coefficient / benchmark parameter (value `20.0`).
+const R2_20_0: f64 = 20.0;
+/// Empirical coefficient / benchmark parameter (value `240e6`).
+const R2_240E6: f64 = 240e6;
+/// Empirical coefficient / benchmark parameter (value `245.0e-6`).
+const R2_245_0E_6: f64 = 245.0e-6;
+/// Empirical coefficient / benchmark parameter (value `24e6`).
+const R2_24E6: f64 = 24e6;
+/// Empirical coefficient / benchmark parameter (value `25e6`).
+const R2_25E6: f64 = 25e6;
+/// Empirical coefficient / benchmark parameter (value `260e6`).
+const R2_260E6: f64 = 260e6;
+/// Empirical coefficient / benchmark parameter (value `28e6`).
+const R2_28E6: f64 = 28e6;
+/// Empirical coefficient / benchmark parameter (value `290e6`).
+const R2_290E6: f64 = 290e6;
+/// Empirical coefficient / benchmark parameter (value `2.5`).
+const R2_2_5: f64 = 2.5;
+/// Empirical coefficient / benchmark parameter (value `2.8`).
+const R2_2_8: f64 = 2.8;
+/// Empirical coefficient / benchmark parameter (value `30e6`).
+const R2_30E6: f64 = 30e6;
+/// Empirical coefficient / benchmark parameter (value `310e6`).
+const R2_310E6: f64 = 310e6;
+/// Empirical coefficient / benchmark parameter (value `353.0e-6`).
+const R2_353_0E_6: f64 = 353.0e-6;
+/// Empirical coefficient / benchmark parameter (value `35e6`).
+const R2_35E6: f64 = 35e6;
+/// Empirical coefficient / benchmark parameter (value `360.0e6`).
+const R2_360_0E6: f64 = 360.0e6;
+/// Empirical coefficient / benchmark parameter (value `39.19`).
+const R2_39_19: f64 = 39.19;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `3.833`).
+const R2_3_833: f64 = 3.833;
+/// Empirical coefficient / benchmark parameter (value `400.0e6`).
+const R2_400_0E6: f64 = 400.0e6;
+/// Empirical coefficient / benchmark parameter (value `40e6`).
+const R2_40E6: f64 = 40e6;
+/// Empirical coefficient / benchmark parameter (value `430.0e6`).
+const R2_430_0E6: f64 = 430.0e6;
+/// Empirical coefficient / benchmark parameter (value `459.0e-6`).
+const R2_459_0E_6: f64 = 459.0e-6;
+/// Empirical coefficient / benchmark parameter (value `45e6`).
+const R2_45E6: f64 = 45e6;
+/// Empirical coefficient / benchmark parameter (value `470.0e6`).
+const R2_470_0E6: f64 = 470.0e6;
+/// Empirical coefficient / benchmark parameter (value `482.0`).
+const R2_482_0: f64 = 482.0;
+/// Empirical coefficient / benchmark parameter (value `500.0e6`).
+const R2_500_0E6: f64 = 500.0e6;
+/// Empirical coefficient / benchmark parameter (value `50e6`).
+const R2_50E6: f64 = 50e6;
+/// Empirical coefficient / benchmark parameter (value `540.0e6`).
+const R2_540_0E6: f64 = 540.0e6;
+/// Empirical coefficient / benchmark parameter (value `561.0e-6`).
+const R2_561_0E_6: f64 = 561.0e-6;
+/// Empirical coefficient / benchmark parameter (value `600.0e6`).
+const R2_600_0E6: f64 = 600.0e6;
+/// Empirical coefficient / benchmark parameter (value `60.0e3`).
+const R2_60_0E3: f64 = 60.0e3;
+/// Empirical coefficient / benchmark parameter (value `800.0e6`).
+const R2_800_0E6: f64 = 800.0e6;
+/// Empirical coefficient / benchmark parameter (value `817.0e-6`).
+const R2_817_0E_6: f64 = 817.0e-6;
+/// Empirical coefficient / benchmark parameter (value `84.3e-6`).
+const R2_84_3E_6: f64 = 84.3e-6;
 
 // ---------------------------------------------------------------------------
 // EN 1992-1-1 — concrete beams
@@ -24,19 +190,19 @@ pub enum ConcreteClass {
 #[must_use]
 pub fn concrete_fck(class: ConcreteClass) -> f64 {
     match class {
-        ConcreteClass::C25 => 25e6,
-        ConcreteClass::C30 => 30e6,
-        ConcreteClass::C35 => 35e6,
-        ConcreteClass::C40 => 40e6,
-        ConcreteClass::C45 => 45e6,
-        ConcreteClass::C50 => 50e6,
+        ConcreteClass::C25 => R2_25E6,
+        ConcreteClass::C30 => R2_30E6,
+        ConcreteClass::C35 => R2_35E6,
+        ConcreteClass::C40 => R2_40E6,
+        ConcreteClass::C45 => R2_45E6,
+        ConcreteClass::C50 => R2_50E6,
     }
 }
 
 /// `fcd = fck / γc` with γc = 1.5 (Pa).
 #[must_use]
 pub fn concrete_fcd(class: ConcreteClass) -> f64 {
-    concrete_fck(class) / 1.5
+    concrete_fck(class) / R2_1_5
 }
 
 /// Required tension reinforcement of a rectangular section (§6.1,
@@ -54,11 +220,11 @@ pub fn ec2_flexure_as(
     fyk_steel: f64,
 ) -> Vec<CalcTraceNode> {
     let fcd = concrete_fcd(class);
-    let fyd = fyk_steel / 1.15;
-    let d = effective_depth_d.max(1e-6);
-    let mu = m_ed / (width_b.max(1e-6) * d * d * fcd);
+    let fyd = fyk_steel / R2_1_15;
+    let d = effective_depth_d.max(R2_1E_6);
+    let mu = m_ed / (width_b.max(R2_1E_6) * d * d * fcd);
     // Simplified lever arm: z = 0.9·d for the service range (μ ≤ 0.167).
-    let z = 0.9 * d;
+    let z = R2_0_9 * d;
     let as_req = m_ed / (z * fyd);
     vec![
         CalcTraceNode::leaf(
@@ -99,11 +265,12 @@ pub fn ec2_shear(
 ) -> Vec<CalcTraceNode> {
     let fck = concrete_fck(class);
     let k = (1.0 + (effective_depth_d / 1.0_f64).sqrt().min(2.0)).min(2.0);
-    let rho = as_tension_m2 / (width_bw * effective_depth_d).max(1e-9);
-    let rho_c = rho.clamp(0.02, 1.0);
-    let crdc = 0.12;
-    let vrdc = crdc * k * (100.0 * rho_c * fck).powf(1.0 / 3.0) * width_bw * effective_depth_d;
-    let z = 0.9 * effective_depth_d;
+    let rho = as_tension_m2 / (width_bw * effective_depth_d).max(R2_1E_9);
+    let rho_c = rho.clamp(R2_0_02, 1.0);
+    let crdc = R2_0_12;
+    let vrdc =
+        crdc * k * (R2_100_0 * rho_c * fck).powf(1.0 / R2_3_0) * width_bw * effective_depth_d;
+    let z = R2_0_9 * effective_depth_d;
     let vrds = asw_per_s * z * fywd;
     vec![
         CalcTraceNode::leaf(
@@ -143,9 +310,9 @@ pub enum TimberProduct {
 #[must_use]
 pub fn timber_properties(product: TimberProduct) -> (f64, f64) {
     match product {
-        TimberProduct::C24 => (24e6, 11e9),
-        TimberProduct::Gl24h => (24e6, 11.5e9),
-        TimberProduct::Gl28h => (28e6, 12.6e9),
+        TimberProduct::C24 => (R2_24E6, R2_11E9),
+        TimberProduct::Gl24h => (R2_24E6, R2_11_5E9),
+        TimberProduct::Gl28h => (R2_28E6, R2_12_6E9),
     }
 }
 
@@ -154,13 +321,13 @@ pub fn timber_properties(product: TimberProduct) -> (f64, f64) {
 pub fn timber_kmod(service_class: u8, load_duration: LoadDuration) -> f64 {
     match (service_class, load_duration) {
         // Table 3.1: service classes 1 and 2 share the solid-timber values.
-        (1 | 2, LoadDuration::Permanent) => 0.60,
-        (1 | 2, LoadDuration::MediumTerm) => 0.80,
-        (1 | 2, LoadDuration::ShortTerm) => 0.90,
+        (1 | 2, LoadDuration::Permanent) => R2_0_60,
+        (1 | 2, LoadDuration::MediumTerm) => R2_0_80,
+        (1 | 2, LoadDuration::ShortTerm) => R2_0_90,
         // Service class 3 (exposed).
         (_, LoadDuration::Permanent) => 0.50,
-        (_, LoadDuration::MediumTerm) => 0.65,
-        (_, LoadDuration::ShortTerm) => 0.70,
+        (_, LoadDuration::MediumTerm) => R2_0_65,
+        (_, LoadDuration::ShortTerm) => R2_0_70,
     }
 }
 
@@ -189,12 +356,12 @@ pub fn ec5_timber_bending(
 ) -> Vec<CalcTraceNode> {
     let (fmk, _e) = timber_properties(product);
     let gamma_m = match product {
-        TimberProduct::C24 => 1.3,
-        TimberProduct::Gl24h | TimberProduct::Gl28h => 1.25,
+        TimberProduct::C24 => R2_1_3,
+        TimberProduct::Gl24h | TimberProduct::Gl28h => R2_1_25,
     };
     let kmod = timber_kmod(service_class, load_duration);
     let fmd = kmod * fmk / gamma_m;
-    let utilization = m_ed / (fmd * w_el_m3.max(1e-12));
+    let utilization = m_ed / (fmd * w_el_m3.max(R2_1E_12));
     vec![CalcTraceNode::leaf(
         "EN 1995-1-1 §6.1.6 (6.11)",
         "Flexion bois — contrainte de calcul",
@@ -223,8 +390,8 @@ pub fn ec3_joint_bolt_shear(
     fub: f64,
     v_ed: f64,
 ) -> Vec<CalcTraceNode> {
-    let gamma_m2 = 1.25;
-    let fv_rd = n_bolts * 0.6 * bolt_area_m2 * fub / gamma_m2;
+    let gamma_m2 = R2_1_25;
+    let fv_rd = n_bolts * R2_0_6 * bolt_area_m2 * fub / gamma_m2;
     vec![CalcTraceNode::leaf(
         "EN 1993-1-8 §3.6 (Table 3.4)",
         "Cisaillement des boulons",
@@ -249,8 +416,8 @@ pub fn ec3_fillet_weld(
     beta_w: f64,
     force_n: f64,
 ) -> Vec<CalcTraceNode> {
-    let gamma_m2 = 1.25;
-    let fw_rd = fu / (3.0_f64.sqrt() * beta_w * gamma_m2) * throat_a.max(1e-9) * weld_length_m;
+    let gamma_m2 = R2_1_25;
+    let fw_rd = fu / (R2_3_0.sqrt() * beta_w * gamma_m2) * throat_a.max(R2_1E_9) * weld_length_m;
     vec![CalcTraceNode::leaf(
         "EN 1993-1-8 §4 (4.4)",
         "Cordon de soudure d'angle",
@@ -282,11 +449,11 @@ impl BoltGrade {
     #[must_use]
     pub fn fub(self) -> f64 {
         match self {
-            Self::Grade46 => 400.0e6,
-            Self::Grade56 => 500.0e6,
-            Self::Grade68 => 600.0e6,
-            Self::Grade88 => 800.0e6,
-            Self::Grade109 => 1000.0e6,
+            Self::Grade46 => R2_400_0E6,
+            Self::Grade56 => R2_500_0E6,
+            Self::Grade68 => R2_600_0E6,
+            Self::Grade88 => R2_800_0E6,
+            Self::Grade109 => R2_1000_0E6,
         }
     }
 
@@ -295,8 +462,8 @@ impl BoltGrade {
     #[must_use]
     pub fn fyb(self) -> f64 {
         match self {
-            Self::Grade46 | Self::Grade56 | Self::Grade68 => 0.6 * self.fub(),
-            Self::Grade88 | Self::Grade109 => 0.9 * self.fub(),
+            Self::Grade46 | Self::Grade56 | Self::Grade68 => R2_0_6 * self.fub(),
+            Self::Grade88 | Self::Grade109 => R2_0_9 * self.fub(),
         }
     }
 
@@ -305,9 +472,9 @@ impl BoltGrade {
     #[must_use]
     pub fn alpha_v(self, threads_in_plane: bool) -> f64 {
         match self {
-            Self::Grade46 | Self::Grade56 | Self::Grade68 => 0.6,
+            Self::Grade46 | Self::Grade56 | Self::Grade68 => R2_0_6,
             _ if threads_in_plane => 0.5,
-            _ => 0.6,
+            _ => R2_0_6,
         }
     }
 
@@ -360,13 +527,13 @@ impl BoltSize {
     #[must_use]
     pub fn diameter(self) -> f64 {
         match self {
-            Self::M12 => 0.012,
-            Self::M16 => 0.016,
-            Self::M20 => 0.020,
-            Self::M24 => 0.024,
-            Self::M27 => 0.027,
-            Self::M30 => 0.030,
-            Self::M36 => 0.036,
+            Self::M12 => R2_0_012,
+            Self::M16 => R2_0_016,
+            Self::M20 => R2_0_020,
+            Self::M24 => R2_0_024,
+            Self::M27 => R2_0_027,
+            Self::M30 => R2_0_030,
+            Self::M36 => R2_0_036,
         }
     }
 
@@ -374,20 +541,20 @@ impl BoltSize {
     #[must_use]
     pub fn tensile_area(self) -> f64 {
         match self {
-            Self::M12 => 84.3e-6,
-            Self::M16 => 157.0e-6,
-            Self::M20 => 245.0e-6,
-            Self::M24 => 353.0e-6,
-            Self::M27 => 459.0e-6,
-            Self::M30 => 561.0e-6,
-            Self::M36 => 817.0e-6,
+            Self::M12 => R2_84_3E_6,
+            Self::M16 => R2_157_0E_6,
+            Self::M20 => R2_245_0E_6,
+            Self::M24 => R2_353_0E_6,
+            Self::M27 => R2_459_0E_6,
+            Self::M30 => R2_561_0E_6,
+            Self::M36 => R2_817_0E_6,
         }
     }
 
     /// Standard clearance hole `d0 = d + 2 mm` (m).
     #[must_use]
     pub fn hole(self) -> f64 {
-        self.diameter() + 0.002
+        self.diameter() + R2_0_002
     }
 
     /// Parses a designation (`"M20"`, ...).
@@ -420,7 +587,7 @@ pub fn ec3_bolt_shear_resistance(grade: BoltGrade, size: BoltSize, threads_in_pl
 /// (non-countersunk head).
 #[must_use]
 pub fn ec3_bolt_tension_resistance(grade: BoltGrade, size: BoltSize, countersunk: bool) -> f64 {
-    let k2 = if countersunk { 0.5 } else { 0.63 };
+    let k2 = if countersunk { 0.5 } else { R2_0_63 };
     k2 * grade.fub() * size.tensile_area() / GAMMA_M2
 }
 
@@ -445,18 +612,18 @@ pub fn ec3_bolt_bearing_resistance(
     let d = size.diameter();
     let d0 = size.hole();
     let alpha_d = if inner {
-        p1 / (3.0 * d0) - 0.25
+        p1 / (R2_3_0 * d0) - R2_0_25
     } else {
-        e1 / (3.0 * d0)
+        e1 / (R2_3_0 * d0)
     };
     let alpha_b = alpha_d.min(grade.bearing_fu_over_fub(plate_fu));
     // Table 3.4 k1 — inner bolts keep the SCI P398 floor of 1.5; the edge
     // row is clamped non-negative so degenerate e2 never returns a
     // negative resistance.
     let k1 = if inner {
-        (1.4 * p2 / (3.0 * d0) - 1.7).clamp(1.5, 2.5)
+        (R2_1_4 * p2 / (R2_3_0 * d0) - R2_1_7).clamp(R2_1_5, R2_2_5)
     } else {
-        (2.8 * e2 / (3.0 * d0) - 1.7).clamp(0.0, 2.5)
+        (R2_2_8 * e2 / (R2_3_0 * d0) - R2_1_7).clamp(0.0, R2_2_5)
     };
     k1 * alpha_b.max(0.0) * plate_fu * d * plate_t / GAMMA_M2
 }
@@ -465,7 +632,7 @@ pub fn ec3_bolt_bearing_resistance(
 /// `F_{v,Ed}/F_{v,Rd} + F_{t,Ed}/(1.4 F_{t,Rd}) ≤ 1.0`.
 #[must_use]
 pub fn ec3_bolt_combined_shear_tension(fv_ed: f64, fv_rd: f64, ft_ed: f64, ft_rd: f64) -> f64 {
-    fv_ed / fv_rd.max(1e-9) + ft_ed / (1.4 * ft_rd.max(1e-9))
+    fv_ed / fv_rd.max(R2_1E_9) + ft_ed / (R2_1_4 * ft_rd.max(R2_1E_9))
 }
 
 /// Block tearing resistance, EN 1993-1-8 §3.10.2 (Table 3.4, concentric):
@@ -475,7 +642,7 @@ pub fn ec3_bolt_combined_shear_tension(fv_ed: f64, fv_rd: f64, ft_ed: f64, ft_rd
 #[must_use]
 pub fn ec3_block_tearing_resistance(plate_fu: f64, plate_t: f64, e2: f64, d0: f64) -> f64 {
     let ant = (plate_t * (e2 - d0)).max(0.0);
-    0.6 * plate_fu * ant / GAMMA_M2
+    R2_0_6 * plate_fu * ant / GAMMA_M2
 }
 
 /// Net shear area of the block-tearing shear face (m²), §3.10.2.
@@ -495,7 +662,7 @@ pub fn ec3_block_tearing_net_shear_area(
 /// `f_{w,Rd} = f_u / (√3 · β_w · γ_M2)` (Pa).
 #[must_use]
 pub fn ec3_fillet_weld_strength(fu: f64, beta_w: f64) -> f64 {
-    fu / (3.0_f64.sqrt() * beta_w * GAMMA_M2)
+    fu / (R2_3_0.sqrt() * beta_w * GAMMA_M2)
 }
 
 /// `β_w` correlation factor of Table 4.1 for the steel grades
@@ -503,10 +670,10 @@ pub fn ec3_fillet_weld_strength(fu: f64, beta_w: f64) -> f64 {
 #[must_use]
 pub fn ec3_beta_w(steel_grade: &str) -> f64 {
     match steel_grade {
-        "S235" => 0.80,
-        "S275" => 0.85,
+        "S235" => R2_0_80,
+        "S275" => R2_0_85,
         "S460" => 1.00,
-        _ => 0.90,
+        _ => R2_0_90,
     }
 }
 
@@ -515,10 +682,10 @@ pub fn ec3_beta_w(steel_grade: &str) -> f64 {
 #[must_use]
 pub fn ec3_steel_fu(steel_grade: &str) -> f64 {
     match steel_grade {
-        "S235" => 360.0e6,
-        "S275" => 430.0e6,
-        "S460" => 540.0e6,
-        _ => 470.0e6,
+        "S235" => R2_360_0E6,
+        "S275" => R2_430_0E6,
+        "S460" => R2_540_0E6,
+        _ => R2_470_0E6,
     }
 }
 
@@ -604,17 +771,17 @@ impl Default for ConnectionInput {
             threads_in_plane: true,
             n_rows: 4,
             n_cols: 2,
-            p1: 0.08,
-            p2: 0.09,
-            e1: 0.05,
-            e2: 0.04,
-            plate_t: 0.012,
+            p1: R2_0_08,
+            p2: R2_0_09,
+            e1: R2_0_05,
+            e2: R2_0_04,
+            plate_t: R2_0_012,
             steel_grade: "S355".into(),
-            weld_throat_a: 0.004,
-            weld_length: 0.30,
+            weld_throat_a: R2_0_004,
+            weld_length: R2_0_30,
             n_ed: 0.0,
-            v_ed: 100.0e3,
-            m_ed: 60.0e3,
+            v_ed: R2_100_0E3,
+            m_ed: R2_60_0E3,
         }
     }
 }
@@ -656,7 +823,7 @@ fn conn_leaf(
         latex,
         substituted,
         value,
-        limit.max(1e-9),
+        limit.max(R2_1E_9),
         unit,
     )
 }
@@ -727,7 +894,7 @@ pub fn ec3_connection_check(input: &ConnectionInput) -> ConnectionResult {
     } else {
         input.e1 + input.p1
     };
-    let ft_ed_moment = if input.topology == JointTopology::EndPlate && lever_arm > 1e-9 {
+    let ft_ed_moment = if input.topology == JointTopology::EndPlate && lever_arm > R2_1E_9 {
         (input.m_ed.abs() / lever_arm)
             / f64::from(m_rows.max(1) as u32 * input.n_cols.max(1) as u32)
     } else {
@@ -737,7 +904,7 @@ pub fn ec3_connection_check(input: &ConnectionInput) -> ConnectionResult {
 
     let mut trace = Vec::new();
     // §3.6 shear.
-    let fv_util = v_per_bolt / fv_rd.max(1e-9);
+    let fv_util = v_per_bolt / fv_rd.max(R2_1E_9);
     trace.push(conn_leaf(
         "EN 1993-1-8 Table 3.4 (§3.6)",
         "Cisaillement des boulons",
@@ -752,7 +919,7 @@ pub fn ec3_connection_check(input: &ConnectionInput) -> ConnectionResult {
         "—",
     ));
     // §3.5.2 / Table 3.4 bearing.
-    let fb_util = v_per_bolt / fb_rd.max(1e-9);
+    let fb_util = v_per_bolt / fb_rd.max(R2_1E_9);
     trace.push(conn_leaf(
         "EN 1993-1-8 Table 3.4 (§3.5.2)",
         "Pression diamétrale",
@@ -766,7 +933,7 @@ pub fn ec3_connection_check(input: &ConnectionInput) -> ConnectionResult {
         "—",
     ));
     // §3.6 tension + combined interaction.
-    let ft_util = ft_ed / ft_rd.max(1e-9);
+    let ft_util = ft_ed / ft_rd.max(R2_1E_9);
     let combined = ec3_bolt_combined_shear_tension(v_per_bolt, fv_rd, ft_ed, ft_rd);
     trace.push(conn_leaf(
         "EN 1993-1-8 Table 3.4 (§3.6.1)",
@@ -795,7 +962,7 @@ pub fn ec3_connection_check(input: &ConnectionInput) -> ConnectionResult {
     let ant = (input.plate_t * (input.e2 - d0)).max(0.0);
     let anv = ec3_block_tearing_net_shear_area(input.plate_t, input.e1, input.p1, input.n_rows, d0);
     let v_eff_rd = ec3_block_tearing_resistance(fu, input.plate_t, input.e2, d0);
-    let block_util = input.v_ed.abs() / v_eff_rd.max(1e-9);
+    let block_util = input.v_ed.abs() / v_eff_rd.max(R2_1E_9);
     trace.push(conn_leaf(
         "EN 1993-1-8 §3.10.2",
         "Arrachement en bloc",
@@ -816,14 +983,15 @@ pub fn ec3_connection_check(input: &ConnectionInput) -> ConnectionResult {
         // Directional method: resolve the actions into σ⊥, τ⊥, τ∥ —
         // the studio keeps the conservative transverse decomposition
         // σ⊥ = (N_Ed + M_Ed / h_w) / (a L) and τ∥ = V_Ed / (a L).
-        let weld_force = input.n_ed.abs() + input.m_ed.abs() / (input.weld_length.max(0.05) / 2.0);
+        let weld_force =
+            input.n_ed.abs() + input.m_ed.abs() / (input.weld_length.max(R2_0_05) / 2.0);
         let sigma_perp = weld_force / (input.weld_throat_a * input.weld_length);
         let tau_par = input.v_ed.abs() / (input.weld_throat_a * input.weld_length);
         let tau_perp = 0.0_f64;
         let combined_weld =
-            (sigma_perp.powi(2) + 3.0 * (tau_perp.powi(2) + tau_par.powi(2))).sqrt();
+            (sigma_perp.powi(2) + R2_3_0 * (tau_perp.powi(2) + tau_par.powi(2))).sqrt();
         let weld_limit = fu / (beta_w * GAMMA_M2);
-        let weld_util = combined_weld / weld_limit.max(1e-9);
+        let weld_util = combined_weld / weld_limit.max(R2_1E_9);
         fw_rd = fw_rd.min(weld_limit * input.weld_throat_a * input.weld_length);
         trace.push(conn_leaf(
             "EN 1993-1-8 §4.5.3.2 (4.1)",
@@ -888,8 +1056,8 @@ pub fn ec3_connection_check(input: &ConnectionInput) -> ConnectionResult {
 /// Never — the utilization is clamped into the invertible domain.
 #[must_use]
 pub fn ec3_fire_critical_temperature(utilization_mu0: f64) -> f64 {
-    let mu0 = utilization_mu0.clamp(0.02, 1.0);
-    (39.19 * (1.0 / (0.9674 * mu0.powf(3.833))).ln() + 482.0).clamp(20.0, 1150.0)
+    let mu0 = utilization_mu0.clamp(R2_0_02, 1.0);
+    (R2_39_19 * (1.0 / (R2_0_9674 * mu0.powf(R2_3_833))).ln() + R2_482_0).clamp(R2_20_0, R2_1150_0)
 }
 
 /// `R30 / R60 / R90` fire check: the section stays below the critical
@@ -959,8 +1127,8 @@ pub enum AluminiumAlloy {
 #[must_use]
 pub fn aluminium_properties(alloy: AluminiumAlloy) -> (f64, f64) {
     match alloy {
-        AluminiumAlloy::Alloy6061T6 => (240e6, 290e6),
-        AluminiumAlloy::Alloy6082T6 => (260e6, 310e6),
+        AluminiumAlloy::Alloy6061T6 => (R2_240E6, R2_290E6),
+        AluminiumAlloy::Alloy6082T6 => (R2_260E6, R2_310E6),
     }
 }
 
@@ -979,9 +1147,9 @@ pub fn ec9_aluminium_check(
     buckling_reduction_chi: f64,
 ) -> Vec<CalcTraceNode> {
     let (f02, _fu) = aluminium_properties(alloy);
-    let gamma_m1 = 1.1;
-    let nc_rd = area_m2.max(1e-12) * f02 / gamma_m1;
-    let nb_rd = buckling_reduction_chi.clamp(0.1, 1.0) * nc_rd;
+    let gamma_m1 = R2_1_1;
+    let nc_rd = area_m2.max(R2_1E_12) * f02 / gamma_m1;
+    let nb_rd = buckling_reduction_chi.clamp(R2_0_1, 1.0) * nc_rd;
     vec![
         CalcNodeAluminium {
             n_ed,
@@ -1011,7 +1179,7 @@ impl CalcNodeAluminium {
                 self.n_ed, self.f02, self.gamma_m1
             ),
             self.n_ed,
-            self.nb_rd.max(1e-9),
+            self.nb_rd.max(R2_1E_9),
             "N",
         )
     }

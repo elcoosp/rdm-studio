@@ -30,6 +30,7 @@ import { i18n, type MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import type { NoteCartoucheData, RevisionIndexData } from "@/state/noteStore";
 import type { ProjectData } from "@/state/projectStore";
+import { formatFixed } from "@/lib/units";
 import type {
   AutoBucklingReport,
   GraphDto,
@@ -92,8 +93,7 @@ export const esc = (v: string): string =>
 
 /** Formats a finite number to `digits` decimals; non-finite → `—` (an
  * explicit fault indicator, never a hidden NaN/0). */
-export const fmt = (v: number, digits = 2): string =>
-  Number.isFinite(v) ? v.toFixed(digits) : "—";
+export const fmt = (v: number, digits = 2): string => formatFixed(v, digits);
 
 export function tr(descriptor: MessageDescriptor, locale?: string): string {
   const target = (locale ?? i18n.locale ?? "fr").toLowerCase().startsWith("en") ? "en" : "fr";

@@ -46,7 +46,7 @@ test.describe("iPhone 13 viewport", () => {
     // v2.0.2: the drawer closes on route change — the handle reopens it.
     await page.getByTestId(TEST_IDS.inspectorSheetHandle).click();
     await expect(
-      page.getByRole("heading", { name: "Charges et combinaisons EN 1990" }),
+      page.getByRole("heading", { name: "Générateurs EN 1991" }),
     ).toBeVisible({ timeout: 10_000 });
     // At 390 the header stepper is icon-only — the mobile tab bar is the
     // touch stepper.

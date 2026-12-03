@@ -58,7 +58,12 @@ describe("formatNumberWithUnit", () => {
 
 describe("formatTsv", () => {
   it("tab-separates cells, newline-separates rows and strips tabs/newlines in text", () => {
-    expect(formatTsv([["a", 1.5], ["b\tc", 2]])).toBe("a\t1,5\nb c\t2");
+    expect(
+      formatTsv([
+        ["a", 1.5],
+        ["b\tc", 2],
+      ]),
+    ).toBe("a\t1,5\nb c\t2");
   });
 
   it("emits the fallback for non-finite numbers", () => {

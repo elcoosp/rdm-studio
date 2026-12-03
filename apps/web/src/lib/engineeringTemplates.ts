@@ -5,6 +5,8 @@
  * dimensions in SI metres; loads in kN.
  */
 
+import { STEEL_GRADE_235JR, STEEL_GRADE_355J2 } from "@/lib/catalogDefaults";
+
 export interface TemplateSeed {
   id: string;
   name: string;
@@ -68,16 +70,14 @@ export function canonicalSupports(
   ];
 }
 
-const S235 = "S235JR";
-const S355 = "S355J2";
 const b = (id: number, n1: number, n2: number, s: string): TemplateSeed["beams"][number] => ({
   id,
   n1,
   n2,
   section_id: s,
-  material_id: S235,
+  material_id: STEEL_GRADE_235JR,
 });
-/** v2.3.0: member with an explicit steel grade (naval S355J2). */
+/** v2.3.0: member with an explicit steel grade (naval grade 355J2). */
 const bm = (
   id: number,
   n1: number,
@@ -367,7 +367,7 @@ export const ENGINEERING_TEMPLATES: TemplateSeed[] = [
   {
     id: "naval-cradle",
     name: "Berceau de transport naval DNV",
-    why: "Skid frame 3D 6,0 m × 2,4 m (HEB 200 + IPE 180, S355J2) sous champ d'accélération inertiel 3D (0,8 ; 0,6 ; -1,5) × g (DNV-ST-N001) : le poids propre est repris par les accélérations de transport — vérifier les appuis et les membrures.",
+    why: `Skid frame 3D 6,0 m × 2,4 m (HEB 200 + IPE 180, ${STEEL_GRADE_355J2}) sous champ d'accélération inertiel 3D (0,8 ; 0,6 ; -1,5) × g (DNV-ST-N001) : le poids propre est repris par les accélérations de transport — vérifier les appuis et les membrures.`,
     nodes: [
       { id: 1, x: 0, y: 0, z: 0 },
       { id: 2, x: 6, y: 0, z: 0 },
@@ -381,18 +381,18 @@ export const ENGINEERING_TEMPLATES: TemplateSeed[] = [
     beams: [
       // v2.3.0: longitudinaux (X, 6,0 m) HEB 200, traverses (Y, 2,4 m)
       // IPE 180, poteaux d'angle HEB 200 — tous S355J2.
-      bm(1, 1, 2, "HEB 200", S355),
-      bm(2, 2, 3, "IPE 180", S355),
-      bm(3, 3, 4, "HEB 200", S355),
-      bm(4, 4, 1, "IPE 180", S355),
-      bm(5, 5, 6, "HEB 200", S355),
-      bm(6, 6, 7, "IPE 180", S355),
-      bm(7, 7, 8, "HEB 200", S355),
-      bm(8, 8, 5, "IPE 180", S355),
-      bm(9, 1, 5, "HEB 200", S355),
-      bm(10, 2, 6, "HEB 200", S355),
-      bm(11, 3, 7, "HEB 200", S355),
-      bm(12, 4, 8, "HEB 200", S355),
+      bm(1, 1, 2, "HEB 200", STEEL_GRADE_355J2),
+      bm(2, 2, 3, "IPE 180", STEEL_GRADE_355J2),
+      bm(3, 3, 4, "HEB 200", STEEL_GRADE_355J2),
+      bm(4, 4, 1, "IPE 180", STEEL_GRADE_355J2),
+      bm(5, 5, 6, "HEB 200", STEEL_GRADE_355J2),
+      bm(6, 6, 7, "IPE 180", STEEL_GRADE_355J2),
+      bm(7, 7, 8, "HEB 200", STEEL_GRADE_355J2),
+      bm(8, 8, 5, "IPE 180", STEEL_GRADE_355J2),
+      bm(9, 1, 5, "HEB 200", STEEL_GRADE_355J2),
+      bm(10, 2, 6, "HEB 200", STEEL_GRADE_355J2),
+      bm(11, 3, 7, "HEB 200", STEEL_GRADE_355J2),
+      bm(12, 4, 8, "HEB 200", STEEL_GRADE_355J2),
     ],
     // v2.3.0: non-coplanar restraints, zero mechanism DOF — N1 full
     // encastre, N2 ball (Ux/Uy/Uz), N3/N4 vertical + lateral (Uy/Uz).
@@ -424,9 +424,9 @@ export const ENGINEERING_TEMPLATES: TemplateSeed[] = [
       { id: 4, x: 3, y: 0, z: 1.2 },
     ],
     beams: [
-      bm(1, 1, 3, "HEB 240", S355),
-      bm(2, 3, 2, "HEB 240", S355),
-      bm(3, 3, 4, "HEB 240", S355),
+      bm(1, 1, 3, "HEB 240", STEEL_GRADE_355J2),
+      bm(2, 3, 2, "HEB 240", STEEL_GRADE_355J2),
+      bm(3, 3, 4, "HEB 240", STEEL_GRADE_355J2),
     ],
     // v2.3.0: the beam hangs from the crane hook — the suspension lug
     // (node 4) carries Ux/Uy/Uz/Rx, and the two ends get lateral

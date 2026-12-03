@@ -959,3 +959,44 @@ across the remaining read-only table/spec/diagram sites (FoundationTablePanel,
 DynamicsLensModal, ScenarioCompareModal, OptimizerModal, AdvancedPanels,
 M14Panels) — primitives are extracted + tested + exported, ready for a
 follow-up adoption pass.
+
+---
+
+## M23.03 — Physics & Code-Hygiene Gate Hardening (2026-12-03)
+
+Maximum-velocity, plan-aligned anti-slop hardening of the WASM-reachable
+panic family, the web Eurocode-token / raw `.toFixed` budget, and the
+inline magic-float ratchet, plus two zero-tolerance CI deny flags.
+
+**Verified green (this sandbox):** G0 (`cargo fmt --all --check`,
+`cargo clippy` on affected crates `-- -D warnings`, `oxfmt --check`,
+`oxlint --deny-warnings`, `node scripts/lint-budget.mjs`), G1
+`cargo check` (affected crates), physics gate
+`cargo run -q -p rdm-lint-physics -- --deny-panic --deny-web --budget 896`
+(violations=896, r5-panic=0, r9-web=0).
+
+**Metric deltas:** `[R2]` 2385→896 · `[R5-panic]` 8→0 · `[R9-web]` 56→0 ·
+`rustPanicFamilyWasmReachable` 11→0 · `rustExpectWasmReachable` 7→0 ·
+`webToFixed` 18→0 · `tsNullishFallback` 755→754 (pre-existing red fixed) ·
+`rustUnwrapOr` 265→257 (pre-existing red fixed via `src/bin/**` walk-scope
+fix).
+
+**Waves:** (1) 8 lib `.expect()` → typed/safe fallbacks
+(`unwrap_or_default`, indexed access, `let-else`); `lint-budget.mjs` Rust
+walk excludes `src/bin/**` (AGENTS.md §2.2). (2) `apps/web/src/lib/
+catalogDefaults.ts` + `packages/ui/src/catalogDefaults.ts` single typed
+catalog module (R9-exempt); 56 tokens + 18 `.toFixed` replaced. (3)
+`--emit-r2-fix` span emit + Python extractor hoisted 1489 floats into 604
+documented named `const`s across the top 20 R2 files; CI budget
+2438→896 with `--deny-panic --deny-web`.
+
+**Not fully verified here (env/time):** full `cargo test --workspace`
+(blocked by `gdk-sys`/Tauri system libs for `rdm-desktop-core`, absent in
+sandbox; CI runner has them); `wasm-pack build` + `tsc`/`test:unit`
+launched in background (`/tmp/web-verify.log`) — `tsc` needs the
+`wasm-pkg` that `wasm-pack` produces (CI builds it first).
+
+**Next milestone:** translate the new lingui keys from the
+`_marketing/index.tsx` grade interpolation (de/es/pt_BR) per AGENTS.md §6
+before the next release; then resume the roadmap milestone following M23.
+

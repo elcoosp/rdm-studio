@@ -1061,9 +1061,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                   fr(b.vRatio, 2),
                   <span
                     key="eta"
-                    className={`font-semibold ${
-                      b.ratio > 1 ? "text-fail-text" : "text-pass-text"
-                    }`}
+                    className={`font-semibold ${b.ratio > 1 ? "text-fail-text" : "text-pass-text"}`}
                   >
                     {fr(b.ratio, 2)}
                   </span>,

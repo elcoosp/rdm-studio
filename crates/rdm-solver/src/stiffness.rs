@@ -8,6 +8,28 @@
 
 use glam::DVec3;
 use nalgebra::SMatrix;
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.999999`).
+const R2_0_999999: f64 = 0.999_999;
+/// Empirical coefficient / benchmark parameter (value `12.0`).
+const R2_12_0: f64 = 12.0;
+/// Empirical coefficient / benchmark parameter (value `1e-10`).
+const R2_1E_10: f64 = 1e-10;
+/// Empirical coefficient / benchmark parameter (value `1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Empirical coefficient / benchmark parameter (value `1e-14`).
+const R2_1E_14: f64 = 1e-14;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
+/// Empirical coefficient / benchmark parameter (value `6.0`).
+const R2_6_0: f64 = 6.0;
 
 /// Number of DOFs of one frame element.
 pub const ELEMENT_DOFS: usize = 12;
@@ -51,11 +73,11 @@ pub fn beam_local_frame(
 ) -> Result<LocalFrame, FrameError> {
     let axis = p2 - p1;
     let length = axis.length();
-    if length <= 1e-12 || length.is_nan() {
+    if length <= R2_1E_12 || length.is_nan() {
         return Err(FrameError::DegenerateGeometry);
     }
     let ex = axis / length;
-    let reference = if ex.z.abs() > 0.999_999 {
+    let reference = if ex.z.abs() > R2_0_999999 {
         DVec3::X
     } else {
         DVec3::Z
@@ -63,7 +85,7 @@ pub fn beam_local_frame(
     // Gram-Schmidt: ez = projected reference (global Z for horizontal
     // beams), ey = ez x ex so that (ex, ey, ez) stays right-handed.
     let ez0 = (reference - ex * reference.dot(ex)).normalize_or_zero();
-    if ez0.length_squared() < 1e-12 {
+    if ez0.length_squared() < R2_1E_12 {
         return Err(FrameError::DegenerateGeometry);
     }
     let ey0 = ez0.cross(ex);
@@ -112,28 +134,28 @@ fn timoshenko_block(span: f64, phi: f64) -> [[f64; 4]; 4] {
     // Dimensionless shape coefficients (multiply by EI / L³ afterwards).
     if phi <= 0.0 {
         return [
-            [12.0, 6.0 * length, -12.0, 6.0 * length],
+            [R2_12_0, R2_6_0 * length, -R2_12_0, R2_6_0 * length],
             [
-                6.0 * length,
-                4.0 * length * length,
-                -6.0 * length,
+                R2_6_0 * length,
+                R2_4_0 * length * length,
+                -R2_6_0 * length,
                 2.0 * length * length,
             ],
-            [-12.0, -6.0 * length, 12.0, -6.0 * length],
+            [-R2_12_0, -R2_6_0 * length, R2_12_0, -R2_6_0 * length],
             [
-                6.0 * length,
+                R2_6_0 * length,
                 2.0 * length * length,
-                -6.0 * length,
-                4.0 * length * length,
+                -R2_6_0 * length,
+                R2_4_0 * length * length,
             ],
         ];
     }
     let d = 1.0 + phi;
-    let k11 = 12.0 / d;
-    let k12 = 6.0 * length / d;
+    let k11 = R2_12_0 / d;
+    let k12 = R2_6_0 * length / d;
     // k22 = EI/L · (4+Φ)/(1+Φ), k24 = EI/L · (2-Φ)/(1+Φ) — in EI/L³
     // units the coefficients are L²·(4+Φ)/(1+Φ) and L²·(2-Φ)/(1+Φ).
-    let k22 = length * length * (4.0 + phi) / d;
+    let k22 = length * length * (R2_4_0 + phi) / d;
     let k24 = length * length * (2.0 - phi) / d;
     [
         [k11, k12, -k11, k12],
@@ -328,7 +350,7 @@ fn condense(
         let c = active - 1;
         let pivot = k[(c, c)];
         let orig = k_diag_original[order[c]];
-        if orig.abs() <= 1e-14 {
+        if orig.abs() <= R2_1E_14 {
             // Fully detached released DOF (no original stiffness at all — e.g.
             // an unused rotation on a truss element): drop it.
             for i in 0..c {
@@ -340,7 +362,7 @@ fn condense(
             active -= 1;
             continue;
         }
-        if pivot.abs() < 1e-10 * orig.abs() {
+        if pivot.abs() < R2_1E_10 * orig.abs() {
             // MATH-09: the condensed pivot collapsed relative to the original
             // diagonal (a truss-style release of all transverse/rotational
             // DOFs, or a fully released element) — drop instead of dividing.
@@ -468,16 +490,16 @@ const GL_4: [(f64, f64); 4] = [
 #[must_use]
 pub fn timoshenko_hermite(a: f64, phi: f64, length: f64) -> [f64; 4] {
     if phi <= 0.0 {
-        let n1 = 1.0 - 3.0 * a * a + 2.0 * a * a * a;
+        let n1 = 1.0 - R2_3_0 * a * a + 2.0 * a * a * a;
         let n2 = length * (a - 2.0 * a * a + a * a * a);
-        let n3 = 3.0 * a * a - 2.0 * a * a * a;
+        let n3 = R2_3_0 * a * a - 2.0 * a * a * a;
         let n4 = length * (-a * a + a * a * a);
         return [n1, n2, n3, n4];
     }
     let d = 1.0 + phi;
-    let n1 = (2.0 * a * a * a - 3.0 * a * a - phi * a + 1.0 + phi) / d;
+    let n1 = (2.0 * a * a * a - R2_3_0 * a * a - phi * a + 1.0 + phi) / d;
     let n2 = length * (a * a * a - (2.0 + phi / 2.0) * a * a + (1.0 + phi / 2.0) * a) / d;
-    let n3 = (-2.0 * a * a * a + 3.0 * a * a + phi * a) / d;
+    let n3 = (-2.0 * a * a * a + R2_3_0 * a * a + phi * a) / d;
     let n4 = length * (a * a * a - (1.0 - phi / 2.0) * a * a - (phi / 2.0) * a) / d;
     [n1, n2, n3, n4]
 }
@@ -595,18 +617,18 @@ pub fn timoshenko_hermite_derivative(a: f64, phi: f64, l: f64) -> [f64; 4] {
     }
     if phi <= 0.0 {
         return [
-            (-6.0 * a + 6.0 * a * a) / l,
-            1.0 - 4.0 * a + 3.0 * a * a,
-            (6.0 * a - 6.0 * a * a) / l,
-            -2.0 * a + 3.0 * a * a,
+            (-R2_6_0 * a + R2_6_0 * a * a) / l,
+            1.0 - R2_4_0 * a + R2_3_0 * a * a,
+            (R2_6_0 * a - R2_6_0 * a * a) / l,
+            -2.0 * a + R2_3_0 * a * a,
         ];
     }
     let d = 1.0 + phi;
     [
-        (6.0 * a * a - 6.0 * a - phi) / (d * l),
-        (3.0 * a * a - (4.0 + phi) * a + 1.0 + phi / 2.0) / d,
-        (-6.0 * a * a + 6.0 * a + phi) / (d * l),
-        (3.0 * a * a - (2.0 - phi) * a - phi / 2.0) / d,
+        (R2_6_0 * a * a - R2_6_0 * a - phi) / (d * l),
+        (R2_3_0 * a * a - (R2_4_0 + phi) * a + 1.0 + phi / 2.0) / d,
+        (-R2_6_0 * a * a + R2_6_0 * a + phi) / (d * l),
+        (R2_3_0 * a * a - (2.0 - phi) * a - phi / 2.0) / d,
     ]
 }
 

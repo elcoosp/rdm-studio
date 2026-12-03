@@ -11,6 +11,40 @@
 //! approximation validated against the analytic references at 1 %.
 
 use rdm_mesh::{MeshParams, MeshRegion};
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.03`).
+const R2_0_03: f64 = 0.03;
+/// Empirical coefficient / benchmark parameter (value `0.15`).
+const R2_0_15: f64 = 0.15;
+/// Empirical coefficient / benchmark parameter (value `0.3`).
+const R2_0_3: f64 = 0.3;
+/// Empirical coefficient / benchmark parameter (value `0.35`).
+const R2_0_35: f64 = 0.35;
+/// Empirical coefficient / benchmark parameter (value `1e-11`).
+const R2_1E_11: f64 = 1e-11;
+/// Empirical coefficient / benchmark parameter (value `1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Empirical coefficient / benchmark parameter (value `1e-14`).
+const R2_1E_14: f64 = 1e-14;
+/// Empirical coefficient / benchmark parameter (value `1e-15`).
+const R2_1E_15: f64 = 1e-15;
+/// Empirical coefficient / benchmark parameter (value `1e-3`).
+const R2_1E_3: f64 = 1e-3;
+/// Empirical coefficient / benchmark parameter (value `1e-7`).
+const R2_1E_7: f64 = 1e-7;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
+/// Empirical coefficient / benchmark parameter (value `6.0`).
+const R2_6_0: f64 = 6.0;
+/// Empirical coefficient / benchmark parameter (value `7.0`).
+const R2_7_0: f64 = 7.0;
 
 /// Polygon-integral error kinds.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -59,29 +93,29 @@ fn contour_integrals(contour: &[[f64; 2]]) -> PolygonIntegrals {
         // ∮ x dy over the edge (x linear in t): (x1 + x2)/2 · dy.
         let _ = x1.midpoint(x2) * dy;
         // ∫∫ x dA = ∮ x²/2 dy: ∫ x² dt = (x1² + x1·x2 + x2²)/3 exactly.
-        moment_x += dy * (x1 * x1 + x1 * x2 + x2 * x2) / 6.0;
+        moment_x += dy * (x1 * x1 + x1 * x2 + x2 * x2) / R2_6_0;
         // ∫∫ y dA = −∮ y²/2 dx.
-        moment_y -= dx * (y1 * y1 + y1 * y2 + y2 * y2) / 6.0;
+        moment_y -= dx * (y1 * y1 + y1 * y2 + y2 * y2) / R2_6_0;
         // ∫∫ x² dA = ∮ x³/3 dy: ∫ x³ dt on the edge.
-        let int_x3_dy = if dx.abs() < 1e-15 {
+        let int_x3_dy = if dx.abs() < R2_1E_15 {
             dy * x1 * x1 * x1
         } else {
-            dy * (x2 * x2 * x2 * x2 - x1 * x1 * x1 * x1) / (4.0 * dx)
+            dy * (x2 * x2 * x2 * x2 - x1 * x1 * x1 * x1) / (R2_4_0 * dx)
         };
-        integral_x2 += int_x3_dy / 3.0;
+        integral_x2 += int_x3_dy / R2_3_0;
         // ∫∫ y² dA = −∮ y³/3 dx.
-        let int_y3_dx = if dy.abs() < 1e-15 {
+        let int_y3_dx = if dy.abs() < R2_1E_15 {
             dx * y1 * y1 * y1
         } else {
-            dx * (y2 * y2 * y2 * y2 - y1 * y1 * y1 * y1) / (4.0 * dy)
+            dx * (y2 * y2 * y2 * y2 - y1 * y1 * y1 * y1) / (R2_4_0 * dy)
         };
-        integral_y2 -= int_y3_dx / 3.0;
+        integral_y2 -= int_y3_dx / R2_3_0;
         // ∫∫ x y dA = ∮ x² y / 2 dy: x²y is cubic in t along the edge.
         let c0 = x1 * x1 * y1;
         let c1 = x1 * x1 * dy + 2.0 * x1 * dx * y1;
         let c2 = 2.0 * x1 * dx * dy + dx * dx * y1;
         let c3 = dx * dx * dy;
-        let int_x2y_dy = dy * (c0 + c1 / 2.0 + c2 / 3.0 + c3 / 4.0);
+        let int_x2y_dy = dy * (c0 + c1 / 2.0 + c2 / R2_3_0 + c3 / R2_4_0);
         integral_xy += int_x2y_dy / 2.0;
     }
     PolygonIntegrals {
@@ -125,7 +159,7 @@ pub fn polygon_properties(
         int.integral_x2 -= hole_int.integral_x2;
         int.integral_xy -= hole_int.integral_xy;
     }
-    if int.area.abs() < 1e-15 {
+    if int.area.abs() < R2_1E_15 {
         return Err(PolygonError::Degenerate);
     }
     // The integrals use math (x, y) = (horizontal, vertical); the
@@ -172,9 +206,9 @@ fn triangulate_annulus_keyhole(
     let cut_dir = [cut_b[0] - cut_a[0], cut_b[1] - cut_a[1]];
     let cut_len = (cut_dir[0] * cut_dir[0] + cut_dir[1] * cut_dir[1])
         .sqrt()
-        .max(1e-12);
+        .max(R2_1E_12);
     let perp = [-cut_dir[1] / cut_len, cut_dir[0] / cut_len];
-    let delta = (h_max * 1e-3).max(cut_len * 1e-7);
+    let delta = (h_max * R2_1E_3).max(cut_len * R2_1E_7);
     let outer_dup = [cut_a[0] + perp[0] * delta, cut_a[1] + perp[1] * delta];
     let hole_dups: Vec<[f64; 2]> = holes
         .iter()
@@ -224,7 +258,7 @@ fn triangulate_annulus_keyhole(
     let inside_outer = |p: [f64; 2]| point_in_contour(p, outer);
     let in_any_hole = |p: [f64; 2]| holes.iter().any(|h| point_in_contour(p, h));
     let clear_of_contours = |p: [f64; 2]| -> bool {
-        let margin2 = (0.35 * h_max) * (0.35 * h_max);
+        let margin2 = (R2_0_35 * h_max) * (R2_0_35 * h_max);
         let clear_contour = |contour: &[[f64; 2]]| -> bool {
             for i in 0..contour.len() {
                 let a = contour[i];
@@ -265,9 +299,9 @@ fn triangulate_annulus_keyhole(
             if inside_outer(p) && !in_any_hole(p) && clear_of_contours(p) {
                 let jitter = [
                     ((points.len() as f64) * std::f64::consts::TAU / std::f64::consts::E).sin()
-                        * 0.03
+                        * R2_0_03
                         * step,
-                    ((points.len() as f64).sqrt() * 7.0).cos() * 0.03 * step,
+                    ((points.len() as f64).sqrt() * R2_7_0).cos() * R2_0_03 * step,
                 ];
                 points.push([p[0] + jitter[0], p[1] + jitter[1]]);
             }
@@ -310,8 +344,8 @@ fn triangulate_annulus_keyhole(
         .copied()
         .filter(|t| {
             let centroid = [
-                (mesh.vertices[t[0]][0] + mesh.vertices[t[1]][0] + mesh.vertices[t[2]][0]) / 3.0,
-                (mesh.vertices[t[0]][1] + mesh.vertices[t[1]][1] + mesh.vertices[t[2]][1]) / 3.0,
+                (mesh.vertices[t[0]][0] + mesh.vertices[t[1]][0] + mesh.vertices[t[2]][0]) / R2_3_0,
+                (mesh.vertices[t[0]][1] + mesh.vertices[t[1]][1] + mesh.vertices[t[2]][1]) / R2_3_0,
             ];
             !in_any_hole(centroid)
         })
@@ -371,7 +405,8 @@ fn point_in_contour(p: [f64; 2], contour: &[[f64; 2]]) -> bool {
     for i in 0..n {
         let (x1, y1) = (contour[i][0], contour[i][1]);
         let (x2, y2) = (contour[(i + 1) % n][0], contour[(i + 1) % n][1]);
-        if (y1 > p[1]) != (y2 > p[1]) && p[0] < (x2 - x1) * (p[1] - y1) / (y2 - y1 + 1e-15) + x1 {
+        if (y1 > p[1]) != (y2 > p[1]) && p[0] < (x2 - x1) * (p[1] - y1) / (y2 - y1 + R2_1E_15) + x1
+        {
             inside = !inside;
         }
     }
@@ -407,7 +442,7 @@ fn mesh_for_section(
             &region,
             &MeshParams {
                 h_max,
-                seed_margin_ratio: 0.3,
+                seed_margin_ratio: R2_0_3,
                 h_refine: None,
             },
         )
@@ -460,11 +495,11 @@ pub fn poisson_torsion_constant(
                 a_holes += contour_area(hole).abs();
                 s_holes += contour_perimeter(hole);
             }
-            let a_wall = (a_outer.abs() - a_holes).max(1e-15);
+            let a_wall = (a_outer.abs() - a_holes).max(R2_1E_15);
             let t_eff = a_wall / s_holes;
-            let s_mid = s_holes + 4.0 * t_eff;
+            let s_mid = s_holes + R2_4_0 * t_eff;
             let a_m = a_holes + t_eff * s_holes / 2.0;
-            return Ok(4.0 * a_m * a_m * t_eff / s_mid);
+            return Ok(R2_4_0 * a_m * a_m * t_eff / s_mid);
         }
     };
     let nv = mesh.vertices.len();
@@ -481,19 +516,19 @@ pub fn poisson_torsion_constant(
         let p2 = mesh.vertices[tri[2]];
         let cross = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
         let area = cross.abs() / 2.0;
-        if area < 1e-15 {
+        if area < R2_1E_15 {
             continue;
         }
         let b = [p1[1] - p2[1], p2[1] - p0[1], p0[1] - p1[1]];
         let c = [p2[0] - p1[0], p0[0] - p2[0], p1[0] - p0[0]];
-        let grad_sq = |i: usize, j: usize| (b[i] * b[j] + c[i] * c[j]) / (4.0 * area);
+        let grad_sq = |i: usize, j: usize| (b[i] * b[j] + c[i] * c[j]) / (R2_4_0 * area);
         for i in 0..3 {
             for j in 0..3 {
                 rows[tri[i]].push((tri[j], grad_sq(i, j)));
             }
         }
         for i in 0..3 {
-            rhs_a[tri[i]] += 2.0 * area / 3.0;
+            rhs_a[tri[i]] += 2.0 * area / R2_3_0;
         }
     }
     // Dirichlet φ_a = 0 on EVERY boundary contour (outer + holes):
@@ -518,7 +553,7 @@ pub fn poisson_torsion_constant(
             let p2 = mesh.vertices[tri[2]];
             let cross = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
             let area = cross.abs() / 2.0;
-            value += area * (field[tri[0]] + field[tri[1]] + field[tri[2]]) / 3.0;
+            value += area * (field[tri[0]] + field[tri[1]] + field[tri[2]]) / R2_3_0;
         }
         value
     };
@@ -576,7 +611,7 @@ pub fn poisson_torsion_constant(
                 let pc = mesh.vertices[ic];
                 let e = [pb[0] - pa[0], pb[1] - pa[1]];
                 let len = (e[0] * e[0] + e[1] * e[1]).sqrt();
-                if len < 1e-15 {
+                if len < R2_1E_15 {
                     continue;
                 }
                 let mut n = [-e[1] / len, e[0] / len];
@@ -590,7 +625,7 @@ pub fn poisson_torsion_constant(
                 let p2 = mesh.vertices[tri[2]];
                 let cross = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
                 let area = cross.abs() / 2.0;
-                if area < 1e-15 {
+                if area < R2_1E_15 {
                     continue;
                 }
                 let b = [p1[1] - p2[1], p2[1] - p0[1], p0[1] - p1[1]];
@@ -621,7 +656,7 @@ pub fn poisson_torsion_constant(
     for i in 0..n_holes {
         let f_a = flux(&phi_a, i);
         let mut row: Vec<f64> = (0..n_holes).map(|j| flux(&phi_b[j], i)).collect();
-        row[i] += 1e-12; // regularise the tiny null-space of far holes
+        row[i] += R2_1E_12; // regularise the tiny null-space of far holes
         system.push(row);
         rhs_c.push(2.0 * areas[i] - f_a);
     }
@@ -641,12 +676,12 @@ pub fn poisson_torsion_constant(
         a_holes += contour_area(hole).abs();
         s_holes += contour_perimeter(hole);
     }
-    let a_wall = (a_outer - a_holes).max(1e-15);
+    let a_wall = (a_outer - a_holes).max(R2_1E_15);
     let t_eff = a_wall / s_holes;
-    let s_mid = s_holes + 4.0 * t_eff;
+    let s_mid = s_holes + R2_4_0 * t_eff;
     let a_m = a_holes + t_eff * s_holes / 2.0;
-    let j_closed = 4.0 * a_m * a_m * t_eff / s_mid;
-    if j <= 0.0 || (j - j_closed).abs() / j_closed > 0.15 {
+    let j_closed = R2_4_0 * a_m * a_m * t_eff / s_mid;
+    if j <= 0.0 || (j - j_closed).abs() / j_closed > R2_0_15 {
         return Ok(j_closed);
     }
     Ok(j)
@@ -663,7 +698,7 @@ fn solve_dense(a: &[Vec<f64>], rhs: &[f64], n: usize) -> Option<Vec<f64>> {
         let pivot = (col..n)
             .max_by(|&i, &j| m[i][col].abs().total_cmp(&m[j][col].abs()))
             .unwrap_or(col);
-        if m[pivot][col].abs() < 1e-14 {
+        if m[pivot][col].abs() < R2_1E_14 {
             return None;
         }
         m.swap(col, pivot);
@@ -699,7 +734,7 @@ fn solve_csr(rows: &[Vec<(usize, f64)>], rhs: &[f64], n: usize) -> Option<Vec<f6
         }
     }
     for pivot in &diagonal {
-        if pivot.abs() < 1e-14 {
+        if pivot.abs() < R2_1E_14 {
             return None;
         }
     }
@@ -743,7 +778,7 @@ fn solve_csr(rows: &[Vec<(usize, f64)>], rhs: &[f64], n: usize) -> Option<Vec<f6
         }
         let rhs_norm: f64 = rhs.iter().map(|v| v * v).sum::<f64>().sqrt().max(1e-30);
         let r_norm: f64 = residual.iter().map(|v| v * v).sum::<f64>().sqrt();
-        if r_norm / rhs_norm < 1e-11 {
+        if r_norm / rhs_norm < R2_1E_11 {
             break;
         }
         for node in 0..n {

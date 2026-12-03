@@ -28,6 +28,7 @@ import {
 } from "@/state/projectStore";
 import { useSelectedIds } from "@/hooks/useStudioQuery";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { STEEL_GRADES as GRADES, STEEL_GRADE_355 } from "@/lib/catalogDefaults";
 
 /**
  * M11.2 — Visual _Sections Droites_ Studio (composite built-up sections):
@@ -46,7 +47,6 @@ import { trackProductEvent } from "@/lib/productTelemetry";
  * keeps strict SI (m / rad / N) per ARCHITECTURE.md §19.4.
  */
 
-const GRADES = ["S235", "S275", "S355", "S460"] as const;
 const EMPTY_SECTIONS: CompositeSectionDefData[] = [];
 
 /** French decimal comma formatting for the telemetry table. */
@@ -59,7 +59,7 @@ const PRESETS: { slug: string; label: string; build: () => CompositeSectionDefDa
     label: t`PRS symétrique`,
     build: () => ({
       name: "PRS 300",
-      grade: "S355",
+      grade: STEEL_GRADE_355,
       elements: [
         plate(0.25, 0.012, 0, 0.144),
         plate(0.25, 0.012, 0, -0.144),
@@ -72,7 +72,7 @@ const PRESETS: { slug: string; label: string; build: () => CompositeSectionDefDa
     label: t`Caisson soudé`,
     build: () => ({
       name: "Caisson 200x300",
-      grade: "S355",
+      grade: STEEL_GRADE_355,
       elements: [
         plate(0.3, 0.01, -0.095, 0, Math.PI / 2),
         plate(0.3, 0.01, 0.095, 0, Math.PI / 2),
@@ -86,7 +86,7 @@ const PRESETS: { slug: string; label: string; build: () => CompositeSectionDefDa
     label: t`2×UPN dos-à-dos`,
     build: () => ({
       name: "2UPN 200",
-      grade: "S355",
+      grade: STEEL_GRADE_355,
       elements: [
         // Backs 10 mm apart: the channel centroid sits e = 21,6 mm from the
         // web back face (EN 10365 UPN 200), so dy = ±(e − g/2).
@@ -100,7 +100,7 @@ const PRESETS: { slug: string; label: string; build: () => CompositeSectionDefDa
     label: t`IPE + platine semelle`,
     build: () => ({
       name: "IPE 300 renforcé",
-      grade: "S355",
+      grade: STEEL_GRADE_355,
       elements: [
         element({ kind: "profile", designation: "IPE 300" }, 0, 0, 0, false, false),
         plate(0.2, 0.01, 0, 0.155),
@@ -113,7 +113,7 @@ const PRESETS: { slug: string; label: string; build: () => CompositeSectionDefDa
     label: t`Chemin de roulement HEA+UPN`,
     build: () => ({
       name: "Chemin de roulement",
-      grade: "S355",
+      grade: STEEL_GRADE_355,
       elements: [
         element({ kind: "profile", designation: "HEA 200" }, 0, 0, 0, false, false),
         element({ kind: "profile", designation: "UPN 200" }, 0, 0.195, 0, false, false),
@@ -175,7 +175,7 @@ export function CompositeSectionStudio({
     () =>
       PRESETS[0]?.build() ?? {
         name: "PRS 300",
-        grade: "S355",
+        grade: STEEL_GRADE_355,
         elements: [plate(0.25, 0.012, 0, 0.144)],
       },
   );

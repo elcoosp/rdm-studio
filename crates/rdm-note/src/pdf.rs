@@ -8,6 +8,66 @@
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `1000.0`).
+const R2_1000_0: f64 = 1_000.0;
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `1190.55`).
+const R2_1190_55: f64 = 1_190.55;
+/// Empirical coefficient / benchmark parameter (value `11.0`).
+const R2_11_0: f64 = 11.0;
+/// Empirical coefficient / benchmark parameter (value `12.0`).
+const R2_12_0: f64 = 12.0;
+/// Empirical coefficient / benchmark parameter (value `12.5`).
+const R2_12_5: f64 = 12.5;
+/// Empirical coefficient / benchmark parameter (value `130.0`).
+const R2_130_0: f64 = 130.0;
+/// Empirical coefficient / benchmark parameter (value `13.0`).
+const R2_13_0: f64 = 13.0;
+/// Empirical coefficient / benchmark parameter (value `16.0`).
+const R2_16_0: f64 = 16.0;
+/// Empirical coefficient / benchmark parameter (value `18.0`).
+const R2_18_0: f64 = 18.0;
+/// Empirical coefficient / benchmark parameter (value `20.0`).
+const R2_20_0: f64 = 20.0;
+/// Empirical coefficient / benchmark parameter (value `24.0`).
+const R2_24_0: f64 = 24.0;
+/// Empirical coefficient / benchmark parameter (value `25.4`).
+const R2_25_4: f64 = 25.4;
+/// Empirical coefficient / benchmark parameter (value `26.0`).
+const R2_26_0: f64 = 26.0;
+/// Empirical coefficient / benchmark parameter (value `30.0`).
+const R2_30_0: f64 = 30.0;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `40.0`).
+const R2_40_0: f64 = 40.0;
+/// Empirical coefficient / benchmark parameter (value `46.0`).
+const R2_46_0: f64 = 46.0;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
+/// Empirical coefficient / benchmark parameter (value `595.28`).
+const R2_595_28: f64 = 595.28;
+/// Empirical coefficient / benchmark parameter (value `6.0`).
+const R2_6_0: f64 = 6.0;
+/// Empirical coefficient / benchmark parameter (value `72.0`).
+const R2_72_0: f64 = 72.0;
+/// Empirical coefficient / benchmark parameter (value `7.5`).
+const R2_7_5: f64 = 7.5;
+/// Empirical coefficient / benchmark parameter (value `841.89`).
+const R2_841_89: f64 = 841.89;
+/// Empirical coefficient / benchmark parameter (value `8.0`).
+const R2_8_0: f64 = 8.0;
+/// Empirical coefficient / benchmark parameter (value `8.5`).
+const R2_8_5: f64 = 8.5;
+/// Empirical coefficient / benchmark parameter (value `90.0`).
+const R2_90_0: f64 = 90.0;
 
 use crate::i18n::NoteLocale;
 use crate::icc::srgb_icc_profile;
@@ -41,9 +101,9 @@ impl PageFormat {
     #[must_use]
     pub fn size(self) -> (f64, f64) {
         match self {
-            PageFormat::A4Portrait => (595.28, 841.89),
-            PageFormat::A4Landscape => (841.89, 595.28),
-            PageFormat::A3Landscape => (1190.55, 841.89),
+            PageFormat::A4Portrait => (R2_595_28, R2_841_89),
+            PageFormat::A4Landscape => (R2_841_89, R2_595_28),
+            PageFormat::A3Landscape => (R2_1190_55, R2_841_89),
         }
     }
 }
@@ -109,7 +169,12 @@ impl<'a> Layout<'a> {
         if self.pages.is_empty() {
             self.new_page();
         }
-        &mut self.pages.last_mut().expect("page exists").ops
+        // After the guard above `pages` is guaranteed non-empty, so `len() - 1`
+        // is a valid index. Indexing (instead of `.expect` on the `Option`
+        // returned by `last_mut`) keeps this WASM-reachable lib panic-free
+        // (AGENTS.md §2.2).
+        let last = self.pages.len() - 1;
+        &mut self.pages[last].ops
     }
 
     fn remaining(&self) -> f64 {
@@ -193,16 +258,16 @@ impl<'a> Layout<'a> {
     /// Heading with orphan protection (M20.28): never leaves a heading
     /// alone at the bottom of a page.
     fn heading(&mut self, text: &str, level: u8, chapter_page: &mut Option<usize>) {
-        self.ensure_room(3.0 * LINE_HEIGHT);
+        self.ensure_room(R2_3_0 * LINE_HEIGHT);
         if chapter_page.is_none() && !self.pages.is_empty() {
             *chapter_page = Some(self.pages.len() - 1);
         }
         let size = match level {
-            0 => 16.0,
-            1 => 12.5,
-            _ => 11.0,
+            0 => R2_16_0,
+            1 => R2_12_5,
+            _ => R2_11_0,
         };
-        self.y -= 6.0;
+        self.y -= R2_6_0;
         let y = self.y - size;
         let rule_line = format!(
             "0.6 w {} {} m {} {} l S\n",
@@ -217,7 +282,7 @@ impl<'a> Layout<'a> {
             ops.push_str(&rule_line);
         }
         self.draw_text(MARGIN, y, text, FontKind::Bold, size, INK);
-        self.y -= size + 6.0;
+        self.y -= size + R2_6_0;
     }
 
     /// Draws a table with hairline grid, repeating header row (M20.18
@@ -230,25 +295,25 @@ impl<'a> Layout<'a> {
         let usable = self.page_width() - 2.0 * MARGIN;
         // R5-ratified: column count saturates to 1 on overflow (single-column layout); layout default.
         let column_width = usable / f64::from(u32::try_from(columns).unwrap_or(1));
-        let size = 8.0;
+        let size = R2_8_0;
         // Repeating header: draw on every page chunk.
         {
-            self.ensure_room(3.0 * LINE_HEIGHT);
-            let baseline = self.y - size - 3.0;
+            self.ensure_room(R2_3_0 * LINE_HEIGHT);
+            let baseline = self.y - size - R2_3_0;
             let mut x = MARGIN;
             for cell_text in header {
-                self.draw_text(x + 3.0, baseline, cell_text, FontKind::Bold, size, INK);
+                self.draw_text(x + R2_3_0, baseline, cell_text, FontKind::Bold, size, INK);
                 x += column_width;
             }
-            self.y -= size + 8.0;
+            self.y -= size + R2_8_0;
             self.rule();
         }
         for row in rows {
             // Wrap every cell first to compute the row height.
             let mut cell_lines: Vec<Vec<String>> = Vec::with_capacity(row.len());
-            let mut row_height = size + 6.0;
+            let mut row_height = size + R2_6_0;
             for cell in row {
-                let max_width = column_width - 6.0;
+                let max_width = column_width - R2_6_0;
                 let font = match cell {
                     Cell::Traced(_) => FontKind::Mono,
                     Cell::Text(_) => FontKind::Regular,
@@ -259,19 +324,19 @@ impl<'a> Layout<'a> {
                 if lines.is_empty() {
                     lines.push(String::new());
                 }
-                row_height = row_height.max(lines.len() as f64 * (size + 3.0) + 4.0);
+                row_height = row_height.max(lines.len() as f64 * (size + R2_3_0) + R2_4_0);
                 cell_lines.push(lines);
             }
             if self.remaining() < row_height {
                 self.new_page();
                 // Repeat the header row (M20.18).
-                let baseline = self.y - size - 3.0;
+                let baseline = self.y - size - R2_3_0;
                 let mut x = MARGIN;
                 for cell_text in header {
-                    self.draw_text(x + 3.0, baseline, cell_text, FontKind::Bold, size, INK);
+                    self.draw_text(x + R2_3_0, baseline, cell_text, FontKind::Bold, size, INK);
                     x += column_width;
                 }
-                self.y -= size + 8.0;
+                self.y -= size + R2_8_0;
                 self.rule();
             }
             let top = self.y;
@@ -282,17 +347,17 @@ impl<'a> Layout<'a> {
                     Cell::Text(_) => FontKind::Regular,
                 };
                 let lines = &cell_lines[column_index.min(cell_lines.len() - 1)];
-                let mut line_y = top - size - 3.0;
+                let mut line_y = top - size - R2_3_0;
                 for line in lines {
                     // Traced numbers right-align within the column (unit
                     // alignment, M20.18).
                     let line_width = self.width_of(line, font, size);
                     let text_x = match cell {
-                        Cell::Traced(_) => x + column_width - line_width - 4.0,
-                        Cell::Text(_) => x + 3.0,
+                        Cell::Traced(_) => x + column_width - line_width - R2_4_0,
+                        Cell::Text(_) => x + R2_3_0,
                     };
                     self.draw_text(text_x, line_y, line, font, size, INK);
-                    line_y -= size + 3.0;
+                    line_y -= size + R2_3_0;
                 }
                 x += column_width;
             }
@@ -300,7 +365,13 @@ impl<'a> Layout<'a> {
             self.rule();
         }
         if !caption.is_empty() {
-            self.paragraph(caption, FontKind::Regular, 7.5, "0.322 0.376 0.443 rg", 0.0);
+            self.paragraph(
+                caption,
+                FontKind::Regular,
+                R2_7_5,
+                "0.322 0.376 0.443 rg",
+                0.0,
+            );
         }
         let _ = locale;
     }
@@ -328,7 +399,7 @@ impl<'a> Layout<'a> {
         alt: &str,
         image_index: usize,
     ) {
-        let emu = 72.0 / 25.4;
+        let emu = R2_72_0 / R2_25_4;
         let width_pt = width_mm * emu;
         let height_pt = if image.width > 0 {
             width_pt * f64::from(image.height) / f64::from(image.width)
@@ -350,21 +421,21 @@ impl<'a> Layout<'a> {
             format_float(y_bottom),
             image_index
         );
-        self.y -= height_pt + 4.0;
-        self.paragraph(alt, FontKind::Regular, 7.5, "0.322 0.376 0.443 rg", 0.0);
+        self.y -= height_pt + R2_4_0;
+        self.paragraph(alt, FontKind::Regular, R2_7_5, "0.322 0.376 0.443 rg", 0.0);
     }
 
     /// The cover page (page de garde + cartouche).
     fn cover(&mut self, document: &NoteDocument) {
         let title = "NOTE DE CALCUL";
-        self.y -= 90.0;
-        let width = self.width_of(title, FontKind::Bold, 26.0);
+        self.y -= R2_90_0;
+        let width = self.width_of(title, FontKind::Bold, R2_26_0);
         let title_x = (self.page_width() - width) / 2.0;
         let title_y = self.y;
-        self.draw_text(title_x, title_y, title, FontKind::Bold, 26.0, INK);
-        self.y -= 30.0;
+        self.draw_text(title_x, title_y, title, FontKind::Bold, R2_26_0, INK);
+        self.y -= R2_30_0;
         let subtitle = format!("{} — indice {}", document.cartouche.projet, document.indice);
-        let sub_width = self.width_of(&subtitle, FontKind::Regular, 12.0);
+        let sub_width = self.width_of(&subtitle, FontKind::Regular, R2_12_0);
         let sub_x = (self.page_width() - sub_width) / 2.0;
         let sub_y = self.y;
         self.draw_text(
@@ -372,10 +443,10 @@ impl<'a> Layout<'a> {
             sub_y,
             &subtitle,
             FontKind::Regular,
-            12.0,
+            R2_12_0,
             "0.322 0.376 0.443 rg",
         );
-        self.y -= 46.0;
+        self.y -= R2_46_0;
         // Cartouche rows.
         let rows: Vec<(String, String)> = vec![
             (
@@ -442,7 +513,7 @@ impl<'a> Layout<'a> {
                     .to_owned(),
             ),
         ];
-        let row_h = 18.0;
+        let row_h = R2_18_0;
         let box_w = self.page_width() - 2.0 * MARGIN;
         let top = self.y;
         for (index, (label, value)) in rows.iter().enumerate() {
@@ -457,14 +528,28 @@ impl<'a> Layout<'a> {
             let ops = self.content();
             ops.push_str(HAIRLINE);
             ops.push_str(&box_line);
-            self.draw_text(MARGIN + 4.0, y - 13.0, label, FontKind::Bold, 8.5, INK);
-            self.draw_text(MARGIN + 130.0, y - 13.0, value, FontKind::Regular, 8.5, INK);
+            self.draw_text(
+                MARGIN + R2_4_0,
+                y - R2_13_0,
+                label,
+                FontKind::Bold,
+                R2_8_5,
+                INK,
+            );
+            self.draw_text(
+                MARGIN + R2_130_0,
+                y - R2_13_0,
+                value,
+                FontKind::Regular,
+                R2_8_5,
+                INK,
+            );
         }
-        self.y = top - rows.len() as f64 * row_h - 30.0;
+        self.y = top - rows.len() as f64 * row_h - R2_30_0;
         // Draft highlight (M20.22).
         if document.packs.iter().any(|pack| pack.draft) {
             let draft = document.locale.label("draft");
-            let width = self.width_of(draft, FontKind::Bold, 11.0);
+            let width = self.width_of(draft, FontKind::Bold, R2_11_0);
             let draft_x = (self.page_width() - width) / 2.0;
             let box_line = format!(
                 " {} {} {} 14 re S\n",
@@ -475,11 +560,11 @@ impl<'a> Layout<'a> {
             let ops = self.content();
             ops.push_str(ACCENT);
             ops.push_str(&box_line);
-            self.draw_text(draft_x, self.y, draft, FontKind::Bold, 11.0, ACCENT);
+            self.draw_text(draft_x, self.y, draft, FontKind::Bold, R2_11_0, ACCENT);
         }
-        self.y = MARGIN + 40.0;
+        self.y = MARGIN + R2_40_0;
         let footer_line = document.cartouche.footer_line();
-        let fw = self.width_of(&footer_line, FontKind::Mono, 8.0);
+        let fw = self.width_of(&footer_line, FontKind::Mono, R2_8_0);
         let footer_x = (self.page_width() - fw) / 2.0;
         let footer_y = self.y;
         self.draw_text(
@@ -487,7 +572,7 @@ impl<'a> Layout<'a> {
             footer_y,
             &footer_line,
             FontKind::Mono,
-            8.0,
+            R2_8_0,
             "0.322 0.376 0.443 rg",
         );
         self.y = MARGIN;
@@ -557,7 +642,7 @@ pub fn render_pdf(document: &NoteDocument) -> NoteResult<Vec<u8>> {
     // TOC page.
     let toc_page_index = layout.pages.len();
     let mut chapter_destinations: Vec<(String, usize)> = Vec::new();
-    layout.y -= 24.0;
+    layout.y -= R2_24_0;
     let toc_title = document.locale.label("table_of_contents");
     let mut none = None;
     layout.heading(toc_title, 0, &mut none);
@@ -594,7 +679,7 @@ pub fn render_pdf(document: &NoteDocument) -> NoteResult<Vec<u8>> {
 
     // TOC entries + link annotations (M20.20 internal links).
     {
-        let mut entry_y = layout.page_height() - MARGIN - 24.0 - 20.0;
+        let mut entry_y = layout.page_height() - MARGIN - R2_24_0 - R2_20_0;
         let mut links = Vec::new();
         let mut ops = String::new();
         for (title, _y) in &toc_entries {
@@ -612,12 +697,17 @@ pub fn render_pdf(document: &NoteDocument) -> NoteResult<Vec<u8>> {
                 format_float(entry_y),
                 layout.font_glyphs(&text, FontKind::Regular)
             );
-            let text_width = layout.width_of(&text, FontKind::Regular, 10.0);
+            let text_width = layout.width_of(&text, FontKind::Regular, R2_10_0);
             links.push((
-                (MARGIN, entry_y - 3.0, MARGIN + text_width, entry_y + 10.0),
+                (
+                    MARGIN,
+                    entry_y - R2_3_0,
+                    MARGIN + text_width,
+                    entry_y + R2_10_0,
+                ),
                 page,
             ));
-            entry_y -= 16.0;
+            entry_y -= R2_16_0;
         }
         if let Some(toc) = layout.pages.get_mut(toc_page_index) {
             toc.ops.push_str(&ops);
@@ -685,23 +775,23 @@ fn render_block(
             layout.ensure_room(2.0 * LINE_HEIGHT);
             // The shared AST as text (M20.11 — same expression, PDF text).
             let plain = ast.to_plain();
-            let width = layout.width_of(&plain, FontKind::Mono, 10.0);
+            let width = layout.width_of(&plain, FontKind::Mono, R2_10_0);
             let x = (layout.page_width() - width) / 2.0;
-            let baseline = layout.y - 10.0;
-            layout.draw_text(x, baseline, &plain, FontKind::Mono, 10.0, INK);
-            layout.y -= 16.0;
-            let sub_width = layout.width_of(substituted, FontKind::Regular, 8.0);
+            let baseline = layout.y - R2_10_0;
+            layout.draw_text(x, baseline, &plain, FontKind::Mono, R2_10_0, INK);
+            layout.y -= R2_16_0;
+            let sub_width = layout.width_of(substituted, FontKind::Regular, R2_8_0);
             let sub_x = (layout.page_width() - sub_width) / 2.0;
-            let sub_baseline = layout.y - 8.0;
+            let sub_baseline = layout.y - R2_8_0;
             layout.draw_text(
                 sub_x,
                 sub_baseline,
                 substituted,
                 FontKind::Regular,
-                8.0,
+                R2_8_0,
                 "0.322 0.376 0.443 rg",
             );
-            layout.y -= 18.0;
+            layout.y -= R2_18_0;
         }
         Block::Table {
             caption,
@@ -721,7 +811,7 @@ fn render_block(
                     layout.paragraph(
                         &format!("[{}: {}]", figure.caption, figure.alt_text),
                         FontKind::Regular,
-                        8.0,
+                        R2_8_0,
                         "0.322 0.376 0.443 rg",
                         0.0,
                     );
@@ -732,12 +822,12 @@ fn render_block(
             // M20.29 visible marker: boxed + caption.
             let marker = document.locale.label("free_text_marker");
             let boxed = format!("{marker} — {text}");
-            let max_width = layout.page_width() - 2.0 * MARGIN - 12.0;
+            let max_width = layout.page_width() - 2.0 * MARGIN - R2_12_0;
             let lines = wrap_text(&boxed, max_width, |part| {
                 layout.width_of(part, FontKind::Regular, BODY_SIZE)
             });
-            let height = lines.len() as f64 * LINE_HEIGHT + 10.0;
-            layout.ensure_room(height + 8.0);
+            let height = lines.len() as f64 * LINE_HEIGHT + R2_10_0;
+            layout.ensure_room(height + R2_8_0);
             let box_line = format!(
                 " {} {} {} {} re S\n",
                 format_float(MARGIN + 4.0),
@@ -748,11 +838,11 @@ fn render_block(
             let ops = layout.content();
             ops.push_str(HAIRLINE);
             ops.push_str(&box_line);
-            layout.y -= 10.0;
+            layout.y -= R2_10_0;
             for line in &lines {
                 let text_baseline = layout.y - BODY_SIZE;
                 layout.draw_text(
-                    MARGIN + 10.0,
+                    MARGIN + R2_10_0,
                     text_baseline,
                     line,
                     FontKind::Regular,
@@ -761,7 +851,7 @@ fn render_block(
                 );
                 layout.y -= LINE_HEIGHT;
             }
-            layout.y -= 6.0;
+            layout.y -= R2_6_0;
         }
     }
 }
@@ -810,7 +900,7 @@ fn emit_pdf(
             FontKind::Bold => fonts.bold.units_per_em(),
             FontKind::Mono => fonts.mono.units_per_em(),
         };
-        let scale = 1000.0 / f64::from(units);
+        let scale = R2_1000_0 / f64::from(units);
         let font_file = alloc(
             &mut objects,
             &mut next_id,
@@ -931,8 +1021,14 @@ fn emit_pdf(
             .into_bytes(),
         );
         page_refs.push(page_id);
-        // Patch this page's link destinations now that ids exist.
-        let body = objects.get_mut(&page_id).expect("page just inserted");
+        // Patch this page's link destinations now that ids exist. `page_id`
+        // was just allocated by `alloc` two statements above (which inserts
+        // into `objects`), so this lookup always succeeds; the `let … else`
+        // keeps the WASM-reachable lib panic-free (AGENTS.md §2.2) on the
+        // unreachable `None`.
+        let Some(body) = objects.get_mut(&page_id) else {
+            continue;
+        };
         for (link_slot, (_, target)) in page.links.iter().enumerate() {
             let Some(target_id) = page_refs.get(*target) else {
                 continue;

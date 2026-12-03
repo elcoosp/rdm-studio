@@ -497,6 +497,10 @@ msgstr "Acier"
 msgid "Acier (€/kg)"
 msgstr "Acier (€/kg)"
 
+#: src/routes/_marketing/index.tsx
+msgid "Acier {STEEL_GRADE_235}–{STEEL_GRADE_460}"
+msgstr "Acier {STEEL_GRADE_235}–{STEEL_GRADE_460}"
+
 #: src/components/CharpenteWorkbenchPanel.tsx
 msgid "Acier €/kg"
 msgstr "Acier €/kg"
@@ -506,8 +510,8 @@ msgid "Acier de la platine"
 msgstr "Acier de la platine"
 
 #: src/routes/_marketing/index.tsx
-msgid "Acier S235–S460"
-msgstr "Acier S235–S460"
+#~ msgid "Acier S235–S460"
+#~ msgstr "Acier S235–S460"
 
 #: src/components/FoundationTablePanel.tsx
 msgid "Acier total"
@@ -561,6 +565,10 @@ msgstr "actions navales & levage"
 msgid "Activer l'outil de dalle et voile 3D"
 msgstr "Activer l'outil de dalle et voile 3D"
 
+#: src/components/LicenseModal.tsx
+msgid "Activer la clé"
+msgstr "Activer la clé"
+
 #: src/components/CharpenteWorkbenchPanel.tsx
 msgid "Activer le coût"
 msgstr "Activer le coût"
@@ -568,6 +576,10 @@ msgstr "Activer le coût"
 #: src/routes/_studio/results.tsx
 msgid "Activer Plan 2D & recalculer"
 msgstr "Activer Plan 2D & recalculer"
+
+#: src/components/LicenseModal.tsx
+msgid "Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche"
+msgstr "Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche"
 
 #: src/components/note/BetNoteStudio.tsx
 msgid "Adresse / contact"
@@ -1210,8 +1222,12 @@ msgid "Branding Bureau d'Études"
 msgstr "Branding Bureau d'Études"
 
 #: src/components/LicenseModal.tsx
-msgid "Branding du bureau d'études — 29 €/mois"
-msgstr "Branding du bureau d'études — 29 €/mois"
+#~ msgid "Branding du bureau d'études — 29 €/mois"
+#~ msgstr "Branding du bureau d'études — 29 €/mois"
+
+#: src/components/LicenseModal.tsx
+msgid "Branding du bureau d’études — 29 €/mois"
+msgstr "Branding du bureau d’études — 29 €/mois"
 
 #: src/components/LicenseModal.tsx
 msgid "Branding enregistré"
@@ -1479,6 +1495,10 @@ msgid "Chaque solveur est confronté aux solutions analytiques exactes et aux cl
 msgstr "Chaque solveur est confronté aux solutions analytiques exactes et aux clauses Eurocode."
 
 #: src/releases/userChangelog.ts
+msgid "Chaque test physique porte un commentaire oracle citant sa source externe (Chopra, Bathe, Eurocode, NAFEMS)."
+msgstr "Chaque test physique porte un commentaire oracle citant sa source externe (Chopra, Bathe, Eurocode, NAFEMS)."
+
+#: src/releases/userChangelog.ts
 msgid "Chaque vérification Eurocode relie la valeur affichée aux hypothèses, formules et clauses d'origine."
 msgstr "Chaque vérification Eurocode relie la valeur affichée aux hypothèses, formules et clauses d'origine."
 
@@ -1610,8 +1630,8 @@ msgid "Choisir la famille treillis Pratt"
 msgstr "Choisir la famille treillis Pratt"
 
 #: src/components/FeedbackModal.tsx
-msgid "Choisir un fichier"
-msgstr "Choisir un fichier"
+#~ msgid "Choisir un fichier"
+#~ msgstr "Choisir un fichier"
 
 #: src/components/CadImportDialog.tsx
 msgid "Choisir un fichier…"
@@ -1716,6 +1736,10 @@ msgstr "clauses EN 1993-1-1"
 #: src/components/note/NoteRevisionsPanel.tsx
 msgid "Clé"
 msgstr "Clé"
+
+#: src/components/LicenseModal.tsx
+msgid "Clé de licence invalide"
+msgstr "Clé de licence invalide"
 
 #: src/releases/userChangelog.ts
 msgid "Clé de licence locale, empreinte machine et branding personnalisé de la note de calcul."
@@ -2319,6 +2343,10 @@ msgstr "Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en �
 msgid "Des nombres non tracés bloquent la note (onglet Export)."
 msgstr "Des nombres non tracés bloquent la note (onglet Export)."
 
+#: src/components/LicenseModal.tsx
+msgid "Désactiver"
+msgstr "Désactiver"
+
 #: src/export/pdfBetChapters.ts
 msgid "Descente de charges aux appuis selon l'EN 1997-1 : les efforts verticaux Rz, horizontaux Rx/Ry et moments d'encastrement Mx/My/Mz transmis aux fondations sont détaillés par combinaison ELU et ELS au chapitre Résultats."
 msgstr "Descente de charges aux appuis selon l'EN 1997-1 : les efforts verticaux Rz, horizontaux Rx/Ry et moments d'encastrement Mx/My/Mz transmis aux fondations sont détaillés par combinaison ELU et ELS au chapitre Résultats."
@@ -2515,6 +2543,10 @@ msgstr "Drangé aval (μ1 | 0,5μ1)"
 #: src/routes/_studio/report.tsx
 msgid "Drift SLS d_r / h ≤ 1/300 — appariement vertical des nœuds entre niveaux."
 msgstr "Drift SLS d_r / h ≤ 1/300 — appariement vertical des nœuds entre niveaux."
+
+#: src/releases/userChangelog.ts
+msgid "Durcissement M23 — porte anti-slop physique, mutation & fuzz"
+msgstr "Durcissement M23 — porte anti-slop physique, mutation & fuzz"
 
 #: src/components/CadImportDialog.tsx
 msgid "DXF (LINE/POLYLINE), STEP (LINE/TRIMMED_CURVE) et IGES (110) convertis en barres."
@@ -3043,6 +3075,10 @@ msgstr "Filaire CAO"
 msgid "Filante"
 msgstr "Filante"
 
+#: src/components/LicenseModal.tsx
+msgid "Filigrane actif"
+msgstr "Filigrane actif"
+
 #: src/routes/_studio/loads.tsx
 msgid "Filtrer B1, N2…"
 msgstr "Filtrer B1, N2…"
@@ -3382,8 +3418,8 @@ msgid "Gratuit — illimité"
 msgstr "Gratuit — illimité"
 
 #: src/components/LicenseModal.tsx
-msgid "Gratuit à vie — solveur 3D Timoshenko, tous les Eurocodes, 15 modèles, tous les exports."
-msgstr "Gratuit à vie — solveur 3D Timoshenko, tous les Eurocodes, 15 modèles, tous les exports."
+#~ msgid "Gratuit à vie — solveur 3D Timoshenko, tous les Eurocodes, 15 modèles, tous les exports."
+#~ msgstr "Gratuit à vie — solveur 3D Timoshenko, tous les Eurocodes, 15 modèles, tous les exports."
 
 #: src/viewport3d/PersistentStage.tsx
 msgid "Grille"
@@ -3853,6 +3889,10 @@ msgstr "Le modèle ET la vue exacte (caméra, sélection, calques) partent chiff
 msgid "Le moteur calcule en SI ; les conversions d'affichage (mm, kN) restent cosmétiques."
 msgstr "Le moteur calcule en SI ; les conversions d'affichage (mm, kN) restent cosmétiques."
 
+#: src/components/LicenseModal.tsx
+msgid "Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane."
+msgstr "Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane."
+
 #: src/releases/userChangelog.ts
 msgid "Le poids propre est un cas à part, activable et combinable sans saisie manuelle."
 msgstr "Le poids propre est un cas à part, activable et combinable sans saisie manuelle."
@@ -3872,6 +3912,10 @@ msgstr "Le site vitrine et la documentation Starlight s'ouvrent depuis l'atelier
 #: src/components/CompositeSectionStudio.tsx
 msgid "Le solveur WASM recalcule avec les propriétés exactes de la section composée."
 msgstr "Le solveur WASM recalcule avec les propriétés exactes de la section composée."
+
+#: src/releases/userChangelog.ts
+msgid "Le walker AST rdm-lint-physics applique désormais le périmètre R2 d'AGENTS.md (crates/*/src), détecte les panics en lib WASM-reachable (R5) et les constantes Eurocode dupliquées dans l'UI (R9). Budget 3034 → 2414."
+msgstr "Le walker AST rdm-lint-physics applique désormais le périmètre R2 d'AGENTS.md (crates/*/src), détecte les panics en lib WASM-reachable (R5) et les constantes Eurocode dupliquées dans l'UI (R9). Budget 3034 → 2414."
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Lecture"
@@ -3982,6 +4026,10 @@ msgstr "Licence d'utilisation. L'édition Open Source est fournie gratuitement, 
 msgid "Licence Offline Pro"
 msgstr "Licence Offline Pro"
 
+#: src/components/LicenseModal.tsx
+msgid "Licence Pro Branding activée"
+msgstr "Licence Pro Branding activée"
+
 #: src/components/ShareSnapshotModal.tsx
 #: src/routes/_studio/report.tsx
 msgid "Lien chiffré"
@@ -4044,8 +4092,12 @@ msgid "Logo BET, synthèse page 1 & réactions ELS"
 msgstr "Logo BET, synthèse page 1 & réactions ELS"
 
 #: src/components/LicenseModal.tsx
-msgid "Logo du bureau d'études"
-msgstr "Logo du bureau d'études"
+#~ msgid "Logo du bureau d'études"
+#~ msgstr "Logo du bureau d'études"
+
+#: src/components/LicenseModal.tsx
+msgid "Logo du bureau d’études"
+msgstr "Logo du bureau d’études"
 
 #: src/components/LicenseModal.tsx
 msgid "Logo trop volumineux (max 512 Ko)"
@@ -4701,8 +4753,12 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/LicenseBadge.tsx
-msgid "Open Source — 100 % gratuit"
-msgstr "Open Source — 100 % gratuit"
+msgid "Open Source"
+msgstr "Open Source"
+
+#: src/components/LicenseBadge.tsx
+#~ msgid "Open Source — 100 % gratuit"
+#~ msgstr "Open Source — 100 % gratuit"
 
 #: src/releases/userChangelog.ts
 msgid "Optimisation groupée"
@@ -5027,8 +5083,8 @@ msgid "Perso"
 msgstr "Perso"
 
 #: src/components/LicenseModal.tsx
-msgid "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane RDM Studio) — aucun bridage sur les calculs."
-msgstr "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane RDM Studio) — aucun bridage sur les calculs."
+#~ msgid "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane RDM Studio) — aucun bridage sur les calculs."
+#~ msgstr "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane RDM Studio) — aucun bridage sur les calculs."
 
 #: src/routes/_studio/supports.tsx
 msgid "Personnalisée : composez la matrice 2×3 ci-dessous."
@@ -5163,6 +5219,10 @@ msgstr "Pont roulant"
 #: src/releases/userChangelog.ts
 msgid "Portance EC7 & poinçonnement EC2"
 msgstr "Portance EC7 & poinçonnement EC2"
+
+#: src/releases/userChangelog.ts
+msgid "Porte anti-slop physique durcie"
+msgstr "Porte anti-slop physique durcie"
 
 #: src/components/CompleteHallModal.tsx
 #: src/components/ProjectGalleryModal.tsx
@@ -5322,6 +5382,14 @@ msgstr "Preuves techniques"
 msgid "Primitives partagées Swiss Metrology"
 msgstr "Primitives partagées Swiss Metrology"
 
+#: src/components/LicenseModal.tsx
+msgid "Pro actif"
+msgstr "Pro actif"
+
+#: src/components/LicenseBadge.tsx
+msgid "Pro Branding"
+msgstr "Pro Branding"
+
 #: src/components/OnboardingTour.tsx
 msgid "Productivité clavier ⌘K"
 msgstr "Productivité clavier ⌘K"
@@ -5386,6 +5454,10 @@ msgstr "Propriétés isotropes persistées dans la table des matériaux du proje
 msgid "Protégez vos projets par phrase secrète avec effacement automatique de la clé en mémoire."
 msgstr "Protégez vos projets par phrase secrète avec effacement automatique de la clé en mémoire."
 
+#: src/releases/userChangelog.ts
+msgid "Provenance oracle systématique"
+msgstr "Provenance oracle systématique"
+
 #: src/routes/_marketing/index.tsx
 msgid "PRS / RHS / CHS"
 msgstr "PRS / RHS / CHS"
@@ -5429,6 +5501,10 @@ msgstr "Questions d'ingénieurs"
 #: src/routes/_marketing/privacy.tsx
 msgid "Questions juridiques : voir <0>Mentions légales (LCEN)</0> et la politique RGPD associée."
 msgstr "Questions juridiques : voir <0>Mentions légales (LCEN)</0> et la politique RGPD associée."
+
+#: src/releases/userChangelog.ts
+msgid "R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode dans l'UI) sont désormais des portes CI bloquantes."
+msgstr "R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode dans l'UI) sont désormais des portes CI bloquantes."
 
 #: src/components/CadToolbar.tsx
 msgid "Raccourcis"
@@ -5488,8 +5564,8 @@ msgid "RDM Studio — Édition Open Source"
 msgstr "RDM Studio — Édition Open Source"
 
 #: src/components/LicenseModal.tsx
-msgid "RDM Studio est édité en open source : l’édition est 100 % gratuite, illimitée, sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la couverture de la note de calcul (étape 5)."
-msgstr "RDM Studio est édité en open source : l’édition est 100 % gratuite, illimitée, sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la couverture de la note de calcul (étape 5)."
+#~ msgid "RDM Studio est édité en open source : l’édition est 100 % gratuite, illimitée, sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la couverture de la note de calcul (étape 5)."
+#~ msgstr "RDM Studio est édité en open source : l’édition est 100 % gratuite, illimitée, sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la couverture de la note de calcul (étape 5)."
 
 #: src/routes/_marketing/legal.tsx
 msgid "RDM Studio est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition commerciale et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
@@ -6481,8 +6557,12 @@ msgid "Tous"
 msgstr "Tous"
 
 #: src/components/LicenseModal.tsx
-msgid "Tous les Eurocodes (EN 1990 → 1999)"
-msgstr "Tous les Eurocodes (EN 1990 → 1999)"
+msgid "Tous les Eurocodes (EN 1990 → 1998)"
+msgstr "Tous les Eurocodes (EN 1990 → 1998)"
+
+#: src/components/LicenseModal.tsx
+#~ msgid "Tous les Eurocodes (EN 1990 → 1999)"
+#~ msgstr "Tous les Eurocodes (EN 1990 → 1999)"
 
 #: src/components/LicenseModal.tsx
 msgid "Tous les exports (PDF A4, .docx, IFC4, SAF, CSV, .rdm)"
@@ -6565,6 +6645,10 @@ msgid "Triangulation de Delaunay contrainte et conditions limites"
 msgstr "Triangulation de Delaunay contrainte et conditions limites"
 
 #: src/releases/userChangelog.ts
+msgid "Triple contrôle mécanique"
+msgstr "Triple contrôle mécanique"
+
+#: src/releases/userChangelog.ts
 msgid "Trois applications"
 msgstr "Trois applications"
 
@@ -6613,8 +6697,12 @@ msgid "Un facteur de cas sert d'ordre de grandeur : conversions SI vers affichag
 msgstr "Un facteur de cas sert d'ordre de grandeur : conversions SI vers affichage exclusives à l'UI."
 
 #: src/routes/_marketing/index.tsx
-msgid "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2)."
-msgstr "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2)."
+msgid "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, {STEEL_GRADE_235}–{STEEL_GRADE_460}, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2)."
+msgstr "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, {STEEL_GRADE_235}–{STEEL_GRADE_460}, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2)."
+
+#: src/routes/_marketing/index.tsx
+#~ msgid "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2)."
+#~ msgstr "Un même modèle traverse les matériaux : profils EN 10365 / 10210 / 10056, S235–S460, inox 304L, alu 6061/6082-T6 (EN 1999), lamellé-collé GL24h (EN 1995), béton armé (EN 1992), assemblages boulonnés (EC3-1-8) et feu R30–R120 (EC3-1-2)."
 
 #: src/components/UpdatePrompt.tsx
 msgid "Une nouvelle version est disponible."
@@ -6950,8 +7038,8 @@ msgid "zéro cloud"
 msgstr "zéro cloud"
 
 #: src/components/LicenseModal.tsx
-msgid "Zéro compte, zéro bridage, zéro cloud"
-msgstr "Zéro compte, zéro bridage, zéro cloud"
+#~ msgid "Zéro compte, zéro bridage, zéro cloud"
+#~ msgstr "Zéro compte, zéro bridage, zéro cloud"
 
 #: src/releases/userChangelog.ts
 msgid "Zéro lien mort"

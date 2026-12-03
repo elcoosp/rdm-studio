@@ -10,10 +10,12 @@
 //     artifacts (wasmPkg, routeTree.gen, export/vendor, domCaptureEngine.js)
 //     and test files (*.test.*, *.spec.*, __tests__/**).
 //   - Rust sources: crates/**/src/**/*.rs + bindings/**/src/**/*.rs, EXCLUDING
-//     `#[cfg(test)] mod tests` blocks (precise brace-depth tracking) and files
-//     named *.test.rs / *_test.rs. `unwrap_or` / `panic` family counts are
-//     split between "lib targets" (the AGENTS.md §2 invariant zone) and the
-//     rest.
+//     `#[cfg(test)] mod tests` blocks (precise brace-depth tracking), files
+//     named *.test.rs / *_test.rs, and `src/bin/**` (CLI entry points exempt
+//     per AGENTS.md §2.2 — not WASM-reachable physics; mirrors
+//     `rdm-lint-physics` `classify_wasm_reachable_prod`). `unwrap_or` / `panic`
+//     family counts are split between "lib targets" (the AGENTS.md §2
+//     invariant zone) and the rest.
 //
 // The measurement is FAIL-CLOSED: any I/O or walk error aborts the gate
 // (it never silently reports 0 and lets a regression through).
@@ -39,13 +41,17 @@ const BASELINE = {
   rustUnwrapOr: 263, // `unwrap_or*` silent defaults in WASM-reachable crates
   rustMapErrToString: 40, // `map_err(|e| e.to_string())` stringly-typed errors
   // panic-family + .expect/.unwrap in WASM-reachable lib targets (cfg(test)
-  // blocks excluded via brace-depth tracking — the residual is the non-test
-  // count the clippy `deny` lints drive to zero).
-  rustPanicFamilyWasmReachable: 11, // panic!/unreachable!/todo! (prod lib only)
-  rustExpectWasmReachable: 7, // .expect() (prod lib only)
+  // blocks excluded via brace-depth tracking; `src/bin/**` excluded per
+  // AGENTS.md §2.2 — CLI entry points are not WASM-reachable physics). R5
+  // hardening ratchets these three to 0: the residual lib panics were 8
+  // `.expect()` calls in `rdm-eurocode`/`rdm-api`/`rdm-note` (embedded-catalog
+  // parses + PDF page lookups + golden serializers), all converted to
+  // `unwrap_or_default` / indexed access / `let-else` safe fallbacks.
+  rustPanicFamilyWasmReachable: 0, // panic!/unreachable!/todo! (prod lib only)
+  rustExpectWasmReachable: 0, // .expect() (prod lib only)
   rustUnwrapWasmReachable: 0, // .unwrap() (prod lib only)
   // Hardcoded-conversion budget in Web (M22-audit S3 "formatting/units anarchy")
-  webToFixed: 18, // `.toFixed(` raw numeric formatting
+  webToFixed: 0, // `.toFixed(` raw numeric formatting (R9 hardening → lib/units.ts)
   webRawMultipliers: 0, // bare `*1e3` / `*1000` / `*1e6` unit conversions
 };
 
@@ -132,11 +138,18 @@ function measure() {
     const dir = `${ROOT}crates/${crate}/src`;
     for (const f of walk(dir, [".rs"])) {
       if (/\.test\.rs|_test\.rs/.test(f)) continue;
+      // AGENTS.md §2.2 exempts `src/bin/**` (CLI entry points, not
+      // WASM-reachable physics). Excluding bin aligns this ratchet with
+      // `rdm-lint-physics` (`classify_wasm_reachable_prod` skips `/src/bin/`)
+      // and the `rust*WasmReachable` budget names, so a CLI `panic!`/`expect`
+      // no longer inflates the WASM-reachable panic budget.
+      if (f.includes("/src/bin/")) continue;
       rustLibFiles.push(f);
     }
   }
   for (const f of walk(`${ROOT}bindings/rdm-wasm/src`, [".rs"])) {
     if (/\.test\.rs|_test\.rs/.test(f)) continue;
+    if (f.includes("/src/bin/")) continue;
     rustLibFiles.push(f);
   }
   // Production lib content with cfg(test) blocks stripped.

@@ -29,6 +29,7 @@ import {
 } from "@rdm-studio/ui/icons";
 import { feaClient, type SectionDims, type ParametricParamsInput } from "@/wasmBridge/workerClient";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { STEEL_GRADE_235JR } from "@/lib/catalogDefaults";
 
 /**
  * Project gallery modal (mockups cran_7): saved models from IndexedDB
@@ -76,7 +77,7 @@ export function buildTemplate(kind: string): ProjectData {
     n1,
     n2,
     section_id: sectionId,
-    material_id: "S235JR",
+    material_id: STEEL_GRADE_235JR,
     roll_angle_rad: 0,
     releases_start: [false, false, false, false, false, false],
     releases_end: [false, false, false, false, false, false],
@@ -312,7 +313,7 @@ export function ProjectGalleryModal({
       bays: paramBays ?? 4,
       primary_section: paramSection,
       secondary_section: paramSecondary,
-      material_id: "S235JR",
+      material_id: STEEL_GRADE_235JR,
     };
     const labels: Record<ParametricParamsInput["template"], string> = {
       WarrenTruss: "Treillis Warren",

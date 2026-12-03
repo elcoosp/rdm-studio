@@ -262,10 +262,7 @@ export function CharpenteWorkbenchPanel(): ReactElement {
           <span>
             <Trans>Classe d'exécution (EN 1090-2)</Trans>
           </span>
-          <SelectRoot
-            value={excClass}
-            onValueChange={(v) => setExcClass(v ?? "")}
-          >
+          <SelectRoot value={excClass} onValueChange={(v) => setExcClass(v ?? "")}>
             <SelectTrigger data-testid="charpente-exc-class" aria-label={t`Classe d'exécution`}>
               <SelectValue placeholder={t`Aucun`} />
             </SelectTrigger>
@@ -282,11 +279,11 @@ export function CharpenteWorkbenchPanel(): ReactElement {
           <span>
             <Trans>Classe de corrosivité (ISO 12944-5)</Trans>
           </span>
-          <SelectRoot
-            value={corrosivity}
-            onValueChange={(v) => setCorrosivity(v ?? "")}
-          >
-            <SelectTrigger data-testid="charpente-corrosivity" aria-label={t`Classe de corrosivité`}>
+          <SelectRoot value={corrosivity} onValueChange={(v) => setCorrosivity(v ?? "")}>
+            <SelectTrigger
+              data-testid="charpente-corrosivity"
+              aria-label={t`Classe de corrosivité`}
+            >
               <SelectValue placeholder={t`Aucun`} />
             </SelectTrigger>
             <SelectContent>

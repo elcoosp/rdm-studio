@@ -11,7 +11,7 @@
 //! * **Annex D defines no depth factors**: `dq = dgamma = 1.0` here (the
 //!   surcharge term `q'` already carries the overburden effect).
 //! * Shape factors per the Annex D table: rectangular `sq = 1 + (B'/L') sin
-//!   phi'`, `sgamma = 0.3 B'/L'`; square/circular `sq = 1 + sin phi'`,
+//!   phi'`, `sgamma = 1 - 0.3 B'/L'`; square/circular `sq = 1 + sin phi'`,
 //!   `sgamma = 0.7`; `sc = (sq Nq - 1)/(Nq - 1)` in every case.
 //! * Base inclination `bq = bgamma = 1 - alpha tan^2 phi'`,
 //!   `bc = bq - (1 - bq)/(Nc tan phi')`; horizontal bases give 1.0.
@@ -76,7 +76,7 @@ pub struct DrainedShapeFactors {
     pub sc: f64,
     /// `sq = 1 + (B'/L') sin phi'` (rect.) or `1 + sin phi'` (square).
     pub sq: f64,
-    /// `sgamma = 0.3 B'/L'` (rect.) or `0.7` (square/circular).
+    /// `sgamma = 1 - 0.3 B'/L'` (rect.) or `0.7` (square/circular).
     pub sgamma: f64,
 }
 
@@ -547,7 +547,7 @@ mod tests {
         assert_abs_diff_eq!(res.q_rd_kpa, 511.592_9, epsilon = 1e-3);
     }
 
-    /// Rectangular branch: sq = 1 + (B'/L') sin phi', sgamma = 0.3 B'/L',
+    /// Rectangular branch: sq = 1 + (B'/L') sin phi', sgamma = 1 - 0.3 B'/L',
     /// and the undrained sc = 1 + 0.2 B'/L'.
     #[test]
     fn rectangular_shape_factors_follow_annex_d_table() {

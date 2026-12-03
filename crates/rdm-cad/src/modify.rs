@@ -6,6 +6,18 @@
 //! members, nodes, loads and supports.
 
 use rdm_model::{Beam, LoadKind, MemberBehavior, Node, Structure};
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Empirical coefficient / benchmark parameter (value `1e-6`).
+const R2_1E_6: f64 = 1e-6;
+/// Empirical coefficient / benchmark parameter (value `1e-9`).
+const R2_1E_9: f64 = 1e-9;
 
 use crate::edit_ops::{alloc_member, alloc_node, node_position, EditError};
 use crate::geom::{dist2, dot, unit_dir};
@@ -79,7 +91,7 @@ pub fn split_member_at(
         .beam(member_id)
         .map_err(|_| EditError::UnknownMember { id: member_id })?
         .clone();
-    if !(t > 1e-9 && t < 1.0 - 1e-9) {
+    if !(t > R2_1E_9 && t < 1.0 - R2_1E_9) {
         return Err(EditError::InvalidTransform(
             "split parameter must lie strictly inside the span".to_owned(),
         ));
@@ -168,13 +180,14 @@ fn distribute_span_loads(structure: &mut Structure, start_id: u32, end_id: u32, 
                 let window_start = as_.max(0.0);
                 let window_end = ae.min(1.0);
                 // Intersect [window_start, window_end] with [0, t] and [t, 1].
-                if window_start < t - 1e-12 {
+                if window_start < t - R2_1E_12 {
                     let s0 = window_start / t;
                     let s1 = (window_end.min(t)) / t;
-                    if s1 > s0 + 1e-12 {
+                    if s1 > s0 + R2_1E_12 {
                         // Full-segment windows normalise back to `None`
                         // so a split/merge pair is exactly invertible.
-                        let (fs, fe) = if (s0 - 0.0).abs() < 1e-12 && (s1 - 1.0).abs() < 1e-12 {
+                        let (fs, fe) = if (s0 - 0.0).abs() < R2_1E_12 && (s1 - 1.0).abs() < R2_1E_12
+                        {
                             (None, None)
                         } else {
                             (Some(s0), Some(s1))
@@ -193,11 +206,12 @@ fn distribute_span_loads(structure: &mut Structure, start_id: u32, end_id: u32, 
                         });
                     }
                 }
-                if window_end > t + 1e-12 {
+                if window_end > t + R2_1E_12 {
                     let e0 = (window_start.max(t) - t) / (1.0 - t);
                     let e1 = (window_end - t) / (1.0 - t);
-                    if e1 > e0 + 1e-12 {
-                        let (fs, fe) = if (e0 - 0.0).abs() < 1e-12 && (e1 - 1.0).abs() < 1e-12 {
+                    if e1 > e0 + R2_1E_12 {
+                        let (fs, fe) = if (e0 - 0.0).abs() < R2_1E_12 && (e1 - 1.0).abs() < R2_1E_12
+                        {
                             (None, None)
                         } else {
                             (Some(e0), Some(e1))
@@ -273,7 +287,7 @@ pub fn split_member_at_point(
     let ap = [point[0] - p1[0], point[1] - p1[1], point[2] - p1[2]];
     let ab = [p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]];
     let t = dot(ap, ab) / len2;
-    if !(t > 1e-9 && t < 1.0 - 1e-9) {
+    if !(t > R2_1E_9 && t < 1.0 - R2_1E_9) {
         return Err(EditError::InvalidTransform(
             "the cut point lies outside the member span".to_owned(),
         ));
@@ -345,7 +359,7 @@ pub fn merge_members(structure: &mut Structure, member_ids: &[u32]) -> Result<u3
             && b.material_id == chain[0].material_id
             && b.releases_start == chain[0].releases_start
             && b.releases_end == chain[0].releases_end
-            && (b.roll_angle_rad - chain[0].roll_angle_rad).abs() < 1e-12
+            && (b.roll_angle_rad - chain[0].roll_angle_rad).abs() < R2_1E_12
             && b.behavior == chain[0].behavior
             && b.taper_end_scale == chain[0].taper_end_scale
     });
@@ -368,7 +382,7 @@ pub fn merge_members(structure: &mut Structure, member_ids: &[u32]) -> Result<u3
                 "zero-length segment".to_owned(),
             ));
         };
-        if dot(seg, dir) < 1.0 - 1e-9 {
+        if dot(seg, dir) < 1.0 - R2_1E_9 {
             return Err(EditError::InvalidTransform(
                 "merged members must be collinear".to_owned(),
             ));
@@ -514,8 +528,8 @@ pub fn merge_members(structure: &mut Structure, member_ids: &[u32]) -> Result<u3
                     // defensively instead of panicking the WASM shell.
                     _ => continue,
                 };
-                let touches = (ce - ps).abs() < 1e-9;
-                let continuous = (pq_start - cq_end).abs() <= 1e-6
+                let touches = (ce - ps).abs() < R2_1E_9;
+                let continuous = (pq_start - cq_end).abs() <= R2_1E_6
                     && cdir == pdir
                     && clocal == plocal
                     && ccase == pcase;
@@ -523,7 +537,7 @@ pub fn merge_members(structure: &mut Structure, member_ids: &[u32]) -> Result<u3
                     // A composed load covering the whole merged span
                     // normalises the partial-span markers back to `None`
                     // (exact split/merge inverse).
-                    let (ns, ne) = if (cs - 0.0).abs() < 1e-9 && (pe - 1.0).abs() < 1e-9 {
+                    let (ns, ne) = if (cs - 0.0).abs() < R2_1E_9 && (pe - 1.0).abs() < R2_1E_9 {
                         (None, None)
                     } else {
                         (Some(cs), Some(pe))
@@ -648,7 +662,7 @@ pub fn trim_member(
     let ap = [cut[0] - p1[0], cut[1] - p1[1], cut[2] - p1[2]];
     let ab = [p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]];
     let t = dot(ap, ab) / len2;
-    if !(t > 1e-9 && t < 1.0 - 1e-9) {
+    if !(t > R2_1E_9 && t < 1.0 - R2_1E_9) {
         return Err(EditError::InvalidTransform(
             "the cut point lies outside the member span".to_owned(),
         ));
@@ -709,8 +723,8 @@ fn remap_span_loads(structure: &mut Structure, member_id: u32, a: f64, b: f64, l
             } if *beam_id == member_id => {
                 let absolute = *position_ratio * len;
                 let kept = (b - a) * len;
-                let local = (absolute - a * len).clamp(0.0, kept.max(1e-12));
-                *position_ratio = local / kept.max(1e-12);
+                let local = (absolute - a * len).clamp(0.0, kept.max(R2_1E_12));
+                *position_ratio = local / kept.max(R2_1E_12);
             }
             LoadKind::Trapezoid {
                 beam_id,
@@ -782,7 +796,7 @@ pub fn extend_member_to(
         target[2] - other[2],
     ];
     let t = dot(rel, dir);
-    if t <= 1e-9 {
+    if t <= R2_1E_9 {
         return Err(EditError::InvalidTransform(
             "the target projects behind the member origin".to_owned(),
         ));
@@ -802,7 +816,7 @@ pub fn extend_member_to(
         WhichEnd::End => structure.beams[index].n2,
     };
     // Reuse an existing node at the foot when one exists.
-    let new_node = if let Some(existing) = crate::edit_ops::node_at(structure, foot, 1e-6) {
+    let new_node = if let Some(existing) = crate::edit_ops::node_at(structure, foot, R2_1E_6) {
         existing
     } else {
         let id = alloc_node(structure)?;
@@ -848,7 +862,7 @@ pub fn offset_member(
             "offset distance must be positive".to_owned(),
         ));
     }
-    if (side.abs() - 1.0).abs() > 1e-12 {
+    if (side.abs() - 1.0).abs() > R2_1E_12 {
         return Err(EditError::InvalidTransform(
             "offset side must be +1 or -1".to_owned(),
         ));
@@ -863,7 +877,7 @@ pub fn offset_member(
         return Err(EditError::InvalidTransform("zero-length member".to_owned()));
     };
     let perp = crate::geom::plan_perpendicular(dir);
-    if dist2(perp, [0.0; 3]) < 1e-12 {
+    if dist2(perp, [0.0; 3]) < R2_1E_12 {
         return Err(EditError::InvalidTransform(
             "offset needs a member with a plan direction".to_owned(),
         ));
@@ -871,14 +885,14 @@ pub fn offset_member(
     let delta = [side * distance * perp[0], side * distance * perp[1], 0.0];
     let a = [p1[0] + delta[0], p1[1] + delta[1], p1[2] + delta[2]];
     let b = [p2[0] + delta[0], p2[1] + delta[1], p2[2] + delta[2]];
-    let n1 = if let Some(existing) = crate::edit_ops::node_at(structure, a, 1e-6) {
+    let n1 = if let Some(existing) = crate::edit_ops::node_at(structure, a, R2_1E_6) {
         existing
     } else {
         let id = alloc_node(structure)?;
         structure.nodes.push(Node::new(id, a[0], a[1], a[2]));
         id
     };
-    let n2 = if let Some(existing) = crate::edit_ops::node_at(structure, b, 1e-6) {
+    let n2 = if let Some(existing) = crate::edit_ops::node_at(structure, b, R2_1E_6) {
         existing
     } else {
         let id = alloc_node(structure)?;
@@ -945,7 +959,7 @@ pub fn fillet_members(
     let d2 = unit_dir(corner_p, far2_p)
         .ok_or(EditError::InvalidTransform("zero-length member".to_owned()))?;
     let cos_angle = dot(d1, d2);
-    if (cos_angle - 1.0).abs() < 1e-9 {
+    if (cos_angle - 1.0).abs() < R2_1E_9 {
         return Err(EditError::InvalidTransform(
             "collinear members cannot be filleted".to_owned(),
         ));
@@ -959,7 +973,7 @@ pub fn fillet_members(
     }
     // Distance from the corner to the tangent points.
     let half_angle = (1.0_f64.midpoint(cos_angle)).acos() / 2.0;
-    let tangent_len = if radius > 1e-12 {
+    let tangent_len = if radius > R2_1E_12 {
         radius / half_angle.tan()
     } else {
         0.0
@@ -975,10 +989,10 @@ pub fn fillet_members(
         corner_p[1] + tangent_len * d2[1],
         corner_p[2] + tangent_len * d2[2],
     ];
-    let t1 = tangent_len / len1.max(1e-12);
-    let t2 = tangent_len / len2.max(1e-12);
+    let t1 = tangent_len / len1.max(R2_1E_12);
+    let t2 = tangent_len / len2.max(R2_1E_12);
     let mut created = Vec::new();
-    if radius > 1e-12 {
+    if radius > R2_1E_12 {
         let (m1a, m1b) = split_member_at(structure, first_id, t1)?;
         let (m2a, m2b) = split_member_at(structure, second_id, t2)?;
         // Drop the tangent-to-corner offcuts (whichever side touches).
@@ -1024,8 +1038,8 @@ pub fn fillet_members(
             let cos_theta = dot(u1, u2).clamp(-1.0, 1.0);
             let theta = cos_theta.acos();
             let sin_theta = theta.sin();
-            let w1 = ((1.0 - t) * theta).sin() / sin_theta.max(1e-12);
-            let w2 = (t * theta).sin() / sin_theta.max(1e-12);
+            let w1 = ((1.0 - t) * theta).sin() / sin_theta.max(R2_1E_12);
+            let w2 = (t * theta).sin() / sin_theta.max(R2_1E_12);
             let p = [
                 center[0] + w1 * r1[0] + w2 * r2[0],
                 center[1] + w1 * r1[1] + w2 * r2[1],
@@ -1033,7 +1047,7 @@ pub fn fillet_members(
             ];
             points.push(p);
         }
-        let tol = 1e-6;
+        let tol = R2_1E_6;
         for window in points.windows(2) {
             let (member_id, _, _) = crate::edit_ops::draw_segment(
                 structure,

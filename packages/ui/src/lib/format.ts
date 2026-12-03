@@ -54,11 +54,7 @@ export function formatNumber(
  * `MovingLoadPanel`, `ClimaticLoadsModal`, `M14Panels`, `WhyDrawer`,
  * `csvExport`, `footingReportChapter`).
  */
-export function formatFr(
-  value: number | null | undefined,
-  digits = 2,
-  fallback = "—",
-): string {
+export function formatFr(value: number | null | undefined, digits = 2, fallback = "—"): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return fallback;
   }

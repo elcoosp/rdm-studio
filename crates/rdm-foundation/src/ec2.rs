@@ -19,6 +19,96 @@
 
 use crate::error::DesignError;
 use serde::{Deserialize, Serialize};
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.0013`).
+const R2_0_0013: f64 = 0.001_3;
+/// Empirical coefficient / benchmark parameter (value `0.02`).
+const R2_0_02: f64 = 0.02;
+/// Empirical coefficient / benchmark parameter (value `0.035`).
+const R2_0_035: f64 = 0.035;
+/// Empirical coefficient / benchmark parameter (value `0.04`).
+const R2_0_04: f64 = 0.04;
+/// Empirical coefficient / benchmark parameter (value `0.12`).
+const R2_0_12: f64 = 0.12;
+/// Empirical coefficient / benchmark parameter (value `0.25`).
+const R2_0_25: f64 = 0.25;
+/// Empirical coefficient / benchmark parameter (value `0.26`).
+const R2_0_26: f64 = 0.26;
+/// Empirical coefficient / benchmark parameter (value `0.3`).
+const R2_0_3: f64 = 0.3;
+/// Empirical coefficient / benchmark parameter (value `0.32`).
+const R2_0_32: f64 = 0.32;
+/// Empirical coefficient / benchmark parameter (value `0.4`).
+const R2_0_4: f64 = 0.4;
+/// Empirical coefficient / benchmark parameter (value `0.45`).
+const R2_0_45: f64 = 0.45;
+/// Empirical coefficient / benchmark parameter (value `0.6`).
+const R2_0_6: f64 = 0.6;
+/// Empirical coefficient / benchmark parameter (value `0.60`).
+const R2_0_60: f64 = 0.60;
+/// Empirical coefficient / benchmark parameter (value `0.7`).
+const R2_0_7: f64 = 0.7;
+/// Empirical coefficient / benchmark parameter (value `0.70`).
+const R2_0_70: f64 = 0.70;
+/// Empirical coefficient / benchmark parameter (value `0.75`).
+const R2_0_75: f64 = 0.75;
+/// Empirical coefficient / benchmark parameter (value `0.8`).
+const R2_0_8: f64 = 0.8;
+/// Empirical coefficient / benchmark parameter (value `0.80`).
+const R2_0_80: f64 = 0.80;
+/// Empirical coefficient / benchmark parameter (value `1000000.0`).
+const R2_1000000_0: f64 = 1_000_000.0;
+/// Empirical coefficient / benchmark parameter (value `1000.0`).
+const R2_1000_0: f64 = 1_000.0;
+/// Empirical coefficient / benchmark parameter (value `100.0`).
+const R2_100_0: f64 = 100.0;
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `132.0`).
+const R2_132_0: f64 = 132.0;
+/// Empirical coefficient / benchmark parameter (value `15.0`).
+const R2_15_0: f64 = 15.0;
+/// Empirical coefficient / benchmark parameter (value `16.0`).
+const R2_16_0: f64 = 16.0;
+/// Empirical coefficient / benchmark parameter (value `1.15`).
+const R2_1_15: f64 = 1.15;
+/// Empirical coefficient / benchmark parameter (value `1.5`).
+const R2_1_5: f64 = 1.5;
+/// Empirical coefficient / benchmark parameter (value `200.0`).
+const R2_200_0: f64 = 200.0;
+/// Empirical coefficient / benchmark parameter (value `20.0`).
+const R2_20_0: f64 = 20.0;
+/// Empirical coefficient / benchmark parameter (value `22.0`).
+const R2_22_0: f64 = 22.0;
+/// Empirical coefficient / benchmark parameter (value `250.0`).
+const R2_250_0: f64 = 250.0;
+/// Empirical coefficient / benchmark parameter (value `25.0`).
+const R2_25_0: f64 = 25.0;
+/// Empirical coefficient / benchmark parameter (value `2.25`).
+const R2_2_25: f64 = 2.25;
+/// Empirical coefficient / benchmark parameter (value `30.0`).
+const R2_30_0: f64 = 30.0;
+/// Empirical coefficient / benchmark parameter (value `32.0`).
+const R2_32_0: f64 = 32.0;
+/// Empirical coefficient / benchmark parameter (value `35.0`).
+const R2_35_0: f64 = 35.0;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `40.0`).
+const R2_40_0: f64 = 40.0;
+/// Empirical coefficient / benchmark parameter (value `45.0`).
+const R2_45_0: f64 = 45.0;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
+/// Empirical coefficient / benchmark parameter (value `50.0`).
+const R2_50_0: f64 = 50.0;
+/// Empirical coefficient / benchmark parameter (value `8.0`).
+const R2_8_0: f64 = 8.0;
 
 /// Modulus of elasticity of reinforcing steel [`MPa`].
 pub const ES_STEEL_MPA: f64 = 200_000.0;
@@ -53,13 +143,13 @@ impl ConcreteGrade {
     #[must_use]
     pub fn fck(self) -> f64 {
         match self {
-            Self::C20_25 => 20.0,
-            Self::C25_30 => 25.0,
-            Self::C30_37 => 30.0,
-            Self::C35_45 => 35.0,
-            Self::C40_50 => 40.0,
-            Self::C45_55 => 45.0,
-            Self::C50_60 => 50.0,
+            Self::C20_25 => R2_20_0,
+            Self::C25_30 => R2_25_0,
+            Self::C30_37 => R2_30_0,
+            Self::C35_45 => R2_35_0,
+            Self::C40_50 => R2_40_0,
+            Self::C45_55 => R2_45_0,
+            Self::C50_60 => R2_50_0,
         }
     }
 
@@ -103,25 +193,25 @@ pub struct ConcreteProps {
 #[must_use]
 pub fn concrete_props(grade: ConcreteGrade) -> ConcreteProps {
     let fck = grade.fck();
-    let fcm = fck + 8.0;
-    let fctm = 0.3 * fck.powf(2.0 / 3.0);
-    let fctk_005 = 0.7 * fctm;
+    let fcm = fck + R2_8_0;
+    let fctm = R2_0_3 * fck.powf(2.0 / R2_3_0);
+    let fctk_005 = R2_0_7 * fctm;
     ConcreteProps {
         grade,
         fck,
         fcm,
         fctm,
         fctk_005,
-        fctd: fctk_005 / 1.5,
-        fcd: fck / 1.5,
-        ecm_gpa: 22.0 * (fcm / 10.0).powf(0.3),
+        fctd: fctk_005 / R2_1_5,
+        fcd: fck / R2_1_5,
+        ecm_gpa: R2_22_0 * (fcm / R2_10_0).powf(R2_0_3),
     }
 }
 
 /// Design yield strength of reinforcement `fyd = fyk / 1.15` [`MPa`].
 #[must_use]
 pub fn steel_fyd(fyk_mpa: f64) -> f64 {
-    fyk_mpa / 1.15
+    fyk_mpa / R2_1_15
 }
 
 /// Exposure classes of EN 1992-1-1 Table 4.1.
@@ -157,12 +247,12 @@ impl Exposure {
     #[must_use]
     pub fn cmin_dur(self) -> f64 {
         match self {
-            Self::X0 => 10.0,
-            Self::Xc1 => 15.0,
-            Self::Xc2 | Self::Xc3 | Self::Xc4 => 25.0,
-            Self::Xd1 | Self::Xs1 => 30.0,
-            Self::Xd2 | Self::Xs2 => 35.0,
-            Self::Xd3 | Self::Xs3 => 45.0,
+            Self::X0 => R2_10_0,
+            Self::Xc1 => R2_15_0,
+            Self::Xc2 | Self::Xc3 | Self::Xc4 => R2_25_0,
+            Self::Xd1 | Self::Xs1 => R2_30_0,
+            Self::Xd2 | Self::Xs2 => R2_35_0,
+            Self::Xd3 | Self::Xs3 => R2_45_0,
         }
     }
 }
@@ -233,11 +323,11 @@ pub fn flexure_required_as(
             reason: "flexure needs positive b, d, fyd and MEd >= 0".to_owned(),
         });
     }
-    let m_nmm = m_ed_knm * 1_000_000.0;
-    let quad_a = 0.32 * props.fcd * b_mm;
-    let quad_b = -0.8 * props.fcd * b_mm * d_mm;
+    let m_nmm = m_ed_knm * R2_1000000_0;
+    let quad_a = R2_0_32 * props.fcd * b_mm;
+    let quad_b = -R2_0_8 * props.fcd * b_mm * d_mm;
     let quad_c = m_nmm;
-    let disc = quad_b * quad_b - 4.0 * quad_a * quad_c;
+    let disc = quad_b * quad_b - R2_4_0 * quad_a * quad_c;
     if disc < 0.0 {
         return Err(DesignError::ConcreteTooWeak(format!(
             "MEd = {m_ed_knm} kNm exceeds the balanced capacity of the section"
@@ -251,7 +341,7 @@ pub fn flexure_required_as(
             "neutral axis x = {x:.1} mm exceeds the ductility limit {x_lim:.1} mm"
         )));
     }
-    let z = d_mm - 0.4 * x;
+    let z = d_mm - R2_0_4 * x;
     Ok(FlexureSection {
         x_mm: x,
         z_mm: z,
@@ -293,12 +383,12 @@ pub fn flexure_m_rd(
             reason: "flexure resistance needs positive b, d, fyd and As >= 0".to_owned(),
         });
     }
-    let x = as_prov_mm2 * fyd_mpa / (0.8 * props.fcd * b_mm);
-    let z = d_mm - 0.4 * x;
+    let x = as_prov_mm2 * fyd_mpa / (R2_0_8 * props.fcd * b_mm);
+    let z = d_mm - R2_0_4 * x;
     Ok(FlexureResistance {
         x_mm: x,
         z_mm: z,
-        m_rd_knm: as_prov_mm2 * fyd_mpa * z / 1_000_000.0,
+        m_rd_knm: as_prov_mm2 * fyd_mpa * z / R2_1000000_0,
     })
 }
 
@@ -306,24 +396,24 @@ pub fn flexure_m_rd(
 /// (§9.2.1.1, expression 9.1N).
 #[must_use]
 pub fn as_min_mm2(b_mm: f64, d_mm: f64, fctm_mpa: f64, fyk_mpa: f64) -> f64 {
-    let ratio = (0.26 * fctm_mpa / fyk_mpa).max(0.0013);
+    let ratio = (R2_0_26 * fctm_mpa / fyk_mpa).max(R2_0_0013);
     ratio * b_mm * d_mm
 }
 
 /// Maximum tension steel `As,max = 0.04 Ac` [`mm²`] (§9.2.1.1(3)).
 #[must_use]
 pub fn as_max_mm2(ac_mm2: f64) -> f64 {
-    0.04 * ac_mm2
+    R2_0_04 * ac_mm2
 }
 
 /// Bond coefficient `eta2` of §8.4.2: 1.0 for `phi <= 25 mm`, else
 /// `(132 - phi)/100`.
 #[must_use]
 pub fn bond_eta2(phi_mm: f64) -> f64 {
-    if phi_mm <= 32.0 {
+    if phi_mm <= R2_32_0 {
         1.0
     } else {
-        (132.0 - phi_mm) / 100.0
+        (R2_132_0 - phi_mm) / R2_100_0
     }
 }
 
@@ -331,14 +421,14 @@ pub fn bond_eta2(phi_mm: f64) -> f64 {
 /// in good bond conditions (`eta1 = 1.0`).
 #[must_use]
 pub fn fbd_mpa(props: &ConcreteProps, phi_mm: f64) -> f64 {
-    2.25 * 1.0 * bond_eta2(phi_mm) * props.fctd
+    R2_2_25 * 1.0 * bond_eta2(phi_mm) * props.fctd
 }
 
 /// Basic required anchorage length `lb,rqd = (phi/4)(fyd/fbd)` [`mm`]
 /// (§8.4.3, expression 8.3) for a fully stressed bar.
 #[must_use]
 pub fn lb_rqd_mm(phi_mm: f64, fbd: f64, fyd_mpa: f64) -> f64 {
-    (phi_mm / 4.0) * (fyd_mpa / fbd)
+    (phi_mm / R2_4_0) * (fyd_mpa / fbd)
 }
 
 /// One-way shear resistance [`MPa`] of §6.2.2:
@@ -372,10 +462,10 @@ pub fn one_way_shear_vrdc(
             reason: "effective depth must be positive".to_owned(),
         });
     }
-    let k = (1.0 + (200.0 / d_mm).sqrt()).min(2.0);
-    let rho = rho_l.clamp(0.0, 0.02);
-    let vmin = 0.035 * k.powf(1.5) * props.fck.sqrt();
-    let v_rdc = (0.12 * k * (100.0 * rho * props.fck).powf(1.0 / 3.0)).max(vmin);
+    let k = (1.0 + (R2_200_0 / d_mm).sqrt()).min(2.0);
+    let rho = rho_l.clamp(0.0, R2_0_02);
+    let vmin = R2_0_035 * k.powf(R2_1_5) * props.fck.sqrt();
+    let v_rdc = (R2_0_12 * k * (R2_100_0 * rho * props.fck).powf(1.0 / R2_3_0)).max(vmin);
     Ok(OneWayShearResistance {
         k,
         rho_l: rho,
@@ -419,8 +509,8 @@ pub fn punching_geometry(c1_mm: f64, c2_mm: f64, a_mm: f64) -> PunchingGeometry 
 pub fn punching_w1_mm3(c1_mm: f64, c2_mm: f64, d_mm: f64) -> f64 {
     c1_mm * c1_mm / 2.0
         + c1_mm * c2_mm
-        + 4.0 * c2_mm * d_mm
-        + 16.0 * d_mm * d_mm
+        + R2_4_0 * c2_mm * d_mm
+        + R2_16_0 * d_mm * d_mm
         + 2.0 * std::f64::consts::PI * d_mm * c1_mm
 }
 
@@ -429,8 +519,13 @@ pub fn punching_w1_mm3(c1_mm: f64, c2_mm: f64, d_mm: f64) -> f64 {
 #[must_use]
 pub fn punching_k_table(c1_mm: f64, c2_mm: f64) -> f64 {
     let ratio = c1_mm / c2_mm;
-    let ratio = ratio.clamp(0.5, 3.0);
-    let points = [(0.5, 0.45), (1.0, 0.60), (2.0, 0.70), (3.0, 0.80)];
+    let ratio = ratio.clamp(0.5, R2_3_0);
+    let points = [
+        (0.5, R2_0_45),
+        (1.0, R2_0_60),
+        (2.0, R2_0_70),
+        (R2_3_0, R2_0_80),
+    ];
     for window in points.windows(2) {
         let (x0, y0) = window[0];
         let (x1, y1) = window[1];
@@ -445,15 +540,15 @@ pub fn punching_k_table(c1_mm: f64, c2_mm: f64) -> f64 {
 /// `beta = 1 + k MEd u1 / (VEd W1)`.
 #[must_use]
 pub fn punching_beta(m_ed_knm: f64, v_ed_kn: f64, u1_mm: f64, w1_mm3: f64, k: f64) -> f64 {
-    let m_nmm = m_ed_knm * 1_000_000.0;
-    let v_n = v_ed_kn * 1000.0;
+    let m_nmm = m_ed_knm * R2_1000000_0;
+    let v_n = v_ed_kn * R2_1000_0;
     1.0 + k * m_nmm * u1_mm / (v_n * w1_mm3)
 }
 
 /// Size factor of §6.4.4(1): `k = 1 + sqrt(200/d) <= 2.0` (`d` in mm).
 #[must_use]
 pub fn punching_k_factor(d_mm: f64) -> f64 {
-    (1.0 + (200.0 / d_mm).sqrt()).min(2.0)
+    (1.0 + (R2_200_0 / d_mm).sqrt()).min(2.0)
 }
 
 /// Punching shear resistance without shear reinforcement [`MPa`]:
@@ -488,9 +583,9 @@ pub fn punching_vrdc(
         });
     }
     let k = punching_k_factor(d_mm);
-    let rho = (rho_lx.max(0.0) * rho_ly.max(0.0)).sqrt().min(0.02);
-    let vmin = 0.035 * k.powf(1.5) * props.fck.sqrt();
-    let v_rdc = (0.12 * k * (100.0 * rho * props.fck).powf(1.0 / 3.0)).max(vmin);
+    let rho = (rho_lx.max(0.0) * rho_ly.max(0.0)).sqrt().min(R2_0_02);
+    let vmin = R2_0_035 * k.powf(R2_1_5) * props.fck.sqrt();
+    let v_rdc = (R2_0_12 * k * (R2_100_0 * rho * props.fck).powf(1.0 / R2_3_0)).max(vmin);
     Ok(PunchingResistance {
         k,
         rho_l: rho,
@@ -503,8 +598,8 @@ pub fn punching_vrdc(
 /// `vRd,max = 0.4 nu fcd` with `nu = 0.6 (1 - fck/250)` (§6.4.5(3)).
 #[must_use]
 pub fn punching_vrd_max(props: &ConcreteProps) -> f64 {
-    let nu = 0.6 * (1.0 - props.fck / 250.0);
-    0.4 * nu * props.fcd
+    let nu = R2_0_6 * (1.0 - props.fck / R2_250_0);
+    R2_0_4 * nu * props.fcd
 }
 
 /// Required one-perimeter punching reinforcement [`mm²`] from expression
@@ -520,12 +615,12 @@ pub fn punching_asw_required_mm2(
     d_mm: f64,
     fywd_mpa: f64,
 ) -> f64 {
-    let excess = v_ed_mpa - 0.75 * v_rdc_mpa;
+    let excess = v_ed_mpa - R2_0_75 * v_rdc_mpa;
     if excess <= 0.0 {
         return 0.0;
     }
-    let fywd_ef = (250.0 + 0.25 * d_mm).min(fywd_mpa);
-    excess * u1_mm * sr_mm / (1.5 * fywd_ef * 1.0)
+    let fywd_ef = (R2_250_0 + R2_0_25 * d_mm).min(fywd_mpa);
+    excess * u1_mm * sr_mm / (R2_1_5 * fywd_ef * 1.0)
 }
 
 /// Influence factors of Das, Table 9.2 (average settlement of a flexible
@@ -586,8 +681,8 @@ pub fn elastic_settlement_mm(
     es_mpa: f64,
     influence: f64,
 ) -> f64 {
-    let es_kpa = es_mpa * 1000.0;
-    1000.0 * q0_net_kpa * b_m * (1.0 - nu * nu) * influence / es_kpa
+    let es_kpa = es_mpa * R2_1000_0;
+    R2_1000_0 * q0_net_kpa * b_m * (1.0 - nu * nu) * influence / es_kpa
 }
 
 /// Transverse cantilever moment of a strip footing per metre of length

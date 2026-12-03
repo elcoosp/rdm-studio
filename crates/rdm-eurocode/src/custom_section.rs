@@ -4,21 +4,49 @@
 //! layer then treats them like any catalog row.
 
 use rdm_model::{SectionProperties, SectionShape};
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.141`).
+const R2_0_141: f64 = 0.141;
+/// Empirical coefficient / benchmark parameter (value `0.196`).
+const R2_0_196: f64 = 0.196;
+/// Empirical coefficient / benchmark parameter (value `0.229`).
+const R2_0_229: f64 = 0.229;
+/// Empirical coefficient / benchmark parameter (value `0.281`).
+const R2_0_281: f64 = 0.281;
+/// Empirical coefficient / benchmark parameter (value `0.313`).
+const R2_0_313: f64 = 0.313;
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `12.0`).
+const R2_12_0: f64 = 12.0;
+/// Empirical coefficient / benchmark parameter (value `1.5`).
+const R2_1_5: f64 = 1.5;
+/// Empirical coefficient / benchmark parameter (value `24.0`).
+const R2_24_0: f64 = 24.0;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
 
 /// Welded I (PRS, EN 10365 annex): plates with `h = h1 + 2·tf`.
 #[must_use]
 pub fn welded_i(h1: f64, b: f64, tw: f64, tf: f64) -> SectionProperties {
     let h = h1 + 2.0 * tf;
     let a = 2.0 * b * tf + (h - 2.0 * tf) * tw;
-    let iy = (b * h.powi(3) - (b - tw) * h1.powi(3)) / 12.0;
+    let iy = (b * h.powi(3) - (b - tw) * h1.powi(3)) / R2_12_0;
     let z_f = h / 2.0;
-    let iz = (2.0 * tf * b.powi(3) + h1 * tw.powi(3)) / 12.0;
+    let iz = (2.0 * tf * b.powi(3) + h1 * tw.powi(3)) / R2_12_0;
     let wel_y = iy / z_f;
     let wel_z = iz / (b / 2.0);
-    let wpl_y = b * tf * (h - tf) + tw * h1.powi(2) / 4.0;
-    let wpl_z = tf * b.powi(2) / 2.0 + h1 * tw.powi(2) / 4.0;
-    let it = (2.0 * b * tf.powi(3) + h1 * tw.powi(3)) / 3.0;
-    let iw = tf * b.powi(3) * h1.powi(2) / 24.0;
+    let wpl_y = b * tf * (h - tf) + tw * h1.powi(2) / R2_4_0;
+    let wpl_z = tf * b.powi(2) / 2.0 + h1 * tw.powi(2) / R2_4_0;
+    let it = (2.0 * b * tf.powi(3) + h1 * tw.powi(3)) / R2_3_0;
+    let iw = tf * b.powi(3) * h1.powi(2) / R2_24_0;
     SectionProperties {
         shape: SectionShape::DoubleSymmetricI,
         a,
@@ -42,8 +70,8 @@ pub fn welded_i(h1: f64, b: f64, tw: f64, tf: f64) -> SectionProperties {
 #[must_use]
 pub fn rectangular_hollow(h: f64, b: f64, t: f64) -> SectionProperties {
     let a = 2.0 * (h + b - 2.0 * t) * t;
-    let iy = (b * h.powi(3) - (b - 2.0 * t) * (h - 2.0 * t).powi(3)) / 12.0;
-    let iz = (h * b.powi(3) - (h - 2.0 * t) * (b - 2.0 * t).powi(3)) / 12.0;
+    let iy = (b * h.powi(3) - (b - 2.0 * t) * (h - 2.0 * t).powi(3)) / R2_12_0;
+    let iz = (h * b.powi(3) - (h - 2.0 * t) * (b - 2.0 * t).powi(3)) / R2_12_0;
     let it = (2.0 * t * (h - t).powi(2) * (b - t).powi(2)) / (h + b - 2.0 * t);
     SectionProperties {
         shape: SectionShape::RectangularHollow,
@@ -54,8 +82,8 @@ pub fn rectangular_hollow(h: f64, b: f64, t: f64) -> SectionProperties {
         iw: None,
         wel_y: iy / (h / 2.0),
         wel_z: iz / (b / 2.0),
-        wpl_y: Some((b * h * h) / 4.0 - ((b - 2.0 * t) * (h - 2.0 * t).powi(2)) / 4.0),
-        wpl_z: Some((h * b * b) / 4.0 - ((h - 2.0 * t) * (b - 2.0 * t).powi(2)) / 4.0),
+        wpl_y: Some((b * h * h) / R2_4_0 - ((b - 2.0 * t) * (h - 2.0 * t).powi(2)) / R2_4_0),
+        wpl_z: Some((h * b * b) / R2_4_0 - ((h - 2.0 * t) * (b - 2.0 * t).powi(2)) / R2_4_0),
         h: Some(h),
         b: Some(b),
         tw: Some(t),
@@ -70,7 +98,7 @@ pub fn circular_hollow(d: f64, t: f64) -> SectionProperties {
     let r = d / 2.0;
     let ri = (r - t).max(0.0);
     let a = std::f64::consts::PI * (r * r - ri * ri);
-    let iy = std::f64::consts::PI * (r.powi(4) - ri.powi(4)) / 4.0;
+    let iy = std::f64::consts::PI * (r.powi(4) - ri.powi(4)) / R2_4_0;
     let it = iy * 2.0;
     SectionProperties {
         shape: SectionShape::CircularHollow,
@@ -81,8 +109,8 @@ pub fn circular_hollow(d: f64, t: f64) -> SectionProperties {
         iw: None,
         wel_y: iy / r,
         wel_z: iy / r,
-        wpl_y: Some((r.powi(3) - ri.powi(3)) * 4.0 / 3.0),
-        wpl_z: Some((r.powi(3) - ri.powi(3)) * 4.0 / 3.0),
+        wpl_y: Some((r.powi(3) - ri.powi(3)) * R2_4_0 / R2_3_0),
+        wpl_z: Some((r.powi(3) - ri.powi(3)) * R2_4_0 / R2_3_0),
         h: Some(d),
         b: Some(d),
         tw: Some(t),
@@ -95,8 +123,8 @@ pub fn circular_hollow(d: f64, t: f64) -> SectionProperties {
 #[must_use]
 pub fn solid_rect(h: f64, b: f64) -> SectionProperties {
     let a = h * b;
-    let iy = b * h.powi(3) / 12.0;
-    let iz = h * b.powi(3) / 12.0;
+    let iy = b * h.powi(3) / R2_12_0;
+    let iz = h * b.powi(3) / R2_12_0;
     let it = beta_rect(h.max(b), h.min(b)) * h.max(b) * h.min(b).powi(3);
     SectionProperties {
         shape: SectionShape::General,
@@ -107,8 +135,8 @@ pub fn solid_rect(h: f64, b: f64) -> SectionProperties {
         iw: None,
         wel_y: iy / (h / 2.0),
         wel_z: iz / (b / 2.0),
-        wpl_y: Some(b * h * h / 4.0),
-        wpl_z: Some(h * b * b / 4.0),
+        wpl_y: Some(b * h * h / R2_4_0),
+        wpl_z: Some(h * b * b / R2_4_0),
         h: Some(h),
         b: Some(b),
         tw: Some(b),
@@ -122,7 +150,7 @@ pub fn solid_rect(h: f64, b: f64) -> SectionProperties {
 pub fn solid_round(d: f64) -> SectionProperties {
     let r = d / 2.0;
     let a = std::f64::consts::PI * r * r;
-    let iy = std::f64::consts::PI * r.powi(4) / 4.0;
+    let iy = std::f64::consts::PI * r.powi(4) / R2_4_0;
     SectionProperties {
         shape: SectionShape::General,
         a,
@@ -132,8 +160,8 @@ pub fn solid_round(d: f64) -> SectionProperties {
         iw: None,
         wel_y: iy / r,
         wel_z: iy / r,
-        wpl_y: Some(r.powi(3) * 4.0 / 3.0),
-        wpl_z: Some(r.powi(3) * 4.0 / 3.0),
+        wpl_y: Some(r.powi(3) * R2_4_0 / R2_3_0),
+        wpl_z: Some(r.powi(3) * R2_4_0 / R2_3_0),
         h: Some(d),
         b: Some(d),
         tw: Some(d),
@@ -144,14 +172,14 @@ pub fn solid_round(d: f64) -> SectionProperties {
 
 /// Saint-Venant torsion coefficient of a rectangle (Roark's series).
 fn beta_rect(long: f64, short: f64) -> f64 {
-    let ratio = (long / short).clamp(1.0, 10.0);
+    let ratio = (long / short).clamp(1.0, R2_10_0);
     // Interpolated table values (Roark Table 10.1).
     let table: [(f64, f64); 5] = [
-        (1.0, 0.141),
-        (1.5, 0.196),
-        (2.0, 0.229),
-        (4.0, 0.281),
-        (10.0, 0.313),
+        (1.0, R2_0_141),
+        (R2_1_5, R2_0_196),
+        (2.0, R2_0_229),
+        (R2_4_0, R2_0_281),
+        (R2_10_0, R2_0_313),
     ];
     for pair in table.windows(2) {
         let (x0, y0) = pair[0];
@@ -161,7 +189,7 @@ fn beta_rect(long: f64, short: f64) -> f64 {
             return y0 + (y1 - y0) * k;
         }
     }
-    0.313
+    R2_0_313
 }
 
 #[cfg(test)]

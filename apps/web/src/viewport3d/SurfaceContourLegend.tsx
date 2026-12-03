@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react/macro";
 import { formatFr } from "@rdm-studio/ui";
+import { formatFixed } from "@/lib/units";
 
 const SPECTRUM_STOPS: string[] = [
   "rgb(29, 78, 216)",
@@ -122,7 +123,7 @@ export function SurfaceContourLegend({
           <span className="text-hairline">·</span>
           <span className="font-data">{surface?.material_id}</span>
           <span className="text-hairline">·</span>
-          <span className="font-data">{area.toFixed(2)} m²</span>
+          <span className="font-data">{formatFixed(area, 2)} m²</span>
         </div>
       </div>
       <div className="h-1 mt-1.5 flex gap-0.5">

@@ -1,4 +1,5 @@
 import { formatNumber } from "@rdm-studio/ui";
+import { STEEL_GRADE_235JR } from "@/lib/catalogDefaults";
 /**
  * CAD manipulation suite (v1.9.0): the single command registry behind
  * the toolbar, keyboard shortcuts and the `?` cheat-sheet. Each command
@@ -152,7 +153,7 @@ export const CAD_COMMANDS: CadCommand[] = [
             n1: last.id,
             n2: id,
             section_id: "IPE 200",
-            material_id: "S235JR",
+            material_id: STEEL_GRADE_235JR,
           });
         }
         last = clone.nodes.at(-1);

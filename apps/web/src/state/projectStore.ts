@@ -2,6 +2,7 @@ import { get as idbGet, set as idbSet } from "idb-keyval";
 import { temporal } from "zundo";
 import { create } from "zustand";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { STEEL_GRADES, STEEL_GRADE_235JR } from "@/lib/catalogDefaults";
 import {
   ENGINEERING_TEMPLATES,
   canonicalSupports,
@@ -96,7 +97,7 @@ export interface CompositeSectionDefData {
   /** Unique section name (the `section_id` beams reference). */
   name: string;
   /** Steel grade driving the EN 1993-1-1 Table 5.2 classification. */
-  grade: "S235" | "S275" | "S355" | "S460";
+  grade: (typeof STEEL_GRADES)[number];
   elements: CompositeElementData[];
 }
 
@@ -423,7 +424,7 @@ function member(
   n1: number,
   n2: number,
   sectionId = "IPE 200",
-  materialId = "S235JR",
+  materialId = STEEL_GRADE_235JR,
 ): BeamData {
   return {
     id,
@@ -771,7 +772,7 @@ export function demoProject(): ProjectData {
           n1: 1,
           n2: 2,
           section_id: "IPE 200",
-          material_id: "S235JR",
+          material_id: STEEL_GRADE_235JR,
           roll_angle_rad: 0,
           releases_start: [false, false, false, false, false, false],
           releases_end: [false, false, false, false, false, false],
@@ -783,7 +784,7 @@ export function demoProject(): ProjectData {
           n1: 2,
           n2: 3,
           section_id: "IPE 200",
-          material_id: "S235JR",
+          material_id: STEEL_GRADE_235JR,
           roll_angle_rad: 0,
           releases_start: [false, false, false, false, false, false],
           releases_end: [false, false, false, false, false, false],

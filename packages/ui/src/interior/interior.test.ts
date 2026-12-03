@@ -178,10 +178,7 @@ describe("MetrologyTable", () => {
   it("renders a sticky-header font-mono table with right alignment and selected row token", () => {
     const markup = renderToStaticMarkup(
       createElement(MetrologyTable, {
-        columns: [
-          { header: "Nœud" },
-          { header: "N_G (kN)", align: "right" },
-        ],
+        columns: [{ header: "Nœud" }, { header: "N_G (kN)", align: "right" }],
         rows: [
           ["N1", "12,4"],
           ["N2", "48,1"],

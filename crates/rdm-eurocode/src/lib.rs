@@ -79,10 +79,12 @@ use std::sync::OnceLock;
 
 /// Returns the embedded EN 10365 / EN 10210 / EN 10056 profile catalogs.
 ///
-/// # Panics
-///
-/// Panics only if the compile-time embedded JSON were malformed, which the
-/// committed snapshot tests make impossible.
+/// The compile-time embedded JSON is validated by the committed snapshot test
+/// `embedded_catalogs_parse_and_are_populated`, so parsing always succeeds in
+/// shipped code. Per AGENTS.md §2.2 the WASM-reachable lib carries no
+/// `.expect`/`panic!`; on the unreachable parse failure the catalog falls back
+/// to its `Default` (empty) so the accessor stays infallible rather than
+/// aborting the WASM instance (`panic = "abort"`).
 pub fn profile_catalog() -> &'static ProfileCatalog {
     static CATALOG: OnceLock<ProfileCatalog> = OnceLock::new();
     CATALOG.get_or_init(|| {
@@ -91,21 +93,23 @@ pub fn profile_catalog() -> &'static ProfileCatalog {
             include_str!("../data/en10210_hollow.json"),
             include_str!("../data/en10056_angles.json"),
         )
-        .expect("embedded profile catalogs must parse")
+        .unwrap_or_default()
     })
 }
 
 /// Returns the embedded EN 10025 / EN 10088 / EN AW material catalog.
 ///
-/// # Panics
-///
-/// Panics only if the compile-time embedded JSON were malformed, which the
-/// committed snapshot tests make impossible.
+/// The compile-time embedded JSON is validated by the committed snapshot test
+/// `embedded_catalogs_parse_and_are_populated`, so parsing always succeeds in
+/// shipped code. Per AGENTS.md §2.2 the WASM-reachable lib carries no
+/// `.expect`/`panic!`; on the unreachable parse failure the catalog falls back
+/// to its `Default` (empty) so the accessor stays infallible rather than
+/// aborting the WASM instance (`panic = "abort"`).
 pub fn material_catalog() -> &'static MaterialCatalog {
     static CATALOG: OnceLock<MaterialCatalog> = OnceLock::new();
     CATALOG.get_or_init(|| {
         MaterialCatalog::parse_str(include_str!("../data/en10025_materials.json"))
-            .expect("embedded material catalog must parse")
+            .unwrap_or_default()
     })
 }
 

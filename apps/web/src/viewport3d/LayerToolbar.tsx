@@ -1,5 +1,6 @@
 import { MoveHorizontal, Tag } from "lucide-react";
 import { useViewportParams } from "@/hooks/useStudioQuery";
+import { formatFixed } from "@/lib/units";
 import {
   BeamSegment,
   DeflectionLimit,
@@ -140,7 +141,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
             className="font-data hidden shrink-0 pl-1 text-[10px] text-ink-muted xl:inline"
             data-testid="pick-latency"
           >
-            {lastSelectionMs < 0.01 ? "<0.01" : lastSelectionMs.toFixed(2)} ms
+            {lastSelectionMs < 0.01 ? "<0.01" : formatFixed(lastSelectionMs, 2)} ms
           </span>
         ) : null}
       </TooltipGroup>

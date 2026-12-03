@@ -23,6 +23,14 @@
 //!     enforcing AGENTS.md §2.1 ("no raw `*1e3`/`toFixed` in feature code")
 //!     and §2.3 ("All Eurocode profile dimensions ... live in
 //!     `crates/rdm-eurocode/data/*.json`").
+//!
+//! Gate flags: `--budget N` fails if the total violation count exceeds `N`
+//! (the R2 ratchet ceiling); `--deny-panic` / `--deny-web` fail on ANY single
+//! `[R5-panic]` / `[R9-web]` violation respectively (zero-tolerance, checked
+//! independently of the budget so a reintroduced panic or hardcoded Eurocode
+//! token cannot hide inside the aggregate ratchet); `--deny` fails on any
+//! violation or `#[unverified]` fn; `--no-panic` / `--no-web` skip the
+//! respective scans. CI runs `--deny-panic --deny-web --budget <N>`.
 
 use std::collections::HashMap;
 use std::fs;
@@ -64,6 +72,23 @@ struct Audit {
     clauses: HashMap<String, String>,
     unverified: Vec<String>,
     verified: usize,
+    /// Precise (line, col, len) of each `[R2]` inline magic float, emitted on
+    /// `--emit-r2-fix` so an external extractor can do exact text surgery
+    /// (syn spans → no comment/string ambiguity) to hoist the literals into
+    /// named `const` items (exempt via `visit_item_const`).
+    r2_fixes: Vec<R2Fix>,
+}
+
+/// One `[R2]` float literal site, located by its `syn` span for exact
+/// source-text replacement.
+#[derive(Clone)]
+struct R2Fix {
+    path: String,
+    line: usize,
+    col: usize,
+    len: usize,
+    digits: String,
+    suffix: String,
 }
 
 struct FileVisitor<'a> {
@@ -176,13 +201,28 @@ impl<'ast> Visit<'ast> for FileVisitor<'_> {
             && let Lit::Float(lf) = &node.lit
             && !is_allowed_float(lf.base10_digits())
         {
-            let line = lf.span().start().line;
+            let span = lf.span();
+            let start = span.start();
+            let end = span.end();
+            let line = start.line;
             self.audit.violations.push(format!(
                 "[R2] Inline magic float `{}` at {}:{}",
                 lf.base10_digits(),
                 self.path,
                 line
             ));
+            // Exact span for the extractor: column is UTF-8-char-based (matches
+            // Python str slicing); len = end.col - start.col (the literal never
+            // spans lines, so this is the source-text length incl. underscores
+            // and any `f32`/`f64` suffix).
+            self.audit.r2_fixes.push(R2Fix {
+                path: self.path.clone(),
+                line,
+                col: start.column,
+                len: end.column.saturating_sub(start.column),
+                digits: lf.base10_digits().to_string(),
+                suffix: node.lit.suffix().to_string(),
+            });
         }
         visit::visit_expr_lit(self, node);
     }
@@ -272,6 +312,16 @@ fn check_web_constant_duplication(path: &str, src: &str, audit: &mut Audit) {
         || path.contains("releaseMeta.generated")
         || path.contains("vendor");
     if is_test || is_generated {
+        return;
+    }
+    // The single typed catalog modules OWN the Eurocode grade/profile tokens
+    // (AGENTS.md §2.3 TS-side mirror of crates/rdm-eurocode/data/*.json,
+    // consumed via the WASM catalog). Exempt like lib/units.ts owns the unit
+    // multipliers: the bare tokens may appear here and nowhere else under
+    // apps/web/src or packages/ui/src.
+    if path.ends_with("lib/catalogDefaults.ts")
+        || path.ends_with("packages/ui/src/catalogDefaults.ts")
+    {
         return;
     }
     let is_ts = matches!(
@@ -397,6 +447,18 @@ fn main() -> ExitCode {
     let deny = args.iter().any(|a| a == "--deny");
     let no_web = args.iter().any(|a| a == "--no-web");
     let no_panic = args.iter().any(|a| a == "--no-panic");
+    // `--deny-panic` / `--deny-web` are hard zero-tolerance gates: any single
+    // `[R5-panic]` / `[R9-web]` violation fails the run even when the total
+    // violation count is still under `--budget`. CI runs both alongside
+    // `--budget` so a reintroduced panic or hardcoded Eurocode token is
+    // caught immediately, not hidden inside the aggregate ratchet.
+    let deny_panic = args.iter().any(|a| a == "--deny-panic");
+    let deny_web = args.iter().any(|a| a == "--deny-web");
+    // `--emit-r2-fix` prints one `R2FIX` record per `[R2]` float literal with
+    // its exact `syn` span, so an external extractor can hoist the literal
+    // into a named `const` (exempt via `visit_item_const`) without touching
+    // comments/strings.
+    let emit_r2_fix = args.iter().any(|a| a == "--emit-r2-fix");
     let budget: Option<usize> = args
         .windows(2)
         .find(|w| w[0] == "--budget")
@@ -463,17 +525,42 @@ fn main() -> ExitCode {
         }
     }
 
+    // Per-category breakdown so `--deny-panic` / `--deny-web` failures name the
+    // exact residual count, and the budget ratchet can be read off the summary.
+    let r5_panic = audit
+        .violations
+        .iter()
+        .filter(|v| v.starts_with("[R5-panic]"))
+        .count();
+    let r9_web = audit
+        .violations
+        .iter()
+        .filter(|v| v.starts_with("[R9-web]"))
+        .count();
     println!(
-        "rdm-lint-physics: verified={} unverified={} violations={}",
+        "rdm-lint-physics: verified={} unverified={} violations={} (r5-panic={} r9-web={})",
         audit.verified,
         audit.unverified.len(),
-        audit.violations.len()
+        audit.violations.len(),
+        r5_panic,
+        r9_web,
     );
     for u in &audit.unverified {
         println!("  [G6-QUARANTINE] {u}");
     }
     for v in &audit.violations {
         println!("  {v}");
+    }
+    if emit_r2_fix {
+        // Machine-readable exact-span records for the external extractor. Tab
+        // delimited: path, line (1-based), col (0-based UTF-8 chars), len
+        // (source chars incl. underscores + suffix), base10 digits, suffix.
+        for fix in &audit.r2_fixes {
+            println!(
+                "R2FIX\t{}\t{}\t{}\t{}\t{}\t{}",
+                fix.path, fix.line, fix.col, fix.len, fix.digits, fix.suffix
+            );
+        }
     }
     if let Some(max_v) = budget
         && audit.violations.len() > max_v
@@ -482,6 +569,16 @@ fn main() -> ExitCode {
             "rdm-lint-physics budget exceeded: {} > {max_v}",
             audit.violations.len()
         );
+        return ExitCode::from(1);
+    }
+    if deny_panic && r5_panic > 0 {
+        eprintln!(
+            "rdm-lint-physics --deny-panic: {r5_panic} R5-panic violation(s) remain (must be 0)"
+        );
+        return ExitCode::from(1);
+    }
+    if deny_web && r9_web > 0 {
+        eprintln!("rdm-lint-physics --deny-web: {r9_web} R9-web violation(s) remain (must be 0)");
         return ExitCode::from(1);
     }
     if deny && (!audit.violations.is_empty() || !audit.unverified.is_empty()) {

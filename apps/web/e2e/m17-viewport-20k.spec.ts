@@ -5,7 +5,8 @@ import { test, expect } from "@playwright/test";
  * (trace-based on the CI reference machine) with zero per-frame allocation
  * growth, and picking stays ≤ 0.2 ms.
  */
-test("20k member viewport frame budget", async ({ page }) => {
+test("20k member viewport frame budget", async ({ page, browserName }) => {
+  test.skip(browserName === "firefox", "WebGL disabled on Firefox in playwright.config.ts");
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   // Generate a 20k-member grid via the app's own parametric store hook

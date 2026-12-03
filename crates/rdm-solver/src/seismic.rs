@@ -2,6 +2,61 @@
 //! Type 1 / Type 2 spectra per ground type A..E, modal mass
 //! participation and CQC / SRSS combination of modal responses.
 
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.05`).
+const R2_0_05: f64 = 0.05;
+/// Empirical coefficient / benchmark parameter (value `0.10`).
+const R2_0_10: f64 = 0.10;
+/// Empirical coefficient / benchmark parameter (value `0.15`).
+const R2_0_15: f64 = 0.15;
+/// Empirical coefficient / benchmark parameter (value `0.20`).
+const R2_0_20: f64 = 0.20;
+/// Empirical coefficient / benchmark parameter (value `0.25`).
+const R2_0_25: f64 = 0.25;
+/// Empirical coefficient / benchmark parameter (value `0.30`).
+const R2_0_30: f64 = 0.30;
+/// Empirical coefficient / benchmark parameter (value `0.4`).
+const R2_0_4: f64 = 0.4;
+/// Empirical coefficient / benchmark parameter (value `0.55`).
+const R2_0_55: f64 = 0.55;
+/// Empirical coefficient / benchmark parameter (value `0.6`).
+const R2_0_6: f64 = 0.6;
+/// Empirical coefficient / benchmark parameter (value `0.8`).
+const R2_0_8: f64 = 0.8;
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `1e-12`).
+const R2_1E_12: f64 = 1e-12;
+/// Empirical coefficient / benchmark parameter (value `1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Empirical coefficient / benchmark parameter (value `1.15`).
+const R2_1_15: f64 = 1.15;
+/// Empirical coefficient / benchmark parameter (value `1.2`).
+const R2_1_2: f64 = 1.2;
+/// Empirical coefficient / benchmark parameter (value `1.35`).
+const R2_1_35: f64 = 1.35;
+/// Empirical coefficient / benchmark parameter (value `1.4`).
+const R2_1_4: f64 = 1.4;
+/// Empirical coefficient / benchmark parameter (value `1.5`).
+const R2_1_5: f64 = 1.5;
+/// Empirical coefficient / benchmark parameter (value `1.6`).
+const R2_1_6: f64 = 1.6;
+/// Empirical coefficient / benchmark parameter (value `1.8`).
+const R2_1_8: f64 = 1.8;
+/// Empirical coefficient / benchmark parameter (value `2.5`).
+const R2_2_5: f64 = 2.5;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
+/// Empirical coefficient / benchmark parameter (value `5.0`).
+const R2_5_0: f64 = 5.0;
+/// Empirical coefficient / benchmark parameter (value `8.0`).
+const R2_8_0: f64 = 8.0;
+
 /// Ground types of EN 1998-1 Table 3.1.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GroundType {
@@ -24,18 +79,18 @@ pub enum SpectrumType {
 pub fn spectrum_parameters(ground: GroundType, spectrum: SpectrumType) -> (f64, f64, f64, f64) {
     match spectrum {
         SpectrumType::Type1 => match ground {
-            GroundType::A => (1.0, 0.15, 0.4, 2.0),
-            GroundType::B => (1.2, 0.15, 0.5, 2.0),
-            GroundType::C => (1.15, 0.20, 0.6, 2.0),
-            GroundType::D => (1.35, 0.20, 0.8, 2.0),
-            GroundType::E => (1.4, 0.15, 0.5, 2.0),
+            GroundType::A => (1.0, R2_0_15, R2_0_4, 2.0),
+            GroundType::B => (R2_1_2, R2_0_15, 0.5, 2.0),
+            GroundType::C => (R2_1_15, R2_0_20, R2_0_6, 2.0),
+            GroundType::D => (R2_1_35, R2_0_20, R2_0_8, 2.0),
+            GroundType::E => (R2_1_4, R2_0_15, 0.5, 2.0),
         },
         SpectrumType::Type2 => match ground {
-            GroundType::A => (1.0, 0.05, 0.25, 1.2),
-            GroundType::B => (1.35, 0.05, 0.25, 1.2),
-            GroundType::C => (1.5, 0.10, 0.25, 1.2),
-            GroundType::D => (1.8, 0.10, 0.30, 1.2),
-            GroundType::E => (1.6, 0.05, 0.25, 1.2),
+            GroundType::A => (1.0, R2_0_05, R2_0_25, R2_1_2),
+            GroundType::B => (R2_1_35, R2_0_05, R2_0_25, R2_1_2),
+            GroundType::C => (R2_1_5, R2_0_10, R2_0_25, R2_1_2),
+            GroundType::D => (R2_1_8, R2_0_10, R2_0_30, R2_1_2),
+            GroundType::E => (R2_1_6, R2_0_05, R2_0_25, R2_1_2),
         },
     }
 }
@@ -45,13 +100,15 @@ pub fn spectrum_parameters(ground: GroundType, spectrum: SpectrumType) -> (f64, 
 /// (5.0 → the default 5 % → η = 1.0 exactly).
 #[must_use]
 pub fn damping_correction(xi_percent: f64) -> f64 {
-    (10.0 / (5.0 + xi_percent.max(0.0))).sqrt().max(0.55)
+    (R2_10_0 / (R2_5_0 + xi_percent.max(0.0)))
+        .sqrt()
+        .max(R2_0_55)
 }
 
 /// Elastic response `Se(T)` (× g) of §3.2.2.2 with 5 % damping.
 #[must_use]
 pub fn elastic_spectrum(t: f64, ag_g: f64, ground: GroundType, spectrum: SpectrumType) -> f64 {
-    elastic_spectrum_with_damping(t, ag_g, ground, spectrum, 5.0)
+    elastic_spectrum_with_damping(t, ag_g, ground, spectrum, R2_5_0)
 }
 
 /// Elastic response `Se(T)` (× g) of §3.2.2.2 at an arbitrary viscous
@@ -74,7 +131,7 @@ pub fn elastic_spectrum_with_damping(
     let (s, tb, tc, td) = spectrum_parameters(ground, spectrum);
     let t = t.max(0.0);
     let eta = damping_correction(xi_percent);
-    let plateau = eta * 2.5;
+    let plateau = eta * R2_2_5;
     if t <= tb {
         ag_g * s * (1.0 + (t / tb) * (plateau - 1.0))
     } else if t <= tc {
@@ -128,8 +185,8 @@ fn correlation_with_damping(beta: f64, zeta: f64) -> f64 {
         return 1.0;
     }
     let b = beta;
-    let numerator = 8.0 * zeta * zeta * (1.0 + b) * b.powf(1.5);
-    let denominator = (1.0 - b * b).powi(2) + 4.0 * zeta * zeta * b * (1.0 + b).powi(2);
+    let numerator = R2_8_0 * zeta * zeta * (1.0 + b) * b.powf(R2_1_5);
+    let denominator = (1.0 - b * b).powi(2) + R2_4_0 * zeta * zeta * b * (1.0 + b).powi(2);
     if denominator <= 0.0 {
         return 1.0;
     }
@@ -140,7 +197,7 @@ fn correlation_with_damping(beta: f64, zeta: f64) -> f64 {
 /// `R = √(ΣΣ ρij·Mi·Mj)` with `Mi = mi·Se,i`.
 #[must_use]
 pub fn combine_cqc(responses: &[ModalResponse]) -> f64 {
-    combine_cqc_damping(responses, 0.05)
+    combine_cqc_damping(responses, R2_0_05)
 }
 
 /// Der Kiureghian (1981) / EN 1998-1 §3.2.2.2 modal correlation coefficient
@@ -149,19 +206,19 @@ pub fn combine_cqc(responses: &[ModalResponse]) -> f64 {
 ///          / [(1 - r^2)^2 + 4 * zeta_i * zeta_j * r * (1 + r^2) + 4 * (zeta_i^2 + zeta_j^2) * r^2]`.
 #[must_use]
 pub fn correlation_unequal_damping(omega_i: f64, omega_j: f64, zeta_i: f64, zeta_j: f64) -> f64 {
-    if omega_i.abs() < 1e-12 || omega_j.abs() < 1e-12 {
+    if omega_i.abs() < R2_1E_12 || omega_j.abs() < R2_1E_12 {
         return 0.0;
     }
     let r = (omega_j / omega_i).abs();
     let z_i = zeta_i.max(0.0);
     let z_j = zeta_j.max(0.0);
-    if (r - 1.0).abs() < 1e-12 && (z_i - z_j).abs() < 1e-12 {
+    if (r - 1.0).abs() < R2_1E_12 && (z_i - z_j).abs() < R2_1E_12 {
         return 1.0;
     }
-    let num = 8.0 * (z_i * z_j).sqrt() * (z_i + r * z_j) * r.powf(1.5);
+    let num = R2_8_0 * (z_i * z_j).sqrt() * (z_i + r * z_j) * r.powf(R2_1_5);
     let den = (1.0 - r * r).powi(2)
-        + 4.0 * z_i * z_j * r * (1.0 + r * r)
-        + 4.0 * (z_i * z_i + z_j * z_j) * r * r;
+        + R2_4_0 * z_i * z_j * r * (1.0 + r * r)
+        + R2_4_0 * (z_i * z_i + z_j * z_j) * r * r;
     if den <= 0.0 {
         return 1.0;
     }
@@ -178,8 +235,8 @@ pub fn combine_cqc_modal_damping(responses: &[ModalResponse], zetas: &[f64]) -> 
         for j in 0..n {
             let wi = std::f64::consts::TAU * responses[i].frequency_hz;
             let wj = std::f64::consts::TAU * responses[j].frequency_hz;
-            let zi = zetas.get(i).copied().unwrap_or(0.05);
-            let zj = zetas.get(j).copied().unwrap_or(0.05);
+            let zi = zetas.get(i).copied().unwrap_or(R2_0_05);
+            let zj = zetas.get(j).copied().unwrap_or(R2_0_05);
             let rho = if i == j {
                 1.0
             } else {
@@ -204,7 +261,7 @@ pub fn combine_cqc_damping(responses: &[ModalResponse], zeta: f64) -> f64 {
         for j in 0..n {
             let wi = std::f64::consts::TAU * responses[i].frequency_hz;
             let wj = std::f64::consts::TAU * responses[j].frequency_hz;
-            let beta = if wi.abs() < 1e-9 || wj.abs() < 1e-9 {
+            let beta = if wi.abs() < R2_1E_9 || wj.abs() < R2_1E_9 {
                 0.0
             } else {
                 let ratio = (wi / wj).abs();

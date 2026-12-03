@@ -4,6 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useLingui } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, ClipboardCopy, ClipboardPaste, Search, X } from "lucide-react";
+import { STEEL_GRADE_235JR, STEEL_GRADE_355J2 } from "@/lib/catalogDefaults";
 import { Badge } from "@rdm-studio/ui/primitives";
 import { formatNumber } from "@rdm-studio/ui";
 import { DataTable } from "@rdm-studio/ui/primitives";
@@ -41,7 +42,7 @@ import { useSelectedIds, useUpdateSearch } from "@/hooks/useStudioQuery";
  * - pasting tab/CSV coordinate rows (`x y z`) batch-creates nodes.
  */
 
-const MATERIALS = ["S235JR", "S355J2", "304L", "6061-T6"] as const;
+const MATERIALS = [STEEL_GRADE_235JR, STEEL_GRADE_355J2, "304L", "6061-T6"] as const;
 
 /** Human support label from the 6-DOF lock matrix. */
 function supportLabel(locked: boolean[]): string {

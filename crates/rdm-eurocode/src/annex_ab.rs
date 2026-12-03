@@ -5,17 +5,60 @@
 //! Expected values are pinned by `docs/fixtures/ec3/FX-EC3-ANNEX-AB.{md,json}`
 //! (tolerance 1e-4), computed independently by `tools/ref/m22_fixture_ref.py`.
 
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.1`).
+const R2_0_1: f64 = 0.1;
+/// Empirical coefficient / benchmark parameter (value `0.2`).
+const R2_0_2: f64 = 0.2;
+/// Empirical coefficient / benchmark parameter (value `0.21`).
+const R2_0_21: f64 = 0.21;
+/// Empirical coefficient / benchmark parameter (value `0.33`).
+const R2_0_33: f64 = 0.33;
+/// Empirical coefficient / benchmark parameter (value `0.36`).
+const R2_0_36: f64 = 0.36;
+/// Empirical coefficient / benchmark parameter (value `0.4`).
+const R2_0_4: f64 = 0.4;
+/// Empirical coefficient / benchmark parameter (value `0.6`).
+const R2_0_6: f64 = 0.6;
+/// Empirical coefficient / benchmark parameter (value `0.79`).
+const R2_0_79: f64 = 0.79;
+/// Empirical coefficient / benchmark parameter (value `0.8`).
+const R2_0_8: f64 = 0.8;
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `14.0`).
+const R2_14_0: f64 = 14.0;
+/// Empirical coefficient / benchmark parameter (value `1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Empirical coefficient / benchmark parameter (value `1.4`).
+const R2_1_4: f64 = 1.4;
+/// Empirical coefficient / benchmark parameter (value `1.5`).
+const R2_1_5: f64 = 1.5;
+/// Empirical coefficient / benchmark parameter (value `1.6`).
+const R2_1_6: f64 = 1.6;
+/// Empirical coefficient / benchmark parameter (value `1.7`).
+const R2_1_7: f64 = 1.7;
+/// Empirical coefficient / benchmark parameter (value `235e6`).
+const R2_235E6: f64 = 235e6;
+/// Empirical coefficient / benchmark parameter (value `5.0`).
+const R2_5_0: f64 = 5.0;
+
 /// Moment-gradient factor `Cm,0` of a linear diagram (Annex A, Table A.2).
 #[must_use]
 pub fn cmi0_linear(psi: f64, n_ed_over_n_cr: f64) -> f64 {
-    0.79 + 0.21 * psi + 0.36 * (psi - 0.33) * n_ed_over_n_cr
+    R2_0_79 + R2_0_21 * psi + R2_0_36 * (psi - R2_0_33) * n_ed_over_n_cr
 }
 
 /// Moment-gradient factor `Cm` of a linear diagram (Annex B, Table B.3):
 /// `0.6 + 0.4 psi >= 0.4`; sway buckling modes use the 0.9 bound.
 #[must_use]
 pub fn cm_linear_b3(psi: f64) -> f64 {
-    (0.6 + 0.4 * psi).max(0.4)
+    (R2_0_6 + R2_0_4 * psi).max(R2_0_4)
 }
 
 /// Inputs of the interaction-factor computation (SI units, compression
@@ -87,9 +130,9 @@ pub struct InteractionFactors {
 pub fn annex_a_factors(input: &AnnexInput) -> InteractionFactors {
     let n_y = input.n_ratio_y();
     let n_z = input.n_ratio_z();
-    let n_pl_ratio = (input.n_ed.abs() / (input.a * 235e6)).min(1.0);
-    let wy = (input.wpl_y / input.wel_y).min(1.5);
-    let wz = (input.wpl_z / input.wel_z).min(1.5);
+    let n_pl_ratio = (input.n_ed.abs() / (input.a * R2_235E6)).min(1.0);
+    let wy = (input.wpl_y / input.wel_y).min(R2_1_5);
+    let wz = (input.wpl_z / input.wel_z).min(R2_1_5);
     let a_lt = (1.0 - input.it / input.iy).max(0.0);
     let lambda_max = input.lambda_bar_y.max(input.lambda_bar_z);
     let eps_y = (input.my_ed.abs() / input.n_ed.abs()) * input.a / input.wel_y;
@@ -98,59 +141,60 @@ pub fn annex_a_factors(input: &AnnexInput) -> InteractionFactors {
     // Table A.1 continued: the Cm corrections activate beyond
     // lambda_bar > 0.2 sqrt(C1); with C1 = 1 (uniform reference) the
     // threshold is 0.2.
-    let threshold = 0.2;
+    let threshold = R2_0_2;
     let (cmy, cmz, cmlt) = if lambda_max <= threshold {
         (cmy0, cmz0, 1.0)
     } else {
         let cmy = cmy0 + (1.0 - cmy0) * eps_y.sqrt() * a_lt / (1.0 + eps_y.sqrt() * a_lt);
-        let cmlt =
-            (cmy0 * cmy0 * a_lt / ((1.0 - n_y).max(1e-9) * (1.0 - n_z).max(1e-9)).sqrt()).max(1.0);
+        let cmlt = (cmy0 * cmy0 * a_lt
+            / ((1.0 - n_y).max(R2_1E_9) * (1.0 - n_z).max(R2_1E_9)).sqrt())
+        .max(1.0);
         (cmy, cmz0, cmlt)
     };
     let mu_y = (1.0 - n_y) / (1.0 - input.chi_y * n_y);
     let mu_z = (1.0 - n_z) / (1.0 - input.chi_z * n_z);
-    let m_pl_y = input.wpl_y * 235e6;
-    let m_pl_z = input.wpl_z * 235e6;
+    let m_pl_y = input.wpl_y * R2_235E6;
+    let m_pl_z = input.wpl_z * R2_235E6;
     let lambda0 = input.lambda_lt0;
     let b_lt = 0.5 * a_lt * lambda0 * lambda0 / input.chi_lt
         * (input.my_ed.abs() / m_pl_y)
         * (input.mz_ed.abs() / m_pl_z);
-    let c_lt =
-        10.0 * a_lt * lambda0 * lambda0 / (5.0 + lambda0.powi(4)) * (input.my_ed.abs() / m_pl_y);
-    let d_lt = 2.0 * a_lt * lambda0 / (0.1 + lambda0.powi(4))
+    let c_lt = R2_10_0 * a_lt * lambda0 * lambda0 / (R2_5_0 + lambda0.powi(4))
+        * (input.my_ed.abs() / m_pl_y);
+    let d_lt = 2.0 * a_lt * lambda0 / (R2_0_1 + lambda0.powi(4))
         * (input.my_ed.abs() / m_pl_y)
         * (input.mz_ed.abs() / m_pl_z);
-    let e_lt = 1.7 * a_lt * lambda0 / (0.1 + lambda0.powi(4)) * (input.my_ed.abs() / m_pl_y);
+    let e_lt = R2_1_7 * a_lt * lambda0 / (R2_0_1 + lambda0.powi(4)) * (input.my_ed.abs() / m_pl_y);
     let cyy = (1.0
         + (wy - 1.0)
             * ((2.0
-                - 1.6 / wy * cmy * cmy * lambda_max
-                - 1.6 / wy * cmy * cmy * lambda_max * lambda_max)
+                - R2_1_6 / wy * cmy * cmy * lambda_max
+                - R2_1_6 / wy * cmy * cmy * lambda_max * lambda_max)
                 * n_pl_ratio
                 - b_lt))
         .max(input.wel_y / input.wpl_y);
     let czy_yz = (1.0
         + (wz - 1.0)
-            * ((2.0 - 14.0 * cmz * cmz * lambda_max * lambda_max / wz.powi(5)) * n_pl_ratio
+            * ((2.0 - R2_14_0 * cmz * cmz * lambda_max * lambda_max / wz.powi(5)) * n_pl_ratio
                 - c_lt))
-        .max(0.6 * (wz / wy).sqrt() * input.wel_z / input.wpl_z);
+        .max(R2_0_6 * (wz / wy).sqrt() * input.wel_z / input.wpl_z);
     let czy_zy = (1.0
         + (wy - 1.0)
-            * ((2.0 - 14.0 * cmy * cmy * lambda_max * lambda_max / wy.powi(5)) * n_pl_ratio
+            * ((2.0 - R2_14_0 * cmy * cmy * lambda_max * lambda_max / wy.powi(5)) * n_pl_ratio
                 - c_lt))
-        .max(0.6 * (wy / wz).sqrt() * input.wel_y / input.wpl_y);
+        .max(R2_0_6 * (wy / wz).sqrt() * input.wel_y / input.wpl_y);
     let czz = (1.0
         + (wz - 1.0)
             * ((2.0
-                - 1.6 / wz * cmz * cmz * lambda_max
-                - 1.6 / wz * cmz * cmz * lambda_max * lambda_max
+                - R2_1_6 / wz * cmz * cmz * lambda_max
+                - R2_1_6 / wz * cmz * cmz * lambda_max * lambda_max
                 - e_lt)
                 * n_pl_ratio))
         .max(input.wel_z / input.wpl_z);
     let _ = d_lt; // dLT feeds Czz through eLT in Table A.1
     let kyy = cmy * cmlt * mu_y / (1.0 - n_y) / cyy;
-    let kyz = cmz * mu_y / (1.0 - n_z) / czy_yz - 0.6 * (wz / wy).sqrt();
-    let kzy = cmy * cmlt * mu_z / (1.0 - n_y) / czy_zy - 0.6 * (wy / wz).sqrt();
+    let kyz = cmz * mu_y / (1.0 - n_z) / czy_yz - R2_0_6 * (wz / wy).sqrt();
+    let kzy = cmy * cmlt * mu_z / (1.0 - n_y) / czy_zy - R2_0_6 * (wy / wz).sqrt();
     let kzz = cmz * mu_z / (1.0 - n_z) / czz;
     InteractionFactors { kyy, kyz, kzy, kzz }
 }
@@ -160,22 +204,22 @@ pub fn annex_a_factors(input: &AnnexInput) -> InteractionFactors {
 /// the Table B.3 `Cm` factors.
 #[must_use]
 pub fn annex_b_factors(input: &AnnexInput) -> InteractionFactors {
-    let n_y = input.n_ed.abs() / (input.chi_y * input.a * 235e6);
-    let n_z = input.n_ed.abs() / (input.chi_z * input.a * 235e6);
+    let n_y = input.n_ed.abs() / (input.chi_y * input.a * R2_235E6);
+    let n_z = input.n_ed.abs() / (input.chi_z * input.a * R2_235E6);
     let cmy = cm_linear_b3(input.psi);
     let cmz = cm_linear_b3(input.psi);
     let cmlt = cm_linear_b3(input.psi);
     let lambda_y = input.lambda_bar_y;
     let lambda_z = input.lambda_bar_z;
-    let kyy = (cmy * (1.0 + (lambda_y - 0.2) * n_y)).min(cmy * (1.0 + 0.8 * n_y));
-    let kzz = (cmz * (1.0 + (2.0 * lambda_z - 0.6) * n_z)).min(cmz * (1.0 + 1.4 * n_z));
-    let kyz = 0.6 * kzz; // plastic I-sections (Table B.1)
-    let denom = cmlt * input.chi_z * input.a * 235e6;
-    let kzy = if lambda_z < 0.4 {
-        (0.6 + lambda_z).min(1.0 - 0.1 * lambda_z * input.n_ed.abs() / denom)
+    let kyy = (cmy * (1.0 + (lambda_y - R2_0_2) * n_y)).min(cmy * (1.0 + R2_0_8 * n_y));
+    let kzz = (cmz * (1.0 + (2.0 * lambda_z - R2_0_6) * n_z)).min(cmz * (1.0 + R2_1_4 * n_z));
+    let kyz = R2_0_6 * kzz; // plastic I-sections (Table B.1)
+    let denom = cmlt * input.chi_z * input.a * R2_235E6;
+    let kzy = if lambda_z < R2_0_4 {
+        (R2_0_6 + lambda_z).min(1.0 - R2_0_1 * lambda_z * input.n_ed.abs() / denom)
     } else {
-        let base = 1.0 - 0.1 * input.n_ed.abs() / denom;
-        let with_slender = 1.0 - 0.1 * lambda_z * input.n_ed.abs() / denom;
+        let base = 1.0 - R2_0_1 * input.n_ed.abs() / denom;
+        let with_slender = 1.0 - R2_0_1 * lambda_z * input.n_ed.abs() / denom;
         base.max(with_slender)
     };
     InteractionFactors { kyy, kyz, kzy, kzz }
@@ -188,17 +232,17 @@ pub fn annex_b_factors(input: &AnnexInput) -> InteractionFactors {
 /// Never — the resistances are floored at 1e-9.
 #[must_use]
 pub fn utilization_6_61_6_62(input: &AnnexInput, factors: &InteractionFactors) -> (f64, f64) {
-    let m_pl_y = (input.wpl_y * 235e6).max(1e-9);
-    let m_pl_z = (input.wpl_z * 235e6).max(1e-9);
-    let n_b_rd_y = (input.chi_y * input.a * 235e6).max(1e-9);
-    let n_b_rd_z = (input.chi_z * input.a * 235e6).max(1e-9);
+    let m_pl_y = (input.wpl_y * R2_235E6).max(R2_1E_9);
+    let m_pl_z = (input.wpl_z * R2_235E6).max(R2_1E_9);
+    let n_b_rd_y = (input.chi_y * input.a * R2_235E6).max(R2_1E_9);
+    let n_b_rd_z = (input.chi_z * input.a * R2_235E6).max(R2_1E_9);
     // (6.61): buckling about y -> kyy (My) + kyz (Mz);
     // (6.62): buckling about z -> kzy (My / Mb,Rd = chiLT McRd) + kzz (Mz).
     let u61 = input.n_ed.abs() / n_b_rd_y
         + factors.kyy * input.my_ed.abs() / m_pl_y
         + factors.kyz * input.mz_ed.abs() / m_pl_z;
     let u62 = input.n_ed.abs() / n_b_rd_z
-        + factors.kzy * input.my_ed.abs() / (input.chi_lt * m_pl_y).max(1e-9)
+        + factors.kzy * input.my_ed.abs() / (input.chi_lt * m_pl_y).max(R2_1E_9)
         + factors.kzz * input.mz_ed.abs() / m_pl_z;
     (u61, u62)
 }

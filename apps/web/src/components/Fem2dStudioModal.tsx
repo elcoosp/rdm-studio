@@ -16,6 +16,7 @@ import { SelectRoot, SelectContent, SelectItem, SelectTrigger } from "@rdm-studi
 import { Switch } from "@rdm-studio/ui/primitives";
 import { Input } from "@rdm-studio/ui/primitives";
 import { feaClient, type Fem2dResult } from "@/wasmBridge/workerClient";
+import { STEEL_GRADE_235, STEEL_GRADE_355 } from "@/lib/catalogDefaults";
 
 // --- domain model (UI units: mm / MPa / kN — spec crosses as SI) ------------
 
@@ -34,8 +35,8 @@ type EdgeKind = (typeof EDGE_OPTIONS)[number]["value"];
 const MATERIAL_DEFAULT = { e: 210e9, nu: 0.3 };
 
 const MATERIALS: Record<string, { e: number; nu: number }> = {
-  S235: { e: 210e9, nu: 0.3 },
-  S355: { e: 210e9, nu: 0.3 },
+  [STEEL_GRADE_235]: { e: 210e9, nu: 0.3 },
+  [STEEL_GRADE_355]: { e: 210e9, nu: 0.3 },
   "C25/30": { e: 31.5e9, nu: 0.2 },
   "6061-T6": { e: 68.9e9, nu: 0.33 },
 };
@@ -204,7 +205,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
   const [dims, setDims] = useState(seed.dims);
   const [tMm, setTMm] = useState(seed.tMm);
   const [hMaxMm, setHMaxMm] = useState(seed.hMaxMm);
-  const [material, setMaterial] = useState("S235");
+  const [material, setMaterial] = useState(STEEL_GRADE_235);
   const [edges, setEdges] = useState<[EdgeKind, EdgeKind, EdgeKind, EdgeKind]>(seed.edges);
   const [loadKn, setLoadKn] = useState(seed.loadKn);
   const [field, setField] = useState("sigma_1");

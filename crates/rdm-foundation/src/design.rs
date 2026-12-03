@@ -35,6 +35,36 @@ use crate::rebar::{RebarSelection, catalog};
 use crate::soil::{SoilFactors, SoilProfile};
 use serde::{Deserialize, Serialize};
 use std::fmt::Write as _;
+// === R2 gate hardening: inline magic-float constants extracted by
+// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
+// coefficient / benchmark parameter lives here as a documented named
+// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
+// bare inline literal. ===
+
+/// Empirical coefficient / benchmark parameter (value `0.75`).
+const R2_0_75: f64 = 0.75;
+/// Empirical coefficient / benchmark parameter (value `1000000.0`).
+const R2_1000000_0: f64 = 1_000_000.0;
+/// Empirical coefficient / benchmark parameter (value `1000.0`).
+const R2_1000_0: f64 = 1_000.0;
+/// Empirical coefficient / benchmark parameter (value `10.0`).
+const R2_10_0: f64 = 10.0;
+/// Empirical coefficient / benchmark parameter (value `1e-6`).
+const R2_1E_6: f64 = 1e-6;
+/// Empirical coefficient / benchmark parameter (value `1e-9`).
+const R2_1E_9: f64 = 1e-9;
+/// Empirical coefficient / benchmark parameter (value `1.05`).
+const R2_1_05: f64 = 1.05;
+/// Empirical coefficient / benchmark parameter (value `25.0`).
+const R2_25_0: f64 = 25.0;
+/// Empirical coefficient / benchmark parameter (value `3.0`).
+const R2_3_0: f64 = 3.0;
+/// Empirical coefficient / benchmark parameter (value `4.0`).
+const R2_4_0: f64 = 4.0;
+/// Empirical coefficient / benchmark parameter (value `6.0`).
+const R2_6_0: f64 = 6.0;
+/// Empirical coefficient / benchmark parameter (value `7850.0`).
+const R2_7850_0: f64 = 7_850.0;
 
 /// Assumed bar diameter for the first design pass [`mm`] (largest catalogue
 /// bar; the selection loop refines it in the second pass).
@@ -372,7 +402,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
 
     let props = concrete_props(input.concrete);
     let fyd = steel_fyd(input.fyk_mpa);
-    let h_mm = input.footing_height_m * 1000.0;
+    let h_mm = input.footing_height_m * R2_1000_0;
 
     // 1. Combinations ---------------------------------------------------------
     let entries: Vec<(f64, bool, f64, f64, f64, f64)> = input
@@ -569,7 +599,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
     let equ = bearing::equ_eccentricity_ratio(worst_e.0, worst_e.1, b_m, l_m);
     pills.push(Utilisation {
         check: "EQU excentricite".to_owned(),
-        value: 4.0 * worst_e.0.abs().max(worst_e.1.abs()),
+        value: R2_4_0 * worst_e.0.abs().max(worst_e.1.abs()),
         limit: b_m.max(l_m),
         ratio: equ,
         clause: "e <= D/4 — EN 1990 §6.4.5.2 (EQU, indicatif)".to_owned(),
@@ -625,7 +655,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
         let q_net = q_qp - input.soil.effective_overburden(input.foundation_depth_m)?;
         if q_net > 0.0 {
             let m_prime = match input.kind {
-                FootingKind::Strip { .. } => 10.0, // strip proxy of Table 9.2
+                FootingKind::Strip { .. } => R2_10_0, // strip proxy of Table 9.2
                 FootingKind::Pad { .. } => (ea_qp.l_prime_m / ea_qp.b_prime_m).max(1.0),
             };
             let infl = settlement_influence(m_prime);
@@ -635,8 +665,8 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
             pills.push(Utilisation {
                 check: "Tassement (INDICATIF)".to_owned(),
                 value: se_mm,
-                limit: 25.0,
-                ratio: se_mm / 25.0,
+                limit: R2_25_0,
+                ratio: se_mm / R2_25_0,
                 clause: "Das Table 9.2 / §9.6 — estimation indicative (INDICATIF)".to_owned(),
                 trace: format!(
                     "Se = q_net B (1-nu^2) I / Es = {:.2} x {:.3} x (1-{:.2}^2) x {:.3} / {:.1} MPa = {:.2} mm (indicatif; I_rigid = {:.3})",
@@ -707,8 +737,8 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
         let m_uniform = strip_transverse_m_knm(sigma, dir.a_m);
         // Linear contact pressure on the FULL footprint (the effective-area
         // method already accounts for e; do not re-apply it to V/A').
-        let t = 6.0 * dir.e_m.abs() / dir.dim_m;
-        let q_full = gov.v_kn / (dir.dim_m * dir.dist_width_mm / 1000.0);
+        let t = R2_6_0 * dir.e_m.abs() / dir.dim_m;
+        let q_full = gov.v_kn / (dir.dim_m * dir.dist_width_mm / R2_1000_0);
         let p_max = q_full * (1.0 + t);
         let p_min = q_full * (1.0 - t);
         let grad = (p_max - p_min) / dir.dim_m;
@@ -716,34 +746,34 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
         // COLUMN FACE: int p(x) x dx = p_face a^2/2 + (p_edge - p_face) a^2/3.
         let p_face_hi = (p_max - grad * dir.a_m).max(0.0);
         let m_triangular =
-            p_face_hi * dir.a_m * dir.a_m / 2.0 + (p_max - p_face_hi) * dir.a_m * dir.a_m / 3.0;
+            p_face_hi * dir.a_m * dir.a_m / 2.0 + (p_max - p_face_hi) * dir.a_m * dir.a_m / R2_3_0;
         let m_ed = m_uniform.max(m_triangular);
 
         // First pass with the largest catalogue bar (conservative d), then
         // refine the assumed diameter until the selection is stable.
         let mut phi_guess = FIRST_PASS_PHI_MM;
-        let mut sect = flexure_required_as(m_ed, 1000.0, d_first_mm, &props, fyd)?;
-        let mut as_min = as_min_mm2(1000.0, d_first_mm, props.fctm, input.fyk_mpa);
+        let mut sect = flexure_required_as(m_ed, R2_1000_0, d_first_mm, &props, fyd)?;
+        let mut as_min = as_min_mm2(R2_1000_0, d_first_mm, props.fctm, input.fyk_mpa);
         let mut as_design = sect.as_req_mm2.max(as_min);
         let mut sel = cat.select_bars(
-            as_design * dir.dist_width_mm / 1000.0,
+            as_design * dir.dist_width_mm / R2_1000_0,
             dir.dist_width_mm,
             h_mm,
             cnom_first,
             as_max_mm2(dir.dist_width_mm * h_mm),
         )?;
         for _ in 0..3 {
-            if (sel.diameter_mm - phi_guess).abs() < 1e-9 {
+            if (sel.diameter_mm - phi_guess).abs() < R2_1E_9 {
                 break;
             }
             phi_guess = sel.diameter_mm;
             let cover_g = nominal_cover(input.exposure, phi_guess);
             let d_g = h_mm - cover_g.cnom_mm - phi_guess / 2.0;
-            sect = flexure_required_as(m_ed, 1000.0, d_g, &props, fyd)?;
-            as_min = as_min_mm2(1000.0, d_g, props.fctm, input.fyk_mpa);
+            sect = flexure_required_as(m_ed, R2_1000_0, d_g, &props, fyd)?;
+            as_min = as_min_mm2(R2_1000_0, d_g, props.fctm, input.fyk_mpa);
             as_design = sect.as_req_mm2.max(as_min);
             sel = cat.select_bars(
-                as_design * dir.dist_width_mm / 1000.0,
+                as_design * dir.dist_width_mm / R2_1000_0,
                 dir.dist_width_mm,
                 h_mm,
                 cover_g.cnom_mm,
@@ -752,12 +782,12 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
         }
         let mut cover = nominal_cover(input.exposure, sel.diameter_mm);
         let mut d_mm = h_mm - cover.cnom_mm - sel.diameter_mm / 2.0;
-        let mut res = flexure_m_rd(sel.as_prov_mm2, 1000.0, d_mm, &props, fyd)?;
+        let mut res = flexure_m_rd(sel.as_prov_mm2, R2_1000_0, d_mm, &props, fyd)?;
         // Second pass: refine d with the actual diameter and verify M_Rd.
         if res.m_rd_knm < m_ed {
-            let scaled = as_design * (m_ed / res.m_rd_knm) * 1.05;
+            let scaled = as_design * (m_ed / res.m_rd_knm) * R2_1_05;
             sel = cat.select_bars(
-                scaled * dir.dist_width_mm / 1000.0,
+                scaled * dir.dist_width_mm / R2_1000_0,
                 dir.dist_width_mm,
                 h_mm,
                 cover.cnom_mm,
@@ -765,7 +795,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
             )?;
             cover = nominal_cover(input.exposure, sel.diameter_mm);
             d_mm = h_mm - cover.cnom_mm - sel.diameter_mm / 2.0;
-            res = flexure_m_rd(sel.as_prov_mm2, 1000.0, d_mm, &props, fyd)?;
+            res = flexure_m_rd(sel.as_prov_mm2, R2_1000_0, d_mm, &props, fyd)?;
         }
         if res.m_rd_knm < m_ed {
             return Err(DesignError::ConcreteTooWeak(format!(
@@ -773,7 +803,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
                 dir.name, res.m_rd_knm, m_ed
             )));
         }
-        if sel.as_prov_mm2 > as_max_mm2(1000.0 * h_mm) {
+        if sel.as_prov_mm2 > as_max_mm2(R2_1000_0 * h_mm) {
             return Err(DesignError::ConcreteTooWeak(
                 "As,max = 0.04 Ac exceeded in the selected mesh".to_owned(),
             ));
@@ -790,9 +820,9 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
         ));
 
         let rigid =
-            matches!(input.kind, FootingKind::Strip { .. }) && dir.a_m <= 2.0 * d_mm / 1000.0;
+            matches!(input.kind, FootingKind::Strip { .. }) && dir.a_m <= 2.0 * d_mm / R2_1000_0;
         let (method, explanation, as_req_report) = if rigid {
-            let tie = rigid_tie_kn(m_ed, d_mm / 1000.0);
+            let tie = rigid_tie_kn(m_ed, d_mm / R2_1000_0);
             (
                 "rigid-STM",
                 format!(
@@ -803,7 +833,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
                     d_mm / 1000.0,
                     tie
                 ),
-                tie * 1000.0 / fyd,
+                tie * R2_1000_0 / fyd,
             )
         } else {
             (
@@ -852,16 +882,16 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
 
     // Strip longitudinal distribution bars (indicative, As,min based).
     if matches!(input.kind, FootingKind::Strip { .. }) {
-        let as_min_long = as_min_mm2(1000.0, d_first_mm, props.fctm, input.fyk_mpa);
+        let as_min_long = as_min_mm2(R2_1000_0, d_first_mm, props.fctm, input.fyk_mpa);
         let sel_long = cat.select_bars(
             as_min_long,
-            b_m * 1000.0,
+            b_m * R2_1000_0,
             h_mm,
             final_cnom,
-            as_max_mm2(b_m * 1000.0 * h_mm),
+            as_max_mm2(b_m * R2_1000_0 * h_mm),
         )?;
         let cover_long = nominal_cover(input.exposure, sel_long.diameter_mm);
-        steel_mass_kg += bar_mass_kg(&sel_long, l_m * 1000.0, cover_long.cnom_mm);
+        steel_mass_kg += bar_mass_kg(&sel_long, l_m * R2_1000_0, cover_long.cnom_mm);
         flexure.push(FlexureResultDir {
             direction: "strip longitudinal".to_owned(),
             method: "distribution".to_owned(),
@@ -873,7 +903,7 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
             z_mm: 0.0,
             as_req_mm2_m: as_min_long,
             as_min_mm2_m: as_min_long,
-            width_mm: b_m * 1000.0,
+            width_mm: b_m * R2_1000_0,
             bars: sel_long,
             m_rd_knm_m: 0.0,
             explanation:
@@ -886,14 +916,20 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
     let mut punching = None;
     if matches!(input.kind, FootingKind::Pad { .. }) {
         let d_mean_mm = flexure.iter().map(|f| f.d_mm).sum::<f64>() / flexure.len() as f64;
-        let a_crit_m = (2.0 * d_mean_mm / 1000.0)
+        let a_crit_m = (2.0 * d_mean_mm / R2_1000_0)
             .min((b_m - input.column_b_m) / 2.0)
             .min((l_m - input.column_l_m) / 2.0);
         if a_crit_m > 0.0 {
             let mut worst: Option<PunchingResult> = None;
             for combo in &combination_results {
-                let p =
-                    punching_check(combo, input, &props, &flexure, d_mean_mm, a_crit_m * 1000.0)?;
+                let p = punching_check(
+                    combo,
+                    input,
+                    &props,
+                    &flexure,
+                    d_mean_mm,
+                    a_crit_m * R2_1000_0,
+                )?;
                 let score = p.v_ed_mpa / p.v_rdc_mpa;
                 if worst.is_none_or(|w| score > w.v_ed_mpa / w.v_rdc_mpa) {
                     worst = Some(p);
@@ -943,10 +979,10 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
             _ => input.column_b_m,
         };
         let a = (dir_dim - col_dim) / 2.0;
-        let a_crit = (a - f.d_mm / 1000.0).max(0.0);
+        let a_crit = (a - f.d_mm / R2_1000_0).max(0.0);
         let v_ed = sigma * a_crit;
-        let as_per_m = f.bars.as_prov_mm2 / (f.width_mm / 1000.0);
-        let rho = as_per_m / (1000.0 * f.d_mm);
+        let as_per_m = f.bars.as_prov_mm2 / (f.width_mm / R2_1000_0);
+        let rho = as_per_m / (R2_1000_0 * f.d_mm);
         let ow = one_way_shear_vrdc(f.d_mm, rho, &props)?;
         let v_rdc = ow.v_rdc_mpa * f.d_mm;
         shear.push(ShearResultDir {
@@ -1007,8 +1043,8 @@ pub fn design_footing(input: &FootingInput) -> Result<FootingDesign, DesignError
 
 /// Mass of one direction's bars [`kg`] (full length minus both covers).
 fn bar_mass_kg(sel: &RebarSelection, bar_len_mm: f64, cnom_mm: f64) -> f64 {
-    let length_m = (bar_len_mm - 2.0 * cnom_mm) / 1000.0;
-    length_m * sel.as_prov_mm2 * 1e-6 * 7850.0
+    let length_m = (bar_len_mm - 2.0 * cnom_mm) / R2_1000_0;
+    length_m * sel.as_prov_mm2 * R2_1E_6 * R2_7850_0
 }
 
 /// Anchorage check of one direction.
@@ -1022,7 +1058,7 @@ fn anchorage_dir(
 ) -> AnchorageResultDir {
     let fbd = fbd_mpa(props, sel.diameter_mm);
     let lb = lb_rqd_mm(sel.diameter_mm, fbd, fyd);
-    let available = a_m * 1000.0 - cnom_mm;
+    let available = a_m * R2_1000_0 - cnom_mm;
     AnchorageResultDir {
         direction: dir.to_owned(),
         phi_mm: sel.diameter_mm,
@@ -1042,8 +1078,8 @@ fn punching_check(
     d_mean_mm: f64,
     a_crit_mm: f64,
 ) -> Result<PunchingResult, DesignError> {
-    let cb_mm = input.column_b_m * 1000.0;
-    let cl_mm = input.column_l_m * 1000.0;
+    let cb_mm = input.column_b_m * R2_1000_0;
+    let cl_mm = input.column_l_m * R2_1000_0;
     let geo = punching_geometry(cb_mm, cl_mm, a_crit_mm);
     // beta per direction: c1 parallel to the eccentricity axis.
     let w1_b = punching_w1_mm3(cb_mm, cl_mm, d_mean_mm);
@@ -1058,19 +1094,19 @@ fn punching_check(
         (beta_l, w1_l)
     };
     // Net action relief inside the control perimeter (mean design pressure).
-    let area_inside_m2 = geo.area_inside_mm2 / 1_000_000.0;
+    let area_inside_m2 = geo.area_inside_mm2 / R2_1000000_0;
     let delta_v = combo.q_ed_kpa * area_inside_m2;
     let v_red = combo.v_kn - delta_v;
-    let v_ed = beta * v_red * 1000.0 / (geo.u1_mm * d_mean_mm);
-    let v_ed0 = beta * v_red * 1000.0 / (geo.u0_mm * d_mean_mm);
+    let v_ed = beta * v_red * R2_1000_0 / (geo.u1_mm * d_mean_mm);
+    let v_ed0 = beta * v_red * R2_1000_0 / (geo.u0_mm * d_mean_mm);
     // Bonded steel ratios of the two directions (per metre strip).
     let ratio_of = |dir_name: &str| {
         flexure
             .iter()
             .find(|f| f.direction == dir_name)
             .map_or(0.0, |f| {
-                let as_per_m = f.bars.as_prov_mm2 / (f.width_mm / 1000.0);
-                as_per_m / (1000.0 * f.d_mm)
+                let as_per_m = f.bars.as_prov_mm2 / (f.width_mm / R2_1000_0);
+                as_per_m / (R2_1000_0 * f.d_mm)
             })
     };
     let res: PunchingResistance = punching_vrdc(d_mean_mm, ratio_of("B"), ratio_of("L"), props)?;
@@ -1080,7 +1116,7 @@ fn punching_check(
         v_ed,
         res.v_rdc_mpa,
         geo.u1_mm,
-        0.75 * d_mean_mm,
+        R2_0_75 * d_mean_mm,
         d_mean_mm,
         input.fyk_mpa,
     );

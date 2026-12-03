@@ -4,6 +4,7 @@ import { Html } from "@react-three/drei";
 import type { SurfaceData } from "@/state/projectStore";
 import type { SurfaceResult } from "@/wasmBridge/workerClient";
 import { Dof6Buffer, StridedBuffer, Vec3Buffer } from "@/wasmBridge/strides";
+import { formatFixed } from "@/lib/units";
 
 export interface SurfaceMeshesProps {
   surfaces: SurfaceData[];
@@ -188,8 +189,8 @@ interface SurfaceMeshBadgeProps {
 }
 
 function SurfaceMeshBadge({ surface, quality }: SurfaceMeshBadgeProps) {
-  const aspectRatio = quality[0].toFixed(1);
-  const minAngle = quality[1].toFixed(0);
+  const aspectRatio = formatFixed(quality[0], 1);
+  const minAngle = formatFixed(quality[1], 0);
 
   return (
     <group data-testid="surface-mesh-badge">

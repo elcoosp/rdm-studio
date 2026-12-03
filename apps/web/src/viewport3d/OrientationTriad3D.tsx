@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { SpectralLogoCube } from "@rdm-studio/ui/viewport";
 import type { NodeData } from "@/state/projectStore";
+import { formatFixed } from "@/lib/units";
 import type { ViewportRuntime } from "./SnapOverlay";
 import type { CameraPreset } from "@/state/viewportStore";
 import { modelBounds } from "./ProfileShapes";
@@ -95,21 +96,21 @@ export function TriadCameraSync({
       }
 
       if (line) {
-        line.setAttribute("x2", item.sx.toFixed(2));
-        line.setAttribute("y2", item.sy.toFixed(2));
+        line.setAttribute("x2", formatFixed(item.sx, 2));
+        line.setAttribute("y2", formatFixed(item.sy, 2));
         line.setAttribute("opacity", item.depth < -0.15 ? "0.35" : "0.95");
       }
 
-      circle.setAttribute("cx", item.sx.toFixed(2));
-      circle.setAttribute("cy", item.sy.toFixed(2));
+      circle.setAttribute("cx", formatFixed(item.sx, 2));
+      circle.setAttribute("cy", formatFixed(item.sy, 2));
       const baseR = item.axis.positive ? 8.5 : 5;
       const scale = 1 + item.depth * 0.14;
-      circle.setAttribute("r", (baseR * scale).toFixed(2));
+      circle.setAttribute("r", formatFixed(baseR * scale, 2));
       circle.setAttribute("opacity", item.depth < -0.2 ? "0.45" : "1");
 
       if (text) {
-        text.setAttribute("x", item.sx.toFixed(2));
-        text.setAttribute("y", (item.sy + 3.1).toFixed(2));
+        text.setAttribute("x", formatFixed(item.sx, 2));
+        text.setAttribute("y", formatFixed(item.sy + 3.1, 2));
         text.setAttribute("opacity", item.depth < -0.25 ? "0.45" : "1");
       }
     }

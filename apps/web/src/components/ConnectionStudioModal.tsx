@@ -8,6 +8,7 @@ import { feaClient, type ConnectionCheckResult } from "@/wasmBridge/workerClient
 import { useProjectStore } from "@/state/projectStore";
 import { useSelectedIds } from "@/hooks/useStudioQuery";
 import { recordConnectionCheck } from "@/export/sessionChecks";
+import { STEEL_GRADES, DEFAULT_STEEL_GRADE } from "@/lib/catalogDefaults";
 
 /**
  * M12.1 — Studio Assemblages EC3-1-8 (EN 1993-1-8 steel connections):
@@ -32,7 +33,6 @@ const TOPOLOGIES = [
 
 const BOLT_GRADES = ["4.6", "5.6", "6.8", "8.8", "10.9"] as const;
 const BOLT_SIZES = ["M12", "M16", "M20", "M24", "M27", "M30", "M36"] as const;
-const STEEL_GRADES = ["S235", "S275", "S355", "S460"] as const;
 
 /** French decimal comma formatting for the telemetry table. */
 const fr = formatFr;
@@ -80,7 +80,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
   const [topology, setTopology] = useState<string>("fin_plate");
   const [grade, setGrade] = useState<string>("8.8");
   const [size, setSize] = useState<string>("M20");
-  const [steelGrade, setSteelGrade] = useState<string>("S355");
+  const [steelGrade, setSteelGrade] = useState<string>(DEFAULT_STEEL_GRADE);
   const [nRows, setNRows] = useState(4);
   const [nCols, setNCols] = useState(2);
   const [p1, setP1] = useState(0.08);

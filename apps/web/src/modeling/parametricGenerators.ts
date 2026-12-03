@@ -1,4 +1,6 @@
 import type { BeamData, NodeData, ProjectData, SupportData } from "@/state/projectStore";
+import { STEEL_GRADE_235JR } from "@/lib/catalogDefaults";
+import { formatFixed } from "@/lib/units";
 
 /**
  * M9.3 — RDM6/7 Parametric Structure Generators (_Bibliothèque d'ossatures
@@ -153,7 +155,7 @@ function beam(
     n1,
     n2,
     section_id: sectionId,
-    material_id: "S235JR",
+    material_id: STEEL_GRADE_235JR,
     roll_angle_rad: 0,
     releases_start: releases?.start ?? [...RIGID],
     releases_end: releases?.end ?? [...RIGID],
@@ -646,7 +648,7 @@ export function buildHallDraft(params: HallParams): StructureDraft {
   }
 
   return {
-    name: `Hall ${L.toFixed(0)}×${H.toFixed(0)} — ${nBays} bays`,
+    name: `Hall ${formatFixed(L, 0)}×${formatFixed(H, 0)} — ${nBays} bays`,
     nodes,
     beams,
     supports,
@@ -680,7 +682,7 @@ export function draftToProject(draft: StructureDraft): ProjectData {
   }
   // Minimal material entry for S235JR
   const materials: Record<string, unknown> = {
-    S235JR: { shape: "IPE", a: 0.001, modulus: 210e3 },
+    [STEEL_GRADE_235JR]: { shape: "IPE", a: 0.001, modulus: 210e3 },
   };
   return {
     version: 2,

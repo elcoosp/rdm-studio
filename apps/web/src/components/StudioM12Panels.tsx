@@ -9,6 +9,7 @@ import { Input } from "@rdm-studio/ui/primitives";
 import { StudioModal } from "@rdm-studio/ui/interior";
 import { useProjectStore } from "@/state/projectStore";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { STEEL_GRADE_355 } from "@/lib/catalogDefaults";
 
 /**
  * M12.3 / M12.4 — Step 1 studio panels: named member groups
@@ -318,7 +319,7 @@ export function CustomMaterialButton({ beamIds }: { beamIds?: number[] }) {
             id="cm-name"
             value={name}
             onChange={(e) => setName(e.currentTarget.value)}
-            placeholder="S355-J2H, Alu 6060…"
+            placeholder={`${STEEL_GRADE_355}-J2H, Alu 6060…`}
             className="h-8 text-[12px]"
             data-testid="custom-material-name"
           />

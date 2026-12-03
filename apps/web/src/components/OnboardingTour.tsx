@@ -6,6 +6,7 @@ import { useNavigate } from "@tanstack/react-router";
 import "driver.js/dist/driver.css";
 import "@rdm-studio/ui/tour.css";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { STEEL_GRADE_235 } from "@/lib/catalogDefaults";
 
 const TOUR_DONE_KEY = "rdm-tour-done";
 
@@ -53,7 +54,7 @@ const TOUR_SVGS = {
     <text x="68" y="57" text-anchor="end" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="9" font-weight="600">h=200</text>
     <line x1="92" y1="100" x2="156" y2="100" stroke="#1D4ED8" stroke-width="1.2"/>
     <text x="124" y="107" text-anchor="middle" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="8.5" font-weight="600">b=100</text>
-    <text x="178" y="34" fill="#0F172A" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">IPE 200 · S235JR</text>
+    <text x="178" y="34" fill="#0F172A" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">IPE 200 · ${STEEL_GRADE_235}JR</text>
     <text x="178" y="52" fill="#475569" font-family="ui-monospace, monospace" font-size="9">A  = 28.5 cm²</text>
     <text x="178" y="67" fill="#475569" font-family="ui-monospace, monospace" font-size="9">Iy = 1943 cm⁴</text>
     <text x="178" y="82" fill="#059669" font-family="ui-monospace, monospace" font-size="9" font-weight="600">22.4 kg/m · EN 10365</text>

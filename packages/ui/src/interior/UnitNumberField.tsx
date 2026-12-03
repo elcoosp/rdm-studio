@@ -78,9 +78,7 @@ export function UnitNumberField({
     >
       <div
         className={cn(
-          layout === "row"
-            ? "flex items-center justify-between gap-2"
-            : "flex flex-col gap-1",
+          layout === "row" ? "flex items-center justify-between gap-2" : "flex flex-col gap-1",
           className,
         )}
       >

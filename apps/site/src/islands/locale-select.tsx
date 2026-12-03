@@ -43,7 +43,8 @@ export default function LocaleSelectIsland({
     };
   }, [open]);
 
-  const effectiveLocale = typeof window !== "undefined" ? localeFromPath(window.location.pathname) : locale;
+  const effectiveLocale =
+    typeof window !== "undefined" ? localeFromPath(window.location.pathname) : locale;
   const active = LOCALE_META[effectiveLocale];
 
   return (
@@ -61,7 +62,11 @@ export default function LocaleSelectIsland({
         <ChevronDown
           size={12}
           strokeWidth={1.75}
-          className={open ? "rotate-180 text-ink-muted transition-transform" : "text-ink-muted transition-transform"}
+          className={
+            open
+              ? "rotate-180 text-ink-muted transition-transform"
+              : "text-ink-muted transition-transform"
+          }
           aria-hidden
         />
       </button>
@@ -75,7 +80,10 @@ export default function LocaleSelectIsland({
           {SITE_LOCALES.map((code) => {
             const meta = LOCALE_META[code];
             const isActive = code === effectiveLocale;
-            const href = pairedRoute(typeof window !== "undefined" ? window.location.pathname : currentPath, code);
+            const href = pairedRoute(
+              typeof window !== "undefined" ? window.location.pathname : currentPath,
+              code,
+            );
             return (
               <a
                 key={code}
@@ -97,10 +105,14 @@ export default function LocaleSelectIsland({
                 }
               >
                 <span className="flex items-center gap-2">
-                  <span className="font-data w-5 text-[11px] font-semibold uppercase">{meta.code}</span>
+                  <span className="font-data w-5 text-[11px] font-semibold uppercase">
+                    {meta.code}
+                  </span>
                   <span>{meta.native}</span>
                 </span>
-                {isActive && <Check size={13} strokeWidth={2} className="text-accent" aria-hidden />}
+                {isActive && (
+                  <Check size={13} strokeWidth={2} className="text-accent" aria-hidden />
+                )}
               </a>
             );
           })}

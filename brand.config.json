@@ -1,0 +1,23 @@
+{
+  "name": "RDM Studio",
+  "shortName": "RDM",
+  "slug": "rdm-studio",
+  "bundleId": "fr.rdm-studio.desktop",
+  "publisher": "RDM Studio",
+  "copyrightHolder": "RDM Studio",
+  "copyrightYear": "2026",
+  "domain": "rdm-studio.fr",
+  "appDomain": "rdm-studio.app",
+  "appUrl": "https://vercel.app",
+  "siteUrl": "https://vercel.app",
+  "docsUrl": "https://vercel.app",
+  "analyticsUrl": "https://rdm-studio.com",
+  "githubRepo": "elcoosp/rdm-studio",
+  "supportEmail": "support@rdm-studio.app",
+  "senderEmail": "onboarding@rdm-studio.app",
+  "founderEmail": "founder@rdm-studio.app",
+  "logoPath": "/logo-brand.png",
+  "projectExtension": ".rdm",
+  "encryptedExtension": ".rdmx",
+  "licensePrefix": "RDM-PRO-"
+}

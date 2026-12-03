@@ -1,5 +1,6 @@
 import type { ProjectData } from "@/state/projectStore";
 import type { SolveReport } from "@/wasmBridge/workerClient";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 /**
  * Self-contained interactive 3D HTML report (ARCHITECTURE.md section 5,
@@ -64,7 +65,7 @@ export function buildStandaloneHtml3d(project: ProjectData, report: SolveReport 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RDM Studio — ${safeName} — rapport 3D</title>
+<title>${BRAND.name} — ${safeName} — rapport 3D</title>
 <style>
   :root { color-scheme: light; }
   body { margin: 0; font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F8FAFC; }
@@ -79,7 +80,7 @@ export function buildStandaloneHtml3d(project: ProjectData, report: SolveReport 
 </style>
 </head>
 <body>
-<header><h1>RDM Studio — ${safeName}</h1><span>Rapport 3D autonome — ${escapeHtml(statusLabel)}</span></header>
+<header><h1>${BRAND.name} — ${safeName}</h1><span>Rapport 3D autonome — ${escapeHtml(statusLabel)}</span></header>
 <div id="scene"></div>
 <div id="legend">η (ELU)<div id="bar"></div><span>0.00</span> — <span>1.25</span></div>
 <div id="hint">Glisser: orbite · Molette: zoom · Clic droit: pan</div>

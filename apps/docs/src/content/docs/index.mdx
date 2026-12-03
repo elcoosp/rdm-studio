@@ -1,13 +1,17 @@
 ---
-title: RDM Studio documentation
-description: "Official documentation for RDM Studio — the local-first 3D structural Eurocode workstation (tutorials, guides, reference, architecture)."
+title: Documentation
+description: "Official documentation for the studio — the local-first 3D structural Eurocode workstation (tutorials, guides, reference, architecture)."
 template: splash
 ---
 
-import { DiataxisGrid } from '@elcoosp/docs-toolkit/components';
-import DocMedia from '../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
 
-RDM Studio is a **local-first 3D finite element and Eurocode workstation**: a
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import { DiataxisGrid } from "@elcoosp/docs-toolkit/components";
+import DocMedia from "../../components/DocMedia.astro";
+
+{brand.name} is a **local-first 3D finite element and Eurocode workstation**: a
 Timoshenko beam solver in Rust compiled to WebAssembly, an interactive 3D CAD surface,
 and normative checks from EN 1990 to EN 1999 — all running inside your browser tab with
 **zero bytes sent to a server**. This documentation follows the
@@ -17,10 +21,7 @@ and normative checks from EN 1990 to EN 1999 — all running inside your browser
 
 <DiataxisGrid />
 
-<DocMedia
-  id="getting-started-workspace"
-  type="screenshot"
-/>
+<DocMedia id="getting-started-workspace" type="screenshot" />
 
 ## Where to start
 
@@ -35,14 +36,11 @@ The studio is organized around a single 5-step workflow: **Géométrie → Liais
 Charges → Calcul → Rapport**. Every guide links back to the step it belongs to, and the
 `⌘K` command palette can jump to any step from anywhere.
 
-<DocMedia
-  id="getting-started-solve"
-  type="gif"
-/>
+<DocMedia id="getting-started-solve" type="gif" />
 
 ## Products, editions and licensing
 
-RDM Studio is **100% free & open-source**. The full 3D Timoshenko beam solver, every
+{brand.name} is **100% free & open-source**. The full 3D Timoshenko beam solver, every
 Eurocode verification (EN 1990–1999), all 14 quick-start templates, and every export
 format (vector A4 PDF, structured `.docx`, IFC4, SAF, OpenSees TCL, glTF, `.rdm`,
 CSV) are unlocked for everyone — zero account, zero limits, zero telemetry. An optional Engineering Firm Branding add-on (€29/month) lets firms customize the title block, logo, and signatures on results, A4 PDF reports, and .docx deliverables.

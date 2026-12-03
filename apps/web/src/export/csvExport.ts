@@ -2,6 +2,7 @@ import { useProjectStore, type ProjectData } from "@/state/projectStore";
 import { formatFr } from "@rdm-studio/ui";
 import type { SolveReport } from "@/wasmBridge/workerClient";
 import { downloadText } from "@/lib/download";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 /**
  * CSV export (ARCHITECTURE.md section 5, `csvExport.ts`; section 18 M8/e2):
@@ -23,7 +24,7 @@ const fr = formatFr;
 /** Builds the results CSV (semicolon-separated, French Excel locale). */
 export function buildResultsCsv(project: ProjectData, report: SolveReport | null): string {
   const lines: string[] = [];
-  lines.push("RDM Studio — Résultats");
+  lines.push(`${BRAND.name} — Résultats`);
   lines.push(`Projet;${csvEscape(project.name)}`);
   lines.push(`Noeuds;${project.structure.nodes.length}`);
   lines.push(`Poutres;${project.structure.beams.length}`);

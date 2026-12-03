@@ -66,7 +66,7 @@ fn page(book: &rdm_solver::validation_book::ValidationBook) -> String {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Livre de validation — RDM Studio / Validation Book</title>
+<title>Livre de validation — {brand} / Validation Book</title>
 <style>
   :root {{ color-scheme: light; }}
   body {{ font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #F8FAFC; margin: 0; padding: 2rem 1rem; }}
@@ -84,7 +84,7 @@ fn page(book: &rdm_solver::validation_book::ValidationBook) -> String {
 </head>
 <body>
 <main>
-<h1>Livre de validation / Validation Book — RDM Studio</h1>
+<h1>Livre de validation / Validation Book — {brand}</h1>
 <p class="meta">{passed}/{n} entrées au seuil · commit <code>{commit}</code> · généré par <code>rdm-solver/src/bin/validation_book.rs</code> · {milestone}</p>
 
 <h2>Français — 41 entrées en forme fermée (exécution live)</h2>
@@ -114,6 +114,7 @@ fn page(book: &rdm_solver::validation_book::ValidationBook) -> String {
         milestone = escape(book.milestone),
         fr_rows = fr_rows,
         en_rows = en_rows,
+        brand = rdm_model::brand::BRAND_NAME,
     )
 }
 

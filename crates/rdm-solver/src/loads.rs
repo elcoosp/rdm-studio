@@ -518,7 +518,10 @@ pub fn beam_case_load_local_indexed(
                 let section = structure.sections.get(&beam.section_id);
                 let material = structure.materials.get(&beam.material_id);
                 if let (Some(section), Some(material)) = (section, material) {
-                    let q = material.rho * section.a * taper_factors(beam.taper_end_scale).1 * STANDARD_GRAVITY;
+                    let q = material.rho
+                        * section.a
+                        * taper_factors(beam.taper_end_scale).1
+                        * STANDARD_GRAVITY;
                     if q.abs() > 0.0 {
                         f_local += trapezoid_in_local_axes(
                             &data.rotation,

@@ -3,9 +3,13 @@ title: "Feu & multi-matériaux"
 description: "Température critique acier EN 1993-1-2 (R30–R120), carbonisation bois EN 1995-1-2, béton EN 1992 et aluminium EN 1999."
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
 
-RDM Studio embarque une famille de vérifications multi-matériaux en plus du cœur acier. Ce guide couvre la voie feu (température critique, profondeur de carbonisation, classes R) et la manière dont les vérifications bois / béton / aluminium empruntent la même machinerie CalcTrace + rapport que les contrôles acier EC3.
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
+
+{brand.name} embarque une famille de vérifications multi-matériaux en plus du cœur acier. Ce guide couvre la voie feu (température critique, profondeur de carbonisation, classes R) et la manière dont les vérifications bois / béton / aluminium empruntent la même machinerie CalcTrace + rapport que les contrôles acier EC3.
 
 ## Acier au feu — température critique (EN 1993-1-2)
 
@@ -23,15 +27,15 @@ Pour les membres en lamellé-collé et bois massif, la vitesse de carbonisation 
 
 $`d_{char} = \beta_n \cdot t + k_0 \cdot d_0,\qquad A_{ef} = (b - 2 d_{char})(h - d_{char})`$
 
-La vérification bois recalcule les capacités de flexion / cisaillement / compression sur `A_ef` à l'échéance. Chargez le modèle **Poutre GL24h** de la galerie pour parcourir la voie de bout en bout (le tutoriel *Vérification d'une poutre lamellé-collé* la complète).
+La vérification bois recalcule les capacités de flexion / cisaillement / compression sur `A_ef` à l'échéance. Chargez le modèle **Poutre GL24h** de la galerie pour parcourir la voie de bout en bout (le tutoriel _Vérification d'une poutre lamellé-collé_ la complète).
 
 ## Béton & aluminium
 
-| Famille | Norme | Vérifications du studio |
-| --- | --- | --- |
-| Béton | EN 1992-1-1 | Semelles flexion/poinçonnement, ferraillage de dalles (Wood–Armer), feu via la réduction `k_θ(θ_c)` sur `α_cc` |
+| Famille   | Norme       | Vérifications du studio                                                                                                              |
+| --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Béton     | EN 1992-1-1 | Semelles flexion/poinçonnement, ferraillage de dalles (Wood–Armer), feu via la réduction `k_θ(θ_c)` sur `α_cc`                       |
 | Aluminium | EN 1999-1-1 | Classes 6061-T6 / 7020, courbes de flambement Hazon et réductions de durcissement `β` sur les mêmes formules d'interaction que l'EC3 |
-| Bois | EN 1995-1-1 | Lamellé-collé C24/GL24h flexion/cisaillement/compression avec classes de durée `k_mod`/`γ_M` |
+| Bois      | EN 1995-1-1 | Lamellé-collé C24/GL24h flexion/cisaillement/compression avec classes de durée `k_mod`/`γ_M`                                         |
 
 Les trois empruntent le **même registre de vérifications de session** que l'acier : une vérification faite dans l'interface atterrit automatiquement dans le rapport `.docx` et le PDF empreinté.
 

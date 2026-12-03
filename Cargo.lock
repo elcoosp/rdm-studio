@@ -4140,8 +4140,10 @@ dependencies = [
 name = "rdm-desktop"
 version = "3.4.0"
 dependencies = [
+ "base64 0.23.1",
  "rdm-api",
  "rdm-desktop-core",
+ "rdm-entitlements",
  "rdm-model",
  "rdm-vault",
  "serde",

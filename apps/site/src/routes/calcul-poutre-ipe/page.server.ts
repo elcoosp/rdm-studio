@@ -19,6 +19,7 @@
 import { defineLoad, defineMeta } from "@oxide-fw/core/shared";
 import { SITE_URL } from "../../lib/env";
 import { buildHeadTags } from "../../lib/meta";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 const FAQ = [
   {
@@ -27,7 +28,7 @@ const FAQ = [
   },
   {
     q: "Comment vérifier la flèche d'une poutre IPE selon l'Eurocode 3 ?",
-    a: "L'EN 1993-1-1 ne fixe pas de limite numérique : le tableau 7.2 de l'EN 1993-1-1 renvoie à l'Annexe nationale. En pratique courante en France, on retient w ≤ L/250 (éléments standard) à L/500 (éléments fragiles, matériaux de couverture sensibles) sous combinaison caractéristique ELS. RDM Studio affiche ces deux limites avec le rapport w/L calculé.",
+    a: `L'EN 1993-1-1 ne fixe pas de limite numérique : le tableau 7.2 de l'EN 1993-1-1 renvoie à l'Annexe nationale. En pratique courante en France, on retient w ≤ L/250 (éléments standard) à L/500 (éléments fragiles, matériaux de couverture sensibles) sous combinaison caractéristique ELS. ${BRAND.name} affiche ces deux limites avec le rapport w/L calculé.`,
   },
   {
     q: "Le voilement de l'âme doit-il être vérifié pour un IPE ?",
@@ -35,7 +36,7 @@ const FAQ = [
   },
   {
     q: "La poutre IPE doit-elle être vérifiée au déversement ?",
-    a: "Oui dès que la compression n'est pas bridée latéralement : la vérification §6.3.2 avec χLT s'applique (LTB). Sur la poutre d'exemple, un pontage ou un béton de dallage connecté empêche le déversement ; sans bridage, RDM Studio calcule automatiquement Mcr, λ̄LT et χLT avec la méthode 1 ou 2 au choix.",
+    a: `Oui dès que la compression n'est pas bridée latéralement : la vérification §6.3.2 avec χLT s'applique (LTB). Sur la poutre d'exemple, un pontage ou un béton de dallage connecté empêche le déversement ; sans bridage, ${BRAND.name} calcule automatiquement Mcr, λ̄LT et χLT avec la méthode 1 ou 2 au choix.`,
   },
 ];
 
@@ -54,7 +55,7 @@ export const meta = defineMeta(() => {
   const appLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "RDM Studio — calcul de poutre IPE Eurocode 3",
+    name: `${BRAND.name} — calcul de poutre IPE Eurocode 3`,
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/calcul-poutre-ipe`,
@@ -63,7 +64,7 @@ export const meta = defineMeta(() => {
       "Vérification complète d'une poutre IPE selon EN 1993-1-1 : Mc,Rd, Vpl,Rd, flèche ELS, déversement χLT — exemple chiffré et calcul local-first.",
   };
   return buildHeadTags({
-    title: "Calcul de poutre IPE Eurocode 3 (Mc,Rd, Vpl,Rd, flèche) — RDM Studio",
+    title: `Calcul de poutre IPE Eurocode 3 (Mc,Rd, Vpl,Rd, flèche) — ${BRAND.name}`,
     description:
       "Méthode EN 1993-1-1 pour une poutre IPE : résistance plastique Mc,Rd = Wpl,y·fy/γM0, cisaillement Vpl,Rd, flèche L/500, exemple chiffré IPE 300 S235 de 6 m — vérifiez-le gratuitement dans l'atelier local-first.",
     canonicalPath: "/calcul-poutre-ipe",

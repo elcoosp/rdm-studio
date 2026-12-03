@@ -212,6 +212,8 @@ export const StructureSchema = v.object({
   levels: v.optional(v.array(LevelSchema)),
   /** M15 Part 2: legacy `.rdm` files load unchanged (all optional). */
   surfaces: v.optional(v.array(SurfaceSchema), []),
+  /** M11: custom/composite sections survive rehydration (typed elsewhere). */
+  custom_sections: v.optional(v.array(v.any()), []),
   surface_loads: v.optional(v.array(SurfaceLoadSchema), []),
   line_supports: v.optional(
     v.array(

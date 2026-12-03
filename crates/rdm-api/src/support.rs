@@ -11,7 +11,6 @@ use serde::Serialize;
 use rdm_model::{CanonicalHashError, LoadCase, MaterialProperties, SectionProperties, Structure};
 use rdm_solver::{SolveError, SolvedModel};
 
-use rdm_entitlements::{Entitlements, Feature, LicenseRequiredError};
 use rdm_eurocode::{Factors, build_combinations};
 
 /// Strongly-typed machine fault kind (M22-audit R2). Every variant
@@ -51,10 +50,6 @@ pub enum ApiFaultKind {
     Progress,
     Catalog,
     Parametric,
-    /// A gated Pro/Team endpoint was called without the entitlement (Open-Core
-    /// Entitlements). The structured `{ feature, required_plan }` detail lives
-    /// on [`LicenseRequiredError`]; the message carries the same for the wire.
-    LicenseRequired,
 }
 
 impl ApiFaultKind {
@@ -83,7 +78,6 @@ impl ApiFaultKind {
             Self::Progress => "progress",
             Self::Catalog => "catalog",
             Self::Parametric => "parametric",
-            Self::LicenseRequired => "license_required",
         }
     }
 
@@ -116,7 +110,6 @@ impl ApiFaultKind {
             "progress" => Self::Progress,
             "catalog" => Self::Catalog,
             "parametric" => Self::Parametric,
-            "license_required" => Self::LicenseRequired,
             // `"internal"` and any unknown kind collapse to `Internal`
             // (forward-compat) — the `every_solver_fault_kind_maps` test
             // pins every `fault_kind()` string to a non-`Internal` variant.
@@ -171,35 +164,6 @@ impl From<CanonicalHashError> for ApiFault {
     fn from(err: CanonicalHashError) -> Self {
         Self::invalid_model(err.to_string())
     }
-}
-
-/// Open-Core Entitlements: a [`LicenseRequiredError`] from
-/// `Entitlements::require` becomes a typed `license_required` fault carrying
-/// the feature id and the required plan in its message (the structured detail
-/// stays on [`LicenseRequiredError`] for the IPC bridge).
-impl From<LicenseRequiredError> for ApiFault {
-    fn from(err: LicenseRequiredError) -> Self {
-        Self::new(
-            ApiFaultKind::LicenseRequired,
-            format!(
-                "feature {} requires plan {}",
-                err.feature, err.required_plan
-            ),
-        )
-    }
-}
-
-/// Declarative Pro/Team endpoint gate: returns `Ok(())` when `entitlements`
-/// grants `feature`, otherwise the typed [`ApiFault`] a guarded endpoint
-/// surfaces via `?`. The desktop command layer calls this before delegating to
-/// the engine endpoint; the web app mirrors it client-side via
-/// `useEntitlement` / `useGatedAction`.
-///
-/// # Errors
-///
-/// Returns a `license_required` fault when the feature is not granted.
-pub fn require_feature(entitlements: &Entitlements, feature: Feature) -> Result<(), ApiFault> {
-    entitlements.require(feature).map_err(ApiFault::from)
 }
 
 /// Endpoint result: a typed payload or an [`ApiFault`].
@@ -393,7 +357,6 @@ mod tests {
             ApiFaultKind::Progress,
             ApiFaultKind::Catalog,
             ApiFaultKind::Parametric,
-            ApiFaultKind::LicenseRequired,
         ];
         for kind in all {
             let s = kind.as_str();
@@ -468,31 +431,5 @@ mod tests {
         let fault = ApiFault::from(err);
         assert_eq!(fault.kind, ApiFaultKind::Mechanism);
         assert!(fault.message.contains("sway"));
-    }
-
-    /// Open-Core Entitlements: the `license_required` fault round-trips and
-    /// `require_feature` maps the structured error end-to-end.
-    #[test]
-    fn license_required_fault_and_guard_map_the_structured_error() {
-        use rdm_entitlements::PlanTier;
-        let ent = Entitlements::community();
-        // The guard returns a license_required fault for a gated feature.
-        let fault = require_feature(&ent, Feature::ConnectionsEc3).expect_err("gated");
-        assert_eq!(fault.kind, ApiFaultKind::LicenseRequired);
-        assert_eq!(fault.kind.as_str(), "license_required");
-        assert_eq!(
-            ApiFaultKind::from_kind_str("license_required"),
-            ApiFaultKind::LicenseRequired
-        );
-        assert!(fault.message.contains("connections_ec3"));
-        assert!(fault.message.contains("pro"));
-        // The From<LicenseRequiredError> impl carries the same detail.
-        let direct = ApiFault::from(LicenseRequiredError {
-            feature: Feature::SharedFirmLibraries,
-            required_plan: PlanTier::Team,
-        });
-        assert_eq!(direct.kind, ApiFaultKind::LicenseRequired);
-        assert!(direct.message.contains("shared_firm_libraries"));
-        assert!(direct.message.contains("team"));
     }
 }

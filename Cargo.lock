@@ -311,12 +311,6 @@ checksum = "9d297deb1925b89f2ccc13d7635fa0714f12c87adce1c75356b39ca9b7178567"
 
 [[package]]
 name = "base64"
-version = "0.22.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
-
-[[package]]
-name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
@@ -3824,9 +3818,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.19"
+version = "0.2.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
 
 [[package]]
 name = "piper"
@@ -4212,7 +4206,6 @@ dependencies = [
  "rdm-cad",
  "rdm-climate",
  "rdm-dyn",
- "rdm-entitlements",
  "rdm-eurocode",
  "rdm-foundation",
  "rdm-model",
@@ -4261,6 +4254,7 @@ version = "3.4.0"
 dependencies = [
  "rdm-api",
  "rdm-desktop-core",
+ "rdm-model",
  "rdm-vault",
  "serde",
  "serde_json",
@@ -4277,12 +4271,10 @@ dependencies = [
 name = "rdm-desktop-core"
 version = "3.4.0"
 dependencies = [
- "base64 0.22.1",
  "ed25519-dalek",
  "hex",
  "rand 0.8.8",
  "rdm-api",
- "rdm-entitlements",
  "rdm-model",
  "rdm-note",
  "rdm-solver",
@@ -4305,15 +4297,6 @@ dependencies = [
  "num-complex",
  "proptest",
  "realfft",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "rdm-entitlements"
-version = "3.4.0"
-dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
@@ -4400,6 +4383,7 @@ dependencies = [
  "approx 0.6.0-rc2",
  "ed25519-dalek",
  "flate2",
+ "rdm-model",
  "rdm-trace",
  "serde",
  "serde_json",

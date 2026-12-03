@@ -10,23 +10,17 @@
     "the Stitch technical illustration declared as `fallback`."
   ],
   "appUrlEnv": "PUBLIC_APP_URL",
-  "defaultViewport": [
-    1440,
-    900
-  ],
+  "defaultViewport": [1440, 900],
   "items": [
     {
       "id": "getting-started-workspace",
       "type": "screenshot",
-      "alt": "RDM Studio workspace at the Geometry step with the portal-frame quick-start template loaded",
+      "alt": "Studio workspace at the Geometry step with the portal-frame quick-start template loaded",
       "caption": "The 5-step workspace right after the first quick-start template — geometry, sections, units.",
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -38,10 +32,7 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/loads?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"cta-solve\"]",
         "steps": [
           {
@@ -82,10 +73,7 @@
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Load generators → Champs d'accélération (g), set (0, 0.4, 1.3) × g"
       }
     },
@@ -97,10 +85,7 @@
       "fallback": "/illustrations/tour-cad-import.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"persistent-stage\"]",
         "steps": [
           {
@@ -135,10 +120,7 @@
       "fallback": "/illustrations/bento-cad-optimizer.png",
       "capture": {
         "route": "/results?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"kpi-strip\"]",
         "steps": [
           {
@@ -173,10 +155,7 @@
       "fallback": "/illustrations/tour-supports-rdm7.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Supports step, open the RDM 7 library popover on node N1"
       }
     },
@@ -188,10 +167,7 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Loads step, expand Générateurs EN 1991"
       }
     },
@@ -203,10 +179,7 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Results step, scrub the cutting plane to 0.50 L"
       }
     },
@@ -218,10 +191,7 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, Results step, cutting plane 0.50 L, section cut panel"
       }
     },
@@ -233,10 +203,7 @@
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/results?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"kpi-strip\"]",
         "steps": [
           {
@@ -270,10 +237,7 @@
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/geometry?template=continuous-beam",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open the LTB verification of the governing beam"
       }
     },
@@ -285,10 +249,7 @@
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry?template=warren-truss",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Modal panel"
       }
     },
@@ -300,10 +261,7 @@
       "fallback": "/illustrations/bento-solver-pdelta.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Flambement panel"
       }
     },
@@ -315,10 +273,7 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open the Multi-material verification panel"
       }
     },
@@ -330,10 +285,7 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"report-cover\"]",
         "steps": [
           {
@@ -368,10 +320,7 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open the Exports panel"
       }
     },
@@ -383,10 +332,7 @@
       "fallback": "/illustrations/tour-settings-benchmarks.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open the 41/41 validation modal, select the RDM filter"
       }
     },
@@ -398,10 +344,7 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "press Cmd-K / Ctrl-K"
       }
     },
@@ -413,25 +356,19 @@
       "fallback": "/illustrations/bento-solver-pdelta.png",
       "capture": {
         "route": "/geometry?template=warren-truss",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve with the performance panel open"
       }
     },
     {
       "id": "lifting-beam-workspace",
       "type": "screenshot",
-      "alt": "RDM Studio workspace with the naval lifting beam template loaded",
+      "alt": "Studio workspace with the naval lifting beam template loaded",
       "caption": "The naval lifting beam template: two IPE 550 transverses, HEB 300 stiffener, 12 t cargo mass.",
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry?template=naval-cradle",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -443,10 +380,7 @@
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry?template=naval-cradle",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Loads step, expand Champs d'accélération (g)"
       }
     },
@@ -458,10 +392,7 @@
       "fallback": "/illustrations/bento-naval-dynamic.png",
       "capture": {
         "route": "/geometry?template=naval-cradle",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Modal panel"
       }
     },
@@ -473,10 +404,7 @@
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/geometry?template=naval-cradle",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Flambement panel"
       }
     },
@@ -488,10 +416,7 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -503,10 +428,7 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "draw 4-storey grid with magnetic snap"
       }
     },
@@ -518,10 +440,7 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Loads step, expand Générateurs EN 1991, select Vent"
       }
     },
@@ -533,10 +452,7 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Loads step, expand Générateurs EN 1991, select Sismique"
       }
     },
@@ -548,10 +464,7 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Calcul step, Flèches ELS panel"
       }
     },
@@ -563,25 +476,19 @@
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open EC3 verification panel"
       }
     },
     {
       "id": "glulam-espace-travail",
       "type": "screenshot",
-      "alt": "RDM Studio workspace with the GL24h glulam beam template loaded",
+      "alt": "Studio workspace with the GL24h glulam beam template loaded",
       "caption": "The GL24h 12 m simply-supported glulam beam template: 200×600 mm, timber catalog.",
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -593,10 +500,7 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Geometry step, inspect section properties"
       }
     },
@@ -608,10 +512,7 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Loads step"
       }
     },
@@ -623,10 +524,7 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Calcul step"
       }
     },
@@ -638,25 +536,19 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Report step, generate Takumi PDF preview"
       }
     },
     {
       "id": "portique-espace-travail",
       "type": "screenshot",
-      "alt": "RDM Studio workspace with the 18 m steel portal frame template loaded",
+      "alt": "Studio workspace with the 18 m steel portal frame template loaded",
       "caption": "The 18 m portal frame template: HEA 200 columns, IPE 300 beam, fixed-pinned bases.",
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -668,10 +560,7 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Geometry step, inspect sections"
       }
     },
@@ -683,10 +572,7 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Loads step"
       }
     },
@@ -698,10 +584,7 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Calcul step"
       }
     },
@@ -713,25 +596,19 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Report step, generate Takumi PDF preview"
       }
     },
     {
       "id": "glulam-workspace",
       "type": "screenshot",
-      "alt": "RDM Studio workspace with the GL24h glulam beam template loaded",
+      "alt": "Studio workspace with the GL24h glulam beam template loaded",
       "caption": "The GL24h 12 m simply-supported glulam beam template: 200×600 mm, timber catalog.",
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -743,10 +620,7 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Geometry step, inspect section properties"
       }
     },
@@ -758,10 +632,7 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Loads step"
       }
     },
@@ -773,10 +644,7 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?template=glulam-beam",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Calcul step"
       }
     },
@@ -788,25 +656,19 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Report step, generate Takumi PDF preview"
       }
     },
     {
       "id": "portal-frame-workspace",
       "type": "screenshot",
-      "alt": "RDM Studio workspace with the 18 m steel portal frame template loaded",
+      "alt": "Studio workspace with the 18 m steel portal frame template loaded",
       "caption": "The 18 m portal frame template: HEA 200 columns, IPE 300 rafter, fixed-pinned bases.",
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"persistent-stage\"]"
       }
     },
@@ -818,10 +680,7 @@
       "fallback": "/illustrations/tour-viewport-snap.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Geometry step, inspect sections"
       }
     },
@@ -833,10 +692,7 @@
       "fallback": "/illustrations/tour-loads-en1990.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "open Loads step"
       }
     },
@@ -848,10 +704,7 @@
       "fallback": "/illustrations/tour-results-sectioncut.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Calcul step"
       }
     },
@@ -863,10 +716,7 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "actions": "solve, open Report step, generate Takumi PDF preview"
       }
     },
@@ -878,10 +728,7 @@
       "fallback": "/illustrations/bento-fem2d-dkt.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"persistent-stage\"]",
         "steps": [
           {
@@ -916,10 +763,7 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/results?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"kpi-strip\"]",
         "steps": [
           {
@@ -954,10 +798,7 @@
       "fallback": "/illustrations/bento-climate-pushover.png",
       "capture": {
         "route": "/loads?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"open-climatic-loads\"]",
         "steps": [
           {
@@ -992,10 +833,7 @@
       "fallback": "/illustrations/bento-multimaterial.png",
       "capture": {
         "route": "/geometry?beam=1",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"open-composite-section-studio\"]",
         "steps": [
           {
@@ -1044,10 +882,7 @@
       "fallback": "/illustrations/bento-climate-pushover.png",
       "capture": {
         "route": "/loads?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"case-tabs\"]",
         "steps": [
           {
@@ -1096,10 +931,7 @@
       "fallback": "/illustrations/bento-fem2d-dkt.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"open-fem2d-studio\"]",
         "steps": [
           {
@@ -1131,10 +963,7 @@
       "fallback": "/illustrations/bento-climate-pushover.png",
       "capture": {
         "route": "/results?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"combination-selector\"]",
         "steps": [
           {
@@ -1169,10 +998,7 @@
       "fallback": "/illustrations/bento-solver-pdelta.png",
       "capture": {
         "route": "/results?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"combination-selector\"]",
         "steps": [
           {
@@ -1214,10 +1040,7 @@
       "fallback": "/illustrations/bento-ec3-calctrace.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"open-connection-studio\"]",
         "steps": [
           {
@@ -1252,10 +1075,7 @@
       "fallback": "/illustrations/bento-fem2d-dkt.png",
       "capture": {
         "route": "/geometry?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"footing-studio-open\"]",
         "steps": [
           {
@@ -1290,10 +1110,7 @@
       "fallback": "/illustrations/bento-report-bim.png",
       "capture": {
         "route": "/report?template=portal-frame",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"report-cover\"]",
         "steps": [
           {
@@ -1328,10 +1145,7 @@
       "fallback": "/illustrations/bento-cad-optimizer.png",
       "capture": {
         "route": "/geometry",
-        "viewport": [
-          1440,
-          900
-        ],
+        "viewport": [1440, 900],
         "wait": "[data-testid=\"open-parametric-generator\"]",
         "steps": [
           {

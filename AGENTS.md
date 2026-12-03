@@ -128,6 +128,25 @@ This repository (`rdm-studio`) is a **Local-First 3D Finite Element & Eurocode 3
 
 ---
 
+## 4B. Linux Sandbox, Disk-Budget & Platform Guardrails
+
+When executing inside a constrained Linux container sandbox (typically ~10 GB rootfs, no `sudo`, no macOS SDK):
+
+1. **Prevent Disk Exhaustion (`os error 28`):**
+   - Never run unthrottled full-workspace `--all-features` test builds with full debug symbols (`target/` exceeds 3.5 GB).
+   - Export `CARGO_INCREMENTAL=0` and `CARGO_PROFILE_DEV_DEBUG=0` (and `CARGO_PROFILE_TEST_DEBUG=0`) before invoking `cargo` or `cargo nextest run`.
+   - Run `cargo nextest run` per touched crate (`cargo nextest run -p <crate> --no-fail-fast`) first; if `df -Pm .` drops below `2000` MB, prune `target/debug/incremental` or run `cargo clean -p <untouched-crate>` before continuing.
+2. **Pinned Package Manager & Scoped `oxfmt`:**
+   - Use the pinned `pnpm@12.18.0` (`corepack prepare pnpm@12.18.0 --activate` or `npx -y pnpm@12.18.0`) — older `pnpm 9` rejects the multi-document `pnpm-lock.yaml`.
+   - **Never** run bare `oxfmt` at the repo root (it reformats R4-protected `docs/fixtures/**` and historical `docs/releases/notes/**`). Always run `pnpm --filter web exec oxfmt --check` or pass explicit modified file paths.
+3. **Linux Sandbox System Dependencies (`rdm-desktop` & `../oxide`):**
+   - Without `libwebkit2gtk-4.1-dev` / `libgtk-3-dev` (`sudo` unavailable), `rdm-desktop` fails C-library linking: pass `--exclude rdm-desktop` to workspace `cargo clippy` / `cargo nextest` and run full tests on `rdm-desktop-core`.
+   - `apps/site` resolves `@oxide-fw/*` from sibling `../oxide` (`pnpm-workspace.yaml`). If `../oxide` is absent, skip `apps/site` SSR `meta()` tests and document it in `STATUS.md`.
+4. **macOS Code Signing & Notarization:**
+   - `codesign` and `xcrun notarytool` only execute on macOS runners (`macos-latest`). In a Linux sandbox, deliver `entitlements.plist`, `tauri.conf.json` signing/updater wiring, Ed25519 manifest/license verification tests in `rdm-desktop-core`, and `.github/workflows/release-desktop.yml` (`macos-latest` + `windows-latest`), documenting the runner boundary in `STATUS.md`.
+
+---
+
 ## 5. Handoff & `ship.toml` Packaging Rules (Do Not Commit)
 
 1. Update **`STATUS.md`** with completed milestones, verified gate results, and the exact next milestone.

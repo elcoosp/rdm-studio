@@ -31,13 +31,12 @@ pub fn k_sigma_internal(psi: f64) -> f64 {
 /// taken as the maximum compressive stress in positive EC convention).
 #[must_use]
 pub fn k_sigma_from_solver_stresses(sigma_min: f64, sigma_max: f64) -> f64 {
-    let s1_ec = -sigma_min.min(sigma_max);
+    let max_comp = -sigma_min.min(sigma_max).min(0.0);
+    if max_comp <= 1e-9 {
+        return k_sigma_internal(1.0);
+    }
     let s2_ec = -sigma_min.max(sigma_max);
-    let psi = if s1_ec.abs() < 1e-9 {
-        1.0
-    } else {
-        s2_ec / s1_ec
-    };
+    let psi = s2_ec / max_comp;
     k_sigma_internal(psi)
 }
 
@@ -419,6 +418,12 @@ mod tests {
     fn test_class4_k_sigma_pure_bending() {
         let k_sigma = k_sigma_from_solver_stresses(-355.0, 355.0);
         assert_relative_eq!(k_sigma, 23.88, epsilon = 0.02);
+    }
+
+    #[test]
+    fn web_in_uniform_tension_is_not_reduced() {
+        let k_sigma = k_sigma_from_solver_stresses(100.0, 355.0);
+        assert_relative_eq!(k_sigma, 4.0, epsilon = 1e-12);
     }
 
     #[test]

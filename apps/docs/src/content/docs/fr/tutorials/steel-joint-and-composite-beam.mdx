@@ -3,10 +3,14 @@ title: "Assemblages & poutres mixtes"
 description: "Assemblages boulonnés et soudés EN 1993-1-8 (Sj,ini) et poutres mixtes acier-béton EN 1994-1-1 (Steiner et axe neutre)."
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
-import TryInStudio from '../../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
 
-Ce tutoriel couvre les deux boucles de conception « membre à membre » de RDM Studio : l'**assemblage boulonné par platine d'extrémité EN 1993-1-8** vérifié avec l'arbre de clauses CalcTrace complet, et la **section composée soudée** dont les propriétés exactes proviennent du moteur WASM (centroïde Huygens–Steiner, axe neutre plastique, classification EN 1993-1-1 Tableau 5.2).
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
+import TryInStudio from "../../../../components/TryInStudio.astro";
+
+Ce tutoriel couvre les deux boucles de conception « membre à membre » de {brand.name} : l'**assemblage boulonné par platine d'extrémité EN 1993-1-8** vérifié avec l'arbre de clauses CalcTrace complet, et la **section composée soudée** dont les propriétés exactes proviennent du moteur WASM (centroïde Huygens–Steiner, axe neutre plastique, classification EN 1993-1-1 Tableau 5.2).
 
 <DocMedia id="composite-section-studio-flow" type="video" />
 
@@ -19,6 +23,7 @@ Ce tutoriel couvre les deux boucles de conception « membre à membre » de RDM 
    $`F_{v,Rd} = n \cdot 0{,}6\,A\,f_{ub} / \gamma_{M2}`$
 
    selon EN 1993-1-8 §3.6 (Tableau 3.4, `γ_M2 = 1,25`), tandis que la **soudure d'angle** à gorge réduite utilise `F_{w,Rd} = f_u / (\sqrt{3}\,\beta_w\,\gamma_{M2}) \cdot a \cdot L`.
+
 4. Dépliez les lignes **CalcTrace** pour lire chaque valeur substituée — la trace est le même arbre de `CalcTraceNode` que la coque desktop et le rapport `.docx` embarquent : une vérification validée ici est reproductible dans la note exportée.
 
 <DocMedia id="connection-check-flow" type="video" />
@@ -32,12 +37,12 @@ La méthode des composants construit la rigidité initiale `S_{j,ini} = E \cdot 
 1. Ouvrez **Studio sections composées** (`open-composite-section-studio`) sur n'importe quelle barre sélectionnée.
 2. Partez du preset `PRS 300`, puis modifiez ou ajoutez des platines soudées, des profilés laminés et des tubes CHS/RHS. Chaque édition relance le moteur exact :
 
-   | Grandeur | Calcul moteur |
-   | --- | --- |
+   | Grandeur               | Calcul moteur                                                         |
+   | ---------------------- | --------------------------------------------------------------------- |
    | Centroïde `(y_G, z_G)` | Huygens–Steiner sur la liste d'éléments, sûr des recouvrements soudés |
-   | `Iy, Iz, Iyz` | Somme aux axes parallèles dans le repère principal, angle `α` reporté |
-   | Axe neutre plastique | Bisection sur l'équilibre `Σ A·f_y` → `W_pl,y` |
-   | Classes 1 à 4 | Ratios c/t EN 1993-1-1 Tableau 5.2, flexion **et** compression |
+   | `Iy, Iz, Iyz`          | Somme aux axes parallèles dans le repère principal, angle `α` reporté |
+   | Axe neutre plastique   | Bisection sur l'équilibre `Σ A·f_y` → `W_pl,y`                        |
+   | Classes 1 à 4          | Ratios c/t EN 1993-1-1 Tableau 5.2, flexion **et** compression        |
 
 3. La carte de télémétrie affiche `A`, `m` (masse linéique), `Iy/Iz/It/Iw`, `Wel,y/Wpl,y`, `Av,y/Av,z` et les deux badges de classe — ce sont les valeurs que le solveur utilise au clic sur **Appliquer** (la barre est recalculée nativement avec les propriétés exactes de la section composée, pas avec un IPE équivalent).
 

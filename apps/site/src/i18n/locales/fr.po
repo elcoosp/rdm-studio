@@ -8,29 +8,126 @@ msgstr ""
 "Language: fr\n"
 
 #. js-lingui-explicit-id
+#: src/routes/layout.tsx
+msgid "site.footer.copyright"
+msgstr "© {year} {brandName} — fonctionne entièrement sur votre poste."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.ipe.faq.deflection.a"
+msgstr "L'EN 1993-1-1 ne fixe pas de limite numérique : le tableau 7.2 de l'EN 1993-1-1 renvoie à l'Annexe nationale. En pratique courante en France, on retient w ≤ L/250 (éléments standard) à L/500 (éléments fragiles, matériaux de couverture sensibles) sous combinaison caractéristique ELS. {brandName} affiche ces deux limites avec le rapport w/L calculé."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.ipe.faq.ltb.a"
+msgstr "Oui dès que la compression n'est pas bridée latéralement : la vérification §6.3.2 avec χLT s'applique (LTB). Sur la poutre d'exemple, un pontage ou un béton de dallage connecté empêche le déversement ; sans bridage, {brandName} calcule automatiquement Mcr, λ̄LT et χLT avec la méthode 1 ou 2 au choix."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+msgid "site.calc.portal.faq.interaction.a"
+msgstr "L'équation 6.61 (NEd/MEd, profilés laminés, torsion négligeable) couvre le déversement pour sections bi-symétriques en flexion simple axe, la 6.62 la flexion bi-axiale. On choisit la plus défavorable des deux ; {brandName} calcule les deux taux et retient le maximum, avec le détail kyy/kyz et les facteurs d'équivalence Cmy,C0 traçables dans le CalcTrace."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+msgid "site.calc.portal.faq.pdelta.a"
+msgstr "Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur {brandName} calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+msgid "site.calc.portal.faq.curve.a"
+msgstr "Pour le flambement d'axe fort (y-y) d'un laminé en S235 avec h/b ≤ 1,2 (cas du HEA 200 : 190/200), l'annexe tabulaire du §6.3.1.2 donne la courbe b (αimp = 0,34) pour t ≤ 100 mm ; l'axe faible (z-z) prend la courbe c. {brandName} sélectionne la courbe automatiquement selon h/b, tf et l'acier."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+msgid "site.calc.naval.faq.accel.a"
+msgstr "Pour le levage, l'EN 13001 ou les coefficients d'amplification dynamique du manutentionnaire (φ = 1,2 à 1,4 selon la grue et le marnage) majorent g selon l'axe vertical. Pour le transport maritime, les règles de transport (DNV-ST-N001, Cargo Resistance) donnent (ax, ay, az) en fraction de g selon la zone de mer. {brandName} modélise ces champs comme des accélérations volumiques (ax, ay, az) × g appliquées à toute la structure, puis génère les combinaisons EN 1990 associées."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+msgid "site.calc.naval.faq.material.a"
+msgstr "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). {brandName} vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium."
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.org.description"
+msgstr "Éditeur open source de {brandName}, l'atelier de calcul de structures 3D aux Eurocodes local-first (Rust/WASM, zéro cloud)."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
+msgid "site.email.betSample.intro"
+msgstr "Dans les BET, la note de calcul n'est pas qu'un livrable — c'est la preuve que votre structure tient la route face au contrôleur (Socotec, Apave, Bureau Veritas). {brandName} intègre le « Firm Branding » pour que cette note soit prête à signer, sans retouche Word."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
+msgid "site.email.productDiscovery.intro"
+msgstr "Je suis l'un des fondateurs de {brandName}. On construit l'outil qu'on aurait voulu avoir quand on faisait des portiques, des poutres bois, des semelles — et qu'on perdait des heures sur des vérifications répétitives ou des exports pas propres."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/StarterKitEmail.tsx
+msgid "site.email.starterKit.intro"
+msgstr "Voici votre pack de démarrage Eurocodes — l'aide-mémoire technique (flambement, déversement, spectre sismique EN 1998-1, semelles EN 1997-1) et 5 modèles .rdm prêts à ouvrir dans {brandName}."
+
+#. js-lingui-explicit-id
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.signature"
-msgstr "— L'équipe RDM Studio"
+msgstr "— L'équipe {brandName}"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.signature"
-msgstr "— L'équipe RDM Studio"
+msgstr "— L'équipe {brandName}"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.signature"
-msgstr "— L'équipe RDM Studio"
+msgstr "— L'équipe {brandName}"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.signature"
-msgstr "— L'équipe RDM Studio"
+msgstr "— L'équipe {brandName}"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.step3"
 msgstr "(Optionnel) Importez votre logo SVG/PNG pour le Firm Branding sur toutes les notes de calcul"
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/_components/EmailLayout.tsx
+msgid "site.email.footer.localFirst"
+msgstr "{brandName} — Local-first structural engineering. Zero cloud. Your models, your data."
+
+#. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.intro"
+msgstr "{brandName} est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition unique, gratuite et open source, et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
+
+#. js-lingui-explicit-id
+#: src/routes/legal/page.tsx
+msgid "site.legal.liability.p1"
+msgstr "{brandName} est un outil d'aide au calcul : les hypothèses, le dimensionnement des sections, les charges introduites et l'interprétation des résultats relèvent de la responsabilité professionnelle de l'ingénieur qui signe la note de calcul. Le logiciel reproduit les formules des normes citées, y compris leurs limites d'application ; hors de ces limites (élancement excessif, assemblages non modélisés, effets dynamiques non couverts), le résultat doit être invalidé par une expertise."
+
+#. js-lingui-explicit-id
+#: src/lib/content.ts
+msgid "site.faq.free.q"
+msgstr "{brandName} est-il vraiment gratuit, sans limite de barres ?"
+
+#. js-lingui-explicit-id
+#: src/lib/content.ts
+msgid "site.faq.offline.q"
+msgstr "{brandName} fonctionne-t-il vraiment hors-ligne ?"
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.hero.intro"
+msgstr "{brandName} réunit le solveur poutres 3D Timoshenko, la CAO interactive et les vérifications EN 1990 → 1999 dans un atelier local-first : vos projets restent dans votre navigateur, le solveur Rust tourne en WASM, aucun serveur ne voit vos données."
 
 #. js-lingui-explicit-id
 #: src/islands/showcase-tabs.tsx
@@ -46,11 +143,6 @@ msgstr "/ gratuit à vie"
 #: src/routes/index/page.tsx
 msgid "site.landing.branding.period"
 msgstr "/ mois · sans engagement"
-
-#. js-lingui-explicit-id
-#: src/routes/layout.tsx
-msgid "site.footer.copyright"
-msgstr "© {year} RDM Studio — fonctionne entièrement sur votre poste."
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -219,14 +311,14 @@ msgid "site.calc.timber.faq.kmod.q"
 msgstr "À quoi servent kmod et γM dans l'Eurocode 5 ?"
 
 #. js-lingui-explicit-id
-#: src/islands/pro-checkout.tsx
-msgid "site.landing.branding.checkoutSuccess"
-msgstr "Abonnement Pro confirmé ! Votre clé de licence Ed25519 vient d'être envoyée par e-mail."
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.branding.b5"
 msgstr "Abonnement mensuel résiliable en un clic · activation immédiate"
+
+#. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.landing.branding.checkoutSuccess"
+msgstr "Abonnement Pro confirmé ! Votre clé de licence Ed25519 vient d'être envoyée par e-mail."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
@@ -293,11 +385,6 @@ msgstr "Alu EN 1999"
 #: src/lib/guideContent.ts
 msgid "site.calc.portal.howto.s4"
 msgstr "Analyse de la sensibilité au second ordre P-Δ via αcr."
-
-#. js-lingui-explicit-id
-#: src/islands/pro-checkout.tsx
-msgid "site.checkout.cycle.annual"
-msgstr "Annuel — 2 mois offerts"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -580,7 +667,7 @@ msgstr "Ce que le Firm Branding ajoute à votre note"
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.editeur.p1"
-msgstr "Ce site et le logiciel RDM Studio sont édités dans le cadre d'un projet open source. Le logiciel est gratuit et libre : il n'y a ni boutique, ni vente, ni abonnement. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro d'immatriculation et adresse de courrier électronique — seront publiées sur la présente page dès la création de la structure éditrice, conformément à l'article 6 III 1° de la LCEN."
+msgstr "Ce site et le logiciel {brandName} sont édités dans le cadre d'un projet open source. Le logiciel est gratuit et libre : il n'y a ni boutique, ni vente, ni abonnement. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro d'immatriculation et adresse de courrier électronique — seront publiées sur la présente page dès la création de la structure éditrice, conformément à l'article 6 III 1° de la LCEN."
 
 #. js-lingui-explicit-id
 #: src/lib/i18nRoutes.ts
@@ -795,11 +882,6 @@ msgid "site.calc.naval.s1.body2"
 msgstr "Dans l'atelier, ces mêmes valeurs naissent du champ volumique : (0 ; 0,4 ; 1,3) × g appliqué au berceau complet — la masse propre des profilés est donc automatiquement majorée elle aussi, sans charge fictive."
 
 #. js-lingui-explicit-id
-#: ../../packages/emails/src/BetSampleNoteEmail.tsx
-msgid "site.email.betSample.intro"
-msgstr "Dans les BET, la note de calcul n'est pas qu'un livrable — c'est la preuve que votre structure tient la route face au contrôleur (Socotec, Apave, Bureau Veritas). RDM Studio intègre le « Firm Branding » pour que cette note soit prête à signer, sans retouche Word."
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.updated"
 msgstr "Dernière mise à jour : novembre 2026 — v2.7.0."
@@ -813,12 +895,12 @@ msgstr "Descente de charges (takedown) multi-étages vers les fondations"
 #: src/lib/guideContent.ts
 #: src/routes/calcul-berceau-levage-naval/page.tsx
 msgid "site.calc.naval.intro"
-msgstr "Dimensionner un berceau de transport/levage, c'est transformer un champ d'accélération en charges ELU puis vérifier les transverses en flexion. Méthode EN 1990 + EN 1993-1-1 avec l'exemple chiffré d'un colis de 12 t levé à az = 1,3 g — le type de modèle que RDM Studio résout localement, accélération volumique comprise."
+msgstr "Dimensionner un berceau de transport/levage, c'est transformer un champ d'accélération en charges ELU puis vérifier les transverses en flexion. Méthode EN 1990 + EN 1993-1-1 avec l'exemple chiffré d'un colis de 12 t levé à az = 1,3 g — le type de modèle que {brandName} résout localement, accélération volumique comprise."
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.editeur.p2"
-msgstr "Directeur de la publication : le responsable éditorial du projet RDM Studio. Hébergeur du site et de la documentation : l'hébergeur statique du projet, dont les coordonnées seront publiées à la même date. Le logiciel lui-même, une fois installé comme PWA, s'exécute intégralement sur votre poste et n'est plus hébergé par qui que ce soit."
+msgstr "Directeur de la publication : le responsable éditorial du projet {brandName}. Hébergeur du site et de la documentation : l'hébergeur statique du projet, dont les coordonnées seront publiées à la même date. Le logiciel lui-même, une fois installé comme PWA, s'exécute intégralement sur votre poste et n'est plus hébergé par qui que ce soit."
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -864,7 +946,7 @@ msgstr "Données GL24h, section 160×320, kmod et γM."
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.rgpd.p3"
-msgstr "Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de RDM Studio, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
+msgstr "Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de {brandName}, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -885,11 +967,6 @@ msgstr "EC3 complet + CalcTrace traçable"
 #: src/lib/i18nRoutes.ts
 msgid "site.hash.notices"
 msgstr "editeur"
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.org.description"
-msgstr "Éditeur open source de RDM Studio, l'atelier de calcul de structures 3D aux Eurocodes local-first (Rust/WASM, zéro cloud)."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1199,11 +1276,6 @@ msgstr "IPE 200 (Wpl,y = 220,6 cm³) en S355, section de classe 1 en flexion for
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
-msgid "site.email.productDiscovery.intro"
-msgstr "Je suis l'un des fondateurs de RDM Studio. On construit l'outil qu'on aurait voulu avoir quand on faisait des portiques, des poutres bois, des semelles — et qu'on perdait des heures sur des vérifications répétitives ou des exports pas propres."
-
-#. js-lingui-explicit-id
-#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.option1"
 msgstr "Joints & connexions EC3-1-8 (base de données profils, groupes de boulons, soudures)"
 
@@ -1229,33 +1301,15 @@ msgid "site.calc.timber.faq.kmod.a"
 msgstr "kmod (EN 1995-1-1 §3.1.3, tableau 3.1) réduit la résistance selon la classe de service (humidité) et la durée de charge : 0,8 pour du GL24h en classe 1 à charge moyenne-terme. γM (tableau 2.3) vaut 1,3 pour le bois lamellé-collé. La résistance de calcul devient fm,d = kmod·fm,k/γM = 0,8 × 24 / 1,3 = 14,8 MPa — deux poutres identiques en classe 1 ou classe 3 n'ont pas la même résistance."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.faq.material.a"
-msgstr "L'acier S355 offre une limite élastique de 355 MPa et une bonne résilience à froid (J2/K2) ; l'alu 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) s'impose quand la masse embarquée prime (pont, structure soudable TIG/MIG). RDM Studio vérifie les deux dans le même modèle : EN 1993-1-1 pour l'acier, EN 1999-1-1 (sections classes, soudabilité, facteurs ω) pour l'aluminium."
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s3.body2"
 msgstr "L'arbitrage final se joue sur la part quasi-permanente réelle des charges (la formule exacte sépare G·(1 + kdef) et Q·(1 + ψ2·kdef)) : c'est précisément le genre de vérification où le CalcTrace de l'atelier affiche chaque coefficient source."
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.faq.deflection.a"
-msgstr "L'EN 1993-1-1 ne fixe pas de limite numérique : le tableau 7.2 de l'EN 1993-1-1 renvoie à l'Annexe nationale. En pratique courante en France, on retient w ≤ L/250 (éléments standard) à L/500 (éléments fragiles, matériaux de couverture sensibles) sous combinaison caractéristique ELS. RDM Studio affiche ces deux limites avec le rapport w/L calculé."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.deflection.a"
 msgstr "L'EN 1995-1-1 tableau 7.2 recommande (valeurs indicatives de l'Annexe Nationale) : winst ≤ L/300 à L/500, et wnet,fin ≤ L/150 à L/250 selon la sensibilité des finitions. La flèche finale ufin intègre le fluage via kdef (0,8 pour le GL en classe 1) appliqué aux parts quasi-permanentes des charges."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.faq.interaction.a"
-msgstr "L'équation 6.61 (NEd/MEd, profilés laminés, torsion négligeable) couvre le déversement pour sections bi-symétriques en flexion simple axe, la 6.62 la flexion bi-axiale. On choisit la plus défavorable des deux ; RDM Studio calcule les deux taux et retient le maximum, avec le détail kyy/kyz et les facteurs d'équivalence Cmy,C0 traçables dans le CalcTrace."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -1333,7 +1387,7 @@ msgstr "Les formules et coefficients intermédiaires sont-ils traçables ?"
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.cgu.p1"
-msgstr "Licence d'utilisation. RDM Studio est un logiciel libre, fourni gratuitement — pour un usage professionnel ou pédagogique — sous les termes de sa licence open source. L'édition Open Source est complète, gratuite à vie, sans compte et sans aucun bridage des calculs. Seule l'option Branding Bureau d'Études (29 €/mois, sans engagement) personnalise le logo et le cartouche de vos résultats, notes PDF A4 et rapports .docx."
+msgstr "Licence d'utilisation. {brandName} est un logiciel libre, fourni gratuitement — pour un usage professionnel ou pédagogique — sous les termes de sa licence open source. L'édition Open Source est complète, gratuite à vie, sans compte et sans aucun bridage des calculs. Seule l'option Branding Bureau d'Études (29 €/mois, sans engagement) personnalise le logo et le cartouche de vos résultats, notes PDF A4 et rapports .docx."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1426,11 +1480,6 @@ msgid "site.landing.bento.fem2d.tag.cst"
 msgstr "Membrane CST"
 
 #. js-lingui-explicit-id
-#: src/islands/pro-checkout.tsx
-msgid "site.checkout.cycle.monthly"
-msgstr "Mensuel"
-
-#. js-lingui-explicit-id
 #: src/lib/schema.ts
 #: src/routes/layout.tsx
 msgid "site.footer.legal.notices"
@@ -1455,7 +1504,7 @@ msgstr "mentions légales LCEN, CGU CGV, RGPD, confidentialité, local-first, re
 #: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.intro"
-msgstr "Méthode complète de vérification d'une poutre métallique IPE (catalogue EN 10365) en flexion simple : résistance plastique Mc,Rd, effort tranchant Vpl,Rd et flèche ELS, avec un exemple chiffré de bout en bout — exactement ce que reproduit RDM Studio sur votre poste, sans cloud."
+msgstr "Méthode complète de vérification d'une poutre métallique IPE (catalogue EN 10365) en flexion simple : résistance plastique Mc,Rd, effort tranchant Vpl,Rd et flèche ELS, avec un exemple chiffré de bout en bout — exactement ce que reproduit {brandName} sur votre poste, sans cloud."
 
 #. js-lingui-explicit-id
 #: src/components/seo.tsx
@@ -1466,7 +1515,7 @@ msgstr "Méthode complète, hypothèses et limites normatives dans la documentat
 #: src/lib/guideContent.ts
 #: src/routes/calcul-portique-eurocode-3/page.tsx
 msgid "site.calc.portal.intro"
-msgstr "Méthode de vérification d'un poteau de portique HEA 200 en compression et flexion : flambement χy (§6.3.1), résistance plastique Mc,Rd, interaction 6.61, sensibilité P-Δ (αcr) — avec l'exemple chiffré complet que l'atelier RDM Studio recalcule en moins de 20 ms dans votre navigateur."
+msgstr "Méthode de vérification d'un poteau de portique HEA 200 en compression et flexion : flambement χy (§6.3.1), résistance plastique Mc,Rd, interaction 6.61, sensibilité P-Δ (αcr) — avec l'exemple chiffré complet que l'atelier {brandName} recalcule en moins de 20 ms dans votre navigateur."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1506,7 +1555,7 @@ msgstr "Module de flexion Wel = b·h²/6 = 2 731 cm³, effort tranchant sur appu
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.rgpd.p1"
-msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
+msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). {brandName} ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1599,12 +1648,6 @@ msgid "site.faq.import.a"
 msgstr "Oui — glissez-déposez un fichier .dxf, .step ou .igs : la géométrie filaire devient nœuds et barres prêts à profiler. Vous pouvez aussi créer des sections composées sur mesure (Huygens-Steiner, axe neutre plastique ANP, diagramme σ(z)) et exporter vos modèles en IFC4, SAF, OpenSees, glTF, maquette 3D HTML autonome, note de calcul PDF A4 vectorielle ou rapport .docx."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.faq.ltb.a"
-msgstr "Oui dès que la compression n'est pas bridée latéralement : la vérification §6.3.2 avec χLT s'applique (LTB). Sur la poutre d'exemple, un pontage ou un béton de dallage connecté empêche le déversement ; sans bridage, RDM Studio calcule automatiquement Mcr, λ̄LT et χLT avec la méthode 1 ou 2 au choix."
-
-#. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.offline.a"
 msgstr "Oui. L'application est une PWA : le solveur Rust compilé en WASM, les catalogues de profilés et les polices d'impression sont mis en cache par le service worker. Une fois chargée, elle démarre et calcule sans aucune connexion — en bureau, en atelier comme sur site."
@@ -1622,7 +1665,7 @@ msgstr "Ouverture double-clic des projets .rdm, sauvegarde atomique anti-corrupt
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.step1"
-msgstr "Ouvrez RDM Studio, lancez Ctrl+K / Cmd+K et ouvrez « Edition & branding »"
+msgstr "Ouvrez {brandName}, lancez Ctrl+K / Cmd+K et ouvrez « Edition & branding »"
 
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
@@ -1685,12 +1728,6 @@ msgid "site.showcase.model.liftingBeam.desc"
 msgstr "Palonnier de levage 20 t, portée 6 m, IPE 500 raidisseur. Déversement χLT selon EN 1993-1-1, fréquences propres modales f₁..f₆ et coefficient dynamique d'élingage."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.faq.pdelta.a"
-msgstr "Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur RDM Studio calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F."
-
-#. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.bento.cad.tag.pareto"
 msgstr "Pareto EC3"
@@ -1733,7 +1770,7 @@ msgstr "Personnaliser mes livrables →"
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
 msgid "site.email.starterKit.attachment"
-msgstr "Pièce jointe : rdm-studio-eurocode-starter-kit.json"
+msgstr "Pièce jointe : {slug}-eurocode-starter-kit.json"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1809,18 +1846,6 @@ msgstr "Potence acier HEA 200"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.cantileverCanopy.title"
 msgstr "Potence d'atelier 5 t"
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.faq.curve.a"
-msgstr "Pour le flambement d'axe fort (y-y) d'un laminé en S235 avec h/b ≤ 1,2 (cas du HEA 200 : 190/200), l'annexe tabulaire du §6.3.1.2 donne la courbe b (αimp = 0,34) pour t ≤ 100 mm ; l'axe faible (z-z) prend la courbe c. RDM Studio sélectionne la courbe automatiquement selon h/b, tf et l'acier."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.faq.accel.a"
-msgstr "Pour le levage, l'EN 13001 ou les coefficients d'amplification dynamique du manutentionnaire (φ = 1,2 à 1,4 selon la grue et le marnage) majorent g selon l'axe vertical. Pour le transport maritime, les règles de transport (DNV-ST-N001, Cargo Resistance) donnent (ax, ay, az) en fraction de g selon la zone de mer. RDM Studio modélise ces champs comme des accélérations volumiques (ax, ay, az) × g appliquées à toute la structure, puis génère les combinaisons EN 1990 associées."
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts
@@ -1914,11 +1939,6 @@ msgid "site.header.nav.aria"
 msgstr "principale"
 
 #. js-lingui-explicit-id
-#: src/islands/pro-checkout.tsx
-msgid "site.checkout.plan.pro"
-msgstr "Pro — 79 €/mo"
-
-#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.col.product"
 msgstr "Produit"
@@ -2006,7 +2026,7 @@ msgstr "Quelles normes Eurocodes et vérifications détaillées sont couvertes ?
 #. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.solver.q"
-msgstr "Quels moteurs de calcul intègre RDM Studio (poutres 3D & FEM 2D) ?"
+msgstr "Quels moteurs de calcul intègre {brandName} (poutres 3D & FEM 2D) ?"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2020,36 +2040,6 @@ msgstr "Questions d'ingénieurs"
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.faq.title"
 msgstr "Questions fréquentes"
-
-#. js-lingui-explicit-id
-#: ../../packages/emails/src/_components/EmailLayout.tsx
-msgid "site.email.footer.localFirst"
-msgstr "RDM Studio — Local-first structural engineering. Zero cloud. Your models, your data."
-
-#. js-lingui-explicit-id
-#: src/routes/legal/page.tsx
-msgid "site.legal.intro"
-msgstr "RDM Studio est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition unique, gratuite et open source, et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
-
-#. js-lingui-explicit-id
-#: src/routes/legal/page.tsx
-msgid "site.legal.liability.p1"
-msgstr "RDM Studio est un outil d'aide au calcul : les hypothèses, le dimensionnement des sections, les charges introduites et l'interprétation des résultats relèvent de la responsabilité professionnelle de l'ingénieur qui signe la note de calcul. Le logiciel reproduit les formules des normes citées, y compris leurs limites d'application ; hors de ces limites (élancement excessif, assemblages non modélisés, effets dynamiques non couverts), le résultat doit être invalidé par une expertise."
-
-#. js-lingui-explicit-id
-#: src/lib/content.ts
-msgid "site.faq.free.q"
-msgstr "RDM Studio est-il vraiment gratuit, sans limite de barres ?"
-
-#. js-lingui-explicit-id
-#: src/lib/content.ts
-msgid "site.faq.offline.q"
-msgstr "RDM Studio fonctionne-t-il vraiment hors-ligne ?"
-
-#. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.hero.intro"
-msgstr "RDM Studio réunit le solveur poutres 3D Timoshenko, la CAO interactive et les vérifications EN 1990 → 1999 dans un atelier local-first : vos projets restent dans votre navigateur, le solveur Rust tourne en WASM, aucun serveur ne voit vos données."
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -2079,7 +2069,7 @@ msgstr "Récapitulatif"
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.subtitle"
-msgstr "Recevez les fiches de vérification (flambement, déversement, spectre EN 1998-1, semelles EC7) et ouvrez directement nos 5 cas de référence dans RDM Studio."
+msgstr "Recevez les fiches de vérification (flambement, déversement, spectre EN 1998-1, semelles EC7) et ouvrez directement nos 5 cas de référence dans {brandName}."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
@@ -2298,7 +2288,7 @@ msgstr "Structure bois (EC5)"
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.branding.b2"
-msgstr "Suppression intégrale du filigrane RDM Studio sur résultats et exports"
+msgstr "Suppression intégrale du filigrane {brandName} sur résultats et exports"
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -2317,11 +2307,6 @@ msgstr "Taux EC3 η"
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.table.rate"
 msgstr "Taux η"
-
-#. js-lingui-explicit-id
-#: src/islands/pro-checkout.tsx
-msgid "site.checkout.plan.team"
-msgstr "Team — 249 €/mo"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -2356,7 +2341,7 @@ msgstr "Tous les modèles métiers — lancez-les en un clic."
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
 msgid "site.landing.desktop.body"
-msgstr "Installez RDM Studio directement sur votre poste de travail : exécution native Rust avec SIMD (AVX2 / NEON) sans plafond mémoire navigateur, association directe des fichiers .rdm et coffres chiffrés XChaCha20-Poly1305 (.rdmx), sauvegarde atomique sur lecteur réseau BET (SMB/NFS) et conformité air-gapped."
+msgstr "Installez {brandName} directement sur votre poste de travail : exécution native Rust avec SIMD (AVX2 / NEON) sans plafond mémoire navigateur, association directe des fichiers .rdm et coffres chiffrés XChaCha20-Poly1305 (.rdmx), sauvegarde atomique sur lecteur réseau BET (SMB/NFS) et conformité air-gapped."
 
 #. js-lingui-explicit-id
 #: src/islands/faq-accordion.tsx
@@ -2510,7 +2495,7 @@ msgstr "vérifications EC3"
 #: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.intro"
-msgstr "Vérifier une poutre en lamellé-collé GL24h selon l'EN 1995-1-1 : résistance en flexion fm,d (kmod × fm,k / γM), cisaillement fv,d, flèches instantanée winst et finale ufin avec fluage kdef. Exemple chiffré complet — le multi-matériaux que RDM Studio vérifie dans le même modèle que l'acier et le béton."
+msgstr "Vérifier une poutre en lamellé-collé GL24h selon l'EN 1995-1-1 : résistance en flexion fm,d (kmod × fm,k / γM), cisaillement fv,d, flèches instantanée winst et finale ufin avec fluage kdef. Exemple chiffré complet — le multi-matériaux que {brandName} vérifie dans le même modèle que l'acier et le béton."
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx
@@ -2521,11 +2506,6 @@ msgstr "Veuillez saisir une adresse e-mail professionnelle valide."
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.compositeBeam.desc"
 msgstr "Viga compuesta IPE 300 + losa de hormigón de 150 mm, conectores. Interacción parcial, ancho eficaz y fases constructivas según EN 1993-1-1 y EN 1992-1-1."
-
-#. js-lingui-explicit-id
-#: ../../packages/emails/src/StarterKitEmail.tsx
-msgid "site.email.starterKit.intro"
-msgstr "Voici votre pack de démarrage Eurocodes — l'aide-mémoire technique (flambement, déversement, spectre sismique EN 1998-1, semelles EN 1997-1) et 5 modèles .rdm prêts à ouvrir dans RDM Studio."
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
@@ -2540,7 +2520,7 @@ msgstr "Votre abonnement Pro est actif. Voici votre clé de licence signée Ed25
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.preheader"
-msgstr "Votre clé de licence Pro RDM-PRO-... + guide d'activation offline en 3 étapes"
+msgstr "Votre clé de licence Pro {licensePrefix}... + guide d'activation offline en 3 étapes"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
@@ -2550,7 +2530,7 @@ msgstr "Votre kit de démarrage Eurocodes + 5 modèles .rdm — prêt à calcule
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProLicenseEmail.tsx
 msgid "site.email.proLicense.subject"
-msgstr "Votre licence RDM Studio Pro est activée — clé Ed25519 incluse"
+msgstr "Votre licence {brandName} Pro est activée — clé Ed25519 incluse"
 
 #. js-lingui-explicit-id
 #: src/islands/lead-magnet.tsx

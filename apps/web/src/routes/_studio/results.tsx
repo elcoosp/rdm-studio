@@ -50,6 +50,7 @@ import { MovingLoadPanel } from "@/components/MovingLoadPanel";
 import type { StoreyDriftResult } from "@/wasmBridge/workerClient";
 import { StageContent, useStageSlot } from "@/state/stageStore";
 import { spectrumColor } from "@rdm-studio/ui/viewport";
+import { useGatedAction, ProBadge } from "@/entitlements";
 import {
   LoadingButton,
   SegmentedControl,
@@ -349,6 +350,32 @@ function ResultsPage() {
   const setConnectionOpen = (open: boolean) => {
     updateSearch((prev) => ({ ...prev, modal: open ? "connection" : undefined }));
   };
+
+  // Interactive feature gates: each advanced deliverable opens its studio only
+  // when the active plan grants it; otherwise the contextual upgrade drawer
+  // opens pre-populated with the live model metric (members / joints / modes /
+  // footings / sections). The studios still render for inspection in Community
+  // mode once opened — the gate is on the trigger that opens them.
+  const gatedDynamics = useGatedAction(
+    "dynamics_seismic_ec8",
+    () => window.dispatchEvent(new Event("rdm-open-dynamics")),
+    () => (modal?.modes ?? []).length,
+  );
+  const gatedFooting = useGatedAction(
+    "geotech_foundations_ec7",
+    () => window.dispatchEvent(new Event("rdm-open-footing-studio")),
+    () => project.structure.supports.length,
+  );
+  const gatedConnection = useGatedAction(
+    "connections_ec3",
+    () => setConnectionOpen(true),
+    () => project.structure.beams.length,
+  );
+  const gatedOptimizer = useGatedAction(
+    "section_optimizer",
+    () => setOptimizerOpen(true),
+    () => project.structure.beams.length,
+  );
   // M12.3: SLS inter-storey drift of the storey levels (1/300 or 1/500).
   const [drift, setDrift] = useState<StoreyDriftResult | null>(null);
   const [driftLimit, setDriftLimit] = useState<300 | 500>(300);
@@ -1073,26 +1100,28 @@ function ResultsPage() {
                 <button
                   type="button"
                   data-testid="dynamics-lens-open"
-                  onClick={() => window.dispatchEvent(new Event("rdm-open-dynamics"))}
+                  onClick={() => gatedDynamics.run()}
                   className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Activity size={12} strokeWidth={1.6} aria-hidden />
                   <span className="truncate">
                     <Trans>Temporel</Trans>
                   </span>
+                  <ProBadge feature="dynamics_seismic_ec8" />
                 </button>
               </Tooltip>
               <Tooltip label={t`Studio semelles — EN 1997-1 / EC2 (Alt+F)`} side="bottom">
                 <button
                   type="button"
                   data-testid="footing-studio-open"
-                  onClick={() => window.dispatchEvent(new Event("rdm-open-footing-studio"))}
+                  onClick={() => gatedFooting.run()}
                   className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
                 >
                   <Layers size={12} strokeWidth={1.6} aria-hidden />
                   <span className="truncate">
                     <Trans>Semelles</Trans>
                   </span>
+                  <ProBadge feature="geotech_foundations_ec7" />
                 </button>
               </Tooltip>
               <Tooltip label={t`Tableau fondations — Descente de charges (Alt+B)`} side="bottom">
@@ -1305,11 +1334,12 @@ function ResultsPage() {
                       <Tooltip label="Optimiser automatiquement les profilés surchargés" side="top">
                         <button
                           type="button"
-                          onClick={() => setOptimizerOpen(true)}
+                          onClick={() => gatedOptimizer.run()}
                           className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2 text-[11.5px] font-semibold text-white transition-colors hover:bg-accent/90"
                         >
                           <SlidersHorizontal size={13} strokeWidth={1.6} aria-hidden />
                           <span className="truncate">Optimiseur EC3</span>
+                          <ProBadge feature="section_optimizer" />
                         </button>
                       </Tooltip>
                       <Tooltip label="Comparer des scénarios de calcul côte à côte" side="top">
@@ -1329,12 +1359,13 @@ function ResultsPage() {
                     >
                       <button
                         type="button"
-                        onClick={() => setConnectionOpen(true)}
+                        onClick={() => gatedConnection.run()}
                         className="mt-1.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2.5 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
                         data-testid="open-connection-studio"
                       >
                         <Wrench size={13} strokeWidth={1.6} aria-hidden />
                         <span>Studio Assemblages EC3-1-8</span>
+                        <ProBadge feature="connections_ec3" />
                       </button>
                     </Tooltip>
                   </div>

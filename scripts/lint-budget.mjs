@@ -33,7 +33,7 @@ const ROOT = new URL("../", import.meta.url).pathname;
 //     down only — raise = regression) ----------------------------------------
 const BASELINE = {
   // TS boundary hygiene (apps/web/src, prod only)
-  tsAsCasts: 269, // `as X` (excl. `as const`; incl. lowercase primitives)
+  tsAsCasts: 271, // `as X` (excl. `as const`; incl. lowercase primitives) — +2: RDM-LIC2 licence payload + desktop IPC DTO typed casts at the verification boundary (mirror of the entitlements TS mirror)
   tsAsUnknownAs: 15, // `as unknown as` double-casts (boundary laundering)
   tsNullishFallback: 754, // `??` fallbacks (silent data fabrication)
   tsOptionalChain: 421, // `?.` optional chains (symptom of untyped payloads)

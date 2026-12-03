@@ -8,7 +8,8 @@
 pub fn srgb_icc_profile() -> Vec<u8> {
     // -- Tag payloads ------------------------------------------------------
     let description = desc_tag(b"sRGB IEC61966-2.1");
-    let copyright = desc_tag(b"RDM Studio generated sRGB profile");
+    let copyright_text = format!("{} generated sRGB profile", rdm_model::brand::BRAND_NAME);
+    let copyright = desc_tag(copyright_text.as_bytes());
     let white_point = xyz_tag(s15(0.964_2), s15(1.0), s15(0.824_9));
     let r_matrix = xyz_tag(s15(0.436_0), s15(0.222_5), s15(0.013_9));
     let g_matrix = xyz_tag(s15(0.385_1), s15(0.716_9), s15(0.097_1));

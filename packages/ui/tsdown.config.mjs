@@ -1,8 +1,9 @@
-import { defineConfig } from "tsdown"
+import { defineConfig } from "tsdown";
 
 export default defineConfig({
   entry: {
     index: "src/index.ts",
+    brand: "src/brand.ts",
     "icons/EngineeringIcons": "src/icons/EngineeringIcons.tsx",
     "primitives/index": "src/primitives/index.ts",
     "interior/index": "src/interior/index.ts",
@@ -32,4 +33,4 @@ export default defineConfig({
       "valibot",
     ],
   },
-})
+});

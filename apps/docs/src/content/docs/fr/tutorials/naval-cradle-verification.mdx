@@ -5,8 +5,12 @@ sidebar:
   order: 2
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
-import TryInStudio from '../../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
+import TryInStudio from "../../../../components/TryInStudio.astro";
 
 Un berceau de transport ou de levage voit la gravité **plus** les accélérations du
 moyen de levage, de la route ou de la mer. Ce tutoriel construit un berceau à deux
@@ -14,10 +18,7 @@ transverses pour un colis de 12 t, applique le champ dynamique
 `(ax, ay, az) × g = (0,4 ; 0,4 ; 1,3) × g` et vérifie les transverses en S355 — puis
 refait la vérification en aluminium 6082-T6 selon l'EN 1999.
 
-<DocMedia
-  id="naval-cradle-model"
-  type="screenshot"
-/>
+<DocMedia id="naval-cradle-model" type="screenshot" />
 
 <TryInStudio template="naval-cradle" />
 
@@ -44,9 +45,9 @@ solveur intégrer le champ d'accélération. À l'étape **Charges**, ouvrez
 
 ```yaml
 acc_field:
-  ax: 0.4   # traction / freinage (×g)
-  ay: 0.4   # chavirage / roulis (×g)
-  az: 1.3   # amplification dynamique de levage (×g)
+  ax: 0.4 # traction / freinage (×g)
+  ay: 0.4 # chavirage / roulis (×g)
+  az: 1.3 # amplification dynamique de levage (×g)
 ```
 
 Le champ devient un chargement volumique d'inertie sur chaque barreau et chaque masse
@@ -67,7 +68,7 @@ ELS-c : G + 1,0·g_z
 ```
 
 L'inversion de signe compte : une accélération de chavirage qui stabilise le colis
-dans une combinaison le déstabilise dans sa jumelle. RDM Studio génère les deux
+dans une combinaison le déstabilise dans sa jumelle. {brand.name} génère les deux
 gisements automatiquement, et le passage en `6.10a/b` repondère avec les ψ₀ quand vous
 changez le sélecteur de recette.
 
@@ -79,10 +80,7 @@ taux de flexion `MEd / Mc,Rd` (EN 1993-1-1 §6.2.5), le taux de cisaillement con
 `c/t ≤ 33ε` sur la semelle. Pour l'exemple traité, l'ELU dimensionnant donne
 `MEd = 45,9 kN·m` contre `Mc,Rd = 78,3 kN·m` → η = 0,59.
 
-<DocMedia
-  id="ec3-calctrace"
-  type="screenshot"
-/>
+<DocMedia id="ec3-calctrace" type="screenshot" />
 
 ## Étape 5 — Basculer en aluminium 6082-T6 et comparer
 

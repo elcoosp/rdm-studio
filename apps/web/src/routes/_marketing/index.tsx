@@ -697,7 +697,7 @@ function LandingPage() {
                         src={cap.illustration}
                         alt=""
                         loading="lazy"
-                        className="mt-3 h-44 w-full border border-hairline rounded-sm bg-canvas object-contain p-2"
+                        className="mt-3 h-44 w-full object-contain"
                       />
                     ) : null}
                   </article>

@@ -5,7 +5,7 @@
 .driver-popover-rdm {
   background: #ffffff;
   color: #0f172a;
-  border: 1px solid #e2e8f0;
+  border: none;
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
   padding: 16px;
@@ -40,8 +40,8 @@
 .driver-popover-rdm .driver-popover-footer button {
   background: #ffffff;
   color: #475569;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
+  border: none;
+  border-radius: 0;
   text-shadow: none;
   font-size: 12px;
   font-weight: 600;
@@ -94,8 +94,8 @@
   height: 120px;
   object-fit: contain;
   margin: 8px 0 10px;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  background: #f8fafc;
-  padding: 4px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
 }

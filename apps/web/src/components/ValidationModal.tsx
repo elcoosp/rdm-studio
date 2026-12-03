@@ -312,7 +312,7 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
           alt=""
           width={96}
           height={54}
-          className="rounded-sm border border-hairline shrink-0"
+          className="shrink-0 object-contain"
           aria-hidden="true"
         />
       }

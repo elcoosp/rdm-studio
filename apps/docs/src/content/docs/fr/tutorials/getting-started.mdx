@@ -5,24 +5,25 @@ sidebar:
   order: 1
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
-import TryInStudio from '../../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
+import TryInStudio from "../../../../components/TryInStudio.astro";
 
 Ce tutoriel vous mène d'un onglet vide à un **portique résolu, vérifié EC3 et livré
 avec sa note de calcul A4 prête à signer** en environ cinq minutes. Tout s'exécute
 localement : le solveur Rust compilé en WebAssembly tourne dans votre onglet, et
 aucune donnée du projet ne quitte votre machine.
 
-<DocMedia
-  id="getting-started-workspace"
-  type="screenshot"
-/>
+<DocMedia id="getting-started-workspace" type="screenshot" />
 
 <TryInStudio template="portal-frame" />
 
 ## Étape 1 — Ouvrir l'atelier et charger un modèle
 
-Ouvrez l'atelier sur `rdm-studio-app.vercel.app`. L'application est une PWA : le
+Ouvrez l'atelier sur <code>{brandHost}</code>. L'application est une PWA : le
 premier chargement met en cache le solveur, les catalogues EN 10365 / EN 10210 /
 EN 10056 et les polices d'impression, de sorte que tous les démarrages suivants
 fonctionnent hors-ligne. Depuis la galerie (icône dans l'en-tête 48 px) ou le bouton
@@ -61,10 +62,7 @@ déformée avec le spectre thermique 5 niveaux, les diagrammes `My / Vz / N` en 
 les taux de vérification EC3 par barreau. Balayez le plan de coupe de `0` à `1,00 L`
 pour voir la coupe 2D Von Mises synchronisée à chaque position.
 
-<DocMedia
-  id="results-deformed-3d"
-  type="screenshot"
-/>
+<DocMedia id="results-deformed-3d" type="screenshot" />
 
 ## Étape 5 — Exporter la note de calcul
 

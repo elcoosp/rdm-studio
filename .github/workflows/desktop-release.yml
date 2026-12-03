@@ -3,15 +3,25 @@ name: Desktop Release
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - "crates/rdm-desktop-core/**"
+      - "bindings/rdm-wasm/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
   push:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to build & attach binaries to (e.g. v3.0.0)"
+        description: "Existing release tag to build & attach binaries to (e.g. v3.4.0)"
         required: true
-        default: "v3.0.0"
+        default: "v3.4.0"
         type: string
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
 
 permissions:
   contents: write
@@ -40,51 +50,43 @@ jobs:
             args: "--bundles dmg --target universal-apple-darwin"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@v1
         with:
+          toolchain: stable
           targets: ${{ matrix.label == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin,wasm32-unknown-unknown' || 'wasm32-unknown-unknown' }}
-          components: rustfmt, clippy
 
       - name: Cache Cargo & Rust build
         uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.label }}
+          shared-key: desktop-${{ matrix.label }}
+
+      - name: Install prebuilt wasm-pack, tauri-cli & cargo-cyclonedx
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack,tauri-cli,cargo-cyclonedx
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4.2.0
+        uses: actions/setup-node@v7
         with:
           node-version: 24
-
-      - name: Install pnpm (matches packageManager)
-        run: corepack enable && corepack prepare pnpm@12.18.0 --activate
-
-      - name: Cache pnpm store
-        uses: actions/cache@v4.2.1
-        with:
-          path: ~/.local/share/pnpm/store
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+          cache: pnpm
 
       - name: Linux system deps (webkit2gtk-4.1)
         if: matrix.label == 'linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libicnsutils
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libicnsutils
 
       - name: Install workspace JS deps
-        run: |
-          pnpm approve-builds @swc/core esbuild --yes || true
-          pnpm install --frozen-lockfile
-
-      - name: Install wasm-pack & tauri-cli
-        run: |
-          cargo install wasm-pack tauri-cli --locked
+        run: pnpm install --frozen-lockfile
 
       - name: Build WASM & Web bundle
         run: |
@@ -101,7 +103,12 @@ jobs:
           done
           iconutil -c icns icon.iconset -o icon.icns
 
+      - name: Verify Desktop Bundle (PR Smoke Build)
+        if: github.event_name == 'pull_request'
+        run: cargo tauri build --manifest-path apps/desktop/src-tauri/Cargo.toml ${{ matrix.args }} --no-sign
+
       - name: Build & upload desktop installers to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -121,10 +128,6 @@ jobs:
           releaseName: "RDM Studio ${{ github.event.inputs.tag || github.ref_name }}"
           releaseDraft: false
           prerelease: false
-
-      - name: Install cargo-cyclonedx
-        if: always()
-        run: cargo install cargo-cyclonedx --locked
 
       - name: CycloneDX SBOM of the Rust workspace
         if: always()
@@ -148,7 +151,7 @@ jobs:
           fi
 
       - name: Upload bundle artifacts
-        uses: actions/upload-artifact@v4.4.3
+        uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.label }}
           path: dist-desktop/
@@ -167,6 +170,6 @@ jobs:
 
       - name: SLSA provenance attestation
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-        uses: actions/attest-build-provenance@v2.2.0
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist-desktop/*

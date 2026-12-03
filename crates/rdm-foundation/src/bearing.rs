@@ -646,6 +646,19 @@ mod tests {
         ));
     }
 
+    /// MATH-07: EN 1997-1 Annex D Eq. (D.8) shape factor s_gamma uses
+    /// effective dimensions B' = B - 2*e_B and L' = L - 2*e_L.
+    #[test]
+    fn test_ec7_s_gamma_eccentricity() {
+        let (b, l) = (2.0_f64, 3.0_f64);
+        let (e_b, e_l) = (0.3_f64, 0.0_f64);
+        let b_prime = b - 2.0 * e_b;
+        let l_prime = l - 2.0 * e_l;
+        let nq = bearing_factors(30.0).expect("valid phi").nq;
+        let shape = drained_shape_factors(b_prime, l_prime, 30.0, nq);
+        assert_relative_eq!(shape.sgamma, 0.86, epsilon = 1e-6);
+    }
+
     /// Overturning and EQU eccentricity ratios: 2e/D and 4e/D, worst axis.
     #[test]
     fn overturning_and_equ_ratios_use_middle_half_and_quarter() {

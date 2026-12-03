@@ -46,8 +46,16 @@ function sanitizeTelemetryProps<T extends Record<string, unknown>>(
   for (const key of allowed) {
     if (!(key in props)) continue;
     let value = props[key];
-    if (key === "path" || key === "template" || key === "step" || key === "sector" || key === "card") {
-      value = String(value).replace(/[^a-zA-Z0-9._ -]/g, "").slice(0, 24);
+    if (
+      key === "path" ||
+      key === "template" ||
+      key === "step" ||
+      key === "sector" ||
+      key === "card"
+    ) {
+      value = String(value)
+        .replace(/[^a-zA-Z0-9._ -]/g, "")
+        .slice(0, 24);
     }
     if (key === "load_kn") {
       value = Math.round(Number(value) * 10) / 10;
@@ -59,7 +67,9 @@ function sanitizeTelemetryProps<T extends Record<string, unknown>>(
 
 function shouldTrack(): boolean {
   if (typeof window === "undefined") return false;
-  const id = document.querySelector("script[data-website-id]")?.getAttribute("data-website-id") || import.meta.env.VITE_UMAMI_WEBSITE_ID;
+  const id =
+    document.querySelector("script[data-website-id]")?.getAttribute("data-website-id") ||
+    import.meta.env.VITE_UMAMI_WEBSITE_ID;
   if (!id || id.trim() === "") return false;
   return window.localStorage.getItem("rdm-telemetry-optout") !== "1";
 }

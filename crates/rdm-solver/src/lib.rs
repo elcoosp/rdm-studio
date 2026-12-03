@@ -77,9 +77,8 @@ pub use section_cut::{
 };
 pub use seismic::{
     GroundType, ModalResponse, SpectrumType, combine_cqc, combine_cqc_damping,
-    combine_cqc_modal_damping, combine_srss, correlation_unequal_damping,
-    cumulative_mass_ratio, damping_correction, elastic_spectrum, elastic_spectrum_with_damping,
-    spectrum_parameters,
+    combine_cqc_modal_damping, combine_srss, correlation_unequal_damping, cumulative_mass_ratio,
+    damping_correction, elastic_spectrum, elastic_spectrum_with_damping, spectrum_parameters,
 };
 pub use static_sparse::{
     BucklingError, CaseSolution, SolveError, SolvedModel, permanent_axial_forces, solve_model,

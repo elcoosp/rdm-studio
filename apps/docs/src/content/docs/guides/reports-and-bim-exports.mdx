@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import DocMedia from "../../../components/DocMedia.astro";
 
 The **Rapport** step turns your solved structural model into an auditable engineering deliverable. Everything runs 100 % locally in your browser — the Takumi vector PDF renderer, the `.docx` generator, the SHA-256 hasher, and every BIM exporter execute on your machine with zero cloud upload.
 
@@ -37,7 +37,7 @@ When you open the **Rapport** step, the solver automatically computes and popula
 
 ## SHA-256 fingerprint, `?p=` URLs, and encrypted `.rdmshare`
 
-Every calculation note embeds the **SHA-256 fingerprint** of the exact serialized model state that was solved so a checking engineer (*contresignateur*) can verify byte-level integrity against the `.rdm` source file.
+Every calculation note embeds the **SHA-256 fingerprint** of the exact serialized model state that was solved so a checking engineer (_contresignateur_) can verify byte-level integrity against the `.rdm` source file.
 
 - **Compressed URL (`?p=…`)**: encodes the model directly in the URL (`lz-string`, validated by Valibot on load) with zero server transit.
 - **Encrypted review link (`.rdmshare` / `#k=…`)**: encrypts the project payload client-side with **AES-256-GCM** using a key placed in the URL fragment (`#k=…`, never sent over HTTP) and warns before export if the payload exceeds `2 MB`.
@@ -50,15 +50,15 @@ The Word export generates real OpenXML headings, formatted tables (including mod
 
 ## The export matrix
 
-| Export | Target | What it carries |
-| --- | --- | --- |
-| `.rdm` | Canonical JSON | Nodes, beams, surfaces, sections, loads, settings — reimportable byte-exact |
-| `.rdmshare` / `.rdmreview` | Encrypted & signed review | AES-256-GCM encrypted snapshot + offline Ed25519-signed review comments |
-| IFC4 | BIM authoring | `IfcBeam` / `IfcColumn` entities with profile geometry |
-| SAF | EN 1993-1-1 structural analysis | Members, sections, materials, load cases |
-| OpenSees TCL | Research workflows | Nodes, elements, elastic section commands |
-| glTF | 3D web viewer | Mesh geometry with member utilization colors |
-| CSV | Spreadsheets | Reactions, verifications, deflections |
+| Export                     | Target                          | What it carries                                                             |
+| -------------------------- | ------------------------------- | --------------------------------------------------------------------------- |
+| `.rdm`                     | Canonical JSON                  | Nodes, beams, surfaces, sections, loads, settings — reimportable byte-exact |
+| `.rdmshare` / `.rdmreview` | Encrypted & signed review       | AES-256-GCM encrypted snapshot + offline Ed25519-signed review comments     |
+| IFC4                       | BIM authoring                   | `IfcBeam` / `IfcColumn` entities with profile geometry                      |
+| SAF                        | EN 1993-1-1 structural analysis | Members, sections, materials, load cases                                    |
+| OpenSees TCL               | Research workflows              | Nodes, elements, elastic section commands                                   |
+| glTF                       | 3D web viewer                   | Mesh geometry with member utilization colors                                |
+| CSV                        | Spreadsheets                    | Reactions, verifications, deflections                                       |
 
 The standalone 3D HTML export inlines `three.module.js` so a reviewer can orbit the deformed model offline from a single file.
 

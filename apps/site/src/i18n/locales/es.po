@@ -13,68 +13,6 @@ msgid "site.footer.copyright"
 msgstr "© {year} {brandName} — fonctionne entièrement sur votre poste."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.faq.deflection.a"
-msgstr "La EN 1993-1-1 no fija un límite numérico: la tabla 7.2 remite al Anexo Nacional. En la práctica habitual se adopta w ≤ L/250 (elementos estándar) hasta L/500 (elementos frágiles, cubiertas sensibles) bajo combinación característica ELS. {brandName} muestra ambos límites junto con la relación w/L calculada."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.faq.ltb.a"
-msgstr "Sí, siempre que el ala comprimida no esté arriostrada lateralmente: se aplica la comprobación §6.3.2 con χLT (LTB). En la viga del ejemplo, un forjado o losa colaborante impide el pandeo lateral; sin arriostramiento, {brandName} calcula automáticamente Mcr, λ̄LT y χLT con el método 1 ou 2 a elegir."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.faq.interaction.a"
-msgstr "La ecuación 6.61 (NEd/MEd, perfiles laminados, torsion despreciable) cubre el pandeo lateral en secciones bisimétricas bajo flexión simple, y la 6.62 la flexión esviada. Se adopta la más desfavorable; {brandName} calcula ambos aprovechamientos y retiene el máximo, con el detalle kyy/kyz y los factores de equivalencia Cmy,C0 trazables en CalcTrace."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.faq.pdelta.a"
-msgstr "Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur {brandName} calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.faq.curve.a"
-msgstr "Para el pandeo en eje fuerte (y-y) de un perfil laminado S235 con h/b ≤ 1,2 (caso del HEA 200: 190/200), la tabla 6.2 del §6.3.1.2 asigna la curva b (αimp = 0,34) para t ≤ 100 mm; el eje débil (z-z) toma la curva c. {brandName} selecciona la courbe automáticamente según h/b, tf y el grado de acero."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.faq.accel.a"
-msgstr "Para izado, la norma EN 13001 o los coeficientes de amplificación dinámica de maniobra (φ = 1,2 a 1,4 según la grúa y el estado del mar) mayoran g en el eje vertical. Para transporte marítimo, las reglas de transporte (DNV-ST-N001, Cargo Resistance) fijan (ax, ay, az) como fracción de g según la zona marítima. {brandName} modela estos campos como aceleraciones volumétricas (ax, ay, az) × g aplicadas a toda la estructura y genera las combinaciones EN 1990 asociadas."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.faq.material.a"
-msgstr "El acero S355 ofrece un límite elástico de 355 MPa y buena resiliencia en frío (J2/K2); el aluminio 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) se impone cuando prima el peso embarcado (cubierta, estructura soldable TIG/MIG). {brandName} comprueba ambos en el mismo modelo: EN 1993-1-1 para el acero y EN 1999-1-1 (clases de sección, soldabilidad, factores ω) para el aluminio."
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.org.description"
-msgstr "Editor open source de {brandName}, el entorno local-first de cálculo estructural 3D según Eurocódigos (Rust/WASM, cero nube)."
-
-#. js-lingui-explicit-id
-#: ../../packages/emails/src/BetSampleNoteEmail.tsx
-msgid "site.email.betSample.intro"
-msgstr "En las ingenierías estructurales, la memoria de cálculo no es solo un entregable — es la prueba de que su estructura cumple frente al organismo de control (Socotec, Apave, Bureau Veritas). {brandName} integra «Firm Branding» para que la memoria salga lista para firmar, sin retoques en Word."
-
-#. js-lingui-explicit-id
-#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
-msgid "site.email.productDiscovery.intro"
-msgstr "Soy uno de los fundadores de {brandName}. Estamos construyendo la herramienta que nos habría gustado tener cuando calculábamos pórticos, vigas de madera o zapatas — y perdíamos horas en comprobaciones repetitivas o exportaciones poco limpias."
-
-#. js-lingui-explicit-id
-#: ../../packages/emails/src/StarterKitEmail.tsx
-msgid "site.email.starterKit.intro"
-msgstr "Aquí tiene su paquete de inicio Eurocódigos — la guía rápida técnica (pandeo, pandeo lateral, espectro sísmico EN 1998-1, zapatas EN 1997-1) y 5 modelos .rdm listos para abrir en {brandName}."
-
-#. js-lingui-explicit-id
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.signature"
 msgstr "— L'équipe {brandName}"
@@ -882,6 +820,11 @@ msgid "site.calc.naval.s1.body2"
 msgstr "En el estudio, estos mismos valores nacen del campo volumétrico: (0 ; 0,4 ; 1,3) × g aplicado a la cuna completa — el peso propio de los perfiles también se mayora automáticamente, sin cargas ficticias."
 
 #. js-lingui-explicit-id
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
+msgid "site.email.betSample.intro"
+msgstr "En las ingenierías estructurales, la memoria de cálculo no es solo un entregable — es la prueba de que su estructura cumple frente al organismo de control (Socotec, Apave, Bureau Veritas). {brandName} integra «Firm Branding» para que la memoria salga lista para firmar, sin retoques en Word."
+
+#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.updated"
 msgstr "Dernière mise à jour : novembre 2026 — v2.7.0."
@@ -967,6 +910,11 @@ msgstr "EC3 complet + CalcTrace traçable"
 #: src/lib/i18nRoutes.ts
 msgid "site.hash.notices"
 msgstr "editeur"
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.org.description"
+msgstr "Editor open source de {brandName}, el entorno local-first de cálculo estructural 3D según Eurocódigos (Rust/WASM, cero nube)."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1276,6 +1224,11 @@ msgstr "IPE 200 (Wpl,y = 220,6 cm³) en S355, sección de clase 1 en flexión ej
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
+msgid "site.email.productDiscovery.intro"
+msgstr "Soy uno de los fundadores de {brandName}. Estamos construyendo la herramienta que nos habría gustado tener cuando calculábamos pórticos, vigas de madera o zapatas — y perdíamos horas en comprobaciones repetitivas o exportaciones poco limpias."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.option1"
 msgstr "Uniones y conexiones EC3-1-8 (base de datos de perfiles, grupos de pernos, soldaduras)"
 
@@ -1301,15 +1254,33 @@ msgid "site.calc.timber.faq.kmod.a"
 msgstr "kmod (EN 1995-1-1 §3.1.3, tabla 3.1) reduce la resistencia según la clase de servicio (humedad) y la duración de la carga: 0,8 para GL24h en clase 1 con carga de duración media. γM (tabla 2.3) vale 1,3 para madera laminada encolada. La resistencia de cálculo es fm,d = kmod·fm,k/γM = 0,8 × 24 / 1,3 = 14,8 MPa — dos vigas idénticas en clase 1 o clase 3 no tienen la misma resistencia."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+msgid "site.calc.naval.faq.material.a"
+msgstr "El acero S355 ofrece un límite elástico de 355 MPa y buena resiliencia en frío (J2/K2); el aluminio 6061-T6 (EN 1999-1-1, fo = 250 MPa, fu = 290 MPa) se impone cuando prima el peso embarcado (cubierta, estructura soldable TIG/MIG). {brandName} comprueba ambos en el mismo modelo: EN 1993-1-1 para el acero y EN 1999-1-1 (clases de sección, soldabilidad, factores ω) para el aluminio."
+
+#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s3.body2"
 msgstr "El ajuste final depende de la fracción cuasipermanente real de las cargas (la fórmula exacta separa G·(1 + kdef) y Q·(1 + ψ2·kdef)): es precisamente el tipo de comprobación en la que CalcTrace muestra cada coeficiente de origen."
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.ipe.faq.deflection.a"
+msgstr "La EN 1993-1-1 no fija un límite numérico: la tabla 7.2 remite al Anexo Nacional. En la práctica habitual se adopta w ≤ L/250 (elementos estándar) hasta L/500 (elementos frágiles, cubiertas sensibles) bajo combinación característica ELS. {brandName} muestra ambos límites junto con la relación w/L calculada."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.deflection.a"
 msgstr "La EN 1995-1-1 tabla 7.2 recomienda (valores orientativos del Anexo Nacional): winst ≤ L/300 a L/500, y wnet,fin ≤ L/150 a L/250 según la sensibilidad de los acabados. La flecha final ufin incorpora la fluencia mediante kdef (0,8 para madera laminada en clase 1) aplicada a las fracciones cuasipermanentes."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+msgid "site.calc.portal.faq.interaction.a"
+msgstr "La ecuación 6.61 (NEd/MEd, perfiles laminados, torsion despreciable) cubre el pandeo lateral en secciones bisimétricas bajo flexión simple, y la 6.62 la flexión esviada. Se adopta la más desfavorable; {brandName} calcula ambos aprovechamientos y retiene el máximo, con el detalle kyy/kyz y los factores de equivalencia Cmy,C0 trazables en CalcTrace."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -1648,6 +1619,12 @@ msgid "site.faq.import.a"
 msgstr "Oui — glissez-déposez un fichier .dxf, .step ou .igs : la géométrie filaire devient nœuds et barres prêts à profiler. Vous pouvez aussi créer des sections composées sur mesure (Huygens-Steiner, axe neutre plastique ANP, diagramme σ(z)) et exporter vos modèles en IFC4, SAF, OpenSees, glTF, maquette 3D HTML autonome, note de calcul PDF A4 vectorielle ou rapport .docx."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.ipe.faq.ltb.a"
+msgstr "Sí, siempre que el ala comprimida no esté arriostrada lateralmente: se aplica la comprobación §6.3.2 con χLT (LTB). En la viga del ejemplo, un forjado o losa colaborante impide el pandeo lateral; sin arriostramiento, {brandName} calcula automáticamente Mcr, λ̄LT y χLT con el método 1 ou 2 a elegir."
+
+#. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.offline.a"
 msgstr "Oui. L'application est une PWA : le solveur Rust compilé en WASM, les catalogues de profilés et les polices d'impression sont mis en cache par le service worker. Une fois chargée, elle démarre et calcule sans aucune connexion — en bureau, en atelier comme sur site."
@@ -1726,6 +1703,12 @@ msgstr "Palonnier de levage 20 t EN 13155"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.liftingBeam.desc"
 msgstr "Palonnier de levage 20 t, portée 6 m, IPE 500 raidisseur. Déversement χLT selon EN 1993-1-1, fréquences propres modales f₁..f₆ et coefficient dynamique d'élingage."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+msgid "site.calc.portal.faq.pdelta.a"
+msgstr "Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur {brandName} calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1846,6 +1829,18 @@ msgstr "Potence acier HEA 200"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.cantileverCanopy.title"
 msgstr "Potence d'atelier 5 t"
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+msgid "site.calc.portal.faq.curve.a"
+msgstr "Para el pandeo en eje fuerte (y-y) de un perfil laminado S235 con h/b ≤ 1,2 (caso del HEA 200: 190/200), la tabla 6.2 del §6.3.1.2 asigna la curva b (αimp = 0,34) para t ≤ 100 mm; el eje débil (z-z) toma la curva c. {brandName} selecciona la courbe automáticamente según h/b, tf y el grado de acero."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+msgid "site.calc.naval.faq.accel.a"
+msgstr "Para izado, la norma EN 13001 o los coeficientes de amplificación dinámica de maniobra (φ = 1,2 a 1,4 según la grúa y el estado del mar) mayoran g en el eje vertical. Para transporte marítimo, las reglas de transporte (DNV-ST-N001, Cargo Resistance) fijan (ax, ay, az) como fracción de g según la zona marítima. {brandName} modela estos campos como aceleraciones volumétricas (ax, ay, az) × g aplicadas a toda la estructura y genera las combinaciones EN 1990 asociadas."
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts
@@ -2506,6 +2501,11 @@ msgstr "Veuillez saisir une adresse e-mail professionnelle valide."
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.compositeBeam.desc"
 msgstr "Viga compuesta IPE 300 + losa de hormigón de 150 mm, conectores. Interacción parcial, ancho eficaz y fases constructivas según EN 1993-1-1 y EN 1992-1-1."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/StarterKitEmail.tsx
+msgid "site.email.starterKit.intro"
+msgstr "Aquí tiene su paquete de inicio Eurocódigos — la guía rápida técnica (pandeo, pandeo lateral, espectro sísmico EN 1998-1, zapatas EN 1997-1) y 5 modelos .rdm listos para abrir en {brandName}."
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx

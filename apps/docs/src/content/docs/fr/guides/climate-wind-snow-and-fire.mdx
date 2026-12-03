@@ -3,7 +3,7 @@ title: "Vent, neige, convois & feu"
 description: "Générateurs automatiques vent EN 1991-1-4 et neige EN 1991-1-3, convois roulants LM1 et tenue au feu EN 1993-1-2 (R30–R120)."
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import DocMedia from "../../../../components/DocMedia.astro";
 
 ## Générateurs Vent (EN 1991-1-4) & Neige (EN 1991-1-3)
 
@@ -28,7 +28,14 @@ Activez la **Vérification incendie** (`R30`, `R60`, `R90`, `R120`) dans l'ongle
 
 ```json
 {
-  "wind": { "vb_map": 24.0, "c_dir": 1.0, "c_season": 1.0, "c0": 1.0, "terrain": "IIIa", "direction": "X" },
+  "wind": {
+    "vb_map": 24.0,
+    "c_dir": 1.0,
+    "c_season": 1.0,
+    "c0": 1.0,
+    "terrain": "IIIa",
+    "direction": "X"
+  },
   "snow": { "zone": "A2", "altitude_m": 350.0, "ce": 1.0, "ct": 1.0, "arrangement": "undrifted" },
   "frame_spacing_m": 6.0,
   "national_annex": "Fr"

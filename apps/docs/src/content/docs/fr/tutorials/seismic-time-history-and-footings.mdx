@@ -3,10 +3,14 @@ title: "Séisme & semelles isolées"
 description: "Accélérogramme synthétique EN 1998-1, intégration Newmark-β creuse, portance EN 1997-1 et poinçonnement EN 1992-1-1."
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
-import TryInStudio from '../../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
 
-Ce tutoriel enchaîne les deux moteurs les plus « événementiels » de RDM Studio : la voie **dynamique temporelle** (accélérogramme synthétique + intégration Newmark-β creuse) et le **dimensionnement en série des semelles** (poinçonnement EN 1992-1-1 + portance EN 1997-1 Annexe D).
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
+import TryInStudio from "../../../../components/TryInStudio.astro";
+
+Ce tutoriel enchaîne les deux moteurs les plus « événementiels » de {brand.name} : la voie **dynamique temporelle** (accélérogramme synthétique + intégration Newmark-β creuse) et le **dimensionnement en série des semelles** (poinçonnement EN 1992-1-1 + portance EN 1997-1 Annexe D).
 
 ## Étape 1 — Construire la demande sismique
 
@@ -26,11 +30,11 @@ Ce tutoriel enchaîne les deux moteurs les plus « événementiels » de RDM Stu
 1. Ouvrez **Semelles** (`footing-studio-open`) et choisissez la source des réactions — l'enveloppe ULS du solveur par poteau ou une table manuelle.
 2. Pour **chaque** appui, le concepteur en série vérifie :
 
-   | Vérification | Référence | Moteur |
-   | --- | --- | --- |
-   | Portance | EN 1997-1 **Annexe D** drainée (facteurs `N γ q_{ε}` depuis `φ'`) et non drainée (`N_c = 5,14`) | `bearing_factors(φ')` |
-   | Poinçonnement | EN 1992-1-1 §6.4.3–6.4.5, périmètre `u_1`, `W1` (expr. 6.41), facteur asymétrique `β` | `punching_geometry`, `punching_w1_mm3` |
-   | Armatures flexion | §6.1 modèle en console, limites de déformation `f_yd` | `rebar.rs` |
+   | Vérification      | Référence                                                                                       | Moteur                                 |
+   | ----------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------- |
+   | Portance          | EN 1997-1 **Annexe D** drainée (facteurs `N γ q_{ε}` depuis `φ'`) et non drainée (`N_c = 5,14`) | `bearing_factors(φ')`                  |
+   | Poinçonnement     | EN 1992-1-1 §6.4.3–6.4.5, périmètre `u_1`, `W1` (expr. 6.41), facteur asymétrique `β`           | `punching_geometry`, `punching_w1_mm3` |
+   | Armatures flexion | §6.1 modèle en console, limites de déformation `f_yd`                                           | `rebar.rs`                             |
 
 3. Chaque semelle dessine un **plan + coupe** interactif avec les barres d'armatures, et la lecture de clauses déplie les nœuds CalcTrace exacts — exportables vers le chapitre de rapport.
 
@@ -48,6 +52,10 @@ La table liste une ligne par appui avec `A' × B'`, hauteur utile `d`, `V_Ed,max
 {
   "seismic": { "ground": "B", "ag_g": 0.16, "spectrum": "type1", "q": 3.0, "method": "CQC" },
   "time_history": { "dt_s": 0.005, "duration_s": 10, "scheme": "newmark_beta_1_4" },
-  "footing": { "soil": { "phi_prime_deg": 28, "c_kpa": 0, "q_ult_kpa": 180 }, "cover_mm": 40, "rebar": "HA12-s150" }
+  "footing": {
+    "soil": { "phi_prime_deg": 28, "c_kpa": 0, "q_ult_kpa": 180 },
+    "cover_mm": 40,
+    "rebar": "HA12-s150"
+  }
 }
 ```

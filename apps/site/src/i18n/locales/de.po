@@ -14,6 +14,68 @@ msgid "site.footer.copyright"
 msgstr "© {year} {brandName} — läuft vollständig lokal auf Ihrem Rechner."
 
 #. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.ipe.faq.deflection.a"
+msgstr "EN 1993-1-1 Tabelle 7.2 verweist für Durchbiegungsgrenzen auf den Nationalen Anhang. Üblich sind w ≤ L/250 im Hochbau bzw. L/500 bei empfindlichen Ausbauten unter charakteristischer GZG-Kombination."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-poutre-ipe/page.tsx
+msgid "site.calc.ipe.faq.ltb.a"
+msgstr "Ja, sobald der Druckgurt nicht seitlich gehalten ist: Es gilt §6.3.2 mit χLT. Hier verhindert das Trapezblech Biegedrillknicken; ohne Halterung berechnet {brandName} automatisch Mcr, λ̄LT und χLT."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+msgid "site.calc.portal.faq.interaction.a"
+msgstr "Gleichung 6.61 gilt für Bauteile ohne Biegedrillknickgefährdung, Gleichung 6.62 für biegedrillknickgefährdete Bauteile. {brandName} berechnet beide Nachweise und dokumentiert kyy/kyz sowie Cmy,C0 im CalcTrace."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+msgid "site.calc.portal.faq.pdelta.a"
+msgstr "Über den Verzweigungslastfaktor αcr = Fcr/FEd (EN 1993-1-1 §5.2.1): Bei αcr ≥ 10 genügt Theorie I. Ordnung; zwischen 3 und 10 greift Theorie II. Ordnung. {brandName} ermittelt λcr global und stellt [Ke + Kg(N)]·u = F für P-Δ auf."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-portique-eurocode-3/page.tsx
+msgid "site.calc.portal.faq.curve.a"
+msgstr "Für Biegeknicken um die starke Achse (y-y) gewalzter H-Profile aus S235 mit h/b ≤ 1,2 (HEA 200: 190/200) ordnet EN 1993-1-1 Tabelle 6.2 Knicklinie b (αimp = 0,34) für t ≤ 100 mm und Knicklinie c für z-z zu."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+msgid "site.calc.naval.faq.accel.a"
+msgstr "Beim Heben erhöhen EN 13001 oder Kran-Dynamikbeiwerte (φ = 1,2 bis 1,4) die Erdbeschleunigung g. Beim Seetransport geben Transportvorschriften (DNV-ST-N001) (ax, ay, az) in g-Vielfachen vor. {brandName} wirkt diese Volumenbeschleunigungen auf das Gesamtsystem."
+
+#. js-lingui-explicit-id
+#: src/lib/guideContent.ts
+#: src/routes/calcul-berceau-levage-naval/page.tsx
+msgid "site.calc.naval.faq.material.a"
+msgstr "Baustahl S355 bietet 355 MPa Streckgrenze und Kerbschlagzähigkeit (J2/K2); Aluminium 6061-T6 (EN 1999-1-1, fo = 250 MPa) punktet bei minimalem Eigengewicht. {brandName} prüft beide Werkstoffe im selben Modell."
+
+#. js-lingui-explicit-id
+#: src/lib/schema.ts
+msgid "site.schema.org.description"
+msgstr "Open-Source-Herausgeber von {brandName}, dem local-first 3D-Statik-Arbeitsplatz nach Eurocode (Rust/WASM, ohne Cloud)."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/BetSampleNoteEmail.tsx
+msgid "site.email.betSample.intro"
+msgstr "Im Ingenieurbüro ist der Berechnungsnachweis nicht nur ein Lieferobjekt — er ist der Beweis, dass Ihr Tragwerk dem Prüfer standhält (Socotec, Apave, Bureau Veritas). {brandName} hat gerade « Firm Branding » hinzugefügt, damit dieser Nachweis unterschriftsreif ist, ohne Word-Nacharbeit."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
+msgid "site.email.productDiscovery.intro"
+msgstr "Ich bin einer der Gründer von {brandName}. Wir bauen das Tool, das wir uns gewünscht hätten, als wir Rahmentragwerke, Holzbalken, Fundamente berechneten — und Stunden bei repetitiven Nachweisen oder unschönen Exports verloren."
+
+#. js-lingui-explicit-id
+#: ../../packages/emails/src/StarterKitEmail.tsx
+msgid "site.email.starterKit.intro"
+msgstr "Hier ist Ihr Eurocode-Starterpaket — das technische Merkblatt (Knicken, Biegedrillknicken, EN 1998-1-Spektrum, EC7-Gründungen) und 5 .rdm-Modelle, bereit zum Öffnen in {brandName}."
+
+#. js-lingui-explicit-id
 #: ../../packages/emails/src/BetSampleNoteEmail.tsx
 msgid "site.email.betSample.signature"
 msgstr "— Das {brandName} Team"
@@ -821,11 +883,6 @@ msgid "site.calc.naval.s1.body2"
 msgstr "Im Studio entstehen diese Schnittgrößen direkt aus dem Volumen-Beschleunigungsfeld (0 ; 0,4 ; 1,3) × g — das Eigengewicht der Profile wird automatisch mitverstärkt."
 
 #. js-lingui-explicit-id
-#: ../../packages/emails/src/BetSampleNoteEmail.tsx
-msgid "site.email.betSample.intro"
-msgstr "Im Ingenieurbüro ist der Berechnungsnachweis nicht nur ein Lieferobjekt — er ist der Beweis, dass Ihr Tragwerk dem Prüfer standhält (Socotec, Apave, Bureau Veritas). {brandName} hat gerade « Firm Branding » hinzugefügt, damit dieser Nachweis unterschriftsreif ist, ohne Word-Nacharbeit."
-
-#. js-lingui-explicit-id
 #: src/routes/legal/page.tsx
 msgid "site.legal.updated"
 msgstr "Letzte Aktualisierung: November 2026 — v2.7.0."
@@ -911,11 +968,6 @@ msgstr "Vollständiger EC3 + nachvollziehbarer CalcTrace"
 #: src/lib/i18nRoutes.ts
 msgid "site.hash.notices"
 msgstr "impressum"
-
-#. js-lingui-explicit-id
-#: src/lib/schema.ts
-msgid "site.schema.org.description"
-msgstr "Open-Source-Herausgeber von {brandName}, dem local-first 3D-Statik-Arbeitsplatz nach Eurocode (Rust/WASM, ohne Cloud)."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1225,11 +1277,6 @@ msgstr "IPE 200 (Wpl,y = 220,6 cm³) in S355, Querschnittsklasse 1 bei Biegung u
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/ProductDiscoveryEmail.tsx
-msgid "site.email.productDiscovery.intro"
-msgstr "Ich bin einer der Gründer von {brandName}. Wir bauen das Tool, das wir uns gewünscht hätten, als wir Rahmentragwerke, Holzbalken, Fundamente berechneten — und Stunden bei repetitiven Nachweisen oder unschönen Exports verloren."
-
-#. js-lingui-explicit-id
-#: ../../packages/emails/src/ProductDiscoveryEmail.tsx
 msgid "site.email.productDiscovery.option1"
 msgstr "Knoten & Verbindungen EC3-1-8 (Profil-Datenbank, Bolzengruppen, Schweißnähte)"
 
@@ -1255,33 +1302,15 @@ msgid "site.calc.timber.faq.kmod.a"
 msgstr "kmod (EN 1995-1-1 §3.1.3, Tabelle 3.1) berücksichtigt Nutzungsklasse und Lasteinwirkungsdauer: 0,8 für GL24h in NKL 1 (mittel). γM (Tabelle 2.3) beträgt 1,3 für BSH → fm,d = 0,8 × 24 / 1,3 = 14,8 MPa."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.faq.material.a"
-msgstr "Baustahl S355 bietet 355 MPa Streckgrenze und Kerbschlagzähigkeit (J2/K2); Aluminium 6061-T6 (EN 1999-1-1, fo = 250 MPa) punktet bei minimalem Eigengewicht. {brandName} prüft beide Werkstoffe im selben Modell."
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.s3.body2"
 msgstr "Maßgebend ist der reale quasi-ständige Lastanteil: G·(1 + kdef) + Q·(1 + ψ2·kdef) — im CalcTrace von {brandName} Schritt für Schritt nachvollziehbar."
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.faq.deflection.a"
-msgstr "EN 1993-1-1 Tabelle 7.2 verweist für Durchbiegungsgrenzen auf den Nationalen Anhang. Üblich sind w ≤ L/250 im Hochbau bzw. L/500 bei empfindlichen Ausbauten unter charakteristischer GZG-Kombination."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
 #: src/routes/calcul-poutre-bois-eurocode-5/page.tsx
 msgid "site.calc.timber.faq.deflection.a"
 msgstr "EN 1995-1-1 Tabelle 7.2 empfiehlt winst ≤ L/300 bis L/500 und wnet,fin ≤ L/150 bis L/250 unter Berücksichtigung des Kriechens über kdef (0,8 für BSH in NKL 1)."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.faq.interaction.a"
-msgstr "Gleichung 6.61 gilt für Bauteile ohne Biegedrillknickgefährdung, Gleichung 6.62 für biegedrillknickgefährdete Bauteile. {brandName} berechnet beide Nachweise und dokumentiert kyy/kyz sowie Cmy,C0 im CalcTrace."
 
 #. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
@@ -1620,12 +1649,6 @@ msgid "site.faq.import.a"
 msgstr "Ja — ziehen Sie eine .dxf-, .step- oder .igs-Datei per Drag & Drop ins Studio: Die Drahtgeometrie wird sofort zu Knoten und Stäben. Zudem können Sie zusammengesetzte Querschnitte entwerfen (Steiner-Anteil, plastische Nullachse ANP, σ(z)-Spannungsdiagramm) und nach IFC4, SAF, OpenSees, glTF, eigenständigem 3D-HTML-Viewer, vektoriellem A4-PDF-Statikbericht oder .docx exportieren."
 
 #. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-poutre-ipe/page.tsx
-msgid "site.calc.ipe.faq.ltb.a"
-msgstr "Ja, sobald der Druckgurt nicht seitlich gehalten ist: Es gilt §6.3.2 mit χLT. Hier verhindert das Trapezblech Biegedrillknicken; ohne Halterung berechnet {brandName} automatisch Mcr, λ̄LT und χLT."
-
-#. js-lingui-explicit-id
 #: src/lib/content.ts
 msgid "site.faq.offline.a"
 msgstr "Ja. {brandName} ist eine offlinefähige PWA: Rust/WASM-Löser, Profilreihen und Druckschriften werden im Service Worker zwischengespeichert und laufen komplett ohne Internetverbindung."
@@ -1704,12 +1727,6 @@ msgstr "20-t-Hebetraverse EN 13155"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.liftingBeam.desc"
 msgstr "20-t-Hebetraverse, Spannweite 6 m, ausgesteiftes IPE-500-Profil. Biegedrillknicken χLT nach EN 1993-1-1, Eigenfrequenzen f₁..f₆ und Dynamikbeiwert beim Heben."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.faq.pdelta.a"
-msgstr "Über den Verzweigungslastfaktor αcr = Fcr/FEd (EN 1993-1-1 §5.2.1): Bei αcr ≥ 10 genügt Theorie I. Ordnung; zwischen 3 und 10 greift Theorie II. Ordnung. {brandName} ermittelt λcr global und stellt [Ke + Kg(N)]·u = F für P-Δ auf."
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx
@@ -1830,18 +1847,6 @@ msgstr "Stahlkragarm HEA 200"
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.cantileverCanopy.title"
 msgstr "5-t-Werkstatt-Schwenkkran"
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-portique-eurocode-3/page.tsx
-msgid "site.calc.portal.faq.curve.a"
-msgstr "Für Biegeknicken um die starke Achse (y-y) gewalzter H-Profile aus S235 mit h/b ≤ 1,2 (HEA 200: 190/200) ordnet EN 1993-1-1 Tabelle 6.2 Knicklinie b (αimp = 0,34) für t ≤ 100 mm und Knicklinie c für z-z zu."
-
-#. js-lingui-explicit-id
-#: src/lib/guideContent.ts
-#: src/routes/calcul-berceau-levage-naval/page.tsx
-msgid "site.calc.naval.faq.accel.a"
-msgstr "Beim Heben erhöhen EN 13001 oder Kran-Dynamikbeiwerte (φ = 1,2 bis 1,4) die Erdbeschleunigung g. Beim Seetransport geben Transportvorschriften (DNV-ST-N001) (ax, ay, az) in g-Vielfachen vor. {brandName} wirkt diese Volumenbeschleunigungen auf das Gesamtsystem."
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts
@@ -2502,11 +2507,6 @@ msgstr "Bitte geben Sie eine gültige E-Mail-Adresse ein."
 #: src/islands/showcase-tabs.tsx
 msgid "site.showcase.model.compositeBeam.desc"
 msgstr "Verbundträger IPE 300 + 150-mm-Betonplatte mit Kopfbolzendübeln. Teilverdübelung, mittragende Plattenbreite und Bauzustände nach EN 1993-1-1 & EN 1992-1-1."
-
-#. js-lingui-explicit-id
-#: ../../packages/emails/src/StarterKitEmail.tsx
-msgid "site.email.starterKit.intro"
-msgstr "Hier ist Ihr Eurocode-Starterpaket — das technische Merkblatt (Knicken, Biegedrillknicken, EN 1998-1-Spektrum, EC7-Gründungen) und 5 .rdm-Modelle, bereit zum Öffnen in {brandName}."
 
 #. js-lingui-explicit-id
 #: src/routes/legal/page.tsx

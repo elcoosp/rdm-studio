@@ -1,4 +1,4 @@
-# rdm-wasm — WASM facade of the RDM Studio core
+# rdm-wasm — WASM facade of the studio core
 
 Worker-facing bindings (ARCHITECTURE.md §5). The main thread never touches
 WASM; `apps/web/src/wasmBridge/fea.worker.ts` imports the generated package
@@ -37,22 +37,23 @@ Request JSON (`DynTimeHistoryRequest`):
 
 ```jsonc
 {
-  "problem": {                     // DynProblemSpec (rdm-dyn validated)
+  "problem": {
+    // DynProblemSpec (rdm-dyn validated)
     "ndof": 4,
-    "stiffness": [{"row": 0, "col": 0, "val": 5.0e6}],
+    "stiffness": [{ "row": 0, "col": 0, "val": 5.0e6 }],
     "mass_diag": [1.0, 1000.0],
-    "damping": {"alpha": 1.0, "beta": 0.002},   // or null
-    "newmark": {"beta": 0.25, "gamma": 0.5},    // or omitted
+    "damping": { "alpha": 1.0, "beta": 0.002 }, // or null
+    "newmark": { "beta": 0.25, "gamma": 0.5 }, // or omitted
     "probe_dofs": [1, 2, 3],
     "support_dofs": [0],
     "incidence": null,
     "n_steps": 4000,
-    "dt": 0.005
+    "dt": 0.005,
   },
-  "excitation": {"kind": "base", "ground_accel": [/* n_steps+1 samples, m/s² */]},
+  "excitation": { "kind": "base", "ground_accel": [/* n_steps+1 samples, m/s² */] },
   //   or {"kind": "forces", "forces": [[/* ndof */], ...]  (n_steps+1 rows, N)}
-  "window_steps": 250,             // optional
-  "initial": {"displacement": [], "velocity": []}  // optional, free DOFs
+  "window_steps": 250, // optional
+  "initial": { "displacement": [], "velocity": [] }, // optional, free DOFs
 }
 ```
 
@@ -92,18 +93,18 @@ vectors: `docs/fixtures/FX-CRYPTO-VECTORS.md`.
 
 ### Dynamics (`src/dynamics.rs`)
 
-| Signature | Notes |
-| --- | --- |
-| `new DynamicsJob(request_json: string) -> DynamicsJob` | throws `JsError` on invalid request |
-| `DynamicsJob.poll() -> {kind, step, total_steps, result?, message?}` | advances one window |
-| `DynamicsJob.cancel()` | idempotent; next poll → `cancelled` |
-| `DynamicsJob.isFinished -> boolean` | getter |
-| `dyn_solve_time_history(request_json: string) -> result` | one-shot blocking run |
-| `dyn_import_record(text: string, format: string) -> record` | `format`: `"csv" \| "peer_at2" \| "esm" \| ""` (auto) |
+| Signature                                                                             | Notes                                                                   |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `new DynamicsJob(request_json: string) -> DynamicsJob`                                | throws `JsError` on invalid request                                     |
+| `DynamicsJob.poll() -> {kind, step, total_steps, result?, message?}`                  | advances one window                                                     |
+| `DynamicsJob.cancel()`                                                                | idempotent; next poll → `cancelled`                                     |
+| `DynamicsJob.isFinished -> boolean`                                                   | getter                                                                  |
+| `dyn_solve_time_history(request_json: string) -> result`                              | one-shot blocking run                                                   |
+| `dyn_import_record(text: string, format: string) -> record`                           | `format`: `"csv" \| "peer_at2" \| "esm" \| ""` (auto)                   |
 | `dyn_process_record(text: string, format: string, options_json: string) -> processed` | options_json `""` = defaults (baseline order, `scale_to_pga`, spectrum) |
-| `dyn_synthesize_record(spec_json: string) -> {record, acceptance}` | `{ground, ag_m_s2, xi, seed, ...overrides}` |
-| `dyn_record_set_compliance(request_json: string) -> report` | `{name, records: [{text, format?}], ground, ag_m_s2, xi}` |
-| `model_hash(project_json: string) -> string` | SHA-256 hex, M16.44 |
+| `dyn_synthesize_record(spec_json: string) -> {record, acceptance}`                    | `{ground, ag_m_s2, xi, seed, ...overrides}`                             |
+| `dyn_record_set_compliance(request_json: string) -> report`                           | `{name, records: [{text, format?}], ground, ag_m_s2, xi}`               |
+| `model_hash(project_json: string) -> string`                                          | SHA-256 hex, M16.44                                                     |
 
 All `record` / `processed` / `acceptance` / `report` payloads are the
 serde shapes of `rdm-dyn` (`AccelerationRecord`, `ProcessedRecord`,
@@ -111,8 +112,8 @@ serde shapes of `rdm-dyn` (`AccelerationRecord`, `ProcessedRecord`,
 
 ### Footings (`src/footings.rs`, M16.19–M16.20 glue)
 
-| Signature | Notes |
-| --- | --- |
+| Signature                                                                       | Notes                                                                                                                                              |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `design_footing(reactions_json: string, options_json: string) -> FootingDesign` | reactions rows: `{name, kind?, n_kn, vx_kn, vy_kn, my_knm, mz_knm}`; mapping N→v, Vx→hx, Vy→hy, My→mx, Mz→my; options = `FootingInput` minus loads |
 
 ### Pre-existing surface

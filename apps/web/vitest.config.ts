@@ -30,8 +30,8 @@ export default defineConfig({
       "@rdm-studio/ui/viewport": fileURLToPath(
         new URL("../../packages/ui/src/viewport/index.ts", import.meta.url),
       ),
-      "@rdm-studio/ui/testIds": fileURLToPath(
-        new URL("../../packages/ui/src/testIds.ts", import.meta.url),
+      "@rdm-studio/ui/brand": fileURLToPath(
+        new URL("../../packages/ui/src/brand.ts", import.meta.url),
       ),
       // M22-audit R4 (Part 4): the bare `@rdm-studio/ui` specifier
       // (formatNumber / formatNumberWithUnit) resolves to the package source

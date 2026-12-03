@@ -1,9 +1,9 @@
 {
   "name": "site",
-  "private": true,
   "version": "3.4.0",
+  "private": true,
+  "description": "RDM Studio marketing site — the v2.1.2 landing page ported to the Oxide static adapter (rdm-studio-site.vercel.app).",
   "type": "module",
-  "description": "RDM Studio marketing site \u2014 the v2.1.2 landing page ported to the Oxide static adapter (rdm-studio-site.vercel.app).",
   "scripts": {
     "dev": "PUBLIC_SITE_VERSION=$npm_package_version oxide dev",
     "build": "pnpm run sync:assets && PUBLIC_SITE_VERSION=$npm_package_version oxide build",
@@ -27,6 +27,7 @@
     "@oxide-fw/core": "^0.18.0",
     "@oxide-fw/react": "^0.18.0",
     "@oxide-fw/tailwind": "^0.18.0",
+    "@rdm-studio/emails": "workspace:*",
     "@rdm-studio/ui": "workspace:*",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
@@ -40,23 +41,22 @@
     "sucrase": "^3.35.1",
     "tailwind-merge": "3.7.3",
     "tailwindcss": "^4.3.5",
-    "three": "^0.187.0",
-    "@rdm-studio/emails": "workspace:*"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@lingui/cli": "6.12.0",
     "@lingui/format-po": "6.12.0",
+    "@playwright/test": "1.65.2",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "@vitest/coverage-v8": "^5.1.2",
+    "linkedom": "0.18.15",
     "react-email": "^6.11.18",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2",
-    "linkedom": "0.18.15",
-    "@playwright/test": "1.65.2"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24"

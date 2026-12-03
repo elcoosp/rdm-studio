@@ -44,7 +44,9 @@ function buildFaqIpe(): { q: string; a: string }[] {
       }),
       a: i18n._({
         id: "site.calc.ipe.faq.deflection.a",
-        message: `L'EN 1993-1-1 ne fixe pas de limite numérique : le tableau 7.2 de l'EN 1993-1-1 renvoie à l'Annexe nationale. En pratique courante en France, on retient w ≤ L/250 (éléments standard) à L/500 (éléments fragiles, matériaux de couverture sensibles) sous combinaison caractéristique ELS. ${BRAND.name} affiche ces deux limites avec le rapport w/L calculé.`,
+        message:
+          "L'EN 1993-1-1 ne fixe pas de limite numérique : le tableau 7.2 de l'EN 1993-1-1 renvoie à l'Annexe nationale. En pratique courante en France, on retient w ≤ L/250 (éléments standard) à L/500 (éléments fragiles, matériaux de couverture sensibles) sous combinaison caractéristique ELS. {brandName} affiche ces deux limites avec le rapport w/L calculé.",
+        values: { brandName: BRAND.name },
       }),
     },
     {
@@ -65,7 +67,9 @@ function buildFaqIpe(): { q: string; a: string }[] {
       }),
       a: i18n._({
         id: "site.calc.ipe.faq.ltb.a",
-        message: `Oui dès que la compression n'est pas bridée latéralement : la vérification §6.3.2 avec χLT s'applique (LTB). Sur la poutre d'exemple, un pontage ou un béton de dallage connecté empêche le déversement ; sans bridage, ${BRAND.name} calcule automatiquement Mcr, λ̄LT et χLT avec la méthode 1 ou 2 au choix.`,
+        message:
+          "Oui dès que la compression n'est pas bridée latéralement : la vérification §6.3.2 avec χLT s'applique (LTB). Sur la poutre d'exemple, un pontage ou un béton de dallage connecté empêche le déversement ; sans bridage, {brandName} calcule automatiquement Mcr, λ̄LT et χLT avec la méthode 1 ou 2 au choix.",
+        values: { brandName: BRAND.name },
       }),
     },
   ];

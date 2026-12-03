@@ -25,11 +25,15 @@ import {
 } from "@rdm-studio/ui/interior";
 import { HeroFallbackSvg, type HeroModel } from "@/components/HeroViewport3D";
 import type { TemplateSlug } from "@/schemas/searchParams.schema";
+import { BRAND } from "@rdm-studio/ui/brand";
+
+const brandName = BRAND.name;
+const licensePrefix = BRAND.licensePrefix;
 
 export const Route = createFileRoute("/_marketing/")({
   staticData: { surface: "marketing" },
   // v2.2.0: the landing page moved to the dedicated Oxide static site
-  // (PUBLIC_SITE_URL / rdm-studio-site.vercel.app) — `/` in the studio PWA
+  // (PUBLIC_SITE_URL / the site host) — `/` in the studio PWA
   // immediately hands off to the 3D editor so a cold open lands on a
   // calculable model instead of a marketing surface.
   beforeLoad: () => {
@@ -297,7 +301,7 @@ function buildBento(): BentoCard[] {
 function buildFaq() {
   return [
     {
-      q: t`RDM Studio fonctionne-t-il vraiment hors-ligne ?`,
+      q: t`${brandName} fonctionne-t-il vraiment hors-ligne ?`,
       a: t`Oui. L'application est une PWA : le solveur Rust compilé en WASM, les catalogues de profilés et les polices d'impression sont mis en cache par le service worker. Une fois chargée, elle démarre et calcule sans aucune connexion — en bureau, en atelier comme sur site.`,
     },
     {
@@ -310,7 +314,7 @@ function buildFaq() {
     },
     {
       q: t`La licence Pro expire-t-elle hors-ligne ?`,
-      a: t`Non. La clé RDM-PRO- est vérifiée localement : une licence perpétuelle reste active sans connexion. L'édition Pro ajoute le branding du bureau d'études sur les notes de calcul, le multi-matériaux étendu et le BIM IFC4 / SAF.`,
+      a: t`Non. La clé ${licensePrefix} est vérifiée localement : une licence perpétuelle reste active sans connexion. L'édition Pro ajoute le branding du bureau d'études sur les notes de calcul, le multi-matériaux étendu et le BIM IFC4 / SAF.`,
     },
     {
       q: t`Puis-je importer mes plans DXF ou STEP ?`,
@@ -496,7 +500,7 @@ function LandingPage() {
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-6 text-ink-secondary">
               <Trans>
-                RDM Studio réunit le solveur poutres 3D Timoshenko, la CAO interactive et les
+                {brandName} réunit le solveur poutres 3D Timoshenko, la CAO interactive et les
                 vérifications EN 1990 → 1999 dans un atelier local-first : vos projets restent dans
                 votre navigateur, le solveur Rust tourne en WASM, aucun serveur ne voit vos données.
               </Trans>
@@ -761,7 +765,7 @@ function LandingPage() {
               </p>
               <ul className="mt-4 space-y-1.5 text-[13px] text-ink-secondary">
                 <li>• Logo & cartouche du cabinet sur résultats, PDF A4 et .docx</li>
-                <li>• Suppression du filigrane RDM Studio sur vos livrables</li>
+                <li>• Suppression du filigrane {brandName} sur vos livrables</li>
                 <li>• Même moteur de calcul sans aucun bridage</li>
               </ul>
             </div>

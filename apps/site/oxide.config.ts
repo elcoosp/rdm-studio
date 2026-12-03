@@ -11,6 +11,9 @@
 //   PUBLIC_SITE_URL (this site), PUBLIC_APP_URL (studio), PUBLIC_DOCS_URL.
 import react from "@oxide-fw/react";
 import { tailwind } from "@oxide-fw/tailwind";
+import brand from "../brand.config.json";
+import brand from "../brand.config.json";
+import brand from "../brand.config.json";
 import { defineConfig } from "@oxide-fw/core";
 
 // §16.3: origin used by the emitted sitemap.xml and robots.txt. The CLI's
@@ -70,7 +73,7 @@ export default defineConfig({
   og: {
     enabled: true,
     staticPrerender: true,
-    brandName: "RDM Studio",
+    brandName: brand.name,
     accentColor: "#1D4ED8",
     background: "#F8FAFC",
     foreground: "#0F172A",
@@ -79,8 +82,8 @@ export default defineConfig({
       "public/fonts/inter-latin-600-normal.woff2",
       "public/fonts/inter-latin-700-normal.woff2",
       "public/fonts/jetbrains-mono-latin-400-normal.woff2",
-      "public/fonts/jetbrains-mono-latin-600-normal.woff2"
-],
+      "public/fonts/jetbrains-mono-latin-600-normal.woff2",
+    ],
     // Custom JSX component for beautiful localized OG cards
     useJsx: true,
     jsxComponent: "src/og-card.tsx",
@@ -91,7 +94,7 @@ export default defineConfig({
       "public/fonts/inter-latin-700-normal.ttf",
       "public/fonts/jetbrains-mono-latin-400-normal.ttf",
       "public/fonts/jetbrains-mono-latin-600-normal.ttf",
-      "public/fonts/jetbrains-mono-latin-700-normal.ttf"
+      "public/fonts/jetbrains-mono-latin-700-normal.ttf",
     ],
     width: 1200,
     height: 630,

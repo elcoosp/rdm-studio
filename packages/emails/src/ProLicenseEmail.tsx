@@ -123,7 +123,10 @@ export function ProLicenseEmail({
 
 ProLicenseEmail.PreviewProps = {
   locale: "fr",
-  licenseKey: `${BRAND.licensePrefix.replace(/-$/, "")}|ingenieur@bet-structure.fr|cus_Q9x8K2|sub_1P9xLm|1732986000.MEUCIQDx9...`,
+  // Canonical RDM-LIC2 licence key (base64 of magic + Ed25519 signature +
+  // JSON payload). The preview mock is a truncated sample — the real key is
+  // minted by `apps/site/api/stripe-webhook.ts::generateLicenseKey`.
+  licenseKey: "UkRNLUxJQzI8c2lnbmF0dXJlPjxqc29uLXBheWxvYWQ+",
   customerPortalUrl: `${buildSiteOrigin()}/api/billing-portal?customer=cus_Q9x8K2`,
 } satisfies ProLicenseEmailProps;
 

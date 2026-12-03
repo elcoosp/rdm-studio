@@ -1,4 +1,4 @@
-//! WASM facade of the RDM Studio core (ARCHITECTURE.md §5, `bindings/rdm-wasm`).
+//! WASM facade of the studio core (ARCHITECTURE.md §5, `bindings/rdm-wasm`).
 //!
 //! **M18.02 (ADR `docs/adr/0004-desktop.md`):** every pure endpoint moved
 //! to `crates/rdm-api` — one module per domain (`static_solve`, `modal`,

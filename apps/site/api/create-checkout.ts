@@ -5,7 +5,15 @@ const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const STRIPE_PRICE_ID_BET_PRO = process.env.STRIPE_PRICE_ID_BET_PRO;
 const SITE_URL = process.env.PUBLIC_SITE_URL || "https://rdm-studio-site.vercel.app";
 
-const ALLOWED_META_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "ref", "landing_path"] as const;
+const ALLOWED_META_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "ref",
+  "landing_path",
+] as const;
 
 function sanitizeUtmMetadata(raw: unknown): Record<string, string> {
   if (!raw || typeof raw !== "object") return {};
@@ -22,7 +30,10 @@ function sanitizeUtmMetadata(raw: unknown): Record<string, string> {
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json().catch(() => ({}));
-    const locale = typeof body.locale === "string" && ["fr", "en", "de", "es"].includes(body.locale) ? body.locale : "fr";
+    const locale =
+      typeof body.locale === "string" && ["fr", "en", "de", "es"].includes(body.locale)
+        ? body.locale
+        : "fr";
     const utmMeta = sanitizeUtmMetadata(body.utm);
 
     if (!STRIPE_SECRET_KEY || !STRIPE_PRICE_ID_BET_PRO) {

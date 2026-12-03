@@ -1,4 +1,4 @@
-//! Shell & 2D continuum finite-element kernel library for RDM Studio
+//! Shell & 2D continuum finite-element kernel library for the studio
 //! (M15, `docs/adr/0002-shell-kernels.md`).
 //!
 //! Pure Rust, strict SI units (`m`, `N`, `Pa`, `rad`), no web dependencies,

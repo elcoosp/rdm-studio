@@ -1,41 +1,38 @@
 ---
 title: Supports and releases
-description: "Rigid and elastic spring supports (kx..krz), member end releases (hinges), and 3D boundary conditions in RDM Studio."
+description: "Rigid and elastic spring supports (kx..krz), member end releases (hinges), and 3D boundary conditions in the studio."
 sidebar:
   order: 2
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import DocMedia from "../../../components/DocMedia.astro";
 
 A restraint removes degrees of freedom; a release removes stiffness. The studio treats
 both as first-class model objects with a visual editor and solver-grade diagnostics.
 
-<DocMedia
-  id="supports-rdm7"
-  type="screenshot"
-/>
+<DocMedia id="supports-rdm7" type="screenshot" />
 
 ## The 6-DOF restraint matrix
 
 Each node support is a boolean row of the six global DOF in Z-up order:
 `[Ux, Uy, Uz, Rx, Ry, Rz]`. The preset library mirrors the classic RDM 7 vocabulary:
 
-| Preset | Locked DOF | Typical use |
-| --- | --- | --- |
-| Encastrement | `[true, true, true, true, true, true]` | Fixed column base |
-| Rotule | `[true, true, true, false, false, false]` | Pin joint, truss support |
-| Appui simple (2D) | `[true, true, true, true, false, false]` | Plane-frame roller with anti-roll |
-| Glissière | `[false, true, true, true, false, false]` | Sliding guide along X |
-| Appui élastique | springs instead of locks | Soil / bearing stiffness |
+| Preset            | Locked DOF                                | Typical use                       |
+| ----------------- | ----------------------------------------- | --------------------------------- |
+| Encastrement      | `[true, true, true, true, true, true]`    | Fixed column base                 |
+| Rotule            | `[true, true, true, false, false, false]` | Pin joint, truss support          |
+| Appui simple (2D) | `[true, true, true, true, false, false]`  | Plane-frame roller with anti-roll |
+| Glissière         | `[false, true, true, true, false, false]` | Sliding guide along X             |
+| Appui élastique   | springs instead of locks                  | Soil / bearing stiffness          |
 
 The editor shows the exact boolean row — for a 2D plane frame in the XZ plane the
 out-of-plane DOF `Uy`, `Rz` and the roll `Rx` must be restrained at the boundary:
-that is the `[true, true, true, true, false, false]` pattern of the *appui simple*
+that is the `[true, true, true, true, false, false]` pattern of the _appui simple_
 preset, and it is the correct default for the `travees` quick-start template.
 
 ## Elastic springs
 
-The *appui élastique* preset replaces booleans with stiffness values
+The _appui élastique_ preset replaces booleans with stiffness values
 `kx, ky, kz, krx, kry, krz` (SI: N/m and N·m/rad). Springs enter the global matrix on
 the diagonal exactly like a restraint with a finite value, so a partially stiff bearing
 can be modeled without a second run. Typical values: elastomeric bearing

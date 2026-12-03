@@ -7,7 +7,7 @@ edition.workspace = true
 
 [dependencies]
 proc-macro2 = { version = "1", features = ["span-locations"] }
-syn = { version = "2", features = ["full", "parsing", "visit"] }
+syn = { version = "3", features = ["full", "parsing", "visit"] }
 walkdir = "2"
 
 [lints]

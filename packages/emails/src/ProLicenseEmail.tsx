@@ -10,6 +10,7 @@ import {
 } from "./_components/EmailPrimitives";
 import { i18n } from "../../../apps/site/src/i18n/i18n";
 import type { SiteLocale } from "../../../apps/site/src/lib/i18nRoutes";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 interface ProLicenseEmailProps {
   locale: SiteLocale;
@@ -17,14 +18,20 @@ interface ProLicenseEmailProps {
   customerPortalUrl: string;
 }
 
-export function ProLicenseEmail({ locale, licenseKey, customerPortalUrl }: ProLicenseEmailProps): React.ReactElement {
+export function ProLicenseEmail({
+  locale,
+  licenseKey,
+  customerPortalUrl,
+}: ProLicenseEmailProps): React.ReactElement {
   const preheader = i18n._({
     id: "site.email.proLicense.preheader",
-    message: "Votre clé de licence Pro RDM-PRO-... + guide d'activation offline en 3 étapes",
+    message: "Votre clé de licence Pro {licensePrefix}... + guide d'activation offline en 3 étapes",
+    values: { licensePrefix: BRAND.licensePrefix },
   });
   const subject = i18n._({
     id: "site.email.proLicense.subject",
-    message: "Votre licence RDM Studio Pro est activée — clé Ed25519 incluse",
+    message: "Votre licence {brandName} Pro est activée — clé Ed25519 incluse",
+    values: { brandName: BRAND.name },
   });
 
   const steps = [
@@ -32,7 +39,8 @@ export function ProLicenseEmail({ locale, licenseKey, customerPortalUrl }: ProLi
       num: "01",
       label: i18n._({
         id: "site.email.proLicense.step1",
-        message: "Ouvrez RDM Studio, lancez Ctrl+K / Cmd+K et ouvrez « Edition & branding »",
+        message: "Ouvrez {brandName}, lancez Ctrl+K / Cmd+K et ouvrez « Edition & branding »",
+        values: { brandName: BRAND.name },
       }),
     },
     {
@@ -46,7 +54,8 @@ export function ProLicenseEmail({ locale, licenseKey, customerPortalUrl }: ProLi
       num: "03",
       label: i18n._({
         id: "site.email.proLicense.step3",
-        message: "(Optionnel) Importez votre logo SVG/PNG pour le Firm Branding sur toutes les notes de calcul",
+        message:
+          "(Optionnel) Importez votre logo SVG/PNG pour le Firm Branding sur toutes les notes de calcul",
       }),
     },
   ];
@@ -66,13 +75,19 @@ export function ProLicenseEmail({ locale, licenseKey, customerPortalUrl }: ProLi
       </EmailBodyText>
 
       <EmailKeyBox
-        label={i18n._({ id: "site.email.proLicense.licenseLabel", message: "Clé de licence signée (copier-coller)" })}
+        label={i18n._({
+          id: "site.email.proLicense.licenseLabel",
+          message: "Clé de licence signée (copier-coller)",
+        })}
         value={licenseKey}
         icon={<EmailEngineeringIcon glyph="support-fixed" />}
       />
 
       <EmailSectionHeading>
-        {i18n._({ id: "site.email.proLicense.activationTitle", message: "Activation en 3 étapes (100 % offline)" })}
+        {i18n._({
+          id: "site.email.proLicense.activationTitle",
+          message: "Activation en 3 étapes (100 % offline)",
+        })}
       </EmailSectionHeading>
 
       {steps.map((s, idx) => (
@@ -96,7 +111,11 @@ export function ProLicenseEmail({ locale, licenseKey, customerPortalUrl }: ProLi
         })}
       </EmailBodyText>
       <EmailBodyText strong marginBottom={0}>
-        {i18n._({ id: "site.email.proLicense.signature", message: "— L'équipe RDM Studio" })}
+        {i18n._({
+          id: "site.email.proLicense.signature",
+          message: "— L'équipe {brandName}",
+          values: { brandName: BRAND.name },
+        })}
       </EmailBodyText>
     </EmailLayout>
   );
@@ -104,7 +123,7 @@ export function ProLicenseEmail({ locale, licenseKey, customerPortalUrl }: ProLi
 
 ProLicenseEmail.PreviewProps = {
   locale: "fr",
-  licenseKey: "RDM-PRO|ingenieur@bet-structure.fr|cus_Q9x8K2|sub_1P9xLm|1732986000.MEUCIQDx9...",
+  licenseKey: `${BRAND.licensePrefix.replace(/-$/, "")}|ingenieur@bet-structure.fr|cus_Q9x8K2|sub_1P9xLm|1732986000.MEUCIQDx9...`,
   customerPortalUrl: `${buildSiteOrigin()}/api/billing-portal?customer=cus_Q9x8K2`,
 } satisfies ProLicenseEmailProps;
 

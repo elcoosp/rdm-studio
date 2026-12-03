@@ -5,10 +5,18 @@ import { BetSampleNoteEmail } from "@rdm-studio/emails/BetSampleNoteEmail";
 import { ProductDiscoveryEmail } from "@rdm-studio/emails/ProductDiscoveryEmail";
 import { activateSiteLocale, i18n } from "../src/i18n/i18n";
 import type { SiteLocale } from "../src/lib/i18nRoutes";
+import { BRAND, BRAND_URLS, formatFromHeader } from "@rdm-studio/ui/brand";
 
 const STARTER_BUNDLE = {
-  kit: "RDM Studio Eurocode Starter Pack v2.7.0",
-  standards: ["EN 1990", "EN 1991-1-1 / 1-3 / 1-4", "EN 1993-1-1 / 1-8", "EN 1995-1-1", "EN 1997-1", "EN 1998-1"],
+  kit: `${BRAND.name} Eurocode Starter Pack v2.7.0`,
+  standards: [
+    "EN 1990",
+    "EN 1991-1-1 / 1-3 / 1-4",
+    "EN 1993-1-1 / 1-8",
+    "EN 1995-1-1",
+    "EN 1997-1",
+    "EN 1998-1",
+  ],
   templates: [
     {
       slug: "portal-frame",
@@ -135,7 +143,9 @@ const STARTER_BUNDLE = {
           ],
           beams: [{ id: 1, n1: 1, n2: 2, section_id: "HEA 200", material_id: "S355JR" }],
           supports: [{ node_id: 1, ux: true, uy: true, uz: true, rx: true, ry: true, rz: true }],
-          loads: [{ kind: "Nodal", node_id: 2, case: "Q", fx: 0, fy: 0, fz: -18000, mx: 0, my: 0, mz: 0 }],
+          loads: [
+            { kind: "Nodal", node_id: 2, case: "Q", fx: 0, fy: 0, fz: -18000, mx: 0, my: 0, mz: 0 },
+          ],
           self_weight_enabled: true,
           national_annex: "FR",
         },
@@ -162,7 +172,19 @@ const STARTER_BUNDLE = {
             { node_id: 1, ux: true, uy: true, uz: true, rx: true, ry: false, rz: true },
             { node_id: 3, ux: false, uy: true, uz: true, rx: true, ry: false, rz: true },
           ],
-          loads: [{ kind: "Nodal", node_id: 2, case: "Q", fx: 0, fy: 23500, fz: -76500, mx: 0, my: 0, mz: 0 }],
+          loads: [
+            {
+              kind: "Nodal",
+              node_id: 2,
+              case: "Q",
+              fx: 0,
+              fy: 23500,
+              fz: -76500,
+              mx: 0,
+              my: 0,
+              mz: 0,
+            },
+          ],
           self_weight_enabled: true,
           national_annex: "FR",
         },
@@ -171,7 +193,9 @@ const STARTER_BUNDLE = {
   ],
 };
 
-function validatePayload(body: unknown): { ok: true; data: LeadPayload } | { ok: false; error: string } {
+function validatePayload(
+  body: unknown,
+): { ok: true; data: LeadPayload } | { ok: false; error: string } {
   if (!body || typeof body !== "object") return { ok: false, error: "Invalid JSON body" };
   const b = body as Record<string, unknown>;
   const email = typeof b.email === "string" ? b.email.trim() : "";
@@ -183,9 +207,16 @@ function validatePayload(body: unknown): { ok: true; data: LeadPayload } | { ok:
   const referrer = typeof b.referrer === "string" ? b.referrer : "";
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Invalid email" };
-  if (!["steel_ec3", "timber_ec5", "seismic_ec8", "shells_fem"].includes(role)) return { ok: false, error: "Invalid role" };
-  if (!["bet", "freelance", "contractor", "student_research"].includes(orgType)) return { ok: false, error: "Invalid orgType" };
-  if (!["none", "robot", "scia", "advance_design", "rfem", "rdm6_excel", "other"].includes(currentTool)) return { ok: false, error: "Invalid currentTool" };
+  if (!["steel_ec3", "timber_ec5", "seismic_ec8", "shells_fem"].includes(role))
+    return { ok: false, error: "Invalid role" };
+  if (!["bet", "freelance", "contractor", "student_research"].includes(orgType))
+    return { ok: false, error: "Invalid orgType" };
+  if (
+    !["none", "robot", "scia", "advance_design", "rfem", "rdm6_excel", "other"].includes(
+      currentTool,
+    )
+  )
+    return { ok: false, error: "Invalid currentTool" };
   if (!["fr", "en", "de", "es"].includes(locale)) return { ok: false, error: "Invalid locale" };
 
   return {
@@ -205,17 +236,17 @@ type LeadPayload = {
 };
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "RDM Studio <onboarding@rdm-studio.app>";
+const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || formatFromHeader();
 const RESEND_AUDIENCE_ID = process.env.RESEND_AUDIENCE_ID;
 const FOUNDER_NOTIFY_EMAIL = process.env.FOUNDER_NOTIFY_EMAIL;
 
 function studioTemplateHref(template: string, lang: SiteLocale): string {
-  const base = process.env.PUBLIC_APP_URL || "https://rdm-studio-app.vercel.app";
+  const base = process.env.PUBLIC_APP_URL || BRAND_URLS.app;
   return `${base}/geometry?template=${template}&lang=${lang}`;
 }
 
 function brandingHref(lang: SiteLocale): string {
-  const base = process.env.PUBLIC_APP_URL || "https://rdm-studio-app.vercel.app";
+  const base = process.env.PUBLIC_APP_URL || BRAND_URLS.app;
   return `${base}/settings/branding?lang=${lang}`;
 }
 
@@ -255,26 +286,37 @@ export const POST: APIRoute = async ({ request }) => {
     } catch {
       // Contact may already exist — try update
       if (RESEND_AUDIENCE_ID) {
-        await resend.contacts.update({
-          email,
-          audienceId: RESEND_AUDIENCE_ID,
-          firstName: email.split("@")[0],
-        }).catch(() => undefined);
+        await resend.contacts
+          .update({
+            email,
+            audienceId: RESEND_AUDIENCE_ID,
+            firstName: email.split("@")[0],
+          })
+          .catch(() => undefined);
       }
     }
 
     const starterEmailHtml = await import("react-email").then(({ render }) =>
-      render(StarterKitEmail({ locale, role, studioTemplateUrl: studioTemplateHref(templateHint(role), locale) }))
+      render(
+        StarterKitEmail({
+          locale,
+          role,
+          studioTemplateUrl: studioTemplateHref(templateHint(role), locale),
+        }),
+      ),
     );
 
     await resend.emails.send({
       from: RESEND_FROM_EMAIL,
       to: email,
-      subject: i18n._({ id: "site.email.starterKit.subject", message: "Kit Eurocodes débloqué : aide-mémoire + 5 modèles .rdm" }),
+      subject: i18n._({
+        id: "site.email.starterKit.subject",
+        message: "Kit Eurocodes débloqué : aide-mémoire + 5 modèles .rdm",
+      }),
       html: starterEmailHtml,
       attachments: [
         {
-          filename: "rdm-studio-eurocode-starter-kit.json",
+          filename: `${BRAND.slug}-eurocode-starter-kit.json`,
           content: Buffer.from(JSON.stringify(STARTER_BUNDLE, null, 2)),
         },
       ],
@@ -287,13 +329,16 @@ export const POST: APIRoute = async ({ request }) => {
     const j7 = new Date(Date.now() + 7 * 86400_000).toISOString();
 
     const betSampleHtml = await import("react-email").then(({ render }) =>
-      render(BetSampleNoteEmail({ locale, brandingUrl: brandingHref(locale) }))
+      render(BetSampleNoteEmail({ locale, brandingUrl: brandingHref(locale) })),
     );
 
     await resend.emails.send({
       from: RESEND_FROM_EMAIL,
       to: email,
-      subject: i18n._({ id: "site.email.betSample.subject", message: "Note de calcul prête pour contrôleur (Socotec / Apave) — démo branding BET" }),
+      subject: i18n._({
+        id: "site.email.betSample.subject",
+        message: "Note de calcul prête pour contrôleur (Socotec / Apave) — démo branding BET",
+      }),
       html: betSampleHtml,
       scheduledAt: j3,
       headers: {
@@ -302,16 +347,21 @@ export const POST: APIRoute = async ({ request }) => {
     });
 
     const productDiscoveryHtml = await import("react-email").then(({ render }) =>
-      render(ProductDiscoveryEmail({ locale, replyTo: FOUNDER_NOTIFY_EMAIL || "founder@rdm-studio.app" }))
+      render(
+        ProductDiscoveryEmail({ locale, replyTo: FOUNDER_NOTIFY_EMAIL || BRAND.founderEmail }),
+      ),
     );
 
     await resend.emails.send({
       from: RESEND_FROM_EMAIL,
       to: email,
-      subject: i18n._({ id: "site.email.productDiscovery.subject", message: "Une question rapide sur votre quotidien d'ingénieur structure" }),
+      subject: i18n._({
+        id: "site.email.productDiscovery.subject",
+        message: "Une question rapide sur votre quotidien d'ingénieur structure",
+      }),
       html: productDiscoveryHtml,
       scheduledAt: j7,
-      replyTo: FOUNDER_NOTIFY_EMAIL || "founder@rdm-studio.app",
+      replyTo: FOUNDER_NOTIFY_EMAIL || BRAND.founderEmail,
       headers: {
         "X-Entity-Ref-ID": `lead-j7-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
       },
@@ -335,7 +385,7 @@ export const POST: APIRoute = async ({ request }) => {
       await resend.emails.send({
         from: RESEND_FROM_EMAIL,
         to: FOUNDER_NOTIFY_EMAIL,
-        subject: `[RDM Studio] Lead qualifié — ${orgType} (${role})`,
+        subject: `[${BRAND.name}] Lead qualifié — ${orgType} (${role})`,
         html: alertHtml,
       });
     }

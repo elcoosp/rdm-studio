@@ -27,9 +27,9 @@ export interface EntitlementResult {
 export function useEntitlement(feature: FeatureId): EntitlementResult {
   const tier = useLicenseStore((s) => s.tier);
   const claims = useLicenseStore((s) => s.claims);
-  const extraFeatures = useLicenseStore((s) => s.extraFeatures);
   const nowSeconds = Math.floor(Date.now() / 1000);
   const grace = licenseGraceState(claims, nowSeconds);
+  const extraFeatures = claims ? claims.extraFeatures : [];
   const allowed =
     grace.active && (planIncludesFeature(tier, feature) || extraFeatures.includes(feature));
   const requiredPlan = minRequiredPlan(feature);
@@ -65,9 +65,9 @@ export function entitlementsFor(
 ): EntitlementResult {
   const state = useLicenseStore.getState();
   const grace = licenseGraceState(state.claims, nowSeconds);
+  const extraFeatures = state.claims ? state.claims.extraFeatures : [];
   const allowed =
-    grace.active &&
-    (planIncludesFeature(state.tier, feature) || state.extraFeatures.includes(feature));
+    grace.active && (planIncludesFeature(state.tier, feature) || extraFeatures.includes(feature));
   const entry = catalogEntry(feature);
   return {
     allowed,

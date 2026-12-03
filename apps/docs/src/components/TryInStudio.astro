@@ -23,7 +23,7 @@ interface Props {
 
 const { template, step, label, class: className } = Astro.props;
 
-const appUrl = import.meta.env.PUBLIC_APP_URL ?? 'https://rdm-studio-app.vercel.app';
+const appUrl = import.meta.env.PUBLIC_APP_URL ?? `https://${brand.slug}-app.vercel.app`;
 const currentLocale = Astro.currentLocale === 'fr' ? 'fr' : 'en';
 const targetStep = step ?? 'geometry';
 const href = `${appUrl}/${targetStep}?template=${template}&lang=${currentLocale}`;

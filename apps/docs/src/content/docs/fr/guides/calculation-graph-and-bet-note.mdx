@@ -3,9 +3,13 @@ title: Graphe de calcul et note de calcul BET
 description: Tracer chaque nombre, explorer la chaîne « Pourquoi ? », exporter des notes BET (.docx / PDF/A) avec visa vérificateur Ed25519.
 ---
 
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
 # Graphe de calcul et note de calcul BET (v3.1)
 
-Chaque nombre affiché par RDM Studio — un taux de travail η, une réaction d'appui, une masse d'acier — se résout vers un nœud d'un **graphe de calcul déterministe**. Cette page documente le modèle de graphe, l'explorateur « Pourquoi ? », l'atelier *note de calcul* BET, les indices de révision et la vérification du visa Ed25519.
+Chaque nombre affiché par {brand.name} — un taux de travail η, une réaction d'appui, une masse d'acier — se résout vers un nœud d'un **graphe de calcul déterministe**. Cette page documente le modèle de graphe, l'explorateur « Pourquoi ? », l'atelier _note de calcul_ BET, les indices de révision et la vérification du visa Ed25519.
 
 ## Le graphe de calcul (traçabilité G9)
 
@@ -21,20 +25,22 @@ Sur la page **Résultats** (rail de diagnostic EC3) et la page **Rapport** (tabl
 2. la **formule** en MathML (KaTeX) avec les valeurs substituées,
 3. chaque **donnée d'entrée** et **grandeur** intermédiaire avec son unité,
 4. la référence de **clause** avec son pack source et sa version,
-5. un badge **brouillon** quand le pack source est marqué *brouillon*.
+5. un badge **brouillon** quand le pack source est marqué _brouillon_.
 
-<kbd>Échap</kbd> ferme le tiroir. Le graphe vient du moteur (`trace_member_graph` pour un membre, `trace_graph_json` pour le graphe fusionné de la note) — l'interface ne recalcule jamais la physique.
+<kbd>Échap</kbd> ferme le tiroir. Le graphe vient du moteur (`trace_member_graph` pour un membre,
+`trace_graph_json` pour le graphe fusionné de la note) — l'interface ne recalcule jamais la
+physique.
 
 ## L'atelier note de calcul BET (étape 5)
 
-Le rail du rapport héberge le panneau *Note de calcul BET* avec quatre onglets :
+Le rail du rapport héberge le panneau _Note de calcul BET_ avec quatre onglets :
 
-| Onglet | Contenu |
-| --- | --- |
-| **Cartouche** | Projet, MOA, MOE, BET, rédacteur, vérificateur, indice, date d'édition, référence, adresse. Les champs vides se pré-remplissent depuis le profil/licence local (hors-ligne, zéro cloud). |
-| **Chapitres** | Le registre BET français de 13 chapitres (généralités → normes → matériaux → description → actions → combinaisons → modèle → résultats → vérifications ELU/ELS → assemblages → fondations → conclusions → annexe trace) avec réordonnancement clavier/glisser, formats d'impression par chapitre (A4/A3, portrait/paysage — résolus par le moteur), quatre métiers de départ (*charpente*, *levage*, *naval*, *génie civil*), le contrôle synthèse/complète de l'annexe trace et les blocs de texte libre marqués. |
-| **Révisions** | Figer les indices (A, B, C… — chaque indice fige l'empreinte SHA-256 canonique du modèle) et comparer deux indices : le moteur liste les données modifiées, les évolutions de η au-delà de 1 %, la masse et les réactions dans le *tableau des évolutions* automatique. |
-| **Export & visa** | Le garde G9, le téléchargement `.docx` natif (styles, champ TOC, pied de page x/y avec empreinte du modèle, équations OMML, tableaux à en-tête répété) et PDF/A-2b, la signature du visa vérificateur Ed25519 sur les octets rendus exacts, et le contrôle **Vérifier la note** par glisser-déposer. |
+| Onglet            | Contenu                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Cartouche**     | Projet, MOA, MOE, BET, rédacteur, vérificateur, indice, date d'édition, référence, adresse. Les champs vides se pré-remplissent depuis le profil/licence local (hors-ligne, zéro cloud).                                                                                                                                                                                                                                                                                                                           |
+| **Chapitres**     | Le registre BET français de 13 chapitres (généralités → normes → matériaux → description → actions → combinaisons → modèle → résultats → vérifications ELU/ELS → assemblages → fondations → conclusions → annexe trace) avec réordonnancement clavier/glisser, formats d'impression par chapitre (A4/A3, portrait/paysage — résolus par le moteur), quatre métiers de départ (_charpente_, _levage_, _naval_, _génie civil_), le contrôle synthèse/complète de l'annexe trace et les blocs de texte libre marqués. |
+| **Révisions**     | Figer les indices (A, B, C… — chaque indice fige l'empreinte SHA-256 canonique du modèle) et comparer deux indices : le moteur liste les données modifiées, les évolutions de η au-delà de 1 %, la masse et les réactions dans le _tableau des évolutions_ automatique.                                                                                                                                                                                                                                            |
+| **Export & visa** | Le garde G9, le téléchargement `.docx` natif (styles, champ TOC, pied de page x/y avec empreinte du modèle, équations OMML, tableaux à en-tête répété) et PDF/A-2b, la signature du visa vérificateur Ed25519 sur les octets rendus exacts, et le contrôle **Vérifier la note** par glisser-déposer.                                                                                                                                                                                                               |
 
 ## Indices de révision et diff
 
@@ -44,7 +50,7 @@ Le bouton **Figer l'indice** photographie le modèle courant (données scalaires
 
 Le visa vérificateur est une signature Ed25519 locale portant l'identité de la note — référence, indice, empreinte du modèle et SHA-256 des octets rendus — dérivée d'une graine de 32 octets générée par le crypto du navigateur. La zone **Vérifier la note** recalcule l'empreinte du document contre le projet ouvert et re-vérifie la signature :
 
-- une note intacte et correspondante affiche *Note vérifiée* ;
+- une note intacte et correspondante affiche _Note vérifiée_ ;
 - un octet modifié (toute retouche post-signature) affiche **VISA INVALIDE** et une empreinte différente.
 
 Tout s'exécute localement dans le navigateur (ou le shell desktop via les commandes `note_*` identiques) — aucune note, clé ou modèle ne quitte la machine.

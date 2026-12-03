@@ -5,15 +5,12 @@ sidebar:
   order: 5
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import DocMedia from "../../../components/DocMedia.astro";
 
 The Eurocode 3 verification chain turns solver forces into a compliance decision per
 member, per combination. Every number links to its clause through CalcTrace.
 
-<DocMedia
-  id="ec3-calctrace"
-  type="screenshot"
-/>
+<DocMedia id="ec3-calctrace" type="screenshot" />
 
 ## Section classification
 
@@ -44,10 +41,7 @@ The verification keeps the governing equation, and CalcTrace unfolds every facto
 Cmy,C0 equivalent moment factors, the ψ coefficients of the moment diagrams, and the
 kyy/kyz values from Annex B Tables B.1–B.3.
 
-<DocMedia
-  id="ec3-ltb-chi"
-  type="screenshot"
-/>
+<DocMedia id="ec3-ltb-chi" type="screenshot" />
 
 ## Lateral-torsional buckling χLT
 
@@ -79,10 +73,7 @@ and plots mass against utilization. The Pareto front highlights non-dominated
 candidates; picking one applies the swap with an instant What-If diff toast —
 `Masse : +8,3 kg · Taux EC3 : 124,8 % → 68,4 %` — and a 5-second `Annuler (⌘Z)`.
 
-<DocMedia
-  id="cad-optimizer-pareto"
-  type="screenshot"
-/>
+<DocMedia id="cad-optimizer-pareto" type="screenshot" />
 
 ## Next steps
 

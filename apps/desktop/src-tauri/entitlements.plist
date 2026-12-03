@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  entitlements.plist — Apple Hardened Runtime entitlements for the desktop
+  shell (Commercial Desktop Release Readiness milestone, AGENTS.md §4B.4).
+
+  Signed with a Developer ID Application certificate + notarized via
+  `xcrun notarytool` on a `macos-latest` CI runner (the codesign/notarytool
+  boundary is documented in STATUS.md). The entitlement set is the minimum
+  that lets the embedded WebKit view run the WASM engine while keeping the
+  Hardened Runtime on — every capability the air-gapped BET workstation
+  does not strictly need is omitted.
+
+  - `allow-jit` + `allow-unsigned-executable-memory`: the WebKit view
+    compiles the WASM engine to native code; both are required for the
+    JIT to function under Hardened Runtime.
+  - `network.client`: scoped strictly to optional update-check egress
+    (the default is OFF per M18.24; the entitlement only *permits* the
+    check, it does not enable it — `DesktopSettings.updates_enabled`
+    gates the actual `tauri-plugin-updater` initialization).
+  - `disable-library-validation`: NOT granted — third-party dylibs must
+    be ad-hoc re-signed or ship as code-signed bundles (defense in depth
+    against dylib hijacking).
+  - `allow-dyld-environment-variables`: NOT granted — no `DYLD_*`
+    injection surface on a shipped build.
+-->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <key>com.apple.security.network.client</key>
+  <true/>
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <false/>
+  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+  <false/>
+</dict>
+</plist>

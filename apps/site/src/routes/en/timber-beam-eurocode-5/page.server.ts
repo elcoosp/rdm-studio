@@ -5,6 +5,7 @@
 import { defineLoad, defineMeta } from "@oxide-fw/core/shared";
 import { SITE_URL } from "../../../lib/env";
 import { buildHeadTags } from "../../../lib/meta";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 const FAQ_EN = [
   {
@@ -36,7 +37,7 @@ export const meta = defineMeta(() => {
   const appLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "RDM Studio — timber beam calculation to Eurocode 5",
+    name: `${BRAND.name} — timber beam calculation to Eurocode 5`,
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/en/timber-beam-eurocode-5`,
@@ -45,7 +46,7 @@ export const meta = defineMeta(() => {
       "Check of a GL24h glulam beam per EN 1995-1-1: fm,d with kmod/γM, shear fv,d, instantaneous winst and final ufin deflections with kdef — local-first multi-material calculation.",
   };
   return buildHeadTags({
-    title: "Timber beam calculation to Eurocode 5 (GL24h, kmod, deflection) — RDM Studio",
+    title: `Timber beam calculation to Eurocode 5 (GL24h, kmod, deflection) — ${BRAND.name}`,
     description:
       "EN 1995-1-1 method for a glulam beam: fm,d = kmod·fm,k/γM, shear, instantaneous and final deflection with creep kdef — worked example, 160×320 mm beam over 6 m.",
     canonicalPath: "/en/timber-beam-eurocode-5",

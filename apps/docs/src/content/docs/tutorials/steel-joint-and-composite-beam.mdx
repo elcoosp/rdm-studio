@@ -3,10 +3,14 @@ title: "Steel joints & composite beams"
 description: "EN 1993-1-8 bolted and welded steel joints (Sj,ini) and EN 1994-1-1 composite steel-concrete beams (Steiner & PNA)."
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
-import TryInStudio from '../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
 
-This tutorial walks the two "member-to-member" design loops of RDM Studio: the **EN 1993-1-8 bolted end-plate joint** checked with the full CalcTrace clause tree, and a **custom composite cross-section** whose exact properties come from the WASM engine (Huygens–Steiner centroid, plastic neutral axis, EN 1993-1-1 Table 5.2 classification).
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
+import TryInStudio from "../../../components/TryInStudio.astro";
+
+This tutorial walks the two "member-to-member" design loops of {brand.name}: the **EN 1993-1-8 bolted end-plate joint** checked with the full CalcTrace clause tree, and a **custom composite cross-section** whose exact properties come from the WASM engine (Huygens–Steiner centroid, plastic neutral axis, EN 1993-1-1 Table 5.2 classification).
 
 <DocMedia id="composite-section-studio-flow" type="video" />
 
@@ -19,6 +23,7 @@ This tutorial walks the two "member-to-member" design loops of RDM Studio: the *
    $`F_{v,Rd} = n \cdot 0.6\,A\,f_{ub} / \gamma_{M2}`$
 
    per EN 1993-1-8 §3.6 (Table 3.4, `γ_M2 = 1.25`), while the **fillet weld** throat check uses `F_{w,Rd} = f_u / (\sqrt{3}\,\beta_w\,\gamma_{M2}) \cdot a \cdot L`.
+
 4. Unfold the **CalcTrace** rows to read every substituted value — the trace is the same `CalcTraceNode` tree the desktop shell and the `.docx` report embed, so a check verified here is reproducible in the exported note.
 
 <DocMedia id="connection-check-flow" type="video" />
@@ -32,12 +37,12 @@ The component method builds the initial stiffness `S_{j,ini} = E \cdot z^2 / \su
 1. Open **Studio sections composées** (`open-composite-section-studio`) on any selected beam.
 2. Start from the `PRS 300` preset, then edit or add welded plates, rolled profiles and CHS/RHS tubes. Every edit re-runs the exact engine:
 
-   | Quantity | Engine computation |
-   | --- | --- |
-   | Centroid `(y_G, z_G)` | Huygens–Steiner over the element list, welded overlap-safe |
-   | `Iy, Iz, Iyz` | Parallel-axis sum in the principal frame, angle `α` reported |
-   | Plastic neutral axis | Bisection on `Σ A·f_y` equilibrium → `W_pl,y` |
-   | Class 1–4 | EN 1993-1-1 Table 5.2 c/t ratios, bending **and** compression |
+   | Quantity              | Engine computation                                            |
+   | --------------------- | ------------------------------------------------------------- |
+   | Centroid `(y_G, z_G)` | Huygens–Steiner over the element list, welded overlap-safe    |
+   | `Iy, Iz, Iyz`         | Parallel-axis sum in the principal frame, angle `α` reported  |
+   | Plastic neutral axis  | Bisection on `Σ A·f_y` equilibrium → `W_pl,y`                 |
+   | Class 1–4             | EN 1993-1-1 Table 5.2 c/t ratios, bending **and** compression |
 
 3. The telemetry card shows `A`, `m` (linear mass), `Iy/Iz/It/Iw`, `Wel,y/Wpl,y`, `Av,y/Av,z` and both class badges — these are the values the solver uses when you click **Appliquer** (the beam re-solves natively with the exact composite properties, not an equivalent IPE).
 

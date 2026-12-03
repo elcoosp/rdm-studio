@@ -1,13 +1,17 @@
 ---
-title: Documentation RDM Studio
-description: "Documentation officielle de RDM Studio — l'atelier local-first de calcul de structures 3D aux Eurocodes (tutoriels, guides, référence)."
+title: Documentation
+description: "Documentation officielle de l'atelier — l'atelier local-first de calcul de structures 3D aux Eurocodes (tutoriels, guides, référence)."
 template: splash
 ---
 
-import { DiataxisGrid } from '@elcoosp/docs-toolkit/components';
-import DocMedia from '../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
 
-RDM Studio est un **atelier local-first de calcul de structures 3D aux Eurocodes** : un
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import { DiataxisGrid } from "@elcoosp/docs-toolkit/components";
+import DocMedia from "../../../components/DocMedia.astro";
+
+{brand.name} est un **atelier local-first de calcul de structures 3D aux Eurocodes** : un
 solveur de poutres Timoshenko en Rust compilé en WebAssembly, une CAO 3D interactive
 et des vérifications normatives de l'EN 1990 à l'EN 1999 — tout s'exécute dans votre
 onglet avec **zéro octet envoyé à un serveur**. Cette documentation suit le cadre
@@ -17,10 +21,7 @@ onglet avec **zéro octet envoyé à un serveur**. Cette documentation suit le c
 
 <DiataxisGrid />
 
-<DocMedia
-  id="getting-started-workspace"
-  type="screenshot"
-/>
+<DocMedia id="getting-started-workspace" type="screenshot" />
 
 ## Par où commencer
 
@@ -36,14 +37,11 @@ L'atelier s'organise autour d'un flux de travail unique en cinq étapes :
 dont il relève, et la palette `⌘K` permet de rejoindre n'importe quelle étape depuis
 n'importe où.
 
-<DocMedia
-  id="getting-started-solve"
-  type="gif"
-/>
+<DocMedia id="getting-started-solve" type="gif" />
 
 ## Éditions et licences
 
-RDM Studio est **100 % gratuit & open-source**. Le solveur 3D poutres Timoshenko
+{brand.name} est **100 % gratuit & open-source**. Le solveur 3D poutres Timoshenko
 complet, toutes les vérifications Eurocodes (EN 1990–1999), les 14 modèles de démarrage
 rapide et tous les formats d'export (PDF A4 vectoriel, `.docx` structuré, IFC4, SAF,
 OpenSees TCL, glTF, `.rdm`, CSV) sont accessibles à tous — aucun compte, aucune limite,

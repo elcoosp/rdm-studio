@@ -66,6 +66,12 @@ si_newtype!(
     /// Mass density in `kg/m^3`.
     Density
 );
+si_newtype!(
+    /// Ratio, factor, or angle in degrees — the only quantity carried bare at
+    /// a public boundary (AGENTS.md R6: dimensional quantities are typed,
+    /// dimensionless coefficients may be too).
+    Dimensionless
+);
 
 impl Mul<Length> for Length {
     type Output = Area;
@@ -97,6 +103,12 @@ impl Mul<Length> for Force {
         Moment(self.0 * r.0)
     }
 }
+impl Div<Length> for Moment {
+    type Output = Force;
+    fn div(self, r: Length) -> Force {
+        Force(self.0 / r.0)
+    }
+}
 impl Div<Area> for Force {
     type Output = Stress;
     fn div(self, r: Area) -> Stress {
@@ -119,6 +131,20 @@ impl Div<SectionModulus> for Moment {
     type Output = Stress;
     fn div(self, r: SectionModulus) -> Stress {
         Stress(self.0 / r.0)
+    }
+}
+impl Div<Length> for SecondMoment {
+    type Output = SectionModulus;
+    /// Elastic modulus `W = I / c` (`m^4 / m = m^3`).
+    fn div(self, r: Length) -> SectionModulus {
+        SectionModulus(self.0 / r.0)
+    }
+}
+impl Mul<SecondMoment> for Stress {
+    type Output = Moment;
+    /// `N/m^2 * m^4 = N*m` (stress times second moment).
+    fn mul(self, r: SecondMoment) -> Moment {
+        Moment(self.0 * r.0)
     }
 }
 
@@ -146,5 +172,28 @@ mod tests {
             serde_json::from_str::<Length>(&json).expect("deserialize"),
             h
         );
+    }
+
+    /// Boundary adapters (AGENTS.md R6): lever arm, elastic modulus and
+    /// stress-times-second-moment algebra plus the Dimensionless carrier.
+    #[test]
+    fn dimensionless_and_boundary_adapters() {
+        // Moment / lever arm = Force.
+        let m = Moment::new(3_000.0);
+        let arm = Length::new(2.0);
+        let f: Force = m / arm;
+        assert!((f.get() - 1_500.0).abs() < 1e-12);
+        // W = I / c.
+        let i = SecondMoment::new(1.943e-5);
+        let w: SectionModulus = i / Length::new(0.1);
+        assert!((w.get() - 1.943e-4).abs() < 1e-15);
+        // Stress * I = Moment.
+        let sigma = Stress::new(100.0e6);
+        let m2: Moment = sigma * i;
+        assert!((m2.get() - 100.0e6 * 1.943e-5).abs() < 1e-9);
+        // Dimensionless carries factors/angles transparently (serde f64).
+        let psi = Dimensionless::new(0.75);
+        assert_eq!(serde_json::to_string(&psi).expect("serialize"), "0.75");
+        assert_eq!(Dimensionless::default().get(), 0.0_f64);
     }
 }

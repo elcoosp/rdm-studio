@@ -104,6 +104,12 @@ impl Combination {
 /// Every variable case takes one turn as the leading action; the remaining
 /// variable cases enter with their `psi0` factor. With a single variable
 /// case this yields exactly `1.35G + 1.50Q` (ULS) and `G + Q` (SLS).
+#[rdm_norm_macros::verified(
+    clause = "EN1990:6.10-v1",
+    oracle = "EN 1990:2002 §6.4.3.3 Eq. (6.10) ULS 1.35G + 1.50Q_lead + 1.5 psi0 Q_j and SLS characteristic (6.14b) G + Q_lead + psi0 Q_j with Annex A1 Table A1.1 psi0",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn build_combinations(present: &[LoadCase], factors: &Factors) -> Vec<Combination> {
     let variables: Vec<LoadCase> = present
         .iter()
@@ -157,6 +163,12 @@ pub fn build_combinations(present: &[LoadCase], factors: &Factors) -> Vec<Combin
 
 impl PsiFactors {
     /// `psi0` of one variable case.
+    #[rdm_norm_macros::verified(
+        clause = "EN1990:A1.1-psi0-of",
+        oracle = "EN 1990:2002 Annex A1 Table A1.1 psi0 recommended values (imposed 0.7, wind 0.6, snow 0.5)",
+        by = "audit",
+        on = "2026-12-03"
+    )]
     pub fn of(self, case: LoadCase) -> f64 {
         match case {
             LoadCase::Variable => self.q,
@@ -177,6 +189,12 @@ pub type CombinationRecipe = (String, String, Vec<(String, f64)>);
 /// of schema v2: ULS `6.10` (or the `6.10a` + `6.10b` pair), SLS
 /// characteristic (6.14b), frequent (6.15b) and quasi-permanent (6.16b).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1990:6.10-v2",
+    oracle = "EN 1990:2002 §6.4.3.3 Eqs. (6.10)/(6.10a)/(6.10b) with xi = 0.85 and the SLS characteristic (6.14b), frequent (6.15b) and quasi-permanent (6.16b) combinations with Annex A1 Table A1.1 psi values",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn build_combinations_v2(
     cases: &[rdm_model::LoadCaseDef],
     method: rdm_model::CombinationMethod,
@@ -287,6 +305,12 @@ pub fn build_combinations_v2(
 /// Continuous-beam pattern live-load placement (v1.7.0): all-loaded
 /// baseline plus the two alternating checkerboards.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1990:AB.2-patterns",
+    oracle = "EN 1990:2002 Annex AB.2(1)B pattern load arrangements (all spans, alternating checkerboards, adjacent pairs)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn pattern_live_loads(n_spans: usize) -> Vec<Vec<f64>> {
     let mut patterns = Vec::new();
     if n_spans == 0 {
@@ -551,6 +575,12 @@ impl GeoDa1Combination {
 ///
 /// Never.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1990:6.4.5.2-DA1",
+    oracle = "EN 1990:2002 §6.4.5.2 + EN 1997-1:2005 Annex A Design Approach 1 (A1+M1+R1 / A2+M2+R1) with the French NA NF EN 1997-1 / NF P 94-261 factor values",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn geo_da1_combinations(
     annex: GeoNationalAnnex,
     g_sup: f64,

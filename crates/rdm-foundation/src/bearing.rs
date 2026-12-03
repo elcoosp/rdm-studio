@@ -47,6 +47,12 @@ pub struct BearingFactors {
 /// # Errors
 ///
 /// [`DesignError::InvalidGeometry`] for negative or non-finite `phi'`.
+#[rdm_norm_macros::verified(
+    clause = "EN1997-1:D.4",
+    oracle = "EN 1997-1:2005 Annex D.4 (D.4-D.7) Nq = exp(pi tan phi') tan^2(45 + phi'/2), Nc = (Nq-1) cot phi', Ngamma = 2 (Nq-1) tan phi'; phi' = 25 -> Nq 10.662142, Nc 20.720531, Ngamma 9.011062 (local reference scripts/refs/en1997 p.157)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn bearing_factors(phi_prime_deg: f64) -> Result<BearingFactors, DesignError> {
     if !phi_prime_deg.is_finite() || phi_prime_deg < 0.0 {
         return Err(DesignError::InvalidGeometry {
@@ -83,6 +89,12 @@ pub struct DrainedShapeFactors {
 /// Shape factors per the Annex D table; `B'` is normalised to the smaller
 /// effective dimension and the `0.5 gamma' B'` term always uses it.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1997-1:D.8",
+    oracle = "EN 1997-1:2005 Annex D shape-factor table: sq = 1 + (B'/L') sin phi', sgamma = 1 - 0.3 B'/L' (MATH-07), sc = (sq Nq - 1)/(Nq - 1)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn drained_shape_factors(
     b_prime_m: f64,
     l_prime_m: f64,
@@ -110,6 +122,12 @@ pub fn drained_shape_factors(
 /// Vesic exponent `m = mB cos^2(theta) + mL sin^2(theta)` with `theta` the
 /// angle between `H` and the `B'` direction.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1997-1:D.5-m",
+    oracle = "EN 1997-1:2005 Annex D Vesic exponent m = mB cos^2(theta) + mL sin^2(theta) with mB = (2 + B'/L')/(1 + B'/L')",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn inclination_exponent_m(b_prime_m: f64, l_prime_m: f64, theta_rad: f64) -> f64 {
     let ratio = b_prime_m / l_prime_m;
     let m_b = (2.0 + ratio) / (1.0 + ratio);
@@ -183,6 +201,12 @@ pub struct DrainedBearing {
 /// [`DesignError::InvalidGeometry`] on non-positive dimensions or densities,
 /// [`DesignError::NoBearingCapacity`] when the inclination bracket
 /// `V + A' c' cot phi' <= H` is exhausted (no bearing capacity).
+#[rdm_norm_macros::verified(
+    clause = "EN1997-1:D.2",
+    oracle = "EN 1997-1:2005 Annex D expression (D.2) drained bearing resistance with bq/bc/iq/ic/igamma factors; pinned by docs/fixtures/FX-EC7-BEARING.md",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn drained_bearing(input: DrainedInput) -> Result<DrainedBearing, DesignError> {
     validate_dim(input.b_prime_m, "B'")?;
     validate_dim(input.l_prime_m, "L'")?;
@@ -314,6 +338,12 @@ pub struct UndrainedBearing {
 /// [`DesignError::InvalidGeometry`] on non-positive dimensions or `cu`,
 /// [`DesignError::NoBearingCapacity`] when `H >= A' cu` (the inclination
 /// factor has no real root).
+#[rdm_norm_macros::verified(
+    clause = "EN1997-1:D.1",
+    oracle = "EN 1997-1:2005 Annex D expression (D.1) undrained (pi + 2) cu bc sc ic + q; pinned by docs/fixtures/FX-EC7-BEARING.md",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn undrained_bearing(input: UndrainedInput) -> Result<UndrainedBearing, DesignError> {
     validate_dim(input.b_prime_m, "B'")?;
     validate_dim(input.l_prime_m, "L'")?;
@@ -375,6 +405,12 @@ pub struct SlidingCheck {
 ///
 /// [`DesignError::NoBearingCapacity`] when `Rd <= 0` (no friction and no
 /// adhesion under a horizontal action).
+#[rdm_norm_macros::verified(
+    clause = "EN1997-1:6.5.3-sliding",
+    oracle = "EN 1997-1:2005 §6.5.3 Rd = Vd tan(delta) + ca A' with gamma_R;h = 1.1 (French NA)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn sliding_check(
     v_d_kn: f64,
     h_d_kn: f64,
@@ -405,6 +441,12 @@ pub fn sliding_check(
 /// <= 1 keeps the resultant inside the base footprint (indicative
 /// verification of EN 1990 §6.4.5.2 / EQU).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1990:6.4.5.2-equ-ratio",
+    oracle = "EN 1990:2002 §6.4.5.2 indicative EQU overturning utilisation 2 max(|eB|/B, |eL|/L)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn overturning_ratio(e_b_m: f64, e_l_m: f64, b_m: f64, l_m: f64) -> f64 {
     (2.0 * e_b_m.abs() / b_m).max(2.0 * e_l_m.abs() / l_m)
 }
@@ -413,6 +455,12 @@ pub fn overturning_ratio(e_b_m: f64, e_l_m: f64, b_m: f64, l_m: f64) -> f64 {
 /// indicative `e <= D/4` clause used for GEO/EQU stability of footings
 /// (EN 1990 §6.4.5.2; the middle-half limit common in national practice).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1990:6.4.5.2-ecc",
+    oracle = "EN 1990:2002 §6.4.5.2 middle-half eccentricity limit 4 max(|eB|/B, |eL|/L)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn equ_eccentricity_ratio(e_b_m: f64, e_l_m: f64, b_m: f64, l_m: f64) -> f64 {
     (4.0 * e_b_m.abs() / b_m).max(4.0 * e_l_m.abs() / l_m)
 }

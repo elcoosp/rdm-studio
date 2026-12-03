@@ -7,42 +7,6 @@
 //! uniform-moment default) and the Annex B refined form when selected.
 
 use serde::Serialize;
-// === R2 gate hardening: inline magic-float constants extracted by
-// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
-// coefficient / benchmark parameter lives here as a documented named
-// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
-// bare inline literal. ===
-
-/// Empirical coefficient / benchmark parameter (value `0.2`).
-const R2_0_2: f64 = 0.2;
-/// Empirical coefficient / benchmark parameter (value `0.3`).
-const R2_0_3: f64 = 0.3;
-/// Empirical coefficient / benchmark parameter (value `0.4`).
-const R2_0_4: f64 = 0.4;
-/// Empirical coefficient / benchmark parameter (value `0.6`).
-const R2_0_6: f64 = 0.6;
-/// Empirical coefficient / benchmark parameter (value `0.8`).
-const R2_0_8: f64 = 0.8;
-/// Empirical coefficient / benchmark parameter (value `0.9`).
-const R2_0_9: f64 = 0.9;
-/// Empirical coefficient / benchmark parameter (value `12.0`).
-const R2_12_0: f64 = 12.0;
-/// Empirical coefficient / benchmark parameter (value `1e-6`).
-const R2_1E_6: f64 = 1e-6;
-/// Empirical coefficient / benchmark parameter (value `1e-9`).
-const R2_1E_9: f64 = 1e-9;
-/// Empirical coefficient / benchmark parameter (value `1.2`).
-const R2_1_2: f64 = 1.2;
-/// Empirical coefficient / benchmark parameter (value `1.3117`).
-const R2_1_3117: f64 = 1.311_7;
-/// Empirical coefficient / benchmark parameter (value `1.4`).
-const R2_1_4: f64 = 1.4;
-/// Empirical coefficient / benchmark parameter (value `1.7711`).
-const R2_1_7711: f64 = 1.771_1;
-/// Empirical coefficient / benchmark parameter (value `2.3339`).
-const R2_2_3339: f64 = 2.333_9;
-/// Empirical coefficient / benchmark parameter (value `2.5576`).
-const R2_2_5576: f64 = 2.557_6;
 
 /// Which Annex supplies the interaction factors (v1.7.0).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -97,7 +61,7 @@ impl CalcTraceNode {
             value,
             limit,
             unit: unit.to_owned(),
-            passed: value <= limit + R2_1E_6,
+            passed: value <= limit + 1e-6,
             children: Vec::new(),
         }
     }
@@ -150,22 +114,28 @@ pub struct InteractionFactors {
 /// Annex A conservative interaction factors for doubly-symmetric rolled
 /// sections (EN 1993-1-1 Annex A Table A.1 with `Cmy = Cmz = CmLT = 0.9`).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:A.1-factors",
+    oracle = "EN 1993-1-1:2005 Annex A Table A.1 interaction factors with the conservative Cmy = Cmz = CmLT = 0.9 default; pinned by docs/fixtures/ec3/FX-EC3-ANNEX-AB.md",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn annex_a_factors(input: &InteractionInput) -> InteractionFactors {
-    let n_ratio_y = (input.n_ed.abs() / input.n_b_rd_y).clamp(0.0, R2_1_2);
-    let n_ratio_z = (input.n_ed.abs() / input.n_b_rd_z).clamp(0.0, R2_1_2);
+    let n_ratio_y = (input.n_ed.abs() / input.n_b_rd_y).clamp(0.0, 1.2);
+    let n_ratio_z = (input.n_ed.abs() / input.n_b_rd_z).clamp(0.0, 1.2);
     let lambda_y = input.lambda_bar_y_sq.max(0.0).sqrt();
     let lambda_z = input.lambda_bar_z_sq.max(0.0).sqrt();
     let cm = if input.moment_ratio_psi.is_finite() {
-        (R2_0_6 + R2_0_4 * input.moment_ratio_psi.clamp(-1.0, 1.0)).max(R2_0_4)
+        (0.6 + 0.4 * input.moment_ratio_psi.clamp(-1.0, 1.0)).max(0.4)
     } else {
-        R2_0_9
+        0.9
     };
     // MATH-18: slenderness-dependent EN 1993-1-1 interaction factors instead
     // of assuming lambda_bar >= 1.0 for stocky columns.
-    let ky_y = cm * (1.0 + (lambda_y - R2_0_2).clamp(0.0, R2_0_8) * n_ratio_y);
-    let kz_z = cm * (1.0 + (2.0 * lambda_z - R2_0_6).clamp(0.0, R2_1_4) * n_ratio_z);
-    let kz_y = R2_0_6 * ky_y;
-    let ky_z = R2_0_6 * kz_z;
+    let ky_y = cm * (1.0 + (lambda_y - 0.2).clamp(0.0, 0.8) * n_ratio_y);
+    let kz_z = cm * (1.0 + (2.0 * lambda_z - 0.6).clamp(0.0, 1.4) * n_ratio_z);
+    let kz_y = 0.6 * ky_y;
+    let ky_z = 0.6 * kz_z;
     let k_lt = cm * (1.0 + (input.lambda_bar_y_sq.min(2.0)) * n_ratio_y);
     InteractionFactors {
         ky_y,
@@ -178,23 +148,29 @@ pub fn annex_a_factors(input: &InteractionInput) -> InteractionFactors {
 
 /// Annex B interaction factors (method 2, EN 1993-1-1 Table B.1).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:B.1-factors",
+    oracle = "EN 1993-1-1:2005 Annex B Table B.1 interaction factors (MATH-18); pinned by docs/fixtures/ec3/FX-EC3-ANNEX-AB.md",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn annex_b_factors(input: &InteractionInput) -> InteractionFactors {
-    let n_ratio_y = (input.n_ed.abs() / input.n_b_rd_y).clamp(0.0, R2_1_2);
-    let n_ratio_z = (input.n_ed.abs() / input.n_b_rd_z).clamp(0.0, R2_1_2);
+    let n_ratio_y = (input.n_ed.abs() / input.n_b_rd_y).clamp(0.0, 1.2);
+    let n_ratio_z = (input.n_ed.abs() / input.n_b_rd_z).clamp(0.0, 1.2);
     let lambda_y = input.lambda_bar_y_sq.max(0.0).sqrt();
     let lambda_z = input.lambda_bar_z_sq.max(0.0).sqrt();
     let cm = if input.moment_ratio_psi.is_finite() {
-        (R2_0_6 + R2_0_4 * input.moment_ratio_psi.clamp(-1.0, 1.0)).max(R2_0_4)
+        (0.6 + 0.4 * input.moment_ratio_psi.clamp(-1.0, 1.0)).max(0.4)
     } else {
-        R2_0_9
+        0.9
     };
     // MATH-18: EN 1993-1-1 Table B.1 (Class 1/2 I-sections):
     // k_yy = C_my * (1 + min(lambda_y - 0.2, 0.8) * N_Ed / N_b,Rd,y)
     // k_zz = C_mz * (1 + min(2*lambda_z - 0.6, 1.4) * N_Ed / N_b,Rd,z)
-    let ky_y = cm * (1.0 + (lambda_y - R2_0_2).clamp(0.0, R2_0_8) * n_ratio_y);
-    let kz_z = cm * (1.0 + (2.0 * lambda_z - R2_0_6).clamp(0.0, R2_1_4) * n_ratio_z);
-    let kz_y = R2_0_6 * ky_y;
-    let ky_z = R2_0_6 * kz_z;
+    let ky_y = cm * (1.0 + (lambda_y - 0.2).clamp(0.0, 0.8) * n_ratio_y);
+    let kz_z = cm * (1.0 + (2.0 * lambda_z - 0.6).clamp(0.0, 1.4) * n_ratio_z);
+    let kz_y = 0.6 * ky_y;
+    let ky_z = 0.6 * kz_z;
     let k_lt = cm * (1.0 + input.lambda_bar_y_sq.min(2.0) * n_ratio_y);
     InteractionFactors {
         ky_y,
@@ -212,6 +188,12 @@ pub fn annex_b_factors(input: &InteractionInput) -> InteractionFactors {
 ///
 /// Never — all divisions are guarded against zero denominators.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.61",
+    oracle = "EN 1993-1-1:2005 §6.3.3 Eqs. (6.61)/(6.62) combined compression + biaxial bending",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn interaction_6_61_6_62(
     input: &InteractionInput,
     annex: InteractionAnnex,
@@ -220,11 +202,11 @@ pub fn interaction_6_61_6_62(
         InteractionAnnex::A => annex_a_factors(input),
         InteractionAnnex::B => annex_b_factors(input),
     };
-    let my_rd = input.mc_y_rd.max(R2_1E_9);
-    let mz_rd = input.mc_z_rd.max(R2_1E_9);
+    let my_rd = input.mc_y_rd.max(1e-9);
+    let mz_rd = input.mc_z_rd.max(1e-9);
     let n_ratio = input.n_ed.abs();
     // Eq. 6.61 — in-plane buckling with N + My + Mz.
-    let n61_y = n_ratio / input.n_b_rd_y.max(R2_1E_9)
+    let n61_y = n_ratio / input.n_b_rd_y.max(1e-9)
         + factors.ky_y * input.my_ed.abs() / my_rd
         + factors.ky_z * input.mz_ed.abs() / mz_rd;
     let n61 = CalcTraceNode::leaf(
@@ -240,7 +222,7 @@ pub fn interaction_6_61_6_62(
         "-",
     );
     // Eq. 6.62 — out-of-plane buckling incl. LTB.
-    let n62 = n_ratio / input.n_b_rd_z.max(R2_1E_9)
+    let n62 = n_ratio / input.n_b_rd_z.max(1e-9)
         + factors.kz_y * input.my_ed.abs() / my_rd
         + factors.kz_z * input.mz_ed.abs() / mz_rd;
     let n62_node = CalcTraceNode::leaf(
@@ -262,6 +244,12 @@ pub fn interaction_6_61_6_62(
 /// (§6.3.1.4 / `Ncr,T = (G·It + π²·EIw/L²) / (Iy + Iz)` — 1/L² branch
 /// with buckling length `Lcr`).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.3.1.4-ncrt",
+    oracle = "EN 1993-1-1:2005 §6.3.1.4 torsional buckling Ncr,T = (G It + pi^2 E Iw/Lcr^2) / (Iy + Iz)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn torsional_buckling_ncr(g_it: f64, e_iw: f64, iy_plus_iz: f64, l_cr: f64) -> f64 {
     if iy_plus_iz <= 0.0 || l_cr <= 0.0 {
         return f64::INFINITY;
@@ -273,16 +261,22 @@ pub fn torsional_buckling_ncr(g_it: f64, e_iw: f64, iy_plus_iz: f64, l_cr: f64) 
 /// `ψ = M2/M1` (§6.3.2.3 Table 6.3, uniform monopitch default):
 /// piecewise interpolation of the published values.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.3.2-c1",
+    oracle = "EN 1993-1-1:2005 §6.3.2.2 moment-gradient C1 anchors (psi = 1 -> 1.0, 0 -> 1.77, -1 -> 2.56, published Table B.3 values)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn c1_from_moment_ratio(psi: f64) -> f64 {
     let psi = psi.clamp(-1.0, 1.0);
     // Table 6.3 beam cases: ψ = 1 → 1.0; ψ = 0 → 1.7711; ψ = -1 → 2.5576
     // (monopitch r=1). Piecewise interpolation keeps all three anchors.
     let table = [
         (1.0_f64, 1.0_f64),
-        (0.5, R2_1_3117),
-        (0.0, R2_1_7711),
-        (-0.5, R2_2_3339),
-        (-1.0, R2_2_5576),
+        (0.5, 1.3117),
+        (0.0, 1.7711),
+        (-0.5, 2.3339),
+        (-1.0, 2.5576),
     ];
     for pair in table.windows(2) {
         let (x0, y0) = pair[0];
@@ -300,13 +294,19 @@ pub fn c1_from_moment_ratio(psi: f64) -> f64 {
 /// `ρ = (1 - 0.05/λ̄) / λ̄` capped to `[0.2, 1]` with
 /// `λ̄ = sqrt(fy / σE)` and `σE = π²E(t/b)²/12(1-ν²)` per outstand.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.3.3-class4-rho",
+    oracle = "EN 1993-1-5:2006 §4.4(2) expression (4.3) outstand reduction applied as the class-4 elastic-modulus fallback",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn class4_reduction(e: f64, fy: f64, plate_width: f64, plate_thickness: f64) -> f64 {
     if plate_width <= 0.0 || plate_thickness <= 0.0 || e <= 0.0 || fy <= 0.0 {
         return 1.0;
     }
-    let nu = R2_0_3;
+    let nu = 0.3;
     let sigma_e = std::f64::consts::PI.powi(2) * e * (plate_thickness / plate_width).powi(2)
-        / (R2_12_0 * (1.0 - nu * nu));
+        / (12.0 * (1.0 - nu * nu));
     if sigma_e <= 0.0 {
         return 1.0;
     }

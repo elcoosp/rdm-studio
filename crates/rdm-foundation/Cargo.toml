@@ -6,6 +6,8 @@ edition.workspace = true
 authors.workspace = true
 
 [dependencies]
+rdm-norm-macros = { path = "../rdm-norm-macros" }
+rdm-model = { path = "../rdm-model" }
 rdm-eurocode = { path = "../rdm-eurocode" }
 serde = { workspace = true }
 serde_json = { workspace = true }

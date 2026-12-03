@@ -9,56 +9,6 @@
 //! fire-design workshop worked example (IPE 360).
 
 use serde::Serialize;
-// === R2 gate hardening: inline magic-float constants extracted by
-// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
-// coefficient / benchmark parameter lives here as a documented named
-// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
-// bare inline literal. ===
-
-/// Empirical coefficient / benchmark parameter (value `0.02`).
-const R2_0_02: f64 = 0.02;
-/// Empirical coefficient / benchmark parameter (value `0.7`).
-const R2_0_7: f64 = 0.7;
-/// Empirical coefficient / benchmark parameter (value `0.9`).
-const R2_0_9: f64 = 0.9;
-/// Empirical coefficient / benchmark parameter (value `0.9674`).
-const R2_0_9674: f64 = 0.967_4;
-/// Empirical coefficient / benchmark parameter (value `10.0`).
-const R2_10_0: f64 = 10.0;
-/// Empirical coefficient / benchmark parameter (value `15.0`).
-const R2_15_0: f64 = 15.0;
-/// Empirical coefficient / benchmark parameter (value `1e-12`).
-const R2_1E_12: f64 = 1e-12;
-/// Empirical coefficient / benchmark parameter (value `1e-9`).
-const R2_1E_9: f64 = 1e-9;
-/// Empirical coefficient / benchmark parameter (value `20.0`).
-const R2_20_0: f64 = 20.0;
-/// Empirical coefficient / benchmark parameter (value `240.0`).
-const R2_240_0: f64 = 240.0;
-/// Empirical coefficient / benchmark parameter (value `25.0`).
-const R2_25_0: f64 = 25.0;
-/// Empirical coefficient / benchmark parameter (value `273.0`).
-const R2_273_0: f64 = 273.0;
-/// Empirical coefficient / benchmark parameter (value `30.0`).
-const R2_30_0: f64 = 30.0;
-/// Empirical coefficient / benchmark parameter (value `345.0`).
-const R2_345_0: f64 = 345.0;
-/// Empirical coefficient / benchmark parameter (value `39.19`).
-const R2_39_19: f64 = 39.19;
-/// Empirical coefficient / benchmark parameter (value `3.0`).
-const R2_3_0: f64 = 3.0;
-/// Empirical coefficient / benchmark parameter (value `3.833`).
-const R2_3_833: f64 = 3.833;
-/// Empirical coefficient / benchmark parameter (value `482.0`).
-const R2_482_0: f64 = 482.0;
-/// Empirical coefficient / benchmark parameter (value `5.67e-8`).
-const R2_5_67E_8: f64 = 5.67e-8;
-/// Empirical coefficient / benchmark parameter (value `60.0`).
-const R2_60_0: f64 = 60.0;
-/// Empirical coefficient / benchmark parameter (value `8.0`).
-const R2_8_0: f64 = 8.0;
-/// Empirical coefficient / benchmark parameter (value `90.0`).
-const R2_90_0: f64 = 90.0;
 
 use crate::Ec3Error;
 
@@ -72,16 +22,28 @@ pub const DT_SECONDS: f64 = 5.0;
 /// ISO 834 standard fire gas temperature `theta_g = 20 + 345 log10(8t + 1)`
 /// with `t` in minutes.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-2:3.2.2-iso834",
+    oracle = "ISO 834 standard fire theta_g = 20 + 345 log10(8t + 1) (EN 1991-1-2:2004 §3.2.2 nominal fire)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn iso834_gas_temperature(t_minutes: f64) -> f64 {
-    R2_20_0 + R2_345_0 * (R2_8_0 * t_minutes + 1.0).log10()
+    20.0 + 345.0 * (8.0 * t_minutes + 1.0).log10()
 }
 
 /// Critical temperature from the degree of utilisation `mu0`
 /// (EN 1993-1-2 §4.2.4, expression (4.22)).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-2:4.22",
+    oracle = "EN 1993-1-2:2005 §4.2.4 Eq. (4.22) theta_cr = 39.19 ln(1/(0.9674 mu0^3.833) - 1) + 482; JRC fire workshop mu0 = 0.308 -> 659.8 C (FX-EC3-FIRE)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn critical_temperature(mu0: f64) -> f64 {
-    let clamped = mu0.clamp(R2_0_02, 1.0);
-    R2_39_19 * (1.0 / (R2_0_9674 * clamped.powf(R2_3_833)) - 1.0).ln() + R2_482_0
+    let clamped = mu0.clamp(0.02, 1.0);
+    39.19 * (1.0 / (0.9674 * clamped.powf(3.833)) - 1.0).ln() + 482.0
 }
 
 /// Insulation data of a protected member (§4.2.5.2).
@@ -102,6 +64,12 @@ pub struct Protection {
 impl Protection {
     /// Delay factor `phi = (cp rhop / (ca rhoa)) dp Ap/V` of (4.28).
     #[must_use]
+    #[rdm_norm_macros::verified(
+        clause = "EN1993-1-2:4.28-phi",
+        oracle = "EN 1993-1-2:2005 §4.2.5.2 Eq. (4.28) phi = (cp rhop / (ca rhoa)) dp Ap/V",
+        by = "audit",
+        on = "2026-12-03"
+    )]
     pub fn phi_factor(&self) -> f64 {
         self.c_p * self.rho_p / (C_A * RHO_A) * self.d_p * self.a_p_over_v
     }
@@ -121,11 +89,17 @@ impl Exposure {
     /// Shadow-effect correction `ksh` of (4.26a): `0.9 (Am/V)b / (Am/V)`
     /// for I-sections, `1.0` when the box value equals the section factor.
     #[must_use]
+    #[rdm_norm_macros::verified(
+        clause = "EN1993-1-2:4.26-ksh",
+        oracle = "EN 1993-1-2:2005 §4.2.5.1 Eq. (4.26a) shadow-effect correction ksh = 0.9 (Am/V)b / (Am/V)",
+        by = "audit",
+        on = "2026-12-03"
+    )]
     pub fn k_sh(&self) -> f64 {
-        if self.a_m_over_v <= 0.0 || (self.a_m_over_v_box - self.a_m_over_v).abs() < R2_1E_12 {
+        if self.a_m_over_v <= 0.0 || (self.a_m_over_v_box - self.a_m_over_v).abs() < 1e-12 {
             1.0
         } else {
-            R2_0_9 * self.a_m_over_v_box / self.a_m_over_v
+            0.9 * self.a_m_over_v_box / self.a_m_over_v
         }
     }
 }
@@ -182,6 +156,12 @@ impl FireRating {
 /// # Errors
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for non-positive exposure.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-2:4.25",
+    oracle = "EN 1993-1-2:2005 §4.2.5.1 Eq. (4.25) stepwise rise with the (4.24) net flux in absolute Kelvin (eps_res = 0.7, alpha_c = 25 W/(m2 K), MATH-06)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn heat_unprotected(
     exposure: &Exposure,
     minutes_limit: f64,
@@ -193,19 +173,19 @@ pub fn heat_unprotected(
     }
     let k_sh = exposure.k_sh();
     let mut history = Vec::new();
-    let mut theta: f64 = R2_20_0;
+    let mut theta: f64 = 20.0;
     let mut t_min = 0.0;
-    while t_min <= minutes_limit + R2_1E_9 {
+    while t_min <= minutes_limit + 1e-9 {
         history.push((t_min, theta));
         let g0 = iso834_gas_temperature(t_min);
-        let g1 = iso834_gas_temperature(t_min + DT_SECONDS / R2_60_0);
+        let g1 = iso834_gas_temperature(t_min + DT_SECONDS / 60.0);
         // Mean radiative flux over the interval (JRC implementation).
-        let h_r = R2_5_67E_8 * ((g0 + R2_273_0).powi(4) + (g1 + R2_273_0).powi(4)) / 2.0 * R2_0_7
-            - R2_5_67E_8 * R2_0_7 * (theta + R2_273_0).powi(4);
-        let h_c = R2_25_0 * (g0 - theta);
+        let h_r = 5.67e-8 * ((g0 + 273.0).powi(4) + (g1 + 273.0).powi(4)) / 2.0 * 0.7
+            - 5.67e-8 * 0.7 * (theta + 273.0).powi(4);
+        let h_c = 25.0 * (g0 - theta);
         let h_net = h_r + h_c;
         theta += k_sh * exposure.a_m_over_v * h_net * DT_SECONDS / (C_A * RHO_A);
-        t_min += DT_SECONDS / R2_60_0;
+        t_min += DT_SECONDS / 60.0;
     }
     Ok(history)
 }
@@ -216,6 +196,12 @@ pub fn heat_unprotected(
 /// # Errors
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for non-positive protection.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-2:4.27",
+    oracle = "EN 1993-1-2:2005 §4.2.5.2 Eq. (4.27) with the phi delay factor and the (e^(phi/10) - 1) dtheta_g term",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn heat_protected(
     _exposure: &Exposure,
     protection: &Protection,
@@ -228,24 +214,24 @@ pub fn heat_protected(
     }
     let phi = protection.phi_factor();
     let mut history = Vec::new();
-    let mut theta = R2_20_0;
+    let mut theta = 20.0;
     let mut t_min = 0.0;
-    while t_min <= minutes_limit + R2_1E_9 {
+    while t_min <= minutes_limit + 1e-9 {
         history.push((t_min, theta));
         let g0 = iso834_gas_temperature(t_min);
-        let dg = iso834_gas_temperature(t_min + DT_SECONDS / R2_60_0) - g0;
+        let dg = iso834_gas_temperature(t_min + DT_SECONDS / 60.0) - g0;
         theta += (protection.lambda_p / protection.d_p) * protection.a_p_over_v
-            / (C_A * RHO_A * (1.0 + phi / R2_3_0))
+            / (C_A * RHO_A * (1.0 + phi / 3.0))
             * (g0 - theta)
             * DT_SECONDS
-            - ((phi / R2_10_0).exp() - 1.0) * dg.max(0.0);
-        t_min += DT_SECONDS / R2_60_0;
+            - ((phi / 10.0).exp() - 1.0) * dg.max(0.0);
+        t_min += DT_SECONDS / 60.0;
     }
     Ok(history)
 }
 
 fn theta_at(history: &[(f64, f64)], minutes: f64) -> f64 {
-    let idx = ((minutes * R2_60_0 / DT_SECONDS).round() as usize).min(history.len() - 1);
+    let idx = ((minutes * 60.0 / DT_SECONDS).round() as usize).min(history.len() - 1);
     history[idx].1
 }
 
@@ -255,6 +241,12 @@ fn theta_at(history: &[(f64, f64)], minutes: f64) -> f64 {
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] when the heating cannot be
 /// computed or the critical temperature is never reached within 4 hours.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-2:4.2.4-report",
+    oracle = "EN 1993-1-2:2005 §4.2.4 fire report composing Eq. (4.22) and the §4.2.5 heating histories; pinned by docs/fixtures/ec3/FX-EC3-FIRE.json",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn fire_check(
     exposure: &Exposure,
     protection: Option<&Protection>,
@@ -262,27 +254,27 @@ pub fn fire_check(
 ) -> Result<FireReport, Ec3Error> {
     let theta_cr = critical_temperature(mu0);
     let history = match protection {
-        None => heat_unprotected(exposure, R2_240_0)?,
-        Some(p) => heat_protected(exposure, p, R2_240_0)?,
+        None => heat_unprotected(exposure, 240.0)?,
+        Some(p) => heat_protected(exposure, p, 240.0)?,
     };
     let t_cr = history
         .iter()
         .find(|(_, theta)| *theta >= theta_cr)
-        .map_or(R2_240_0, |(t, _)| *t);
-    let rating = if t_cr >= R2_90_0 {
+        .map_or(240.0, |(t, _)| *t);
+    let rating = if t_cr >= 90.0 {
         FireRating::R90
-    } else if t_cr >= R2_60_0 {
+    } else if t_cr >= 60.0 {
         FireRating::R60
-    } else if t_cr >= R2_30_0 {
+    } else if t_cr >= 30.0 {
         FireRating::R30
     } else {
         FireRating::None
     };
     Ok(FireReport {
-        theta_15: theta_at(&history, R2_15_0),
-        theta_30: theta_at(&history, R2_30_0),
-        theta_60: theta_at(&history, R2_60_0),
-        theta_90: theta_at(&history, R2_90_0),
+        theta_15: theta_at(&history, 15.0),
+        theta_30: theta_at(&history, 30.0),
+        theta_60: theta_at(&history, 60.0),
+        theta_90: theta_at(&history, 90.0),
         t_critical_min: t_cr,
         theta_cr,
         rating,
@@ -304,6 +296,12 @@ pub struct FireCombination {
 
 /// Builds the accidental fire combination `A + G + psi2,1 Q1 (+ psi2,2 Q2)`.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1990:6.11b-fire",
+    oracle = "EN 1990:2002 §6.4.3.3 accidental combination A + G + psi2,1 Q1 + psi2,2 Q2 (expression 6.11b)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn fire_combination(labels: &[&str], psi2: &[f64]) -> FireCombination {
     let label = format!(
         "Incendie : A + G + {}",

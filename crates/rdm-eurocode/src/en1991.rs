@@ -22,6 +22,12 @@ pub enum ImposedCategory {
 
 /// Recommended `q_k` of the category (kN/m² → N/m²).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-1:6.2-T6.2",
+    oracle = "EN 1991-1-1:2003 Table 6.2 recommended qk values (cat. A 2.0, B 3.0, C 4.0, D 5.0, E 7.5 kN/m2)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn imposed_qk(category: ImposedCategory) -> f64 {
     match category {
         ImposedCategory::A => 2_000.0,
@@ -34,6 +40,12 @@ pub fn imposed_qk(category: ImposedCategory) -> f64 {
 
 /// Builds a downward uniformly distributed imposed load per member.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-1:6.2-qk-load",
+    oracle = "EN 1991-1-1:2003 Table 6.2 imposed load qk applied over the member tributary width",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn imposed_load(beam_id: u32, category: ImposedCategory, tributary_width_m: f64) -> Load {
     let q = imposed_qk(category) * tributary_width_m;
     Load {
@@ -54,6 +66,12 @@ pub fn imposed_load(beam_id: u32, category: ImposedCategory, tributary_width_m: 
 /// roof; `μ1` interpolates on the roof slope (0.8 up to 15°, then the
 /// 15°..60° linear branch down to 0.8 at 60°).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-3:5.2-snow",
+    oracle = "EN 1991-1-3:2003 §5.2 s = mu1 Ce Ct sk with the Table 5.2 roof shape coefficient mu1",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn snow_load(beam_id: u32, sk: f64, roof_slope_deg: f64, tributary_width_m: f64) -> Load {
     let alpha = roof_slope_deg.clamp(0.0, 60.0);
     // EN 1991-1-3 Table 5.2: μ1 = 0.8 up to 30°, linear 0.8 → 0 to 60°.
@@ -78,33 +96,49 @@ pub fn snow_load(beam_id: u32, sk: f64, roof_slope_deg: f64, tributary_width_m: 
 }
 
 /// Wind base velocity parameters (EN 1991-1-4 §4).
+///
+/// The wind model re-uses the verified EN 1991-1-4 owner
+/// [`rdm_climate::wind::peak_velocity_pressure`] (AGENTS.md R1 — one formula,
+/// one owner): `terrain` selects the Table 4.1 roughness pair and `c0` is the
+/// orography factor; there is no bundled `exposure` multiplier any more (the
+/// former 1.25-gust / 2.0-cr² heuristic had no clause source, AGENTS.md R8).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct WindParameters {
     /// Basic wind velocity `vb` (m/s).
     pub vb: f64,
     /// Reference height `z` (m) for the profile.
     pub z: f64,
-    /// Terrain category factor (0 = I rough sea .. 4 = urban; k_r, z_min
-    /// bundled here as a single exposure multiplier for the generator).
-    pub exposure: f64,
+    /// Terrain category of EN 1991-1-4 Table 4.1.
+    pub terrain: rdm_climate::wind::TerrainCategory,
+    /// Orography factor `c0` (1.0 without orography).
+    pub c0: f64,
     /// Force coefficient `c_f` of the member (Table 7.6 shape factor).
     pub cf: f64,
     /// Member tributary area (m²).
     pub area_m2: f64,
 }
 
-/// Peak velocity pressure `q_p(z)` (N/m²) with the §4.5 recommended
-/// expression `q_p = (1 + 7·Iv) · ½ρ·v_m²`, simplified to the exposure
-/// bundle of [`WindParameters`].
+/// Peak velocity pressure `q_p(z)` (N/m²) — delegates to the single EN
+/// 1991-1-4 §4.5 Eq. (4.8) owner in `rdm_climate::wind` (AGENTS.md R1).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:4.8-gen",
+    oracle = "EN 1991-1-4:2005 §4.5 Eq. (4.8) qp = (1 + 7 Iv) 0.5 rho vm^2 — delegates to the verified owner rdm_climate::wind::peak_velocity_pressure (clause EN1991-1-4:4.8)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn peak_velocity_pressure(p: &WindParameters) -> f64 {
-    let rho_air = 1.25;
-    let v = p.vb * p.exposure;
-    1.25 * 0.5 * rho_air * v * v * 2.0
+    rdm_climate::wind::peak_velocity_pressure(p.z, p.vb, p.terrain, p.c0)
 }
 
 /// Horizontal wind force `Fw = cf · qp(z) · A` applied along +Y (N).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:5.2-Fw",
+    oracle = "EN 1991-1-4:2005 §5.2(4) Fw = cf qp area applied as a nodal force along +Y",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn wind_load(beam_id: u32, p: &WindParameters) -> Load {
     let force = p.cf * peak_velocity_pressure(p) * p.area_m2;
     Load {
@@ -153,7 +187,8 @@ mod tests {
         let p = WindParameters {
             vb: 28.0,
             z: 10.0,
-            exposure: 1.0,
+            terrain: rdm_climate::wind::TerrainCategory::II,
+            c0: 1.0,
             cf: 1.3,
             area_m2: 2.0,
         };

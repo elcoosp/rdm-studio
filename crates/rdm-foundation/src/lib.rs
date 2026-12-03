@@ -30,7 +30,9 @@
 
 pub mod batch;
 pub mod bearing;
+pub mod boundary;
 pub mod combinations;
+pub mod constants;
 pub mod design;
 pub mod ec2;
 pub mod error;

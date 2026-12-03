@@ -101,6 +101,12 @@ pub struct LtbReport {
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] when `Iw`, `It` or `Iz` are not
 /// available for the section or the input is non-positive.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.3.2.2-mcr",
+    oracle = "EN 1993-1-1:2005 §6.3.2.2 Mcr closed form (NCCI SN003, MATH-04); pinned by the FX-EC3-LTB.json eigenvalue parity",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn mcr_closed_form(input: &LtbInput<'_>) -> Result<f64, Ec3Error> {
     input.validate()?;
     let props = input.section;
@@ -127,6 +133,12 @@ pub fn mcr_closed_form(input: &LtbInput<'_>) -> Result<f64, Ec3Error> {
 
 /// Reduction factor of the general method, expression (6.56), capped at 1.0.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.56",
+    oracle = "EN 1993-1-1:2005 §6.3.2.2 Eq. (6.56) with the §6.3.2.3(1) chi_LT <= 1/lambda_LT^2 cap",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn chi_lt_general(lambda_lt: f64, alpha_lt: f64) -> f64 {
     let phi = 0.5 * (1.0 + alpha_lt * (lambda_lt - 0.2) + lambda_lt * lambda_lt);
     let disc = (phi * phi - lambda_lt * lambda_lt).max(0.0);
@@ -144,6 +156,12 @@ pub fn chi_lt_general(lambda_lt: f64, alpha_lt: f64) -> f64 {
 /// the `fz` correction for members with restraints closer than the
 /// torsional length. `fz` must already satisfy `fz <= 1.0`.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.57",
+    oracle = "EN 1993-1-1:2005 §6.3.2.3 Eq. (6.57) with lambda_LT0 = 0.4, beta = 0.75 and the MATH-17 1/lambda_LT^2 cap",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn chi_lt_special(lambda_lt: f64, alpha_lt: f64, fz: f64) -> f64 {
     let beta = 0.75;
     let lambda_lt0 = 0.4;
@@ -166,6 +184,12 @@ pub fn chi_lt_special(lambda_lt: f64, alpha_lt: f64, fz: f64) -> f64 {
 /// restraint factor of Table 6.6. (The former `kc·Lc/Ltz` NOTE formula was
 /// not Eq. 6.58.)
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.58",
+    oracle = "EN 1993-1-1:2005 §6.3.2.3(2) Eq. (6.58) f correction (MATH-15)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn fz_correction(kc: f64, lambda_lt: f64) -> f64 {
     (1.0 - 0.5 * (1.0 - kc) * (1.0 - 2.0 * (lambda_lt - 0.8).powi(2))).min(1.0)
 }
@@ -176,6 +200,12 @@ pub fn fz_correction(kc: f64, lambda_lt: f64) -> f64 {
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] when the section lacks the
 /// warping / torsion constants or `Wpl,y`, or the input is invalid.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.55",
+    oracle = "EN 1993-1-1:2005 §6.3.2.2 Eq. (6.55) Mb,Rd = chi_LT Wy fy / gamma_M1 (MATH-05 class-based Wy); pinned by docs/fixtures/ec3/FX-EC3-LTB.json",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn ltb_check(
     input: &LtbInput<'_>,
     special: bool,
@@ -282,6 +312,12 @@ pub struct RestraintReport {
 /// # Errors
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for non-positive inputs.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:BB.2.2",
+    oracle = "EN 1993-1-1:2005 Annex BB.2.2 (BB.3) required torsional stiffness and the (BB.4) series combination",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn purlin_torsional_restraint(
     m_pl_k: f64,
     e_iz: f64,

@@ -36,3 +36,572 @@ fn oracle_en1991_1_4_4_8() {
     let expected = f64::midpoint(1.0, 7.0 * iv) * 1.25 * vm * vm;
     assert!((qp - expected).abs() < 1e-6, "qp={qp} expected={expected}");
 }
+
+// oracle: EN 1990 §6.4.3.3 Eq. 6.10 (gamma_G=1.35, gamma_Q=1.5, accompanying gamma_Q*psi0), Eq. 6.10a (leading 1.5*psi0,1), Eq. 6.10b (xi=0.85 reduced permanents 0.85*1.35=1.1475) with Annex A1 Table A1.1 psi0=0.7
+#[test]
+fn oracle_en1990_6_10() {
+    use rdm_model::{CaseCategory, CombinationMethod, LoadCaseDef};
+    let cases = vec![
+        LoadCaseDef::new(1, "G", CaseCategory::Permanent, 0.0, 0.0, 0.0),
+        LoadCaseDef::new(2, "Q1", CaseCategory::Variable, 0.7, 0.5, 0.3),
+        LoadCaseDef::new(3, "Q2", CaseCategory::Variable, 0.7, 0.5, 0.3),
+    ];
+    let recipes = rdm_eurocode::en1990::build_combinations_v2(&cases, CombinationMethod::Eq610ab);
+    let factor_of = |prefix: Option<&str>, code: &str| -> f64 {
+        recipes
+            .iter()
+            .find(|(_, label, _)| match prefix {
+                Some(p) => label.starts_with(p),
+                None => !label.starts_with("6.10"),
+            })
+            .and_then(|(_, _, w)| w.iter().find(|(c, _)| c == code))
+            .map_or(f64::NAN, |(_, f)| *f)
+    };
+    let psi0 = 0.7_f64;
+    let xi = 0.85_f64;
+    // Eq. 6.10: G=1.35, lead=1.5, accompanying=1.5*psi0.
+    assert!((factor_of(None, "G") - 1.35).abs() < 1e-12);
+    assert!((factor_of(None, "Q1") - 1.5).abs() < 1e-12);
+    assert!((factor_of(None, "Q2") - 1.5 * psi0).abs() < 1e-12);
+    // Eq. 6.10a: leading variable carries 1.5*psi0,1.
+    assert!((factor_of(Some("6.10a"), "Q1") - 1.5 * psi0).abs() < 1e-12);
+    assert!((factor_of(Some("6.10a"), "G") - 1.35).abs() < 1e-12);
+    // Eq. 6.10b: xi reduces the unfavourable permanents to 0.85*1.35.
+    assert!((factor_of(Some("6.10b"), "G") - xi * 1.35).abs() < 1e-12);
+    assert!((factor_of(Some("6.10b"), "Q1") - 1.5).abs() < 1e-12);
+    assert!((factor_of(Some("6.10b"), "Q2") - 1.5 * psi0).abs() < 1e-12);
+}
+
+// oracle: EN 1993-1-1 §6.2.3 Eq. (6.19) Npl,Rd = A*fy/gamma_M0 with gamma_M0 = 1.0; IPE 200 (EN 10365 A = 28.48 cm2) in S235 gives 669.28 kN
+#[test]
+fn oracle_en1993_1_1_6_19() {
+    let profiles = rdm_eurocode::ProfileCatalog::parse_catalog_strs(
+        include_str!("../../data/en10365_profiles.json"),
+        include_str!("../../data/en10210_hollow.json"),
+        include_str!("../../data/en10056_angles.json"),
+    )
+    .expect("profiles");
+    let materials =
+        rdm_eurocode::MaterialCatalog::parse_str(include_str!("../../data/en10025_materials.json"))
+            .expect("materials");
+    let props = profiles.properties("IPE 200").expect("IPE 200");
+    let mat = materials.properties("S235JR").expect("S235");
+    // Eq. (6.19): Npl,Rd = A * fy / gamma_M0 with gamma_M0 = 1.0.
+    let n_pl_expected = props.a * mat.fy / rdm_eurocode::en1993::GAMMA_M0;
+    let n_pl = rdm_eurocode::en1993::plastic_resistance_n_pl_rd(props.a, mat.fy);
+    assert!((n_pl - n_pl_expected).abs() < 1e-6, "n_pl={n_pl}");
+    // EN 10365 IPE 200 (A = 28.48 cm2) in S235: 669.28 kN.
+    let n_pl_ipe200_s235 = 2.848e-3 * 235e6;
+    assert!((n_pl - n_pl_ipe200_s235).abs() < 1e-3, "n_pl={n_pl}");
+}
+
+// oracle: EN 1993-1-1 §6.2.6 Eq. (6.18) Vpl,Rd = Av*(fy/sqrt(3))/gamma_M0 with Av per §6.2.6(3); IPE 200 S235 Av = 1399.6 mm2 gives 189.89 kN
+#[test]
+fn oracle_en1993_1_1_6_18() {
+    let profiles = rdm_eurocode::ProfileCatalog::parse_catalog_strs(
+        include_str!("../../data/en10365_profiles.json"),
+        include_str!("../../data/en10210_hollow.json"),
+        include_str!("../../data/en10056_angles.json"),
+    )
+    .expect("profiles");
+    let materials =
+        rdm_eurocode::MaterialCatalog::parse_str(include_str!("../../data/en10025_materials.json"))
+            .expect("materials");
+    let props = profiles.properties("IPE 200").expect("IPE 200");
+    let mat = materials.properties("S235JR").expect("S235");
+    // §6.2.6(3) shear area of a rolled I: Av = A - 2*b*tf + (tw + 2r)*tf,
+    // not less than eta*hw*tw (eta = 1.2), capped at A.
+    let b = props.b.expect("b");
+    let h = props.h.expect("h");
+    let tw = props.tw.expect("tw");
+    let tf = props.tf.expect("tf");
+    let r = props.r.unwrap_or_default();
+    let av_direct = props.a - 2.0 * b * tf + (tw + 2.0 * r) * tf;
+    let av_floor = 1.2 * (h - 2.0 * tf) * tw;
+    let av = av_direct.max(av_floor).min(props.a);
+    let v_pl_expected = av * mat.fy / rdm_eurocode::en1993::SQRT_3;
+    let check = rdm_eurocode::en1993::member_check(rdm_eurocode::en1993::MemberCheckInput {
+        beam_id: 1,
+        length: 4.0,
+        k_buckling: (1.0, 1.0),
+        section: &props,
+        material: &mat,
+        forces: (0.0, 0.0, 0.0, 0.0, 0.0),
+        moment_ratio_psi: 1.0,
+        national_annex: rdm_model::NationalAnnex::EN,
+        combination: "G4".to_owned(),
+    })
+    .expect("member_check");
+    assert!((check.v_pl_rd - v_pl_expected).abs() < 1e-6);
+    // IPE 200 (Av = 1399.6 mm2) in S235: 189.89 kN.
+    assert!(
+        (check.v_pl_rd - 189_893.967_638_083_06).abs() < 1.0,
+        "v_pl={}",
+        check.v_pl_rd
+    );
+}
+
+// oracle: EN 1993-1-1 §6.2.5 Eq. (6.14) Mc,Rd = Wel,y*fy/gamma_M0 for a Class-3 section; UPE 100 (no Iw tabulated -> no LTB, elastic branch) in S235
+#[test]
+fn oracle_en1993_1_1_6_14() {
+    let profiles = rdm_eurocode::ProfileCatalog::parse_catalog_strs(
+        include_str!("../../data/en10365_profiles.json"),
+        include_str!("../../data/en10210_hollow.json"),
+        include_str!("../../data/en10056_angles.json"),
+    )
+    .expect("profiles");
+    let materials =
+        rdm_eurocode::MaterialCatalog::parse_str(include_str!("../../data/en10025_materials.json"))
+            .expect("materials");
+    let props = profiles.properties("UPE 100").expect("UPE 100");
+    let mat = materials.properties("S235JR").expect("S235");
+    let my_ed = 1.0e4;
+    let check = rdm_eurocode::en1993::member_check(rdm_eurocode::en1993::MemberCheckInput {
+        beam_id: 1,
+        length: 4.0,
+        k_buckling: (1.0, 1.0),
+        section: &props,
+        material: &mat,
+        forces: (0.0, my_ed, 0.0, 0.0, 0.0),
+        moment_ratio_psi: 1.0,
+        national_annex: rdm_model::NationalAnnex::EN,
+        combination: "G4".to_owned(),
+    })
+    .expect("member_check");
+    // Eq. (6.14) elastic branch: Mc,Rd = Wel,y * fy / gamma_M0 (no LTB for a
+    // channel without tabulated Iw).
+    let mc_rd_expected = props.wel_y * mat.fy / rdm_eurocode::en1993::GAMMA_M0;
+    let eta = check
+        .utilizations
+        .iter()
+        .find(|(name, _)| name == "Mel,Rd,y")
+        .map_or(f64::NAN, |(_, u)| *u);
+    assert!((eta - my_ed / mc_rd_expected).abs() < 1e-12, "eta={eta}");
+}
+
+// oracle: EN 1993-1-1 §6.3.1 Nb,Rd = chi*A*fy/gamma_M1 with chi from Eqs. (6.49)/(6.50) per Table 6.1 curves a/b/c/d (alpha = 0.21/0.34/0.49/0.76; curve a0 existed only in ENV 1993-1-1 and is superseded by a). At lambda_bar = 1.0: chi_a = 0.665603059284607, chi_b = 0.5970231915935528, chi_c = 0.539939027223841, chi_d = 0.4670914028401907
+#[test]
+fn oracle_en1993_1_1_6_46() {
+    let profiles = rdm_eurocode::ProfileCatalog::parse_catalog_strs(
+        include_str!("../../data/en10365_profiles.json"),
+        include_str!("../../data/en10210_hollow.json"),
+        include_str!("../../data/en10056_angles.json"),
+    )
+    .expect("profiles");
+    let materials =
+        rdm_eurocode::MaterialCatalog::parse_str(include_str!("../../data/en10025_materials.json"))
+            .expect("materials");
+    let props = profiles.properties("IPE 200").expect("IPE 200");
+    let mat = materials.properties("S235JR").expect("S235");
+    let alphas = [
+        (
+            rdm_eurocode::en1993::BucklingCurve::A,
+            0.21,
+            0.665_603_059_284_607,
+        ),
+        (
+            rdm_eurocode::en1993::BucklingCurve::B,
+            0.34,
+            0.597_023_191_593_552_8,
+        ),
+        (
+            rdm_eurocode::en1993::BucklingCurve::C,
+            0.49,
+            0.539_939_027_223_841,
+        ),
+        (
+            rdm_eurocode::en1993::BucklingCurve::D,
+            0.76,
+            0.467_091_402_840_190_7,
+        ),
+    ];
+    for (curve, alpha, anchor) in alphas {
+        let chi = rdm_eurocode::en1993::flexural_buckling_chi(curve, 1.0);
+        // Eq. (6.49)/(6.50) recomputed.
+        let phi: f64 = 0.5 * (1.0 + alpha * (1.0 - 0.2) + 1.0);
+        let chi_cf = 1.0 / (phi + (phi * phi - 1.0).sqrt());
+        assert!((chi - chi_cf).abs() < 1e-12, "chi={chi} cf={chi_cf}");
+        assert!((chi - anchor).abs() < 1e-12, "chi={chi} anchor={anchor}");
+    }
+    // Eq. (6.46) chain: Ncr = pi^2 E Iz / Lcr^2, lambda_bar = sqrt(A fy / Ncr),
+    // Nb,Rd = chi * A * fy / gamma_M1 (z-axis of IPE 200 follows curve b).
+    let l_cr = 4.0;
+    let n_cr_cf = std::f64::consts::PI * std::f64::consts::PI * mat.e * props.iz / (l_cr * l_cr);
+    let lambda_cf = (props.a * mat.fy / n_cr_cf).sqrt();
+    let phi = 0.5 * (1.0 + 0.34 * (lambda_cf - 0.2) + lambda_cf * lambda_cf);
+    let chi_cf = (1.0 / (phi + (phi * phi - lambda_cf * lambda_cf).sqrt())).min(1.0);
+    let n_b_rd_cf = chi_cf * props.a * mat.fy;
+    let n_ed = -5.0e5;
+    let check = rdm_eurocode::en1993::member_check(rdm_eurocode::en1993::MemberCheckInput {
+        beam_id: 1,
+        length: l_cr,
+        k_buckling: (1.0, 1.0),
+        section: &props,
+        material: &mat,
+        forces: (n_ed, 0.0, 0.0, 0.0, 0.0),
+        moment_ratio_psi: 1.0,
+        national_annex: rdm_model::NationalAnnex::EN,
+        combination: "G4".to_owned(),
+    })
+    .expect("member_check");
+    let eta_z = check
+        .utilizations
+        .iter()
+        .find(|(name, _)| name == "Nb,Rd,z")
+        .map_or(f64::NAN, |(_, u)| *u);
+    let n_b_rd = n_ed.abs() / eta_z;
+    assert!(
+        (n_b_rd - n_b_rd_cf).abs() < 1e-6,
+        "nb={n_b_rd} cf={n_b_rd_cf}"
+    );
+}
+
+// oracle: EN 1993-1-1 §6.3.2.2 Eq. (6.55) Mb,Rd = chi_LT*Wy*fy/gamma_M1 with Mcr from the SN003 closed form; pinned by docs/fixtures/ec3/FX-EC3-LTB.json eigenvalue parity (IPE 400, L = 6 m, C1 = 1)
+#[test]
+fn oracle_en1993_1_1_6_55() {
+    let profiles = rdm_eurocode::ProfileCatalog::parse_catalog_strs(
+        include_str!("../../data/en10365_profiles.json"),
+        include_str!("../../data/en10210_hollow.json"),
+        include_str!("../../data/en10056_angles.json"),
+    )
+    .expect("profiles");
+    let materials =
+        rdm_eurocode::MaterialCatalog::parse_str(include_str!("../../data/en10025_materials.json"))
+            .expect("materials");
+    let props = profiles.properties("IPE 400").expect("IPE 400");
+    let mat = materials.properties("S235JR").expect("S235");
+    let length = 6.0_f64;
+    // NCCI SN003 closed form, uniform moment (C1 = 1, kz = kw = 1, C2 = 0):
+    // Mcr = pi^2 E Iz / L^2 * sqrt(Iw/Iz + L^2 G It / (pi^2 E Iz)).
+    let pi2 = std::f64::consts::PI * std::f64::consts::PI;
+    let mcr_cf = pi2 * mat.e * props.iz / (length * length)
+        * ((props.iw.expect("Iw") / props.iz)
+            + (length * length * mat.g * props.it) / (pi2 * mat.e * props.iz))
+            .sqrt();
+    let input = rdm_eurocode::ltb::LtbInput {
+        section: &props,
+        material: &mat,
+        length,
+        c1: 1.0,
+        c2: 0.0,
+        zg: 0.0,
+        kz: 1.0,
+        kw: 1.0,
+        fy: mat.fy,
+        alpha_lt: 0.34,
+        gamma_m1: 1.0,
+        section_class: None,
+    };
+    let report = rdm_eurocode::ltb::ltb_check(&input, false, 1.0, length, length).expect("ltb");
+    assert!(
+        (report.m_cr - mcr_cf).abs() < 1e-6,
+        "mcr={} cf={mcr_cf}",
+        report.m_cr
+    );
+    // Eq. (6.55): Mb,Rd = chi_LT * Wy * fy / gamma_M1 with Wpl,y (Class 1).
+    let w_y = props.wpl_y.expect("Wpl,y");
+    let lambda_cf = (w_y * mat.fy / mcr_cf).sqrt();
+    let phi = 0.5 * (1.0 + 0.34 * (lambda_cf - 0.2) + lambda_cf * lambda_cf);
+    let chi_cf = (1.0 / (phi + (phi * phi - lambda_cf * lambda_cf).sqrt()))
+        .min(1.0)
+        .min(1.0 / (lambda_cf * lambda_cf));
+    let m_b_cf = chi_cf * w_y * mat.fy;
+    assert!(
+        (report.m_b_rd - m_b_cf).abs() < 1e-6,
+        "mb={} cf={m_b_cf}",
+        report.m_b_rd
+    );
+}
+
+// oracle: EN 1993-1-1 §6.3.3 Eq. (6.61) NEd/Nb,Rd,y + kyy*MyEd/Mc,Rd + kzy*MzEd/Mc,Rd,z <= 1 and Eq. (6.62) out-of-plane term with Annex B Table B.1 factors kyy = Cmy*(1 + min(lambda_y-0.2, 0.8)*n)
+#[test]
+fn oracle_en1993_1_1_6_61() {
+    let input = rdm_eurocode::interaction::InteractionInput {
+        n_ed: -100_000.0,
+        my_ed: 20_000.0,
+        mz_ed: 5_000.0,
+        n_b_rd_y: 500_000.0,
+        n_b_rd_z: 400_000.0,
+        mc_y_rd: 60_000.0,
+        mc_z_rd: 15_000.0,
+        chi_lt: 0.8,
+        lambda_bar_y_sq: 0.4,
+        lambda_bar_z_sq: 0.6,
+        moment_ratio_psi: 0.75,
+    };
+    let nodes = rdm_eurocode::interaction::interaction_6_61_6_62(
+        &input,
+        rdm_eurocode::interaction::InteractionAnnex::B,
+    );
+    // Annex B Table B.1 factors (Cmy = 0.6 + 0.4 psi >= 0.4):
+    let cm = (0.6 + 0.4 * 0.75_f64).max(0.4);
+    let n_ratio_y = (100_000.0_f64 / 500_000.0).clamp(0.0, 1.2);
+    let n_ratio_z = (100_000.0_f64 / 400_000.0).clamp(0.0, 1.2);
+    let lambda_y = 0.4_f64.max(0.0).sqrt();
+    let lambda_z = 0.6_f64.max(0.0).sqrt();
+    let kyy = cm * (1.0 + (lambda_y - 0.2).clamp(0.0, 0.8) * n_ratio_y);
+    let kzz = cm * (1.0 + (2.0 * lambda_z - 0.6).clamp(0.0, 1.4) * n_ratio_z);
+    let kzy = 0.6 * kyy;
+    let kyz = 0.6 * kzz;
+    // Eq. (6.61): NEd/Nb,Rd,y + kyy MyEd/Mc,Rd + ky_z MzEd/Mc,Rd,z.
+    let n61_cf = 100_000.0 / 500_000.0 + kyy * 20_000.0 / 60_000.0 + kyz * 5_000.0 / 15_000.0;
+    assert!(
+        (nodes[0].value - n61_cf).abs() < 1e-12,
+        "n61={}",
+        nodes[0].value
+    );
+    // Eq. (6.62): NEd/Nb,Rd,z + kz_y MyEd/Mb,Rd + kzz MzEd/Mc,Rd,z.
+    let n62_cf = 100_000.0 / 400_000.0 + kzy * 20_000.0 / 60_000.0 + kzz * 5_000.0 / 15_000.0;
+    assert!(
+        (nodes[1].value - n62_cf).abs() < 1e-12,
+        "n62={}",
+        nodes[1].value
+    );
+}
+
+// oracle: EN 1993-1-2 §4.2.4 Eq. (4.22) theta_cr = 39.19*ln(1/(0.9674*mu0^3.833) - 1) + 482; JRC fire-design workshop WE (mu0 = 0.308 -> 659.8 C, fixture FX-EC3-FIRE)
+#[test]
+fn oracle_en1993_1_2_4_22() {
+    // Eq. (4.22): theta_cr = 39.19 ln(1/(0.9674 mu0^3.833) - 1) + 482.
+    let theta_cf = |mu0: f64| 39.19 * (1.0 / (0.9674 * mu0.powf(3.833)) - 1.0).ln() + 482.0;
+    let got = rdm_eurocode::fire::critical_temperature(0.308);
+    assert!((got - theta_cf(0.308)).abs() < 1e-9, "theta={got}");
+    // JRC fire-design workshop worked example: mu0 = 0.308 -> ~659.8 C.
+    assert!((got - 659.783_171_716_324_5).abs() < 0.5, "theta={got}");
+    let got8 = rdm_eurocode::fire::critical_temperature(0.8);
+    assert!((got8 - theta_cf(0.8)).abs() < 1e-9, "theta={got8}");
+    assert!((got8 - 496.054_627_150_839_1).abs() < 0.5, "theta={got8}");
+}
+
+// oracle: EN 1993-1-2 §4.2.5.1 Eq. (4.25) stepwise temperature rise with the (4.24) net radiative flux in absolute Kelvin (theta + 273)^4, eps_res = 0.7, alpha_c = 25 W/(m2*K)
+#[test]
+fn oracle_en1993_1_2_4_25() {
+    use rdm_eurocode::fire::{C_A, DT_SECONDS, Exposure, RHO_A};
+    let exposure = Exposure {
+        a_m_over_v: 200.0,
+        a_m_over_v_box: 200.0,
+    };
+    let history = rdm_eurocode::fire::heat_unprotected(&exposure, 1.0).expect("heating");
+    assert!(history.len() >= 2);
+    let delta = history[1].1 - history[0].1;
+    // Eq. (4.24)/(4.25) single step, Kelvin absolute temperatures (MATH-06):
+    // h_net = eps_res sigma ((Tg0^4 + Tg1^4)/2 - Ts^4) + alpha_c (Tg0 - Ts).
+    let g0 = rdm_eurocode::fire::iso834_gas_temperature(0.0);
+    let g1 = rdm_eurocode::fire::iso834_gas_temperature(DT_SECONDS / 60.0);
+    let sigma = 5.67e-8;
+    let h_r = sigma * ((g0 + 273.0).powi(4) + (g1 + 273.0).powi(4)) / 2.0 * 0.7
+        - sigma * 0.7 * (20.0_f64 + 273.0).powi(4);
+    let h_c = 25.0 * (g0 - 20.0);
+    let k_sh = exposure.k_sh();
+    let expected = k_sh * exposure.a_m_over_v * (h_r + h_c) * DT_SECONDS / (C_A * RHO_A);
+    assert!(
+        (delta - expected).abs() < 1e-9,
+        "delta={delta} expected={expected}"
+    );
+}
+
+// oracle: EN 1993-1-5 §4.4 Table 4.1 internal-element buckling factor across psi in [-2, 1]: psi=1 -> 4.0; 1>psi>=0 -> 8.2/(1.05+psi); 0>psi>=-1 -> 7.81-6.29psi+9.78psi2; psi<-1 -> 5.98(1-psi)^2 (MATH-15)
+#[test]
+fn oracle_en1993_1_5_4_4_t4_1() {
+    // Table 4.1 branches across psi in [-2, 1].
+    let k_cf = |psi: f64| {
+        if psi >= 1.0 {
+            4.0
+        } else if psi >= 0.0 {
+            8.2 / (1.05 + psi)
+        } else if psi >= -1.0 {
+            7.81 - 6.29 * psi + 9.78 * psi * psi
+        } else {
+            5.98 * (1.0 - psi).powi(2)
+        }
+    };
+    let anchors: [(f64, f64); 7] = [
+        (1.0, 4.0),
+        (0.5, 5.290_322_580_645_161),
+        (0.0, 7.809_523_809_523_808),
+        (-0.5, 13.4),
+        (-1.0, 23.88),
+        (-1.5, 37.375),
+        (-2.0, 53.82),
+    ];
+    for (psi, anchor) in anchors {
+        let got = rdm_eurocode::class4::k_sigma_internal(psi);
+        assert!((got - k_cf(psi)).abs() < 1e-12, "psi={psi} k={got}");
+        assert!(
+            (got - anchor).abs() < 1e-9,
+            "psi={psi} k={got} anchor={anchor}"
+        );
+    }
+}
+
+// oracle: EN 1993-1-5 §5 Table 5.1 web contribution chi_w with eta = 1.2: lambda_w <= 0.83/eta -> eta; 0.83/eta < lambda_w < 1.08 -> 0.83/lambda_w; lambda_w >= 1.08 rigid end post -> 1.37/(0.7+lambda_w), non-rigid -> 0.83/lambda_w
+#[test]
+fn oracle_en1993_1_5_5_1_t5_1() {
+    use rdm_eurocode::class4::EndPost;
+    let eta = 1.2;
+    // Table 5.1 branches with eta = 1.2 (stocky: chi_w = eta).
+    let got_stocky = rdm_eurocode::class4::chi_w(0.5, EndPost::Rigid, eta);
+    assert!((got_stocky - eta).abs() < 1e-12, "chi_w={got_stocky}");
+    let got_mid = rdm_eurocode::class4::chi_w(0.9, EndPost::Rigid, eta);
+    let mid_cf = 0.83 / 0.9;
+    assert!((got_mid - mid_cf).abs() < 1e-12, "chi_w={got_mid}");
+    let got_rigid = rdm_eurocode::class4::chi_w(1.2, EndPost::Rigid, eta);
+    let rigid_cf = 1.37 / (0.7 + 1.2);
+    assert!((got_rigid - rigid_cf).abs() < 1e-12, "chi_w={got_rigid}");
+    let got_non_rigid = rdm_eurocode::class4::chi_w(1.2, EndPost::NonRigid, eta);
+    let non_rigid_cf = 0.83 / 1.2;
+    assert!(
+        (got_non_rigid - non_rigid_cf).abs() < 1e-12,
+        "chi_w={got_non_rigid}"
+    );
+    assert!(got_non_rigid < got_rigid);
+}
+
+// oracle: EN 1997-1 Annex D.4 Nq = exp(pi*tan(phi'))*tan^2(45+phi'/2), Nc = (Nq-1)*cot(phi'), Ngamma = 2*(Nq-1)*tan(phi'); phi'=25 -> Nq=10.66214238849845, Nc=20.720531219083686, Ngamma=9.011061979881713 (local reference scripts/refs/en1997 p.157)
+#[test]
+fn oracle_en1997_1_d_4() {
+    // Annex D.4: Nq = exp(pi tan phi') tan^2(45 + phi'/2),
+    // Nc = (Nq - 1) cot phi', Ngamma = 2 (Nq - 1) tan phi'.
+    let f_cf = |phi_deg: f64| {
+        let tan_phi = phi_deg.to_radians().tan();
+        let nq = (std::f64::consts::PI * tan_phi).exp()
+            * (45.0 + phi_deg / 2.0).to_radians().tan().powi(2);
+        (nq, (nq - 1.0) / tan_phi, 2.0 * (nq - 1.0) * tan_phi)
+    };
+    for (phi, nq_anchor, nc_anchor, ng_anchor) in [
+        (
+            25.0,
+            10.662_142_388_498_45,
+            20.720_531_219_083_686,
+            9.011_061_979_881_713,
+        ),
+        (
+            30.0,
+            18.401_122_218_708_668,
+            30.139_627_791_519_086,
+            20.093_085_194_346_052,
+        ),
+    ] {
+        let f = rdm_foundation::bearing::bearing_factors(phi).expect("factors");
+        let (nq_cf, nc_cf, ng_cf) = f_cf(phi);
+        assert!((f.nq - nq_cf).abs() < 1e-9, "Nq={}", f.nq);
+        assert!((f.nc - nc_cf).abs() < 1e-9, "Nc={}", f.nc);
+        assert!((f.ngamma - ng_cf).abs() < 1e-9, "Ngamma={}", f.ngamma);
+        assert!((f.nq - nq_anchor).abs() < 1e-9);
+        assert!((f.nc - nc_anchor).abs() < 1e-9);
+        assert!((f.ngamma - ng_anchor).abs() < 1e-9);
+    }
+}
+
+// oracle: EN 1997-1 Annex D shape factors: sq = 1 + (B'/L')*sin(phi') (rect) / 1 + sin(phi') (square); sgamma = 1 - 0.3*B'/L' (rect) / 0.7 (square); sc = (sq*Nq - 1)/(Nq - 1)
+#[test]
+fn oracle_en1997_1_d_8() {
+    let nq = rdm_foundation::bearing::bearing_factors(25.0)
+        .expect("factors")
+        .nq;
+    // Annex D shape factors, rectangular B'/L' = 0.5:
+    // sq = 1 + (B'/L') sin phi', sgamma = 1 - 0.3 B'/L', sc = (sq Nq - 1)/(Nq - 1).
+    let shape = rdm_foundation::bearing::drained_shape_factors(2.0, 4.0, 25.0, nq);
+    let sq_cf = 1.0 + 0.5 * 25.0_f64.to_radians().sin();
+    assert!((shape.sq - sq_cf).abs() < 1e-12, "sq={}", shape.sq);
+    assert!(
+        (shape.sgamma - (1.0 - 0.3 * 0.5)).abs() < 1e-12,
+        "sgamma={}",
+        shape.sgamma
+    );
+    assert!(
+        (shape.sc - (sq_cf * nq - 1.0) / (nq - 1.0)).abs() < 1e-12,
+        "sc={}",
+        shape.sc
+    );
+    // Square base: sq = 1 + sin phi', sgamma = 0.7.
+    let square = rdm_foundation::bearing::drained_shape_factors(2.5, 2.5, 25.0, nq);
+    assert!(
+        (square.sq - (1.0 + 25.0_f64.to_radians().sin())).abs() < 1e-12,
+        "sq={}",
+        square.sq
+    );
+    assert!(
+        (square.sgamma - 0.7).abs() < 1e-12,
+        "sgamma={}",
+        square.sgamma
+    );
+}
+
+// oracle: EN 1998-1 §3.2.2.2 elastic spectrum branches (Type 1, ground C: S=1.15, TB=0.20, TC=0.60, TD=2.0, ag=1.0, xi=5%): Se(0)=ag*S=1.15, plateau ag*S*eta*2.5=2.875, Se(TC)=2.875, Se(1.0)=1.725, Se(2.0)=0.8625, Se(3.0)=0.3833333333333333
+#[test]
+fn oracle_en1998_1_3_2_2_2() {
+    use rdm_solver::seismic::{GroundType, SpectrumType};
+    let se = |t: f64| {
+        rdm_solver::seismic::elastic_spectrum_with_damping(
+            t,
+            1.0,
+            GroundType::C,
+            SpectrumType::Type1,
+            5.0,
+        )
+    };
+    let (s, tb, tc, td) = (1.15_f64, 0.20_f64, 0.60_f64, 2.0_f64);
+    let eta = rdm_solver::seismic::damping_correction(5.0);
+    assert!((eta - 1.0).abs() < 1e-12, "eta={eta}");
+    // Fig. 3.1 branches: Se(0) = ag S; plateau = ag S eta 2.5; TC/T; TC TD/T^2.
+    assert!((se(0.0) - 1.0 * s).abs() < 1e-12, "Se(0)={}", se(0.0));
+    assert!((se(0.1) - s * (1.0 + (0.1 / tb) * (eta * 2.5 - 1.0))).abs() < 1e-12);
+    let plateau = s * eta * 2.5;
+    assert!((se(0.2) - plateau).abs() < 1e-12);
+    assert!((se(0.4) - plateau).abs() < 1e-12);
+    assert!((se(0.6) - plateau).abs() < 1e-12);
+    assert!((se(1.0) - plateau * (tc / 1.0)).abs() < 1e-12);
+    assert!((se(2.0) - plateau * (tc / 2.0)).abs() < 1e-12);
+    assert!((se(3.0) - plateau * (tc * td / 9.0)).abs() < 1e-12);
+}
+
+// oracle: Der Kiureghian CQC modal correlation rho_ij = 8*sqrt(zi*zj)*(zi+r*zj)*r^1.5 / [(1-r^2)^2 + 4*zi*zj*r*(1+r^2) + 4*(zi^2+zj^2)*r^2]; rho(beta=0.5, xi=0.05) = 0.01848645179572674, rho(beta=0.9) = 0.4730276832384835, rho(beta=0.99) = 0.9899875002367373, rho(1) = 1; CQC >= SRSS
+#[test]
+fn oracle_en1998_1_b_1_cqc() {
+    use rdm_solver::seismic::{ModalResponse, combine_cqc, combine_srss};
+    // Der Kiureghian correlation, equal damping 5%:
+    let rho_cf = |beta: f64| {
+        let zeta = 0.05_f64;
+        let num = 8.0 * zeta * zeta * (1.0 + beta) * beta.powf(1.5);
+        let den = (1.0 - beta * beta).powi(2) + 4.0 * zeta * zeta * beta * (1.0 + beta).powi(2);
+        num / den
+    };
+    let w1 = std::f64::consts::TAU * 2.0;
+    for beta in [0.5, 0.9, 0.99] {
+        let w2 = w1 * beta;
+        let got = rdm_solver::seismic::correlation_unequal_damping(w1, w2, 0.05, 0.05);
+        assert!((got - rho_cf(beta)).abs() < 1e-12, "beta={beta} rho={got}");
+        // Symmetry: rho_ij == rho_ji.
+        let swapped = rdm_solver::seismic::correlation_unequal_damping(w2, w1, 0.05, 0.05);
+        assert!((got - swapped).abs() < 1e-12);
+    }
+    // Identical modes correlate fully; separated modes decorrelate.
+    assert!(
+        (rdm_solver::seismic::correlation_unequal_damping(w1, w1, 0.05, 0.05) - 1.0).abs() < 1e-12
+    );
+    assert!(rdm_solver::seismic::correlation_unequal_damping(w1, w1 * 0.5, 0.05, 0.05) < 0.05);
+    // CQC >= SRSS for closely spaced modes; CQC == SRSS for a single mode.
+    let closely = vec![
+        ModalResponse {
+            mode_index: 1,
+            frequency_hz: 2.0,
+            mass_ratio: 0.5,
+            spectral_g: 1.2,
+        },
+        ModalResponse {
+            mode_index: 2,
+            frequency_hz: 2.1,
+            mass_ratio: 0.4,
+            spectral_g: 1.15,
+        },
+    ];
+    assert!(combine_cqc(&closely) >= combine_srss(&closely));
+    let single = vec![ModalResponse {
+        mode_index: 1,
+        frequency_hz: 2.0,
+        mass_ratio: 0.7,
+        spectral_g: 1.1,
+    }];
+    assert!((combine_cqc(&single) - combine_srss(&single)).abs() < 1e-12);
+}

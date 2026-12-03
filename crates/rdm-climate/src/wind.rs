@@ -49,6 +49,12 @@ impl TerrainCategory {
 
     /// `(z0, zmin)` pair of Table 4.1 (m) / the French NA.
     #[must_use]
+    #[rdm_norm_macros::verified(
+        clause = "EN1991-1-4:4.1-T4.1",
+        oracle = "EN 1991-1-4:2005 Table 4.1 (z0, zmin) per terrain category with the French NA sub-categories IIIa/IIIb",
+        by = "audit",
+        on = "2026-12-03"
+    )]
     pub const fn roughness(self) -> (f64, f64) {
         match self {
             Self::Zero => (0.003, 1.0),
@@ -64,6 +70,12 @@ impl TerrainCategory {
     /// Roughness pair `(z0, zmin)` for the selected National Annex (NF EN 1991-1-4/NA
     /// uses `z0 = 0.005 m` for category 0 and `zmin = 15.0 m` for category IV).
     #[must_use]
+    #[rdm_norm_macros::verified(
+        clause = "EN1991-1-4:4.1-T4.1-NA",
+        oracle = "NF EN 1991-1-4/NA Table 4.1 national-annex overrides (z0 = 0.005 m for category 0, zmin = 15 m for category IV)",
+        by = "audit",
+        on = "2026-12-03"
+    )]
     pub const fn roughness_for_annex(self, annex: crate::NationalAnnex) -> (f64, f64) {
         match (annex, self) {
             (crate::NationalAnnex::Fr, Self::Zero) => (0.005, 1.0),
@@ -78,6 +90,12 @@ pub const AIR_DENSITY: f64 = 1.25;
 
 /// Terrain factor `kr = 0.19·(z0/z0,II)^0.07` (§4.3.2(2)), `z0,II = 0.05 m`.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:4.3.2-kr",
+    oracle = "EN 1991-1-4:2005 §4.3.2(2) kr = 0.19 (z0/z0,II)^0.07 with z0,II = 0.05 m",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn terrain_factor(z0: f64) -> f64 {
     0.19 * (z0 / 0.05).powf(0.07)
 }
@@ -85,6 +103,12 @@ pub fn terrain_factor(z0: f64) -> f64 {
 /// Roughness factor `cr(z) = kr·ln(z/z0)·c0` with the `zmin` floor
 /// (§4.3.2, orography factor `c0`).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:4.3.2-cr",
+    oracle = "EN 1991-1-4:2005 §4.3.2 expression (4.4) cr = kr ln(z/z0) c0 with the Table 4.1 zmin floor",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn roughness_factor(z: f64, category: TerrainCategory, c0: f64) -> f64 {
     let (z0, zmin) = category.roughness();
     let z_eff = z.max(zmin);
@@ -95,6 +119,12 @@ pub fn roughness_factor(z: f64, category: TerrainCategory, c0: f64) -> f64 {
 /// Turbulence intensity `Iv(z) = 1 / (c0·ln(z/z0))` with the `zmin`
 /// floor (§4.4(2), `kI = 1.0`; orography `c0` in the denominator).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:4.4-iv",
+    oracle = "EN 1991-1-4:2005 §4.4(2) Iv = kI / (c0 ln(z/z0)) with kI = 1.0 and the zmin floor",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn turbulence_intensity(z: f64, category: TerrainCategory, c0: f64) -> f64 {
     let (z0, zmin) = category.roughness();
     let z_eff = z.max(zmin);
@@ -103,12 +133,24 @@ pub fn turbulence_intensity(z: f64, category: TerrainCategory, c0: f64) -> f64 {
 
 /// Basic wind velocity `vb = cdir·cseason·vb,map` (§4.2(2)P, m/s).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:4.2-vb",
+    oracle = "EN 1991-1-4:2005 §4.2(2)P vb = cdir cseason vb,map",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn reference_velocity(vb_map: f64, c_dir: f64, c_season: f64) -> f64 {
     vb_map * c_dir * c_season
 }
 
 /// Basic velocity pressure `qb = ½·ρ·vb²` (Pa, §4.5).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:4.5-qb",
+    oracle = "EN 1991-1-4:2005 §4.5 qb = 0.5 rho vb^2 with rho = 1.25 kg/m3",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn basic_velocity_pressure(vb: f64) -> f64 {
     0.5 * AIR_DENSITY * vb * vb
 }
@@ -117,6 +159,12 @@ pub fn basic_velocity_pressure(vb: f64) -> f64 {
 /// extreme mean velocity `ve(z) = vb·cr(z)` (§4.5 Eq. 4.8, Pa) — a single
 /// gust factor and a single orography factor `c0` (carried by `cr`).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:4.8",
+    oracle = "EN 1991-1-4:2005 §4.5 Eq. (4.8) qp = (1 + 7 Iv) 0.5 rho (vb cr)^2 (registry oracle EN1991-1-4:4.8)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn peak_velocity_pressure(z: f64, vb: f64, category: TerrainCategory, c0: f64) -> f64 {
     let cr = roughness_factor(z, category, c0);
     let iv = turbulence_intensity(z, category, c0);
@@ -183,6 +231,12 @@ pub struct WallCoefficients {
 /// # Errors
 ///
 /// Returns [`ClimateError::Interpolation`] on a malformed anchor table.
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:7.1-T7.1",
+    oracle = "EN 1991-1-4:2005 Table 7.1 cpe,10 for vertical walls (zones A..E of Figure 7.5) interpolated on h/d",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn wall_coefficients(h_over_d: f64) -> Result<WallCoefficients, crate::ClimateError> {
     // E anchors (D anchors differ only below h/d = 1).
     let e = interpolate_anchors(&[(0.25, -0.3), (1.0, -0.5), (5.0, -0.7)], h_over_d)?;
@@ -212,6 +266,12 @@ pub struct ZoneCoefficient {
 /// Table 7.2 — flat roofs (sharp eaves, `|α| ≤ 5°`): `cpe,10` per zone
 /// (`I` carries ±0.2; `J` does not exist on flat roofs).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:7.2-T7.2",
+    oracle = "EN 1991-1-4:2005 Table 7.2 flat roof cpe,10 (sharp eaves, |alpha| <= 5 deg)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn flat_roof_coefficients() -> Vec<ZoneCoefficient> {
     vec![
         ZoneCoefficient {
@@ -242,6 +302,12 @@ pub fn flat_roof_coefficients() -> Vec<ZoneCoefficient> {
 /// Zones `F` (windward eaves), `G` (windward mid) and `H` (ridge) are
 /// distinct columns of the table (A1-H2).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:7.3a-0",
+    oracle = "EN 1991-1-4:2005 Table 7.3a monopitch roof theta = 0 deg cpe,10 anchors (distinct F/G/H columns A1-H2)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn monopitch_anchors_windward() -> Vec<(f64, [ZoneCoefficient; 3])> {
     let coef = |zone: char, negative: f64, positive: f64| ZoneCoefficient {
         zone,
@@ -303,6 +369,12 @@ pub fn monopitch_anchors_windward() -> Vec<(f64, [ZoneCoefficient; 3])> {
 /// Table 7.3a — monopitch roofs, wind direction `θ = 180°` (down the
 /// slope): per-zone negative anchors for `α = 5°..75°`.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:7.3a-180",
+    oracle = "EN 1991-1-4:2005 Table 7.3a monopitch roof theta = 180 deg cpe,10 anchors",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn monopitch_anchors_leeward() -> Vec<(f64, ZoneCoefficient)> {
     vec![
         (
@@ -362,6 +434,12 @@ pub fn monopitch_anchors_leeward() -> Vec<(f64, ZoneCoefficient)> {
 /// ridge edge). Linear interpolation between same-sign anchors (Note 2);
 /// `|α| ≤ 5°` falls back to the flat-roof values (Note 2).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:7.4a-0",
+    oracle = "EN 1991-1-4:2005 Table 7.4a duopitch roof theta = 0 deg cpe,10 anchors",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn duopitch_anchor_table() -> Vec<(f64, [ZoneCoefficient; 5])> {
     let coef = |zone: char, negative: f64, positive: f64| ZoneCoefficient {
         zone,
@@ -483,6 +561,12 @@ pub fn duopitch_anchor_table() -> Vec<(f64, [ZoneCoefficient; 5])> {
 /// # Errors
 ///
 /// Returns [`ClimateError::Interpolation`] on a malformed anchor table.
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:7.4a-interp",
+    oracle = "EN 1991-1-4:2005 Table 7.4a Note 2 same-sign interpolation of the duopitch cpe,10 (flat band clamped)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn duopitch_coefficients(alpha_deg: f64) -> Result<[ZoneCoefficient; 5], crate::ClimateError> {
     let table = duopitch_anchor_table();
     // Note 2: no interpolation between a +5° and a −5° — clamp the flat band.
@@ -541,6 +625,12 @@ pub fn duopitch_coefficients(alpha_deg: f64) -> Result<[ZoneCoefficient; 5], cra
 /// # Errors
 ///
 /// Returns [`ClimateError::Interpolation`] on a malformed anchor table.
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-4:7.3a-interp",
+    oracle = "EN 1991-1-4:2005 Table 7.3a interpolated monopitch cpe,10 (theta = 0 deg columns)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn monopitch_coefficients(alpha_deg: f64) -> Result<[ZoneCoefficient; 3], crate::ClimateError> {
     let upwind = monopitch_anchors_windward();
     let mut negative_up = [Vec::with_capacity(upwind.len()), Vec::new(), Vec::new()];

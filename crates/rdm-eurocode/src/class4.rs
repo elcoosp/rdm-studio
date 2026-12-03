@@ -8,82 +8,26 @@
 //! `tools/ref/m22_fixture_ref.py`).
 
 use crate::Ec3Error;
-// === R2 gate hardening: inline magic-float constants extracted by
-// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
-// coefficient / benchmark parameter lives here as a documented named
-// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
-// bare inline literal. ===
-
-/// Empirical coefficient / benchmark parameter (value `0.055`).
-const R2_0_055: f64 = 0.055;
-/// Empirical coefficient / benchmark parameter (value `0.085`).
-const R2_0_085: f64 = 0.085;
-/// Empirical coefficient / benchmark parameter (value `0.188`).
-const R2_0_188: f64 = 0.188;
-/// Empirical coefficient / benchmark parameter (value `0.4`).
-const R2_0_4: f64 = 0.4;
-/// Empirical coefficient / benchmark parameter (value `0.43`).
-const R2_0_43: f64 = 0.43;
-/// Empirical coefficient / benchmark parameter (value `0.6`).
-const R2_0_6: f64 = 0.6;
-/// Empirical coefficient / benchmark parameter (value `0.7`).
-const R2_0_7: f64 = 0.7;
-/// Empirical coefficient / benchmark parameter (value `0.748`).
-const R2_0_748: f64 = 0.748;
-/// Empirical coefficient / benchmark parameter (value `0.83`).
-const R2_0_83: f64 = 0.83;
-/// Empirical coefficient / benchmark parameter (value `12.0`).
-const R2_12_0: f64 = 12.0;
-/// Empirical coefficient / benchmark parameter (value `1e12`).
-const R2_1E12: f64 = 1e12;
-/// Empirical coefficient / benchmark parameter (value `1e-12`).
-const R2_1E_12: f64 = 1e-12;
-/// Empirical coefficient / benchmark parameter (value `1e-14`).
-const R2_1E_14: f64 = 1e-14;
-/// Empirical coefficient / benchmark parameter (value `1e-9`).
-const R2_1E_9: f64 = 1e-9;
-/// Empirical coefficient / benchmark parameter (value `1.05`).
-const R2_1_05: f64 = 1.05;
-/// Empirical coefficient / benchmark parameter (value `1.08`).
-const R2_1_08: f64 = 1.08;
-/// Empirical coefficient / benchmark parameter (value `1.37`).
-const R2_1_37: f64 = 1.37;
-/// Empirical coefficient / benchmark parameter (value `235e6`).
-const R2_235E6: f64 = 235e6;
-/// Empirical coefficient / benchmark parameter (value `28.4`).
-const R2_28_4: f64 = 28.4;
-/// Empirical coefficient / benchmark parameter (value `3.0`).
-const R2_3_0: f64 = 3.0;
-/// Empirical coefficient / benchmark parameter (value `4.0`).
-const R2_4_0: f64 = 4.0;
-/// Empirical coefficient / benchmark parameter (value `5.0`).
-const R2_5_0: f64 = 5.0;
-/// Empirical coefficient / benchmark parameter (value `5.98`).
-const R2_5_98: f64 = 5.98;
-/// Empirical coefficient / benchmark parameter (value `6.29`).
-const R2_6_29: f64 = 6.29;
-/// Empirical coefficient / benchmark parameter (value `7.81`).
-const R2_7_81: f64 = 7.81;
-/// Empirical coefficient / benchmark parameter (value `86.4`).
-const R2_86_4: f64 = 86.4;
-/// Empirical coefficient / benchmark parameter (value `8.2`).
-const R2_8_2: f64 = 8.2;
-/// Empirical coefficient / benchmark parameter (value `9.78`).
-const R2_9_78: f64 = 9.78;
 
 /// Buckling factor `k_sigma` of an internal compression element
 /// (EN 1993-1-5 Table 4.1).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:4.4-T4.1",
+    oracle = "EN 1993-1-5:2006 §4.4 Table 4.1 internal-element buckling factor (psi = 1: 4.0; 1 > psi >= 0: 8.2/(1.05+psi); 0 > psi >= -1: 7.81 - 6.29 psi + 9.78 psi^2; psi < -1: 5.98 (1-psi)^2, MATH-15)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn k_sigma_internal(psi: f64) -> f64 {
     if psi >= 1.0 {
-        R2_4_0
+        4.0
     } else if psi >= 0.0 {
-        R2_8_2 / (R2_1_05 + psi)
+        8.2 / (1.05 + psi)
     } else if psi >= -1.0 {
-        R2_7_81 - R2_6_29 * psi + R2_9_78 * psi * psi
+        7.81 - 6.29 * psi + 9.78 * psi * psi
     } else {
         // MATH-15: EN 1993-1-5 Table 4.1 requires (1 - psi)^2 for psi < -1.
-        R2_5_98 * (1.0 - psi).powi(2)
+        5.98 * (1.0 - psi).powi(2)
     }
 }
 
@@ -92,10 +36,16 @@ pub fn k_sigma_internal(psi: f64) -> f64 {
 /// (EN 1993-1-5 §4.4 Table 4.1, `psi = sigma_2 / sigma_1` with `sigma_1`
 /// taken as the maximum compressive stress in positive EC convention).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:4.4-T4.1-conv",
+    oracle = "EN 1993-1-5:2006 §4.4 Table 4.1 reached through the solver-stress (compression-negative) to EC (compression-positive) psi map (MATH-03) — delegates to k_sigma_internal",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn k_sigma_from_solver_stresses(sigma_min: f64, sigma_max: f64) -> f64 {
     let s1_ec = -sigma_min.min(sigma_max);
     let s2_ec = -sigma_min.max(sigma_max);
-    let psi = if s1_ec.abs() < R2_1E_9 {
+    let psi = if s1_ec.abs() < 1e-9 {
         1.0
     } else {
         s2_ec / s1_ec
@@ -106,35 +56,59 @@ pub fn k_sigma_from_solver_stresses(sigma_min: f64, sigma_max: f64) -> f64 {
 /// Buckling factor `k_sigma` of an outstand element under uniform
 /// compression (EN 1993-1-5 Table 4.2).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:4.4-T4.2",
+    oracle = "EN 1993-1-5:2006 §4.4 Table 4.2 outstand element under uniform compression k_sigma = 0.43",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn k_sigma_outstand_uniform() -> f64 {
-    R2_0_43
+    0.43
 }
 
 /// Reduction factor `rho` of an internal element, expression (4.2).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:4.4-rho-int",
+    oracle = "EN 1993-1-5:2006 §4.4(2) expression (4.2) rho = (lambda_p - 0.055 (3 + psi)) / lambda_p^2",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn rho_internal(psi: f64, lambda_p: f64) -> f64 {
-    let limit = 0.5 + (R2_0_085 - R2_0_055 * psi).max(0.0).sqrt();
+    let limit = 0.5 + (0.085 - 0.055 * psi).max(0.0).sqrt();
     if lambda_p <= limit {
         1.0
     } else {
-        ((lambda_p - R2_0_055 * (R2_3_0 + psi)) / (lambda_p * lambda_p)).clamp(0.0, 1.0)
+        ((lambda_p - 0.055 * (3.0 + psi)) / (lambda_p * lambda_p)).clamp(0.0, 1.0)
     }
 }
 
 /// Reduction factor `rho` of an outstand element, expression (4.3).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:4.4-rho-out",
+    oracle = "EN 1993-1-5:2006 §4.4(2) expression (4.3) rho = (lambda_p - 0.188) / lambda_p^2",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn rho_outstand(lambda_p: f64) -> f64 {
-    if lambda_p <= R2_0_748 {
+    if lambda_p <= 0.748 {
         1.0
     } else {
-        ((lambda_p - R2_0_188) / (lambda_p * lambda_p)).clamp(0.0, 1.0)
+        ((lambda_p - 0.188) / (lambda_p * lambda_p)).clamp(0.0, 1.0)
     }
 }
 
 /// Plate slenderness `lambda_p = (b/t)/(28.4 eps sqrt(k_sigma))` of §4.4(2).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:4.4-lambdap",
+    oracle = "EN 1993-1-5:2006 §4.4(2) lambda_p = (b/t) / (28.4 eps sqrt(k_sigma))",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn lambda_p(width_over_thickness: f64, eps: f64, k_sigma: f64) -> f64 {
-    width_over_thickness / (R2_28_4 * eps * k_sigma.sqrt())
+    width_over_thickness / (28.4 * eps * k_sigma.sqrt())
 }
 
 /// Geometry of the welded I-section the Class 4 check runs on.
@@ -194,6 +168,12 @@ pub struct EffectiveSection {
 /// # Errors
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for non-positive dimensions.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:4.4-eff",
+    oracle = "EN 1993-1-5:2006 §4.4(3)-(4) iterative effective section (be1 = 0.4 beff, be2 = 0.6 beff for psi < 0); pinned by docs/fixtures/ec3/FX-EC3-CLASS4.json",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSection, Ec3Error> {
     let WeldedISection { hw, tw, bf, tf, fy } = *section;
     if hw <= 0.0 || tw <= 0.0 || bf <= 0.0 || tf <= 0.0 || fy <= 0.0 {
@@ -201,7 +181,7 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
             "Class 4 check needs positive section dimensions".to_owned(),
         ));
     }
-    let eps = (R2_235E6 / fy).sqrt();
+    let eps = (235e6 / fy).sqrt();
     let c_flange = (bf - tw) / 2.0;
     let af = bf * tf;
     let lam_f = lambda_p(c_flange / tf, eps, k_sigma_outstand_uniform());
@@ -218,9 +198,9 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
         let rho_w = rho_internal(psi, lam_w);
         let beff = rho_w * bc;
         let (be1, be2) = if psi < 0.0 {
-            (R2_0_4 * beff, R2_0_6 * beff)
+            (0.4 * beff, 0.6 * beff)
         } else if psi < 1.0 {
-            let b1 = 2.0 / (R2_5_0 - psi) * beff;
+            let b1 = 2.0 / (5.0 - psi) * beff;
             (b1, beff - b1)
         } else {
             (0.5 * beff, 0.5 * beff)
@@ -239,8 +219,8 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
         let a_eff: f64 = areas.iter().map(|(a, _)| a).sum();
         let s_top: f64 = areas.iter().map(|(a, z)| a * z).sum();
         let z_na = s_top / a_eff;
-        let psi_new = (z_na - tf - hw).max(-R2_1E12) / (z_na - tf).max(R2_1E_12);
-        if (psi_new - psi).abs() < R2_1E_14 {
+        let psi_new = (z_na - tf - hw).max(-1e12) / (z_na - tf).max(1e-12);
+        if (psi_new - psi).abs() < 1e-14 {
             psi = psi_new;
             break;
         }
@@ -253,9 +233,9 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
     let rho_w = rho_internal(psi, lam_w);
     let beff = rho_w * bc;
     let (be1, be2) = if psi < 0.0 {
-        (R2_0_4 * beff, R2_0_6 * beff)
+        (0.4 * beff, 0.6 * beff)
     } else if psi < 1.0 {
-        let b1 = 2.0 / (R2_5_0 - psi) * beff;
+        let b1 = 2.0 / (5.0 - psi) * beff;
         (b1, beff - b1)
     } else {
         (0.5 * beff, 0.5 * beff)
@@ -264,11 +244,11 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
     let z2 = tf + be1 + (hc - be1 - be2) + be2 / 2.0;
     let z_web_tens = tf + hc + (hw - hc) / 2.0;
     let a_fl_eff = (2.0 * beff_f + tw) * tf;
-    let own_i = (2.0 * beff_f + tw) * tf.powi(3) / R2_12_0
-        + tw * be1.powi(3) / R2_12_0
-        + tw * be2.powi(3) / R2_12_0
-        + tw * (hw - hc).powi(3) / R2_12_0
-        + bf * tf.powi(3) / R2_12_0;
+    let own_i = (2.0 * beff_f + tw) * tf.powi(3) / 12.0
+        + tw * be1.powi(3) / 12.0
+        + tw * be2.powi(3) / 12.0
+        + tw * (hw - hc).powi(3) / 12.0
+        + bf * tf.powi(3) / 12.0;
     let areas = [
         (a_fl_eff, tf / 2.0),
         (be1 * tw, tf + be1 / 2.0),
@@ -285,8 +265,8 @@ pub fn effective_section_bending(section: &WeldedISection) -> Result<EffectiveSe
             .map(|(a, z)| a * (z - z_na) * (z - z_na))
             .sum::<f64>();
     let a_gross = 2.0 * af + hw * tw;
-    let i_gross = 2.0 * (bf * tf.powi(3) / R2_12_0 + af * (height / 2.0 - tf / 2.0).powi(2))
-        + tw * hw.powi(3) / R2_12_0;
+    let i_gross = 2.0 * (bf * tf.powi(3) / 12.0 + af * (height / 2.0 - tf / 2.0).powi(2))
+        + tw * hw.powi(3) / 12.0;
 
     Ok(EffectiveSection {
         c_flange,
@@ -320,23 +300,35 @@ pub enum EndPost {
 /// Web contribution factor `chi_w` (EN 1993-1-5 Table 5.1) with the
 /// recommended `eta = 1.2` for steel grades up to S460.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:5.1-T5.1",
+    oracle = "EN 1993-1-5:2006 §5 Table 5.1 chi_w branches (eta; 0.83/lambda_w; 1.37/(0.7+lambda_w) rigid, 0.83/lambda_w non-rigid)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn chi_w(lambda_w: f64, end_post: EndPost, eta: f64) -> f64 {
-    let small = R2_0_83 / eta;
+    let small = 0.83 / eta;
     if lambda_w < small {
         eta
-    } else if lambda_w < R2_1_08 {
-        R2_0_83 / lambda_w
+    } else if lambda_w < 1.08 {
+        0.83 / lambda_w
     } else if matches!(end_post, EndPost::Rigid) {
-        R2_1_37 / (R2_0_7 + lambda_w)
+        1.37 / (0.7 + lambda_w)
     } else {
-        R2_0_83 / lambda_w
+        0.83 / lambda_w
     }
 }
 
 /// Modified slenderness `lambda_w` of an unstiffened web (§5.3, `kw = 1`).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:5.3-lambdaw",
+    oracle = "EN 1993-1-5:2006 §5.3 lambda_w = (hw/tw)/(86.4 eps) with kw = 1",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn lambda_w_unstiffened(hw: f64, tw: f64, eps: f64) -> f64 {
-    (hw / tw) / (R2_86_4 * eps)
+    (hw / tw) / (86.4 * eps)
 }
 
 /// Shear buckling verification output.
@@ -358,6 +350,12 @@ pub struct ShearBucklingReport {
 /// # Errors
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for non-positive inputs.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-5:5.1-vbrdc",
+    oracle = "EN 1993-1-5:2006 §5(3) Vb,Rd,c = chi_w fyw hw t / sqrt(3) with the eta fyw hw t / sqrt(3) cap",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn shear_buckling_check(
     hw: f64,
     tw: f64,
@@ -370,11 +368,11 @@ pub fn shear_buckling_check(
             "shear buckling needs positive web dimensions".to_owned(),
         ));
     }
-    let eps = (R2_235E6 / fyw).sqrt();
+    let eps = (235e6 / fyw).sqrt();
     let lambda = lambda_w_unstiffened(hw, tw, eps);
     let chi = chi_w(lambda, end_post, eta);
-    let v_b_rd_c = chi * fyw * hw * tw / (R2_3_0.sqrt());
-    let v_limit = eta * fyw * hw * tw / R2_3_0.sqrt();
+    let v_b_rd_c = chi * fyw * hw * tw / (3.0f64.sqrt());
+    let v_limit = eta * fyw * hw * tw / 3.0f64.sqrt();
     Ok(ShearBucklingReport {
         lambda_w: lambda,
         chi_w: chi,

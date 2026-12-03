@@ -8,13 +8,15 @@ authors.workspace = true
 [dependencies]
 rdm-norm-macros = { path = "../rdm-norm-macros" }
 rdm-model = { path = "../rdm-model" }
+rdm-climate = { path = "../rdm-climate" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
-rdm-climate = { path = "../rdm-climate" }
 rdm-cad = { path = "../rdm-cad" }
+rdm-foundation = { path = "../rdm-foundation" }
+rdm-solver = { path = "../rdm-solver" }
 proptest = { workspace = true }
 approx = { workspace = true }
 insta = { workspace = true }

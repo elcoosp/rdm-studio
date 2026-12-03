@@ -83,7 +83,8 @@ pub fn generate_env_loads(
             &WindParameters {
                 vb: value,
                 z: 10.0,
-                exposure: 1.0,
+                terrain: rdm_climate::wind::TerrainCategory::II,
+                c0: 1.0,
                 cf: 1.3,
                 area_m2: tributary_m,
             },

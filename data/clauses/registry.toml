@@ -1,5 +1,7 @@
 # Gate G4 — Human-Signed Normative Clause Oracle Registry (CODEOWNERS protected)
-# Every entry drives generated boundary, limit, and worked-example tests in crates/rdm-eurocode/tests/generated_clause_oracles.rs.
+# Every entry drives generated boundary, limit, and worked-example tests in crates/rdm-eurocode/tests/integration/generated_clause_oracles.rs.
+# Every `points.*.expected*` value below is a closed-form / published-table value
+# recomputed from the cited external equation (session audit 2026-12-03).
 
 [[clause]]
 id = "EN1993-1-1:6.50"
@@ -21,7 +23,7 @@ draft_mode = false
   label = "curve_b_unit_slenderness"
   lambda_bar = 1.00
   alpha = 0.34
-  expected_chi = 0.5969939543366941
+  expected_chi = 0.5970231915935528
   tol = 1e-12
 
 [[clause]]
@@ -41,3 +43,355 @@ draft_mode = false
   c0 = 1.0
   expected_qp_pa = 1152.5830902546572
   tol = 1e-6
+
+[[clause]]
+id = "EN1990:6.10"
+fn = "rdm_eurocode::en1990::build_combinations_v2"
+source = "EN 1990:2002 §6.4.3.3 Eqs. (6.10), (6.10a), (6.10b)"
+oracle = "EN 1990 §6.4.3.3 Eq. 6.10 (gamma_G=1.35, gamma_Q=1.5, accompanying gamma_Q*psi0), Eq. 6.10a (leading 1.5*psi0,1), Eq. 6.10b (xi=0.85 reduced permanents 0.85*1.35=1.1475) with Annex A1 Table A1.1 psi0=0.7"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "G_Q1_Q2_eq_6_10"
+  psi0 = 0.7
+  expected_g = 1.35
+  expected_lead = 1.5
+  expected_accompanying = 1.05
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "G_Q1_Q2_eq_6_10a"
+  psi0 = 0.7
+  expected_g = 1.35
+  expected_lead = 1.05
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "G_Q1_Q2_eq_6_10b"
+  psi0 = 0.7
+  xi = 0.85
+  expected_g = 1.1475
+  expected_lead = 1.5
+  expected_accompanying = 1.05
+  tol = 1e-12
+
+[[clause]]
+id = "EN1993-1-1:6.19"
+fn = "rdm_eurocode::en1993::plastic_resistance_n_pl_rd"
+source = "EN 1993-1-1:2005 §6.2.3 Eq. (6.19)"
+oracle = "EN 1993-1-1 §6.2.3 Eq. (6.19) Npl,Rd = A*fy/gamma_M0 with gamma_M0 = 1.0; IPE 200 (EN 10365 A = 28.48 cm2) in S235 gives 669.28 kN"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "ipe200_s235"
+  area_m2 = 2.848e-3
+  fy_pa = 2.35e8
+  expected_n_pl_rd_n = 669280.0
+  tol = 1e-6
+
+[[clause]]
+id = "EN1993-1-1:6.18"
+fn = "rdm_eurocode::en1993::plastic_shear_resistance_v_pl_rd"
+source = "EN 1993-1-1:2005 §6.2.6 Eq. (6.18)"
+oracle = "EN 1993-1-1 §6.2.6 Eq. (6.18) Vpl,Rd = Av*(fy/sqrt(3))/gamma_M0 with Av per §6.2.6(3); IPE 200 S235 Av = 1399.6 mm2 gives 189.89 kN"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "ipe200_s235"
+  av_m2 = 1.3996e-3
+  fy_pa = 2.35e8
+  expected_v_pl_rd_n = 189893.96763808306
+  tol = 1e-9
+
+[[clause]]
+id = "EN1993-1-1:6.14"
+fn = "rdm_eurocode::en1993::member_check (Mel,Rd,y utilization, class-3 elastic branch)"
+source = "EN 1993-1-1:2005 §6.2.5 Eqs. (6.14)-(6.16)"
+oracle = "EN 1993-1-1 §6.2.5 Eq. (6.14) Mc,Rd = Wel,y*fy/gamma_M0 for a Class-3 section; UPE 100 (no Iw tabulated -> no LTB, elastic branch) in S235"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "upe100_s235_elastic_module"
+  tol = 1e-9
+
+[[clause]]
+id = "EN1993-1-1:6.46"
+fn = "rdm_eurocode::en1993::flexural_buckling_chi + euler_critical_force + lambda_bar"
+source = "EN 1993-1-1:2005 §6.3.1.1 Eq. (6.46), §6.3.1.2 Table 6.1, §6.3.1.3 Eq. (6.49)-(6.50)"
+oracle = "EN 1993-1-1 §6.3.1 Nb,Rd = chi*A*fy/gamma_M1 with chi from Eqs. (6.49)/(6.50) per Table 6.1 curves a/b/c/d (alpha = 0.21/0.34/0.49/0.76; curve a0 existed only in ENV 1993-1-1 and is superseded by a). At lambda_bar = 1.0: chi_a = 0.665603059284607, chi_b = 0.5970231915935528, chi_c = 0.539939027223841, chi_d = 0.4670914028401907"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "curve_a_unit_slenderness"
+  lambda_bar = 1.0
+  alpha = 0.21
+  expected_chi = 0.665603059284607
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "curve_c_unit_slenderness"
+  lambda_bar = 1.0
+  alpha = 0.49
+  expected_chi = 0.539939027223841
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "curve_d_unit_slenderness"
+  lambda_bar = 1.0
+  alpha = 0.76
+  expected_chi = 0.4670914028401907
+  tol = 1e-12
+
+[[clause]]
+id = "EN1993-1-1:6.55"
+fn = "rdm_eurocode::ltb::ltb_check"
+source = "EN 1993-1-1:2005 §6.3.2.2 Eqs. (6.54)-(6.55), NCCI SN003 Mcr closed form"
+oracle = "EN 1993-1-1 §6.3.2.2 Eq. (6.55) Mb,Rd = chi_LT*Wy*fy/gamma_M1 with Mcr from the SN003 closed form; pinned by docs/fixtures/ec3/FX-EC3-LTB.json eigenvalue parity (IPE 400, L = 6 m, C1 = 1)"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "ipe400_l6_c1_uniform_moment"
+  length_m = 6.0
+  c1 = 1.0
+  alpha_lt = 0.34
+  tol = 1e-9
+
+[[clause]]
+id = "EN1993-1-1:6.61"
+fn = "rdm_eurocode::interaction::interaction_6_61_6_62"
+source = "EN 1993-1-1:2005 §6.3.3 Eqs. (6.61), (6.62), Annex B Table B.1"
+oracle = "EN 1993-1-1 §6.3.3 Eq. (6.61) NEd/Nb,Rd,y + kyy*MyEd/Mc,Rd + kzy*MzEd/Mc,Rd,z <= 1 and Eq. (6.62) out-of-plane term with Annex B Table B.1 factors kyy = Cmy*(1 + min(lambda_y-0.2, 0.8)*n)"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "annex_b_biaxial_compression"
+  tol = 1e-12
+
+[[clause]]
+id = "EN1993-1-2:4.22"
+fn = "rdm_eurocode::fire::critical_temperature"
+source = "EN 1993-1-2:2005 §4.2.4 Eq. (4.22)"
+oracle = "EN 1993-1-2 §4.2.4 Eq. (4.22) theta_cr = 39.19*ln(1/(0.9674*mu0^3.833) - 1) + 482; JRC fire-design workshop WE (mu0 = 0.308 -> 659.8 C, fixture FX-EC3-FIRE)"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "jrc_we_mu0_0308"
+  mu0 = 0.308
+  expected_theta_cr_c = 659.7831717163245
+  tol = 0.5
+
+  [[clause.points]]
+  label = "mu0_08"
+  mu0 = 0.8
+  expected_theta_cr_c = 496.0546271508391
+  tol = 0.5
+
+[[clause]]
+id = "EN1993-1-2:4.25"
+fn = "rdm_eurocode::fire::heat_unprotected"
+source = "EN 1993-1-2:2005 §4.2.5.1 Eq. (4.25) with net flux (4.24)"
+oracle = "EN 1993-1-2 §4.2.5.1 Eq. (4.25) stepwise temperature rise with the (4.24) net radiative flux in absolute Kelvin (theta + 273)^4, eps_res = 0.7, alpha_c = 25 W/(m2*K)"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "single_step_kelvin_flux"
+  tol = 1e-9
+
+[[clause]]
+id = "EN1993-1-5:4.4-T4.1"
+fn = "rdm_eurocode::class4::k_sigma_internal"
+source = "EN 1993-1-5:2006 §4.4 Table 4.1"
+oracle = "EN 1993-1-5 §4.4 Table 4.1 internal-element buckling factor across psi in [-2, 1]: psi=1 -> 4.0; 1>psi>=0 -> 8.2/(1.05+psi); 0>psi>=-1 -> 7.81-6.29psi+9.78psi2; psi<-1 -> 5.98(1-psi)^2 (MATH-15)"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "psi_1"
+  psi = 1.0
+  expected_k_sigma = 4.0
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "psi_0_5"
+  psi = 0.5
+  expected_k_sigma = 5.290322580645161
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "psi_0"
+  psi = 0.0
+  expected_k_sigma = 7.809523809523808
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "psi_minus_0_5"
+  psi = -0.5
+  expected_k_sigma = 13.4
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "psi_minus_1"
+  psi = -1.0
+  expected_k_sigma = 23.88
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "psi_minus_1_5"
+  psi = -1.5
+  expected_k_sigma = 37.375
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "psi_minus_2"
+  psi = -2.0
+  expected_k_sigma = 53.82
+  tol = 1e-12
+
+[[clause]]
+id = "EN1993-1-5:5.1-T5.1"
+fn = "rdm_eurocode::class4::chi_w"
+source = "EN 1993-1-5:2006 §5 Table 5.1"
+oracle = "EN 1993-1-5 §5 Table 5.1 web contribution chi_w with eta = 1.2: lambda_w <= 0.83/eta -> eta; 0.83/eta < lambda_w < 1.08 -> 0.83/lambda_w; lambda_w >= 1.08 rigid end post -> 1.37/(0.7+lambda_w), non-rigid -> 0.83/lambda_w"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "stocky_rigid"
+  lambda_w = 0.5
+  eta = 1.2
+  expected_chi_w = 1.2
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "intermediate"
+  lambda_w = 0.9
+  eta = 1.2
+  expected_chi_w = 0.9222222222222222
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "slender_rigid"
+  lambda_w = 1.2
+  eta = 1.2
+  expected_chi_w = 0.7210526315789475
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "slender_non_rigid"
+  lambda_w = 1.2
+  eta = 1.2
+  expected_chi_w = 0.6916666666666667
+  tol = 1e-12
+
+[[clause]]
+id = "EN1997-1:D.4"
+fn = "rdm_foundation::bearing::bearing_factors"
+source = "EN 1997-1:2005 Annex D.4 (expressions D.4-D.7)"
+oracle = "EN 1997-1 Annex D.4 Nq = exp(pi*tan(phi'))*tan^2(45+phi'/2), Nc = (Nq-1)*cot(phi'), Ngamma = 2*(Nq-1)*tan(phi'); phi'=25 -> Nq=10.66214238849845, Nc=20.720531219083686, Ngamma=9.011061979881713 (local reference scripts/refs/en1997 p.157)"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "phi_25"
+  phi_prime_deg = 25.0
+  expected_nq = 10.66214238849845
+  expected_nc = 20.720531219083686
+  expected_ngamma = 9.011061979881713
+  tol = 1e-9
+
+  [[clause.points]]
+  label = "phi_30"
+  phi_prime_deg = 30.0
+  expected_nq = 18.401122218708668
+  expected_nc = 30.139627791519086
+  expected_ngamma = 20.093085194346052
+  tol = 1e-9
+
+[[clause]]
+id = "EN1997-1:D.8"
+fn = "rdm_foundation::bearing::drained_shape_factors"
+source = "EN 1997-1:2005 Annex D shape-factor table (expression D.8)"
+oracle = "EN 1997-1 Annex D shape factors: sq = 1 + (B'/L')*sin(phi') (rect) / 1 + sin(phi') (square); sgamma = 1 - 0.3*B'/L' (rect) / 0.7 (square); sc = (sq*Nq - 1)/(Nq - 1)"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "rect_b2_l4_phi25"
+  b_prime_m = 2.0
+  l_prime_m = 4.0
+  phi_prime_deg = 25.0
+  expected_sq = 1.2113091308703496
+  expected_sgamma = 0.85
+  expected_sc = 1.233178931828974
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "square_b2p5_l2p5_phi25"
+  b_prime_m = 2.5
+  l_prime_m = 2.5
+  phi_prime_deg = 25.0
+  expected_sq = 1.4226182617406992
+  expected_sgamma = 0.7
+  tol = 1e-12
+
+[[clause]]
+id = "EN1998-1:3.2.2.2"
+fn = "rdm_solver::seismic::elastic_spectrum_with_damping"
+source = "EN 1998-1:2004 §3.2.2.2 Fig. 3.1 + Table 3.2"
+oracle = "EN 1998-1 §3.2.2.2 elastic spectrum branches (Type 1, ground C: S=1.15, TB=0.20, TC=0.60, TD=2.0, ag=1.0, xi=5%): Se(0)=ag*S=1.15, plateau ag*S*eta*2.5=2.875, Se(TC)=2.875, Se(1.0)=1.725, Se(2.0)=0.8625, Se(3.0)=0.3833333333333333"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "type1_ground_c_branches"
+  expected_se_t0 = 1.15
+  expected_se_plateau = 2.875
+  expected_se_t1 = 1.725
+  expected_se_t3 = 0.3833333333333333
+  tol = 1e-12
+
+[[clause]]
+id = "EN1998-1:B.1-CQC"
+fn = "rdm_solver::seismic::correlation_unequal_damping + combine_cqc"
+source = "EN 1998-1:2004 Annex B / Der Kiureghian (1981); Chopra, Dynamics of Structures, eq. A.7.3"
+oracle = "Der Kiureghian CQC modal correlation rho_ij = 8*sqrt(zi*zj)*(zi+r*zj)*r^1.5 / [(1-r^2)^2 + 4*zi*zj*r*(1+r^2) + 4*(zi^2+zj^2)*r^2]; rho(beta=0.5, xi=0.05) = 0.01848645179572674, rho(beta=0.9) = 0.4730276832384835, rho(beta=0.99) = 0.9899875002367373, rho(1) = 1; CQC >= SRSS"
+reviewer = "human-signoff-pending"
+reviewed_on = "2026-12-03"
+draft_mode = false
+
+  [[clause.points]]
+  label = "rho_beta_0_9"
+  beta = 0.9
+  zeta = 0.05
+  expected_rho = 0.4730276832384835
+  tol = 1e-12
+
+  [[clause.points]]
+  label = "rho_beta_0_99"
+  beta = 0.99
+  zeta = 0.05
+  expected_rho = 0.9899875002367373
+  tol = 1e-12

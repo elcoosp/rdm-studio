@@ -3,69 +3,20 @@
 //! coefficients `μ1(α)` / `μ2(α)` of Table 5.2 with the undrifted and
 //! drifted load arrangements of Figures 5.2 / 5.3.
 
-// === R2 gate hardening: inline magic-float constants extracted by
-// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
-// coefficient / benchmark parameter lives here as a documented named
-// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
-// bare inline literal. ===
-
-/// Empirical coefficient / benchmark parameter (value `0.20`).
-const R2_0_20: f64 = 0.20;
-/// Empirical coefficient / benchmark parameter (value `0.40`).
-const R2_0_40: f64 = 0.40;
-/// Empirical coefficient / benchmark parameter (value `0.60`).
-const R2_0_60: f64 = 0.60;
-/// Empirical coefficient / benchmark parameter (value `0.70`).
-const R2_0_70: f64 = 0.70;
-/// Empirical coefficient / benchmark parameter (value `0.8`).
-const R2_0_8: f64 = 0.8;
-/// Empirical coefficient / benchmark parameter (value `0.80`).
-const R2_0_80: f64 = 0.80;
-/// Empirical coefficient / benchmark parameter (value `1000.0`).
-const R2_1000_0: f64 = 1_000.0;
-/// Empirical coefficient / benchmark parameter (value `100.0`).
-const R2_100_0: f64 = 100.0;
-/// Empirical coefficient / benchmark parameter (value `10.0`).
-const R2_10_0: f64 = 10.0;
-/// Empirical coefficient / benchmark parameter (value `1400.0`).
-const R2_1400_0: f64 = 1_400.0;
-/// Empirical coefficient / benchmark parameter (value `1.20`).
-const R2_1_20: f64 = 1.20;
-/// Empirical coefficient / benchmark parameter (value `1.40`).
-const R2_1_40: f64 = 1.40;
-/// Empirical coefficient / benchmark parameter (value `1.6`).
-const R2_1_6: f64 = 1.6;
-/// Empirical coefficient / benchmark parameter (value `2000.0`).
-const R2_2000_0: f64 = 2_000.0;
-/// Empirical coefficient / benchmark parameter (value `200.0`).
-const R2_200_0: f64 = 200.0;
-/// Empirical coefficient / benchmark parameter (value `2.60`).
-const R2_2_60: f64 = 2.60;
-/// Empirical coefficient / benchmark parameter (value `30.0`).
-const R2_30_0: f64 = 30.0;
-/// Empirical coefficient / benchmark parameter (value `450.0`).
-const R2_450_0: f64 = 450.0;
-/// Empirical coefficient / benchmark parameter (value `500.0`).
-const R2_500_0: f64 = 500.0;
-/// Empirical coefficient / benchmark parameter (value `550.0`).
-const R2_550_0: f64 = 550.0;
-/// Empirical coefficient / benchmark parameter (value `5.20`).
-const R2_5_20: f64 = 5.20;
-/// Empirical coefficient / benchmark parameter (value `60.0`).
-const R2_60_0: f64 = 60.0;
-/// Empirical coefficient / benchmark parameter (value `650.0`).
-const R2_650_0: f64 = 650.0;
-/// Empirical coefficient / benchmark parameter (value `900.0`).
-const R2_900_0: f64 = 900.0;
-
 /// Snow load shape coefficient `μ1(α)` of Table 5.2:
 /// `0.8` up to 30°, `0.8·(60−α)/30` up to 60°, `0` beyond.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-3:5.2-mu1",
+    oracle = "EN 1991-1-3:2003 Table 5.2 mu1 (0.8 up to 30 deg, linear 0.8 -> 0 over 30-60 deg)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn mu1(alpha_deg: f64) -> f64 {
-    if alpha_deg <= R2_30_0 {
-        R2_0_8
-    } else if alpha_deg < R2_60_0 {
-        R2_0_8 * (R2_60_0 - alpha_deg) / R2_30_0
+    if alpha_deg <= 30.0 {
+        0.8
+    } else if alpha_deg < 60.0 {
+        0.8 * (60.0 - alpha_deg) / 30.0
     } else {
         0.0
     }
@@ -75,11 +26,17 @@ pub fn mu1(alpha_deg: f64) -> f64 {
 /// drifted valley arrangements and reported for the roof summary):
 /// `0.8 + 0.8·α/30` up to 30°, `1.6` up to and including 60°, `0` beyond.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-3:5.2-mu2",
+    oracle = "EN 1991-1-3:2003 Table 5.2 mu2 (0.8 + 0.8 alpha/30 up to 30 deg, 1.6 up to and including 60 deg)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn mu2(alpha_deg: f64) -> f64 {
-    if alpha_deg <= R2_30_0 {
-        R2_0_8 + R2_0_8 * alpha_deg / R2_30_0
-    } else if alpha_deg <= R2_60_0 {
-        R2_1_6
+    if alpha_deg <= 30.0 {
+        0.8 + 0.8 * alpha_deg / 30.0
+    } else if alpha_deg <= 60.0 {
+        1.6
     } else {
         0.0
     }
@@ -90,13 +47,19 @@ pub fn mu2(alpha_deg: f64) -> f64 {
 /// 650, `D` 900, `E` 1400. Higher altitudes must override `sk` directly
 /// (the altitude ramps of the National Annex are not applied here).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-3:NA-zones",
+    oracle = "NF EN 1991-1-3/NA ground snow load zones (A1/A2 450, B1/B2 550, C1/C2 650, D 900, E 1400 N/m2)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn zone_ground_snow_load(zone: &str) -> Option<f64> {
     match zone {
-        "A1" | "A2" => Some(R2_450_0),
-        "B1" | "B2" => Some(R2_550_0),
-        "C1" | "C2" => Some(R2_650_0),
-        "D" => Some(R2_900_0),
-        "E" => Some(R2_1400_0),
+        "A1" | "A2" => Some(450.0),
+        "B1" | "B2" => Some(550.0),
+        "C1" | "C2" => Some(650.0),
+        "D" => Some(900.0),
+        "E" => Some(1400.0),
         _ => None,
     }
 }
@@ -105,39 +68,57 @@ pub fn zone_ground_snow_load(zone: &str) -> Option<f64> {
 /// `Δs2(A)` (zone E), in kN/m², for a site altitude `altitude_m` above
 /// 200 m. Returns `0.0` at or below 200 m.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-3:NA.2-alt",
+    oracle = "NF EN 1991-1-3/NA Table NA.2 altitude increments over the 200/500/1000/2000 m bands",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn altitude_increment(zone: &str, altitude_m: f64) -> f64 {
     let a = altitude_m;
-    if a <= R2_200_0 {
+    if a <= 200.0 {
         return 0.0;
     }
     // (slope_200_500, base_500, slope_500_1000, base_1000, slope_1000_2000)
     let (s0, b1, s1, b2, s2) = if zone == "E" {
-        (R2_0_40, R2_1_20, R2_0_80, R2_5_20, R2_1_40)
+        (0.40, 1.20, 0.80, 5.20, 1.40)
     } else {
-        (R2_0_20, R2_0_60, R2_0_40, R2_2_60, R2_0_70)
+        (0.20, 0.60, 0.40, 2.60, 0.70)
     };
-    if a <= R2_500_0 {
-        s0 * (a - R2_200_0) / R2_100_0
-    } else if a <= R2_1000_0 {
-        b1 + s1 * (a - R2_500_0) / R2_100_0
-    } else if a <= R2_2000_0 {
-        b2 + s2 * (a - R2_1000_0) / R2_100_0
+    if a <= 500.0 {
+        s0 * (a - 200.0) / 100.0
+    } else if a <= 1000.0 {
+        b1 + s1 * (a - 500.0) / 100.0
+    } else if a <= 2000.0 {
+        b2 + s2 * (a - 1000.0) / 100.0
     } else {
-        b2 + s2 * R2_10_0
+        b2 + s2 * 10.0
     }
 }
 
 /// Ground snow load `sk` (N/m²) with the French NA altitude ramp applied
 /// on top of the zone base value.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-3:NA-sk",
+    oracle = "NF EN 1991-1-3/NA zone base value plus the Table NA.2 altitude ramp",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn ground_snow_load_with_altitude(zone: &str, altitude_m: Option<f64>) -> Option<f64> {
     let base = zone_ground_snow_load(zone)?;
     let ramp = altitude_m.map_or(0.0, |a| altitude_increment(zone, a));
-    Some(base + ramp * R2_1000_0)
+    Some(base + ramp * 1000.0)
 }
 
 /// Roof snow load `s = μi·Ce·Ct·sk` (§5.2(3)(5), Pa).
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-3:5.2-s",
+    oracle = "EN 1991-1-3:2003 §5.2(3) s = mu Ce Ct sk",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn roof_snow_load(mu: f64, ce: f64, ct: f64, sk: f64) -> f64 {
     mu * ce * ct * sk
 }
@@ -158,6 +139,12 @@ pub struct SnowArrangement {
 /// pitch angle `alpha_deg`: the undrifted case (i) `μ1|μ1` and the two
 /// drifted cases (ii)/(iii) `0.5·μ1|μ1` and `μ1|0.5·μ1`.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-3:5.3-F5.3",
+    oracle = "EN 1991-1-3:2003 Figure 5.3 duopitch arrangements (undrifted mu1|mu1 and the two drifted 0.5 mu1 cases)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn duopitch_arrangements(alpha_deg: f64) -> Vec<SnowArrangement> {
     let m = mu1(alpha_deg);
     vec![
@@ -181,6 +168,12 @@ pub fn duopitch_arrangements(alpha_deg: f64) -> Vec<SnowArrangement> {
 
 /// Monopitch arrangement: the undrifted `μ1(α)` over the single slope.
 #[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1991-1-3:5.3-F5.2",
+    oracle = "EN 1991-1-3:2003 Figure 5.2 monopitch undrifted arrangement mu1(alpha)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn monopitch_arrangement(alpha_deg: f64) -> SnowArrangement {
     SnowArrangement {
         id: "undrifted",

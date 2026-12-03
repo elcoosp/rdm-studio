@@ -6,96 +6,6 @@
 //! limits) follow EN 1993-1-1:2005 Tables 5.2, 6.1, 6.2, 6.3 and §6.2.
 
 use rdm_model::{MaterialProperties, SectionProperties, SectionShape};
-// === R2 gate hardening: inline magic-float constants extracted by
-// `rdm-lint-physics --emit-r2-fix` (AGENTS.md §2B R2). Each empirical
-// coefficient / benchmark parameter lives here as a documented named
-// `const` (exempt via `FileVisitor::visit_item_const`) instead of a
-// bare inline literal. ===
-
-/// Empirical coefficient / benchmark parameter (value `0.002`).
-const R2_0_002: f64 = 0.002;
-/// Empirical coefficient / benchmark parameter (value `0.02`).
-const R2_0_02: f64 = 0.02;
-/// Empirical coefficient / benchmark parameter (value `0.04`).
-const R2_0_04: f64 = 0.04;
-/// Empirical coefficient / benchmark parameter (value `0.05`).
-const R2_0_05: f64 = 0.05;
-/// Empirical coefficient / benchmark parameter (value `0.1`).
-const R2_0_1: f64 = 0.1;
-/// Empirical coefficient / benchmark parameter (value `0.2`).
-const R2_0_2: f64 = 0.2;
-/// Empirical coefficient / benchmark parameter (value `0.21`).
-const R2_0_21: f64 = 0.21;
-/// Empirical coefficient / benchmark parameter (value `0.33`).
-const R2_0_33: f64 = 0.33;
-/// Empirical coefficient / benchmark parameter (value `0.34`).
-const R2_0_34: f64 = 0.34;
-/// Empirical coefficient / benchmark parameter (value `0.49`).
-const R2_0_49: f64 = 0.49;
-/// Empirical coefficient / benchmark parameter (value `0.6`).
-const R2_0_6: f64 = 0.6;
-/// Empirical coefficient / benchmark parameter (value `0.67`).
-const R2_0_67: f64 = 0.67;
-/// Empirical coefficient / benchmark parameter (value `0.76`).
-const R2_0_76: f64 = 0.76;
-/// Empirical coefficient / benchmark parameter (value `0.8`).
-const R2_0_8: f64 = 0.8;
-/// Empirical coefficient / benchmark parameter (value `10.0`).
-const R2_10_0: f64 = 10.0;
-/// Empirical coefficient / benchmark parameter (value `124.0`).
-const R2_124_0: f64 = 124.0;
-/// Empirical coefficient / benchmark parameter (value `13.0`).
-const R2_13_0: f64 = 13.0;
-/// Empirical coefficient / benchmark parameter (value `14.0`).
-const R2_14_0: f64 = 14.0;
-/// Empirical coefficient / benchmark parameter (value `1e-12`).
-const R2_1E_12: f64 = 1e-12;
-/// Empirical coefficient / benchmark parameter (value `1e-9`).
-const R2_1E_9: f64 = 1e-9;
-/// Empirical coefficient / benchmark parameter (value `1.2`).
-const R2_1_2: f64 = 1.2;
-/// Empirical coefficient / benchmark parameter (value `200.0`).
-const R2_200_0: f64 = 200.0;
-/// Empirical coefficient / benchmark parameter (value `235e6`).
-const R2_235E6: f64 = 235e6;
-/// Empirical coefficient / benchmark parameter (value `250.0`).
-const R2_250_0: f64 = 250.0;
-/// Empirical coefficient / benchmark parameter (value `300.0`).
-const R2_300_0: f64 = 300.0;
-/// Empirical coefficient / benchmark parameter (value `33.0`).
-const R2_33_0: f64 = 33.0;
-/// Empirical coefficient / benchmark parameter (value `36.0`).
-const R2_36_0: f64 = 36.0;
-/// Empirical coefficient / benchmark parameter (value `38.0`).
-const R2_38_0: f64 = 38.0;
-/// Empirical coefficient / benchmark parameter (value `396.0`).
-const R2_396_0: f64 = 396.0;
-/// Empirical coefficient / benchmark parameter (value `3.0`).
-const R2_3_0: f64 = 3.0;
-/// Empirical coefficient / benchmark parameter (value `3.1`).
-const R2_3_1: f64 = 3.1;
-/// Empirical coefficient / benchmark parameter (value `41.5`).
-const R2_41_5: f64 = 41.5;
-/// Empirical coefficient / benchmark parameter (value `42.0`).
-const R2_42_0: f64 = 42.0;
-/// Empirical coefficient / benchmark parameter (value `456.0`).
-const R2_456_0: f64 = 456.0;
-/// Empirical coefficient / benchmark parameter (value `4.0`).
-const R2_4_0: f64 = 4.0;
-/// Empirical coefficient / benchmark parameter (value `50.0`).
-const R2_50_0: f64 = 50.0;
-/// Empirical coefficient / benchmark parameter (value `62.0`).
-const R2_62_0: f64 = 62.0;
-/// Empirical coefficient / benchmark parameter (value `70.0`).
-const R2_70_0: f64 = 70.0;
-/// Empirical coefficient / benchmark parameter (value `72.0`).
-const R2_72_0: f64 = 72.0;
-/// Empirical coefficient / benchmark parameter (value `83.0`).
-const R2_83_0: f64 = 83.0;
-/// Empirical coefficient / benchmark parameter (value `90.0`).
-const R2_90_0: f64 = 90.0;
-/// Empirical coefficient / benchmark parameter (value `9.0`).
-const R2_9_0: f64 = 9.0;
 
 use crate::Ec3Error;
 
@@ -104,6 +14,36 @@ pub const GAMMA_M0: f64 = 1.0;
 
 /// Partial factor for buckling resistance (EN 1993-1-1 §6.3.2.1, MATH-05).
 pub const GAMMA_M1: f64 = 1.0;
+
+/// `sqrt(3)` of the §6.2.6 shear-yield criterion (EN 1993-1-1:6.18) —
+/// exactly the `f64` value of `3.0_f64.sqrt()`.
+pub const SQRT_3: f64 = 1.732_050_807_568_877_2;
+
+/// Design plastic normal resistance `Npl,Rd` (EN 1993-1-1 §6.2.3, expression
+/// 6.19) — the single owner of the clause expression (AGENTS.md R1).
+#[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.19",
+    oracle = "EN 1993-1-1:2005 §6.2.3 Eq. (6.19) Npl,Rd = A*fy/gamma_M0; IPE 200 (EN 10365 A = 28.48 cm2) in S235 gives 669.28 kN",
+    by = "audit",
+    on = "2026-12-03"
+)]
+pub fn plastic_resistance_n_pl_rd(area: f64, fy: f64) -> f64 {
+    area * fy / GAMMA_M0
+}
+
+/// Design plastic shear resistance `Vpl,Rd` (EN 1993-1-1 §6.2.6, expression
+/// 6.18) — the single owner of the clause expression (AGENTS.md R1).
+#[must_use]
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.18",
+    oracle = "EN 1993-1-1:2005 §6.2.6 Eq. (6.18) Vpl,Rd = Av*(fy/sqrt(3))/gamma_M0; IPE 200 S235 (Av = 1399.6 mm2) gives 189.89 kN",
+    by = "audit",
+    on = "2026-12-03"
+)]
+pub fn plastic_shear_resistance_v_pl_rd(av: f64, fy: f64) -> f64 {
+    av * fy / (SQRT_3 * GAMMA_M0)
+}
 
 /// Local buckling classification of a cross-section under a given regime.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -160,10 +100,10 @@ impl BucklingCurve {
     /// Imperfection factor `alpha` (EN 1993-1-1 Table 6.1).
     pub fn alpha_imp(self) -> f64 {
         match self {
-            Self::A => R2_0_21,
-            Self::B => R2_0_34,
-            Self::C => R2_0_49,
-            Self::D => R2_0_76,
+            Self::A => 0.21,
+            Self::B => 0.34,
+            Self::C => 0.49,
+            Self::D => 0.76,
         }
     }
 }
@@ -173,13 +113,19 @@ impl BucklingCurve {
 /// # Errors
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for non-positive yield strength.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:5.2-epsilon",
+    oracle = "EN 1993-1-1:2005 Table 5.2 epsilon = sqrt(235 MPa / fy)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn epsilon(material: &MaterialProperties) -> Result<f64, Ec3Error> {
     if material.fy <= 0.0 {
         return Err(Ec3Error::CheckUnavailable(
             "yield strength must be positive".to_owned(),
         ));
     }
-    Ok((R2_235E6 / material.fy).sqrt())
+    Ok((235e6 / material.fy).sqrt())
 }
 
 /// Classifies a section under combined axial force `n_ed` (tension-positive)
@@ -188,6 +134,12 @@ pub fn epsilon(material: &MaterialProperties) -> Result<f64, Ec3Error> {
 /// # Errors
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] when required dimensions are absent.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:5.2-NM-web",
+    oracle = "EN 1993-1-1:2005 Table 5.2 web classification under N + M edge-stress ratio psi and the plastic compression fraction alpha (MATH-31)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn classify_section_combined(
     props: &SectionProperties,
     material: &MaterialProperties,
@@ -197,7 +149,7 @@ pub fn classify_section_combined(
     if n_ed >= 0.0 {
         return classify_section(props, material, false);
     }
-    if my_ed.abs() <= R2_1E_9 {
+    if my_ed.abs() <= 1e-9 {
         return classify_section(props, material, true);
     }
     let base = classify_section(props, material, false)?;
@@ -227,27 +179,27 @@ pub fn classify_section_combined(
     let sigma_m = my_ed.abs() * z_web / props.iy.max(1e-18);
     let sigma_1 = sigma_n + sigma_m;
     let sigma_2 = sigma_n - sigma_m;
-    let psi = if sigma_1.abs() > R2_1E_12 {
+    let psi = if sigma_1.abs() > 1e-12 {
         (sigma_2 / sigma_1).clamp(-2.0, 1.0)
     } else {
         1.0
     };
     // Plastic neutral axis compression fraction alpha on the clear web.
-    let alpha = (0.5 + n_comp / (2.0 * c_web.max(R2_1E_9) * tw * material.fy)).clamp(0.0, 1.0);
+    let alpha = (0.5 + n_comp / (2.0 * c_web.max(1e-9) * tw * material.fy)).clamp(0.0, 1.0);
     let c1_lim = if alpha > 0.5 {
-        R2_396_0 * eps / (R2_13_0 * alpha - 1.0)
+        396.0 * eps / (13.0 * alpha - 1.0)
     } else {
-        R2_36_0 * eps / alpha.max(R2_0_05)
+        36.0 * eps / alpha.max(0.05)
     };
     let c2_lim = if alpha > 0.5 {
-        R2_456_0 * eps / (R2_13_0 * alpha - 1.0)
+        456.0 * eps / (13.0 * alpha - 1.0)
     } else {
-        R2_41_5 * eps / alpha.max(R2_0_05)
+        41.5 * eps / alpha.max(0.05)
     };
     let c3_lim = if psi > -1.0 {
-        R2_42_0 * eps / (R2_0_67 + R2_0_33 * psi)
+        42.0 * eps / (0.67 + 0.33 * psi)
     } else {
-        R2_62_0 * eps * (1.0 - psi) * (-psi).max(0.0).sqrt()
+        62.0 * eps * (1.0 - psi) * (-psi).max(0.0).sqrt()
     };
     let web = if slenderness <= c1_lim {
         Classification::Class1
@@ -276,6 +228,12 @@ pub fn classify_section_combined(
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] when the profile lacks the
 /// dimensional data the classification needs.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:5.2-T5.2",
+    oracle = "EN 1993-1-1:2005 Table 5.2 class limits (outstand 9/10/14 eps, internal bending 72/83/124 eps, internal compression 33/38/42 eps, CHS 50/70/90 eps2)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn classify_section(
     props: &SectionProperties,
     material: &MaterialProperties,
@@ -316,8 +274,8 @@ pub fn classify_section(
                 return Err(missing_dims());
             }
             // Hot-finished hollow sections: c = b - 3t (Table 5.2 sheet 3).
-            let c_flange = b - R2_3_0 * t;
-            let c_web = h - R2_3_0 * t;
+            let c_flange = b - 3.0 * t;
+            let c_web = h - 3.0 * t;
             let flange = if pure_compression {
                 classify_internal_compression(c_flange / t, eps)
             } else {
@@ -339,11 +297,11 @@ pub fn classify_section(
             // EN 1993-1-1 Table 5.2 sheet 3: CHS limits are 50/70/90 eps^2 for both bending and compression.
             let _ = pure_compression;
             let ratio = d / (t * eps * eps);
-            let cls = if ratio <= R2_50_0 {
+            let cls = if ratio <= 50.0 {
                 Classification::Class1
-            } else if ratio <= R2_70_0 {
+            } else if ratio <= 70.0 {
                 Classification::Class2
-            } else if ratio <= R2_90_0 {
+            } else if ratio <= 90.0 {
                 Classification::Class3
             } else {
                 Classification::Class4
@@ -360,11 +318,11 @@ fn classify_outstand(ratio: f64, eps: f64) -> Classification {
     // Outstand flange limits are the same for the compression flange of a
     // bending member and for pure compression (Table 5.2 sheets 1-2):
     // Class 1/2/3 at 9/10/14 epsilon.
-    if ratio <= R2_9_0 * eps {
+    if ratio <= 9.0 * eps {
         Classification::Class1
-    } else if ratio <= R2_10_0 * eps {
+    } else if ratio <= 10.0 * eps {
         Classification::Class2
-    } else if ratio <= R2_14_0 * eps {
+    } else if ratio <= 14.0 * eps {
         Classification::Class3
     } else {
         Classification::Class4
@@ -372,11 +330,11 @@ fn classify_outstand(ratio: f64, eps: f64) -> Classification {
 }
 
 fn classify_internal_bending(ratio: f64, eps: f64) -> Classification {
-    if ratio <= R2_72_0 * eps {
+    if ratio <= 72.0 * eps {
         Classification::Class1
-    } else if ratio <= R2_83_0 * eps {
+    } else if ratio <= 83.0 * eps {
         Classification::Class2
-    } else if ratio <= R2_124_0 * eps {
+    } else if ratio <= 124.0 * eps {
         Classification::Class3
     } else {
         Classification::Class4
@@ -384,11 +342,11 @@ fn classify_internal_bending(ratio: f64, eps: f64) -> Classification {
 }
 
 fn classify_internal_compression(ratio: f64, eps: f64) -> Classification {
-    if ratio <= R2_33_0 * eps {
+    if ratio <= 33.0 * eps {
         Classification::Class1
-    } else if ratio <= R2_38_0 * eps {
+    } else if ratio <= 38.0 * eps {
         Classification::Class2
-    } else if ratio <= R2_42_0 * eps {
+    } else if ratio <= 42.0 * eps {
         Classification::Class3
     } else {
         Classification::Class4
@@ -408,6 +366,12 @@ fn missing_dims() -> Ec3Error {
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for shapes outside Table 6.2 or
 /// profiles without the `h/b` and `tf` data.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.2-T6.2",
+    oracle = "EN 1993-1-1:2005 Table 6.2 buckling-curve selection for rolled and welded sections (h/b and tf bands; MATH-102)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn buckling_curve_rolled(
     props: &SectionProperties,
     major_axis: bool,
@@ -421,14 +385,14 @@ pub fn buckling_curve_rolled(
                 return Err(missing_dims());
             }
             let h_over_b = h / b;
-            if h_over_b > R2_1_2 {
-                if tf <= R2_0_04 {
+            if h_over_b > 1.2 {
+                if tf <= 0.04 {
                     Ok(if major_axis {
                         BucklingCurve::A
                     } else {
                         BucklingCurve::B
                     })
-                } else if tf <= R2_0_1 {
+                } else if tf <= 0.1 {
                     Ok(if major_axis {
                         BucklingCurve::B
                     } else {
@@ -439,7 +403,7 @@ pub fn buckling_curve_rolled(
                         "flange thickness above 100 mm is outside Table 6.2".to_owned(),
                     ))
                 }
-            } else if tf <= R2_0_1 {
+            } else if tf <= 0.1 {
                 Ok(BucklingCurve::C)
             } else {
                 Ok(BucklingCurve::D)
@@ -455,8 +419,8 @@ pub fn buckling_curve_rolled(
             if b <= 0.0 || h <= 0.0 || tf <= 0.0 {
                 return Err(missing_dims());
             }
-            if h / b > R2_1_2 {
-                if tf <= R2_0_04 {
+            if h / b > 1.2 {
+                if tf <= 0.04 {
                     Ok(if major_axis {
                         BucklingCurve::B
                     } else {
@@ -492,18 +456,30 @@ pub fn buckling_curve_rolled(
 )]
 pub fn flexural_buckling_chi(curve: BucklingCurve, lambda_bar: f64) -> f64 {
     let alpha = curve.alpha_imp();
-    let phi = 0.5 * (1.0 + alpha * (lambda_bar - R2_0_2) + lambda_bar * lambda_bar);
+    let phi = 0.5 * (1.0 + alpha * (lambda_bar - 0.2) + lambda_bar * lambda_bar);
     let disc = (phi * phi - lambda_bar * lambda_bar).max(0.0);
     let chi = 1.0 / (phi + disc.sqrt());
     chi.min(1.0)
 }
 
 /// Euler critical force `Ncr = pi^2 E I / Lcr^2` (N).
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.3.1.2-Ncr",
+    oracle = "Euler critical force Ncr = pi^2 E I / Lcr^2 behind the EN 1993-1-1:2005 §6.3.1.2 lambda_bar definition",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn euler_critical_force(e: f64, inertia: f64, l_cr: f64) -> f64 {
     std::f64::consts::PI.powi(2) * e * inertia / (l_cr * l_cr)
 }
 
 /// Non-dimensional slenderness `lambda_bar = sqrt(A f_y / Ncr)`.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.3.1.2-lambdabar",
+    oracle = "EN 1993-1-1:2005 §6.3.1.2 lambda_bar = sqrt(A fy / Ncr)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn lambda_bar(area: f64, fy: f64, n_cr: f64) -> f64 {
     if n_cr <= 0.0 {
         return f64::INFINITY;
@@ -518,6 +494,12 @@ pub fn lambda_bar(area: f64, fy: f64, n_cr: f64) -> f64 {
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] when the shape/profile lacks the
 /// data (e.g. single angles).
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.2.6-Av",
+    oracle = "EN 1993-1-1:2005 §6.2.6(3) Av = A - 2 b tf + (tw + 2r) tf with the eta hw tw floor (eta = 1.2) capped at A so 0 < Av <= A (INVARIANTS.md 2.1)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn shear_area_major(props: &SectionProperties) -> Result<f64, Ec3Error> {
     match props.shape {
         SectionShape::DoubleSymmetricI | SectionShape::WeldedI => {
@@ -538,7 +520,7 @@ pub fn shear_area_major(props: &SectionProperties) -> Result<f64, Ec3Error> {
             // section). Cap at `A` so `0 < Av <= A` always holds — the
             // invariant pinned by `normative_invariants::prop_custom_sections`.
             let av = props.a - 2.0 * b * tf + (tw + 2.0 * r) * tf;
-            let floor = R2_1_2 * web_depth * tw;
+            let floor = 1.2 * web_depth * tw;
             Ok(av.max(floor).min(props.a))
         }
         SectionShape::Channel => {
@@ -563,6 +545,12 @@ pub fn shear_area_major(props: &SectionProperties) -> Result<f64, Ec3Error> {
 /// # Errors
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] for shapes without a rule here.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.2.6-Avz",
+    oracle = "EN 1993-1-1:2005 §6.2.6(3) weak-axis shear areas (flange set 2 b tf, SHS A b/(b+h), CHS 2A/pi)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn shear_area_minor(props: &SectionProperties) -> Result<f64, Ec3Error> {
     match props.shape {
         SectionShape::DoubleSymmetricI | SectionShape::WeldedI | SectionShape::Channel => {
@@ -605,6 +593,12 @@ pub struct LtbResult {
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] when `Wpl,y`, `Iw`, `Iz` or `It`
 /// are missing, or when `h/b` exceeds the Table 6.3 coverage.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.3.2.2-ltb",
+    oracle = "EN 1993-1-1:2005 §6.3.2.2 Eqs. (6.54)-(6.56) with the Table 6.4 rolled-section curve bands; pinned by docs/fixtures/ec3/FX-EC3-LTB.json",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn lateral_torsional_buckling(
     props: &SectionProperties,
     material: &MaterialProperties,
@@ -636,11 +630,11 @@ pub fn lateral_torsional_buckling(
     // (alpha_lt = 0.76) beyond — slender I-sections keep a conservative
     // LTB check instead of aborting `member_check` (v2.0.1).
     let alpha_lt = if h_over_b <= 2.0 {
-        R2_0_21
-    } else if h_over_b <= R2_3_1 {
-        R2_0_34
+        0.21
+    } else if h_over_b <= 3.1 {
+        0.34
     } else {
-        R2_0_76
+        0.76
     };
 
     let pi = std::f64::consts::PI;
@@ -650,7 +644,7 @@ pub fn lateral_torsional_buckling(
             + (length * length * material.g * props.it) / (pi * pi * material.e * props.iz))
             .sqrt();
     let lambda_lt = (wpl_y * material.fy / m_cr).sqrt();
-    let phi_lt = 0.5 * (1.0 + alpha_lt * (lambda_lt - R2_0_2) + lambda_lt * lambda_lt);
+    let phi_lt = 0.5 * (1.0 + alpha_lt * (lambda_lt - 0.2) + lambda_lt * lambda_lt);
     let disc = (phi_lt * phi_lt - lambda_lt * lambda_lt).max(0.0);
     let chi_lt = (1.0 / (phi_lt + disc.sqrt())).min(1.0);
     Ok(Some(LtbResult {
@@ -676,9 +670,9 @@ impl DeflectionLimit {
     /// Allowed deflection for a span `l` (m).
     pub fn allowance(self, l: f64) -> f64 {
         let d = match self {
-            Self::L200 => R2_200_0,
-            Self::L250 => R2_250_0,
-            Self::L300 => R2_300_0,
+            Self::L200 => 200.0,
+            Self::L250 => 250.0,
+            Self::L300 => 300.0,
         };
         l / d
     }
@@ -755,6 +749,12 @@ pub struct MemberCheckInput<'a> {
 /// available catalog data (class 4 sections, missing `Iw`, single angles
 /// under LTB, ...). Partial applicability is signalled through the `Option`
 /// fields of [`MemberCheck`] instead.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.2.1-member",
+    oracle = "EN 1993-1-1:2005 §6.2 + §6.3 member verification composing the verified clause owners (6.18/6.19/6.46/6.50/6.55/6.61-6.62); outputs pinned by docs/fixtures/ec3/*",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error> {
     let (n_ed, my_ed, mz_ed, vz_ed, t_ed) = input.forces;
     let material = input.material;
@@ -762,8 +762,9 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
     // MATH-31: Table 5.2 combined N + M web stress ratio classification (N tension-positive).
     let class = classify_section_combined(props, material, n_ed, my_ed)?;
 
-    let n_pl_rd = props.a * material.fy / GAMMA_M0;
-    let v_pl_rd = shear_area_major(props)? * material.fy / (R2_3_0.sqrt() * GAMMA_M0);
+    // Owners of §6.2.3 / §6.2.6 (AGENTS.md R1): member_check composes them.
+    let n_pl_rd = plastic_resistance_n_pl_rd(props.a, material.fy);
+    let v_pl_rd = plastic_shear_resistance_v_pl_rd(shear_area_major(props)?, material.fy);
 
     let mut utilizations: Vec<(String, f64)> = Vec::new();
     utilizations.push(("NEd/Npl,Rd".to_owned(), n_ed.abs() / n_pl_rd));
@@ -799,12 +800,12 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
     // Class 4: scale the elastic moduli with the outstand reduction ρ.
     let class_index = class.map_or(3, Classification::index);
     let rho = if class_index >= 4 {
-        let plate = props.h.unwrap_or(R2_0_2).max(props.b.unwrap_or(R2_0_1));
+        let plate = props.h.unwrap_or(0.2).max(props.b.unwrap_or(0.1));
         crate::interaction::class4_reduction(
             material.e,
             material.fy,
             plate,
-            props.tf.unwrap_or((plate * R2_0_02).max(R2_0_002)),
+            props.tf.unwrap_or((plate * 0.02).max(0.002)),
         )
     } else {
         1.0
@@ -836,13 +837,13 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
                 )
             {
                 let aw = (h - 2.0 * tf).max(0.0) * tw;
-                let wpl_red = (wpl_y - rho_v * aw * aw / (R2_4_0 * tw)).max(0.0);
+                let wpl_red = (wpl_y - rho_v * aw * aw / (4.0 * tw)).max(0.0);
                 mpl_y_rd = wpl_red * material.fy / GAMMA_M0;
             } else {
                 mpl_y_rd = reduce_to_bending_shear(vz_ed.abs(), v_pl_rd, mpl_y_rd);
             }
         }
-        utilizations.push(("Mpl,Rd,y".to_owned(), my_ed.abs() / mpl_y_rd.max(R2_1E_9)));
+        utilizations.push(("Mpl,Rd,y".to_owned(), my_ed.abs() / mpl_y_rd.max(1e-9)));
     }
     let mc_z_rd = rho * props.wel_z * material.fy / GAMMA_M0;
 
@@ -852,11 +853,11 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
     // annex factors selected by the model settings — the governing
     // utilization now reflects the combined actions, not only Von Mises.
     let (n_b_rd_y, n_b_rd_z, chi_lt) = if n_ed < 0.0 {
-        let (chi_y, chi_z) = chi.unwrap_or((R2_0_6, 0.5));
+        let (chi_y, chi_z) = chi.unwrap_or((0.6, 0.5));
         (
             chi_y * n_pl_rd,
             chi_z * n_pl_rd,
-            ltb.as_ref().map_or(R2_0_8, |l| l.chi_lt),
+            ltb.as_ref().map_or(0.8, |l| l.chi_lt),
         )
     } else {
         (n_pl_rd, n_pl_rd, 1.0)
@@ -913,6 +914,12 @@ pub fn member_check(input: MemberCheckInput<'_>) -> Result<MemberCheck, Ec3Error
 ///
 /// Returns [`Ec3Error::CheckUnavailable`] when the shear areas cannot be
 /// derived for the shape.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.2.1-vm-eta",
+    oracle = "EN 1993-1-1:2005 §6.2.1(5) utilisation sigma_vm / fy (delegates to von_mises_stress)",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn von_mises_utilisation(
     n_ed: f64,
     my_ed: f64,
@@ -933,6 +940,12 @@ pub fn von_mises_utilisation(
 ///
 /// Returns [`Ec3Error`] when the section lacks the shear/torsion
 /// dimensions the shear stress model needs.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.2.1-vm-sigma",
+    oracle = "EN 1993-1-1:2005 §6.2.1(5) Eq. (6.1) von Mises sigma = sqrt(sigma^2 + 3 tau^2) with the §6.2.7 torsional shear",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn von_mises_stress(
     n_ed: f64,
     my_ed: f64,
@@ -956,7 +969,7 @@ pub fn von_mises_stress(
             let h = props.h.ok_or_else(missing_dims)?;
             let t = props.tw.ok_or_else(missing_dims)?;
             let a0 = if props.shape == SectionShape::CircularHollow {
-                std::f64::consts::PI * (h - t) * (h - t) / R2_4_0
+                std::f64::consts::PI * (h - t) * (h - t) / 4.0
             } else {
                 let b = props.b.ok_or_else(missing_dims)?;
                 (h - t) * (b - t)
@@ -977,13 +990,19 @@ pub fn von_mises_stress(
     };
 
     let tau = (tau_v * tau_v + tau_t * tau_t).sqrt();
-    let sigma_vm = (sigma * sigma + R2_3_0 * tau * tau).sqrt();
+    let sigma_vm = (sigma * sigma + 3.0 * tau * tau).sqrt();
     Ok(sigma_vm)
 }
 
 /// Reduces a bi-axial bending + shear combination per EN 1993-1-1 §6.2.8(3):
 /// `M_y,Rd = (1 - (V_Ed / V_pl,Rd)^2) * M_pl,Rd` when shear exceeds half the
 /// plastic shear resistance; returns `M_pl,Rd` unchanged otherwise.
+#[rdm_norm_macros::verified(
+    clause = "EN1993-1-1:6.2.8-shear-moment",
+    oracle = "EN 1993-1-1:2005 §6.2.8(3) Mpl,V,Rd = (1 - rho^2) Mpl,Rd with rho = (2 VEd/Vpl,Rd - 1) above VEd = 0.5 Vpl,Rd",
+    by = "audit",
+    on = "2026-12-03"
+)]
 pub fn reduce_to_bending_shear(v_ed: f64, v_pl_rd: f64, m_pl_rd: f64) -> f64 {
     if v_ed <= 0.5 * v_pl_rd {
         m_pl_rd

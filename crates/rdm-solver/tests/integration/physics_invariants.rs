@@ -187,4 +187,151 @@ proptest! {
         let uz_b = sol.displacements[6 * (b - 1) + 2];
         prop_assert!((uz_a - uz_b).abs() < 1e-9 * uz_a.abs() + 1e-12);
     }
+
+    /// Linear superposition (docs/INVARIANTS.md §4.2): in linear static
+    /// analysis `u(F1 + F2) == u(F1) + u(F2)` component-wise.
+    // oracle: Bathe, Finite Element Procedures (2014) §1.2 — linearity of the discretized equilibrium system K u = F
+    #[test]
+    fn linear_superposition(
+        f1 in -(40_000.0f64)..40_000.0,
+        f2 in -(40_000.0f64)..40_000.0,
+    ) {
+        let span = 6.0;
+        let mut combined = ss_beam(4, span);
+        let mut first = ss_beam(4, span);
+        let mut second = ss_beam(4, span);
+        let (node_a, node_b) = (2u32, 5u32);
+        combined.loads.push(Load { case: LoadCase::Variable, kind: LoadKind::Nodal { node_id: node_a, forces: GlobalForces::vertical(f1) } });
+        combined.loads.push(Load { case: LoadCase::Variable, kind: LoadKind::Nodal { node_id: node_b, forces: GlobalForces::vertical(f2) } });
+        first.loads.push(Load { case: LoadCase::Variable, kind: LoadKind::Nodal { node_id: node_a, forces: GlobalForces::vertical(f1) } });
+        second.loads.push(Load { case: LoadCase::Variable, kind: LoadKind::Nodal { node_id: node_b, forces: GlobalForces::vertical(f2) } });
+
+        let solved = rdm_solver::solve_model(&combined).unwrap();
+        let (_, u_comb) = solved.cases.iter().find(|(c, _)| *c == LoadCase::Variable).unwrap();
+        let s1 = rdm_solver::solve_model(&first).unwrap();
+        let (_, u_1) = s1.cases.iter().find(|(c, _)| *c == LoadCase::Variable).unwrap();
+        let s2 = rdm_solver::solve_model(&second).unwrap();
+        let (_, u_2) = s2.cases.iter().find(|(c, _)| *c == LoadCase::Variable).unwrap();
+
+        for (i, (&u, (&u1, &u2))) in u_comb
+            .displacements
+            .iter()
+            .zip(u_1.displacements.iter().zip(u_2.displacements.iter()))
+            .enumerate()
+        {
+            let scale = 1.0 + u1.abs() + u2.abs();
+            prop_assert!(
+                (u - u1 - u2).abs() < 1e-11 * scale,
+                "dof {i}: {u} != {u1} + {u2}"
+            );
+        }
+    }
+
+    /// Subdivision invariance (docs/INVARIANTS.md §4.3): subdividing a
+    /// uniformly loaded member into k segments preserves the total applied
+    /// load, the support reactions and the deflection field.
+    // oracle: Bathe, Finite Element Procedures (2014) §IV — Hermite beam discretization converges to the exact Euler-Bernoulli static solution (consistent nodal loads are statically equivalent)
+    #[test]
+    fn subdivision_invariance(
+        segments in 1usize..6usize,
+        udl_q in 1_000.0f64..20_000.0,
+    ) {
+        let span = 6.0;
+        let q = udl_q;
+        let k = segments;
+        // Reference: one member over the span with the full UDL.
+        let mut reference = ss_beam(0, span);
+        reference.loads.push(Load {
+            case: LoadCase::Variable,
+            kind: LoadKind::Trapezoid {
+                beam_id: 1,
+                q_start: q,
+                q_end: q,
+                direction: rdm_model::Direction::gravity(),
+                a_start: None,
+                a_end: None,
+                local_axes: None,
+            },
+        });
+        // Subdivided: k members over the same span, UDL split per segment.
+        let mut subdivided = ss_beam(k - 1, span);
+        for beam_id in 1..=(k as u32) {
+            subdivided.loads.push(Load {
+                case: LoadCase::Variable,
+                kind: LoadKind::Trapezoid {
+                    beam_id,
+                    q_start: q,
+                    q_end: q,
+                    direction: rdm_model::Direction::gravity(),
+                    a_start: None,
+                    a_end: None,
+                    local_axes: None,
+                },
+            });
+        }
+        let r1 = rdm_solver::solve_model(&reference).unwrap();
+        let (_, ref_sol) = r1.cases.iter().find(|(c, _)| *c == LoadCase::Variable).unwrap();
+        let r2 = rdm_solver::solve_model(&subdivided).unwrap();
+        let (_, sub_sol) = r2.cases.iter().find(|(c, _)| *c == LoadCase::Variable).unwrap();
+
+        // Total vertical reaction equals the total applied load q * span.
+        let total_reaction: f64 = sub_sol
+            .reactions
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| i % 6 == 2)
+            .map(|(_, r)| r)
+            .sum();
+        // Direction::gravity() acts along -Z, so the reaction z-sum balances +q*span.
+        prop_assert!((total_reaction - q * span).abs() < 1e-6 * (1.0 + q * span));
+
+        // The end (support) reactions are preserved by the subdivision: the
+        // consistent nodal loads of the subdivided mesh are statically
+        // equivalent, so each support carries the same force (and the
+        // clamped-end moments agree).
+        // Each model indexes its own nodes: node 1 (pin) and the far node
+        // (fork). The support verticals must be preserved by subdivision.
+        let n_ref = ref_sol.reactions.len() / 6;
+        let n_sub = sub_sol.reactions.len() / 6;
+        prop_assert_eq!(n_ref, 2);
+        let (r_ref_first, r_ref_last) = (
+            ref_sol.reactions[2],
+            ref_sol.reactions[6 * (n_ref - 1) + 2],
+        );
+        let (r_sub_first, r_sub_last) = (
+            sub_sol.reactions[2],
+            sub_sol.reactions[6 * (n_sub - 1) + 2],
+        );
+        prop_assert!(
+            (r_ref_first - r_sub_first).abs() < 1e-7 * (1.0 + q * span),
+            "first support: ref {r_ref_first} vs sub {r_sub_first}"
+        );
+        prop_assert!(
+            (r_ref_last - r_sub_last).abs() < 1e-7 * (1.0 + q * span),
+            "last support: ref {r_ref_last} vs sub {r_sub_last}"
+        );
+        // For a uniform load the two support verticals are symmetric.
+        prop_assert!((r_sub_first - r_sub_last).abs() < 1e-7 * (1.0 + q * span));
+    }
+
+    /// Subdivision of an UNLOADED member (docs/INVARIANTS.md §4.3): no load,
+    /// no reaction — subdividing must not invent forces.
+    // oracle: docs/INVARIANTS.md §4.3 + Bathe, Finite Element Procedures (2014) — consistent load vectors of unloaded elements vanish
+    #[test]
+    fn subdivided_unloaded_member_has_no_reactions(segments in 1usize..6usize) {
+        let span = 5.0;
+        let reference = ss_beam(0, span);
+        let subdivided = ss_beam(segments - 1, span);
+        let r1 = rdm_solver::solve_model(&reference).unwrap();
+        let r2 = rdm_solver::solve_model(&subdivided).unwrap();
+        // With no load case present the solver emits no case solution; any
+        // case that does come back must carry exactly zero reactions.
+        for (model_name, solved) in [("reference", r1), ("subdivided", r2)] {
+            for (case, sol) in &solved.cases {
+                for (i, &r) in sol.reactions.iter().enumerate() {
+                    prop_assert!(r.abs() < 1e-9, "{model_name} case {case:?} dof {i}: {r}");
+                }
+            }
+        }
+    }
 }

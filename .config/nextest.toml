@@ -1,8 +1,8 @@
 [profile.default]
-default-filter = "not (binary(memory_budgets) | test(at_2000_dof) | test(3888_dof) | test(medium_lattice) | test(cantilever_deep_beam) | test(welded_i_section_j) | test(synthesis_accepts_twenty_seeds) | test(bench_20k_dof_shell) | test(morley_skew_plate) | test(navier_convergence_rate) | test(three_seed_record_set) | test(record_set_compliance) | test(scordelis_force_balance) | test(patch_apply_undo_sequence))"
+default-filter = "not (test(memory_budgets) | test(at_2000_dof) | test(3888_dof) | test(medium_lattice) | test(cantilever_deep_beam) | test(welded_i_section_j) | test(synthesis_accepts_twenty_seeds) | test(bench_20k_dof_shell) | test(morley_skew_plate) | test(navier_convergence_rate) | test(three_seed_record_set) | test(record_set_compliance) | test(scordelis_force_balance) | test(patch_apply_undo_sequence))"
 
 [profile.heavy]
-default-filter = "binary(memory_budgets) | test(at_2000_dof) | test(3888_dof) | test(medium_lattice) | test(cantilever_deep_beam) | test(welded_i_section_j) | test(synthesis_accepts_twenty_seeds) | test(bench_20k_dof_shell) | test(morley_skew_plate) | test(navier_convergence_rate) | test(three_seed_record_set) | test(record_set_compliance) | test(scordelis_force_balance) | test(patch_apply_undo_sequence)"
+default-filter = "test(memory_budgets) | test(at_2000_dof) | test(3888_dof) | test(medium_lattice) | test(cantilever_deep_beam) | test(welded_i_section_j) | test(synthesis_accepts_twenty_seeds) | test(bench_20k_dof_shell) | test(morley_skew_plate) | test(navier_convergence_rate) | test(three_seed_record_set) | test(record_set_compliance) | test(scordelis_force_balance) | test(patch_apply_undo_sequence)"
 
 [profile.ci]
 default-filter = "all()"

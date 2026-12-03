@@ -38,12 +38,12 @@ const MAX_FLG_T_M: f64 = 0.030;
 
 fn load_catalogs() -> (ProfileCatalog, MaterialCatalog) {
     let profiles = ProfileCatalog::parse_catalog_strs(
-        include_str!("../data/en10365_profiles.json"),
-        include_str!("../data/en10210_hollow.json"),
-        include_str!("../data/en10056_angles.json"),
+        include_str!("../../data/en10365_profiles.json"),
+        include_str!("../../data/en10210_hollow.json"),
+        include_str!("../../data/en10056_angles.json"),
     )
     .expect("profiles");
-    let materials = MaterialCatalog::parse_str(include_str!("../data/en10025_materials.json"))
+    let materials = MaterialCatalog::parse_str(include_str!("../../data/en10025_materials.json"))
         .expect("materials");
     (profiles, materials)
 }

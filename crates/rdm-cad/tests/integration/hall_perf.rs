@@ -11,7 +11,6 @@
 //! over every beam of a full hall is a faithful proxy for the « full check »
 //! budget of ROADMAP §3 (500-member hall ≤ 2 s).
 
-#![cfg(test)]
 
 use std::time::Instant;
 

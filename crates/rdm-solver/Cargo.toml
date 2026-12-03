@@ -1,6 +1,4 @@
 [package]
-publish.workspace = true
-license.workspace = true
 name = "rdm-solver"
 description = "3D finite-element static solver (sparse Cholesky via faer) for RDM Studio"
 version.workspace = true

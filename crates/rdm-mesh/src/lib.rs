@@ -1,4 +1,4 @@
-//! Deterministic 2D constrained Delaunay mesher for RDM Studio (M13.2).
+//! Deterministic 2D constrained Delaunay mesher for the studio (M13.2).
 //!
 //! Pure Rust, strict SI units (`m`), no web dependencies, zero panics. The
 //! public API meshes an arbitrary simple polygon with interior holes into

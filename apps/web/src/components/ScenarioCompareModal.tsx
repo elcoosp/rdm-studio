@@ -6,7 +6,7 @@ import { useProjectStore, type ProjectData } from "@/state/projectStore";
 import { computeModelMassKg } from "../lib/resultsMath";
 import { Input } from "@rdm-studio/ui/primitives";
 import { Button, formatNumber } from "@rdm-studio/ui";
-import { StudioModal } from "@rdm-studio/ui/interior";
+import { MetrologySpecList, StudioModal } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
   SelectItem,
@@ -152,17 +152,19 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
               </SelectContent>
             </SelectRoot>
             {value !== null ? (
-              <ul className="mt-2 text-xs text-ink-secondary ">
-                <li>
-                  {t`Masse`}: {formatNumber(value.meta.massKg, 1)} kg
-                </li>
-                <li>
-                  {t`Taux max`}: {formatNumber(value.meta.maxUtilization, 2)}
-                </li>
-                <li>
-                  {t`Flèche max`}: {formatNumber(value.meta.maxDeflectionM * 1000, 1)} mm
-                </li>
-              </ul>
+              <MetrologySpecList
+                columns={2}
+                className="mt-2"
+                items={[
+                  { label: t`Masse`, value: formatNumber(value.meta.massKg, 1), unit: "kg" },
+                  { label: t`Taux max`, value: formatNumber(value.meta.maxUtilization, 2) },
+                  {
+                    label: t`Flèche max`,
+                    value: formatNumber(value.meta.maxDeflectionM * 1000, 1),
+                    unit: "mm",
+                  },
+                ]}
+              />
             ) : null}
             {value !== null ? (
               <Button

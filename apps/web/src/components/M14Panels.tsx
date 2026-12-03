@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, formatFr, formatNumber } from "@rdm-studio/ui";
+import { MetrologyTable } from "@rdm-studio/ui/interior";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
@@ -77,32 +78,25 @@ export function AutoBucklingCard(): ReactElement {
           <p className="font-data mb-1.5 text-[11px] text-ink-secondary">
             α<sub>cr</sub> = <span data-testid="alpha-cr-value">{fmt(report.alpha_cr)}</span>
           </p>
-          <table className="w-full font-mono text-[11px]">
-            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-              <tr>
-                <th className="py-0.5 pr-2">
-                  <Trans>Poteau</Trans>
-                </th>
-                <th className="py-0.5 pr-2">NEd</th>
-                <th className="py-0.5 pr-2">ky</th>
-                <th className="py-0.5 pr-2">kz</th>
-                <th className="py-0.5 pr-2">η1</th>
-                <th className="py-0.5 pr-2">η2</th>
-              </tr>
-            </thead>
-            <tbody data-testid="auto-buckling-columns">
-              {report.columns.map((c) => (
-                <tr key={c.beam_id} className="border-t border-hairline">
-                  <td className="py-0.5 pr-2">P{c.beam_id}</td>
-                  <td className="py-0.5 pr-2">{fmt(c.n_ed / 1000, 1)} kN</td>
-                  <td className="py-0.5 pr-2">{c.k_y === 0 ? "—" : fmt(c.k_y)}</td>
-                  <td className="py-0.5 pr-2">{c.k_z === 0 ? "—" : fmt(c.k_z)}</td>
-                  <td className="py-0.5 pr-2">{fmt(c.eta1)}</td>
-                  <td className="py-0.5 pr-2">{fmt(c.eta2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <MetrologyTable
+            bodyTestId="auto-buckling-columns"
+            columns={[
+              { header: <Trans>Poteau</Trans> },
+              { header: "NEd" },
+              { header: "ky" },
+              { header: "kz" },
+              { header: "η1" },
+              { header: "η2" },
+            ]}
+            rows={report.columns.map((c) => [
+              `P${c.beam_id}`,
+              `${fmt(c.n_ed / 1000, 1)} kN`,
+              c.k_y === 0 ? "—" : fmt(c.k_y),
+              c.k_z === 0 ? "—" : fmt(c.k_z),
+              fmt(c.eta1),
+              fmt(c.eta2),
+            ])}
+          />
           <Button
             variant="primary"
             size="sm"
@@ -239,45 +233,28 @@ export function PushoverPanel(): ReactElement {
               />
             ) : null}
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[11px]">
-              <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-                <tr>
-                  <th className="py-0.5 pr-2">#</th>
-                  <th className="py-0.5 pr-2">λ</th>
-                  <th className="py-0.5 pr-2">
-                    <Trans>Membre</Trans>
-                  </th>
-                  <th className="py-0.5 pr-2">
-                    <Trans>Nœud</Trans>
-                  </th>
-                  <th className="py-0.5 pr-2">My/Mpl</th>
-                  <th className="py-0.5 pr-2">Mz/Mpl</th>
-                  <th className="py-0.5 pr-2">(N/Npl)²</th>
-                </tr>
-              </thead>
-              <tbody data-testid="pushover-hinges">
-                {report.hinges.map((h, i) => (
-                  <tr key={`${h.beam_id}:${h.end}:${i}`} className="border-t border-hairline">
-                    <td className="py-0.5 pr-2">{i + 1}</td>
-                    <td className="py-0.5 pr-2">{fmt(h.lambda)}</td>
-                    <td className="py-0.5 pr-2">P{h.beam_id}</td>
-                    <td className="py-0.5 pr-2">N{h.node_id}</td>
-                    <td className="py-0.5 pr-2">{fmt(h.demand_my)}</td>
-                    <td className="py-0.5 pr-2">{fmt(h.demand_mz)}</td>
-                    <td className="py-0.5 pr-2">{fmt(h.demand_n)}</td>
-                  </tr>
-                ))}
-                {report.hinges.length === 0 ? (
-                  <tr className="border-t border-hairline">
-                    <td colSpan={7} className="py-1 text-ink-muted">
-                      <Trans>Aucune rotule plastique avant λmax — capacité élastique.</Trans>
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
-          </div>
+          <MetrologyTable
+            bodyTestId="pushover-hinges"
+            columns={[
+              { header: "#" },
+              { header: "λ" },
+              { header: <Trans>Membre</Trans> },
+              { header: <Trans>Nœud</Trans> },
+              { header: "My/Mpl" },
+              { header: "Mz/Mpl" },
+              { header: "(N/Npl)²" },
+            ]}
+            rows={report.hinges.map((h, i) => [
+              i + 1,
+              fmt(h.lambda),
+              `P${h.beam_id}`,
+              `N${h.node_id}`,
+              fmt(h.demand_my),
+              fmt(h.demand_mz),
+              fmt(h.demand_n),
+            ])}
+            emptyMessage={<Trans>Aucune rotule plastique avant λmax — capacité élastique.</Trans>}
+          />
         </>
       )}
     </div>

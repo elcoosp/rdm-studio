@@ -25,8 +25,10 @@ export interface MetrologyTableProps {
   /** When provided, rows become clickable and gain the hover token. */
   onRowClick?: (index: number) => void;
   caption?: ReactNode;
+  emptyMessage?: ReactNode;
   className?: string;
   testId?: string;
+  bodyTestId?: string;
 }
 
 export function MetrologyTable({
@@ -35,8 +37,10 @@ export function MetrologyTable({
   selectedRowIndex,
   onRowClick,
   caption,
+  emptyMessage,
   className,
   testId,
+  bodyTestId,
 }: MetrologyTableProps): ReactElement {
   return (
     <div className={cn("overflow-auto", className)} data-testid={testId}>
@@ -57,7 +61,7 @@ export function MetrologyTable({
             ))}
           </tr>
         </thead>
-        <tbody className="font-data [font-variant-numeric:tabular-nums]">
+        <tbody data-testid={bodyTestId} className="font-data [font-variant-numeric:tabular-nums]">
           {rows.map((row, r) => {
             const selected = selectedRowIndex === r;
             return (
@@ -87,6 +91,13 @@ export function MetrologyTable({
               </tr>
             );
           })}
+          {rows.length === 0 && emptyMessage !== undefined ? (
+            <tr className="border-t border-hairline">
+              <td colSpan={columns.length} className="py-2 text-ink-muted">
+                {emptyMessage}
+              </td>
+            </tr>
+          ) : null}
         </tbody>
         {caption !== undefined ? (
           <caption className="caption-bottom text-[10px] text-ink-muted">{caption}</caption>

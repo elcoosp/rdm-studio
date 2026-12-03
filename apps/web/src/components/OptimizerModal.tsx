@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { StudioModal } from "@rdm-studio/ui/interior";
+import { MetrologyTable, StudioModal } from "@rdm-studio/ui/interior";
 import { Button, formatNumber } from "@rdm-studio/ui";
 import {
   CartesianGrid,
@@ -323,55 +323,36 @@ export function OptimizerModal({ onClose }: { onClose: () => void }): ReactEleme
           </div>
         </div>
       ) : null}
-      <div className="mb-4 overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="sticky top-0 z-10 border-b border-hairline bg-panel">
-            <tr className="border-b ">
-              <th className="py-1 pr-2">
-                <Trans>Membre</Trans>
-              </th>
-              <th className="py-1 pr-2">
-                <Trans>Choisi</Trans>
-              </th>
-              <th className="py-1 pr-2">
-                <Trans>Passes</Trans>
-              </th>
-              <th className="py-1">
-                <Trans>Pareto (masse, taux)</Trans>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows?.map((row) => (
-              <tr key={row.label} className="border-b border-hairline">
-                <td className="py-1 pr-2">
-                  {/* M13.0: grouped rows carry the user-defined group
-                   * name prominently, with the covered member badges. */}
-                  {row.is_group === true && row.group_name !== null ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="font-semibold text-accent">{row.group_name}</span>
-                      <span className="font-mono text-xs text-ink-secondary">
-                        {row.beam_ids.map((id) => `B${id}`).join(", ")}
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="font-mono">{row.label}</span>
-                  )}
-                </td>
-                <td className="py-1 pr-2 font-semibold">{row.chosen ?? "—"}</td>
-                <td className="py-1 pr-2">{row.passes}</td>
-                <td className="py-1 text-ink-secondary ">
-                  {row.pareto
-                    .map(
-                      ([name, mass, util]) => `(${name}: ${mass} kg/m, ${formatNumber(util, 2)})`,
-                    )
-                    .join(" · ")}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <MetrologyTable
+        className="mb-4"
+        columns={[
+          { header: <Trans>Membre</Trans> },
+          { header: <Trans>Choisi</Trans> },
+          { header: <Trans>Passes</Trans> },
+          { header: <Trans>Pareto (masse, taux)</Trans> },
+        ]}
+        rows={(rows ?? []).map((row) => [
+          row.is_group === true && row.group_name !== null ? (
+            <span key="grp" className="inline-flex items-center gap-1.5">
+              <span className="font-semibold text-accent">{row.group_name}</span>
+              <span className="font-mono text-xs text-ink-secondary">
+                {row.beam_ids.map((id) => `B${id}`).join(", ")}
+              </span>
+            </span>
+          ) : (
+            row.label
+          ),
+          <span key="chosen" className="font-semibold">
+            {row.chosen ?? "—"}
+          </span>,
+          row.passes,
+          <span key="pareto" className="text-ink-secondary">
+            {row.pareto
+              .map(([name, mass, util]) => `(${name}: ${mass} kg/m, ${formatNumber(util, 2)})`)
+              .join(" · ")}
+          </span>,
+        ])}
+      />
       {worst !== undefined && worst > 1.0 ? (
         <div className="mb-4 rounded-lg border border-fail-border bg-fail-bg p-3">
           <h3 className="mb-2 text-sm font-bold text-fail-text">

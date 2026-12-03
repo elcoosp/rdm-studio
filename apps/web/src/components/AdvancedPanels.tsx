@@ -19,7 +19,7 @@ import {
 } from "@/wasmBridge/workerClient";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import { Button, formatNumber } from "@rdm-studio/ui";
-import { SegmentedControl } from "@rdm-studio/ui/interior";
+import { MetrologyTable, SegmentedControl } from "@rdm-studio/ui/interior";
 import {
   SelectContent,
   SelectItem,
@@ -217,33 +217,29 @@ export function AdvancedPanels(): ReactElement {
               <p className="mb-1.5 text-xs font-semibold">
                 <Trans>Masses modales effectives (EN 1998-1 §4.3.3.3)</Trans>
               </p>
-              <table className="w-full font-mono text-[11px]">
-                <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-                  <tr>
-                    <th className="py-0.5 pr-2">{t`Mode`}</th>
-                    <th className="py-0.5 pr-2">{t`f (Hz)`}</th>
-                    <th className="py-0.5 pr-2">Mx %</th>
-                    <th className="py-0.5 pr-2">My %</th>
-                    <th className="py-0.5 pr-2">Mz %</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(modal.modes ?? []).map((m) => (
-                    <tr key={m.mode_index} className="border-t border-hairline">
-                      <td className="py-0.5 pr-2">{m.mode_index}</td>
-                      <td className="py-0.5 pr-2">{formatNumber(m.frequency_hz, 2)}</td>
-                      {(m.effective_mass_ratios ?? [0, 0, 0]).map((ratio, d) => (
-                        <td key={d} className="py-0.5 pr-2">
-                          {formatNumber(ratio * 100, 1).replace(".", ",")}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                  <tr className="border-t border-hairline font-semibold">
-                    <td className="py-0.5 pr-2">{t`Cumul`}</td>
-                    <td className="py-0.5 pr-2">—</td>
-                    {[0, 1, 2].map((d) => (
-                      <td key={d} className="py-0.5 pr-2">
+              <MetrologyTable
+                columns={[
+                  { header: t`Mode` },
+                  { header: t`f (Hz)` },
+                  { header: "Mx %" },
+                  { header: "My %" },
+                  { header: "Mz %" },
+                ]}
+                rows={[
+                  ...(modal.modes ?? []).map((m) => [
+                    m.mode_index,
+                    formatNumber(m.frequency_hz, 2),
+                    ...(m.effective_mass_ratios ?? [0, 0, 0]).map((ratio) =>
+                      formatNumber(ratio * 100, 1).replace(".", ","),
+                    ),
+                  ]),
+                  [
+                    <span key="c" className="font-semibold">
+                      {t`Cumul`}
+                    </span>,
+                    "—",
+                    ...[0, 1, 2].map((d) => (
+                      <span key={d} className="font-semibold">
                         {formatNumber(
                           (modal.modes ?? []).reduce(
                             (sum, m) => sum + (m.effective_mass_ratios?.[d] ?? 0),
@@ -251,11 +247,11 @@ export function AdvancedPanels(): ReactElement {
                           ) * 100,
                           1,
                         ).replace(".", ",")}
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
+                      </span>
+                    )),
+                  ],
+                ]}
+              />
             </div>
           ) : null}
           <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
@@ -362,36 +358,36 @@ export function AdvancedPanels(): ReactElement {
                   {formatNumber(seismic.combined_g ?? 0, 3).replace(".", ",")} g
                 </span>
               </div>
-              <table className="w-full font-mono text-[11px]">
-                <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-                  <tr>
-                    <th className="py-0.5 pr-2">{t`Mode`}</th>
-                    <th className="py-0.5 pr-2">T (s)</th>
-                    <th className="py-0.5 pr-2">Se (g)</th>
-                    <th className="py-0.5 pr-2">m·%</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(seismic.modes ?? []).map((m) => (
-                    <tr key={m.mode_index} className="border-t border-hairline">
-                      <td className="py-0.5 pr-2">{m.mode_index}</td>
-                      <td className="py-0.5 pr-2">{formatNumber(m.period_s, 3)}</td>
-                      <td className="py-0.5 pr-2">{formatNumber(m.spectral_g, 3)}</td>
-                      <td className="py-0.5 pr-2">
-                        {formatNumber(m.mass_ratio * 100, 1).replace(".", ",")}
-                      </td>
-                    </tr>
-                  ))}
-                  <tr className="border-t border-hairline font-semibold">
-                    <td className="py-0.5 pr-2" colSpan={3}>
+              <MetrologyTable
+                columns={[
+                  { header: t`Mode` },
+                  { header: "T (s)" },
+                  { header: "Se (g)" },
+                  { header: "m·%" },
+                ]}
+                rows={[
+                  ...(seismic.modes ?? []).map((m) => [
+                    m.mode_index,
+                    formatNumber(m.period_s, 3),
+                    formatNumber(m.spectral_g, 3),
+                    formatNumber(m.mass_ratio * 100, 1).replace(".", ","),
+                  ]),
+                  [
+                    <span key="lbl" className="font-semibold">
                       {t`Cumul masse modale (${seismic.direction})`}
-                    </td>
-                    <td className="py-0.5 pr-2" data-testid="seismic-cumulative-mass">
+                    </span>,
+                    "",
+                    "",
+                    <span
+                      key="val"
+                      className="font-semibold"
+                      data-testid="seismic-cumulative-mass"
+                    >
                       {formatNumber(seismic.cumulative_mass_ratio * 100, 1).replace(".", ",")}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                    </span>,
+                  ],
+                ]}
+              />
             </div>
           ) : null}
           {seValues !== null && seValues.length > 0

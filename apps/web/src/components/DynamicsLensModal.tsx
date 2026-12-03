@@ -4,6 +4,8 @@ import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import {
   CopyButton,
+  MetrologySpecList,
+  MetrologyTable,
   SegmentedControl,
   SliderDetents,
   StatusBadge,
@@ -827,20 +829,20 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                   {activeRecord.acceptance.pass ? "PASS" : "FAIL"}
                 </StatusBadge>
               </div>
-              <dl className="font-data grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
-                <div className="flex justify-between">
-                  <dt className="text-ink-muted">D5–75</dt>
-                  <dd>{fr(activeRecord.acceptance.stationary_duration_s, 1)} s</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-ink-muted">PGA / cible</dt>
-                  <dd>{fr(activeRecord.acceptance.pga_ratio, 2)}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-ink-muted">min Sa/Sa,cible</dt>
-                  <dd>{fr(activeRecord.acceptance.min_spectrum_ratio, 2)}</dd>
-                </div>
-              </dl>
+              <MetrologySpecList
+                items={[
+                  {
+                    label: "D5–75",
+                    value: fr(activeRecord.acceptance.stationary_duration_s, 1),
+                    unit: "s",
+                  },
+                  { label: "PGA / cible", value: fr(activeRecord.acceptance.pga_ratio, 2) },
+                  {
+                    label: "min Sa/Sa,cible",
+                    value: fr(activeRecord.acceptance.min_spectrum_ratio, 2),
+                  },
+                ]}
+              />
             </div>
           ) : null}
 
@@ -1037,44 +1039,36 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
                 </span>
                 <CopyButton value={tsv} label={t`Copier pour Excel`} />
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full font-mono text-[11px]">
-                  <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-                    <tr>
-                      <th className="py-0.5 pr-2">
-                        <Trans>Barre</Trans>
-                      </th>
-                      <th className="py-0.5 pr-2">N* (kN)</th>
-                      <th className="py-0.5 pr-2">M* (kN·m)</th>
-                      <th className="py-0.5 pr-2">V* (kN)</th>
-                      <th className="py-0.5 pr-2">N*/Npl</th>
-                      <th className="py-0.5 pr-2">M*/MRd</th>
-                      <th className="py-0.5 pr-2">V*/Vpl</th>
-                      <th className="py-0.5 pr-2">η</th>
-                    </tr>
-                  </thead>
-                  <tbody data-testid="dynamics-peak-table">
-                    {peakChecks.perBeam.slice(0, 10).map((b) => (
-                      <tr key={b.beamId} className="border-t border-hairline">
-                        <td className="py-0.5 pr-2">B{b.beamId}</td>
-                        <td className="py-0.5 pr-2">{fr(b.nPeak / 1000, 1)}</td>
-                        <td className="py-0.5 pr-2">{fr(b.mPeak / 1000, 1)}</td>
-                        <td className="py-0.5 pr-2">{fr(b.vPeak / 1000, 1)}</td>
-                        <td className="py-0.5 pr-2">{fr(b.nRatio, 2)}</td>
-                        <td className="py-0.5 pr-2">{fr(b.mRatio, 2)}</td>
-                        <td className="py-0.5 pr-2">{fr(b.vRatio, 2)}</td>
-                        <td
-                          className={`py-0.5 pr-2 font-semibold ${
-                            b.ratio > 1 ? "text-fail-text" : "text-pass-text"
-                          }`}
-                        >
-                          {fr(b.ratio, 2)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <MetrologyTable
+                bodyTestId="dynamics-peak-table"
+                columns={[
+                  { header: <Trans>Barre</Trans> },
+                  { header: "N* (kN)" },
+                  { header: "M* (kN·m)" },
+                  { header: "V* (kN)" },
+                  { header: "N*/Npl" },
+                  { header: "M*/MRd" },
+                  { header: "V*/Vpl" },
+                  { header: "η" },
+                ]}
+                rows={peakChecks.perBeam.slice(0, 10).map((b) => [
+                  `B${b.beamId}`,
+                  fr(b.nPeak / 1000, 1),
+                  fr(b.mPeak / 1000, 1),
+                  fr(b.vPeak / 1000, 1),
+                  fr(b.nRatio, 2),
+                  fr(b.mRatio, 2),
+                  fr(b.vRatio, 2),
+                  <span
+                    key="eta"
+                    className={`font-semibold ${
+                      b.ratio > 1 ? "text-fail-text" : "text-pass-text"
+                    }`}
+                  >
+                    {fr(b.ratio, 2)}
+                  </span>,
+                ])}
+              />
               <p className="text-[10px] text-ink-muted">
                 <Trans>
                   Vérification manuelle au pic : N* = s*·k_Acc·N_Acc, comparé à Npl,Rd / MRd /
@@ -1090,29 +1084,27 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
               <p className="mb-1 text-xs font-semibold">
                 <Trans>Enveloppes du solve (contrat results_version 1)</Trans>
               </p>
-              <dl className="font-data grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
-                <div className="flex justify-between">
-                  <dt className="text-ink-muted">u_min/max (mm)</dt>
-                  <dd>
-                    {fr(probeHistories ? probeHistories.envMin * 1000 : 0, 2)} /{" "}
-                    {fr(probeHistories ? probeHistories.envMax * 1000 : 0, 2)}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-ink-muted">u_statique (mm)</dt>
-                  <dd>{fr((probeHistories?.staticRef ?? 0) * 1000, 2)}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-ink-muted">pas · Δt</dt>
-                  <dd>
-                    {result.n_steps} · {fr(result.dt * 1000, 1)} ms
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-ink-muted">results_version</dt>
-                  <dd>{result.results_version}</dd>
-                </div>
-              </dl>
+              <MetrologySpecList
+                items={[
+                  {
+                    label: "u_min/max (mm)",
+                    value: `${fr(probeHistories ? probeHistories.envMin * 1000 : 0, 2)} / ${fr(
+                      probeHistories ? probeHistories.envMax * 1000 : 0,
+                      2,
+                    )}`,
+                  },
+                  {
+                    label: "u_statique (mm)",
+                    value: fr((probeHistories?.staticRef ?? 0) * 1000, 2),
+                  },
+                  {
+                    label: "pas · Δt",
+                    value: `${result.n_steps} · ${fr(result.dt * 1000, 1)}`,
+                    unit: "ms",
+                  },
+                  { label: "results_version", value: result.results_version },
+                ]}
+              />
             </div>
           ) : null}
         </section>

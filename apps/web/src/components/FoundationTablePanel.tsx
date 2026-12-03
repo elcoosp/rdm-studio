@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { CopyButton, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
+import { CopyButton, MetrologyTable, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { Button, formatFr } from "@rdm-studio/ui";
 import { useProjectStore } from "@/state/projectStore";
 import { useLastReport, feaClient } from "@/wasmBridge/workerClient";
@@ -245,86 +245,60 @@ export function FoundationTablePanel({ open, onClose }: { open: boolean; onClose
             </span>
           ) : null}
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full font-mono text-[11px]">
-            <thead className="sticky top-0 z-10 border-b border-hairline bg-panel text-left text-ink-muted">
-              <tr>
-                <th className="py-1 pr-2">
-                  <Trans>Appui</Trans>
-                </th>
-                <th className="py-1 pr-2">N_G (kN)</th>
-                <th className="py-1 pr-2">N_Q (kN)</th>
-                <th className="py-1 pr-2">Vx (kN)</th>
-                <th className="py-1 pr-2">Vy (kN)</th>
-                <th className="py-1 pr-2">My (kN·m)</th>
-                <th className="py-1 pr-2">Mz (kN·m)</th>
-                <th className="py-1 pr-2">η</th>
-                <th className="py-1 pr-2">
-                  <Trans>Volume</Trans>
-                </th>
-                <th className="py-1 pr-2">
-                  <Trans>Acier</Trans>
-                </th>
-                <th className="py-1 pr-2">
-                  <Trans>Statut</Trans>
-                </th>
-              </tr>
-            </thead>
-            <tbody data-testid="foundation-table-body">
-              {rows.map((row) => {
-                const b = batch.find((x) => x.nodeId === row.nodeId);
-                const eta =
-                  b?.design !== null && b !== undefined
-                    ? Math.max(...b.design.utilisations.map((u) => u.ratio), 0)
-                    : null;
-                return (
-                  <tr key={row.nodeId} className="border-t border-hairline">
-                    <td className="py-1 pr-2">N{row.nodeId}</td>
-                    <td className="py-1 pr-2">{row.nG !== null ? fr(row.nG, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.nQ !== null ? fr(row.nQ, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.vx !== null ? fr(row.vx, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.vy !== null ? fr(row.vy, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.my !== null ? fr(row.my, 1) : "—"}</td>
-                    <td className="py-1 pr-2">{row.mz !== null ? fr(row.mz, 1) : "—"}</td>
-                    <td
-                      className={`py-1 pr-2 font-semibold ${
-                        eta === null ? "" : eta > 1 ? "text-fail-text" : "text-pass-text"
-                      }`}
-                    >
-                      {eta !== null ? fr(eta, 2) : "—"}
-                    </td>
-                    <td className="py-1 pr-2">
-                      {b?.design !== null && b !== undefined
-                        ? `${fr(b.design.volume_m3, 2)} m³`
-                        : "—"}
-                    </td>
-                    <td className="py-1 pr-2">
-                      {b?.design !== null && b !== undefined
-                        ? `${fr(b.design.steel_mass_kg, 1)} kg`
-                        : "—"}
-                    </td>
-                    <td className="py-1 pr-2">
-                      {b === undefined ? (
-                        "—"
-                      ) : b.error !== null ? (
-                        <span className="text-fail-text">{b.error.slice(0, 40)}</span>
-                      ) : (
-                        <span className="text-pass-text">OK</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-              {rows.length === 0 ? (
-                <tr className="border-t border-hairline">
-                  <td colSpan={11} className="py-2 text-ink-muted">
-                    <Trans>Aucun appui dans le modèle courant.</Trans>
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+        <MetrologyTable
+          bodyTestId="foundation-table-body"
+          columns={[
+            { header: <Trans>Appui</Trans> },
+            { header: "N_G (kN)" },
+            { header: "N_Q (kN)" },
+            { header: "Vx (kN)" },
+            { header: "Vy (kN)" },
+            { header: "My (kN·m)" },
+            { header: "Mz (kN·m)" },
+            { header: "η" },
+            { header: <Trans>Volume</Trans> },
+            { header: <Trans>Acier</Trans> },
+            { header: <Trans>Statut</Trans> },
+          ]}
+          rows={rows.map((row) => {
+            const b = batch.find((x) => x.nodeId === row.nodeId);
+            const eta =
+              b?.design !== null && b !== undefined
+                ? Math.max(...b.design.utilisations.map((u) => u.ratio), 0)
+                : null;
+            return [
+              `N${row.nodeId}`,
+              row.nG !== null ? fr(row.nG, 1) : "—",
+              row.nQ !== null ? fr(row.nQ, 1) : "—",
+              row.vx !== null ? fr(row.vx, 1) : "—",
+              row.vy !== null ? fr(row.vy, 1) : "—",
+              row.my !== null ? fr(row.my, 1) : "—",
+              row.mz !== null ? fr(row.mz, 1) : "—",
+              <span
+                key="eta"
+                className={`font-semibold ${
+                  eta === null ? "" : eta > 1 ? "text-fail-text" : "text-pass-text"
+                }`}
+              >
+                {eta !== null ? fr(eta, 2) : "—"}
+              </span>,
+              b?.design !== null && b !== undefined ? `${fr(b.design.volume_m3, 2)} m³` : "—",
+              b?.design !== null && b !== undefined ? `${fr(b.design.steel_mass_kg, 1)} kg` : "—",
+              b === undefined ? (
+                "—"
+              ) : b.error !== null ? (
+                <span key="err" className="text-fail-text">
+                  {b.error.slice(0, 40)}
+                </span>
+              ) : (
+                <span key="ok" className="text-pass-text">
+                  OK
+                </span>
+              ),
+            ];
+          })}
+          emptyMessage={<Trans>Aucun appui dans le modèle courant.</Trans>}
+        />
         {batch.length > 0 ? (
           <div
             className="font-data mt-3 flex flex-wrap gap-4 rounded-lg border border-hairline p-2 text-[11px]"

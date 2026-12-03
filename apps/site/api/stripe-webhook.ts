@@ -126,7 +126,8 @@ async function deliverProLicenseEmail(
     to: email,
     subject: i18n._({
       id: "site.email.proLicense.subject",
-      message: `Votre licence ${BRAND.name} Pro est activée — clé Ed25519 inside`,
+      message: "Votre licence {brandName} Pro est activée — clé Ed25519 inside",
+      values: { brandName: BRAND.name },
     }),
     html: emailHtml,
   });

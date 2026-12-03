@@ -93,37 +93,38 @@ msgstr "{0} travées · {1} sous-cas générés (damier EN 1990)"
 msgid "{0} violation(s) G9 — export bloqué :"
 msgstr "{0} violation(s) G9 — export bloqué :"
 
+#: src/export/pdfTakumiReport.tsx
+#: src/routes/_studio/report.tsx
+msgid "{brandName} — Édition Open Source"
+msgstr "{brandName} — Édition Open Source"
+
+#: src/components/LicenseModal.tsx
+#~ msgid "{brandName} est édité en open source : l’édition est 100 % gratuite, illimitée, sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la couverture de la note de calcul (étape 5)."
+#~ msgstr "{brandName} est édité en open source : l’édition est 100 % gratuite, illimitée, sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la couverture de la note de calcul (étape 5)."
+
+#: src/routes/_marketing/legal.tsx
+msgid "{brandName} est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition commerciale et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
+msgstr "{brandName} est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition commerciale et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
+
+#: src/routes/_marketing/legal.tsx
+msgid "{brandName} est un outil d'aide au calcul : les hypothèses, le dimensionnement des sections, les charges introduites et l'interprétation des résultats relèvent de la responsabilité professionnelle de l'ingénieur qui signe la note de calcul. Le logiciel reproduit les formules des normes citées, y compris leurs limites d'application ; hors de ces limites (élancement excessif, assemblages non modélisés, effets dynamiques non couverts), le résultat doit être invalidé par une expertise."
+msgstr "{brandName} est un outil d'aide au calcul : les hypothèses, le dimensionnement des sections, les charges introduites et l'interprétation des résultats relèvent de la responsabilité professionnelle de l'ingénieur qui signe la note de calcul. Le logiciel reproduit les formules des normes citées, y compris leurs limites d'application ; hors de ces limites (élancement excessif, assemblages non modélisés, effets dynamiques non couverts), le résultat doit être invalidé par une expertise."
+
+#: src/routes/_marketing/privacy.tsx
+msgid "{brandName} est une station de calcul <0>100 % locale</0>. Le modèle structurel, les résultats, les notes de revue, les fichiers chiffrés et les journaux de crash restent sur votre disque. Il n'existe <1>aucun serveur</1>, aucun compte, aucune télémétrie et aucun canal réseau sortant dans le produit."
+msgstr "{brandName} est une station de calcul <0>100 % locale</0>. Le modèle structurel, les résultats, les notes de revue, les fichiers chiffrés et les journaux de crash restent sur votre disque. Il n'existe <1>aucun serveur</1>, aucun compte, aucune télémétrie et aucun canal réseau sortant dans le produit."
+
+#: src/routes/_marketing/index.tsx
+msgid "{brandName} fonctionne-t-il vraiment hors-ligne ?"
+msgstr "{brandName} fonctionne-t-il vraiment hors-ligne ?"
+
+#: src/routes/_marketing/index.tsx
+msgid "{brandName} réunit le solveur poutres 3D Timoshenko, la CAO interactive et les vérifications EN 1990 → 1999 dans un atelier local-first : vos projets restent dans votre navigateur, le solveur Rust tourne en WASM, aucun serveur ne voit vos données."
+msgstr "{brandName} réunit le solveur poutres 3D Timoshenko, la CAO interactive et les vérifications EN 1990 → 1999 dans un atelier local-first : vos projets restent dans votre navigateur, le solveur Rust tourne en WASM, aucun serveur ne voit vos données."
+
 #: src/components/CharpenteWorkbenchPanel.tsx
 msgid "{key} — {count} membres"
 msgstr "{key} — {count} membres"
-
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "{TEAM_SEATS_INCLUDED} sièges + €{TEAM_SEAT_PRICE_EUR}/siège"
-msgstr "{TEAM_SEATS_INCLUDED} sièges + €{TEAM_SEAT_PRICE_EUR}/siège"
-
-#: src/entitlements/copy.tsx
-msgid "{value} bolted joints in the active model"
-msgstr "{value} assemblages boulonnés dans le modèle actif"
-
-#: src/entitlements/copy.tsx
-msgid "{value} footings in the active model"
-msgstr "{value} semelles dans le modèle actif"
-
-#: src/entitlements/copy.tsx
-msgid "{value} members in the active model"
-msgstr "{value} membrures dans le modèle actif"
-
-#: src/entitlements/copy.tsx
-msgid "{value} modes extracted"
-msgstr "{value} modes extraits"
-
-#: src/entitlements/copy.tsx
-msgid "{value} sections candidate for optimization"
-msgstr "{value} sections candidates à l'optimisation"
-
-#: src/entitlements/copy.tsx
-msgid "{value}-page A4 calculation note ready"
-msgstr "Note de calcul A4 de {value} pages prête"
 
 #: src/routes/_studio/results.tsx
 msgid "← Configurer les liaisons"
@@ -186,8 +187,8 @@ msgid "<0>Mises à jour manuelles :</0> l'application de bureau vérifie un mani
 msgstr "<0>Mises à jour manuelles :</0> l'application de bureau vérifie un manifeste signé <1>que vous importez</1>. Aucun client HTTP ne sonde un serveur de mise à jour."
 
 #: src/routes/_marketing/privacy.tsx
-msgid "<0>Pare-feu :</0> bloquez en sortie tous les domaines pour les postes exécutant RDM Studio — l'application fonctionne à l'identique hors ligne. Un poste <1>jamais connecté</1> installe et exécute l'application sans aucune erreur réseau."
-msgstr "<0>Pare-feu :</0> bloquez en sortie tous les domaines pour les postes exécutant RDM Studio — l'application fonctionne à l'identique hors ligne. Un poste <1>jamais connecté</1> installe et exécute l'application sans aucune erreur réseau."
+msgid "<0>Pare-feu :</0> bloquez en sortie tous les domaines pour les postes exécutant {brandName} — l'application fonctionne à l'identique hors ligne. Un poste <1>jamais connecté</1> installe et exécute l'application sans aucune erreur réseau."
+msgstr "<0>Pare-feu :</0> bloquez en sortie tous les domaines pour les postes exécutant {brandName} — l'application fonctionne à l'identique hors ligne. Un poste <1>jamais connecté</1> installe et exécute l'application sans aucune erreur réseau."
 
 #: src/routes/_marketing/privacy.tsx
 msgid "<0>Reproductibilité :</0> les artefacts de bureau publiés sont reproductibles (<1>scripts/repro-check.sh</1>) et accompagnés d'un SBOM CycloneDX et d'un récapitulatif SHA256 — vous auditez l'exact binaire que vous exécutez."
@@ -196,18 +197,6 @@ msgstr "<0>Reproductibilité :</0> les artefacts de bureau publiés sont reprodu
 #: src/routes/_marketing/privacy.tsx
 msgid "<0>Sandbox réseau :</0> exécutez le binaire de bureau dans un namespace sans réseau : <1>unshare -n ./rdm-studio</1> puis <2>strace -f -e trace=connect -o /tmp/rdm.strace</2> — le journal attendu ne contient <3>aucun</3> appel <4>connect()</4>. C'est exactement le job CI <5>desktop-zero-egress</5> exécuté à chaque release."
 msgstr "<0>Sandbox réseau :</0> exécutez le binaire de bureau dans un namespace sans réseau : <1>unshare -n ./rdm-studio</1> puis <2>strace -f -e trace=connect -o /tmp/rdm.strace</2> — le journal attendu ne contient <3>aucun</3> appel <4>connect()</4>. C'est exactement le job CI <5>desktop-zero-egress</5> exécuté à chaque release."
-
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "€{amount}/mo"
-msgstr "€{amount}/mois"
-
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "€{amount}/yr"
-msgstr "€{amount}/an"
-
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "€0"
-msgstr "€0"
 
 #: src/routes/_marketing/index.tsx
 msgid "0 octet cloud"
@@ -601,17 +590,11 @@ msgstr "Actions du vent (EN 1991-1-4)"
 msgid "actions navales & levage"
 msgstr "actions navales & levage"
 
-#: src/entitlements/copy.tsx
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Active model ready"
-msgstr "Modèle actif prêt"
-
 #: src/i18n/directorCatalog.ts
 msgid "Activer l'outil de dalle et voile 3D"
 msgstr "Activer l'outil de dalle et voile 3D"
 
 #: src/components/LicenseModal.tsx
-#: src/entitlements/EntitlementDrawer.tsx
 msgid "Activer la clé"
 msgstr "Activer la clé"
 
@@ -623,17 +606,9 @@ msgstr "Activer le coût"
 msgid "Activer Plan 2D & recalculer"
 msgstr "Activer Plan 2D & recalculer"
 
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Activer une clé"
-msgstr "Activer une clé"
-
 #: src/components/LicenseModal.tsx
-msgid "Activez une licence Pro (79 €/mois) pour personnaliser le cartouche"
-msgstr "Activez une licence Pro (79 €/mois) pour personnaliser le cartouche"
-
-#: src/components/LicenseModal.tsx
-#~ msgid "Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche"
-#~ msgstr "Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche"
+msgid "Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche"
+msgstr "Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche"
 
 #: src/components/note/BetNoteStudio.tsx
 msgid "Adresse / contact"
@@ -775,10 +750,6 @@ msgstr "Annexe trace complète — chaque chaîne est imprimée (A3 paysage)."
 #: src/components/note/NoteExportPanel.tsx
 msgid "Annexe trace synthèse — racines du graphe uniquement."
 msgstr "Annexe trace synthèse — racines du graphe uniquement."
-
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Annuel — 2 mois offerts"
-msgstr "Annuel — 2 mois offerts"
 
 #: src/components/CadImportDialog.tsx
 #: src/components/CadToolbar.tsx
@@ -1055,8 +1026,8 @@ msgid "Aucune charge définie — choisissez un scénario d'accélération ou aj
 msgstr "Aucune charge définie — choisissez un scénario d'accélération ou ajoutez une charge."
 
 #: src/routes/_marketing/legal.tsx
-msgid "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
-msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
+msgid "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). {brandName} ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
+msgstr "Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et notes de calcul sont traités et stockés exclusivement dans votre navigateur (IndexedDB, localStorage). {brandName} ne comporte aucun outil de mesure télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le responsable de traitement de vos données d'ingénierie, c'est vous."
 
 #: src/routes/_marketing/privacy.tsx
 msgid "Aucune donnée ne quitte cette machine"
@@ -1129,10 +1100,6 @@ msgstr "Audit statique des livrables"
 #: src/components/note/NoteExportPanel.tsx
 msgid "Audit terminé"
 msgstr "Audit terminé"
-
-#: src/entitlements/copy.tsx
-msgid "Audit-ready A4 vector PDF + Word .docx with a SHA-256 verification stamp and no watermark"
-msgstr "PDF vectoriel A4 prêt pour l'audit + Word .docx avec tampon de vérification SHA-256 et sans filigrane"
 
 #: src/components/note/NoteExportPanel.tsx
 msgid "Audit…"
@@ -1292,12 +1259,8 @@ msgstr "Branding Bureau d'Études"
 #~ msgstr "Branding du bureau d'études — 29 €/mois"
 
 #: src/components/LicenseModal.tsx
-#~ msgid "Branding du bureau d’études — 29 €/mois"
-#~ msgstr "Branding du bureau d’études — 29 €/mois"
-
-#: src/components/LicenseModal.tsx
-msgid "Branding du bureau d’études — Pro (79 €/mois)"
-msgstr "Branding du bureau d'études — Pro (79 €/mois)"
+msgid "Branding du bureau d’études — 29 €/mois"
+msgstr "Branding du bureau d’études — 29 €/mois"
 
 #: src/components/LicenseModal.tsx
 msgid "Branding enregistré"
@@ -1407,10 +1370,6 @@ msgstr "CAO 3D interactive + optimiseur EC3"
 msgid "Capacité"
 msgstr "Capacité"
 
-#: src/entitlements/copy.tsx
-msgid "Capture second-order effects the linear solver misses"
-msgstr "Capturez les effets du second ordre que le solveur linéaire manque"
-
 #: src/routes/_studio/report.tsx
 msgid "Capture temps réel de la vue 3D (étape 1–4)"
 msgstr "Capture temps réel de la vue 3D (étape 1–4)"
@@ -1477,8 +1436,8 @@ msgid "Catégorie du nouveau cas"
 msgstr "Catégorie du nouveau cas"
 
 #: src/routes/_marketing/legal.tsx
-msgid "Ce site et le logiciel RDM Studio sont édités dans le cadre d'un projet open source. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro d'immatriculation et adresse de courrier électronique — sont publiées sur la présente page à l'ouverture de la boutique commerciale, conformément à l'article 6 III 1° de la LCEN."
-msgstr "Ce site et le logiciel RDM Studio sont édités dans le cadre d'un projet open source. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro d'immatriculation et adresse de courrier électronique — sont publiées sur la présente page à l'ouverture de la boutique commerciale, conformément à l'article 6 III 1° de la LCEN."
+msgid "Ce site et le logiciel {brandName} sont édités dans le cadre d'un projet open source. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro d'immatriculation et adresse de courrier électronique — sont publiées sur la présente page à l'ouverture de la boutique commerciale, conformément à l'article 6 III 1° de la LCEN."
+msgstr "Ce site et le logiciel {brandName} sont édités dans le cadre d'un projet open source. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro d'immatriculation et adresse de courrier électronique — sont publiées sur la présente page à l'ouverture de la boutique commerciale, conformément à l'article 6 III 1° de la LCEN."
 
 #: src/components/ValidationModal.tsx
 msgid "Certificat de Validation Analytique"
@@ -1811,12 +1770,7 @@ msgstr "clauses EN 1993-1-1"
 msgid "Clé"
 msgstr "Clé"
 
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Clé de démo : demandez une clé d'évaluation à votre chargé de compte."
-msgstr "Clé de démo : demandez une clé d'évaluation à votre chargé de compte."
-
 #: src/components/LicenseModal.tsx
-#: src/entitlements/EntitlementDrawer.tsx
 msgid "Clé de licence invalide"
 msgstr "Clé de licence invalide"
 
@@ -1878,10 +1832,6 @@ msgstr "Coller x y z"
 msgid "Collez le lien partagé (#k=…&e=…)"
 msgstr "Collez le lien partagé (#k=…&e=…)"
 
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Collez votre clé de licence Ed25519 (format RDM2|... ou RDM-PRO|...). La vérification est 100 % hors ligne — aucun aller-retour cloud."
-msgstr "Collez votre clé de licence Ed25519 (format RDM2|... ou RDM-PRO|...). La vérification est 100 % hors ligne — aucun aller-retour cloud."
-
 #: src/components/ConnectionStudioModal.tsx
 msgid "Colonnes de boulons"
 msgstr "Colonnes de boulons"
@@ -1926,10 +1876,6 @@ msgstr "Commandes clavier actives sur la scène 3D"
 #: src/components/ReviewPanel.tsx
 msgid "Commentaire (signé Ed25519, ancré au modèle)…"
 msgstr "Commentaire (signé Ed25519, ancré au modèle)…"
-
-#: src/entitlements/copy.tsx
-msgid "Community"
-msgstr "Community"
 
 #: src/components/CadToolbar.tsx
 msgid "Compacter"
@@ -2295,10 +2241,6 @@ msgstr "Curseur de coupe magnétique"
 msgid "Curseur temporel"
 msgstr "Curseur temporel"
 
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Custom"
-msgstr "Sur mesure"
-
 #: src/routes/_studio/loads.tsx
 msgid "Dalle / Paroi"
 msgstr "Dalle / Paroi"
@@ -2475,10 +2417,6 @@ msgstr "Dessin & Transformations"
 msgid "Dessin interactif de dalles et voiles en 3D, lissage Von Mises et chapitre dédié dans la note de calcul."
 msgstr "Dessin interactif de dalles et voiles en 3D, lissage Von Mises et chapitre dédié dans la note de calcul."
 
-#: src/entitlements/copy.tsx
-msgid "Detail and verify every joint without a standalone connection tool"
-msgstr "Dimensionnez et vérifiez chaque assemblage sans outil de connexion dédié"
-
 #: src/routes/_studio/results.tsx
 msgid "Détails"
 msgstr "Détails"
@@ -2486,10 +2424,6 @@ msgstr "Détails"
 #: src/components/StudioM12Panels.tsx
 msgid "Détecter les niveaux (cotes Z)"
 msgstr "Détecter les niveaux (cotes Z)"
-
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Déverrouiller ce livrable"
-msgstr "Déverrouiller ce livrable"
 
 #: src/routes/_studio/results.tsx
 msgid "Diagnostic"
@@ -2561,8 +2495,8 @@ msgid "Diminue My ~ (L/2)² — le levier le plus fort sur la flexion"
 msgstr "Diminue My ~ (L/2)² — le levier le plus fort sur la flexion"
 
 #: src/routes/_marketing/legal.tsx
-msgid "Directeur de la publication : le responsable éditorial du projet RDM Studio. Hébergeur du site et de la documentation : l'héberge statique de l'édition, dont les coordonnées sont publiées à la même date. Le logiciel lui-même, une fois installé comme PWA, s'exécute intégralement sur votre poste et n'est plus hébergé par qui que ce soit."
-msgstr "Directeur de la publication : le responsable éditorial du projet RDM Studio. Hébergeur du site et de la documentation : l'héberge statique de l'édition, dont les coordonnées sont publiées à la même date. Le logiciel lui-même, une fois installé comme PWA, s'exécute intégralement sur votre poste et n'est plus hébergé par qui que ce soit."
+msgid "Directeur de la publication : le responsable éditorial du projet {brandName}. Hébergeur du site et de la documentation : l'héberge statique de l'édition, dont les coordonnées sont publiées à la même date. Le logiciel lui-même, une fois installé comme PWA, s'exécute intégralement sur votre poste et n'est plus hébergé par qui que ce soit."
+msgstr "Directeur de la publication : le responsable éditorial du projet {brandName}. Hébergeur du site et de la documentation : l'héberge statique de l'édition, dont les coordonnées sont publiées à la même date. Le logiciel lui-même, une fois installé comme PWA, s'exécute intégralement sur votre poste et n'est plus hébergé par qui que ce soit."
 
 #: src/components/AdvancedPanels.tsx
 #: src/components/ClimaticLoadsModal.tsx
@@ -2827,10 +2761,6 @@ msgstr "EN 1990 → 1999"
 msgid "EN 1991-2 LM1"
 msgstr "EN 1991-2 LM1"
 
-#: src/entitlements/copy.tsx
-msgid "EN 1993-1-8 bolted joints, end-plates, base-plates and gussets/splices"
-msgstr "Assemblages boulonnés, plaques d'extrémité, plaques d'assise et goussets/épissures EN 1993-1-8"
-
 #: src/components/note/NoteChapters.tsx
 msgid "en tête"
 msgstr "en tête"
@@ -2854,10 +2784,6 @@ msgstr "Enregistrer le branding"
 #: src/components/ProjectGalleryModal.tsx
 msgid "Enregistrer le projet courant"
 msgstr "Enregistrer le projet courant"
-
-#: src/entitlements/copy.tsx
-msgid "Enterprise API"
-msgstr "Enterprise API"
 
 #: src/components/MovingLoadPanel.tsx
 msgid "Entraxe (m)"
@@ -3124,10 +3050,6 @@ msgstr "Extrusion, miroir, rotation, répétition linéaire et fusion de doublon
 msgid "f (Hz)"
 msgstr "f (Hz)"
 
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Facturation"
-msgstr "Facturation"
-
 #: src/components/EncryptProjectModal.tsx
 msgid "Faible"
 msgstr "Faible"
@@ -3214,10 +3136,6 @@ msgstr "Filtrer nœuds…"
 msgid "Filtrer profilé, ID…"
 msgstr "Filtrer profilé, ID…"
 
-#: src/entitlements/copy.tsx
-msgid "Firm logo, title block and engineer stamp pre-filled on every calculation note"
-msgstr "Logo du cabinet, cartouche et tampon de l'ingénieur pré-remplis sur chaque note de calcul"
-
 #: src/components/AdvancedPanels.tsx
 msgid "Flambement global λcr"
 msgstr "Flambement global λcr"
@@ -3265,10 +3183,6 @@ msgstr "Fondations"
 #: src/export/pdfBetChapters.ts
 msgid "Fondations et descente de charges"
 msgstr "Fondations et descente de charges"
-
-#: src/entitlements/copy.tsx
-msgid "Footings with bearing, sliding and settlement per EN 1997-1 / EC2"
-msgstr "Semelles avec portance, glissement et tassement selon EN 1997-1 / EC2"
 
 #: src/releases/userChangelog.ts
 msgid "Format .rdm"
@@ -3470,10 +3384,6 @@ msgstr "Générez un signal synthétique conforme au spectre cible ou importez u
 msgid "Générez une note PDF prête pour bureau de contrôle."
 msgstr "Générez une note PDF prête pour bureau de contrôle."
 
-#: src/entitlements/copy.tsx
-msgid "Geometric nonlinear P-Δ and pushover analysis"
-msgstr "Analyse P-Δ géométrique non linéaire et pushover"
-
 #: src/routes/_studio.tsx
 msgid "Géométrie"
 msgstr "Géométrie"
@@ -3600,10 +3510,6 @@ msgstr "Hall industriel complet"
 msgid "Hall industriel complet…"
 msgstr "Hall industriel complet…"
 
-#: src/entitlements/copy.tsx
-msgid "Hand structural results to the BIM coordinator without a rebuild"
-msgstr "Transmettez les résultats structuraux au coordinateur BIM sans reconstruction"
-
 #: src/components/Fem2dStudioModal.tsx
 msgid "Hauteur b (mm)"
 msgstr "Hauteur b (mm)"
@@ -3640,10 +3546,6 @@ msgstr "Identité graphique du bureau d'études"
 #: src/components/CadImportDialog.tsx
 msgid "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
 msgstr "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
-
-#: src/entitlements/copy.tsx
-msgid "IFC4 + SAF structural export for BIM coordination"
-msgstr "Export structurel IFC4 + SAF pour la coordination BIM"
 
 #: src/releases/userChangelog.ts
 msgid "Import CAD STEP / IGES"
@@ -3860,10 +3762,6 @@ msgstr "Journal des nouveautés & partage #p="
 msgid "JSON illisible."
 msgstr "JSON illisible."
 
-#: src/entitlements/copy.tsx
-msgid "Keep every engineer on the firm's approved materials and anchors"
-msgstr "Maintenez chaque ingénieur sur les matériaux et ancrages agréés du cabinet"
-
 #: src/export/pdfBetChapters.ts
 msgid "kN, m, mm, MPa — repère global Z ascendant (g = 9,81 m/s²)"
 msgstr "kN, m, mm, MPa — repère global Z ascendant (g = 9,81 m/s²)"
@@ -4025,12 +3923,8 @@ msgid "Le moteur calcule en SI ; les conversions d'affichage (mm, kN) restent co
 msgstr "Le moteur calcule en SI ; les conversions d'affichage (mm, kN) restent cosmétiques."
 
 #: src/components/LicenseModal.tsx
-msgid "Le moteur de calcul est 100 % gratuit et open source. La licence Pro (79 €/mois ou 790 €/an) déverrouille le cartouche bureau d’études sans filigrane."
-msgstr "Le moteur de calcul est 100 % gratuit et open source. La licence Pro (79 €/mois ou 790 €/an) déverrouille le cartouche bureau d'études sans filigrane."
-
-#: src/components/LicenseModal.tsx
-#~ msgid "Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane."
-#~ msgstr "Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane."
+msgid "Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane."
+msgstr "Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane."
 
 #: src/releases/userChangelog.ts
 msgid "Le poids propre est un cas à part, activable et combinable sans saisie manuelle."
@@ -4136,10 +4030,6 @@ msgstr "Les paramètres sont validés par schéma : une URL invalide retombe pro
 msgid "Les tassements créent des efforts internes pris en compte dans toutes les combinaisons."
 msgstr "Les tassements créent des efforts internes pris en compte dans toutes les combinaisons."
 
-#: src/entitlements/copy.tsx
-msgid "Let the optimizer propose lighter, code-compliant sections"
-msgstr "Laissez l'optimiseur proposer des sections plus légères et conformes"
-
 #: src/routes/_studio.tsx
 msgid "Liaisons"
 msgstr "Liaisons"
@@ -4161,10 +4051,6 @@ msgstr "Libre"
 msgid "Licence"
 msgstr "Licence"
 
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Licence activée"
-msgstr "Licence activée"
-
 #: src/routes/_marketing/legal.tsx
 msgid "Licence d'utilisation. L'édition Open Source est fournie gratuitement, sans aucun bridage des calculs, pour un usage professionnel ou pédagogique. L'option Branding Bureau d'Études (29 €/mois, sans engagement) personnalise vos résultats, notes PDF A4 et rapports .docx à l'image de votre cabinet."
 msgstr "Licence d'utilisation. L'édition Open Source est fournie gratuitement, sans aucun bridage des calculs, pour un usage professionnel ou pédagogique. L'option Branding Bureau d'Études (29 €/mois, sans engagement) personnalise vos résultats, notes PDF A4 et rapports .docx à l'image de votre cabinet."
@@ -4174,12 +4060,8 @@ msgid "Licence Offline Pro"
 msgstr "Licence Offline Pro"
 
 #: src/components/LicenseModal.tsx
-msgid "Licence Pro activée"
-msgstr "Licence Pro activée"
-
-#: src/components/LicenseModal.tsx
-#~ msgid "Licence Pro Branding activée"
-#~ msgstr "Licence Pro Branding activée"
+msgid "Licence Pro Branding activée"
+msgstr "Licence Pro Branding activée"
 
 #: src/components/ShareSnapshotModal.tsx
 #: src/routes/_studio/report.tsx
@@ -4233,10 +4115,6 @@ msgstr "LM1"
 #: src/routes/_marketing/index.tsx
 msgid "Local-first, RGPD par conception"
 msgstr "Local-first, RGPD par conception"
-
-#: src/entitlements/copy.tsx
-msgid "Locked company material, section and anchor packs with engineer sign-off"
-msgstr "Packs de matériaux, profils et ancrages d'entreprise verrouillés avec validation de l'ingénieur"
 
 #: src/components/ReviewPanel.tsx
 msgid "Log vérifié"
@@ -4435,10 +4313,6 @@ msgstr "Membres inactifs (flambage / décompression) :"
 msgid "Mémoriser ici (cet onglet uniquement, effacée après {IDLE_LOCK_MINUTES} min d'inactivité)"
 msgstr "Mémoriser ici (cet onglet uniquement, effacée après {IDLE_LOCK_MINUTES} min d'inactivité)"
 
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Mensuel"
-msgstr "Mensuel"
-
 #: src/components/CommandPalette.tsx
 msgid "Mentions légales"
 msgstr "Mentions légales"
@@ -4480,10 +4354,6 @@ msgstr "MOA (maître d'ouvrage)"
 #: src/routes/_marketing/index.tsx
 msgid "Modal f₁..f₆"
 msgstr "Modal f₁..f₆"
-
-#: src/entitlements/copy.tsx
-msgid "Modal response spectrum (CQC/SRSS) and Newmark time-history per EN 1998"
-msgstr "Spectre de réponse modal (CQC/SRSS) et Newmark time-history selon EN 1998"
 
 #: src/releases/userChangelog.ts
 msgid "Modales flottantes portalisées, contrôles segmentés adaptatifs, cube d'orientation 3D recalibré et tokens sémantiques."
@@ -4617,10 +4487,6 @@ msgstr "Moments Wood–Armer (premier élément)"
 #: src/releases/userChangelog.ts
 msgid "Moteur WASM en cache & déversement EC3 courbe d"
 msgstr "Moteur WASM en cache & déversement EC3 courbe d"
-
-#: src/entitlements/copy.tsx
-msgid "Multi-criteria automated section optimization"
-msgstr "Optimisation de section automatisée multi-critères"
 
 #: src/routes/_marketing/index.tsx
 msgid "multi-matériaux"
@@ -4774,8 +4640,8 @@ msgid "Non-sway (αcr ≥ 10)"
 msgstr "Non-sway (αcr ≥ 10)"
 
 #: src/routes/_marketing/index.tsx
-msgid "Non. La clé RDM-PRO- est vérifiée localement : une licence perpétuelle reste active sans connexion. L'édition Pro ajoute le branding du bureau d'études sur les notes de calcul, le multi-matériaux étendu et le BIM IFC4 / SAF."
-msgstr "Non. La clé RDM-PRO- est vérifiée localement : une licence perpétuelle reste active sans connexion. L'édition Pro ajoute le branding du bureau d'études sur les notes de calcul, le multi-matériaux étendu et le BIM IFC4 / SAF."
+msgid "Non. La clé {licensePrefix} est vérifiée localement : une licence perpétuelle reste active sans connexion. L'édition Pro ajoute le branding du bureau d'études sur les notes de calcul, le multi-matériaux étendu et le BIM IFC4 / SAF."
+msgstr "Non. La clé {licensePrefix} est vérifiée localement : une licence perpétuelle reste active sans connexion. L'édition Pro ajoute le branding du bureau d'études sur les notes de calcul, le multi-matériaux étendu et le BIM IFC4 / SAF."
 
 #: src/export/pdfBetChapters.ts
 msgid "Normatif"
@@ -4920,8 +4786,8 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/LicenseBadge.tsx
-#~ msgid "Open Source"
-#~ msgstr "Open Source"
+msgid "Open Source"
+msgstr "Open Source"
 
 #: src/components/LicenseBadge.tsx
 #~ msgid "Open Source — 100 % gratuit"
@@ -5175,8 +5041,8 @@ msgid "Partage chiffré AES-256-GCM #k= / .rdmshare (Alt+L)"
 msgstr "Partage chiffré AES-256-GCM #k= / .rdmshare (Alt+L)"
 
 #: src/routes/_marketing/legal.tsx
-msgid "Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de RDM Studio, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
-msgstr "Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de RDM Studio, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
+msgid "Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de {brandName}, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
+msgstr "Partage par URL : si vous utilisez le lien de partage, le modèle est compressé dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne transite par aucun serveur de {brandName}, mais il figure dans l'historique de votre navigateur et celui de vos correspondants."
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Partager"
@@ -5250,8 +5116,8 @@ msgid "Perso"
 msgstr "Perso"
 
 #: src/components/LicenseModal.tsx
-#~ msgid "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane RDM Studio) — aucun bridage sur les calculs."
-#~ msgstr "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane RDM Studio) — aucun bridage sur les calculs."
+#~ msgid "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane {brandName}) — aucun bridage sur les calculs."
+#~ msgstr "Personnalise le cartouche de vos résultats, notes PDF A4 et rapports .docx (sans filigrane {brandName}) — aucun bridage sur les calculs."
 
 #: src/routes/_studio/supports.tsx
 msgid "Personnalisée : composez la matrice 2×3 ci-dessous."
@@ -5549,18 +5415,13 @@ msgstr "Preuves techniques"
 msgid "Primitives partagées Swiss Metrology"
 msgstr "Primitives partagées Swiss Metrology"
 
-#: src/entitlements/copy.tsx
-#: src/entitlements/ProBadge.tsx
-msgid "Pro"
-msgstr "Pro"
-
 #: src/components/LicenseModal.tsx
 msgid "Pro actif"
 msgstr "Pro actif"
 
 #: src/components/LicenseBadge.tsx
-#~ msgid "Pro Branding"
-#~ msgstr "Pro Branding"
+msgid "Pro Branding"
+msgstr "Pro Branding"
 
 #: src/components/OnboardingTour.tsx
 msgid "Productivité clavier ⌘K"
@@ -5626,10 +5487,6 @@ msgstr "Propriétés isotropes persistées dans la table des matériaux du proje
 msgid "Protégez vos projets par phrase secrète avec effacement automatique de la clé en mémoire."
 msgstr "Protégez vos projets par phrase secrète avec effacement automatique de la clé en mémoire."
 
-#: src/entitlements/copy.tsx
-msgid "Prove fire resistance without a dedicated fire tool"
-msgstr "Prouvez la résistance au feu sans outil dédié"
-
 #: src/releases/userChangelog.ts
 msgid "Provenance oracle systématique"
 msgstr "Provenance oracle systématique"
@@ -5682,10 +5539,6 @@ msgstr "Questions juridiques : voir <0>Mentions légales (LCEN)</0> et la politi
 msgid "R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode dans l'UI) sont désormais des portes CI bloquantes."
 msgstr "R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode dans l'UI) sont désormais des portes CI bloquantes."
 
-#: src/entitlements/copy.tsx
-msgid "R30–R120 fire design per EN 1993-1-2"
-msgstr "Calcul au feu R30–R120 selon EN 1993-1-2"
-
 #: src/components/CadToolbar.tsx
 msgid "Raccourcis"
 msgstr "Raccourcis"
@@ -5737,35 +5590,6 @@ msgstr "Rapport vectoriel A4"
 #: src/components/ValidationModal.tsx
 msgid "RDM & Stabilité"
 msgstr "RDM & Stabilité"
-
-#: src/export/pdfTakumiReport.tsx
-#: src/routes/_studio/report.tsx
-msgid "RDM Studio — Édition Open Source"
-msgstr "RDM Studio — Édition Open Source"
-
-#: src/components/LicenseModal.tsx
-#~ msgid "RDM Studio est édité en open source : l’édition est 100 % gratuite, illimitée, sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la couverture de la note de calcul (étape 5)."
-#~ msgstr "RDM Studio est édité en open source : l’édition est 100 % gratuite, illimitée, sans compte et sans cloud. Les métadonnées ci-dessous pré-remplissent la couverture de la note de calcul (étape 5)."
-
-#: src/routes/_marketing/legal.tsx
-msgid "RDM Studio est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition commerciale et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
-msgstr "RDM Studio est un logiciel d'ingénierie local-first : cette page décrit le cadre juridique de son édition commerciale et la manière dont vos données de calcul — qui ne quittent jamais votre poste — sont traitées."
-
-#: src/routes/_marketing/legal.tsx
-msgid "RDM Studio est un outil d'aide au calcul : les hypothèses, le dimensionnement des sections, les charges introduites et l'interprétation des résultats relèvent de la responsabilité professionnelle de l'ingénieur qui signe la note de calcul. Le logiciel reproduit les formules des normes citées, y compris leurs limites d'application ; hors de ces limites (élancement excessif, assemblages non modélisés, effets dynamiques non couverts), le résultat doit être invalidé par une expertise."
-msgstr "RDM Studio est un outil d'aide au calcul : les hypothèses, le dimensionnement des sections, les charges introduites et l'interprétation des résultats relèvent de la responsabilité professionnelle de l'ingénieur qui signe la note de calcul. Le logiciel reproduit les formules des normes citées, y compris leurs limites d'application ; hors de ces limites (élancement excessif, assemblages non modélisés, effets dynamiques non couverts), le résultat doit être invalidé par une expertise."
-
-#: src/routes/_marketing/privacy.tsx
-msgid "RDM Studio est une station de calcul <0>100 % locale</0>. Le modèle structurel, les résultats, les notes de revue, les fichiers chiffrés et les journaux de crash restent sur votre disque. Il n'existe <1>aucun serveur</1>, aucun compte, aucune télémétrie et aucun canal réseau sortant dans le produit."
-msgstr "RDM Studio est une station de calcul <0>100 % locale</0>. Le modèle structurel, les résultats, les notes de revue, les fichiers chiffrés et les journaux de crash restent sur votre disque. Il n'existe <1>aucun serveur</1>, aucun compte, aucune télémétrie et aucun canal réseau sortant dans le produit."
-
-#: src/routes/_marketing/index.tsx
-msgid "RDM Studio fonctionne-t-il vraiment hors-ligne ?"
-msgstr "RDM Studio fonctionne-t-il vraiment hors-ligne ?"
-
-#: src/routes/_marketing/index.tsx
-msgid "RDM Studio réunit le solveur poutres 3D Timoshenko, la CAO interactive et les vérifications EN 1990 → 1999 dans un atelier local-first : vos projets restent dans votre navigateur, le solveur Rust tourne en WASM, aucun serveur ne voit vos données."
-msgstr "RDM Studio réunit le solveur poutres 3D Timoshenko, la CAO interactive et les vérifications EN 1990 → 1999 dans un atelier local-first : vos projets restent dans votre navigateur, le solveur Rust tourne en WASM, aucun serveur ne voit vos données."
 
 #: src/components/ValidationModal.tsx
 msgid "RDM6 / RDM7 (Debard)"
@@ -6054,21 +5878,9 @@ msgstr "Rotation"
 msgid "Roulis θx (°)"
 msgstr "Roulis θx (°)"
 
-#: src/entitlements/copy.tsx
-msgid "Run seismic design inside the same model, no separate dynamics suite"
-msgstr "Exécutez le calcul sismique dans le même modèle, sans suite dynamique séparée"
-
 #: src/routes/_marketing/index.tsx
 msgid "Rust + WASM · < 20 ms"
 msgstr "Rust + WASM · < 20 ms"
-
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "S'abonner"
-msgstr "S'abonner"
-
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "S'abonner avec Stripe"
-msgstr "S'abonner avec Stripe"
 
 #: src/components/M21StudioPanels.tsx
 #~ msgid "Saisie invalide — le séparateur décimal est le point."
@@ -6077,10 +5889,6 @@ msgstr "S'abonner avec Stripe"
 #: src/routes/_marketing/index.tsx
 msgid "sans engagement — marque blanche sur résultats & exports"
 msgstr "sans engagement — marque blanche sur résultats & exports"
-
-#: src/entitlements/copy.tsx
-msgid "Save about 3 hours per calculation note — generate audit-ready deliverables in one click"
-msgstr "Économisez environ 3 heures par note de calcul — générez des livrables prêts pour l'audit en un clic"
 
 #: src/components/ScenarioCompareModal.tsx
 msgid "Scénario {slot}"
@@ -6266,10 +6074,6 @@ msgstr "Session Replay rrweb"
 msgid "seuil 3 %"
 msgstr "seuil 3 %"
 
-#: src/entitlements/copy.tsx
-msgid "Ship client-ready notes with your firm's identity, no manual cartouche"
-msgstr "Livrez des notes prêtes pour le client avec l'identité de votre cabinet, sans cartouche manuel"
-
 #: src/routes/_marketing/legal.tsx
 msgid "Signalement d'un contenu illicite : un courrier électronique de contact est publié à l'ouverture de la boutique ; les demandes reçoivent une réponse dans un délai raisonnable conformément à la LCEN."
 msgstr "Signalement d'un contenu illicite : un courrier électronique de contact est publié à l'ouverture de la boutique ; les demandes reçoivent une réponse dans un délai raisonnable conformément à la LCEN."
@@ -6325,10 +6129,6 @@ msgstr "Signez le visa vérificateur par clé Ed25519 et contrôlez l'empreinte 
 #: src/components/AdvancedPanels.tsx
 msgid "Sismique EN 1998-1"
 msgstr "Sismique EN 1998-1"
-
-#: src/entitlements/copy.tsx
-msgid "Size footings and check stability in the same workflow"
-msgstr "Dimensionnez les semelles et vérifiez la stabilité dans le même flux"
 
 #: src/components/ClimaticLoadsModal.tsx
 msgid "sk explicite (kN/m²)"
@@ -6665,11 +6465,6 @@ msgstr "Taux max assemblage"
 msgid "Taux maximal global"
 msgstr "Taux maximal global"
 
-#: src/entitlements/copy.tsx
-#: src/entitlements/ProBadge.tsx
-msgid "Team"
-msgstr "Team"
-
 #: src/components/FeedbackModal.tsx
 msgid "Télécharger .rdm-bug.json"
 msgstr "Télécharger .rdm-bug.json"
@@ -6933,14 +6728,6 @@ msgstr "Unités SI strictes"
 #: src/components/ParametricFrameModal.tsx
 msgid "Unités SI strictes (m)"
 msgstr "Unités SI strictes (m)"
-
-#: src/entitlements/FeatureGate.tsx
-msgid "Unlock the deliverable"
-msgstr "Déverrouiller le livrable"
-
-#: src/entitlements/FeatureGate.tsx
-msgid "Unlock this deliverable"
-msgstr "Déverrouiller ce livrable"
 
 #: src/i18n/directorCatalog.ts
 msgid "URL chiffrée côté client et conteneur .rdmshare"
@@ -7233,15 +7020,6 @@ msgstr "Von Mises max (face sup.)"
 #: src/routes/_marketing/legal.tsx
 msgid "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
 msgstr "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
-
-#. placeholder {0}: grace.daysRemaining
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Votre abonnement est dans la fenêtre de grâce de {GRACE_PERIOD_DAYS} jours — {0} jours restants. Renouvelez pour conserver vos livrables."
-msgstr "Votre abonnement est dans la fenêtre de grâce de {GRACE_PERIOD_DAYS} jours — {0} jours restants. Renouvelez pour conserver vos livrables."
-
-#: src/entitlements/EntitlementDrawer.tsx
-msgid "Vous avez déjà une clé ? Activez-la hors ligne"
-msgstr "Vous avez déjà une clé ? Activez-la hors ligne"
 
 #: src/routes/_studio/report.tsx
 msgid "Vue 3D du modèle"

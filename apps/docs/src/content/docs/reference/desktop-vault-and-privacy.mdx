@@ -3,13 +3,17 @@ title: "Desktop app, vault & privacy"
 description: "Native Tauri v2 desktop workstation, XChaCha20-Poly1305 + Argon2id .rdmx encryption (rdm-vault), and zero-egress privacy guarantees."
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
 
 ## Native Desktop Application (Tauri v2)
 
 <DocMedia id="report-docx-export-flow" type="video" />
 
-RDM Studio ships as an offline native desktop workstation (`apps/desktop`) powered by `rdm-desktop-core` and the exact same Rust solver core (`rdm-api`):
+{brand.name} ships as an offline native desktop workstation (`apps/desktop`) powered by `rdm-desktop-core` and the exact same Rust solver core (`rdm-api`):
 
 - **Platforms:** macOS (`.dmg`), Windows (`.msi` / NSIS with offline WebView2 bootstrapper), and Linux (`.AppImage`, `.deb`, `.rpm`).
 - **Crash-safe persistence:** atomic write-then-rename saves, native `.rdm` / `.rdmx` file associations, and locally sanitized crash logs under `<app_data_dir>/crash-logs/`.

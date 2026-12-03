@@ -1,7 +1,15 @@
 import { SITE_URL } from "./env";
 import { hreflangLinks, ogLocale, SITE_LOCALES, type SiteLocale } from "./i18nRoutes";
-import { guideJsonLd, guideKeywords, homeJsonLd, homeKeywords, legalJsonLd, legalKeywords } from "./schema";
+import {
+  guideJsonLd,
+  guideKeywords,
+  homeJsonLd,
+  homeKeywords,
+  legalJsonLd,
+  legalKeywords,
+} from "./schema";
 import type { GuideKey } from "./guideContent";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 export type PageMetaInput = {
   title: string;
@@ -14,13 +22,25 @@ export type PageMetaInput = {
   jsonLd?: Array<Record<string, unknown>>;
 };
 
-function classifyRoute(canonicalPath: string): { kind: "home" | "legal" } | { kind: "guide"; key: GuideKey } {
-  if (canonicalPath === "/" || canonicalPath === "/en" || canonicalPath === "/de" || canonicalPath === "/es") {
+function classifyRoute(
+  canonicalPath: string,
+): { kind: "home" | "legal" } | { kind: "guide"; key: GuideKey } {
+  if (
+    canonicalPath === "/" ||
+    canonicalPath === "/en" ||
+    canonicalPath === "/de" ||
+    canonicalPath === "/es"
+  ) {
     return { kind: "home" };
   }
   if (canonicalPath.endsWith("/legal")) return { kind: "legal" };
   if (canonicalPath.includes("ipe")) return { kind: "guide", key: "ipe" };
-  if (canonicalPath.includes("portique") || canonicalPath.includes("portal") || canonicalPath.includes("rahmen") || canonicalPath.includes("portico")) {
+  if (
+    canonicalPath.includes("portique") ||
+    canonicalPath.includes("portal") ||
+    canonicalPath.includes("rahmen") ||
+    canonicalPath.includes("portico")
+  ) {
     return { kind: "guide", key: "portal" };
   }
   if (canonicalPath.includes("naval") || canonicalPath.includes("hebetraverse")) {
@@ -33,7 +53,10 @@ export function buildHeadTags(input: PageMetaInput): Record<string, unknown> {
   const canonical = `${SITE_URL}${input.canonicalPath}`;
   const ogTitle = input.ogTitle ?? input.title;
   const ogDescription = input.ogDescription ?? input.description;
-  const ogSlug = input.canonicalPath === "/" ? "index" : input.canonicalPath.replace(/^\//, "").replace(/\//g, "-");
+  const ogSlug =
+    input.canonicalPath === "/"
+      ? "index"
+      : input.canonicalPath.replace(/^\//, "").replace(/\//g, "-");
   const ogImageUrl = `${SITE_URL}/_oxide/og/${ogSlug}.png`;
   const routeKind = classifyRoute(input.canonicalPath);
 
@@ -46,9 +69,16 @@ export function buildHeadTags(input: PageMetaInput): Record<string, unknown> {
 
   const resolvedJsonLd =
     routeKind.kind === "home"
-      ? homeJsonLd(input.locale, { canonicalPath: input.canonicalPath, description: input.description })
+      ? homeJsonLd(input.locale, {
+          canonicalPath: input.canonicalPath,
+          description: input.description,
+        })
       : routeKind.kind === "legal"
-        ? legalJsonLd(input.locale, { canonicalPath: input.canonicalPath, title: input.title, description: input.description })
+        ? legalJsonLd(input.locale, {
+            canonicalPath: input.canonicalPath,
+            title: input.title,
+            description: input.description,
+          })
         : guideJsonLd(input.locale, routeKind.key, { canonicalPath: input.canonicalPath });
 
   return {
@@ -61,7 +91,7 @@ export function buildHeadTags(input: PageMetaInput): Record<string, unknown> {
       { property: "og:description", content: ogDescription },
       { property: "og:url", content: canonical },
       { property: "og:type", content: input.ogType ?? "article" },
-      { property: "og:site_name", content: "RDM Studio" },
+      { property: "og:site_name", content: BRAND.name },
       { property: "og:locale", content: ogLocale(input.locale) },
       ...SITE_LOCALES.filter((l) => l !== input.locale).map((l) => ({
         property: "og:locale:alternate",
@@ -80,11 +110,41 @@ export function buildHeadTags(input: PageMetaInput): Record<string, unknown> {
     ],
     link: [
       { rel: "canonical", href: canonical },
-      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-400-normal.woff2", crossorigin: "anonymous" },
-      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-600-normal.woff2", crossorigin: "anonymous" },
-      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/inter-latin-700-normal.woff2", crossorigin: "anonymous" },
-      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/jetbrains-mono-latin-400-normal.woff2", crossorigin: "anonymous" },
-      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/jetbrains-mono-latin-600-normal.woff2", crossorigin: "anonymous" },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/inter-latin-400-normal.woff2",
+        crossorigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/inter-latin-600-normal.woff2",
+        crossorigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/inter-latin-700-normal.woff2",
+        crossorigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/jetbrains-mono-latin-400-normal.woff2",
+        crossorigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/jetbrains-mono-latin-600-normal.woff2",
+        crossorigin: "anonymous",
+      },
       ...hreflangLinks(input.canonicalPath, SITE_URL),
     ],
     style: [],

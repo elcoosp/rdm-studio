@@ -116,9 +116,21 @@ describe("Lead Magnet Payload Validation", () => {
 
   test("Valid payload passes validation", () => {
     const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(validPayload.email);
-    const isValidRole = ["steel_ec3", "timber_ec5", "seismic_ec8", "shells_fem"].includes(validPayload.role);
-    const isValidOrgType = ["bet", "freelance", "contractor", "student_research"].includes(validPayload.orgType);
-    const isValidCurrentTool = ["none", "robot", "scia", "advance_design", "rfem", "rdm6_excel", "other"].includes(validPayload.currentTool);
+    const isValidRole = ["steel_ec3", "timber_ec5", "seismic_ec8", "shells_fem"].includes(
+      validPayload.role,
+    );
+    const isValidOrgType = ["bet", "freelance", "contractor", "student_research"].includes(
+      validPayload.orgType,
+    );
+    const isValidCurrentTool = [
+      "none",
+      "robot",
+      "scia",
+      "advance_design",
+      "rfem",
+      "rdm6_excel",
+      "other",
+    ].includes(validPayload.currentTool);
     const isValidLocale = ["fr", "en", "de", "es"].includes(validPayload.locale);
 
     expect(isValidEmail).toBe(true);
@@ -129,7 +141,14 @@ describe("Lead Magnet Payload Validation", () => {
   });
 
   test("Invalid email fails validation", () => {
-    const invalidEmails = ["notanemail", "test@", "@example.com", "test@.com", "test@example", "plainaddress"];
+    const invalidEmails = [
+      "notanemail",
+      "test@",
+      "@example.com",
+      "test@.com",
+      "test@example",
+      "plainaddress",
+    ];
     for (const email of invalidEmails) {
       const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       expect(isValid).toBe(false);
@@ -137,7 +156,9 @@ describe("Lead Magnet Payload Validation", () => {
   });
 
   test("Invalid role fails validation", () => {
-    const isValid = ["steel_ec3", "timber_ec5", "seismic_ec8", "shells_fem"].includes("invalid_role");
+    const isValid = ["steel_ec3", "timber_ec5", "seismic_ec8", "shells_fem"].includes(
+      "invalid_role",
+    );
     expect(isValid).toBe(false);
   });
 
@@ -147,7 +168,15 @@ describe("Lead Magnet Payload Validation", () => {
   });
 
   test("Invalid currentTool fails validation", () => {
-    const isValid = ["none", "robot", "scia", "advance_design", "rfem", "rdm6_excel", "other"].includes("invalid_tool");
+    const isValid = [
+      "none",
+      "robot",
+      "scia",
+      "advance_design",
+      "rfem",
+      "rdm6_excel",
+      "other",
+    ].includes("invalid_tool");
     expect(isValid).toBe(false);
   });
 
@@ -158,34 +187,36 @@ describe("Lead Magnet Payload Validation", () => {
 });
 
 describe("License Key Format", () => {
-  test("License key format is correct (payload.signature)", () => {
-    const licenseKey = "RDM-PRO|test_example_com|cus_test|sub_test|1234567890.signature_base64";
-    const parts = licenseKey.split(".");
-    expect(parts.length).toBe(2);
-    
-    const payloadParts = parts[0].split("|");
-    expect(payloadParts[0]).toBe("RDM-PRO");
-    expect(payloadParts.length).toBe(5);
-    expect(payloadParts[1]).toBe("test_example_com");
-    expect(payloadParts[2]).toMatch(/^cus_/);
-    expect(payloadParts[3]).toMatch(/^sub_/);
-    expect(payloadParts[4]).toMatch(/^\d+$/);
+  test("License key is canonical RDM-LIC2 (base64 of magic + signature + JSON payload)", () => {
+    // The legacy `RDM-PRO|…` pipe key was removed; the canonical key is the
+    // base64 of `RDM-LIC2` magic + 64-byte Ed25519 signature + JSON payload.
+    const licenseKey =
+      "UkRNLUxJQzI8NjQtYnl0ZS1zaWduYXR1cmU+e3sicGxhbiI6InBybyIsImlzc3VlZF9hdCI6MTIzNDU2Nzg5MH0=";
+    const binary = Buffer.from(licenseKey, "base64");
+    expect(binary.subarray(0, 8).toString("utf-8")).toBe("RDM-LIC2");
+    // The signature slot is 64 bytes after the magic.
+    expect(binary.length).toBeGreaterThan(8 + 64);
+    const payloadBytes = binary.subarray(8 + 64);
+    const payload = JSON.parse(payloadBytes.toString("utf-8")) as { plan: string };
+    expect(payload.plan).toBe("pro");
   });
 
-  test("Payload encoding/decoding roundtrip", () => {
-    const email = "test@example.com";
-    const customerId = "cus_abc123";
-    const subscriptionId = "sub_xyz789";
-    const timestamp = "1234567890";
-    
-    const payload = `RDM-PRO|${email}|${customerId}|${subscriptionId}|${timestamp}`;
-    const parts = payload.split("|");
-    
-    expect(parts[0]).toBe("RDM-PRO");
-    expect(parts[1]).toBe(email);
-    expect(parts[2]).toBe(customerId);
-    expect(parts[3]).toBe(subscriptionId);
-    expect(parts[4]).toBe(timestamp);
+  test("Canonical RDM-LIC2 payload round-trips through JSON parse", () => {
+    const payload = {
+      plan: "pro",
+      extra_features: [],
+      issued_at: 1_234_567_890,
+      expires_at: 1_234_567_890 + 35 * 86_400,
+      seats: 1,
+      firm_name: "test@example.com",
+      grace_period_days: 7,
+      machine_hash: null,
+    };
+    const json = JSON.stringify(payload);
+    const back = JSON.parse(json);
+    expect(back.plan).toBe("pro");
+    expect(back.firm_name).toBe("test@example.com");
+    expect(back.expires_at).toBeGreaterThan(back.issued_at);
   });
 });
 
@@ -199,7 +230,7 @@ describe("Design Tokens", () => {
       inkSecondary: "#475569",
       accent: "#1D4ED8",
     };
-    
+
     expect(designTokens.canvas).toBe("#F8FAFC");
     expect(designTokens.panel).toBe("#FFFFFF");
     expect(designTokens.hairline).toBe("#E2E8F0");

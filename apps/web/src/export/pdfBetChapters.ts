@@ -252,8 +252,14 @@ export function renderBetBody(
       entry[1].kind === "check",
   );
   const strengthChecks = checkNodes.filter(([, n]) => n.key.startsWith("ec3/"));
-  const maxEta = Math.max(...(uls?.beams ?? []).map((b) => b.utilization), 0);
-  const allOk = maxEta <= 1.0;
+  const hasUls = Boolean(uls && uls.beams.length > 0);
+  const maxEta = hasUls ? Math.max(...uls!.beams.map((b) => b.utilization)) : Number.NaN;
+  const slsOk = (sls?.beams ?? []).every((b) => {
+    const limit = b.sls_deflection_limits?.[1];
+    return limit == null || (Number.isFinite(b.midspan_deflection) && b.midspan_deflection <= limit);
+  });
+  const driftOk = (extra?.drift?.levels ?? []).every((lv) => lv.passed);
+  const allOk = hasUls && Number.isFinite(maxEta) && maxEta <= 1.0 && slsOk && driftOk;
   const freeText = (id: string): string =>
     (req.free_texts?.[id] ?? [])
       .filter((txt) => txt.trim() !== "")
@@ -313,6 +319,7 @@ export function renderBetBody(
             fmt,
             freeText,
             id,
+            hasUls,
             allOk,
             maxEta,
             strengthChecks,
@@ -970,7 +977,7 @@ function renderVerifications(
       const ok = limit != null && Number.isFinite(delta) && delta <= limit;
       return row([
         { text: `P${b.beam_id}`, w: "50px", extra: "font-weight: 600;" },
-        { text: `delta = ${fmt(delta, 2)} mm`, w: "130px" },
+        { text: `δ = ${fmt(delta, 2)} mm`, w: "130px" },
         {
           text: `${esc(T(msg`limite L/250`))} = ${limit != null ? fmt(limit, 2) : "—"} mm`,
           w: "155px",
@@ -1015,7 +1022,7 @@ function renderAssemblages(
 ): string {
   const conn = req.connectionCheck;
   const body = conn
-    ? `${esc(conn.beamLabel)} — ${esc(T(msg`Taux max assemblage`))} : eta = ${fmt(conn.result.utilization, 3)} (${conn.result.n_bolts} ${conn.result.grade})` +
+    ? `${esc(conn.beamLabel)} — ${esc(T(msg`Taux max assemblage`))} : η = ${fmt(conn.result.utilization, 3)} (${conn.result.n_bolts} ${conn.result.grade})` +
       conn.result.trace
         .map((node) =>
           row([
@@ -1069,6 +1076,7 @@ function renderConclusions(
   fmt: (v: number, digits?: number) => string,
   freeText: (id: string) => string,
   id: string,
+  hasUls: boolean,
   allOk: boolean,
   maxEta: number,
   strengthChecks: [string, { key: string; eta: number }][],
@@ -1081,10 +1089,17 @@ function renderConclusions(
       ? `<div style="display: flex; flex-direction: column; margin-top: 6px; width: 100%;"><span style="font-family: Inter, KaTeX_Main, KaTeX_Math; font-size: 8.5px; font-weight: 700; color: #475569;">${esc(T(msg`Historique des indices`))}</span>${revs.map((r) => row([{ text: `Ind. ${esc(r.indice)}`, w: "56px", extra: "font-weight: 600;" }, { text: esc(r.date), w: "80px" }, { text: esc(r.author || "—"), w: "96px" }, { text: esc(r.description || "—") }])).join("")}</div>`
       : "";
   const statusText = esc(
-    allOk ? T(msg`STRUCTURE VÉRIFIÉE (EN 1993-1-1)`) : T(msg`NON VÉRIFIÉ — RENFORCEMENT REQUIS`),
+    !hasUls
+      ? T(msg`AUCUN CALCUL — LANCER LE SOLVEUR`)
+      : allOk
+        ? T(msg`STRUCTURE VÉRIFIÉE (EN 1993-1-1)`)
+        : T(msg`NON VÉRIFIÉ — RENFORCEMENT REQUIS`),
   );
+  const borderCol = !hasUls ? "#64748B" : allOk ? "#059669" : "#DC2626";
+  const bgCol = !hasUls ? "#F8FAFC" : allOk ? "#ECFDF5" : "#FEF2F2";
+  const cmpSign = !hasUls || maxEta <= 1.0 ? "≤" : ">";
   const criteriaCount = Math.max(strengthChecks.length, (uls?.beams ?? []).length);
-  return `<div style="${SEC} padding: 10px 12px; border: 1.5px solid ${allOk ? "#059669" : "#DC2626"}; border-radius: 6px; background: ${allOk ? "#ECFDF5" : "#FEF2F2"}; break-inside: avoid; page-break-inside: avoid;"><div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 100%;"><span style="${H2} margin-bottom: 0;">${idx}. ${esc(T(msg`Conclusions`))}</span><span style="font-family: Inter, KaTeX_Main, KaTeX_Math; font-size: 10.5px; font-weight: 700; color: ${allOk ? "#059669" : "#DC2626"};">${statusText}</span></div><span style="${MONO_TXT}">${esc(T(msg`Taux maximal global`))} : η_max = ${fmt(maxEta, 3)} ≤ 1,000 · ${esc(T(msg`Critères contrôlés`))} : ${criteriaCount}</span>${revHtml}${freeText(id)}</div>`;
+  return `<div style="${SEC} padding: 10px 12px; border: 1.5px solid ${borderCol}; border-radius: 6px; background: ${bgCol}; break-inside: avoid; page-break-inside: avoid;"><div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 100%;"><span style="${H2} margin-bottom: 0;">${idx}. ${esc(T(msg`Conclusions`))}</span><span style="font-family: Inter, KaTeX_Main, KaTeX_Math; font-size: 10.5px; font-weight: 700; color: ${borderCol};">${statusText}</span></div><span style="${MONO_TXT}">${esc(T(msg`Taux maximal global`))} : η_max = ${fmt(maxEta, 3)} ${cmpSign} 1,000 · ${esc(T(msg`Critères contrôlés`))} : ${criteriaCount}</span>${revHtml}${freeText(id)}</div>`;
 }
 
 function renderAnnexeTrace(

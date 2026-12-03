@@ -215,6 +215,7 @@ pub fn import_dxf_v2(bytes: &[u8]) -> Result<DxfImportReport, crate::CadError> {
                     &mut layers_used,
                     &mut chords,
                 );
+                segments.extend(chords);
             }
             other => {
                 let mut chords: Vec<RawSegment> = Vec::new();
@@ -255,6 +256,7 @@ pub fn import_dxf_v2(bytes: &[u8]) -> Result<DxfImportReport, crate::CadError> {
 struct InsertTransform {
     x_scale: f64,
     y_scale: f64,
+    z_scale: f64,
     cos: f64,
     sin: f64,
     tx: f64,
@@ -269,6 +271,7 @@ impl InsertTransform {
         Self {
             x_scale: insert.x_scale_factor,
             y_scale: insert.y_scale_factor,
+            z_scale: insert.z_scale_factor,
             cos: angle.cos(),
             sin: angle.sin(),
             tx: insert.location.x * scale,
@@ -284,7 +287,7 @@ impl InsertTransform {
         [
             x * self.cos - y * self.sin + self.tx,
             x * self.sin + y * self.cos + self.ty,
-            p[2] + self.tz,
+            p[2] * self.z_scale + self.tz,
         ]
     }
 }
@@ -639,5 +642,38 @@ mod tests {
             import_dxf_v2(b"not a dxf"),
             Err(CadError::Parse(_))
         ));
+    }
+
+    #[test]
+    fn insert_blocks_preserve_arc_chords_and_3d_elevation() {
+        use dxf::entities::{Circle, Entity, Insert};
+        use dxf::{Block, Drawing, Point};
+        let mut d = Drawing::new();
+        let mut b = Block {
+            name: "R".into(),
+            ..Block::default()
+        };
+        b.entities.push(Entity::new(EntityType::Circle(Circle {
+            center: Point::new(0.0, 0.0, 2.0),
+            radius: 1.0,
+            ..Circle::default()
+        })));
+        d.add_block(b);
+        d.add_entity(Entity::new(EntityType::Insert(Insert {
+            name: "R".into(),
+            location: Point::new(5.0, 0.0, 1.0),
+            z_scale_factor: 2.0,
+            ..Insert::default()
+        })));
+        d.add_entity(Entity::new(EntityType::Line(dxf::entities::Line::new(
+            Point::new(0.0, 0.0, 4.5),
+            Point::new(3.0, 0.0, 4.5),
+        ))));
+        let mut buf = Vec::new();
+        d.save(&mut buf).unwrap();
+        let r = import_dxf_v2(&buf).unwrap();
+        assert_eq!(r.segments.len(), 13);
+        assert!((r.segments[0].a[2] - 5.0).abs() < 1e-9);
+        assert!((r.segments[12].a[2] - 4.5).abs() < 1e-9);
     }
 }

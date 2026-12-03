@@ -208,4 +208,74 @@ describe("pdfBetChapters R3 — no silent fabrication", () => {
     expect(html).toContain("25.00");
     expect(html).not.toContain("20.00");
   });
+
+  it("does not fabricate STRUCTURE VÉRIFIÉE when unsolved or when SLS fails", () => {
+    const unsolvedHtml = renderBetBody(chapter("conclusions"), project("S235JR"), noReport);
+    expect(unsolvedHtml).not.toContain("STRUCTURE VÉRIFIÉE");
+    expect(unsolvedHtml).toContain("AUCUN CALCUL");
+    expect(unsolvedHtml).toContain("η_max = —");
+
+    const slsFailReport: SolveReport = {
+      ...noReport,
+      combinations: [
+        {
+          kind: "ULS",
+          label: "ULS",
+          multipliers: [["G", 1.35]],
+          beams: [
+            {
+              beam_id: 1,
+              utilization: 0.45,
+              governing_check: "Résistance",
+              checks: [],
+              class_index: 1,
+              chi_y: null,
+              chi_z: null,
+              chi_lt: null,
+              m_rd: 50_000,
+              max_sigma_vm: 100e6,
+              midspan_deflection: 0.03,
+              n_pl_rd: 100_000,
+              v_pl_rd: 50_000,
+              m_cr: null,
+              lambda_lt: null,
+              length: 5,
+              sls_deflection_limits: [0.05, 0.02, 0.016],
+            },
+          ],
+          reactions: [],
+        },
+        {
+          kind: "SLS",
+          label: "SLS",
+          multipliers: [["G", 1.0]],
+          beams: [
+            {
+              beam_id: 1,
+              utilization: 0,
+              governing_check: "",
+              checks: [],
+              class_index: null,
+              chi_y: null,
+              chi_z: null,
+              chi_lt: null,
+              m_rd: 0,
+              max_sigma_vm: 0,
+              midspan_deflection: 0.03,
+              n_pl_rd: 0,
+              v_pl_rd: 0,
+              m_cr: null,
+              lambda_lt: null,
+              length: 5,
+              sls_deflection_limits: [0.05, 0.02, 0.016],
+            },
+          ],
+          reactions: [],
+        },
+      ],
+    };
+    const failHtml = renderBetBody(chapter("conclusions"), project("S235JR"), slsFailReport);
+    expect(failHtml).not.toContain("STRUCTURE VÉRIFIÉE");
+    expect(failHtml).toContain("NON VÉRIFIÉ");
+  });
 });

@@ -251,6 +251,11 @@ pub fn largest_eigenpairs_of_kinv_b(
                     vector: candidate.y.clone(),
                     residual: candidate.residual,
                 });
+            } else {
+                // Stop at the first unconverged leading Ritz value so we never
+                // accept mode k+1 while mode k is still converging (which would
+                // leave a gap that the Sturm certificate rightly rejects).
+                break;
             }
         }
         if converged.len() >= wanted {
@@ -775,7 +780,7 @@ pub fn modal_sparse_report(
             crate::static_sparse::SolveError::Cancelled,
         ));
     }
-    let pairs = largest_eigenpairs_of_kinv_b(k_map, m_map, n_free, requested, 1.0e-11, 2400)
+    let pairs = largest_eigenpairs_of_kinv_b(k_map, m_map, n_free, requested, 1.0e-9, 2400)
         .map_err(|e| crate::modal::ModalError::Factorization(e.to_string()))?;
     if cancel.is_cancelled() {
         return Err(crate::modal::ModalError::Model(

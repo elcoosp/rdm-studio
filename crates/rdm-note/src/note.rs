@@ -305,12 +305,20 @@ pub fn build_note(
                 blocks
             }
             ChapterId::Conclusions => {
-                let max_eta = inputs
-                    .verdicts
-                    .iter()
-                    .map(|verdict| verdict.eta)
-                    .fold(0.0_f64, f64::max);
-                let all_passed = inputs.verdicts.iter().all(|verdict| verdict.passed);
+                let max_eta = if inputs.verdicts.is_empty() {
+                    f64::NAN
+                } else {
+                    inputs
+                        .verdicts
+                        .iter()
+                        .map(|verdict| verdict.eta)
+                        .fold(f64::NEG_INFINITY, f64::max)
+                };
+                let all_passed = !inputs.verdicts.is_empty()
+                    && inputs
+                        .verdicts
+                        .iter()
+                        .all(|verdict| verdict.eta.is_finite() && verdict.passed);
                 let verdict_label = if all_passed {
                     locale.label("verdict_ok")
                 } else {
@@ -762,5 +770,40 @@ mod tests {
         );
         assert_eq!(note.evolutions.len(), 1);
         assert_eq!(note.indice, "B");
+    }
+
+    #[test]
+    fn empty_verdicts_do_not_produce_verified_conclusion() {
+        let note = build_note(
+            NoteLocale::Fr,
+            &Cartouche::default(),
+            &NoteLayout::default_layout(),
+            &Graph::default(),
+            &NoteInputs::default(),
+            "A",
+            Vec::new(),
+        );
+        let conclusions = note
+            .chapters
+            .iter()
+            .find(|chapter| chapter.id == ChapterId::Conclusions)
+            .expect("conclusions chapter");
+        let cells: Vec<&str> = conclusions
+            .blocks
+            .iter()
+            .filter_map(|block| match block {
+                Block::Table { rows, .. } => Some(rows),
+                _ => None,
+            })
+            .flatten()
+            .flatten()
+            .map(Cell::rendered)
+            .collect();
+        assert!(cells.contains(&"—"));
+        assert!(
+            !cells
+                .iter()
+                .any(|c| *c == NoteLocale::Fr.label("verdict_ok"))
+        );
     }
 }

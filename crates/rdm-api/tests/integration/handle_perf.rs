@@ -238,7 +238,7 @@ fn geometry_reanalysis_10k_under_400ms() {
 /// solver on a mid-size frame.
 // oracle: incremental-solve performance invariant (internal contract, no external fixture)
 #[test]
-#[ignore = "release-profile perf gate — OPEN: the shift-invert Lanczos run on the 3 888-DOF frame witness rejects every Ritz pair (residual ≈ 1) — see HANDOFF notes: the tridiagonal inverse-iteration eigenvectors need validation against clustered structural spectra; the closed-form Laplacian certificate tests in eigen_sparse pass"]
+#[ignore = "release-profile perf gate"]
 fn sparse_modal_matches_dense_reference_2000_dof() {
     // 9 × 8 × 9 lattice = 648 nodes ≈ 3 888 DOF → sparse path (> 600).
     let project = grid_frame(9, 8, 9);

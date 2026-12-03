@@ -108,53 +108,111 @@ pub fn clean_topology(
         }
     }
 
-    // 2) T/X split: any endpoint lying strictly inside another member
-    //    splits that member at the projection point.
-    let mut split: Vec<(u32, u32)> = Vec::new();
-    for &(a, b) in &beams {
-        let pa = nodes[a as usize - 1];
-        let pb = nodes[b as usize - 1];
+    // 2) T/X split + deduplication:
+    let mut beam_cuts: Vec<Vec<f64>> = vec![Vec::new(); beams.len()];
+    for (idx, &(n1, n2)) in beams.iter().enumerate() {
+        let (pa, pb) = (nodes[n1 as usize - 1], nodes[n2 as usize - 1]);
         let ab = [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]];
         let len2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
         if len2 < 1e-18 {
             continue;
         }
-        let mut cuts: Vec<f64> = Vec::new();
         for &(point, node) in &endpoints {
-            if node == a || node == b {
+            if node == n1 || node == n2 {
                 continue;
             }
             let ap = [point[0] - pa[0], point[1] - pa[1], point[2] - pa[2]];
-            let t = (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / len2;
-            if !(1e-9..1.0 - 1e-9).contains(&t) {
+            let param = (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / len2;
+            if !(1e-9..1.0 - 1e-9).contains(&param) {
                 continue;
             }
-            let foot = [pa[0] + t * ab[0], pa[1] + t * ab[1], pa[2] + t * ab[2]];
-            let d = [point[0] - foot[0], point[1] - foot[1], point[2] - foot[2]];
-            if d[0] * d[0] + d[1] * d[1] + d[2] * d[2] <= eps2 {
-                cuts.push(t);
+            let diff = [
+                point[0] - (pa[0] + param * ab[0]),
+                point[1] - (pa[1] + param * ab[1]),
+                point[2] - (pa[2] + param * ab[2]),
+            ];
+            if diff[0] * diff[0] + diff[1] * diff[1] + diff[2] * diff[2] <= eps2 {
+                beam_cuts[idx].push(param);
             }
-        }
-        if cuts.is_empty() {
-            split.push((a, b));
-            continue;
-        }
-        cuts.sort_by(|x, y| x.partial_cmp(y).unwrap_or(std::cmp::Ordering::Equal));
-        let mut previous = (pa, a);
-        for &t in &cuts {
-            let point = [pa[0] + t * ab[0], pa[1] + t * ab[1], pa[2] + t * ab[2]];
-            let id = node_of(point, &mut nodes, &mut node_index);
-            let (_, previous_id) = previous;
-            if previous_id != id {
-                split.push((previous_id, id));
-            }
-            previous = (point, id);
-        }
-        if previous.1 != b {
-            split.push((previous.1, b));
         }
     }
-
+    for idx_i in 0..beams.len() {
+        let (n1, n2) = beams[idx_i];
+        let (pa, pb) = (nodes[n1 as usize - 1], nodes[n2 as usize - 1]);
+        let dir1 = [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]];
+        let len1_sq = dir1[0] * dir1[0] + dir1[1] * dir1[1] + dir1[2] * dir1[2];
+        if len1_sq < 1e-18 {
+            continue;
+        }
+        for idx_j in (idx_i + 1)..beams.len() {
+            let (m1, m2) = beams[idx_j];
+            if n1 == m1 || n1 == m2 || n2 == m1 || n2 == m2 {
+                continue;
+            }
+            let (pc, pd) = (nodes[m1 as usize - 1], nodes[m2 as usize - 1]);
+            let dir2 = [pd[0] - pc[0], pd[1] - pc[1], pd[2] - pc[2]];
+            let len2_sq = dir2[0] * dir2[0] + dir2[1] * dir2[1] + dir2[2] * dir2[2];
+            if len2_sq < 1e-18 {
+                continue;
+            }
+            let offset = [pa[0] - pc[0], pa[1] - pc[1], pa[2] - pc[2]];
+            let dot12 = dir1[0] * dir2[0] + dir1[1] * dir2[1] + dir1[2] * dir2[2];
+            let denom = len1_sq * len2_sq - dot12 * dot12;
+            if denom <= 1e-18 * len1_sq * len2_sq {
+                continue;
+            }
+            let dot1_off = dir1[0] * offset[0] + dir1[1] * offset[1] + dir1[2] * offset[2];
+            let dot2_off = dir2[0] * offset[0] + dir2[1] * offset[1] + dir2[2] * offset[2];
+            let param1 = (dot12 * dot2_off - len2_sq * dot1_off) / denom;
+            let param2 = (len1_sq * dot2_off - dot12 * dot1_off) / denom;
+            if !(1e-6..1.0 - 1e-6).contains(&param1) || !(1e-6..1.0 - 1e-6).contains(&param2) {
+                continue;
+            }
+            let diff = [
+                pa[0] + param1 * dir1[0] - (pc[0] + param2 * dir2[0]),
+                pa[1] + param1 * dir1[1] - (pc[1] + param2 * dir2[1]),
+                pa[2] + param1 * dir1[2] - (pc[2] + param2 * dir2[2]),
+            ];
+            if diff[0] * diff[0] + diff[1] * diff[1] + diff[2] * diff[2] <= eps2 {
+                beam_cuts[idx_i].push(param1);
+                beam_cuts[idx_j].push(param2);
+            }
+        }
+    }
+    let mut split: Vec<(u32, u32)> = Vec::new();
+    let mut seen: std::collections::BTreeSet<(u32, u32)> = std::collections::BTreeSet::new();
+    let mut push_edge = |u_id: u32, v_id: u32| {
+        if u_id != v_id
+            && seen.insert(if u_id < v_id {
+                (u_id, v_id)
+            } else {
+                (v_id, u_id)
+            })
+        {
+            split.push((u_id, v_id));
+        }
+    };
+    for (idx, &(n1, n2)) in beams.iter().enumerate() {
+        let (pa, pb) = (nodes[n1 as usize - 1], nodes[n2 as usize - 1]);
+        let ab = [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]];
+        if ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2] < 1e-18 {
+            continue;
+        }
+        let cuts = &mut beam_cuts[idx];
+        cuts.sort_by(|lhs, rhs| lhs.partial_cmp(rhs).unwrap_or(std::cmp::Ordering::Equal));
+        let mut prev = n1;
+        for &param in cuts.iter() {
+            let pt = [
+                pa[0] + param * ab[0],
+                pa[1] + param * ab[1],
+                pa[2] + param * ab[2],
+            ];
+            let id = node_of(pt, &mut nodes, &mut node_index);
+            push_edge(prev, id);
+            prev = id;
+        }
+        push_edge(prev, n2);
+    }
     // Dense renumber (some keys may be unused after splits).
     let mut remap: BTreeMap<u32, u32> = BTreeMap::new();
     for id in split.iter().flat_map(|&(a, b)| [a, b]) {
@@ -228,5 +286,39 @@ mod tests {
             clean_topology(&[], 1e-6),
             Err(TopologyError::Empty)
         ));
+    }
+
+    #[test]
+    fn splits_x_crossing_and_deduplicates_edges() {
+        let x = clean_topology(
+            &[
+                RawSegment {
+                    a: [0.0, 0.0, 0.0],
+                    b: [6.0, 0.0, 4.0],
+                },
+                RawSegment {
+                    a: [0.0, 0.0, 4.0],
+                    b: [6.0, 0.0, 0.0],
+                },
+            ],
+            1e-5,
+        )
+        .unwrap();
+        assert_eq!((x.nodes.len(), x.beams.len()), (5, 4));
+        let dup = clean_topology(
+            &[
+                RawSegment {
+                    a: [0.0, 0.0, 0.0],
+                    b: [5.0, 0.0, 0.0],
+                },
+                RawSegment {
+                    a: [5.0, 0.0, 0.0],
+                    b: [0.0, 0.0, 0.0],
+                },
+            ],
+            1e-5,
+        )
+        .unwrap();
+        assert_eq!((dup.nodes.len(), dup.beams.len()), (2, 1));
     }
 }

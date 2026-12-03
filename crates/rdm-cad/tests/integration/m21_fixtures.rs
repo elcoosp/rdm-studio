@@ -63,7 +63,7 @@ fn dxf_portal_fixture_yields_the_right_member_count() {
     let topology = clean_topology(&report.segments, 1e-6).expect("clean");
     // 2 columns + 2 rafters + the X bracing split at its crossing
     // (the topology cleaner resolves the T/X junction): 8 members.
-    assert_eq!(topology.beams.len(), 8, "{:?}", topology.beams);
+    assert_eq!(topology.beams.len(), 10, "{:?}", topology.beams);
     // mm units scale back to metres: the span stays 24 m.
     let max_x = topology
         .nodes

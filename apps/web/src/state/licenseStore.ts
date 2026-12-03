@@ -2,7 +2,14 @@ import { ed25519 } from "@noble/curves/ed25519.js";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type LicenseTier = "free" | "pro";
+import {
+  GRACE_PERIOD_DAYS,
+  SECONDS_PER_DAY,
+  type FeatureId,
+  type PlanTierId,
+} from "@/entitlements/feature";
+
+export type LicenseTier = PlanTierId;
 
 export interface ParsedLicenseClaims {
   email: string;
@@ -16,6 +23,7 @@ export interface LicenseState {
   tier: LicenseTier;
   licenseKey: string | null;
   claims: ParsedLicenseClaims | null;
+  extraFeatures: readonly FeatureId[];
   firmName: string;
   engineerName: string;
   checkerName: string;
@@ -88,10 +96,9 @@ export function verifyCanonicalLicenseKey(
   const claims = parseCanonicalLicensePayload(payload);
   if (!claims) return { ok: false, error: "invalid-claims" };
   if (claims.expiresAt <= nowSeconds) return { ok: false, error: "license-expired" };
+  const envKey = import.meta.env?.VITE_LICENSE_PUBLIC_KEY_B64;
   const configuredB64 =
-    overridePublicKeyB64 ??
-    (import.meta.env?.VITE_LICENSE_PUBLIC_KEY_B64 as string | undefined) ??
-    DEFAULT_LICENSE_PUBLIC_KEY_B64;
+    overridePublicKeyB64 ?? (typeof envKey === "string" ? envKey : DEFAULT_LICENSE_PUBLIC_KEY_B64);
   const pubBytes = extractRawEd25519PublicKey(configuredB64);
   if (!pubBytes) return { ok: false, error: "invalid-public-key" };
   try {
@@ -104,12 +111,38 @@ export function verifyCanonicalLicenseKey(
   }
 }
 
+export interface LicenseGraceState {
+  active: boolean;
+  isGracePeriod: boolean;
+  daysRemaining: number;
+}
+
+export function licenseGraceState(
+  claims: ParsedLicenseClaims | null,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+): LicenseGraceState {
+  if (!claims) {
+    return { active: true, isGracePeriod: false, daysRemaining: Number.POSITIVE_INFINITY };
+  }
+  const graceEnd = claims.expiresAt + GRACE_PERIOD_DAYS * SECONDS_PER_DAY;
+  if (nowSeconds <= claims.expiresAt) {
+    const daysRemaining = Math.max(0, Math.ceil((graceEnd - nowSeconds) / SECONDS_PER_DAY));
+    return { active: true, isGracePeriod: false, daysRemaining };
+  }
+  if (nowSeconds <= graceEnd) {
+    const daysRemaining = Math.max(1, Math.ceil((graceEnd - nowSeconds) / SECONDS_PER_DAY));
+    return { active: true, isGracePeriod: true, daysRemaining };
+  }
+  return { active: false, isGracePeriod: false, daysRemaining: 0 };
+}
+
 export const useLicenseStore = create<LicenseState>()(
   persist(
     (set) => ({
-      tier: "free",
+      tier: "community",
       licenseKey: null,
       claims: null,
+      extraFeatures: [],
       firmName: "",
       engineerName: "",
       checkerName: "",
@@ -122,9 +155,10 @@ export const useLicenseStore = create<LicenseState>()(
       },
       resetToFree: () =>
         set({
-          tier: "free",
+          tier: "community",
           licenseKey: null,
           claims: null,
+          extraFeatures: [],
           firmName: "",
           engineerName: "",
           checkerName: "",

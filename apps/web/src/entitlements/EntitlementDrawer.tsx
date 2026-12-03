@@ -7,6 +7,7 @@ import { Button, Input } from "@rdm-studio/ui/primitives";
 import { SegmentedControl, StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
 import { cn } from "@rdm-studio/ui";
+import { BRAND } from "@rdm-studio/ui/brand";
 import {
   PLAN_PRICING,
   GRACE_PERIOD_DAYS,
@@ -20,7 +21,7 @@ import { useUpgradeDrawer } from "./upgradeDrawerStore";
 import { licenseGraceState, useLicenseStore } from "@/state/licenseStore";
 
 /// Marketing-site pricing page (Stripe checkout + plan picker live on the site).
-const SITE_PRICING_URL = "https://rdm-studio.fr/#pricing";
+const SITE_PRICING_URL = `${BRAND.siteUrl}/#pricing`;
 
 const UPSELL_PLANS: readonly PlanTierId[] = ["community", "pro", "team"];
 

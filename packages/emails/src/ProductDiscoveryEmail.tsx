@@ -85,7 +85,9 @@ export function ProductDiscoveryEmail({
       <EmailBodyText marginBottom={14}>
         {i18n._({
           id: "site.email.productDiscovery.intro",
-          message: `Je suis l'un des fondateurs de ${BRAND.name}. On construit l'outil qu'on aurait voulu avoir quand on faisait des portiques, des poutres bois, des semelles — et qu'on perdait des heures sur des vérifications répétitives ou des exports pas propres.`,
+          message:
+            "Je suis l'un des fondateurs de {brandName}. On construit l'outil qu'on aurait voulu avoir quand on faisait des portiques, des poutres bois, des semelles — et qu'on perdait des heures sur des vérifications répétitives ou des exports pas propres.",
+          values: { brandName: BRAND.name },
         })}
       </EmailBodyText>
       <EmailBodyText marginBottom={18}>

@@ -3,9 +3,13 @@ title: Calculation graph & BET note de calcul
 description: Trace every number, explore the "Why?" chain, and export BET-grade notes (.docx / PDF/A) with Ed25519 checker visas.
 ---
 
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
 # Calculation graph & BET note de calcul (v3.1)
 
-Every number RDM Studio displays — a utilization ratio η, a support reaction, a steel mass — resolves to a node of a **deterministic calculation graph**. This page documents the graph model, the "Why?" explorer, the BET-grade *note de calcul* studio, revision indices and the Ed25519 visa verification.
+Every number {brand.name} displays — a utilization ratio η, a support reaction, a steel mass — resolves to a node of a **deterministic calculation graph**. This page documents the graph model, the "Why?" explorer, the BET-grade _note de calcul_ studio, revision indices and the Ed25519 visa verification.
 
 ## The calculation graph (G9 traceability)
 
@@ -21,20 +25,21 @@ On the **Results** page (EC3 diagnostic rail) and the **Report** page (EC3 / ELU
 2. the **formula** as MathML (KaTeX) with the substituted numbers,
 3. every **input** and intermediate **value** with its unit,
 4. the **clause** reference with its source pack and version,
-5. a **draft badge** when the source pack is marked *brouillon*.
+5. a **draft badge** when the source pack is marked _brouillon_.
 
-<kbd>Escape</kbd> closes the drawer. The graph comes from the engine (`trace_member_graph` for one member, `trace_graph_json` for the merged note graph) — the UI never recomputes Eurocode math.
+<kbd>Escape</kbd> closes the drawer. The graph comes from the engine (`trace_member_graph` for one
+member, `trace_graph_json` for the merged note graph) — the UI never recomputes Eurocode math.
 
 ## The BET note studio (Step 5)
 
-The report rail hosts the *Note de calcul BET* panel with four tabs:
+The report rail hosts the _Note de calcul BET_ panel with four tabs:
 
-| Tab | Contents |
-| --- | --- |
-| **Cartouche** | Project, client (MOA), supervising engineer (MOE), firm, author, checker, revision index, issue date, reference, address. Empty fields pre-fill from the local license/firm profile (offline, zero cloud). |
-| **Chapitres** | The 13-chapter French BET registry (généralités → normes → matériaux → description → actions → combinaisons → modèle → résultats → vérifications ELU/ELS → assemblages → fondations → conclusions → annexe trace) with drag/keyboard reordering, per-chapter print formats (A4/A3, portrait/landscape — resolved by the engine), four trade starters (*charpente*, *levage*, *naval*, *génie civil*), the trace annex summary/full control and marked free-text blocks. |
-| **Révisions** | Freeze revision indices (A, B, C… — each freezes the canonical SHA-256 model hash) and diff any two indices: the engine lists changed inputs, η shifts over 1 %, mass and reaction changes as the automatic *tableau des évolutions*. |
-| **Export & visa** | The G9 gate, the native `.docx` (styles, TOC field, page x/y footer with the model hash, OMML equations, repeat-header tables) and PDF/A-2b-oriented downloads, the Ed25519 checker-visa signature over the exact rendered bytes, and the drag-and-drop **Verify note** checker. |
+| Tab               | Contents                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cartouche**     | Project, client (MOA), supervising engineer (MOE), firm, author, checker, revision index, issue date, reference, address. Empty fields pre-fill from the local license/firm profile (offline, zero cloud).                                                                                                                                                                                                                                                              |
+| **Chapitres**     | The 13-chapter French BET registry (généralités → normes → matériaux → description → actions → combinaisons → modèle → résultats → vérifications ELU/ELS → assemblages → fondations → conclusions → annexe trace) with drag/keyboard reordering, per-chapter print formats (A4/A3, portrait/landscape — resolved by the engine), four trade starters (_charpente_, _levage_, _naval_, _génie civil_), the trace annex summary/full control and marked free-text blocks. |
+| **Révisions**     | Freeze revision indices (A, B, C… — each freezes the canonical SHA-256 model hash) and diff any two indices: the engine lists changed inputs, η shifts over 1 %, mass and reaction changes as the automatic _tableau des évolutions_.                                                                                                                                                                                                                                   |
+| **Export & visa** | The G9 gate, the native `.docx` (styles, TOC field, page x/y footer with the model hash, OMML equations, repeat-header tables) and PDF/A-2b-oriented downloads, the Ed25519 checker-visa signature over the exact rendered bytes, and the drag-and-drop **Verify note** checker.                                                                                                                                                                                        |
 
 ## Revision indices & diff
 
@@ -44,7 +49,7 @@ Clicking **Figer l'indice** snapshots the current model (scalar inputs, η map, 
 
 The checker visa is a local Ed25519 signature over the note identity — reference, indice, model hash and the SHA-256 of the rendered document bytes — derived from a 32-byte seed generated with OS-grade web crypto. The **Verify note** dropzone re-computes the document hash against the open project and re-verifies the visa signature:
 
-- a matching, unmodified note reports *Note vérifiée*;
+- a matching, unmodified note reports _Note vérifiée_;
 - a flipped byte (or any post-signature edit) reports **VISA INVALIDE** and a fingerprint mismatch.
 
 Everything runs locally in the browser (or the desktop shell over the identical `note_*` command endpoints) — no note, key or model ever leaves the machine.

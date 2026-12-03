@@ -1,6 +1,4 @@
 [package]
-publish.workspace = true
-license.workspace = true
 name = "rdm-api"
 description = "Pure-Rust engine endpoints shared by the wasm bridge and the Tauri desktop shell (M18.02)"
 version.workspace = true
@@ -8,7 +6,6 @@ edition.workspace = true
 authors.workspace = true
 
 [dependencies]
-rdm-entitlements = { path = "../rdm-entitlements" }
 rdm-cad = { path = "../rdm-cad" }
 rdm-climate = { path = "../rdm-climate" }
 rdm-dyn = { path = "../rdm-dyn" }

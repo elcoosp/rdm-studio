@@ -65,6 +65,9 @@ import { trackProductEvent } from "@/lib/productTelemetry";
 // M20 — "Why?" trace explorer + BET-grade note de calcul studio.
 import { WhyDrawerHost, openWhyDrawer } from "@/components/trace/WhyDrawer";
 import { BetNoteStudio } from "@/components/note/BetNoteStudio";
+import { BRAND } from "@rdm-studio/ui/brand";
+
+const brandName = BRAND.name;
 
 export const Route = createFileRoute("/_studio/report")({
   staticData: {
@@ -361,7 +364,7 @@ function ReportPage() {
             data-testid="report-3d-snapshot"
           >
             <img
-              src={captureViewportPng() ?? "/logo-rdm-studio.png"}
+              src={captureViewportPng() ?? BRAND.logoPath}
               alt={t`Vue 3D du modèle`}
               className="max-h-[220px] w-full rounded bg-canvas object-contain"
             />
@@ -429,12 +432,12 @@ function ReportPage() {
           <ReportTables />
           <FingerprintFooter qrDataUrl={qrDataUrl} />
           {/* v2.1.1: subtle Édition Découverte watermark (Pro removes it). */}
-          {licenseTier === "community" ? (
+          {licenseTier === "free" ? (
             <p
               className="font-data border-t border-hairline pt-2 text-center text-[10px] text-ink-muted"
               data-testid="edition-watermark"
             >
-              <Trans>RDM Studio — Édition Open Source</Trans>
+              <Trans>{brandName} — Édition Open Source</Trans>
             </p>
           ) : null}
         </section>

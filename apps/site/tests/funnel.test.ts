@@ -190,8 +190,11 @@ describe("License Key Format", () => {
   test("License key is canonical RDM-LIC2 (base64 of magic + signature + JSON payload)", () => {
     // The legacy `RDM-PRO|…` pipe key was removed; the canonical key is the
     // base64 of `RDM-LIC2` magic + 64-byte Ed25519 signature + JSON payload.
-    const licenseKey =
-      "UkRNLUxJQzI8NjQtYnl0ZS1zaWduYXR1cmU+e3sicGxhbiI6InBybyIsImlzc3VlZF9hdCI6MTIzNDU2Nzg5MH0=";
+    const licenseKey = Buffer.concat([
+      Buffer.from("RDM-LIC2", "utf-8"),
+      Buffer.alloc(64, 0x42),
+      Buffer.from(JSON.stringify({ plan: "pro", issued_at: 1_234_567_890 }), "utf-8"),
+    ]).toString("base64");
     const binary = Buffer.from(licenseKey, "base64");
     expect(binary.subarray(0, 8).toString("utf-8")).toBe("RDM-LIC2");
     // The signature slot is 64 bytes after the magic.

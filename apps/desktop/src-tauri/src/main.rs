@@ -468,10 +468,7 @@ fn desktop_verify_update_manifest(
         kind: "update".to_owned(),
         message: "verified manifest carries no artifact".to_owned(),
     })?;
-    let platform = artifact
-        .platform
-        .map(|p| p.as_str().to_owned())
-        .unwrap_or_default();
+    let platform = artifact.platform.map_or_default(|p| p.as_str().to_owned());
     Ok(VerifiedManifestDto {
         version: manifest.version,
         notes: manifest.notes,
@@ -500,10 +497,7 @@ fn verify_signed_manifest_bytes(
         kind: "update".to_owned(),
         message: "verified manifest carries no artifact".to_owned(),
     })?;
-    let platform = artifact
-        .platform
-        .map(|p| p.as_str().to_owned())
-        .unwrap_or_default();
+    let platform = artifact.platform.map_or_default(|p| p.as_str().to_owned());
     Ok(VerifiedManifestDto {
         version: manifest.version,
         notes: manifest.notes,

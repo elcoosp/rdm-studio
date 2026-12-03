@@ -421,7 +421,12 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
     // The canonical RDM-LIC2 licence key is a base64 blob embedded in the
     // email (magic + Ed25519 signature + JSON payload). Match a long
     // base64 run; the legacy `RDM-PRO|…` pipe key was removed.
-    const match = html.replace(/&#x27;|&apos;/g, "'").match(/[A-Za-z0-9+/]{120,}={0,2}/);
+    const unescapedHtml = html
+      .replace(/&#x27;|&apos;/g, "'")
+      .replace(/&#x2B;/gi, "+")
+      .replace(/&#x2F;/gi, "/")
+      .replace(/&#x3D;/gi, "=");
+    const match = unescapedHtml.match(/UkRNLUxJQz[IJKL][A-Za-z0-9+/]{100,}={0,2}/);
     expect(match).not.toBeNull();
     const fullKey = match![0];
     // Decode + assert the canonical RDM-LIC2 layout the verifier accepts.

@@ -1,4 +1,4 @@
-//! Pure-Rust engine API of RDM Studio (M18.02, ADR `docs/adr/0004-desktop.md`).
+//! Pure-Rust engine API of the studio (M18.02, ADR `docs/adr/0004-desktop.md`).
 //!
 //! Every endpoint that used to live as inline logic in
 //! `bindings/rdm-wasm/src/lib.rs` is extracted here, one module per domain

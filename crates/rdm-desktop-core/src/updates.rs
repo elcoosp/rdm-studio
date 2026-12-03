@@ -14,11 +14,13 @@
 //!
 //! 1. **Ed25519 signature** over the manifest bytes (existing — rejects
 //!    foreign or tampered bundles);
-//! 2. **Platform target** — every artifact carries a `platform` tag and
-//!    only artifacts matching the running host's
-//!    [`PlatformTarget::current`] are accepted (a darwin-aarch64 build
-//!    will not install a windows-x86_64 installer even with a valid
-//!    signature);
+//! 2. **Platform target** — every artifact MUST carry an explicit `platform`
+//!    tag matching [`PlatformTarget::current`] (legacy untagged
+//!    `platform: None` artifacts are REJECTED — no backward-compat: a
+//!    manifest with an untagged artifact is refused with
+//!    [`UpdateError::NoPlatformArtifact`], and a manifest whose artifact
+//!    targets another platform is refused with
+//!    [`UpdateError::WrongPlatform`] before the host-coverage check);
 //! 3. **SHA-256 artifact digests** — the imported bytes are re-hashed
 //!    and compared to the signed sums (existing);
 //! 4. **Monotonic SemVer** — a manifest whose `version` is not strictly
@@ -54,8 +56,13 @@ pub struct UpdateArtifact {
     /// Byte size (informational, pre-flight space check).
     #[serde(default)]
     pub size_bytes: u64,
-    /// Target platform this artifact installs on (a manifest may carry
-    /// one artifact per platform; only the host-matching one is staged).
+    /// Target platform this artifact installs on. REQUIRED (no backward-
+    /// compat): every artifact in an `UpdateManifest` MUST carry an explicit
+    /// `platform` matching [`PlatformTarget::current`]. A missing tag
+    /// (`None`) is refused with [`UpdateError::NoPlatformArtifact`]; a tag
+    /// for another platform is refused with [`UpdateError::WrongPlatform`].
+    /// The field stays `Option` on the wire so a manifest that omits it
+    /// surfaces a typed `NoPlatformArtifact` instead of a serde failure.
     #[serde(default)]
     pub platform: Option<PlatformTarget>,
 }
@@ -260,12 +267,14 @@ pub fn verify_manifest(
 ///   the manifest `version` must be strictly greater or
 ///   [`UpdateError::Downgrade`] is returned (a re-signed old manifest is
 ///   refused even though its signature verifies).
-/// - Every artifact carried by the manifest must either omit `platform`
-///   (a single-artifact bundle, accepted for back-compat) or target
-///   [`PlatformTarget::current`]; an artifact targeting another platform
-///   is refused with [`UpdateError::WrongPlatform`]. At least one
-///   host-matching artifact must be present or
-///   [`UpdateError::NoPlatformArtifact`] is returned.
+/// - Every artifact carried by the manifest MUST carry an explicit
+///   `platform` tag matching [`PlatformTarget::current`] (no backward-
+///   compat: legacy untagged `platform: None` artifacts are refused). An
+///   artifact targeting another platform is refused with
+///   [`UpdateError::WrongPlatform`] before the host-coverage check; an
+///   artifact with no platform tag is refused with
+///   [`UpdateError::NoPlatformArtifact`]; a manifest with no host-matching
+///   artifact is likewise refused with [`UpdateError::NoPlatformArtifact`].
 ///
 /// # Errors
 ///
@@ -288,28 +297,32 @@ pub fn verify_manifest_for_current(
         ));
     }
     let host = PlatformTarget::current();
-    // Refuse any artifact that explicitly targets a non-host platform
-    // first — this is the more specific failure (a cross-platform
-    // downgrade vector) and short-circuits before the host-coverage
-    // check below.
+    // Every artifact MUST carry an explicit platform tag (no backward-compat:
+    // a manifest with an untagged artifact is refused outright). An artifact
+    // targeting another platform is the more specific failure (a
+    // cross-platform downgrade vector) and short-circuits before the
+    // host-coverage check below.
     for artifact in &manifest.artifacts {
-        if let Some(p) = artifact.platform
-            && p != host
-        {
-            return Err(UpdateError::WrongPlatform(
-                artifact.name.clone(),
-                p.as_str().to_owned(),
-                host.as_str().to_owned(),
-            ));
+        match artifact.platform {
+            None => {
+                return Err(UpdateError::NoPlatformArtifact(format!(
+                    "{} (missing platform tag)",
+                    artifact.name
+                )));
+            }
+            Some(p) if p != host => {
+                return Err(UpdateError::WrongPlatform(
+                    artifact.name.clone(),
+                    p.as_str().to_owned(),
+                    host.as_str().to_owned(),
+                ));
+            }
+            Some(_) => {}
         }
     }
-    // Every remaining artifact is either host-targeted or untagged
-    // (legacy single-artifact bundles). At least one host-matching
-    // artifact must be present or the manifest is a no-op for this host.
-    let has_host_artifact = manifest.artifacts.iter().any(|a| match a.platform {
-        Some(p) => p == host,
-        None => true,
-    });
+    // Every artifact is now host-targeted. At least one must be present or
+    // the manifest is a no-op for this host.
+    let has_host_artifact = manifest.artifacts.iter().any(|a| a.platform == Some(host));
     if !has_host_artifact {
         return Err(UpdateError::NoPlatformArtifact(host.as_str().to_owned()));
     }
@@ -592,21 +605,41 @@ mod tests {
     }
 
     #[test]
-    fn artifact_without_platform_tag_is_accepted_for_back_compat() {
+    fn untagged_artifact_refused_no_backward_compat() {
         let (pk, signing) = vendor();
         // A manifest whose artifact omits the platform tag (the legacy
-        // single-artifact shape) must still verify under the new gate.
+        // single-artifact shape) is REFUSED — no backward-compat. Every
+        // artifact must explicitly carry a platform matching the host.
         let payload = serde_json::to_vec(&json!({
             "version": "3.1.0",
             "notes": "Release",
             "artifacts": [
-                {"name": "legacy", "sha256": "00", "size_bytes": 1}
+                {"name": "legacy-untagged", "sha256": "00", "size_bytes": 1}
             ]
         }))
         .expect("json");
         let file = signed(&signing, &payload);
-        let manifest = verify_manifest_for_current(&pk, &file, "3.0.0").expect("accept legacy");
-        assert!(manifest.artifacts[0].platform.is_none());
+        let err = verify_manifest_for_current(&pk, &file, "3.0.0").unwrap_err();
+        assert!(matches!(
+            err,
+            UpdateError::NoPlatformArtifact(msg) if msg.contains("legacy-untagged")
+                && msg.contains("missing platform tag")
+        ));
+    }
+
+    #[test]
+    fn empty_artifacts_refused() {
+        let (pk, signing) = vendor();
+        // A manifest with no artifacts at all has no host-matching artifact.
+        let payload = serde_json::to_vec(&json!({
+            "version": "3.1.0",
+            "notes": "Release",
+            "artifacts": []
+        }))
+        .expect("json");
+        let file = signed(&signing, &payload);
+        let err = verify_manifest_for_current(&pk, &file, "3.0.0").unwrap_err();
+        assert!(matches!(err, UpdateError::NoPlatformArtifact(_)));
     }
 
     #[test]

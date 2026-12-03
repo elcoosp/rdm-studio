@@ -352,6 +352,21 @@ mod tests {
         assert_abs_diff_eq!(critical_temperature(0.8), 496.0, epsilon = 2.0);
     }
 
+    /// MATH-06: EN 1993-1-2 Eq. (4.25) radiative heat flux uses absolute
+    /// Kelvin temperatures (theta + 273)^4.
+    #[test]
+    fn test_fire_radiation_kelvin_conversion() {
+        let exposure = Exposure {
+            a_m_over_v: 200.0,
+            a_m_over_v_box: 140.0,
+        };
+        let history = heat_unprotected(&exposure, 30.0).expect("unprotected heating");
+        let theta_30 = history.last().map_or(20.0, |&(_, th)| th);
+        // Under ISO 834 at 30 min (gas ~ 842 °C), unprotected steel exceeds 700 °C
+        // (would plateau near ~200 °C if Celsius were raised to the 4th power).
+        assert!(theta_30 > 700.0, "expected > 700 °C at 30 min, got {theta_30}");
+    }
+
     #[test]
     fn fire_combination_label_lists_the_cases() {
         let comb = fire_combination(&["Q_exploitation", "S_neige"], &[0.3, 0.0]);

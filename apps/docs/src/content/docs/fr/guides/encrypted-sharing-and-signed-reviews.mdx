@@ -3,9 +3,13 @@ title: "Partage chiffré & revues signées"
 description: "Partage zéro-connaissance #k= AES-256-GCM, conteneurs .rdmx Argon2id et revues d'ingénierie signées Ed25519."
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
 
-La pile de partage de RDM Studio est **locale-first par construction** : un modèle ne touche jamais un serveur. Ce guide documente les trois couches — URLs chiffrées, conteneurs `.rdmx`/`.rdmshare` et revues signées — du point de vue de l'ingénieur et de l'auditeur.
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
+
+La pile de partage de {brand.name} est **locale-first par construction** : un modèle ne touche jamais un serveur. Ce guide documente les trois couches — URLs chiffrées, conteneurs `.rdmx`/`.rdmshare` et revues signées — du point de vue de l'ingénieur et de l'auditeur.
 
 ## 1. URLs chiffrées `#k=` (zéro-connaissance)
 
@@ -16,18 +20,18 @@ La pile de partage de RDM Studio est **locale-first par construction** : un mod�
 
 ## 2. Conteneurs coffre `.rdmx`
 
-| Propriété | Valeur |
-| --- | --- |
-| Chiffrement | AES-256-GCM, IV aléatoire 96 bits, tag d'authentification vérifié avant analyse |
-| KDF | Argon2id (paramètres épinglés ; la voie d'autosauvegarde utilise des paramètres plus légers via `vault_seal_with_params`) |
+| Propriété      | Valeur                                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chiffrement    | AES-256-GCM, IV aléatoire 96 bits, tag d'authentification vérifié avant analyse                                                                         |
+| KDF            | Argon2id (paramètres épinglés ; la voie d'autosauvegarde utilise des paramètres plus légers via `vault_seal_with_params`)                               |
 | Parité desktop | La coque Tauri scelle et ouvre des conteneurs octet-identiques via `rdm-desktop-core` — un fichier scellé sur desktop s'ouvre sur web et réciproquement |
-| En-tête | `vault_header` n'expose que le sel KDF + les paramètres (aucun indice en clair sur le modèle) |
+| En-tête        | `vault_header` n'expose que le sel KDF + les paramètres (aucun indice en clair sur le modèle)                                                           |
 
 Le binaire KAT (`crates/rdm-vault/src/bin/rdm_vault_kat.rs`) exécute des tests à réponses connues sur le format scellé à chaque build de release.
 
 ## 3. Commentaires de revue signés Ed25519
 
-Les commentaires de revue attachés à un modèle partagé sont signés avec une paire **Ed25519** générée dans le navigateur du relecteur (non extractible, stockée en IndexedDB). La signature couvre le corps du commentaire + l'empreinte du modèle (le SHA-256 `project_fingerprint` affiché sur la couverture du rapport), donc un commentaire ne peut pas être transplanté sur un modèle modifié. Vérifier une revue recalcule l'empreinte du modèle *chargé* et contrôle la signature avant d'afficher le badge d'auteur.
+Les commentaires de revue attachés à un modèle partagé sont signés avec une paire **Ed25519** générée dans le navigateur du relecteur (non extractible, stockée en IndexedDB). La signature couvre le corps du commentaire + l'empreinte du modèle (le SHA-256 `project_fingerprint` affiché sur la couverture du rapport), donc un commentaire ne peut pas être transplanté sur un modèle modifié. Vérifier une revue recalcule l'empreinte du modèle _chargé_ et contrôle la signature avant d'afficher le badge d'auteur.
 
 ## Liste d'audit
 

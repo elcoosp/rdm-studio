@@ -5,11 +5,16 @@
  */
 import { i18n } from "@lingui/core";
 import type { FaqItem } from "../islands/faq-accordion";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 export function buildFaq(): FaqItem[] {
   return [
     {
-      q: i18n._({ id: "site.faq.solver.q", message: "Quels moteurs de calcul intègre RDM Studio (poutres 3D & FEM 2D) ?" }),
+      q: i18n._({
+        id: "site.faq.solver.q",
+        message: "Quels moteurs de calcul intègre {brandName} (poutres 3D & FEM 2D) ?",
+        values: { brandName: BRAND.name },
+      }),
       topic: i18n._({ id: "site.faq.solver.topic", message: "Solveur & FEM" }),
       a: i18n._({
         id: "site.faq.solver.a",
@@ -18,7 +23,10 @@ export function buildFaq(): FaqItem[] {
       }),
     },
     {
-      q: i18n._({ id: "site.faq.standards.q", message: "Quelles normes Eurocodes et vérifications détaillées sont couvertes ?" }),
+      q: i18n._({
+        id: "site.faq.standards.q",
+        message: "Quelles normes Eurocodes et vérifications détaillées sont couvertes ?",
+      }),
       topic: i18n._({ id: "site.faq.standards.topic", message: "Eurocodes" }),
       a: i18n._({
         id: "site.faq.standards.a",
@@ -27,7 +35,10 @@ export function buildFaq(): FaqItem[] {
       }),
     },
     {
-      q: i18n._({ id: "site.faq.trace.q", message: "Les formules et coefficients intermédiaires sont-ils traçables ?" }),
+      q: i18n._({
+        id: "site.faq.trace.q",
+        message: "Les formules et coefficients intermédiaires sont-ils traçables ?",
+      }),
       topic: i18n._({ id: "site.faq.trace.topic", message: "Traçabilité" }),
       a: i18n._({
         id: "site.faq.trace.a",
@@ -36,7 +47,10 @@ export function buildFaq(): FaqItem[] {
       }),
     },
     {
-      q: i18n._({ id: "site.faq.import.q", message: "Puis-je importer mes plans CAO et exporter vers mes outils BIM ?" }),
+      q: i18n._({
+        id: "site.faq.import.q",
+        message: "Puis-je importer mes plans CAO et exporter vers mes outils BIM ?",
+      }),
       topic: i18n._({ id: "site.faq.import.topic", message: "CAO & BIM" }),
       a: i18n._({
         id: "site.faq.import.a",
@@ -45,7 +59,11 @@ export function buildFaq(): FaqItem[] {
       }),
     },
     {
-      q: i18n._({ id: "site.faq.offline.q", message: "RDM Studio fonctionne-t-il vraiment hors-ligne ?" }),
+      q: i18n._({
+        id: "site.faq.offline.q",
+        message: "{brandName} fonctionne-t-il vraiment hors-ligne ?",
+        values: { brandName: BRAND.name },
+      }),
       topic: i18n._({ id: "site.faq.offline.topic", message: "Hors-ligne" }),
       a: i18n._({
         id: "site.faq.offline.a",
@@ -54,7 +72,10 @@ export function buildFaq(): FaqItem[] {
       }),
     },
     {
-      q: i18n._({ id: "site.faq.storage.q", message: "Où sont stockés mes projets et mes notes de calcul ?" }),
+      q: i18n._({
+        id: "site.faq.storage.q",
+        message: "Où sont stockés mes projets et mes notes de calcul ?",
+      }),
       topic: i18n._({ id: "site.faq.storage.topic", message: "Stockage" }),
       a: i18n._({
         id: "site.faq.storage.a",
@@ -63,7 +84,11 @@ export function buildFaq(): FaqItem[] {
       }),
     },
     {
-      q: i18n._({ id: "site.faq.free.q", message: "RDM Studio est-il vraiment gratuit, sans limite de barres ?" }),
+      q: i18n._({
+        id: "site.faq.free.q",
+        message: "{brandName} est-il vraiment gratuit, sans limite de barres ?",
+        values: { brandName: BRAND.name },
+      }),
       topic: i18n._({ id: "site.faq.free.topic", message: "Gratuit" }),
       a: i18n._({
         id: "site.faq.free.a",

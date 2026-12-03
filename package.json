@@ -8,6 +8,7 @@
     "build:wasm": "RUSTFLAGS='-C panic=abort -C strip=symbols' wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg",
     "brand:sync": "node scripts/sync-brand.mjs",
     "brand:check": "node scripts/check-brand.mjs",
+    "verify:release-bundle": "node scripts/verify-release-bundle.mjs",
     "test:unit": "pnpm --filter web test:unit",
     "test:e2e": "pnpm --filter web test:e2e",
     "test:all": "cargo test --workspace && pnpm --filter web test:unit && pnpm --filter web test:e2e",

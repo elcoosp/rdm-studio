@@ -9,6 +9,7 @@ import init, {
   buckling_analysis_json,
   fire_check_json,
   hall_template_json,
+  family_tree_json,
   select_purlin_json,
   semi_rigid_sway_stiffness_json,
   build_combinations_v2_json,
@@ -559,6 +560,17 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "fire_check_json":
           result = fire_check_json(args[0] as number, args[1] as number, args[2] as number);
           break;
+        case "family_tree_json": {
+          const groups = Array.isArray(args[1])
+            ? (args[1] as { id?: number; name?: string }[])
+            : [];
+          result = family_tree_json(
+            serializeProjectForWasm(args[0]),
+            groups.map((g) => g.id ?? 0),
+            groups.map((g) => g.name ?? ""),
+          );
+          break;
+        }
         case "hall_template_json":
           result = hall_template_json(
             args[0] as number,
@@ -659,19 +671,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           result = storey_drift_json(serializeProjectForWasm(args[0]), (args[1] as number) ?? 300);
           break;
         case "import_bim":
-          // eslint-disable-next-line no-console -- temporary probe
-          console.log(
-            "[probe-worker] import_bim begin",
-            typeof args[0],
-            (args[0] as string)?.length,
-          );
           result = import_bim(
             args[0] as string,
             args[1] as string,
             (args[2] as string) || "Import",
           );
-          // eslint-disable-next-line no-console -- temporary probe
-          console.log("[probe-worker] import_bim done", typeof result);
           break;
         case "solve_fem2d_json":
           result = solve_fem2d_json(JSON.stringify(args[0]));

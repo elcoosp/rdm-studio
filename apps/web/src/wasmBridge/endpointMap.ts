@@ -113,11 +113,10 @@ const StringArraySchema = v.array(v.string());
  * scalar/array where an object is expected; the field values stay `unknown`
  * for the consumer to narrow (honest passthrough, never `v.unknown()` alone). */
 const RecordSchema = v.record(v.string(), v.unknown());
+const JsonOrRecordSchema = v.union([v.string(), RecordSchema]);
 const RecordArraySchema = v.array(RecordSchema);
 const Nullable = <T extends v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>(s: T) =>
-  v.union([s, v.null()]);
-
-// --- handle lane (M19 ProjectHandle) -----------------------------------------
+  v.nullish(s, null);
 
 export const HandleSummarySchema = v.object({
   n_nodes: v.number(),
@@ -611,8 +610,8 @@ export interface EndpointMap {
   // BIM import/export
   import_bim: {
     args: [text: string, format: string, name: string];
-    result: string;
-    schema: typeof StringSchema;
+    result: string | Record<string, unknown>;
+    schema: typeof JsonOrRecordSchema;
   };
   export_bim: {
     args: [project: unknown, format: string];
@@ -857,7 +856,7 @@ const ENDPOINT_SCHEMAS: { [K in TypedEndpoint]: EndpointMap[K]["schema"] } = {
   moving_load_train_json: TrainEnvelopeResultSchema,
   pattern_loads_envelope_json: PatternEnvelopeResultSchema,
   storey_drift_json: StoreyDriftResultSchema,
-  import_bim: StringSchema,
+  import_bim: JsonOrRecordSchema,
   export_bim: StringSchema,
   dyn_import_record: RecordSchema,
   dyn_process_record: RecordSchema,

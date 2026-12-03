@@ -33,27 +33,6 @@ export async function openProjectOrCadFile(file: File): Promise<boolean> {
         toast.error(`Fichier .rdm illisible (JSON invalide) : ${file.name}`);
         return false;
       }
-      // v2.0.2: legacy version-1 files migrate through the Rust
-      // `migrate_to_v2` pass before the v2 schema gate.
-      if (raw !== null && typeof raw === "object" && (raw as { version?: unknown }).version === 1) {
-        let migrated: unknown;
-        try {
-          migrated = await feaClient.migrateProjectJson(text);
-        } catch {
-          toast.error(`Projet .rdm invalide : ${file.name}`);
-          return false;
-        }
-        if (typeof migrated !== "string") {
-          toast.error(`Projet .rdm invalide : ${file.name}`);
-          return false;
-        }
-        try {
-          raw = JSON.parse(migrated) as unknown;
-        } catch {
-          toast.error(`Fichier .rdm illisible (JSON invalide) : ${file.name}`);
-          return false;
-        }
-      }
       const parsed = v.safeParse(ProjectFileSchema, raw);
       if (!parsed.success) {
         const first = parsed.issues[0];

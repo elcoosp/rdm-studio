@@ -265,9 +265,8 @@ export function CharpenteWorkbenchPanel(): ReactElement {
           <SelectRoot
             value={excClass}
             onValueChange={(v) => setExcClass(v ?? "")}
-            data-testid="charpente-exc-class"
           >
-            <SelectTrigger aria-label={t`Classe d'exécution`}>
+            <SelectTrigger data-testid="charpente-exc-class" aria-label={t`Classe d'exécution`}>
               <SelectValue placeholder={t`Aucun`} />
             </SelectTrigger>
             <SelectContent>
@@ -286,9 +285,8 @@ export function CharpenteWorkbenchPanel(): ReactElement {
           <SelectRoot
             value={corrosivity}
             onValueChange={(v) => setCorrosivity(v ?? "")}
-            data-testid="charpente-corrosivity"
           >
-            <SelectTrigger aria-label={t`Classe de corrosivité`}>
+            <SelectTrigger data-testid="charpente-corrosivity" aria-label={t`Classe de corrosivité`}>
               <SelectValue placeholder={t`Aucun`} />
             </SelectTrigger>
             <SelectContent>

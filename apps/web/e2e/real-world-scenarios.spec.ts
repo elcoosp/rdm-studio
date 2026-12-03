@@ -167,13 +167,13 @@ test("unstable mechanism: clear all supports and get a pedagogical fault, no cra
     .catch(() => undefined);
 });
 
-test("legacy .rdm v1 migration + .docx / IFC4 / .rdm export suite", async ({ page }) => {
+test(".rdm file import + .docx / .rdm export suite", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  // A schema-v1 payload (no settings block): migrate_to_v2 synthesizes the
-  // canonical load cases and the app solves it end-to-end.
-  const legacy = {
-    version: 1,
-    name: "Legacy v1 portique",
+  await page.goto("/geometry");
+  await expect(page.getByTestId(TEST_IDS.addNode)).toBeVisible({ timeout: 20_000 });
+  const rdmPayload = {
+    version: 3,
+    name: "Portique export suite",
     structure: {
       nodes: [
         { id: 1, x: 0, y: 0, z: 0 },
@@ -224,18 +224,14 @@ test("legacy .rdm v1 migration + .docx / IFC4 / .rdm export suite", async ({ pag
       self_weight_enabled: true,
     },
   };
-  // v2.0.2: real drag-and-drop of a version-1 .rdm file onto the shell —
-  // the window-level drop listener migrates it through migrate_to_v2.
-  await page.goto("/geometry");
-  await page.evaluate((payload) => {
-    const file = new File([JSON.stringify(payload)], "legacy-v1.rdm", {
-      type: "application/json",
-    });
-    const transfer = new DataTransfer();
-    transfer.items.add(file);
-    window.dispatchEvent(new DragEvent("drop", { dataTransfer: transfer, bubbles: true }));
-  }, legacy);
-  await expect(page.getByText("Legacy v1 portique").first()).toBeVisible({ timeout: 10_000 });
+  await page.locator("button[aria-label='Galerie de projets']").first().click();
+  const fileInput = page.locator("input[type='file'][accept*='.rdm']").first();
+  await fileInput.setInputFiles({
+    name: "portique-suite.rdm",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(rdmPayload), "utf8"),
+  });
+  await expect(page.getByText("Portique export suite").first()).toBeVisible({ timeout: 10_000 });
 
   await solveOnResults(page);
   await page.getByRole("link", { name: /Étape 5/ }).click();

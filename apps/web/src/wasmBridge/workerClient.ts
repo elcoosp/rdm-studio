@@ -1899,7 +1899,9 @@ class FeaClient {
 
   /** M12.5: bidirectional BIM import (.ifc / .saf.json → project JSON). */
   importBim(text: string, format: string, name: string): Promise<string> {
-    return this.typedCall("import_bim", text, format, name);
+    return this.typedCall("import_bim", text, format, name).then((r) =>
+      typeof r === "string" ? r : JSON.stringify(r),
+    );
   }
 
   solveModel(project: unknown): Promise<SolveReport> {

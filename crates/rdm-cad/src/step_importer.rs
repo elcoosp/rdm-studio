@@ -358,7 +358,11 @@ END-ISO-10303-21;
     #[test]
     fn iges_extracts_type_110_lines_in_metres() {
         let mut iges = String::new();
-        iges.push_str(&iges_record('S', 1, "RDM Studio wireframe export"));
+        iges.push_str(&iges_record(
+            'S',
+            1,
+            &format!("{} wireframe export", rdm_model::brand::BRAND_NAME),
+        ));
         iges.push_str(&iges_record(
             'G',
             1,

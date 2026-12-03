@@ -204,6 +204,9 @@ jobs:
       - name: TypeScript Typecheck
         run: pnpm --filter web exec tsc --noEmit
 
+      - name: Build Shared UI Package
+        run: pnpm --filter @rdm-studio/ui build
+
       - name: Verify i18n Catalogs & Compile
         run: |
           pnpm --filter web i18n:compile

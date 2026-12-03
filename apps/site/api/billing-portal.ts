@@ -1,3 +1,4 @@
+import { BRAND } from "@rdm-studio/ui/brand";
 import Stripe from "stripe";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
@@ -21,7 +22,7 @@ interface VercelResponse {
 const STRIPE_API_VERSION = "2024-06-20" as const;
 
 function defaultSiteOrigin(): string {
-  return process.env.PUBLIC_SITE_URL || "https://rdm-studio.fr";
+  return process.env.PUBLIC_SITE_URL || `https://${BRAND.domain}`;
 }
 
 function signingSecret(): string | null {
@@ -74,7 +75,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   const siteOrigin = defaultSiteOrigin();
   const secret = signingSecret();
   const qTok = req.query?.token;
-  const token = bearerToken(req) ?? (typeof qTok === "string" ? qTok.trim() : Array.isArray(qTok) ? qTok[0]?.trim() ?? null : null);
+  const token =
+    bearerToken(req) ??
+    (typeof qTok === "string"
+      ? qTok.trim()
+      : Array.isArray(qTok)
+        ? (qTok[0]?.trim() ?? null)
+        : null);
 
   // A3-C3: the customer is derived ONLY from a verified HMAC token — the
   // raw `?customer=cus_...` query trust is removed (IDOR fix).

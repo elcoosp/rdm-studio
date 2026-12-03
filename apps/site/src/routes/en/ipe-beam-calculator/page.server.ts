@@ -5,6 +5,7 @@
 import { defineLoad, defineMeta } from "@oxide-fw/core/shared";
 import { SITE_URL } from "../../../lib/env";
 import { buildHeadTags } from "../../../lib/meta";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 const FAQ_EN = [
   {
@@ -13,7 +14,7 @@ const FAQ_EN = [
   },
   {
     q: "How do you check the deflection of an IPE beam to Eurocode 3?",
-    a: "EN 1993-1-1 sets no numeric limit: Table 7.2 of EN 1993-1-1 refers to the National Annex. In common French practice, w ≤ L/250 (standard elements) to L/500 (fragile elements, sensitive coverings) is used under the characteristic SLS combination. RDM Studio shows both limits with the computed w/L ratio.",
+    a: `EN 1993-1-1 sets no numeric limit: Table 7.2 of EN 1993-1-1 refers to the National Annex. In common French practice, w ≤ L/250 (standard elements) to L/500 (fragile elements, sensitive coverings) is used under the characteristic SLS combination. ${BRAND.name} shows both limits with the computed w/L ratio.`,
   },
   {
     q: "Must web buckling be checked for an IPE?",
@@ -21,7 +22,7 @@ const FAQ_EN = [
   },
   {
     q: "Must an IPE beam be checked for lateral-torsional buckling?",
-    a: "Yes, as soon as compression is not laterally restrained: the §6.3.2 check with χLT applies (LTB). On the example beam, bridging or connected slab concrete prevents lateral-torsional buckling; unrestrained, RDM Studio automatically computes Mcr, λ̄LT and χLT with method 1 or 2 as chosen.",
+    a: `Yes, as soon as compression is not laterally restrained: the §6.3.2 check with χLT applies (LTB). On the example beam, bridging or connected slab concrete prevents lateral-torsional buckling; unrestrained, ${BRAND.name} automatically computes Mcr, λ̄LT and χLT with method 1 or 2 as chosen.`,
   },
 ];
 
@@ -40,7 +41,7 @@ export const meta = defineMeta(() => {
   const appLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "RDM Studio — IPE beam calculation to Eurocode 3",
+    name: `${BRAND.name} — IPE beam calculation to Eurocode 3`,
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/en/ipe-beam-calculator`,
@@ -49,7 +50,7 @@ export const meta = defineMeta(() => {
       "Complete check of an IPE beam per EN 1993-1-1: Mc,Rd, Vpl,Rd, SLS deflection, lateral-torsional buckling χLT — worked example and local-first calculation.",
   };
   return buildHeadTags({
-    title: "IPE beam calculation to Eurocode 3 (Mc,Rd, Vpl,Rd, deflection) — RDM Studio",
+    title: `IPE beam calculation to Eurocode 3 (Mc,Rd, Vpl,Rd, deflection) — ${BRAND.name}`,
     description:
       "EN 1993-1-1 method for an IPE beam: plastic resistance Mc,Rd = Wpl,y·fy/γM0, shear Vpl,Rd, L/500 deflection, worked example for a 6 m IPE 300 S235 — check it free in the local-first workshop.",
     canonicalPath: "/en/ipe-beam-calculator",

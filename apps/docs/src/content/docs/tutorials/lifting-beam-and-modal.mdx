@@ -5,18 +5,19 @@ sidebar:
   order: 5
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
 
 This tutorial models a **24 m naval lifting beam** with two transverses, a suspended cargo mass, and a 3D acceleration field. You will run the modal analysis (f₁…f₆), animate the first bending mode, and verify the EC3 lateral-torsional buckling (LTB) rate on the governing IPE 550 flange.
 
-<DocMedia
-  id="lifting-beam-workspace"
-  type="screenshot"
-/>
+<DocMedia id="lifting-beam-workspace" type="screenshot" />
 
 ## Step 1 — Open the naval cradle template
 
-Open the studio at `rdm-studio-app.vercel.app`. From the gallery (gallery icon in the 48 px header) or the hero launch button, pick the **Ber de levage naval 24 m** template. The model opens with:
+Open the studio at <code>{brandHost}</code>. From the gallery (gallery icon in the 48 px header) or the hero launch button, pick the **Ber de levage naval 24 m** template. The model opens with:
 
 - Two IPE 550 transverses spanning 24 m (nodes N1–N2 and N3–N4)
 - A HEB 300 longitudinal stiffener between the transverses
@@ -29,38 +30,32 @@ If you prefer building from scratch, use the `Créer une poutre` tool on the gri
 
 Go to **Charges** → **Champs d'accélération (g)**. The three components are:
 
-| Component | Value | Meaning |
-|-----------|-------|---------|
+| Component | Value | Meaning          |
+| --------- | ----- | ---------------- |
 | `ax`      | 0     | Surge (fore-aft) |
-| `ay`      | 0.4   | Sway (roll) |
+| `ay`      | 0.4   | Sway (roll)      |
 | `az`      | 1.3   | Heave (vertical) |
 
 The solver multiplies each component by the nodal mass (12 t) to produce the equivalent static force vector for the combination. The cargo mass is declared at **Géométrie** → click the mid-span node → **Masse nodale (kg)** = `12000`.
 
-<DocMedia
-  id="lifting-acceleration-panel"
-  type="screenshot"
-/>
+<DocMedia id="lifting-acceleration-panel" type="screenshot" />
 
 ## Step 3 — Run the solver and open modal analysis
 
 Press **Calculer**. The Cholesky LDLᵀ factorization solves the 6-DOF system in ~15 ms. Then open the **Modal** panel (in the Calcul step, bottom dock). The table lists the first six eigenfrequencies:
 
-| Mode | f (Hz) | Description |
-|------|--------|-------------|
+| Mode | f (Hz) | Description             |
+| ---- | ------ | ----------------------- |
 | 1    | ~1.8   | Global vertical bending |
-| 2    | ~5.2   | Torsional sway |
+| 2    | ~5.2   | Torsional sway          |
 | 3    | ~8.7   | Second vertical bending |
-| 4    | ~12.1  | Local flange breathing |
+| 4    | ~12.1  | Local flange breathing  |
 | 5    | ~16.4  | Stiffener participation |
-| 6    | ~21.8  | Higher torsional |
+| 6    | ~21.8  | Higher torsional        |
 
 Click the **▶ animate** button on mode 1 to see the deformed shape sweep through one period. The animation uses the exact eigenvector from the sparse solver — no post-processing approximation.
 
-<DocMedia
-  id="lifting-modal-table"
-  type="screenshot"
-/>
+<DocMedia id="lifting-modal-table" type="screenshot" />
 
 ## Step 4 — Read the LTB verification on the governing flange
 
@@ -73,10 +68,7 @@ The governing member is the mid-span IPE 550 flange under combined major-axis be
 
 The EC3 utilization rate `η = Med / Mb,Rd` is displayed as a badge. For this template it reads **η = 0.87** — inside the 1.00 limit with margin.
 
-<DocMedia
-  id="lifting-ltb-panel"
-  type="screenshot"
-/>
+<DocMedia id="lifting-ltb-panel" type="screenshot" />
 
 ## Step 5 — Export the calculation note
 

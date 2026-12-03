@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import * as THREE from "three";
+import { BRAND, BRAND_URLS, formatFromHeader } from "../brand";
 
 export type SpectralCubeViewPreset = "iso" | "top-xy" | "face-xz" | "side-yz";
 
@@ -260,7 +261,7 @@ export function SpectralLogoCube({
   activeView,
   onSelectView,
   onOrbitDelta,
-  fallbackSrc = "/logo-rdm-studio.png",
+  fallbackSrc = BRAND.logoPath,
   testId = "spectral-logo-cube",
 }: SpectralLogoCubeProps): ReactElement {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -751,7 +752,7 @@ export function SpectralLogoCube({
       ref: hostRef,
       "data-testid": testId,
       role: "img",
-      "aria-label": "RDM Studio",
+      "aria-label": BRAND.name,
       title: title ?? "Glisser pour pivoter · Double-clic pour réinitialiser",
       style: { position: "relative", width: px, height: px, overflow: "hidden" },
       className: "relative h-full w-full select-none",

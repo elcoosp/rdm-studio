@@ -5,15 +5,12 @@ sidebar:
   order: 4
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import DocMedia from "../../../components/DocMedia.astro";
 
 After **Calculer**, the Calcul step turns raw solver output into an engineering
 readout. This guide walks every surface and how to interrogate it.
 
-<DocMedia
-  id="results-deformed-3d"
-  type="screenshot"
-/>
+<DocMedia id="results-deformed-3d" type="screenshot" />
 
 ## 3D deformed shape
 
@@ -46,22 +43,19 @@ correction of the EC3 chain, so the heatmap matches the utilization the verifica
 reports for the same position. Detents at `0 / 0,25 L / 0,50 L / 0,75 L / 1,00 L` snap
 the cursor to the classical stations.
 
-<DocMedia
-  id="results-section-cut"
-  type="screenshot"
-/>
+<DocMedia id="results-section-cut" type="screenshot" />
 
 ## SLS deflection checks
 
 The serviceability panel compares the characteristic-combination deflection against
 the editable limits:
 
-| Limit | Default members | Applies to |
-| --- | --- | --- |
-| L/200 | roofs without sensitive finishes | total wfin |
-| L/250 | standard floors / beams | wfin |
-| L/300 | brittle cladding, plastered ceilings | winst |
-| L/500 | crane rails, sensitive equipment | winst |
+| Limit | Default members                      | Applies to |
+| ----- | ------------------------------------ | ---------- |
+| L/200 | roofs without sensitive finishes     | total wfin |
+| L/250 | standard floors / beams              | wfin       |
+| L/300 | brittle cladding, plastered ceilings | winst      |
+| L/500 | crane rails, sensitive equipment     | winst      |
 
 For each member the table lists `winst`, `wfin`, the governing limit, and the ratio
 `w/limite` with the pass/fail badge. The limits are editable per member — a crane beam

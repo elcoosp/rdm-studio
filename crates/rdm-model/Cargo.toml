@@ -1,6 +1,4 @@
 [package]
-publish.workspace = true
-license.workspace = true
 name = "rdm-model"
 description = "Canonical 3D structural model (SI units) for RDM Studio"
 version.workspace = true
@@ -13,6 +11,9 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 sha2 = { workspace = true }
 hashbrown = "0.17"
+
+[build-dependencies]
+serde_json = { workspace = true }
 
 [dev-dependencies]
 rdm-cad = { path = "../rdm-cad" }

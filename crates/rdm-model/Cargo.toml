@@ -1,4 +1,5 @@
 [package]
+publish = false
 name = "rdm-model"
 description = "Canonical 3D structural model (SI units) for RDM Studio"
 version.workspace = true

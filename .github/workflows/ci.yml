@@ -209,7 +209,7 @@ jobs:
       - name: Clause Oracle Registry Sync
         run: |
           node scripts/gen-clause-tests.mjs
-          git diff --exit-code crates/rdm-eurocode/tests/generated_clause_oracles.rs
+          git diff --exit-code crates/rdm-eurocode/tests/integration/generated_clause_oracles.rs
 
       - name: Formula-Independent Mechanical Invariants
         run: RUSTFLAGS="-D warnings" cargo test --workspace --test "*invariants*"

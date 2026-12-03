@@ -1,14 +1,32 @@
 import { expect, test } from "@playwright/test";
 const ALL_24_ROUTES = [
-  "/", "/en", "/de", "/es",
-  "/calcul-poutre-ipe", "/en/ipe-beam-calculator", "/de/ipe-traeger-berechnung", "/es/calculo-viga-ipe",
-  "/calcul-portique-eurocode-3", "/en/portal-frame-eurocode-3", "/de/rahmen-eurocode-3", "/es/portico-eurocode-3",
-  "/calcul-poutre-bois-eurocode-5", "/en/timber-beam-eurocode-5", "/de/holzbalken-eurocode-5", "/es/viga-madera-eurocode-5",
-  "/calcul-berceau-levage-naval", "/en/naval-lifting-cradle", "/de/hebetraverse-schiffbau", "/es/cuna-izaje-naval",
-  "/legal", "/en/legal", "/de/legal", "/es/legal",
+  "/",
+  "/en",
+  "/de",
+  "/es",
+  "/calcul-poutre-ipe",
+  "/en/ipe-beam-calculator",
+  "/de/ipe-traeger-berechnung",
+  "/es/calculo-viga-ipe",
+  "/calcul-portique-eurocode-3",
+  "/en/portal-frame-eurocode-3",
+  "/de/rahmen-eurocode-3",
+  "/es/portico-eurocode-3",
+  "/calcul-poutre-bois-eurocode-5",
+  "/en/timber-beam-eurocode-5",
+  "/de/holzbalken-eurocode-5",
+  "/es/viga-madera-eurocode-5",
+  "/calcul-berceau-levage-naval",
+  "/en/naval-lifting-cradle",
+  "/de/hebetraverse-schiffbau",
+  "/es/cuna-izaje-naval",
+  "/legal",
+  "/en/legal",
+  "/de/legal",
+  "/es/legal",
 ];
 
-test.describe("RDM Studio Marketing Site — Full Chromium E2E", () => {
+test.describe(`${BRAND.name} Marketing Site — Full Chromium E2E`, () => {
   test("all 24 prerendered routes return 200 with valid SEO, hreflang, JSON-LD & OG PNGs", async ({
     page,
     request,
@@ -33,7 +51,7 @@ test.describe("RDM Studio Marketing Site — Full Chromium E2E", () => {
       const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
       expect(ogImage, `OG image tag present on ${route}`).toContain("/_oxide/og/");
       const ogPathname = new URL(ogImage!).pathname;
-      
+
       const ogRes = await request.get(ogPathname);
       expect(ogRes.status(), `OG image exists for ${route}: ${ogPathname}`).toBe(200);
       const pngBytes = await ogRes.body();
@@ -66,7 +84,9 @@ test.describe("RDM Studio Marketing Site — Full Chromium E2E", () => {
     await expect(page.locator("h1")).toContainText("Cálculo de pórtico según Eurocódigo 3");
   });
 
-  test("Hero3D island updates model, load slider, EC3 ratio η, and deep-link CTA", async ({ page }) => {
+  test("Hero3D island updates model, load slider, EC3 ratio η, and deep-link CTA", async ({
+    page,
+  }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const hero = page.getByTestId("hero-3d-panel");
     await expect(hero).toBeVisible();
@@ -131,7 +151,9 @@ test.describe("RDM Studio Marketing Site — Full Chromium E2E", () => {
       });
     });
 
-    await page.goto("/?utm_source=linkedin&utm_campaign=starter_test", { waitUntil: "networkidle" });
+    await page.goto("/?utm_source=linkedin&utm_campaign=starter_test", {
+      waitUntil: "networkidle",
+    });
 
     // Invalid email shows error alert
     await page.getByTestId("lead-magnet-email").fill("invalid-email");
@@ -178,21 +200,23 @@ test.describe("RDM Studio Marketing Site — Full Chromium E2E", () => {
       },
     });
 
-        await expect(page.getByTestId("checkout-success-banner")).toBeVisible();
-    });
-    test("Localized legal pages have valid matching section anchors for footer links", async ({ page }) => {
-        for (const legalPath of ["/legal", "/en/legal", "/de/legal", "/es/legal"]) {
-          await page.goto(legalPath, { waitUntil: "domcontentloaded" });
-          const footerLegalLinks = page.locator("footer nav").last().locator("a");
-          const count = await footerLegalLinks.count();
-          expect(count).toBe(3);
-          for (let i = 0; i < count; i++) {
-            const href = await footerLegalLinks.nth(i).getAttribute("href");
-            const hash = href?.split("#")[1];
-            if (hash) {
-              await expect(page.locator(`#${hash}`)).toHaveCount(1);
-            }
-          }
+    await expect(page.getByTestId("checkout-success-banner")).toBeVisible();
+  });
+  test("Localized legal pages have valid matching section anchors for footer links", async ({
+    page,
+  }) => {
+    for (const legalPath of ["/legal", "/en/legal", "/de/legal", "/es/legal"]) {
+      await page.goto(legalPath, { waitUntil: "domcontentloaded" });
+      const footerLegalLinks = page.locator("footer nav").last().locator("a");
+      const count = await footerLegalLinks.count();
+      expect(count).toBe(3);
+      for (let i = 0; i < count; i++) {
+        const href = await footerLegalLinks.nth(i).getAttribute("href");
+        const hash = href?.split("#")[1];
+        if (hash) {
+          await expect(page.locator(`#${hash}`)).toHaveCount(1);
         }
-    });
+      }
+    }
+  });
 });

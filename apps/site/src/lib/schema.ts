@@ -20,17 +20,14 @@
 import { i18n } from "@lingui/core";
 import { SITE_URL, APP_URL, CONTACT_URL, SITE_VERSION } from "./env";
 import { buildFaq } from "./content";
-import {
-  buildGuideSchemaData,
-  guidePath,
-  type GuideKey,
-} from "./guideContent";
+import { buildGuideSchemaData, guidePath, type GuideKey } from "./guideContent";
 import { type SiteLocale } from "./i18nRoutes";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 /** JSON-LD softwareVersion (driven by root package.json via SITE_VERSION). */
 const SOFTWARE_VERSION = SITE_VERSION;
 const DATE_PUBLISHED = "2026-11-01";
-const ORG_LOGO = `${SITE_URL}/logo-rdm-studio.png`;
+const ORG_LOGO = `${SITE_URL}${BRAND.logoPath}`;
 
 function langCode(locale: SiteLocale): string {
   return locale;
@@ -41,8 +38,7 @@ function featureList(): string[] {
   return [
     i18n._({
       id: "site.schema.feature.solver",
-      message:
-        "Solveur poutres 3D Timoshenko 12 DDL (Rust/WASM, Cholesky creuse faer)",
+      message: "Solveur poutres 3D Timoshenko 12 DDL (Rust/WASM, Cholesky creuse faer)",
     }),
     i18n._({
       id: "site.schema.feature.eurocodes",
@@ -72,15 +68,14 @@ function offerName(): string {
 function orgDescription(): string {
   return i18n._({
     id: "site.schema.org.description",
-    message:
-      "Éditeur open source de RDM Studio, l'atelier de calcul de structures 3D aux Eurocodes local-first (Rust/WASM, zéro cloud).",
+    message: `Éditeur open source de ${BRAND.name}, l'atelier de calcul de structures 3D aux Eurocodes local-first (Rust/WASM, zéro cloud).`,
   });
 }
 
 const organizationLd = (): Record<string, unknown> => ({
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "RDM Studio",
+  name: BRAND.name,
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
@@ -103,7 +98,7 @@ export function homeJsonLd(
   const softwareApplication = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "RDM Studio",
+    name: BRAND.name,
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url,
@@ -124,10 +119,10 @@ export function homeJsonLd(
   const webSite = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "RDM Studio",
+    name: BRAND.name,
     url: SITE_URL,
     inLanguage: langCode(locale),
-    publisher: { "@type": "Organization", name: "RDM Studio" },
+    publisher: { "@type": "Organization", name: BRAND.name },
   };
   const faqPage = {
     "@context": "https://schema.org",
@@ -156,8 +151,12 @@ export function guideJsonLd(
     "@type": "TechArticle",
     headline: data.headline,
     description: data.description,
-    author: { "@type": "Organization", name: "RDM Studio" },
-    publisher: { "@type": "Organization", name: "RDM Studio", logo: { "@type": "ImageObject", url: ORG_LOGO } },
+    author: { "@type": "Organization", name: BRAND.name },
+    publisher: {
+      "@type": "Organization",
+      name: BRAND.name,
+      logo: { "@type": "ImageObject", url: ORG_LOGO },
+    },
     datePublished: data.datePublished,
     dateModified: data.datePublished,
     inLanguage: langCode(locale),
@@ -171,7 +170,7 @@ export function guideJsonLd(
     name: data.headline,
     inLanguage: langCode(locale),
     totalTime: "PT20M",
-    tool: "RDM Studio (solveur Rust/WASM, atelier local-first)",
+    tool: `${BRAND.name} (solveur Rust/WASM, atelier local-first)`,
     step: data.howToSteps.map((step, idx) => ({
       "@type": "HowToStep",
       position: idx + 1,
@@ -199,15 +198,26 @@ function guideBreadcrumbLd(locale: SiteLocale, key: GuideKey): Record<string, un
   const guideLabelMap: Record<GuideKey, string> = {
     ipe: i18n._({ id: "site.calc.ipe.breadcrumb", message: "Calcul de poutre IPE" }),
     portal: i18n._({ id: "site.calc.portal.breadcrumb", message: "Calcul de portique Eurocode 3" }),
-    naval: i18n._({ id: "site.calc.naval.breadcrumb", message: "Calcul de berceau de levage naval" }),
-    timber: i18n._({ id: "site.calc.timber.breadcrumb", message: "Calcul de poutre bois Eurocode 5" }),
+    naval: i18n._({
+      id: "site.calc.naval.breadcrumb",
+      message: "Calcul de berceau de levage naval",
+    }),
+    timber: i18n._({
+      id: "site.calc.timber.breadcrumb",
+      message: "Calcul de poutre bois Eurocode 5",
+    }),
   };
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: homeLabel, item: `${SITE_URL}${homePath}` },
-      { "@type": "ListItem", position: 2, name: guidesLabel, item: `${SITE_URL}${homePath}#modeles` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: guidesLabel,
+        item: `${SITE_URL}${homePath}#modeles`,
+      },
       {
         "@type": "ListItem",
         position: 3,
@@ -227,7 +237,10 @@ export function legalJsonLd(
   const url = `${SITE_URL}${input.canonicalPath}`;
   const homePath = locale === "fr" ? "/" : `/${locale}`;
   const homeLabel = i18n._({ id: "site.seo.breadcrumb.home", message: "Accueil" });
-  const legalLabel = i18n._({ id: "site.footer.legal.notices", message: "Mentions légales (LCEN)" });
+  const legalLabel = i18n._({
+    id: "site.footer.legal.notices",
+    message: "Mentions légales (LCEN)",
+  });
   const webPage = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -235,7 +248,7 @@ export function legalJsonLd(
     description: input.description,
     url,
     inLanguage: langCode(locale),
-    isPartOf: { "@type": "WebSite", name: "RDM Studio", url: SITE_URL },
+    isPartOf: { "@type": "WebSite", name: BRAND.name, url: SITE_URL },
     publisher: organizationLd(),
   };
   const breadcrumb = {

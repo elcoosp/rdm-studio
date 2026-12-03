@@ -35,6 +35,7 @@ import {
   MassWeightIcon,
 } from "@rdm-studio/ui/icons";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { useEntitlement, ProBadge, FeatureGate } from "@/entitlements";
 
 /**
  * Step 4 advanced-analysis tabs (v2.0.0): Global Buckling (λcr modes
@@ -67,6 +68,14 @@ function MaterialCheckIcon({ kind }: { kind: string }): ReactElement {
 export function AdvancedPanels(): ReactElement {
   const project = useProjectStore((st) => st.project);
   const [tab, setTab] = useState<Tab>("buckling");
+
+  // Feature gate: the fire-design (EC3-1-2) material check is a Pro
+  // deliverable. The material-check Select intercepts an `ec3_fire` pick and
+  // surfaces the contextual upgrade drawer for a Community user (the live
+  // member count pre-populates the ROI). The seismic tab is gated by a
+  // FeatureGate wrapper (it reads the entitlement internally).
+  const fireEnt = useEntitlement("fire_design_ec3");
+  const memberCount = project.structure.beams.length;
 
   const setAdvancedTab = (next: Tab) => {
     setTab(next);
@@ -254,87 +263,93 @@ export function AdvancedPanels(): ReactElement {
               />
             </div>
           ) : null}
-          <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-            <label className="flex items-center gap-1">
-              ag/g:
-              <NumberFieldRoot
-                value={agG}
-                min={0.02}
-                max={0.8}
-                step={0.05}
-                onValueChange={(v) => {
-                  if (v !== null) setAgG(v);
-                }}
-              >
-                <NumberFieldInput
-                  aria-label="ag/g"
-                  className="font-data h-7 w-16 px-1 text-[12px]"
-                />
-              </NumberFieldRoot>
-            </label>
-            {/* v2.1.2: ground profile A..E as a Base UI Select. */}
-            <label className="flex items-center gap-1">
-              Sol:
-              <SelectRoot
-                value={ground}
-                onValueChange={(next) => setGround(next as (typeof GROUNDS)[number])}
-              >
-                <SelectTrigger aria-label={t`Sol`} className="h-7 w-auto gap-1 text-[12px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {GROUND_TYPES.map((g) => (
-                    <SelectItem key={g} value={g}>
-                      {g}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </SelectRoot>
-            </label>
-            <Button
-              variant="subtle"
-              size="xs"
-              type="button"
-              onClick={() => setSpectrumType(spectrumType === "Type1" ? "Type2" : "Type1")}
-            >
-              {spectrumType}
-            </Button>
-            <span className="font-data">
-              {seValues !== null && seValues.length > 0
-                ? `Se(0.3s) = ${formatNumber(seValues[3] ?? 0, 2).replace(".", ",")} g`
-                : "…"}
-            </span>
-          </div>
-          {/* M14.0: SRSS | CQC combination + excitation direction over the
-              active model (Der Kiureghian ρij for the CQC rule). */}
-          <div
-            className="mb-2 flex flex-wrap items-center gap-2"
-            data-testid="seismic-combine-controls"
+          <FeatureGate
+            feature="dynamics_seismic_ec8"
+            mode="interactive-preview"
+            metricValue={(modal?.modes ?? []).length}
           >
-            <SegmentedControl
-              size="sm"
-              label={t`Combinaison modale`}
-              value={combineMethod}
-              onValueChange={(next) => setCombineMethod(next === "cqc" ? "cqc" : "srss")}
-              options={[
-                { value: "srss", label: "SRSS", testId: "combine-srss" },
-                { value: "cqc", label: "CQC", testId: "combine-cqc" },
-              ]}
-            />
-            <SegmentedControl
-              size="sm"
-              label={t`Direction`}
-              value={seismicDirection}
-              onValueChange={(next) =>
-                setSeismicDirection(next === "Y" ? "Y" : next === "Z" ? "Z" : "X")
-              }
-              options={[
-                { value: "X", label: "X", testId: "seismic-dir-x" },
-                { value: "Y", label: "Y", testId: "seismic-dir-y" },
-                { value: "Z", label: "Z", testId: "seismic-dir-z" },
-              ]}
-            />
-          </div>
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+              <label className="flex items-center gap-1">
+                ag/g:
+                <NumberFieldRoot
+                  value={agG}
+                  min={0.02}
+                  max={0.8}
+                  step={0.05}
+                  onValueChange={(v) => {
+                    if (v !== null) setAgG(v);
+                  }}
+                >
+                  <NumberFieldInput
+                    aria-label="ag/g"
+                    className="font-data h-7 w-16 px-1 text-[12px]"
+                  />
+                </NumberFieldRoot>
+              </label>
+              {/* v2.1.2: ground profile A..E as a Base UI Select. */}
+              <label className="flex items-center gap-1">
+                Sol:
+                <SelectRoot
+                  value={ground}
+                  onValueChange={(next) => setGround(next as (typeof GROUNDS)[number])}
+                >
+                  <SelectTrigger aria-label={t`Sol`} className="h-7 w-auto gap-1 text-[12px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {GROUND_TYPES.map((g) => (
+                      <SelectItem key={g} value={g}>
+                        {g}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </SelectRoot>
+              </label>
+              <Button
+                variant="subtle"
+                size="xs"
+                type="button"
+                onClick={() => setSpectrumType(spectrumType === "Type1" ? "Type2" : "Type1")}
+              >
+                {spectrumType}
+              </Button>
+              <span className="font-data">
+                {seValues !== null && seValues.length > 0
+                  ? `Se(0.3s) = ${formatNumber(seValues[3] ?? 0, 2).replace(".", ",")} g`
+                  : "…"}
+              </span>
+            </div>
+            {/* M14.0: SRSS | CQC combination + excitation direction over the
+              active model (Der Kiureghian ρij for the CQC rule). */}
+            <div
+              className="mb-2 flex flex-wrap items-center gap-2"
+              data-testid="seismic-combine-controls"
+            >
+              <SegmentedControl
+                size="sm"
+                label={t`Combinaison modale`}
+                value={combineMethod}
+                onValueChange={(next) => setCombineMethod(next === "cqc" ? "cqc" : "srss")}
+                options={[
+                  { value: "srss", label: "SRSS", testId: "combine-srss" },
+                  { value: "cqc", label: "CQC", testId: "combine-cqc" },
+                ]}
+              />
+              <SegmentedControl
+                size="sm"
+                label={t`Direction`}
+                value={seismicDirection}
+                onValueChange={(next) =>
+                  setSeismicDirection(next === "Y" ? "Y" : next === "Z" ? "Z" : "X")
+                }
+                options={[
+                  { value: "X", label: "X", testId: "seismic-dir-x" },
+                  { value: "Y", label: "Y", testId: "seismic-dir-y" },
+                  { value: "Z", label: "Z", testId: "seismic-dir-z" },
+                ]}
+              />
+            </div>
+          </FeatureGate>
           {seismic !== null ? (
             <div
               className="rounded-lg border border-hairline p-2"
@@ -457,7 +472,16 @@ export function AdvancedPanels(): ReactElement {
           <SelectRoot
             value={materialKind}
             onValueChange={(next) => {
-              if (next !== null) setMaterialKind(next);
+              if (next !== null) {
+                // EC3-1-2 fire design is a Pro deliverable — intercept the
+                // pick and surface the contextual upgrade drawer for a
+                // Community user (the live member count pre-populates the ROI).
+                if (next === "ec3_fire" && !fireEnt.allowed) {
+                  fireEnt.openUpgrade(memberCount);
+                  return;
+                }
+                setMaterialKind(next);
+              }
             }}
           >
             <SelectTrigger
@@ -495,6 +519,7 @@ export function AdvancedPanels(): ReactElement {
                 <span className="flex items-center gap-1.5">
                   <ThermalLoadIcon size={16} />
                   EC3-1-2 feu — θa,cr / R60
+                  <ProBadge feature="fire_design_ec3" />
                 </span>
               </SelectItem>
               <SelectItem value="ec9_aluminium">

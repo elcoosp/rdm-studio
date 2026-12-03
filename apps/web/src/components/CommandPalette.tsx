@@ -41,6 +41,7 @@ import { useProjectStore } from "@/state/projectStore";
 import { getStudioSteps, type StudioStep } from "@/router";
 import { useIsStudio, useSelectedIds } from "@/hooks/useStudioQuery";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 function PaletteRow({
   icon: Icon,
@@ -435,7 +436,7 @@ export function CommandPalette({
                 <Kbd className="text-[9px]">↵</Kbd> Exécuter
               </span>
             </span>
-            <span>RDM Studio · ⌘K</span>
+            <span>{BRAND.name} · ⌘K</span>
           </div>
         </Command>
       </div>

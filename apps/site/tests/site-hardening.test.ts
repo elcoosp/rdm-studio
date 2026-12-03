@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import Stripe from "stripe";
 import { APP_URL, DOCS_URL, SITE_URL } from "../src/lib/env";
+import { BRAND } from "@rdm-studio/ui/brand";
+
 
 // ─── 1. Ed25519 License Signing & Verification ──────────────────────────────
 describe("Ed25519 License Signing & Verification", () => {
@@ -27,13 +29,13 @@ describe("Ed25519 License Signing & Verification", () => {
   test("signs and verifies real Ed25519 PEM keys end-to-end", async () => {
     process.env.LICENSE_PRIVATE_KEY_B64 = privPemB64;
     const { generateLicenseKey, verifyLicense } = await import("../api/stripe-webhook");
-    const key = generateLicenseKey("bet@structure.fr", "cus_123", "sub_456", "pro", 1, "");
+    const key = generateLicenseKey("bet@structure.fr", "cus_123", "sub_456");
     const dotIdx = key.lastIndexOf(".");
     expect(dotIdx).toBeGreaterThan(0);
     const payload = key.slice(0, dotIdx);
     const sig = key.slice(dotIdx + 1);
 
-    expect(payload.startsWith("RDM2|bet@structure.fr|cus_123|sub_456|pro|")).toBe(true);
+    expect(payload.startsWith("RDM-PRO|bet@structure.fr|cus_123|sub_456|")).toBe(true);
     expect(verifyLicense(payload, sig, pubPemB64)).toBe(true);
     expect(verifyLicense(payload + "|tampered", sig, pubPemB64)).toBe(false);
     expect(verifyLicense(payload, "invalid_sig", pubPemB64)).toBe(false);
@@ -216,9 +218,6 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
     expect(params.success_url).toBe(`${SITE_URL}/en/?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
     expect(params.cancel_url).toBe(`${SITE_URL}/en/#tarifs`);
     expect(params.metadata).toEqual({
-      plan: "pro",
-      cycle: "monthly",
-      seats: "1",
       locale: "en",
       utm_source: "linkedin",
       utm_medium: "paid",
@@ -226,9 +225,6 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
     });
     expect(params.subscription_data).toEqual({
       metadata: {
-        plan: "pro",
-        cycle: "monthly",
-        seats: "1",
         locale: "en",
         utm_source: "linkedin",
         utm_medium: "paid",
@@ -289,7 +285,7 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
         expect(headers2.Location).toBe(mockPortalUrl);
         expect(portalSpy).toHaveBeenCalledWith({
             customer: "cus_valid_123",
-            return_url: "https://rdm-studio.fr",
+            return_url: `https://${BRAND.domain}`,
         });
     });
     test("POST /api/lead-magnet rejects invalid payloads with 400 and succeeds in dry-run without RESEND_API_KEY", async () => {
@@ -387,7 +383,7 @@ describe("API Endpoints: Checkout, Billing Portal, Lead Magnet & Webhook", () =>
         expect(sentEmails[0]?.to).toBe("directeur@cabinet-structure.fr");
         const html = String(sentEmails[0]?.html ?? "");
         expect(html).toContain("/api/billing-portal?token=");
-        const match = html.replace(/&#x27;|&apos;/g, "'").match(/RDM2\|directeur@cabinet-structure\.fr\|cus_live_888\|sub_live_777\|pro\|\d+\|\d+\|1\|\|\.[A-Za-z0-9+/=]+/);
+        const match = html.replace(/&#x27;|&apos;/g, "'").match(/RDM-PRO\|directeur@cabinet-structure\.fr\|cus_live_888\|sub_live_777\|\d+\|\d+\.[A-Za-z0-9+/=]+/);
         expect(match).not.toBeNull();
         const fullKey = match![0];
         const dot = fullKey.lastIndexOf(".");

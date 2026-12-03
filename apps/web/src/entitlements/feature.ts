@@ -38,7 +38,7 @@ export type PlanTierId = "community" | "pro" | "team" | "enterprise_api";
 export const PLAN_TIER_IDS: readonly PlanTierId[] = ["community", "pro", "team", "enterprise_api"];
 
 function isFeatureId(value: string): value is FeatureId {
-  return FEATURE_IDS.includes(value as FeatureId);
+  return FEATURE_IDS.some((id) => id === value);
 }
 
 /** Parses a wire id (`null` for an unknown id — never throws). */
@@ -47,7 +47,7 @@ export function parseFeatureId(value: string): FeatureId | null {
 }
 
 function isPlanTierId(value: string): value is PlanTierId {
-  return PLAN_TIER_IDS.includes(value as PlanTierId);
+  return PLAN_TIER_IDS.some((id) => id === value);
 }
 
 /** Parses a plan wire id (`null` for an unknown id — never throws). */

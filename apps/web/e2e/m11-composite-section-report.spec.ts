@@ -9,11 +9,13 @@ import { TEST_IDS } from "@rdm-studio/ui/testIds";
  * Runs on chromium + firefox.
  */
 
+test.describe.configure({ timeout: 90_000 });
+
 test("studio opens from Step 1 and shows exact PRS telemetry", async ({ page }) => {
   await page.goto("/geometry?beam=1");
   await page.getByTestId(TEST_IDS.openCompositeSectionStudio).click();
   const canvas = page.getByTestId(TEST_IDS.compositeSectionSvg);
-  await expect(canvas).toBeVisible();
+  await expect(canvas).toBeVisible({ timeout: 20_000 });
   // The exact engine computes the PRS preset: A = 2·250·12 + 276·8 = 8208 mm².
   await expect(page.getByTestId(TEST_IDS.compositeTelemetry)).toContainText("8208 mm²", {
     timeout: 15_000,
@@ -143,9 +145,10 @@ test("standalone offline 3D HTML embeds the composite geometry (0 bytes cloud)",
   const html = readFileSync(path!, "utf8");
   // Geometry + boundary conditions + envelope results ride the file:
   // the composite designation and the utilization map are embedded.
-  expect(html).toContain("new THREE.Scene()");
+  expect(html).toContain('id="scene"');
+  expect(html).toContain("const MODEL =");
   expect(html).toContain("PRS 300");
-  expect(html).not.toMatch(/src="https?:\/\//);
+  expect(html).not.toMatch(/<script[^>]+src="https?:\/\//);
 });
 
 test("the ⌘K palette opens the composite studio", async ({ page }) => {

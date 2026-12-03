@@ -66,6 +66,7 @@ import { trackProductEvent } from "@/lib/productTelemetry";
 import { WhyDrawerHost, openWhyDrawer } from "@/components/trace/WhyDrawer";
 import { BetNoteStudio } from "@/components/note/BetNoteStudio";
 import { BRAND } from "@rdm-studio/ui/brand";
+import { useEntitlement, ProBadge } from "@/entitlements";
 
 const brandName = BRAND.name;
 
@@ -254,6 +255,19 @@ function ReportPage() {
       .catch(() => undefined);
   };
 
+  // BIM IFC4 / SAF structural export is a Pro deliverable (bim_interop_pro).
+  // The contextual upgrade drawer pre-populates the live member count so the
+  // ROI copy matches the engineer's model. OpenSees / glTF / .rdm / CSV stay
+  // open-core.
+  const bimEnt = useEntitlement("bim_interop_pro");
+  const gatedBimExport = (format: string): void => {
+    if (bimEnt.allowed) {
+      exportBim(format);
+      return;
+    }
+    bimEnt.openUpgrade(project.structure.beams.length);
+  };
+
   // v2.1.1: ⌘K palette export commands ride window events.
   useEffect(() => {
     const onExportRdm = () => exportRdm();
@@ -261,7 +275,13 @@ function ReportPage() {
     const onExportBim = (event: Event) => {
       const format = (event as CustomEvent<string>).detail;
       if (typeof format === "string") {
-        exportBim(format);
+        // IFC4 / SAF are Pro deliverables — route through the gate so the
+        // ⌘K palette path also opens the contextual upgrade drawer.
+        if (format === "ifc4" || format === "saf") {
+          gatedBimExport(format);
+        } else {
+          exportBim(format);
+        }
       }
     };
     window.addEventListener("rdm-export-rdm", onExportRdm);
@@ -482,18 +502,22 @@ function ReportPage() {
               <Trans>Formats BIM & données</Trans>
             </h3>
             <div className="grid grid-cols-3 gap-1.5">
-              {["ifc4", "saf", "opensees", "gltf"].map((format) => (
-                <button
-                  key={format}
-                  type="button"
-                  data-testid={`export-bim-${format}`}
-                  onClick={() => exportBim(format)}
-                  className="flex items-center justify-center gap-1 rounded bg-panel-subtle px-2 py-1.5 font-data text-[11px] text-ink-secondary hover:text-accent"
-                >
-                  <Download size={12} strokeWidth={1.5} aria-hidden />
-                  {format.toUpperCase()}
-                </button>
-              ))}
+              {["ifc4", "saf", "opensees", "gltf"].map((format) => {
+                const gated = format === "ifc4" || format === "saf";
+                return (
+                  <button
+                    key={format}
+                    type="button"
+                    data-testid={`export-bim-${format}`}
+                    onClick={() => (gated ? gatedBimExport(format) : exportBim(format))}
+                    className="flex items-center justify-center gap-1 rounded bg-panel-subtle px-2 py-1.5 font-data text-[11px] text-ink-secondary hover:text-accent"
+                  >
+                    <Download size={12} strokeWidth={1.5} aria-hidden />
+                    {format.toUpperCase()}
+                    {gated ? <ProBadge feature="bim_interop_pro" /> : null}
+                  </button>
+                );
+              })}
               <button
                 type="button"
                 data-testid="export-rdm"

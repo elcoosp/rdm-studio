@@ -5,16 +5,13 @@ sidebar:
   order: 1
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import DocMedia from "../../../components/DocMedia.astro";
 
 The studio ships a real 3D CAD surface, not a form-driven model builder. This guide
 covers the drawing tools, the magnetic snap system, the import pipeline and the
 custom-section editor.
 
-<DocMedia
-  id="cad-modeling-snap"
-  type="screenshot"
-/>
+<DocMedia id="cad-modeling-snap" type="screenshot" />
 
 ## Drawing and editing tools
 
@@ -25,14 +22,14 @@ right-click → `Fusionner les nœuds`). Every action runs through the undo stac
 (`⌘Z`), including the destructive ones like `Tout supprimer`, which uses a
 hold-to-confirm button instead of a fragile single click.
 
-| Tool | Action | Shortcut / entry |
-| --- | --- | --- |
-| Beam | Draw a member between two snapped points | `B` or toolbar |
-| Duplicate | Copy the selection with an offset | `Ctrl+D` |
-| Subdivide | Split a beam into n segments | right-click → Subdiviser |
-| Fuse nodes | Merge coincident nodes (tolerance 1 mm) | drag or right-click |
-| Articulate | Insert an internal hinge on a beam end | right-click → Articuler N1/N2 |
-| Encastre | Fix all 6 DOF of a node | right-click → Encastrer le nœud |
+| Tool       | Action                                   | Shortcut / entry                |
+| ---------- | ---------------------------------------- | ------------------------------- |
+| Beam       | Draw a member between two snapped points | `B` or toolbar                  |
+| Duplicate  | Copy the selection with an offset        | `Ctrl+D`                        |
+| Subdivide  | Split a beam into n segments             | right-click → Subdiviser        |
+| Fuse nodes | Merge coincident nodes (tolerance 1 mm)  | drag or right-click             |
+| Articulate | Insert an internal hinge on a beam end   | right-click → Articuler N1/N2   |
+| Encastre   | Fix all 6 DOF of a node                  | right-click → Encastrer le nœud |
 
 ## Magnetic snap and cursor reticles
 

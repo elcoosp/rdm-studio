@@ -1,4 +1,4 @@
-//! Element kernel contracts for the RDM Studio shell library (M15.03).
+//! Element kernel contracts for the studio shell library (M15.03).
 //!
 //! Every element in [`crate`] implements [`ElementKernel`] as a set of pure
 //! functions over fixed-size arrays: no `Vec`, no `Box`, no heap allocation

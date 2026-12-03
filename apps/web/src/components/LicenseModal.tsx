@@ -2,38 +2,31 @@ import { useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
-import { CheckCircle2, KeyRound } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { Input } from "@rdm-studio/ui/primitives";
 import { StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { useLicenseStore } from "@/state/licenseStore";
+import { useEntitlement } from "@/entitlements";
 import { trackProductEvent } from "@/lib/productTelemetry";
 export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactElement {
-  const tier = useLicenseStore((s) => s.tier);
   const claims = useLicenseStore((s) => s.claims);
-  const activateKey = useLicenseStore((s) => s.activateKey);
   const resetToFree = useLicenseStore((s) => s.resetToFree);
   const firmName = useLicenseStore((s) => s.firmName);
   const engineerName = useLicenseStore((s) => s.engineerName);
   const checkerName = useLicenseStore((s) => s.checkerName);
   const firmLogoDataUrl = useLicenseStore((s) => s.firmLogoDataUrl);
-  const [keyInput, setKeyInput] = useState("");
+  // custom_firm_branding is the entitlement that gates the cartouche editor;
+  // the EntitlementDrawer (the contextual upgrade/activation surface) is the
+  // sole licence-activation path now — the legacy RDM-PRO| activation input
+  // was removed (consolidated into EntitlementDrawer).
+  const branding = useEntitlement("custom_firm_branding");
+  const canBrand = branding.allowed;
   const [firm, setFirm] = useState(firmName);
   const [engineer, setEngineer] = useState(engineerName);
   const [checker, setChecker] = useState(checkerName);
   const [logoUrl, setLogoUrl] = useState<string | null>(firmLogoDataUrl);
-  const isPro = tier === "pro";
-  const handleActivate = async () => {
-    const res = await activateKey(keyInput);
-    if (!res.ok) {
-      toast.error(t`Clé de licence invalide`, { description: res.error ?? "invalid-signature" });
-      return;
-    }
-    setKeyInput("");
-    toast.success(t`Licence Pro Branding activée`);
-    void trackProductEvent("firm_branding_saved");
-  };
   const handleLogoFile = (file: File | undefined) => {
-    if (!file || !isPro) return;
+    if (!file || !canBrand) return;
     if (file.size > 512 * 1024) {
       toast.error(t`Logo trop volumineux (max 512 Ko)`);
       return;
@@ -45,8 +38,8 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
     reader.readAsDataURL(file);
   };
   const saveBranding = () => {
-    if (!isPro) {
-      toast.error(t`Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche`);
+    if (!canBrand) {
+      branding.openUpgrade();
       return;
     }
     useLicenseStore.setState({
@@ -65,7 +58,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
       open
       onOpenChange={(next) => (next ? undefined : onClose())}
       title={t`Édition & branding`}
-      subtitle={t`Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane.`}
+      subtitle={t`Le moteur de calcul est 100 % gratuit et open source. Le plan Pro déverrouille le cartouche bureau d’études sans filigrane.`}
       size="md"
       testId="license-modal"
     >
@@ -104,35 +97,16 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
       <div className="mt-3 border-t border-hairline pt-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-[13px] font-semibold text-ink-primary">
-            <Trans>Branding du bureau d’études — 29 €/mois</Trans>
+            <Trans>Branding du bureau d’études — Pro</Trans>
           </h3>
-          <StatusBadge tone={isPro ? "pass" : "neutral"} mono>
-            {isPro ? t`Pro actif` : t`Filigrane actif`}
+          <StatusBadge tone={canBrand ? "pass" : "neutral"} mono>
+            {canBrand ? t`Pro actif` : t`Filigrane actif`}
           </StatusBadge>
         </div>
-        {!isPro ? (
-          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-            <Input
-              value={keyInput}
-              onChange={(e) => setKeyInput(e.target.value)}
-              placeholder="RDM-PRO|email@bet.fr|cus_...|sub_...|..."
-              data-testid="license-key-input"
-              className="font-data h-8 flex-1 text-[12px]"
-            />
-            <button
-              type="button"
-              onClick={() => void handleActivate()}
-              data-testid="license-activate-btn"
-              className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-accent px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-accent-hover"
-            >
-              <KeyRound size={13} />
-              <Trans>Activer la clé</Trans>
-            </button>
-          </div>
-        ) : (
+        {canBrand ? (
           <div className="mt-2 flex items-center justify-between rounded border border-hairline bg-canvas px-2.5 py-1.5 text-[11px] text-ink-secondary">
             <span className="font-data truncate">
-              {claims?.email ?? "Pro"} · exp.{" "}
+              {claims?.firmName ? claims.firmName : "Pro"} · exp.{" "}
               {claims ? new Date(claims.expiresAt * 1000).toISOString().slice(0, 10) : "—"}
             </span>
             <button
@@ -143,6 +117,10 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
               <Trans>Désactiver</Trans>
             </button>
           </div>
+        ) : (
+          <p className="mt-2 text-[12px] text-ink-secondary">
+            {t`Activez une licence Pro (RDM-LIC2) pour personnaliser le cartouche. La clé se colle dans le tiroir « Déverrouiller ce livrable ».`}
+          </p>
         )}
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           {(
@@ -156,7 +134,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
               {label}
               <Input
                 value={value}
-                disabled={!isPro}
+                disabled={!canBrand}
                 onChange={(e) => setter(e.target.value)}
                 placeholder={fallback}
                 className="h-8 text-[13px]"
@@ -176,7 +154,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
           <label
             className={
               "rounded-sm border border-hairline bg-panel-subtle px-2.5 py-1 text-[12px] font-medium " +
-              (isPro
+              (canBrand
                 ? "cursor-pointer text-ink-primary hover:bg-accent-tint"
                 : "cursor-not-allowed opacity-50")
             }
@@ -184,14 +162,14 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
             <Trans>Importer le logo (PNG / SVG)</Trans>
             <input
               type="file"
-              disabled={!isPro}
+              disabled={!canBrand}
               accept="image/png,image/jpeg,image/svg+xml,image/webp"
               data-testid="license-firm-logo-input"
               className="hidden"
               onChange={(e) => handleLogoFile(e.target.files?.[0])}
             />
           </label>
-          {logoUrl && isPro ? (
+          {logoUrl && canBrand ? (
             <button
               type="button"
               onClick={() => setLogoUrl(null)}
@@ -203,7 +181,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
         </div>
         <button
           type="button"
-          disabled={!isPro}
+          disabled={!canBrand}
           onClick={saveBranding}
           className="mt-2 rounded-sm border border-accent px-3 py-1.5 text-[13px] font-semibold text-accent hover:bg-accent-tint disabled:cursor-not-allowed disabled:opacity-50"
         >

@@ -1,0 +1,8 @@
+[profile.default]
+default-filter = "not (binary(memory_budgets) | test(at_2000_dof) | test(3888_dof) | test(medium_lattice) | test(cantilever_deep_beam) | test(welded_i_section_j) | test(synthesis_accepts_twenty_seeds))"
+
+[profile.heavy]
+default-filter = "binary(memory_budgets) | test(at_2000_dof) | test(3888_dof) | test(medium_lattice) | test(cantilever_deep_beam) | test(welded_i_section_j) | test(synthesis_accepts_twenty_seeds)"
+
+[profile.ci]
+default-filter = "all()"

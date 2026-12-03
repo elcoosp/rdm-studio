@@ -57,7 +57,7 @@ pub fn torsional_shear_stress(
         }
         _ => {
             let tw = props.tw.ok_or_else(missing_dims)?;
-            let t_max = tw.max(props.tf.unwrap_or(tw));
+            let t_max = if let Some(tf) = props.tf { tw.max(tf) } else { tw };
             if props.it <= 0.0 || t_max <= 0.0 {
                 return Err(missing_dims());
             }

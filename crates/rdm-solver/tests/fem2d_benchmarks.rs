@@ -68,6 +68,7 @@ fn navier_ss_square(
     (w_sum, m_center.abs())
 }
 
+// oracle: Bathe, Finite Element Procedures (2014) — 2D plane-stress membrane / plate convergence benchmarks
 #[test]
 fn cantilever_deep_beam_tip_shear_matches_timoshenko() {
     // L/h = 5 deep beam, unit-thickness strip, tip shear V.
@@ -118,6 +119,7 @@ fn cantilever_deep_beam_tip_shear_matches_timoshenko() {
     assert!(error < 0.02, "tip deflection error {error:.2} exceeds 2 %");
 }
 
+// oracle: Bathe, Finite Element Procedures (2014) — 2D plane-stress membrane / plate convergence benchmarks
 #[test]
 fn plate_with_hole_kirsch_concentration() {
     // 2 m × 2 m plate, R = 0.1 m (2R/W = 0.1) under uniaxial tension σ0.
@@ -165,6 +167,7 @@ fn plate_with_hole_kirsch_concentration() {
     );
 }
 
+// oracle: Bathe, Finite Element Procedures (2014) — 2D plane-stress membrane / plate convergence benchmarks
 #[test]
 fn simply_supported_square_plate_matches_navier() {
     let a = 2.0_f64;
@@ -212,6 +215,7 @@ fn simply_supported_square_plate_matches_navier() {
     assert!(m_err < 0.02, "SS m error {m_err:.2} exceeds 2 %");
 }
 
+// oracle: Bathe, Finite Element Procedures (2014) — 2D plane-stress membrane / plate convergence benchmarks
 #[test]
 fn clamped_square_plate_matches_published_coefficients() {
     let a = 2.0_f64;
@@ -262,6 +266,7 @@ fn clamped_square_plate_matches_published_coefficients() {
     assert!(m_err < 0.02, "clamped m error {m_err:.2} exceeds 2 %");
 }
 
+// oracle: Bathe, Finite Element Procedures (2014) — 2D plane-stress membrane / plate convergence benchmarks
 #[test]
 fn plane_strain_matches_plane_stress_up_to_conversion() {
     // Same geometry in plane strain: the in-plane stiffness scales with
@@ -299,6 +304,7 @@ fn plane_strain_matches_plane_stress_up_to_conversion() {
     assert_relative_eq!(ratio, expected, epsilon = 0.02);
 }
 
+// oracle: Bathe, Finite Element Procedures (2014) — 2D plane-stress membrane / plate convergence benchmarks
 #[test]
 fn lst_beats_cst_on_the_same_mesh() {
     // The quadratic LST element converges to the Timoshenko deflection

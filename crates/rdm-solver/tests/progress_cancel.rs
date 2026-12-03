@@ -163,6 +163,7 @@ const LATENCY_BUDGET: Duration = Duration::from_millis(100);
 /// Pushover: the cancel fires from the progress callback after 2 reports;
 /// the analysis must abort with `Cancelled` within the 100 ms budget and
 /// the sink must have observed increasing `(done, total)` pairs.
+// oracle: cooperative-cancellation invariant (internal contract, no external fixture)
 #[test]
 fn pushover_cancel_latency_under_100ms_and_reports_progress() {
     let structure = portal();
@@ -183,6 +184,7 @@ fn pushover_cancel_latency_under_100ms_and_reports_progress() {
 
 /// The counting sink observes monotone progress `(done, total)` during an
 /// UNcancelled pushover run to completion.
+// oracle: cooperative-cancellation invariant (internal contract, no external fixture)
 #[test]
 fn pushover_reports_monotone_progress_to_completion() {
     let structure = portal();
@@ -202,6 +204,7 @@ fn pushover_reports_monotone_progress_to_completion() {
 
 /// A pre-cancelled token aborts the pushover immediately (before the
 /// first solve) — the strongest latency case.
+// oracle: cooperative-cancellation invariant (internal contract, no external fixture)
 #[test]
 fn pushover_precancelled_token_aborts_before_first_solve() {
     let structure = portal();
@@ -220,6 +223,7 @@ fn pushover_precancelled_token_aborts_before_first_solve() {
 }
 
 /// Modal: the cancel token is polled before every extracted mode.
+// oracle: cooperative-cancellation invariant (internal contract, no external fixture)
 #[test]
 fn modal_cancel_aborts_between_modes_within_budget() {
     let structure = beam();
@@ -237,6 +241,7 @@ fn modal_cancel_aborts_between_modes_within_budget() {
 }
 
 /// Modal progress: the plain run reports one `(done, total)` pair per mode.
+// oracle: cooperative-cancellation invariant (internal contract, no external fixture)
 #[test]
 fn modal_reports_one_pair_per_mode() {
     let structure = beam();
@@ -253,6 +258,7 @@ fn modal_reports_one_pair_per_mode() {
 }
 
 /// Buckling: the cancel token is polled before every mode extraction.
+// oracle: cooperative-cancellation invariant (internal contract, no external fixture)
 #[test]
 fn buckling_cancel_aborts_between_modes_within_budget() {
     let structure = portal();
@@ -268,6 +274,7 @@ fn buckling_cancel_aborts_between_modes_within_budget() {
 
 /// Static solve: the behavior-iteration loop polls between passes; a
 /// pre-cancelled token aborts with `Cancelled` in milliseconds.
+// oracle: cooperative-cancellation invariant (internal contract, no external fixture)
 #[test]
 fn static_solve_precancelled_aborts_between_passes() {
     let structure = portal();
@@ -285,6 +292,7 @@ fn static_solve_precancelled_aborts_between_passes() {
 /// The plain entry points (`pushover_analysis`, `modal_analysis`,
 /// `buckling_analysis`, `solve_model`) keep their exact pre-M18.05
 /// semantics through the NullProgress/NoCancel defaults.
+// oracle: cooperative-cancellation invariant (internal contract, no external fixture)
 #[test]
 fn plain_entry_points_unchanged_by_the_progress_seam() {
     let structure = beam();

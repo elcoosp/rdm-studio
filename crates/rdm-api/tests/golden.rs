@@ -20,6 +20,7 @@ fn load_golden_snapshot(name: &str) -> serde_json::Value {
         .unwrap_or_else(|e| panic!("invalid JSON in golden snapshot {path}: {e}"))
 }
 
+// oracle: G11 native-vs-WASM golden parity invariant (1e-9, internal contract, no external fixture)
 #[test]
 fn every_golden_endpoint_serializes_stable_json() {
     for case in golden_cases() {
@@ -82,6 +83,7 @@ fn assert_close_json_tol(
 /// M18.03 JSON adapters: the `_json` string adapters produce canonical
 /// JSON that matches the typed values to 1e-12 (the last-ULP print jitter
 /// of the multi-threaded faer path stays far below every tolerance).
+// oracle: G11 native-vs-WASM golden parity invariant (1e-9, internal contract, no external fixture)
 #[test]
 fn json_adapters_round_trip_through_typed_values() {
     let beam = rdm_api::golden::beam_project();
@@ -94,6 +96,7 @@ fn json_adapters_round_trip_through_typed_values() {
 
 /// The canonicalizer pins the G11 float contract: 10 significant digits,
 /// identity for zeros/non-finites.
+// oracle: G11 native-vs-WASM golden parity invariant (1e-9, internal contract, no external fixture)
 #[test]
 fn canonicalizer_rounds_to_ten_significant_digits() {
     let x = 438.490_625_440_000_03;

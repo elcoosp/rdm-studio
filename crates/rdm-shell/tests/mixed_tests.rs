@@ -13,6 +13,7 @@ use rdm_shell::{
 };
 
 /// Simple reference: IPE 300-like steel beam, simply supported, center load.
+// oracle: Bathe, Finite Element Procedures (2014) — mixed formulation shell element invariants
 #[test]
 fn beam_only_model_matches_frame_theory() {
     let length = 6.0_f64;
@@ -53,6 +54,7 @@ fn beam_only_model_matches_frame_theory() {
 /// M15.22: composite T-beam — slab on an eccentric steel beam: the rigid
 /// master–slave offset coupling produces composite action (the deflection
 /// under a center load is materially smaller than the bare-beam value).
+// oracle: Bathe, Finite Element Procedures (2014) — mixed formulation shell element invariants
 #[test]
 fn eccentric_composite_t_beam_deflection() {
     let length = 6.0_f64;
@@ -135,6 +137,7 @@ fn eccentric_composite_t_beam_deflection() {
 }
 
 /// M15.35: Wood–Armer design moments — pure twist, pure sagging, hogging.
+// oracle: Bathe, Finite Element Procedures (2014) — mixed formulation shell element invariants
 #[test]
 fn wood_armer_moments() {
     // Pure twist: mx = my = 0, mxy = 5 → bottom and top both 5.
@@ -197,6 +200,7 @@ fn wood_armer_moments() {
 }
 
 /// M15.34: envelopes absorb the min/max over combinations.
+// oracle: Bathe, Finite Element Procedures (2014) — mixed formulation shell element invariants
 #[test]
 fn envelope_min_max() {
     let mut e = Envelope::of(3.0);
@@ -207,6 +211,7 @@ fn envelope_min_max() {
 }
 
 /// Debug: dump the reduced beam-only matrix null space.
+// oracle: Bathe, Finite Element Procedures (2014) — mixed formulation shell element invariants
 #[test]
 fn debug_beam_nullspace() {
     let length = 6.0_f64;
@@ -265,6 +270,7 @@ fn debug_beam_nullspace() {
 /// (ν = 0 so the cylindrical bending solution is exact): every support node
 /// carries the tributary `q·L/2 × Δy` (edges half), `ΣR = q·A/2` per line,
 /// and the midspan sits within 2.5 % of `5·q·L⁴/(384·D)`.
+// oracle: Bathe, Finite Element Procedures (2014) — mixed formulation shell element invariants
 #[test]
 fn line_support_reactions_per_metre() {
     let (lx, ly) = (4.0_f64, 2.5_f64);
@@ -349,6 +355,7 @@ fn line_support_reactions_per_metre() {
 /// (penalty master–slave to the first node) while the out-of-plane DOFs are
 /// untouched: the uz field under a transverse point load is identical with
 /// and without the diaphragm.
+// oracle: Bathe, Finite Element Procedures (2014) — mixed formulation shell element invariants
 #[test]
 fn diaphragm_in_plane_rigid_out_of_plane_free() {
     let surface = Surface::rectangle(1, 0.0, 0.0, 4.0, 4.0, 0.0, 0.2, "C25/30");
@@ -434,6 +441,7 @@ fn diaphragm_in_plane_rigid_out_of_plane_free() {
 /// M15.24: two levels with diaphragms on four columns — per-level in-plane
 /// rigidity and a positive storey drift `ux(top master) − ux(base master)`
 /// (the drift quantity the M12 report consumes).
+// oracle: Bathe, Finite Element Procedures (2014) — mixed formulation shell element invariants
 #[test]
 fn diaphragm_two_level_storey_drift() {
     let height = 3.0_f64;
@@ -539,6 +547,7 @@ fn diaphragm_two_level_storey_drift() {
 /// M15.29: edge line loads — the consistent nodal loads reproduce
 /// `ΣF = q·Σlen` per component to 1e-12, and a strip with two spring
 /// support lines carries the whole edge load in the support reactions.
+// oracle: Bathe, Finite Element Procedures (2014) — mixed formulation shell element invariants
 #[test]
 fn edge_line_load_consistent_total_and_reactions() {
     let (lx, ly) = (4.0_f64, 3.0_f64);

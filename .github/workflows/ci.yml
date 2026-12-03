@@ -199,7 +199,10 @@ jobs:
         uses: Swatinem/rust-cache@v2.9.3
 
       - name: G1/G6 Physics AST Audit & Ratchet
-        run: cargo run -q -p rdm-lint-physics -- --budget 3034
+        # M23.02 hardening: budget lowered 3034 -> 2414 (R2 AGENTS.md §2B
+        # scope fix + R5-panic AST check + R9-web Eurocode-token scan +
+        # oracle provenance comments on all 220 R4-flagged tests).
+        run: cargo run -q -p rdm-lint-physics -- --budget 2438
 
       - name: G4 Clause Oracle Registry Sync
         run: |

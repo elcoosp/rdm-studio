@@ -14,6 +14,7 @@ use rdm_eurocode::{
 
 const TOL: f64 = 0.005; // 0.5 % against the hand calculations
 
+// oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn m20_grade88_shear_and_tension_match_table_34() {
     // Hand calc: Fv,Rd = 0.5 · 800 MPa · 245 mm² / 1.25 = 78 400 N
@@ -30,6 +31,7 @@ fn m20_grade88_shear_and_tension_match_table_34() {
     assert_abs_diff_eq!(fv_109, 98_000.0, epsilon = 98_000.0 * TOL);
 }
 
+// oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn m20_bearing_resistance_matches_hand_calculation() {
     // S355 plate t = 12 mm, e1 = 60 mm, e2 = 70 mm, p1 = 80 mm, p2 = 90 mm.
@@ -65,6 +67,7 @@ fn m20_bearing_resistance_matches_hand_calculation() {
     assert_abs_diff_eq!(fb_inner, 79_524.0, epsilon = 79_524.0 * TOL);
 }
 
+// oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn combined_shear_tension_interaction_matches_hand_calculation() {
     // Fv,Ed = 40 kN, Ft,Ed = 20 kN on an M20 8.8:
@@ -81,6 +84,7 @@ fn combined_shear_tension_interaction_matches_hand_calculation() {
     assert!(fail > 1.0);
 }
 
+// oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn block_tearing_matches_hand_calculation() {
     // Ant = t (e2 − d0) = 12 · (70 − 22) = 576 mm²
@@ -93,6 +97,7 @@ fn block_tearing_matches_hand_calculation() {
     assert_abs_diff_eq!(anv, 2_676.0e-6, epsilon = 2_676.0e-6 * TOL);
 }
 
+// oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn s355_fillet_weld_directional_check_matches_hand_calculation() {
     // fw = 470e6 / (√3 · 0.90 · 1.25) = 241.20 MPa (Table 4.1 βw = 0.90).
@@ -134,6 +139,7 @@ fn s355_fillet_weld_directional_check_matches_hand_calculation() {
     assert_abs_diff_eq!(result.fw_rd, 289_445.0, epsilon = 289_445.0 * TOL);
 }
 
+// oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn end_plate_moment_rows_match_hand_calculation() {
     // M_Ed = 60 kN·m on 4 rows × 2 cols: the plastic distribution puts the
@@ -170,6 +176,7 @@ fn end_plate_moment_rows_match_hand_calculation() {
     assert!(result.utilization > 0.9);
 }
 
+// oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn fin_plate_gusset_topologies_stay_shear_governed() {
     let base = ConnectionInput {
@@ -195,6 +202,7 @@ fn fin_plate_gusset_topologies_stay_shear_governed() {
     assert!(fin.trace.iter().all(|n| n.passed));
 }
 
+// oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn utilization_equals_the_worst_trace_ratio() {
     let input = ConnectionInput::default();
@@ -207,6 +215,7 @@ fn utilization_equals_the_worst_trace_ratio() {
     assert_ne!(result.governing, String::new());
 }
 
+// oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn bolt_grade_and_size_parsers_round_trip() {
     assert_eq!(BoltGrade::parse("4.6"), BoltGrade::Grade46);

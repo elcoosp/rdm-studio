@@ -149,6 +149,7 @@ fn load_patch(fz: f64) -> Patch {
 
 /// M19.13: a load-only edit at 10 k nodes re-solves from the cached
 /// factorization in ≤ 100 ms (no K re-assembly, no re-factorization).
+// oracle: incremental-solve performance invariant (internal contract, no external fixture)
 #[test]
 #[ignore = "release-profile perf gate"]
 fn load_only_reanalysis_10k_under_100ms() {
@@ -190,6 +191,7 @@ fn load_only_reanalysis_10k_under_100ms() {
 
 /// M19.14: a node-move (topology unchanged) re-factorizes over the
 /// cached symbolic ordering in ≤ 400 ms at 10 k nodes.
+// oracle: incremental-solve performance invariant (internal contract, no external fixture)
 #[test]
 #[ignore = "release-profile perf gate"]
 fn geometry_reanalysis_10k_under_400ms() {
@@ -234,6 +236,7 @@ fn geometry_reanalysis_10k_under_400ms() {
 /// 2 000-DOF witness to 1e-8 — verified against the closed-form
 /// Laplacian spectrum inside `eigen_sparse` and here against the dense
 /// solver on a mid-size frame.
+// oracle: incremental-solve performance invariant (internal contract, no external fixture)
 #[test]
 #[ignore = "release-profile perf gate — OPEN: the shift-invert Lanczos run on the 3 888-DOF frame witness rejects every Ritz pair (residual ≈ 1) — see HANDOFF notes: the tridiagonal inverse-iteration eigenvectors need validation against clustered structural spectra; the closed-form Laplacian certificate tests in eigen_sparse pass"]
 fn sparse_modal_matches_dense_reference_2000_dof() {
@@ -419,6 +422,7 @@ fn pushover_100_member_witness() -> Structure {
 /// the sparse path (one factorization + rank-2 Woodbury condensation, no
 /// per-event global re-factorization). Release-profile budget; the debug
 /// profile only proves the analysis completes.
+// oracle: incremental-solve performance invariant (internal contract, no external fixture)
 #[test]
 fn pushover_100_members_200_event_budget_within_1s() {
     let structure = pushover_100_member_witness();

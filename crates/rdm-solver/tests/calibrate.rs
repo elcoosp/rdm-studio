@@ -3,6 +3,7 @@
 
 use rdm_model::{Beam, Load, LoadCase, LoadKind, Node, Structure, Support};
 
+// oracle: Bathe, Finite Element Procedures (2014) — element stiffness calibration against analytical solutions
 #[test]
 fn clamped_udl_reactions_and_deflection() {
     let mut s = Structure::default();

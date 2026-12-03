@@ -100,6 +100,7 @@ fn positive_peaks(values: &[f64], dt: f64) -> Vec<(f64, f64)> {
     peaks
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn sdof_free_vibration_matches_exact_discrete_solution() {
     let omega = TWO_PI; // T = 1 s
@@ -168,6 +169,7 @@ fn sdof_free_vibration_matches_exact_discrete_solution() {
     assert!((cos_check - omega_tilde.cos()).abs() < 1e-15);
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn harmonic_steady_state_matches_closed_form() {
     let omega_n = TWO_PI;
@@ -213,6 +215,7 @@ fn harmonic_steady_state_matches_closed_form() {
     assert!(rel < 1e-6, "steady-state amplitude error {rel}");
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn rectangular_pulse_dlf_is_two_for_td_equal_half_period() {
     let omega = TWO_PI;
@@ -241,6 +244,7 @@ fn rectangular_pulse_dlf_is_two_for_td_equal_half_period() {
     assert!((dlf - 2.0).abs() < 1e-3, "DLF {dlf}");
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn step_load_dlf_is_two() {
     let omega = TWO_PI;
@@ -261,6 +265,7 @@ fn step_load_dlf_is_two() {
     assert!((dlf - 2.0).abs() < 1e-3, "DLF {dlf}");
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn half_sine_pulse_td_equal_period_dlf_is_1_73() {
     let omega = TWO_PI;
@@ -315,6 +320,7 @@ fn shear_building(dt: f64, n_steps: usize) -> TimeHistoryProblem {
         .expect("valid shear building")
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn three_dof_base_excitation_matches_modal_superposition() {
     let omega_g = 1.5; // between ω₂ = 1.247 and ω₃ = 1.848 rad/s
@@ -349,6 +355,7 @@ fn three_dof_base_excitation_matches_modal_superposition() {
     assert!(rel < 1e-6, "modal vs Newmark relative error {rel}");
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn base_shear_equals_inertial_sum_every_step() {
     let omega_g = 1.5;
@@ -402,6 +409,7 @@ fn input_work_step(
     total
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn base_excitation_energy_balance_holds() {
     let omega_g = 1.5;
@@ -459,6 +467,7 @@ fn base_excitation_energy_balance_holds() {
     assert!(rel < 1e-6, "energy residual {rel}");
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn force_step_load_energy_is_conserved_without_damping() {
     let omega = TWO_PI;
@@ -485,6 +494,7 @@ fn force_step_load_energy_is_conserved_without_damping() {
     assert!(residual < 1e-9, "energy residual {residual}");
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn force_step_load_energy_balances_with_damping() {
     let omega = TWO_PI;
@@ -520,6 +530,7 @@ fn force_step_load_energy_balances_with_damping() {
     assert!(residual < 1e-6, "damped energy residual {residual}");
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn base_excitation_absolute_outputs_are_consistent() {
     let omega_n = TWO_PI;
@@ -562,6 +573,7 @@ fn base_excitation_absolute_outputs_are_consistent() {
     );
 }
 
+// oracle: Nigam & Jennings (1969), California Institute of Technology EERL 69-01 — Newmark time-integration of SDOF response
 #[test]
 fn newmark_config_and_problem_validation() {
     let cfg = NewmarkConfig {

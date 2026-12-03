@@ -3,6 +3,7 @@
 
 use rdm_solver::run_validation_suite;
 
+// oracle: NAFEMS Benchmark Test LE1-LE11 — linear elastic FEM verification problems
 #[test]
 fn validation_suite_has_at_least_40_benchmarks() {
     let results = run_validation_suite();
@@ -16,6 +17,7 @@ fn validation_suite_has_at_least_40_benchmarks() {
     assert_eq!(ids.len(), results.len(), "duplicate benchmark ids");
 }
 
+// oracle: NAFEMS Benchmark Test LE1-LE11 — linear elastic FEM verification problems
 #[test]
 fn validation_suite_passes_completely() {
     let failures: Vec<String> = run_validation_suite()

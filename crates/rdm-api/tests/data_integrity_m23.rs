@@ -84,6 +84,7 @@ proptest! {
     }
 
     /// Migration is the identity on a current v3 payload.
+    // oracle: M23.11 data-integrity invariants — .rdmx round-trip & IFC import/export topology (internal contract, no external fixture)
     #[test]
     fn migration_is_identity_for_v3_payloads(
         x in -10.0f64..10.0,
@@ -102,6 +103,7 @@ proptest! {
     }
 }
 
+// oracle: M23.11 data-integrity invariants — .rdmx round-trip & IFC import/export topology (internal contract, no external fixture)
 #[test]
 fn ifc4_export_import_preserves_topology() {
     let project = ProjectFile::new("ifc4", sample_structure([4.0, 0.0, 3.0]));

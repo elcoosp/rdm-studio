@@ -587,7 +587,6 @@ export type EngineFn =
   | "auto_buckling_lengths_json"
   | "pushover_analysis_json"
   | "export_bim"
-  | "family_tree_json"
   | "multi_material_check_json"
   | "moving_loads_envelope_json"
   | "migrate_project_json"
@@ -600,6 +599,8 @@ export type EngineFn =
   | "storey_drift_json"
   | "import_bim"
   | "solve_fem2d_json"
+  // M22.34: charpente family-tree (poteaux/traverses/pannes/contreventements).
+  | "family_tree_json"
   // M16.15 / M16.33: dynamics record utilities + footing design facade.
   | "design_footing"
   | "dyn_import_record"
@@ -1577,11 +1578,6 @@ class FeaClient {
     });
   }
 
-  /** M22: builds the hall structural family tree from the active project and groups. */
-  familyTree(project: unknown, groups: unknown): Promise<unknown> {
-    return this.engineCall("family_tree_json", project, groups);
-  }
-
   /**
    * M11.1: exact analytical preview of a composite cross-section — the
    * studio canvas telemetry runs through the same engine the solver uses.
@@ -1743,6 +1739,11 @@ class FeaClient {
   /** M22.35: complete industrial hall template skeleton. */
   async hallTemplate(span: number, height: number, bay: number, nBays: number): Promise<unknown> {
     return this.engineCall("hall_template_json", span, height, bay, nBays);
+  }
+
+  /** M22.34: charpente family-tree (poteaux/traverses/pannes/contreventements). */
+  async familyTree(project: unknown, groups: unknown): Promise<unknown> {
+    return this.engineCall("family_tree_json", project, groups);
   }
 
   /** M22.29: purlin selection from the manufacturer pack. */

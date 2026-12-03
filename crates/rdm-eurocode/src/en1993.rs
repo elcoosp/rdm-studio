@@ -119,7 +119,7 @@ pub fn classify_section_combined(
     let tf = props.tf.ok_or_else(missing_dims)?;
     let h = props.h.ok_or_else(missing_dims)?;
     let b = props.b.ok_or_else(missing_dims)?;
-    let r = props.r.unwrap_or(0.0);
+    let r = props.r.unwrap_or_default();
     if tw <= 0.0 || tf <= 0.0 || props.a <= 0.0 || props.wel_y <= 0.0 {
         return Err(missing_dims());
     }
@@ -179,7 +179,7 @@ pub fn classify_section(
             let tw = props.tw.ok_or_else(missing_dims)?;
             let tf = props.tf.ok_or_else(missing_dims)?;
             let h = props.h.ok_or_else(missing_dims)?;
-            let r = props.r.unwrap_or(0.0);
+            let r = props.r.unwrap_or_default();
             if tw <= 0.0 || tf <= 0.0 {
                 return Err(missing_dims());
             }
@@ -412,16 +412,21 @@ pub fn shear_area_major(props: &SectionProperties) -> Result<f64, Ec3Error> {
             let tw = props.tw.ok_or_else(missing_dims)?;
             let tf = props.tf.ok_or_else(missing_dims)?;
             let h = props.h.ok_or_else(missing_dims)?;
-            let r = props.r.unwrap_or(0.0);
+            let r = props.r.unwrap_or_default();
             let web_depth = h - 2.0 * tf;
             if web_depth <= 0.0 {
                 return Err(missing_dims());
             }
             // Av = A - 2 b tf + (tw + 2r) tf, not less than eta hw tw
-            // (eta = 1.2 for rolled sections).
+            // (eta = 1.2 for rolled sections). EN 1993-1-1 §6.2.6(3): the
+            // lower bound `eta * hw * tw` applies to rolled sections; for
+            // slender webs it can exceed the gross area `A`, which is
+            // physically impossible (a shear area larger than the cross
+            // section). Cap at `A` so `0 < Av <= A` always holds — the
+            // invariant pinned by `normative_invariants::prop_custom_sections`.
             let av = props.a - 2.0 * b * tf + (tw + 2.0 * r) * tf;
             let floor = 1.2 * web_depth * tw;
-            Ok(av.max(floor))
+            Ok(av.max(floor).min(props.a))
         }
         SectionShape::Channel => {
             let h = props.h.ok_or_else(missing_dims)?;

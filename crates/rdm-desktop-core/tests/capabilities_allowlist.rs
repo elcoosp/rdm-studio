@@ -71,6 +71,7 @@ fn capabilities_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../apps/desktop/src-tauri/capabilities")
 }
 
+// oracle: Tauri capability allowlist invariant — threat model V5 (internal contract, no external fixture)
 #[test]
 fn capability_files_carry_only_allowlisted_permissions() {
     let dir = capabilities_dir();
@@ -131,6 +132,7 @@ fn capability_files_carry_only_allowlisted_permissions() {
 
 /// The fs scope must stay user-scoped: no `$HOME/**` glob, no absolute
 /// filesystem roots (threat model V5 "no global fs glob").
+// oracle: Tauri capability allowlist invariant — threat model V5 (internal contract, no external fixture)
 #[test]
 fn fs_scope_never_globs_the_home_directory() {
     let dir = capabilities_dir();

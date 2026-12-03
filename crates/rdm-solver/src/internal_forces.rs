@@ -113,7 +113,7 @@ pub fn member_stations(spans: &SpanLoads) -> Vec<f64> {
     for &(r, _, _) in &spans.points { push_r(r); }
     for &(r, _) in &spans.axial_points { push_r(r); }
     for &(r, _, _, _) in &spans.moment_points { push_r(r); }
-    ratios.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    ratios.sort_by(f64::total_cmp);
     ratios.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
     ratios
 }

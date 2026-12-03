@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 /// ~3.3 k nodes / 20 k DOF smoke grid: proves the lattice builder + the
 /// solve path at scale without paying the (debug-mode) 100 k price in CI.
+// oracle: Bathe, Finite Element Procedures (2014) — large-model sparse-solver displacement sanity bounds
 #[test]
 fn medium_lattice_solves_and_stays_sane() {
     let structure = grid_frame(12, 11, 12);
@@ -38,6 +39,7 @@ fn medium_lattice_solves_and_stays_sane() {
 /// M18.08 witness: 99 792 DOF lattice solved in a fresh probe process.
 /// `#[ignore]`d by default — run it in RELEASE via
 /// `cargo test --release -p rdm-solver --test large_model_native -- --ignored --nocapture`.
+// oracle: Bathe, Finite Element Procedures (2014) — large-model sparse-solver displacement sanity bounds
 #[test]
 #[ignore = "100 k-DOF witness — run in release: cargo test --release -p rdm-solver --test large_model_native -- --ignored"]
 fn static_100k_dof_within_native_budgets() {

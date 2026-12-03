@@ -82,6 +82,7 @@ fn reference_quad() -> [[f64; 3]; 4] {
 /// under a rigid rotation: the rotated element reproduces
 /// `K' = Q · K · Qᵀ` (block-diagonal rotation over 6-DOF nodes) to a
 /// relative error ≤ 1e-10 across 100 random orientations.
+// oracle: Bathe, Finite Element Procedures (2014) — DKMT/DKQ shell stiffness kernel invariants
 #[test]
 fn shell_stiffness_invariant_under_rigid_rotation() {
     let base = reference_quad();
@@ -146,6 +147,7 @@ fn shell_stiffness_invariant_under_rigid_rotation() {
 }
 
 /// M15.02: the triangle shell transform passes the same frame-indifference.
+// oracle: Bathe, Finite Element Procedures (2014) — DKMT/DKQ shell stiffness kernel invariants
 #[test]
 fn triangle_stiffness_invariant_under_rigid_rotation() {
     let base: [[f64; 3]; 3] = [[0.3, 0.1, 0.2], [1.4, 0.2, -0.1], [0.6, 1.1, 0.35]];
@@ -212,6 +214,7 @@ fn zero_mode_count(k: &[[f64; 24]; 24]) -> usize {
 
 /// M15.08: an unsupported single flat shell element has EXACTLY 6
 /// zero-energy rigid-body eigenvalues.
+// oracle: Bathe, Finite Element Procedures (2014) — DKMT/DKQ shell stiffness kernel invariants
 #[test]
 fn free_shell_element_has_exactly_six_zero_energy_modes() {
     let quad = reference_quad();
@@ -276,6 +279,7 @@ proptest! {
     }
 
     /// M15.03: drilling membrane stiffness is symmetric PSD.
+    // oracle: Bathe, Finite Element Procedures (2014) — DKMT/DKQ shell stiffness kernel invariants
     #[test]
     fn membrane_symmetric_psd(
         scale in 0.2_f64..5.0,
@@ -305,6 +309,7 @@ proptest! {
     /// M15.03: the assembled 24×24 shell block is symmetric PSD with
     /// exactly 6 zero eigenvalues for randomized geometry (moderately thick
     /// so bending eigenvalues stay above the zero-mode threshold).
+    // oracle: Bathe, Finite Element Procedures (2014) — DKMT/DKQ shell stiffness kernel invariants
     #[test]
     fn shell24_symmetric_psd_six_zeros(
         skew in -0.4_f64..0.4,
@@ -334,6 +339,7 @@ proptest! {
 
 /// M15.01: the extracted plane kernels keep the fem2d 6×6 / 12×12 blocks
 /// symmetric and PSD.
+// oracle: Bathe, Finite Element Procedures (2014) — DKMT/DKQ shell stiffness kernel invariants
 #[test]
 fn plane_kernels_symmetric_psd() {
     let d = STEEL.plane_stress_matrix();
@@ -378,6 +384,7 @@ fn plane_kernels_symmetric_psd() {
 
 /// M15.01: the DKT kernel block is symmetric PSD with exactly 3 zero
 /// (rigid-body) eigenvalues.
+// oracle: Bathe, Finite Element Procedures (2014) — DKMT/DKQ shell stiffness kernel invariants
 #[test]
 fn dkt_kernel_symmetric_psd_three_zeros() {
     let dkt = DktKernel::new([[0.0, 0.0], [1.0, 0.1], [0.2, 0.9]], STEEL, 0.02).expect("dkt");
@@ -397,6 +404,7 @@ fn dkt_kernel_symmetric_psd_three_zeros() {
 
 /// Mass kernels are symmetric positive semi-definite with the right
 /// translational sum (Σ m = ρ·t·A for the membrane patch).
+// oracle: Bathe, Finite Element Procedures (2014) — DKMT/DKQ shell stiffness kernel invariants
 #[test]
 fn mass_kernels_symmetric_and_consistent() {
     let coords = [[0.0, 0.0], [2.0, 0.0], [2.0, 1.0], [0.0, 1.0]];
@@ -431,6 +439,7 @@ fn mass_kernels_symmetric_and_consistent() {
 
 /// A minimal restrained shell model solves: two-quad cantilever strip
 /// under a tip load bends downward with the clamped edge held.
+// oracle: Bathe, Finite Element Procedures (2014) — DKMT/DKQ shell stiffness kernel invariants
 #[test]
 fn shell_model_solves_cantilever_plate() {
     let mut model = ShellModel::new(vec![

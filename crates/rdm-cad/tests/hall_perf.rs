@@ -47,6 +47,7 @@ fn demand() -> GroupDemand {
     }
 }
 
+// oracle: charpente hall-template geometry parity invariant (internal contract, no external fixture)
 #[test]
 #[ignore = "M22.39 perf witness — run explicitly with --ignored"]
 fn five_hundred_member_hall_full_check_under_two_seconds() {

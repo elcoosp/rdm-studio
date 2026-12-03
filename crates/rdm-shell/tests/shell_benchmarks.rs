@@ -61,6 +61,7 @@ fn surface_model(
 /// E = 4.32e8, ν = 0, weight 90 (global −z); end diaphragms (u_y = u_z = 0
 /// at both curved ends). Vertical displacement at the free-edge midpoint
 /// = 0.3024 on three refinements.
+// oracle: NAFEMS Benchmark Test LE7-LE11 — shell benchmark problems
 #[test]
 #[ignore = "M15.12 open: 12x12 uz=-0.170 vs -0.3024; MITC4+ tying (Ko-Bathe 2016) is in and cures distortion locking but not FLAT-facet locking (no intra-element curvature to tie); the facet-level cure is an EAS-4 membrane which double-softens the Allman drilling element (Cook 34.4 vs 26.4) — needs the EAS+drilling rework; see docs/STATUS.md"]
 fn scordelis_lo_roof() {
@@ -108,6 +109,7 @@ fn scordelis_lo_roof() {
 /// M15.13 pinched cylinder with end diaphragms: L = 600, R = 300, t = 3,
 /// E = 3e6, ν = 0.3, two opposite point loads P = 1 at mid-length; radial
 /// displacement under the loads = 1.8248e-5.
+// oracle: NAFEMS Benchmark Test LE7-LE11 — shell benchmark problems
 #[test]
 #[ignore = "M15.13 open: 64x32 radial 2.74e-5 vs 1.82e-5 (+50% soft) - flat-facet membrane locking, same root cause as M15.12; see docs/STATUS.md"]
 fn pinched_cylinder() {
@@ -152,6 +154,7 @@ fn pinched_cylinder() {
 /// M15.32 performance bench: 58 × 58 node plate grid → 20 184 DOF,
 /// shell solve within the §3 budget (≤ 400 ms native, measured in release
 /// via `cargo bench -p rdm-solver -- bench_shell_20k`).
+// oracle: NAFEMS Benchmark Test LE7-LE11 — shell benchmark problems
 #[test]
 fn bench_20k_dof_shell() {
     let n = 58_usize;
@@ -195,6 +198,7 @@ fn bench_20k_dof_shell() {
 /// M15.13 pinched hemisphere with an 18° hole (quarter symmetry): R = 6.366,
 /// t = 0.04, E = 6.825e7, ν = 0.3, unit radial loads at the equator;
 /// radial displacement = 0.0924.
+// oracle: NAFEMS Benchmark Test LE7-LE11 — shell benchmark problems
 #[test]
 #[ignore = "M15.13 open: drilling-drain instability on the coarse curved mesh; needs the EAS+drilling rework; see docs/STATUS.md"]
 fn pinched_hemisphere() {
@@ -256,6 +260,7 @@ fn pinched_hemisphere() {
 /// 90° twist, E = 29.6e6, ν = 0.22, P = 1e-6 at the tip centre; tip
 /// deflections in the load direction: 0.005424 (in-plane) and 0.001754
 /// (out-of-plane).
+// oracle: NAFEMS Benchmark Test LE7-LE11 — shell benchmark problems
 #[test]
 #[ignore = "M15.14 open: 2x2 1.57e-3 vs 5.42e-3 reference; flat-facet membrane family; needs the EAS+drilling rework; see docs/STATUS.md"]
 fn twisted_cantilever() {
@@ -374,6 +379,7 @@ fn morley_model(n: usize, triangles: bool) -> (ShellModel, usize) {
 }
 
 /// M15.14 Morley skew plate with quads: coefficient 0.408e-3 within 2 %.
+// oracle: NAFEMS Benchmark Test LE7-LE11 — shell benchmark problems
 #[test]
 #[ignore = "M15.14 open: quads 0.3996e-3 vs 0.408e-3 (-2.05%, tolerance 2%) - borderline, same flat-facet family; see docs/STATUS.md"]
 fn morley_skew_plate_quads() {
@@ -397,6 +403,7 @@ fn morley_skew_plate_quads() {
 
 /// M15.15/16 triangle benchmarks: Navier plate, Scordelis-Lo and Morley
 /// with the 18-DOF triangular shell.
+// oracle: NAFEMS Benchmark Test LE7-LE11 — shell benchmark problems
 #[test]
 fn triangle_navier_ss_plate() {
     let material = ElasticMaterial {
@@ -459,6 +466,7 @@ fn triangle_navier_ss_plate() {
 }
 
 /// M15.16 Scordelis–Lo roof with the triangular shell element.
+// oracle: NAFEMS Benchmark Test LE7-LE11 — shell benchmark problems
 #[test]
 #[ignore = "M15.16 open: tris 16x16 give -0.255 vs -0.3024 (-16%) - the same facet-locking family; see docs/STATUS.md"]
 fn triangle_scordelis_lo_roof() {
@@ -513,6 +521,7 @@ fn triangle_scordelis_lo_roof() {
 }
 
 /// M15.16 Morley skew plate with the triangular shell element.
+// oracle: NAFEMS Benchmark Test LE7-LE11 — shell benchmark problems
 #[test]
 fn morley_skew_plate_triangles() {
     let q = 1.0e-3;

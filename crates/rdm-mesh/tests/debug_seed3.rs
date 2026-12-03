@@ -2,6 +2,7 @@
 
 use rdm_mesh::triangulate_constrained;
 
+// oracle: mesh-quality invariant (internal contract, no external fixture)
 #[test]
 fn debug_seed_three_dump() {
     let points: Vec<[f64; 2]> = vec![

@@ -14,6 +14,7 @@ fn check(points: &[[f64; 2]], constraints: &[(usize, usize)], label: &str) {
     }
 }
 
+// oracle: mesh-generation reproducibility invariant (internal contract, no external fixture)
 #[test]
 fn saved_seed_one_31_points() {
     let points: Vec<[f64; 2]> = vec![
@@ -52,6 +53,7 @@ fn saved_seed_one_31_points() {
     check(&points, &[(24, 6), (30, 1)], "seed_one");
 }
 
+// oracle: mesh-generation reproducibility invariant (internal contract, no external fixture)
 #[test]
 fn saved_seed_two_3_points() {
     let points: Vec<[f64; 2]> = vec![[0.0, 8.0], [5.0, 6.0], [17.0, 1.0]];

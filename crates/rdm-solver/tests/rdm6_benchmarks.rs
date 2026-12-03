@@ -78,6 +78,7 @@ fn roller(node_id: u32) -> Support {
 /// `v5 = 157 P L³/(21504 EI) + p L⁴/(2688 EI) = -0.079487 mm`,
 /// `M1z = P L/448 - 13 p L²/168 = 750.52 N·m`,
 /// `F1y = 6716.52 N`, `F2y = 15133.93 N`, `M6z = -613.02 N·m`.
+// oracle: RDM6 official solver reference models — displacement verification (cross-check, no source fixture reuse)
 #[test]
 fn rdm6_01_four_span_continuous_beam() {
     let mut s = Structure::default();
@@ -141,6 +142,7 @@ fn rdm6_01_four_span_continuous_beam() {
 /// 2/3/5; UDL p on 1-2, triangular p→0 on 2-3, P = -24 kN at node 4
 /// (I 120x100x5x6, E = 200 GPa). Closed forms: `v4 = -0.489987 mm`,
 /// `M1z = 1348.97 N·m`, `F5y = 8017.24 N`, `F2y = 30512.07 N`.
+// oracle: RDM6 official solver reference models — displacement verification (cross-check, no source fixture reuse)
 #[test]
 fn rdm6_02_triangular_span_continuous_beam() {
     let mut s = Structure::default();
@@ -215,6 +217,7 @@ fn rdm6_02_triangular_span_continuous_beam() {
 /// shear `V = pL/20`): `v2 = pL⁴/(20 EI) = -0.425730 mm`,
 /// `F1y = 1320.0 N`, `M1z = 208.0 N·m`, `F3y = 2280.0 N`,
 /// `M3z = 272.0 N·m`, and both hinge-end moments vanish.
+// oracle: RDM6 official solver reference models — displacement verification (cross-check, no source fixture reuse)
 #[test]
 fn rdm6_03_internal_hinge_double_triangular() {
     let mut s = Structure::default();
@@ -304,6 +307,7 @@ fn rdm6_03_internal_hinge_double_triangular() {
 /// 2.4 m (p = -10 kN/m), IPE 100 (catalog), E = 200 GPa. Closed forms:
 /// `v2 = 3 p L⁴ / (2 (k L³ + 24 EI)) = -1.1428 mm`,
 /// `F2y = -k v2 = 12.571 kN`, `θ2z = p L³/(240 EI) = -0.012061°`.
+// oracle: RDM6 official solver reference models — displacement verification (cross-check, no source fixture reuse)
 #[test]
 fn rdm6_04_elastic_translational_support() {
     let mut s = Structure::default();
@@ -371,6 +375,7 @@ fn rdm6_04_elastic_translational_support() {
 /// L = 10 cm is the TOTAL length, so the spans are 5 cm). Closed forms:
 /// `F3y = 96 EI d/(7 L³) = -1.14 N`,
 /// `|σxx(L, H/2)| = M2/Wel = 24 E d H/(7 L²) = 34.29 MPa`.
+// oracle: RDM6 official solver reference models — displacement verification (cross-check, no source fixture reuse)
 #[test]
 fn rdm6_05_imposed_support_displacement() {
     let mut s = Structure::default();
@@ -437,6 +442,7 @@ fn rdm6_05_imposed_support_displacement() {
 /// HEA 100 (catalog), E = 200 GPa, L = 0.9 m. With `C = kL/(EI)`:
 /// `θ1 = p L³/(8 EI (3+C)) = -2.9255e-4 rad`,
 /// `M1z = -k θ1 = 0.838 kN·m`, `F1y = 7.681 kN`, `F2y = 5.819 kN`.
+// oracle: RDM6 official solver reference models — displacement verification (cross-check, no source fixture reuse)
 #[test]
 fn rdm6_06_elastic_rotational_support() {
     let mut s = Structure::default();
@@ -508,6 +514,7 @@ fn rdm6_06_elastic_rotational_support() {
 /// fibers at `+3t` / `-7t` from the centroid. Closed forms:
 /// `v2 = p L⁴/(8 EI) = -3.75 mm`, `θ2 = p L³/(6 EI) = -5e-3 rad`,
 /// `|σ_sup| = M(0)·3t/Iz = 90 MPa`, `|σ_inf| = M(0)·7t/Iz = 210 MPa`.
+// oracle: RDM6 official solver reference models — displacement verification (cross-check, no source fixture reuse)
 #[test]
 fn rdm6_07_t_section_cantilever_stresses() {
     let mut s = Structure::default();
@@ -567,6 +574,7 @@ fn rdm6_07_t_section_cantilever_stresses() {
 /// `ρ_doc·g_doc·A` (g_doc = 10) under the solver's `STANDARD_GRAVITY`.
 /// Closed forms: `v(x) = -p x²(3L² - 5Lx + 2x²)/(48 EI)` with the
 /// maximum at `x* = (15-√33)/16·L = 0.57846·L` and `|v|max = 30.0 mm`.
+// oracle: RDM6 official solver reference models — displacement verification (cross-check, no source fixture reuse)
 #[test]
 fn rdm6_08_self_weight_propped_cantilever() {
     let mut s = Structure::default();
@@ -660,6 +668,7 @@ fn rdm6_08_self_weight_propped_cantilever() {
 }
 
 /// The whole certified suite (41 RDM/EC3 + 8 Debard RDM6) passes together.
+// oracle: RDM6 official solver reference models — displacement verification (cross-check, no source fixture reuse)
 #[test]
 fn validation_suite_counts_49_and_passes() {
     let results = rdm_solver::run_validation_suite();

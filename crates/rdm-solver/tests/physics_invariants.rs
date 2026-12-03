@@ -126,6 +126,7 @@ proptest! {
     }
 
     /// Maxwell-Betti: F1 . U2 = F2 . U1 (requires a symmetric K).
+    // oracle: Bathe, Finite Element Procedures (2014) — stiffness assembly, static condensation & equilibrium invariants
     #[test]
     fn maxwell_betti_reciprocity(
         n_interior in 0usize..4,
@@ -157,6 +158,7 @@ proptest! {
 
     /// Mirror symmetry: mirrored loads on a uniform span produce equal
     /// vertical displacements at the mirrored nodes.
+    // oracle: Bathe, Finite Element Procedures (2014) — stiffness assembly, static condensation & equilibrium invariants
     #[test]
     fn mirror_symmetry(
         halves in 1usize..3usize,

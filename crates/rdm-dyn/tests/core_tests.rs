@@ -17,6 +17,7 @@ fn close(a: f64, b: f64, tol: f64) {
     );
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.) — SDOF/MDOF free-vibration & damping invariants
 #[test]
 fn psi2_matches_en_1990_table_a1() {
     close(psi2(LoadCategory::A), 0.3, 0.0);
@@ -29,6 +30,7 @@ fn psi2_matches_en_1990_table_a1() {
     close(psi2(LoadCategory::H), 0.0, 0.0);
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.) — SDOF/MDOF free-vibration & damping invariants
 #[test]
 fn psi2_mass_conversion_is_exact() {
     // m = ψ₂·F/g with F in kN → kg.
@@ -37,6 +39,7 @@ fn psi2_mass_conversion_is_exact() {
     close(mass, expected, 1e-12);
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.) — SDOF/MDOF free-vibration & damping invariants
 #[test]
 fn psi2_mass_with_explicit_g() {
     let mass = psi2_mass_from_loads_with_g(50.0, 1.0, 9.806_65).expect("valid conversion");
@@ -47,6 +50,7 @@ fn psi2_mass_with_explicit_g() {
     assert!(psi2_mass_from_loads_with_g(10.0, 0.5, -1.0).is_err());
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.) — SDOF/MDOF free-vibration & damping invariants
 #[test]
 fn dynamics_model_total_mass_sums_all_buckets() {
     // Two prismatic elements: ΣρAL = 2·7850·0.01·4.0.
@@ -88,6 +92,7 @@ fn dynamics_model_total_mass_sums_all_buckets() {
     assert_eq!(model.mass_options(), MassOptions::Lumped);
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.) — SDOF/MDOF free-vibration & damping invariants
 #[test]
 fn dynamics_model_rejects_bad_input() {
     assert!(DynamicsModel::new(0).is_err());
@@ -116,6 +121,7 @@ fn dynamics_model_rejects_bad_input() {
     ));
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.) — SDOF/MDOF free-vibration & damping invariants
 #[test]
 fn rayleigh_targets_are_reproduced_exactly() {
     // Calibrate 5 % at 0.5 Hz and 2 Hz.
@@ -135,6 +141,7 @@ fn rayleigh_targets_are_reproduced_exactly() {
     assert!(xi_mid > 0.5 * xi && xi_mid < 2.0 * xi);
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.) — SDOF/MDOF free-vibration & damping invariants
 #[test]
 fn rayleigh_damping_matrix_hand_example() {
     // C = αM + βK for M = diag(1, 2), K = [[2, −1], [−1, 2]],
@@ -154,6 +161,7 @@ fn rayleigh_damping_matrix_hand_example() {
     close(c[(1, 1)], 1.0 + 0.01 * 2.0, 1e-14);
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.) — SDOF/MDOF free-vibration & damping invariants
 #[test]
 fn rayleigh_damping_validates_inputs() {
     assert!(matches!(
@@ -170,6 +178,7 @@ fn rayleigh_damping_validates_inputs() {
     close(rayleigh.xi_at(f64::NAN), 0.0, 0.0);
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.) — SDOF/MDOF free-vibration & damping invariants
 #[test]
 fn pulse_shapes_are_correct() {
     let rectangular = ForcePulse::Rectangular {

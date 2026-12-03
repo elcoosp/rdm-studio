@@ -56,6 +56,7 @@ fn base_model(length: f64) -> Structure {
 }
 
 /// Simply supported beam, point load P at midspan: delta = P L^3 / 48 E I.
+// oracle: Bathe, Finite Element Procedures (2014) — analytical beam deflection / vibration benchmarks
 #[test]
 fn simply_supported_point_load_midspan() {
     let l = 4.0;
@@ -94,6 +95,7 @@ fn simply_supported_point_load_midspan() {
 }
 
 /// Simply supported beam, uniform load q: delta = 5 q L^4 / 384 E I.
+// oracle: Bathe, Finite Element Procedures (2014) — analytical beam deflection / vibration benchmarks
 #[test]
 fn simply_supported_uniform_load_midspan() {
     let l = 6.0;
@@ -137,6 +139,7 @@ fn simply_supported_uniform_load_midspan() {
 }
 
 /// Cantilever with tip load: tip deflection = P L^3 / 3 E I (nodal DOF).
+// oracle: Bathe, Finite Element Procedures (2014) — analytical beam deflection / vibration benchmarks
 #[test]
 fn cantilever_tip_point_load() {
     let l = 2.5;
@@ -168,6 +171,7 @@ fn cantilever_tip_point_load() {
 }
 
 /// Cantilever with uniform load: tip deflection = q L^4 / 8 E I.
+// oracle: Bathe, Finite Element Procedures (2014) — analytical beam deflection / vibration benchmarks
 #[test]
 fn cantilever_uniform_load() {
     let l = 2.0;
@@ -203,6 +207,7 @@ fn cantilever_uniform_load() {
 }
 
 /// Axial member: u = P L / (E A).
+// oracle: Bathe, Finite Element Procedures (2014) — analytical beam deflection / vibration benchmarks
 #[test]
 fn axial_bar_elongation() {
     let l = 3.0;
@@ -243,6 +248,7 @@ fn axial_bar_elongation() {
 }
 
 /// Euler critical force of an IPE 200 column, L = 3 m, strong axis.
+// oracle: Bathe, Finite Element Procedures (2014) — analytical beam deflection / vibration benchmarks
 #[test]
 fn euler_buckling_critical_force() {
     let props = section(2.848e-3, 1.943e-5, 1.424e-6, 6.846e-8);

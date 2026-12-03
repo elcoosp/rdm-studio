@@ -25,7 +25,6 @@ import init, {
   dyn_synthesize_record,
   ec3_connection_check,
   export_bim,
-  family_tree_json,
   auto_buckling_lengths_json,
   generate_climatic_loads_json,
   generate_env_loads_json,
@@ -208,12 +207,12 @@ export interface EngineCallRequest {
     | "second_order_workflow_json"
     | "fire_check_json"
     | "hall_template_json"
+    | "family_tree_json"
     | "select_purlin_json"
     | "semi_rigid_sway_stiffness_json"
     | "seismic_spectrum_json"
     | "seismic_modal_combine_json"
     | "export_bim"
-    | "family_tree_json"
     | "multi_material_check_json"
     | "moving_loads_envelope_json"
     | "migrate_project_json"
@@ -523,10 +522,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           result = build_combinations_v2_json(serializeProjectForWasm(args[0]));
           break;
         case "member_calc_trace":
-          result = member_calc_trace(
-            serializeProjectForWasm(args[0]),
-            (args[1] as number | undefined) ?? 0,
-          );
+          result = member_calc_trace(serializeProjectForWasm(args[0]), (args[1] as number) ?? 0);
           break;
         case "compute_envelopes_json":
           result = compute_envelopes_json(serializeProjectForWasm(args[0]));
@@ -557,7 +553,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "buckling_analysis_json":
           result = buckling_analysis_json(
             serializeProjectForWasm(args[0]),
-            (args[1] as number | undefined) ?? 4,
+            (args[1] as number) ?? 4,
           );
           break;
         case "fire_check_json":
@@ -617,15 +613,6 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         case "export_bim":
           result = export_bim(serializeProjectForWasm(args[0]), args[1] as string);
           break;
-        case "family_tree_json": {
-          const groups = Array.isArray(args[1])
-            ? (args[1] as ReadonlyArray<{ id?: number; name?: string }>)
-            : [];
-          const groupIds = new Uint32Array(groups.map((g) => Number(g.id ?? 0)));
-          const groupNames = groups.map((g) => String(g.name ?? ""));
-          result = family_tree_json(serializeProjectForWasm(args[0]), groupIds, groupNames);
-          break;
-        }
         case "multi_material_check_json":
           result = multi_material_check_json(args[0] as string, JSON.stringify(args[1]));
           break;

@@ -11,6 +11,7 @@ fn xorshift(state: &mut u64) -> u64 {
     *state
 }
 
+// oracle: parser round-trip & crash-resistance invariant (internal contract, no external fixture)
 #[test]
 fn project_parser_never_panics_on_mutated_payloads() {
     let base = r#"{
@@ -54,6 +55,7 @@ fn project_parser_never_panics_on_mutated_payloads() {
     }
 }
 
+// oracle: parser round-trip & crash-resistance invariant (internal contract, no external fixture)
 #[test]
 fn project_parser_tolerates_extreme_numbers() {
     for payload in [

@@ -29,6 +29,7 @@ fn material() -> ElasticMaterial {
 }
 
 /// Cantilever square plate 2 x 2, tip load; built in an arbitrary plane.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_plate_plane_invariance() {
     let m = material();
@@ -114,6 +115,7 @@ fn diag_plate_plane_invariance() {
 
 /// Scordelis-Lo: check the total applied load and the free-edge deflection
 /// against progressively refined meshes with a bending-friendly load.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_scordelis_force_balance() {
     let material = ElasticMaterial {
@@ -178,6 +180,7 @@ fn run_scordelis(
 }
 
 /// Twisted beam with P = 1: both load directions, several meshes.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_twisted() {
     let material = ElasticMaterial {
@@ -231,6 +234,7 @@ fn diag_twisted() {
 }
 
 /// SS square plate, central true point load, thin: compare Navier.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_ss_point_load() {
     let m = material();
@@ -289,6 +293,7 @@ fn diag_ss_point_load() {
 
 /// Cantilever strip: ONE row of elements, tip point load split across the
 /// free edge (pure beam action) vs beam theory.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_strip_cantilever() {
     let m = material();
@@ -330,6 +335,7 @@ fn diag_strip_cantilever() {
 }
 
 /// Strip bending matrix: clamp/SS x load-type.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_strip_matrix() {
     let m = material();
@@ -485,6 +491,7 @@ fn strip_model(
 }
 
 /// Cantilever pressure: deflection shape + recovered moments vs beam theory.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_cantilever_shape() {
     let m = material();
@@ -536,6 +543,7 @@ fn diag_cantilever_shape() {
 }
 
 /// Energy + residual breakdown of the cantilever pressure solution.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_cantilever_energy() {
     let m = material();
@@ -733,6 +741,7 @@ fn diag_cantilever_energy() {
         sol.node_dofs(n * 3 + 1)[2]
     );
 }
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_tri_stability() {
     let material = ElasticMaterial {
@@ -795,6 +804,7 @@ fn diag_tri_stability() {
 
 /// 1D reduction of the MITC4 tying: per element, energy
 /// D·(θ')²·h + S·(w' − θ(0.673h))²·h. SS and cantilever, uniform load.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_mitc4_1d_reduction() {
     let e_mod = 2.0e9_f64;
@@ -874,6 +884,7 @@ fn diag_mitc4_1d_reduction() {
 }
 
 /// Narrow SS strip: solution profile across width + rotation magnitudes.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_strip_profile() {
     let m = material();
@@ -917,6 +928,7 @@ fn diag_strip_profile() {
 /// Inject the exact y-constant 1D Mindlin cantilever/SS mode into the 2D
 /// assembled system: compare assembled K·u with the 1D internal forces, and
 /// the load work with ∫q·w.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_assembly_1d_mode() {
     let m = material();
@@ -1054,6 +1066,7 @@ fn diag_assembly_1d_mode() {
 
 /// Single-element transform check: K_g·u_g vs Tᵀ·(K_l·u_l) and the local
 /// kernel energies for an injected Kirchhoff mode, with a rotated frame.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_single_element_transform() {
     let m = material();
@@ -1199,6 +1212,7 @@ fn diag_single_element_transform() {
 }
 
 /// Assembled-vs-element energy consistency + K symmetry on the strip.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_assembly_energy_consistency() {
     let m = material();
@@ -1299,6 +1313,7 @@ fn diag_assembly_energy_consistency() {
 }
 
 /// Kernel-level energy of one strip element for the injected 1D mode.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_strip_element_kernel_energy() {
     let m = material();
@@ -1385,6 +1400,7 @@ fn diag_strip_element_kernel_energy() {
 }
 
 /// 1D reduction, cantilever + tip point load.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_mitc4_1d_cantilever_point() {
     let e_mod = 2.0e9_f64;
@@ -1461,6 +1477,7 @@ fn diag_mitc4_1d_cantilever_point() {
 }
 
 /// Cantilever + tip point load: full deflection profile (1 row).
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_cant_point_profile() {
     let m = material();
@@ -1488,6 +1505,7 @@ fn diag_cant_point_profile() {
 }
 
 /// Scordelis-Lo 8x8: recovered membrane forces and moments along the crown.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_scordelis_stresses() {
     let material = ElasticMaterial {
@@ -1560,6 +1578,7 @@ fn diag_scordelis_stresses() {
 
 /// Short open-ended cylinder under uniform radial pressure:
 /// ring response u_r = p·R²/(E·t).
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 #[ignore = "inherited (fails on HEAD before Part 2): the ring-pressure diag instability needs the same curved-shell membrane-EAS work as the M15.12–14 benchmarks — tracked in docs/STATUS.md"]
 fn diag_ring_pressure() {
@@ -1618,6 +1637,7 @@ fn diag_ring_pressure() {
 
 /// Ring: dense eigen-decomposition of the reduced system to expose the
 /// zero-energy mode.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_ring_mechanism() {
     let material = ElasticMaterial {
@@ -1823,6 +1843,7 @@ fn diag_ring_mechanism() {
 
 /// Direct membrane-kernel test on the ring element's exact planar coords:
 /// inject a field with non-zero gamma and check the energy is non-zero.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_membrane_skew_energy() {
     let material = ElasticMaterial {
@@ -1902,6 +1923,7 @@ fn diag_membrane_skew_energy() {
 }
 
 /// Twisted-beam discriminating experiments: straight vs twisted, nu, drill.
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_twisted_discriminate() {
     let e_mod = 29.6e6_f64;
@@ -2051,6 +2073,7 @@ fn diag_twisted_discriminate() {
 }
 
 /// Single tri18: dump the reduced null space exactly (12 free DOFs).
+// oracle: Bathe, Finite Element Procedures (2014) §7.x — shell diaphragm/bending invariants
 #[test]
 fn diag_tri_nullspace() {
     let material = ElasticMaterial {

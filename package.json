@@ -1,7 +1,7 @@
 {
   "name": "rdm-studio",
   "private": true,
-  "version": "3.3.0",
+  "version": "3.4.0",
   "packageManager": "pnpm@12.18.0",
   "scripts": {
     "dev": "pnpm --filter web dev",

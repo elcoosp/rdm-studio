@@ -9,6 +9,7 @@ use rdm_solver::error_catalogue::{CATALOGUE, guide, kinds};
 
 const JSON_PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/data/error_kinds.json");
 
+// oracle: typed-error catalogue schema invariant (internal contract, no external fixture)
 #[test]
 fn committed_json_matches_the_rust_catalogue() {
     let raw = fs::read_to_string(JSON_PATH).expect("read error_kinds.json");
@@ -27,6 +28,7 @@ fn committed_json_matches_the_rust_catalogue() {
     );
 }
 
+// oracle: typed-error catalogue schema invariant (internal contract, no external fixture)
 #[test]
 fn every_catalogue_row_is_complete() {
     for entry in CATALOGUE {

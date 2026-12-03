@@ -220,100 +220,22 @@ pub struct LicenceKeyClaims {
 ///
 /// Returns [`LicenceError`] on a malformed key, a bad signature, or an
 /// expired timestamp.
-fn decode_base64_flexible(input: &str) -> Option<Vec<u8>> {
-    let trimmed = input.trim().trim_end_matches('=');
-    if trimmed.is_empty() || trimmed.len() % 4 == 1 {
-        return None;
-    }
-    let mut out = Vec::with_capacity((trimmed.len() * 3) / 4);
-    let mut buf: u32 = 0;
-    let mut bits: u8 = 0;
-    for b in trimmed.bytes() {
-        let val = match b {
-            b'A'..=b'Z' => b - b'A',
-            b'a'..=b'z' => b - b'a' + 26,
-            b'0'..=b'9' => b - b'0' + 52,
-            b'+' | b'-' => 62,
-            b'/' | b'_' => 63,
-            _ => return None,
-        };
-        buf = (buf << 6) | u32::from(val);
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push(((buf >> bits) & 0xff) as u8);
-        }
-    }
-    Some(out)
-}
-
-#[cfg(test)]
-fn encode_base64_std(bytes: &[u8]) -> String {
-    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let b0 = u32::from(chunk[0]);
-        let b1 = if chunk.len() > 1 {
-            u32::from(chunk[1])
-        } else {
-            0
-        };
-        let b2 = if chunk.len() > 2 {
-            u32::from(chunk[2])
-        } else {
-            0
-        };
-        let triple = (b0 << 16) | (b1 << 8) | b2;
-        out.push(TABLE[((triple >> 18) & 0x3f) as usize] as char);
-        out.push(TABLE[((triple >> 12) & 0x3f) as usize] as char);
-        out.push(if chunk.len() > 1 {
-            TABLE[((triple >> 6) & 0x3f) as usize] as char
-        } else {
-            '='
-        });
-        out.push(if chunk.len() > 2 {
-            TABLE[(triple & 0x3f) as usize] as char
-        } else {
-            '='
-        });
-    }
-    out
-}
-
-fn decode_flexible_bytes(input: &str) -> Option<Vec<u8>> {
-    let trimmed = input.trim();
-    if let Ok(bytes) = hex::decode(trimmed) {
-        return Some(bytes);
-    }
-    decode_base64_flexible(trimmed)
-}
-
-fn parse_verifying_key(public_key: &str) -> Result<VerifyingKey, LicenceError> {
-    let raw = decode_flexible_bytes(public_key).ok_or(LicenceError::BadKey)?;
-    let key_arr: [u8; 32] = match raw.len() {
-        32 => raw.try_into().map_err(|_| LicenceError::BadKey)?,
-        // 44-byte X.509 SPKI DER wrapper around a 32-byte Ed25519 key
-        44 => raw[12..44].try_into().map_err(|_| LicenceError::BadKey)?,
-        _ => return Err(LicenceError::BadKey),
-    };
-    VerifyingKey::from_bytes(&key_arr).map_err(|_| LicenceError::BadKey)
-}
-
-/// # Errors
-/// Returns `LicenceError` if the public key, signature, payload format, or expiry timestamp is invalid.
 pub fn verify_licence_key(
     public_key_hex: &str,
     key: &str,
     now_epoch: i64,
 ) -> Result<LicenceKeyClaims, LicenceError> {
     // The e-mail field may contain dots, so split on the LAST '.' — the
-    // base64/hex signature never contains one.
+    // hex signature never contains one.
     let (payload, signature_b64) = key.rsplit_once('.').ok_or(LicenceError::Malformed)?;
-    let signature_bytes = decode_flexible_bytes(signature_b64).ok_or(LicenceError::Malformed)?;
+    let signature_bytes = hex::decode(signature_b64).map_err(|_| LicenceError::Malformed)?;
     let signature: [u8; SIGNATURE_LEN] = signature_bytes
         .try_into()
         .map_err(|_| LicenceError::Malformed)?;
-    let verifying = parse_verifying_key(public_key_hex)?;
+    let key_bytes = hex::decode(public_key_hex).map_err(|_| LicenceError::BadKey)?;
+    let verifying =
+        VerifyingKey::from_bytes(&key_bytes.try_into().map_err(|_| LicenceError::BadKey)?)
+            .map_err(|_| LicenceError::BadKey)?;
     verifying
         .verify_strict(payload.as_bytes(), &Signature::from_bytes(&signature))
         .map_err(|_| LicenceError::BadSignature)?;
@@ -518,11 +440,5 @@ mod tests {
             verify_licence_key(&pk, &bad, issued_at + 1),
             Err(LicenceError::BadSignature)
         );
-        // Canonical Base64 signature + Base64 public key (matching Stripe webhook & web store).
-        let b64_sig = encode_base64_std(&signature.to_bytes());
-        let b64_pk = encode_base64_std(&signing.verifying_key().to_bytes());
-        let b64_key = format!("{payload}.{b64_sig}");
-        let claims_b64 = verify_licence_key(&b64_pk, &b64_key, issued_at + 1).expect("b64 key");
-        assert_eq!(claims_b64.email, "a@b.fr");
     }
 }

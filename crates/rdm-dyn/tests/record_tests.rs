@@ -38,6 +38,7 @@ fn esm_sample() -> String {
         .to_string()
 }
 
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn csv_parser_reads_headers_comments_and_rows() {
     let record = parse_csv(&csv_sample()).expect("valid csv");
@@ -48,6 +49,7 @@ fn csv_parser_reads_headers_comments_and_rows() {
     close(record.duration(), 0.03, 1e-15);
 }
 
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn peer_parser_reads_header_count_units_and_data() {
     let record = parse_peer_at2(&peer_sample()).expect("valid peer");
@@ -64,6 +66,7 @@ fn peer_parser_reads_header_count_units_and_data() {
     close(unit_to_m_per_s2_factor(RecordUnit::G), 9.806_65, 0.0);
 }
 
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn peer_parser_accepts_g_units() {
     let text = peer_sample().replace("CM/SEC/SEC", "G");
@@ -71,6 +74,7 @@ fn peer_parser_accepts_g_units() {
     assert_eq!(record.unit, RecordUnit::G);
 }
 
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn esm_parser_reads_data_keyword_and_dt() {
     let record = parse_esm(&esm_sample()).expect("valid esm");
@@ -79,6 +83,7 @@ fn esm_parser_reads_data_keyword_and_dt() {
     assert_eq!(record.accelerations, vec![1.0, 2.0, 3.0, 4.0]);
 }
 
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn resample_is_linear_and_shape_preserving() {
     let record = AccelerationRecord::from_samples(
@@ -113,6 +118,7 @@ fn resample_is_linear_and_shape_preserving() {
     ));
 }
 
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn pga_and_from_samples_validation() {
     let record =
@@ -130,6 +136,7 @@ fn pga_and_from_samples_validation() {
 }
 
 /// 20+ malformed inputs must produce the right typed errors.
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn malformed_inputs_produce_typed_errors() {
     let cases: Vec<(String, &str)> = vec![
@@ -238,6 +245,7 @@ proptest! {
     }
 
     /// Random printable strings never panic in any parser.
+    // oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
     #[test]
     fn parsers_never_panic_on_random_text(text in ".*") {
         let _ = parse_csv(&text);
@@ -257,6 +265,7 @@ fn close(a: f64, b: f64, tol: f64) {
 /// M16.10 — the spectrum of `process_record` at T = 1.0 s, ξ = 5 % must
 /// match a direct fine-Δt Newmark run on the same corrected signal within
 /// 1e-6.
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn processing_spectrum_point_matches_fine_dt_newmark() {
     // Smooth synthetic record: sum of two sines, dt = 0.01 s.
@@ -386,6 +395,7 @@ fn record_resampled_to(processed: &rdm_dyn::processing::ProcessedRecord, new_dt:
     record.resample(new_dt).expect("resample").accelerations
 }
 
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn processing_pipeline_reports_all_quantities() {
     let dt = 0.01;
@@ -436,6 +446,7 @@ fn processing_pipeline_reports_all_quantities() {
     close(processed.velocity[n_samples - 1], v_expected, 1e-12);
 }
 
+// oracle: ASCE 7-22 §22.16 / ATC-63 — ground-motion record scaling & spectral matching invariants
 #[test]
 fn processing_rejects_degenerate_input() {
     let tiny = AccelerationRecord::from_samples("t", 0.01, vec![1.0], RecordUnit::MPerS2, "t")

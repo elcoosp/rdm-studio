@@ -26,26 +26,46 @@ macro_rules! si_newtype {
     };
 }
 
-si_newtype!(/// Linear dimension in metres (`m`).
-    Length);
-si_newtype!(/// Area in square metres (`m^2`).
-    Area);
-si_newtype!(/// Elastic or plastic section modulus in `m^3`.
-    SectionModulus);
-si_newtype!(/// Second moment of area in `m^4`.
-    SecondMoment);
-si_newtype!(/// Saint-Venant torsion constant in `m^4`.
-    TorsionConstant);
-si_newtype!(/// Vlasov warping constant in `m^6`.
-    WarpingConstant);
-si_newtype!(/// Force in newtons (`N`).
-    Force);
-si_newtype!(/// Bending or torsional moment in `N*m`.
-    Moment);
-si_newtype!(/// Stress, pressure, or elastic modulus in pascals (`Pa`).
-    Stress);
-si_newtype!(/// Mass density in `kg/m^3`.
-    Density);
+si_newtype!(
+    /// Linear dimension in metres (`m`).
+    Length
+);
+si_newtype!(
+    /// Area in square metres (`m^2`).
+    Area
+);
+si_newtype!(
+    /// Elastic or plastic section modulus in `m^3`.
+    SectionModulus
+);
+si_newtype!(
+    /// Second moment of area in `m^4`.
+    SecondMoment
+);
+si_newtype!(
+    /// Saint-Venant torsion constant in `m^4`.
+    TorsionConstant
+);
+si_newtype!(
+    /// Vlasov warping constant in `m^6`.
+    WarpingConstant
+);
+si_newtype!(
+    /// Force in newtons (`N`).
+    Force
+);
+si_newtype!(
+    /// Bending or torsional moment in `N*m`.
+    Moment
+);
+si_newtype!(
+    /// Stress, pressure, or elastic modulus in pascals (`Pa`).
+    Stress
+);
+si_newtype!(
+    /// Mass density in `kg/m^3`.
+    Density
+);
 
 impl Mul<Length> for Length {
     type Output = Area;

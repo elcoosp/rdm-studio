@@ -13,6 +13,7 @@ use rdm_shell::{
 
 /// M15.19-20: rectangle meshes into a structured quad grid with quality
 /// diagnostics; the node/quad counts and the area are exact.
+// oracle: Bathe, Finite Element Procedures (2014) — surface element membrane/bending invariants
 #[test]
 fn rectangle_meshes_structured() {
     let slab = Surface::rectangle(1, 0.0, 0.0, 4.0, 3.0, 0.0, 0.2, "C25/30").with_mesh_size(0.5);
@@ -29,6 +30,7 @@ fn rectangle_meshes_structured() {
 
 /// M15.19: a general pentagon (no rectangle) falls back to ear-clip
 /// triangles covering the exact polygon area.
+// oracle: Bathe, Finite Element Procedures (2014) — surface element membrane/bending invariants
 #[test]
 fn pentagon_meshes_by_ear_clipping() {
     let mut slab = Surface::rectangle(1, 0.0, 0.0, 4.0, 3.0, 0.0, 0.2, "C25/30");
@@ -54,6 +56,7 @@ fn pentagon_meshes_by_ear_clipping() {
 }
 
 /// M15.26: uniform pressure ΣF = p·A to 1e-12 over a meshed slab.
+// oracle: Bathe, Finite Element Procedures (2014) — surface element membrane/bending invariants
 #[test]
 fn uniform_pressure_conserves_total_force() {
     let slab = Surface::rectangle(1, 0.0, 0.0, 4.0, 3.0, 0.0, 0.2, "C25/30").with_mesh_size(0.5);
@@ -98,6 +101,7 @@ fn uniform_pressure_conserves_total_force() {
 
 /// M15.26: self-weight equals ρ·t·g·A; hydrostatic equals the exact
 /// integral of the depth profile (trapezoid rule is exact for linear p).
+// oracle: Bathe, Finite Element Procedures (2014) — surface element membrane/bending invariants
 #[test]
 fn self_weight_and_hydrostatic_integrals() {
     let slab = Surface::rectangle(1, 0.0, 0.0, 4.0, 3.0, 0.0, 0.2, "C25/30").with_mesh_size(0.5);
@@ -146,6 +150,7 @@ fn self_weight_and_hydrostatic_integrals() {
 }
 
 /// M15.30: the LoadDistributor conserves the total load for all span types.
+// oracle: Bathe, Finite Element Procedures (2014) — surface element membrane/bending invariants
 #[test]
 fn load_distributor_conserves_total() {
     let q = 10.0e3_f64;
@@ -198,6 +203,7 @@ fn _type_witness(m: &MeshedSurface) -> usize {
 
 /// M15.25: the DOF preview mirrors the mesher exactly (≤ 5 % DoD met with
 /// 0 % error on the structured and the ear-clip paths).
+// oracle: Bathe, Finite Element Procedures (2014) — surface element membrane/bending invariants
 #[test]
 fn preview_dof_count_matches_mesh() {
     for h in [0.8_f64, 0.5, 0.3] {
@@ -226,6 +232,7 @@ fn preview_dof_count_matches_mesh() {
 /// ½·ρ·g·h²·L (exact to 1e-12 for the uniform per-element depth profile)
 /// and acts at h/3 above the base (the element-constant centroid converges
 /// O(1/n²): 0.06 % at 20 layers).
+// oracle: Bathe, Finite Element Procedures (2014) — surface element membrane/bending invariants
 #[test]
 fn hydrostatic_wall_resultant_and_centroid() {
     let rho = 1000.0_f64;
@@ -283,6 +290,7 @@ fn hydrostatic_wall_resultant_and_centroid() {
 /// `κ_th = α·ΔT_grad` integrates to `±m*·W/L` per clamped edge with
 /// `m* = E·t³/12·κ_th = E·α·ΔT_grad·t²/12` per unit width (the beam closed
 /// form; ν = 0 removes the isotropic plate coupling `M = D·(1+ν)·κ`).
+// oracle: Bathe, Finite Element Procedures (2014) — surface element membrane/bending invariants
 #[test]
 fn thermal_gradient_clamped_strip_closed_form() {
     let alpha_t = 1.0e-5_f64;
@@ -364,6 +372,7 @@ fn thermal_gradient_clamped_strip_closed_form() {
 /// constant membrane modes ~5× stiff: K·u_lin = 5·∮N·σ0·n was verified by
 /// direct kernel probe — pre-existing kernel finding, tracked in the M15.28
 /// roadmap note; the linearity and self-equilibrium are exact assertions).
+// oracle: Bathe, Finite Element Procedures (2014) — surface element membrane/bending invariants
 #[test]
 fn thermal_uniform_free_expansion_field() {
     let alpha_t = 1.0e-5_f64;

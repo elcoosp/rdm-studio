@@ -33,6 +33,7 @@ fn s235() -> MaterialProperties {
 }
 
 /// Full member-check report snapshot for an IPE 200 in bending + shear.
+// oracle: report snapshot stability invariant (internal contract, no external fixture)
 #[test]
 fn ipe200_bending_report_snapshot() {
     let props = profile_catalog().properties("IPE 200").unwrap();
@@ -56,6 +57,7 @@ fn ipe200_bending_report_snapshot() {
 }
 
 /// Compression-column snapshot: HEA 200 with buckling factors.
+// oracle: report snapshot stability invariant (internal contract, no external fixture)
 #[test]
 fn hea200_column_report_snapshot() {
     let props = profile_catalog().properties("HEA 200").unwrap();

@@ -31,6 +31,7 @@ fn fixed_fixed_chain(n: usize) -> TimeHistoryProblem {
         .expect("valid chain")
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.), modal analysis orthogonality & eigenvalue invariants
 #[test]
 fn chain_frequencies_match_closed_form() {
     let n = 5;
@@ -50,6 +51,7 @@ fn chain_frequencies_match_closed_form() {
     }
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.), modal analysis orthogonality & eigenvalue invariants
 #[test]
 fn mode_shapes_are_mass_normalized_and_orthogonal() {
     let n = 4;
@@ -95,6 +97,7 @@ fn mode_shapes_are_mass_normalized_and_orthogonal() {
     }
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.), modal analysis orthogonality & eigenvalue invariants
 #[test]
 fn generalized_eigen_rejects_mechanisms_and_empty_systems() {
     // A free (unrestrained) mass: K = 0 gives a zero eigenvalue → error.
@@ -130,6 +133,7 @@ fn generalized_eigen_rejects_mechanisms_and_empty_systems() {
 }
 
 /// Exact closed forms for the Nigam–Jennings integrator.
+// oracle: Chopra, Dynamics of Structures (4th ed.), modal analysis orthogonality & eigenvalue invariants
 #[test]
 fn sdf_piecewise_linear_matches_linear_ramp_closed_form() {
     // ü + ω²u = t from rest: u(t) = t/ω² − sin(ωt)/ω³.
@@ -155,6 +159,7 @@ fn sdf_piecewise_linear_matches_linear_ramp_closed_form() {
     }
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.), modal analysis orthogonality & eigenvalue invariants
 #[test]
 fn sdf_piecewise_linear_matches_damped_step_closed_form() {
     // ü + 2ξω·u̇ + ω²u = p₀ from rest:
@@ -181,6 +186,7 @@ fn sdf_piecewise_linear_matches_damped_step_closed_form() {
     }
 }
 
+// oracle: Chopra, Dynamics of Structures (4th ed.), modal analysis orthogonality & eigenvalue invariants
 #[test]
 fn sdf_validates_parameters() {
     let force = vec![0.0; 10];
@@ -208,6 +214,7 @@ fn sdf_validates_parameters() {
 }
 
 /// Modal superposition must agree with the fine-Δt Newmark solution.
+// oracle: Chopra, Dynamics of Structures (4th ed.), modal analysis orthogonality & eigenvalue invariants
 #[test]
 fn modal_superposition_forces_agrees_with_newmark() {
     // Fixed-base 2-storey shear building (explicit ground DOF 0) under a

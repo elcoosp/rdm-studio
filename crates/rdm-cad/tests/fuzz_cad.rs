@@ -9,6 +9,7 @@ fn xorshift(state: &mut u64) -> u64 {
     *state
 }
 
+// oracle: structural-input round-trip invariant (internal contract, no external fixture)
 #[test]
 fn cad_parsers_never_panic_on_random_bytes() {
     let mut state: u64 = 0x2545_F491_4F6C_DD1D;
@@ -26,6 +27,7 @@ fn cad_parsers_never_panic_on_random_bytes() {
     }
 }
 
+// oracle: structural-input round-trip invariant (internal contract, no external fixture)
 #[test]
 fn cad_parsers_never_panic_on_truncated_valid_files() {
     let header =

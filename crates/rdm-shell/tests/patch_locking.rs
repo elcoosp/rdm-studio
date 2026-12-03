@@ -82,6 +82,7 @@ fn inject_loads(model: &mut ShellModel, f: &[f64]) {
 
 /// M15.09 membrane patch test: constant-strain linear field on a distorted
 /// mesh is reproduced EXACTLY (≤ 1e-10) including the drilling rotations.
+// oracle: MacNeal & Harder (1985) patch test — shear-locking convergence invariant
 #[test]
 fn membrane_patch_test_distorted_mesh() {
     let (nodes, quads) = distorted_patch();
@@ -137,6 +138,7 @@ fn membrane_patch_test_distorted_mesh() {
 /// M15.09 bending patch test: constant-curvature Kirchhoff field on the
 /// distorted mesh is reproduced EXACTLY (≤ 1e-10) — the MITC4 assumed
 /// shear field annihilates the Kirchhoff state.
+// oracle: MacNeal & Harder (1985) patch test — shear-locking convergence invariant
 #[test]
 fn bending_patch_test_distorted_mesh() {
     let (nodes, quads) = distorted_patch();
@@ -185,6 +187,7 @@ fn bending_patch_test_distorted_mesh() {
 
 /// M15.07: Cook's skew cantilever membrane — the Allman + Hughes–Brezzi
 /// drilling element converges to the established reference band.
+// oracle: MacNeal & Harder (1985) patch test — shear-locking convergence invariant
 #[test]
 fn cooks_membrane_converges() {
     // Standard Cook problem: A(0,0) B(48,44) C(48,60) D(0,44), E = 1,
@@ -341,6 +344,7 @@ fn ss_plate_model(a: f64, b: f64, nx: usize, ny: usize, thickness: f64) -> (Shel
 /// (t/L = 1e-5, transverse shear < 0.1 % of bending) with ELEMENT aspect
 /// ratios 1..100 against the 2D Kirchhoff Navier series (exact for the
 /// soft-SS Kirchhoff plate).
+// oracle: MacNeal & Harder (1985) patch test — shear-locking convergence invariant
 #[test]
 #[ignore = "known limitation with current drilling penalty on high-aspect thin plates; see docs/STATUS.md"]
 fn locking_study_thin_plates_and_high_aspect() {
@@ -389,6 +393,7 @@ fn locking_study_thin_plates_and_high_aspect() {
 
 /// M15.11: Navier convergence — deflection error decays at rate ≥ 1.9
 /// under uniform and point loads.
+// oracle: MacNeal & Harder (1985) patch test — shear-locking convergence invariant
 #[test]
 fn navier_convergence_rate_at_least_1_9() {
     let a = 2.0_f64;
@@ -449,6 +454,7 @@ fn navier_convergence_rate_at_least_1_9() {
 
 /// M15.06: the MITC4 element stays locking-free on a single distorted
 /// element at the extreme thin ratio t/L = 1e-6 (thin-limit Navier value).
+// oracle: MacNeal & Harder (1985) patch test — shear-locking convergence invariant
 #[test]
 fn single_element_thin_plate_limit() {
     // 8×8 SS square plate at t/L = 1e-6: MITC4 centre deflection within
@@ -474,6 +480,7 @@ fn single_element_thin_plate_limit() {
 /// an edge. Under uniform pressure, the thinner plate has ~2× the membrane
 /// stress. The discontinuity-aware smoothing must NOT average across the
 /// thickness boundary, so the stress jump at the interface is preserved.
+// oracle: MacNeal & Harder (1985) patch test — shear-locking convergence invariant
 #[test]
 fn nodal_stress_smoothing_preserves_thickness_jump() {
     use rdm_shell::kernel::ElasticMaterial;

@@ -285,5 +285,30 @@ mod tests {
         assert_abs_diff_eq!(cm_linear_b3(1.0), 1.0, epsilon = 1e-12);
         assert_abs_diff_eq!(cm_linear_b3(-1.0), 0.4, epsilon = 1e-12);
         assert_abs_diff_eq!(cm_linear_b3(-2.0), 0.4, epsilon = 1e-12);
+        // M23.02 mutation triage: psi = 2.0 distinguishes `0.4 * psi` (1.4)
+        // from `0.4 / psi` (0.8) — both exceed the 0.4 floor, so the `*` → `/`
+        // mutant is caught (it would return 0.8, not 1.4).
+        assert_abs_diff_eq!(cm_linear_b3(2.0), 1.4, epsilon = 1e-12);
+        assert_abs_diff_eq!(cm_linear_b3(0.5), 0.8, epsilon = 1e-12);
+    }
+
+    // oracle: EN 1993-1-1:2005 Annex A, Table A.2 — Cm,0 linear diagram
+    #[test]
+    fn cmi0_linear_pinned() {
+        // M23.02 mutation triage: direct unit tests for `cmi0_linear`, which
+        // was previously exercised only indirectly through `annex_a_factors`
+        // (letting the `*` → `/` mutant on every coefficient survive).
+        // Cm,0 = 0.79 + 0.21*psi + 0.36*(psi - 0.33)*n_ed/n_cr (Annex A Table A.2).
+        // n_ed_over_n_cr = 0 (no axial): Cm,0 = 0.79 + 0.21*psi.
+        assert_abs_diff_eq!(cmi0_linear(1.0, 0.0), 1.0, epsilon = 1e-12);
+        assert_abs_diff_eq!(cmi0_linear(0.0, 0.0), 0.79, epsilon = 1e-12);
+        assert_abs_diff_eq!(cmi0_linear(-1.0, 0.0), 0.58, epsilon = 1e-12);
+        // n_ed_over_n_cr != 0: the (psi - 0.33)*n term must be additive.
+        // psi = 1.0, n = 1.0: 0.79 + 0.21 + 0.36*(0.67)*1 = 1.0 + 0.2412 = 1.2412.
+        assert_abs_diff_eq!(cmi0_linear(1.0, 1.0), 1.2412, epsilon = 1e-12);
+        // psi = 0.33, n = 1.0: the (psi-0.33) term vanishes → 0.79 + 0.0693.
+        assert_abs_diff_eq!(cmi0_linear(0.33, 1.0), 0.8593, epsilon = 1e-12);
+        // psi = -1.0, n = 0.5: 0.79 + 0.21*(-1) + 0.36*(-1.33)*0.5 = 0.58 - 0.2394 = 0.3406.
+        assert_abs_diff_eq!(cmi0_linear(-1.0, 0.5), 0.3406, epsilon = 1e-12);
     }
 }

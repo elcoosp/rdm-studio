@@ -58,6 +58,7 @@ fn profile(designation: &str, dy: f64, dz: f64, theta: f64) -> CompositeElement 
     }
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn single_rectangle_matches_the_textbook_formulas() {
     let def = CompositeSectionDef {
@@ -87,6 +88,7 @@ fn single_rectangle_matches_the_textbook_formulas() {
     assert_abs_diff_eq!(s.pna_for_mz, 0.0, epsilon = 1e-9);
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn ipe300_three_plate_built_up_matches_en_10365() {
     // IPE 300 (EN 10365): h = 300, b = 150, tw = 7.1, tf = 10.7, r = 15.
@@ -153,6 +155,7 @@ fn ipe300_three_plate_built_up_matches_en_10365() {
     );
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn asymmetric_t_section_centroid_and_plastic_modulus() {
     // Web 10x90 below + flange 100x10 on top, origin at the bottom centre.
@@ -194,6 +197,7 @@ fn asymmetric_t_section_centroid_and_plastic_modulus() {
     assert_eq!(s.class_compression, 1);
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn rotated_angle_section_principal_axis_angle() {
     let straight = CompositeSectionDef {
@@ -244,6 +248,7 @@ fn rotated_angle_section_principal_axis_angle() {
     assert_abs_diff_eq!(s30.z_g, 0.0, epsilon = 1e-15);
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn classification_follows_the_steel_grade_and_slenderness() {
     // Slender welded I: web c/t = 100, flange outstand c/t = 4.5.
@@ -278,6 +283,7 @@ fn classification_follows_the_steel_grade_and_slenderness() {
         .any(|p| !p.pure_compression && p.class == 3));
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn shear_areas_follow_en_1993_1_1_6_2_6() {
     // Welded box (Caisson Soudé): two 200x8 walls + two 100x8 plates.
@@ -327,6 +333,7 @@ fn shear_areas_follow_en_1993_1_1_6_2_6() {
     );
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn parallel_axis_theorem_aggregates_the_sub_elements() {
     // Two flange plates only: Iy = 2·(b·tf³/12 + A·d²).
@@ -344,6 +351,7 @@ fn parallel_axis_theorem_aggregates_the_sub_elements() {
     assert_abs_diff_eq!(s.z_max, d + tf / 2.0, epsilon = 1e-15);
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn upn_pair_back_to_back_is_symmetric() {
     // 2xUPN 200 dos-à-dos: mirrored pair, backs 10 mm apart.
@@ -387,6 +395,7 @@ fn upn_pair_back_to_back_is_symmetric() {
     assert_relative_eq!(s.a, 2.0 * single.a, max_relative = 1e-12);
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn crane_girder_hea_plus_upn_resolves() {
     // Chemin de roulement: HEA 200 + UPN 200 riding on top (asymmetric).
@@ -416,6 +425,7 @@ fn crane_girder_hea_plus_upn_resolves() {
     assert!(s.pna_for_my > s.z_g - 1e-9 || s.pna_for_my < s.z_g + 1e-9);
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn errors_are_typed_and_total() {
     let empty = CompositeSectionDef {
@@ -466,6 +476,7 @@ fn errors_are_typed_and_total() {
     ));
 }
 
+// oracle: EN 1993-1-1:2005 §6.2 — cross-section property & composite section invariants
 #[test]
 fn section_properties_projection_feeds_the_solver_contract() {
     let def = CompositeSectionDef {

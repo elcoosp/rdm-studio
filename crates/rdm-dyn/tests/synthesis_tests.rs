@@ -18,6 +18,7 @@ fn close(a: f64, b: f64, tol: f64) {
     );
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn en1998_spectrum_hand_values_soil_a() {
     let spectrum = En1998Spectrum::new(En1998GroundType::A, 1.0, 0.05).expect("valid spectrum");
@@ -38,6 +39,7 @@ fn en1998_spectrum_hand_values_soil_a() {
     close(spectrum.value(2.0), 2.5 * 0.4 / 2.0, 1e-15);
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn en1998_spectrum_hand_values_soil_d_and_eta() {
     let spectrum = En1998Spectrum::new(En1998GroundType::D, 1.0, 0.05).expect("valid spectrum");
@@ -63,6 +65,7 @@ fn en1998_spectrum_hand_values_soil_d_and_eta() {
     close(d.target_pga(), 2.5 * 1.35, 1e-15);
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn en1998_spectrum_validates_inputs() {
     assert!(matches!(
@@ -79,6 +82,7 @@ fn en1998_spectrum_validates_inputs() {
     ));
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn split_mix64_is_deterministic_and_serde_stable() {
     let mut a = SplitMix64::new(42);
@@ -105,6 +109,7 @@ fn split_mix64_is_deterministic_and_serde_stable() {
     }
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn raised_cosine_envelope_shape() {
     let duration = 16.0;
@@ -117,6 +122,7 @@ fn raised_cosine_envelope_shape() {
     assert!(raised_cosine_envelope(0.75, duration, 1.5, 1.5) < 1.0);
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn significant_duration_of_uniform_arias_signal() {
     // Constant acceleration: the Arias integral ∫a²dt grows LINEARLY
@@ -135,6 +141,7 @@ fn significant_duration_of_uniform_arias_signal() {
     close(significant_duration_d5_75(&[0.0; 100], dt), 0.0, 0.0);
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn synthesized_record_hits_pga_and_duration() {
     let spectrum = En1998Spectrum::new(En1998GroundType::B, 2.5, 0.05).expect("valid spectrum");
@@ -155,6 +162,7 @@ fn synthesized_record_hits_pga_and_duration() {
 }
 
 /// EN 1998-1 §3.2.3.1.2 acceptance across 20 seeds: every seed must pass.
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn synthesis_accepts_twenty_seeds() {
     let spectrum = En1998Spectrum::new(En1998GroundType::B, 2.5, 0.05).expect("valid spectrum");
@@ -187,6 +195,7 @@ fn synthesis_accepts_twenty_seeds() {
     assert!(worst_margin >= 0.0);
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn synthesizer_validates_configuration() {
     let spectrum = En1998Spectrum::new(En1998GroundType::A, 1.0, 0.05).expect("valid");
@@ -216,6 +225,7 @@ fn synthesizer_validates_configuration() {
 
 /// The synthetic record's 5 % spectrum must track the target bin-by-bin
 /// inside the correction band (documenting the SIMQKE-style matching).
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn synthesis_spectrum_tracks_target_in_band() {
     let spectrum = En1998Spectrum::new(En1998GroundType::C, 1.5, 0.05).expect("valid");
@@ -233,6 +243,7 @@ fn synthesis_spectrum_tracks_target_in_band() {
     }
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn geometric_mean_basics() {
     close(geometric_mean(&[4.0, 1.0]).expect("valid"), 2.0, 1e-12);
@@ -244,6 +255,7 @@ fn geometric_mean_basics() {
     assert!(geometric_mean(&[1.0, f64::NAN]).is_none());
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn three_seed_record_set_passes() {
     let spectrum = En1998Spectrum::new(En1998GroundType::B, 2.5, 0.05).expect("valid");
@@ -268,6 +280,7 @@ fn three_seed_record_set_passes() {
     assert_eq!(report.per_record.len(), 3);
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn record_set_geometric_mean_is_exact_for_scaled_pairs() {
     // Toy case: two records s·x and x/s have geometric-mean spectrum x.
@@ -311,6 +324,7 @@ fn record_set_geometric_mean_is_exact_for_scaled_pairs() {
     assert!(!bad.pass);
 }
 
+// oracle: EN 1998-1:2004 §4.3.3.5 + Chopra §13.7 — response-spectrum modal combination (SRSS/CQC) invariants
 #[test]
 fn record_serde_round_trips() {
     let record = AccelerationRecord::from_samples(

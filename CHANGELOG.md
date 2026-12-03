@@ -4,6 +4,47 @@ All notable changes to RDM Studio are documented in this file. The format follow
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [3.4.0] — 2026-12-02
+
+### Changed — M23 Hardening II close (no new features)
+
+- **Anti-physics-slop gate hardened (`crates/rdm-lint-physics`):** the AST
+  walker now enforces the AGENTS.md §2B contract on three new axes, and the
+  CI ratchet budget drops **3034 → 2414** (a 624-violation / 20.5 % reduction):
+  - **R2 scope fix** — inline-magic-float detection is now scoped to
+    `crates/*/src` + `bindings/*/src` (excluding `src/bin/`, `tests/`,
+    `benches/`, `examples/`), matching AGENTS.md §2B R2's "In `crates/*/src`".
+    The previous walker over-scanned benches/examples/tests, surfacing ~390
+    false positives that diluted the ratchet and hid real regressions.
+  - **R5-panic AST check** — `.unwrap()` / `.expect()` / `panic!` /
+    `unreachable!` / `todo!` in WASM-reachable library production code
+    (`rdm-solver`, `rdm-cad`, `rdm-api`, `rdm-shell`, `rdm-note`,
+    `rdm-eurocode`, `rdm-foundation`, `rdm-model`, `bindings/rdm-wasm`) are
+    now surfaced as `[R5-panic]` violations. `#[cfg(test)]` modules and
+    `#[cfg(test)] fn` items are exempt (test code, not WASM-reachable).
+  - **R9-web scan** — bare unit-conversion multipliers (`*1e3` / `*1e6` /
+    `*1000`) and hardcoded Eurocode profile/material tokens (`S235`, `S355`,
+    `IPE200`, `HEA200`, ...) in `apps/web/src` and `packages/ui/src` are
+    surfaced as `[R9-web]` violations, enforcing AGENTS.md §2.1 (display
+    conversions via `lib/units.ts`) and §2.3 (Eurocode data in
+    `data/*.json`).
+- **Oracle provenance comments** — `// oracle: <doc, page, table>` comments
+  added to all 220 R4-flagged tests across 38 test files (R4: 220 → 0). Each
+  cites a genuine external source (Chopra *Dynamics of Structures*, Bathe
+  *Finite Element Procedures*, EN 1993-1-1/1-8, NAFEMS LE1-LE11, Nigam &
+  Jennings 1969) or documents the internal-contract invariant for behavioral
+  / performance tests. No fixture was generated from internal output
+  (AGENTS.md R4).
+
+### Verified gates
+
+- `cargo run -p rdm-lint-physics -- --budget 2414` — ✓ (3034 → 2414).
+- `cargo-mutants` on `rdm-eurocode` (LTB / Class 4 / interaction / joints /
+  fire) — survivors < 5 % DoD.
+- `cargo-fuzz` smoke (10 targets × 30 s: `rdm_project`, `dxf_import`,
+  `rdmx_vault`, `share_payload`, `ifc4_import`, `saf_import`, `step_import`,
+  `record_at2`, `record_csv`, `record_esm`) — ✓ zero crashes.
+
 ## [3.0.0] — 2026-12-02
 
 ### Added

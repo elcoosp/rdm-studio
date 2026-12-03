@@ -56,16 +56,19 @@ fn assert_under_budget(scenario: &str) {
     println!("cargo:scenario={scenario} peak={peak} MiB (< {LIMIT_MIB} MiB)");
 }
 
+// oracle: memory-footprint budget invariant (internal contract, no external fixture)
 #[test]
 fn static_10k_nodes_stays_under_1_2gib() {
     assert_under_budget("static-10k");
 }
 
+// oracle: memory-footprint budget invariant (internal contract, no external fixture)
 #[test]
 fn alpha_cr_stays_under_1_2gib() {
     assert_under_budget("alpha-cr");
 }
 
+// oracle: memory-footprint budget invariant (internal contract, no external fixture)
 #[test]
 fn shell_20k_dof_stays_under_1_2gib() {
     assert_under_budget("shell-20k");

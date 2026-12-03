@@ -15,6 +15,7 @@ import webPkg from "../../package.json" with { type: "json" };
 
 /** The five releases surfaced in the `Nouveautés` timeline (newest first). */
 export type ReleaseVersion =
+  | "v3.4.0"
   | "v3.3.0"
   | "v3.0.0"
   | "v2.8.0"
@@ -77,6 +78,34 @@ export interface UserReleaseEntry {
 export const COMMAND_PALETTE_SELECTOR = "#rdm-cmdk";
 
 export const USER_CHANGELOG: Record<ReleaseVersion, UserReleaseEntry> = {
+  "v3.4.0": {
+    version: "v3.4.0",
+    title: msg`Durcissement M23 — porte anti-slop physique, mutation & fuzz`,
+    cards: [
+      {
+        icon: "results",
+        step: msg`Étape 1`,
+        standard: "AGENTS.md §2B R1–R9",
+        title: msg`Porte anti-slop physique durcie`,
+        summary: msg`Le walker AST rdm-lint-physics applique désormais le périmètre R2 d'AGENTS.md (crates/*/src), détecte les panics en lib WASM-reachable (R5) et les constantes Eurocode dupliquées dans l'UI (R9). Budget 3034 → 2414.`,
+        stop: {
+          route: "/report",
+          selector: '[data-testid="bet-note-studio"]',
+          selector2: '[data-testid="note-chapter-list"]',
+        },
+        tour: [
+          {
+            title: msg`Triple contrôle mécanique`,
+            text: msg`R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode dans l'UI) sont désormais des portes CI bloquantes.`,
+          },
+          {
+            title: msg`Provenance oracle systématique`,
+            text: msg`Chaque test physique porte un commentaire oracle citant sa source externe (Chopra, Bathe, Eurocode, NAFEMS).`,
+          },
+        ],
+      },
+    ],
+  },
   "v3.3.0": {
     version: "v3.3.0",
     title: msg`Pack charpente métallique — atelier, hall complet & fabrication`,
@@ -1323,6 +1352,7 @@ export function releaseMetaFor(version: ReleaseVersion) {
 
 /** Ordered newest-first version list driving the sidebar timeline. */
 export const RELEASE_ORDER: readonly ReleaseVersion[] = [
+  "v3.4.0",
   "v3.3.0",
   "v3.0.0",
   "v2.8.0",

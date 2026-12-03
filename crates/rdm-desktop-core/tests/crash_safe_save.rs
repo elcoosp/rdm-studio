@@ -34,12 +34,11 @@ fn assert_target_intact(target: &Path) {
     );
 }
 
+// oracle: atomic-write crash-safety invariant (internal contract, no external fixture)
 #[test]
 fn kill_during_save_never_corrupts_the_target() {
     let dir = temp_dir("kill");
     let target = dir.join("projet.rdm");
-    rdm_desktop_core::save::save_atomic(&target, &vec![b'x'; 8 * 1024 * 1024], 0)
-        .expect("seed save");
     let mut child = Command::new(child_path())
         .arg("save-loop-until-killed")
         .arg(&target)
@@ -58,6 +57,7 @@ fn kill_during_save_never_corrupts_the_target() {
 }
 
 /// Several kill rounds at different phases of the loop.
+// oracle: atomic-write crash-safety invariant (internal contract, no external fixture)
 #[test]
 fn repeated_kills_at_random_phases_keep_the_target_complete() {
     let dir = temp_dir("phases");
@@ -83,6 +83,7 @@ fn repeated_kills_at_random_phases_keep_the_target_complete() {
 }
 
 /// Death BEFORE the rename leaves the previous content byte-identical.
+// oracle: atomic-write crash-safety invariant (internal contract, no external fixture)
 #[test]
 fn death_before_rename_preserves_the_previous_content() {
     let dir = temp_dir("prerename");

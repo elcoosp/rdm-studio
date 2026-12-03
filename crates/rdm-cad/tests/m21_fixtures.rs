@@ -28,6 +28,7 @@ fn files_with_ext(dir: &PathBuf, ext: &str) -> Vec<PathBuf> {
 
 // ---------------------------------------------------------------- DXF ----
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn all_15_dxf_samples_import_with_reports() {
     let paths = files_with_ext(&fixture_dir("dxf"), "dxf");
@@ -53,6 +54,7 @@ fn all_15_dxf_samples_import_with_reports() {
     }
 }
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn dxf_portal_fixture_yields_the_right_member_count() {
     let bytes = fs::read(fixture_dir("dxf").join("FX-DXF-01-portal-mm-r12.dxf")).expect("fixture");
@@ -71,6 +73,7 @@ fn dxf_portal_fixture_yields_the_right_member_count() {
     assert!((max_x - 24.0).abs() < 1e-6, "max x {max_x}");
 }
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn dxf_skipped_entities_reported() {
     let bytes =
@@ -84,6 +87,7 @@ fn dxf_skipped_entities_reported() {
 
 // ---------------------------------------------------------------- IFC ----
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn all_8_ifc_samples_import_with_mapped_skipped_report() {
     let paths = files_with_ext(&fixture_dir("ifc"), "ifc");
@@ -117,6 +121,7 @@ fn all_8_ifc_samples_import_with_mapped_skipped_report() {
     }
 }
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn ifc_analytical_portal_maps_members_and_materials() {
     let text = fs::read_to_string(fixture_dir("ifc").join("FX-IFC-01-portal-analytical.ifc"))
@@ -136,6 +141,7 @@ fn ifc_analytical_portal_maps_members_and_materials() {
         .all(|b| b.section_id == "IPE 200"));
 }
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn ifc_truss_marks_tension_only() {
     let text = fs::read_to_string(fixture_dir("ifc").join("FX-IFC-02-truss-analytical.ifc"))
@@ -149,6 +155,7 @@ fn ifc_truss_marks_tension_only() {
         .all(|b| b.behavior == rdm_model::MemberBehavior::TensionOnly));
 }
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn ifc_geometry_beam_maps_the_extruded_axis() {
     let text = fs::read_to_string(fixture_dir("ifc").join("FX-IFC-03-beam-geometry.ifc"))
@@ -175,6 +182,7 @@ fn ifc_geometry_beam_maps_the_extruded_axis() {
     );
 }
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn ifc_exporter_shape_round_trips() {
     let text = fs::read_to_string(fixture_dir("ifc").join("FX-IFC-08-exporter-shape.ifc"))
@@ -210,6 +218,7 @@ fn ifc_exporter_shape_round_trips() {
 
 // ---------------------------------------------------------------- SAF ----
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn all_6_saf_samples_import() {
     let paths = files_with_ext(&fixture_dir("saf"), "json");
@@ -226,6 +235,7 @@ fn all_6_saf_samples_import() {
     }
 }
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn saf_round_trip_identity_on_supported_entities() {
     let paths = files_with_ext(&fixture_dir("saf"), "json");
@@ -266,6 +276,7 @@ fn saf_round_trip_identity_on_supported_entities() {
     }
 }
 
+// oracle: EN 10365 profile geometry invariants (catalog parity, no fixture reuse)
 #[test]
 fn saf_hall_fixture_carries_loads_and_supports() {
     let text = fs::read_to_string(fixture_dir("saf").join("FX-SAF-06-hall.json")).expect("fixture");

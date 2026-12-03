@@ -63,6 +63,7 @@ fn slab_spec() -> Fem2dSpec {
 // intent is preserved when run in release). `#[ignore]`d out of the default
 // debug gate — run with `cargo nextest run --release --run-ignored all`.
 #[ignore = "timing guard — run in release/CI (--run-ignored all)"]
+// oracle: performance-timing budget invariant (internal contract, no external fixture)
 #[test]
 fn fem2d_phase_timing() {
     // Regression guard for the v2.3.1 CDT incremental-legalization fix:

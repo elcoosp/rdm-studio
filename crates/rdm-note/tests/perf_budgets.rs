@@ -81,6 +81,7 @@ fn note_200_members() -> NoteDocument {
 }
 
 /// M20.27: .docx ≤ 4 s for the 200-member note (release only).
+// oracle: report-render performance budget invariant (internal contract, no external fixture)
 #[test]
 fn docx_200_members_within_4s() {
     let document = note_200_members();
@@ -99,6 +100,7 @@ fn docx_200_members_within_4s() {
 }
 
 /// M20.27: PDF/A ≤ 6 s for the 200-member note (release only).
+// oracle: report-render performance budget invariant (internal contract, no external fixture)
 #[test]
 fn pdf_200_members_within_6s() {
     let document = note_200_members();

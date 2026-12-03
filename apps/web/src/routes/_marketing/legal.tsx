@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
+import { BRAND } from "@rdm-studio/ui/brand";
+
+const brandName = BRAND.name;
 
 export const Route = createFileRoute("/_marketing/legal")({
   staticData: { surface: "marketing" },
@@ -62,7 +65,7 @@ function LegalPage() {
             </h1>
             <p className="mt-2 text-[14px] leading-6 text-ink-secondary">
               <Trans>
-                RDM Studio est un logiciel d'ingénierie local-first : cette page décrit le cadre
+                {brandName} est un logiciel d'ingénierie local-first : cette page décrit le cadre
                 juridique de son édition commerciale et la manière dont vos données de calcul — qui
                 ne quittent jamais votre poste — sont traitées.
               </Trans>
@@ -77,7 +80,7 @@ function LegalPage() {
             <div className="mt-3 space-y-3 text-[14px] leading-6 text-ink-secondary">
               <p>
                 <Trans>
-                  Ce site et le logiciel RDM Studio sont édités dans le cadre d'un projet open
+                  Ce site et le logiciel {brandName} sont édités dans le cadre d'un projet open
                   source. Les coordonnées complètes de l'éditeur — raison sociale, siège, numéro
                   d'immatriculation et adresse de courrier électronique — sont publiées sur la
                   présente page à l'ouverture de la boutique commerciale, conformément à l'article 6
@@ -86,7 +89,7 @@ function LegalPage() {
               </p>
               <p>
                 <Trans>
-                  Directeur de la publication : le responsable éditorial du projet RDM Studio.
+                  Directeur de la publication : le responsable éditorial du projet {brandName}.
                   Hébergeur du site et de la documentation : l'héberge statique de l'édition, dont
                   les coordonnées sont publiées à la même date. Le logiciel lui-même, une fois
                   installé comme PWA, s'exécute intégralement sur votre poste et n'est plus hébergé
@@ -148,7 +151,7 @@ function LegalPage() {
                 <Trans>
                   Aucune donnée envoyée sur un serveur. Vos modèles, sections, charges, résultats et
                   notes de calcul sont traités et stockés exclusivement dans votre navigateur
-                  (IndexedDB, localStorage). RDM Studio ne comporte aucun outil de mesure
+                  (IndexedDB, localStorage). {brandName} ne comporte aucun outil de mesure
                   télémétrique, aucun traceur tiers et aucun transfert vers un pays tiers : le
                   responsable de traitement de vos données d'ingénierie, c'est vous.
                 </Trans>
@@ -166,7 +169,7 @@ function LegalPage() {
                 <Trans>
                   Partage par URL : si vous utilisez le lien de partage, le modèle est compressé
                   dans l'URL elle-même. Ne transmettez ce lien qu'aux destinataires visés ; il ne
-                  transite par aucun serveur de RDM Studio, mais il figure dans l'historique de
+                  transite par aucun serveur de {brandName}, mais il figure dans l'historique de
                   votre navigateur et celui de vos correspondants.
                 </Trans>
               </p>
@@ -189,7 +192,7 @@ function LegalPage() {
             <div className="mt-3 space-y-3 text-[14px] leading-6 text-ink-secondary">
               <p>
                 <Trans>
-                  RDM Studio est un outil d'aide au calcul : les hypothèses, le dimensionnement des
+                  {brandName} est un outil d'aide au calcul : les hypothèses, le dimensionnement des
                   sections, les charges introduites et l'interprétation des résultats relèvent de la
                   responsabilité professionnelle de l'ingénieur qui signe la note de calcul. Le
                   logiciel reproduit les formules des normes citées, y compris leurs limites

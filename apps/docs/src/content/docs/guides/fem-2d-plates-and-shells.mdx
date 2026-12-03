@@ -3,19 +3,23 @@ title: "2D FEM plates & shells"
 description: "Constrained Delaunay meshing, CST membrane, DKT/MITC4 thin-plate bending, mixed beam-shell models, and Wood-Armer reinforcement."
 ---
 
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
 import DocMedia from "../../../components/DocMedia.astro";
 
-RDM Studio embeds a deterministic 2D finite-element mesher (`rdm-mesh`) and shell solver (`rdm-shell`) running locally in WebAssembly.
+{brand.name} embeds a deterministic 2D finite-element mesher (`rdm-mesh`) and shell solver (`rdm-shell`) running locally in WebAssembly.
 
 <DocMedia id="fem2d-dkt-plate" type="video" />
 
 ## Element formulations
 
-| Formulation | DOFs / node | Engineering application |
-| --- | --- | --- |
-| **Plane stress / strain (CST)** | 2 (`ux, uy`) | Deep beams, shear walls, gusset plates, brackets |
-| **Thin plate bending (DKT)** | 3 (`uz, rx, ry`) | Reinforced concrete slabs, base plates, mat foundations |
-| **Flat shell (EAS-4 / MITC4 / Tri18)** | 6 (`ux..rz`) | Combined membrane + bending folded plates, silos, tanks |
+| Formulation                            | DOFs / node      | Engineering application                                 |
+| -------------------------------------- | ---------------- | ------------------------------------------------------- |
+| **Plane stress / strain (CST)**        | 2 (`ux, uy`)     | Deep beams, shear walls, gusset plates, brackets        |
+| **Thin plate bending (DKT)**           | 3 (`uz, rx, ry`) | Reinforced concrete slabs, base plates, mat foundations |
+| **Flat shell (EAS-4 / MITC4 / Tri18)** | 6 (`ux..rz`)     | Combined membrane + bending folded plates, silos, tanks |
 
 ## Mixed 1D beam + 2D shell models
 

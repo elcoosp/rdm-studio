@@ -1,4 +1,4 @@
-//! Canonical 3D structural model for RDM Studio.
+//! Canonical 3D structural model for the studio (brand identity: [`brand`]).
 //!
 //! Everything in this crate uses **strict SI units** (`m`, `N`, `Pa`, `rad`,
 //! `kg/m³`), as mandated by `ARCHITECTURE.md` §19.4. Display conversions
@@ -18,6 +18,7 @@
 
 pub mod arena;
 pub mod boundary;
+pub mod brand;
 pub mod cad_entities;
 pub mod canonical_hash;
 pub mod composite;

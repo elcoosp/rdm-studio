@@ -1,20 +1,27 @@
 import type { APIRoute } from "@oxide-fw/core";
 import Stripe from "stripe";
-import { createHmac, createPrivateKey, createPublicKey, sign as cryptoSign, verify as cryptoVerify } from "node:crypto";
+import {
+  createHmac,
+  createPrivateKey,
+  createPublicKey,
+  sign as cryptoSign,
+  verify as cryptoVerify,
+} from "node:crypto";
 import { Resend } from "resend";
 import { ProLicenseEmail } from "@rdm-studio/emails/ProLicenseEmail";
 import { activateSiteLocale, i18n } from "../src/i18n/i18n";
 import type { SiteLocale } from "../src/lib/i18nRoutes";
+import { BRAND, formatFromHeader } from "@rdm-studio/ui/brand";
 
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 const LICENSE_PRIVATE_KEY_B64 = process.env.LICENSE_PRIVATE_KEY_B64;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "RDM Studio <onboarding@rdm-studio.app>";
+const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || formatFromHeader();
 
 /// Fallback site origin for customer-facing links (never `vercel.app`).
 function siteOrigin(): string {
-  return process.env.SITE_URL ?? "https://rdm-studio.fr";
+  return process.env.SITE_URL ?? `https://${BRAND.domain}`;
 }
 
 /// Licence validity window (seconds): 35 days after issuance/renewal.
@@ -28,7 +35,11 @@ function loadPrivateKey() {
   if (decoded.startsWith("-----BEGIN")) {
     return createPrivateKey({ key: decoded, format: "pem" });
   }
-  return createPrivateKey({ key: Buffer.from(LICENSE_PRIVATE_KEY_B64.trim(), "base64"), format: "der", type: "pkcs8" });
+  return createPrivateKey({
+    key: Buffer.from(LICENSE_PRIVATE_KEY_B64.trim(), "base64"),
+    format: "der",
+    type: "pkcs8",
+  });
 }
 
 export function signLicense(payload: string): string {
@@ -36,54 +47,42 @@ export function signLicense(payload: string): string {
   return cryptoSign(null, Buffer.from(payload, "utf-8"), keyObj).toString("base64");
 }
 
-export function verifyLicense(payload: string, signatureB64: string, publicKeyB64: string): boolean {
+export function verifyLicense(
+  payload: string,
+  signatureB64: string,
+  publicKeyB64: string,
+): boolean {
   try {
     const decoded = Buffer.from(publicKeyB64.trim(), "base64").toString("utf-8").trim();
     const keyObj = decoded.startsWith("-----BEGIN")
       ? createPublicKey({ key: decoded, format: "pem" })
-      : createPublicKey({ key: Buffer.from(publicKeyB64.trim(), "base64"), format: "der", type: "spki" });
-    return cryptoVerify(null, Buffer.from(payload, "utf-8"), keyObj, Buffer.from(signatureB64, "base64"));
+      : createPublicKey({
+          key: Buffer.from(publicKeyB64.trim(), "base64"),
+          format: "der",
+          type: "spki",
+        });
+    return cryptoVerify(
+      null,
+      Buffer.from(payload, "utf-8"),
+      keyObj,
+      Buffer.from(signatureB64, "base64"),
+    );
   } catch {
     return false;
   }
 }
 
-type LicencePlan = "pro" | "team" | "enterprise_api";
-
-/// Reads the plan from Stripe session/subscription metadata (default `pro`).
-function planFromMeta(meta: Stripe.Metadata | null | undefined): LicencePlan {
-  const raw = meta?.plan;
-  return raw === "team" || raw === "enterprise_api" ? raw : "pro";
-}
-
-/// Reads the seat count from metadata (default 1).
-function seatsFromMeta(meta: Stripe.Metadata | null | undefined): number {
-  const raw = Number(meta?.seats);
-  if (!Number.isFinite(raw) || raw <= 0) return 1;
-  return Math.floor(raw);
-}
-
-/**
- * Mints a v2 `RDM2|email|customer|sub|plan|issuedAt|expiresAt|seats|firm|extra`
- * licence key (Open-Core Entitlements). The signature is base64 Ed25519 over
- * the exact payload bytes — the canonical encoding the web `licenseStore` and
- * the desktop `verify_entitlements_key` both verify. Legacy v1 `RDM-PRO` keys
- * still verify client-side, but are no longer minted.
- */
 export function generateLicenseKey(
   email: string,
   customerId: string,
   subscriptionId: string,
-  plan: LicencePlan,
-  seats: number,
-  firmName: string,
   issuedAtSeconds?: number,
 ): string {
   const issuedAt = issuedAtSeconds ?? Math.floor(Date.now() / 1000);
   // A3-H6: the payload carries an explicit expiry (UNIX epoch seconds) so
   // the desktop verifier can reject stale offline licences.
   const expiresAt = issuedAt + LICENCE_TTL_SECONDS;
-  const payload = `RDM2|${email}|${customerId}|${subscriptionId}|${plan}|${issuedAt}|${expiresAt}|${seats}|${firmName}|`;
+  const payload = `RDM-PRO|${email}|${customerId}|${subscriptionId}|${issuedAt}|${expiresAt}`;
   const signature = signLicense(payload);
   return `${payload}.${signature}`;
 }
@@ -91,12 +90,23 @@ export function generateLicenseKey(
 function mintPortalToken(customerId: string): string | null {
   const secret = process.env.LICENSE_SIGNING_SECRET || process.env.STRIPE_WEBHOOK_SECRET || null;
   if (!secret) return null;
-  const body = Buffer.from(JSON.stringify({ customer: customerId, exp: Math.floor(Date.now() / 1000) + LICENCE_TTL_SECONDS }), "utf8").toString("base64url");
+  const body = Buffer.from(
+    JSON.stringify({
+      customer: customerId,
+      exp: Math.floor(Date.now() / 1000) + LICENCE_TTL_SECONDS,
+    }),
+    "utf8",
+  ).toString("base64url");
   const sig = createHmac("sha256", secret).update(body, "utf8").digest("hex");
   return `${body}.${sig}`;
 }
 
-async function deliverProLicenseEmail(email: string, customerId: string, licenseKey: string, rawLoc?: string | null): Promise<void> {
+async function deliverProLicenseEmail(
+  email: string,
+  customerId: string,
+  licenseKey: string,
+  rawLoc?: string | null,
+): Promise<void> {
   if (!RESEND_API_KEY) {
     console.warn("RESEND_API_KEY not configured — licence email not sent for", email);
     return;
@@ -104,7 +114,9 @@ async function deliverProLicenseEmail(email: string, customerId: string, license
   const locale: SiteLocale = rawLoc === "en" || rawLoc === "de" || rawLoc === "es" ? rawLoc : "fr";
   activateSiteLocale(locale);
   const token = mintPortalToken(customerId);
-  const customerPortalUrl = token ? `${siteOrigin()}/api/billing-portal?token=${encodeURIComponent(token)}` : `${siteOrigin()}/api/billing-portal`;
+  const customerPortalUrl = token
+    ? `${siteOrigin()}/api/billing-portal?token=${encodeURIComponent(token)}`
+    : `${siteOrigin()}/api/billing-portal`;
   const resend = new Resend(RESEND_API_KEY);
   const emailHtml = await import("react-email").then(({ render }) =>
     render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl })),
@@ -114,7 +126,7 @@ async function deliverProLicenseEmail(email: string, customerId: string, license
     to: email,
     subject: i18n._({
       id: "site.email.proLicense.subject",
-      message: "Votre licence RDM Studio Pro est activée — clé Ed25519 inside",
+      message: `Votre licence ${BRAND.name} Pro est activée — clé Ed25519 inside`,
     }),
     html: emailHtml,
   });
@@ -158,17 +170,13 @@ export const POST: APIRoute = async ({ request }) => {
           const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
           const customer = await stripe.customers.retrieve(session.customer as string);
           if (!customer.deleted && customer.email) {
-            const plan = planFromMeta(session.metadata);
-            const seats = seatsFromMeta(session.metadata);
-            const licenseKey = generateLicenseKey(
+            const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
+            await deliverProLicenseEmail(
               customer.email,
               customer.id,
-              subscription.id,
-              plan,
-              seats,
-              customer.name || "",
+              licenseKey,
+              session.metadata?.locale,
             );
-            await deliverProLicenseEmail(customer.email, customer.id, licenseKey, session.metadata?.locale);
             console.log("Pro licence email processed for", customer.email);
           }
         }
@@ -178,23 +186,24 @@ export const POST: APIRoute = async ({ request }) => {
         // A3-H6: renew the licence on every paid invoice so an active
         // subscription never presents an expired offline key.
         const invoice = event.data.object as Stripe.Invoice;
-        const subscriptionId = (invoice as { subscription?: string | string[] | null }).subscription;
+        const subscriptionId = (invoice as { subscription?: string | string[] | null })
+          .subscription;
         const subId = Array.isArray(subscriptionId) ? subscriptionId[0] : subscriptionId;
         if (subId && invoice.customer) {
           const subscription = await stripe.subscriptions.retrieve(subId);
           const customer = await stripe.customers.retrieve(invoice.customer as string);
-          if (!customer.deleted && customer.email && invoice.billing_reason !== "subscription_create") {
-            const plan = planFromMeta(subscription.metadata);
-            const seats = seatsFromMeta(subscription.metadata);
-            const licenseKey = generateLicenseKey(
+          if (
+            !customer.deleted &&
+            customer.email &&
+            invoice.billing_reason !== "subscription_create"
+          ) {
+            const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
+            await deliverProLicenseEmail(
               customer.email,
               customer.id,
-              subscription.id,
-              plan,
-              seats,
-              customer.name || "",
+              licenseKey,
+              subscription.metadata?.locale,
             );
-            await deliverProLicenseEmail(customer.email, customer.id, licenseKey, subscription.metadata?.locale);
             console.log("Pro licence renewed & emailed for", customer.email);
           }
         }

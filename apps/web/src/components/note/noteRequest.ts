@@ -3,7 +3,6 @@ import { buildReportHtml } from "@/export/pdfTakumiReport";
 import type { ProjectData } from "@/state/projectStore";
 import { useProjectStore } from "@/state/projectStore";
 import { useLicenseStore } from "@/state/licenseStore";
-import { canUse } from "@/entitlements";
 import { useNoteSettingsStore, type NoteCartoucheData } from "@/state/noteStore";
 import { computeModelMassKg } from "@/lib/resultsMath";
 import { captureViewportPng } from "@/state/stageStore";
@@ -235,7 +234,7 @@ export async function buildNoteRequest(
     {
       projet: project.name,
       date: new Date().toISOString().slice(0, 10),
-      bet: canUse("custom_firm_branding") ? license.firmName : "",
+      bet: license.tier === "pro" ? license.firmName : "",
       redacteur: license.engineerName,
       verificateur: license.checkerName,
     },
@@ -384,11 +383,12 @@ export async function renderNoteBytes(
     options?.qrPng,
     stagePng,
     {
-      watermark: !canUse("note_signable_export"),
+      watermark: useLicenseStore.getState().tier !== "pro",
       modal: options?.modal ?? getLastModalReport(),
-      firmLogoDataUrl: canUse("custom_firm_branding")
-        ? useLicenseStore.getState().firmLogoDataUrl
-        : null,
+      firmLogoDataUrl:
+        useLicenseStore.getState().tier === "pro"
+          ? useLicenseStore.getState().firmLogoDataUrl
+          : null,
       noteRequestJson: requestJson,
     },
   );

@@ -3,7 +3,7 @@ title: "Wind, snow, convoys & fire"
 description: "Automatic EN 1991-1-4 wind and EN 1991-1-3 snow generators, LM1 moving axle trains, and EN 1993-1-2 structural fire checks."
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import DocMedia from "../../../components/DocMedia.astro";
 
 ## Wind (EN 1991-1-4) & Snow (EN 1991-1-3) generators
 
@@ -28,7 +28,14 @@ Enable **Fire check** (`R30`, `R60`, `R90`, `R120`) in the EC3 workbench to eval
 
 ```json
 {
-  "wind": { "vb_map": 24.0, "c_dir": 1.0, "c_season": 1.0, "c0": 1.0, "terrain": "IIIa", "direction": "X" },
+  "wind": {
+    "vb_map": 24.0,
+    "c_dir": 1.0,
+    "c_season": 1.0,
+    "c0": 1.0,
+    "terrain": "IIIa",
+    "direction": "X"
+  },
   "snow": { "zone": "A2", "altitude_m": 350.0, "ce": 1.0, "ct": 1.0, "arrangement": "undrifted" },
   "frame_spacing_m": 6.0,
   "national_annex": "Fr"

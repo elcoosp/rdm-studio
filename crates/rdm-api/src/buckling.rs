@@ -46,7 +46,11 @@ pub fn auto_buckling_structure(project_json: &str) -> Result<AutoBucklingReportD
     crate::support::resolve_properties(&mut structure);
     // Global elastic critical load factor (first buckling mode).
     let buckling = rdm_solver::buckling_analysis(&structure, 4).map_err(|e| e.to_string())?;
-    let alpha_cr = buckling.modes.iter().find(|m| m.lambda_cr > 0.0).map_or(0.0, |m| m.lambda_cr);
+    let alpha_cr = buckling
+        .modes
+        .iter()
+        .find(|m| m.lambda_cr > 0.0)
+        .map_or(0.0, |m| m.lambda_cr);
     let sway = rdm_solver::SwayClass::from_alpha_cr(alpha_cr);
     // Design axial forces of the Permanent case drive the per-column k.
     let axials = rdm_solver::permanent_axial_forces(&structure).map_err(|e| e.to_string())?;

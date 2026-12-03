@@ -3,9 +3,13 @@ title: "Fire resistance & multi-material"
 description: "EN 1993-1-2 critical steel temperature (R30–R120), EN 1995-1-2 timber charring, EN 1992 RC, and EN 1999 aluminium."
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
 
-RDM Studio ships a multi-material check family alongside the steel core. This guide covers the fire path (critical temperature, charring depth, R-ratings) and how the timber / concrete / aluminium verifications ride the same CalcTrace + report machinery as the EC3 steel checks.
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
+
+{brand.name} ships a multi-material check family alongside the steel core. This guide covers the fire path (critical temperature, charring depth, R-ratings) and how the timber / concrete / aluminium verifications ride the same CalcTrace + report machinery as the EC3 steel checks.
 
 ## Steel fire — critical temperature (EN 1993-1-2)
 
@@ -23,15 +27,15 @@ For glulam and solid timber members the one-dimensional charring rate `β_n` (�
 
 $`d_{char} = \beta_n \cdot t + k_0 \cdot d_0,\qquad A_{ef} = (b - 2 d_{char})(h - d_{char})`$
 
-The timber check recomputes bending / shear / compression capacity on `A_ef` at the rating time. Load the **Poutre GL24h** gallery template to walk the path end-to-end (the tutorial *Glulam beam verification* pairs with it).
+The timber check recomputes bending / shear / compression capacity on `A_ef` at the rating time. Load the **Poutre GL24h** gallery template to walk the path end-to-end (the tutorial _Glulam beam verification_ pairs with it).
 
 ## Concrete & aluminium
 
-| Family | Standard | Studio checks |
-| --- | --- | --- |
-| Concrete | EN 1992-1-1 | Footing flexure/punching, slab reinforcement (Wood–Armer), fire via the `θ` tabulated `k_θ(θ_c)` reduction on `α_cc` |
+| Family    | Standard    | Studio checks                                                                                                            |
+| --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Concrete  | EN 1992-1-1 | Footing flexure/punching, slab reinforcement (Wood–Armer), fire via the `θ` tabulated `k_θ(θ_c)` reduction on `α_cc`     |
 | Aluminium | EN 1999-1-1 | 6061-T6 / 7020 alloy classes, Hazon buckling curves and `β` hardening reductions on the same interaction formulas as EC3 |
-| Timber | EN 1995-1-1 | Glulam C24/GL24h bending/shear/bearing with `k_mod`/`γ_M` duration classes |
+| Timber    | EN 1995-1-1 | Glulam C24/GL24h bending/shear/bearing with `k_mod`/`γ_M` duration classes                                               |
 
 All three ride the **same session checks registry** as steel: a verification performed in the UI lands in the `.docx` report and the fingerprinted PDF automatically.
 

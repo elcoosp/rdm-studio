@@ -4,9 +4,11 @@ import { Toaster } from "sonner";
 import { ModalVibration, SectionCut, SteelJointIcon, SupportPinned } from "@rdm-studio/ui/icons";
 import { useAppHotkeys } from "@/hooks/useAppHotkeys";
 import { useFileOpening } from "@/hooks/useFileOpening";
-import { UpdatePrompt } from "@/components/UpdatePrompt";
+import { UpdatePrompt, DesktopUpdateBanner } from "@/components/UpdatePrompt";
 import { CommandPalette } from "@/components/CommandPalette";
 import { LicenseModal } from "@/components/LicenseModal";
+import { EntitlementDrawer } from "@/entitlements/EntitlementDrawer";
+import { APP_VERSION } from "@/releases/userChangelog";
 
 /**
  * Lean root (v2.1.0): the root route owns NOTHING layout-related — the
@@ -85,6 +87,8 @@ function RootLayout() {
       />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       {licenseOpen ? <LicenseModal onClose={() => setLicenseOpen(false)} /> : null}
+      <EntitlementDrawer />
+      <DesktopUpdateBanner signedManifestB64={null} currentVersion={APP_VERSION} />
     </>
   );
 }

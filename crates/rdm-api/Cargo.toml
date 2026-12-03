@@ -1,4 +1,5 @@
 [package]
+publish = false
 name = "rdm-api"
 description = "Pure-Rust engine endpoints shared by the wasm bridge and the Tauri desktop shell (M18.02)"
 version.workspace = true

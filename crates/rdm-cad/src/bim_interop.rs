@@ -30,9 +30,19 @@ fn step_escape(s: &str) -> String {
 pub fn export_ifc4_structural(project: &ProjectFile) -> String {
     let s = &project.structure;
     let mut out = String::with_capacity(4096);
-    out.push_str("ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('RDM Studio IFC4 Structural'),'2;1');\nFILE_NAME('");
+    let _ = write!(
+        out,
+        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('{} IFC4 Structural'),'2;1');\nFILE_NAME('",
+        rdm_model::brand::BRAND_NAME
+    );
     out.push_str(&step_escape(&project.name));
-    out.push_str(".ifc','2026-11-25T00:00:00',('RDM Studio'),('z.ai'),'RDM Studio','RDM Studio','');\nENDSEC;\nDATA;\n");
+    let _ = write!(
+        out,
+        ".ifc','2026-11-25T00:00:00',('{}'),('z.ai'),'{}','{}','');\nENDSEC;\nDATA;\n",
+        rdm_model::brand::BRAND_NAME,
+        rdm_model::brand::BRAND_NAME,
+        rdm_model::brand::BRAND_NAME
+    );
     let mut id = 1usize;
     let project_id = id;
     let safe_name = step_escape(&project.name);
@@ -688,7 +698,7 @@ pub fn export_saf_json(project: &ProjectFile) -> Result<String, serde_json::Erro
     let s = &project.structure;
     let saf = serde_json::json!({
         "format_version": "1.0",
-        "application": "RDM Studio",
+        "application": rdm_model::brand::BRAND_NAME,
         "model": {
             "nodes": s.nodes.iter().map(|n| serde_json::json!({
                 "id": n.id, "x": n.x, "y": n.y, "z": n.z
@@ -767,7 +777,10 @@ pub fn import_saf_json(text: &str) -> Result<Structure, serde_json::Error> {
 #[allow(clippy::many_single_char_names)]
 pub fn export_opensees_tcl(project: &ProjectFile) -> String {
     let s = &project.structure;
-    let mut out = String::from("# RDM Studio -> OpenSees (v1.9.0)\nmodel basic -ndm 3 -ndf 6\n");
+    let mut out = format!(
+        "# {} -> OpenSees (v1.9.0)\nmodel basic -ndm 3 -ndf 6\n",
+        rdm_model::brand::BRAND_NAME
+    );
     for node in &s.nodes {
         let _ = writeln!(
             out,
@@ -861,7 +874,7 @@ pub fn export_gltf(project: &ProjectFile) -> Result<String, serde_json::Error> {
         })
         .collect();
     let gltf = serde_json::json!({
-        "asset": { "version": "2.0", "generator": "RDM Studio v1.9.0" },
+        "asset": { "version": "2.0", "generator": format!("{} v1.9.0", rdm_model::brand::BRAND_NAME) },
         "scene": 0,
         "scenes": [{ "nodes": [0] }],
         "nodes": [{ "mesh": 0, "name": project.name }],

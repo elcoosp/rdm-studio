@@ -1,4 +1,6 @@
 [package]
+publish.workspace = true
+license.workspace = true
 name = "rdm-desktop"
 description = "Tauri v2 desktop shell of RDM Studio (M18.09 scaffold — DRAFT: compile verification pending on a webkit2gtk-capable machine, see README)"
 version.workspace = true

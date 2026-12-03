@@ -1874,11 +1874,6 @@ msgid "site.showcase.model.compositeBeam.title"
 msgstr "Poutre mixte acier-béton"
 
 #. js-lingui-explicit-id
-#: src/islands/showcase-tabs.tsx
-msgid "site.showcase.model.compositeBeam.desc"
-msgstr "Viga compuesta IPE 300 + losa de hormigón de 150 mm, conectores. Interacción parcial, ancho eficaz y fases constructivas según EN 1993-1-1 y EN 1992-1-1."
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s2.body"
 msgstr "Poutre sur deux appuis sous charge uniforme — moment sur appui nul, moment maximal à mi-portée :"
@@ -2501,6 +2496,11 @@ msgstr "Vérifier une poutre en lamellé-collé GL24h selon l'EN 1995-1-1 : rés
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.error.invalidEmail"
 msgstr "Veuillez saisir une adresse e-mail professionnelle valide."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.compositeBeam.desc"
+msgstr "Viga compuesta IPE 300 + losa de hormigón de 150 mm, conectores. Interacción parcial, ancho eficaz y fases constructivas según EN 1993-1-1 y EN 1992-1-1."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx

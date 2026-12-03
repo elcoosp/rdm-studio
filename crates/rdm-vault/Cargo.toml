@@ -1,4 +1,6 @@
 [package]
+publish.workspace = true
+license.workspace = true
 name = "rdm-vault"
 description = "Encrypted-at-rest project containers (.rdmx): Argon2id + XChaCha20-Poly1305, header as AAD (M18.19-M18.23)"
 version.workspace = true

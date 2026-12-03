@@ -165,10 +165,10 @@ jobs:
           git diff --exit-code crates/rdm-eurocode/tests/integration/generated_clause_oracles.rs
 
       - name: Formula-Independent Mechanical Invariants
-        run: cargo nextest run --workspace --test "*invariants*" --no-fail-fast
+        run: cargo nextest run --workspace -E 'test(invariants)' --no-fail-fast
 
       - name: Cross-Module Differential Parity
-        run: cargo nextest run --workspace --test "*parity*" --no-fail-fast
+        run: cargo nextest run --workspace -E 'test(parity)' --no-fail-fast
 
   web-and-e2e:
     name: 05 · Web, Docs & 3-Browser E2E
@@ -256,6 +256,7 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@v1
         with:
+          toolchain: stable
           targets: wasm32-unknown-unknown
 
       - name: Install wasm-pack

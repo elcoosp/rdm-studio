@@ -1875,11 +1875,6 @@ msgid "site.showcase.model.compositeBeam.title"
 msgstr "Stahl-Beton-Verbundträger"
 
 #. js-lingui-explicit-id
-#: src/islands/showcase-tabs.tsx
-msgid "site.showcase.model.compositeBeam.desc"
-msgstr "Verbundträger IPE 300 + 150-mm-Betonplatte mit Kopfbolzendübeln. Teilverdübelung, mittragende Plattenbreite und Bauzustände nach EN 1993-1-1 & EN 1992-1-1."
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s2.body"
 msgstr "Einfeldträger unter Gleichstreckenlast — Einspannmoment null, maximales Biegemoment in Feldmitte:"
@@ -2502,6 +2497,11 @@ msgstr "Nachweis eines BSH-Trägers GL24h nach EN 1995-1-1: Biegefestigkeit fm,d
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.error.invalidEmail"
 msgstr "Bitte geben Sie eine gültige E-Mail-Adresse ein."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.compositeBeam.desc"
+msgstr "Verbundträger IPE 300 + 150-mm-Betonplatte mit Kopfbolzendübeln. Teilverdübelung, mittragende Plattenbreite und Bauzustände nach EN 1993-1-1 & EN 1992-1-1."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx

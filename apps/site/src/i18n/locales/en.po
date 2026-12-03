@@ -1875,11 +1875,6 @@ msgid "site.showcase.model.compositeBeam.title"
 msgstr "Steel-concrete composite beam"
 
 #. js-lingui-explicit-id
-#: src/islands/showcase-tabs.tsx
-msgid "site.showcase.model.compositeBeam.desc"
-msgstr "Composite beam IPE 300 + 150 mm concrete slab, headed studs. Partial connection, effective width and construction stages to EN 1993-1-1 & EN 1992-1-1."
-
-#. js-lingui-explicit-id
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.ipe.s2.body"
 msgstr "Simply supported beam under uniform load â€” zero end moments, maximum bending moment at mid-span:"
@@ -2502,6 +2497,11 @@ msgstr "Verify a GL24h glulam beam to EN 1995-1-1: bending strength fm,d (kmod Ã
 #: src/islands/lead-magnet.tsx
 msgid "site.leadMagnet.error.invalidEmail"
 msgstr "Please enter a valid work email address."
+
+#. js-lingui-explicit-id
+#: src/islands/showcase-tabs.tsx
+msgid "site.showcase.model.compositeBeam.desc"
+msgstr "Composite beam IPE 300 + 150 mm concrete slab, headed studs. Partial connection, effective width and construction stages to EN 1993-1-1 & EN 1992-1-1."
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx

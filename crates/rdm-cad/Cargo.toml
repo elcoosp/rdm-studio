@@ -1,4 +1,6 @@
 [package]
+publish.workspace = true
+license.workspace = true
 name = "rdm-cad"
 version = "3.4.0"
 edition = "2021"

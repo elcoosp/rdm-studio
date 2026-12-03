@@ -5,16 +5,13 @@ sidebar:
   order: 1
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import DocMedia from "../../../../components/DocMedia.astro";
 
 L'atelier embarque une vraie CAO 3D, pas un constructeur de modèle par formulaire. Ce
 guide couvre les outils de dessin, le système d'accrochage magnétique, la chaîne
 d'import et l'éditeur de sections personnalisées.
 
-<DocMedia
-  id="cad-modeling-snap"
-  type="screenshot"
-/>
+<DocMedia id="cad-modeling-snap" type="screenshot" />
 
 ## Outils de dessin et de modification
 
@@ -26,14 +23,14 @@ la pile d'annulation (`⌘Z`), y compris les actions destructives comme
 `Tout supprimer`, qui utilise un bouton à maintien confirmé plutôt qu'un simple clic
 fragile.
 
-| Outil | Action | Raccourci / entrée |
-| --- | --- | --- |
-| Poutre | Dessiner un barreau entre deux points accrochés | `B` ou barre à outils |
-| Dupliquer | Copier la sélection avec un décalage | `Ctrl+D` |
-| Subdiviser | Couper un barreau en n tronçons | clic droit → Subdiviser |
-| Fusionner | Fusionner les nœuds confondus (tolérance 1 mm) | glisser ou clic droit |
-| Articuler | Insérer une rotule interne sur une extrémité | clic droit → Articuler N1/N2 |
-| Encastrer | Fixer les 6 DDL d'un nœud | clic droit → Encastrer le nœud |
+| Outil      | Action                                          | Raccourci / entrée             |
+| ---------- | ----------------------------------------------- | ------------------------------ |
+| Poutre     | Dessiner un barreau entre deux points accrochés | `B` ou barre à outils          |
+| Dupliquer  | Copier la sélection avec un décalage            | `Ctrl+D`                       |
+| Subdiviser | Couper un barreau en n tronçons                 | clic droit → Subdiviser        |
+| Fusionner  | Fusionner les nœuds confondus (tolérance 1 mm)  | glisser ou clic droit          |
+| Articuler  | Insérer une rotule interne sur une extrémité    | clic droit → Articuler N1/N2   |
+| Encastrer  | Fixer les 6 DDL d'un nœud                       | clic droit → Encastrer le nœud |
 
 ## Accrochage magnétique et réticules
 

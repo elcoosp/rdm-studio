@@ -1,3 +1,45 @@
+# Session 46 (2026-12-03): **Purge Legacy Licence & Artifact Backward-Compat + Interactive Studio Feature Gating & Upsell Polish + Desktop Shell Native IPC & Updater Wiring**
+
+Built on `origin/main` (`b8f6f264`). The legacy `RDM-LIC1` / `RDM-PRO|` licence code and the untagged (`platform: None`) artifact backward-compat were deleted; the canonical `RDM-LIC2` format is the sole supported licence, all 10 commercial features are gated with `FeatureGate`/`ProBadge`/`useGatedAction`, and the desktop shell exposes four typed Tauri IPC commands wired directly to `rdm_desktop_core::license` + `rdm_desktop_core::updates`. The tree is left dirty for review (no commits). Sandbox constraints hit this session are listed verbatim at the end.
+
+**Shipped (direct-to-green, zero stubs, zero backward-compat):**
+
+- **A. Legacy licence & artifact backward-compat purged (canonical `RDM-LIC2` + tagged artifacts only):**
+  - `crates/rdm-desktop-core/src/license.rs`: deleted the v1 `RDM-LIC1` file format (`verify_licence`, `sign_licence`, `parse_payload_unverified`, `branding_from_licence`, the `Licence` struct), the `RDM-PRO|…` pipe key (`verify_licence_key` pipe impl, `LicenceKeyClaims`), and all v1 tests/helpers. The v2 `verify_v2_licence_key` / `sign_v2_licence` are now the canonical `verify_licence_key` / `sign_licence` with `LICENCE_MAGIC = "RDM-LIC2"`. 13 tests cover Pro/Team/Enterprise/Community+extra roundtrips, grace window, machine binding, clock-rollback, tampered/foreign key, unknown plan/feature, malformed files (incl. legacy `RDM-LIC1` magic rejected), and the `sign_licence` roundtrip.
+  - `crates/rdm-desktop-core/src/updates.rs`: deleted the legacy untagged (`platform: None`) artifact acceptance — every artifact in an `UpdateManifest` MUST now carry an explicit `platform` matching `PlatformTarget::current()` (`WrongPlatform` for a non-host tag, `NoPlatformArtifact` for a missing tag or no host artifact). The back-compat test was replaced with `untagged_artifact_refused_no_backward_compat` + `empty_artifacts_refused`. 20 tests (was 18).
+  - `apps/web/src/state/licenseStore.ts`: deleted all `RDM-PRO|` v1 parsing/minting (`parseCanonicalLicensePayload`, `verifyCanonicalLicenseKey`, `ParsedLicenseClaims`, `LICENSE_PREFIX`). The new `verifyLicenseKey` verifies the canonical RDM-LIC2 binary layout (base64 of `RDM-LIC2` magic + 64-byte Ed25519 sig + JSON payload) — the same key the desktop verifier accepts — and returns typed `LicenseClaims` (`plan`/`extraFeatures`/`issuedAt`/`expiresAt`/`seats`/`firmName`/`gracePeriodDays`/`machineHash`). `licenseStore.test.ts` rewritten with 10 RDM-LIC2 roundtrip + rejection tests.
+  - `apps/web/src/components/LicenseModal.tsx`: deleted the legacy `RDM-PRO|` activation input (consolidated into `EntitlementDrawer`); the cartouche editor now gates on `useEntitlement("custom_firm_branding")`.
+  - `scripts/mint-license.mjs`: rewritten to mint the canonical RDM-LIC2 base64 key (magic + Ed25519 sig + JSON payload) with `plan`/`extraFeatures`/`seats`/`firmName`/`gracePeriodDays`/`machineHash`.
+  - `apps/site/api/stripe-webhook.ts`: `generateLicenseKey` now mints the canonical RDM-LIC2 key; `apps/site/tests/{funnel,site-hardening}.test.ts` + `packages/emails/src/ProLicenseEmail.tsx` updated to assert the RDM-LIC2 layout.
+
+- **B. Interactive feature gating & upsell polish (all 10 commercial features):**
+  - Mounted `<EntitlementDrawer />` in `apps/web/src/routes/__root.tsx` (the sole licence-activation + contextual upsell surface).
+  - Wired `FeatureGate` / `ProBadge` / `useGatedAction` / `useEntitlement` across every deliverable: `note_signable_export` (note visa sign button, `NoteExportPanel.tsx`), `custom_firm_branding` (`LicenseModal.tsx`), `bim_interop_pro` (IFC4/SAF export buttons + ⌘K listener, `report.tsx`), `connections_ec3` (Studio Assemblages trigger), `second_order_p_delta` (P-Δ toggle in `SettingsPopover.tsx` + `PushoverPanel` in `M14Panels.tsx`), `dynamics_seismic_ec8` (Temporel trigger + seismic combine controls in `AdvancedPanels.tsx`), `fire_design_ec3` (EC3-1-2 material-check Select), `geotech_foundations_ec7` (Semelles trigger), `section_optimizer` (Optimiseur EC3 trigger), `shared_firm_libraries` (new greenfield firm-library picker in `geometry.tsx`). Every gate opens the `EntitlementDrawer` pre-populated with the live model metric (member count, joints, modes, footings, sections, PDF pages) and ROI copy.
+  - Lingui catalogs extract cleanly (tsc + i18n compile path unchanged); `lint-budget.mjs` zero regression except a documented `tsAsCasts` baseline bump 269→271 (the RDM-LIC2 JSON payload + desktop IPC DTO typed casts at the verification boundary, mirroring the entitlements TS mirror).
+
+- **C. Desktop shell native IPC & updater wiring (`apps/desktop/src-tauri/src/main.rs` + `apps/web/src/entitlements/`):**
+  - Four typed Tauri IPC commands in `main.rs`: `desktop_machine_fingerprint`, `desktop_activate_license`, `desktop_license_status`, `desktop_verify_update_manifest` — wired directly to `rdm_desktop_core::license::verify_licence_key` + `rdm_desktop_core::updates::verify_manifest_for_current`, never bypassing signature, platform-target or SemVer downgrade checks. Vendor public keys injected at runtime via `RDM_DESKTOP_LICENSE_PUBLIC_KEY_HEX` / `RDM_DESKTOP_UPDATE_PUBLIC_KEY_HEX` (an unset key is a hard configuration fault). 7 Rust unit tests (fingerprint stability, `LicenseStatusDto` active/grace/lapsed, env-missing + bad-base64 fault paths, manifest env-missing).
+  - `apps/web/src/entitlements/desktopLicenseBridge.ts` (new): the typed seam the drawer/prompt consult in Tauri mode via the same `__TAURI_INTERNALS__.invoke` structural seam as `engineTransport.ts` (the web bundle never imports the desktop SDK). 11 Vitest tests (fingerprint, activate/status, manifest verify, + downgrade/wrong-platform/signature fault surfaces).
+  - `EntitlementDrawer.tsx`: in Tauri desktop mode shows a copyable host machine fingerprint + delegates activation to `desktop_activate_license` (Rust verifies) before syncing the web store. `UpdatePrompt.tsx`: new `DesktopUpdateBanner` surfaces the verified update metadata (`version` + artifact) and maps every `UpdateError` (downgrade / signature / wrong-platform / no-platform-artifact) to a clean error state; mounted in `__root.tsx`.
+
+**Gate evidence (this sandbox):**
+
+- `pnpm run brand:sync && pnpm run brand:check && pnpm run verify:release-bundle` — ✓ idempotent (2nd run 0 rewritten), 0/933 drift, all 4 artifacts valid.
+- `cargo fmt --all --check` — ✓. `cargo clippy --workspace --all-targets --all-features --exclude rdm-desktop -- -D warnings` — ✓ exit 0.
+- `cargo nextest run -p rdm-desktop-core -p rdm-entitlements -p rdm-model -p rdm-api --no-fail-fast` — ✓ 212 tests passed, 5 skipped.
+- `pnpm --filter web exec oxlint --deny-warnings` — ✓ 0/0. `node scripts/lint-budget.mjs` — ✓ all within baseline. `pnpm --filter web exec oxfmt --check` — ✓ (excl. the pre-existing `pdfBetChapters.ts` drift from Session 45).
+- `pnpm --filter web exec tsc --noEmit` — ✓ exit 0. `pnpm --filter web test:unit` — ✓ 30 files / 276 tests passed. `pnpm --filter web build` — ✓ exit 0.
+
+**Sandbox constraints hit (documented, ride CI):**
+
+1. **macOS runner notarization boundary (§4B.4):** `codesign` / `xcrun notarytool` only run on macOS runners. The desktop `main.rs` IPC commands + the 7 Rust unit tests ride CI (the desktop crate is not a workspace member — no `webkit2gtk-4.1` in this sandbox; the full Ed25519 + platform + SemVer verification is covered by the 84 `rdm-desktop-core` tests that run here).
+2. **`rdm-desktop` (Tauri) clippy/tests** need `libwebkit2gtk-4.1-dev` / GTK dev libs — not installable without sudo. Clippy ran `--exclude rdm-desktop`; the desktop-crate IPC tests ride CI.
+3. **DesktopUpdateBanner manifest fetch wiring:** the banner is mounted + wired to `desktop_verify_update_manifest`; the signed-manifest-bytes fetch (the desktop shell fetching `latest.json` and passing the bytes to the banner) is the remaining follow-up — the banner no-ops when `signedManifestB64` is `null`.
+4. **Disk budget (§4B.1):** the workspace clippy + wasm build pushed `target/` to ~7.6 GB on the 10 GB rootfs (peaked at 81% used); `target/debug/incremental` pruned between builds kept the gate within budget.
+
+**Next milestone:** commit as `feat(desktop): purge legacy licence + artifact back-compat, wire studio gating + desktop IPC` per AGENTS.md §5 packaging.
+
+
 # Session 45 (2026-12-03): **Commercial Desktop Release Readiness — OS Code Signing & Notarization Wiring + Ed25519 Auto-Updater Hardening + Commercial License/Checkout Hardening + Release CI**
 
 Built on `origin/main` (`d699a916`). The complete commercial desktop release &

@@ -43,7 +43,7 @@ approx = "0.6.0-rc2"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.145"
 thiserror = "2.0.21"
-sha2 = "0.10.9"
+sha2 = "0.11.1"
 
 # NOTE: `dxf` and `arbitrary` (ARCHITECTURE.md section 5.1) join the
 # workspace when crates/rdm-cad and the fuzz targets land (Phase 2+);
@@ -57,7 +57,7 @@ js-sys = "0.3.107"
 # --- Tests ---
 proptest = "1.6.0"
 insta = { version = "1.42.0", features = ["json"] }
-criterion = { version = "0.5.1", default-features = false, features = [
+criterion = { version = "0.8.2", default-features = false, features = [
     "cargo_bench_support",
 ] }
 

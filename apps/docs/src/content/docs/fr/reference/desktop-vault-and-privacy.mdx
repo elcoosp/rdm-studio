@@ -3,13 +3,17 @@ title: "App desktop, coffre & vie privée"
 description: "Poste natif Tauri v2 hors-ligne, chiffrement XChaCha20-Poly1305 + Argon2id .rdmx (rdm-vault) et architecture zéro fuite (Zero-Egress)."
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
+
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
 
 ## Application Desktop Native (Tauri v2)
 
 <DocMedia id="report-docx-export-flow" type="video" />
 
-RDM Studio s'exécute également comme application desktop native hors-ligne (`apps/desktop`) propulsée par `rdm-desktop-core` et le même noyau Rust (`rdm-api`) :
+{brand.name} s'exécute également comme application desktop native hors-ligne (`apps/desktop`) propulsée par `rdm-desktop-core` et le même noyau Rust (`rdm-api`) :
 
 - **Plateformes :** macOS (`.dmg`), Windows (`.msi` / NSIS avec WebView2 hors-ligne) et Linux (`.AppImage`, `.deb`, `.rpm`).
 - **Persistance sûre :** écriture atomique par renommage, association native des fichiers `.rdm` / `.rdmx` et journaux de crash sanitizés localement sous `<app_data_dir>/crash-logs/`.

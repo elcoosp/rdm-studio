@@ -9,7 +9,7 @@
 // the non-TS artifacts (Tauri manifest, index.html, robots/llms, brand-studio)
 // and `scripts/check-brand.mjs` fails CI on any drift.
 
-import brandConfigJson from "../../../brand.config.json";
+import brandConfigJson from "../../../brand.config.json" with { type: "json" };
 
 /** Shape of the root `brand.config.json` manifest. */
 export interface BrandConfig {

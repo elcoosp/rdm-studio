@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
+import DocMedia from "../../../../components/DocMedia.astro";
 
 L'étape **Rapport** transforme le modèle calculé en un livrable d'ingénierie auditable. Tout s'exécute à 100 % localement sur votre poste — le rendeur PDF vectoriel Takumi, le générateur `.docx`, le calcul d'empreinte SHA-256 et chaque exportateur BIM tournent dans l'onglet sans aucun envoi vers le cloud.
 
@@ -50,15 +50,15 @@ L'export Word génère de vrais niveaux de titres OpenXML et de vrais tableaux (
 
 ## Matrice des exports
 
-| Export | Cible | Contenu |
-| --- | --- | --- |
-| `.rdm` | JSON canonique | Nœuds, barres, surfaces, profilés, charges, réglages — réimportable à l'identique |
-| `.rdmshare` / `.rdmreview` | Revue chiffrée & signée | Instantané chiffré AES-256-GCM + commentaires signés Ed25519 hors-ligne |
-| IFC4 | BIM | Entités `IfcBeam` / `IfcColumn` avec géométrie des profilés |
-| SAF | Calcul de structures EN 1993-1-1 | Barres, sections, matériaux, cas de charge |
-| OpenSees TCL | Recherche & scripts | Nœuds, éléments, commandes de sections élastiques |
-| glTF | Visionneuse 3D | Maillage 3D avec code couleur des taux de travail |
-| CSV | Tableurs | Réactions, vérifications, flèches |
+| Export                     | Cible                            | Contenu                                                                           |
+| -------------------------- | -------------------------------- | --------------------------------------------------------------------------------- |
+| `.rdm`                     | JSON canonique                   | Nœuds, barres, surfaces, profilés, charges, réglages — réimportable à l'identique |
+| `.rdmshare` / `.rdmreview` | Revue chiffrée & signée          | Instantané chiffré AES-256-GCM + commentaires signés Ed25519 hors-ligne           |
+| IFC4                       | BIM                              | Entités `IfcBeam` / `IfcColumn` avec géométrie des profilés                       |
+| SAF                        | Calcul de structures EN 1993-1-1 | Barres, sections, matériaux, cas de charge                                        |
+| OpenSees TCL               | Recherche & scripts              | Nœuds, éléments, commandes de sections élastiques                                 |
+| glTF                       | Visionneuse 3D                   | Maillage 3D avec code couleur des taux de travail                                 |
+| CSV                        | Tableurs                         | Réactions, vérifications, flèches                                                 |
 
 L'export HTML 3D autonome embarque `three.module.js` afin qu'un relecteur puisse manipuler la déformée 3D hors-ligne depuis un fichier unique.
 

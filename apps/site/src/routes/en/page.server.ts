@@ -7,6 +7,7 @@ import { SITE_URL } from "../../lib/env";
 import { activateSiteLocale } from "../../i18n/i18n";
 import { buildFaq } from "../../lib/content";
 import { buildHeadTags } from "../../lib/meta";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 export const load = defineLoad(() => ({}));
 
@@ -16,16 +17,14 @@ export const meta = defineMeta(() => {
   const softwareLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "RDM Studio",
+    name: BRAND.name,
     applicationCategory: "EngineeringApplication",
     operatingSystem: "Web (PWA, local-first)",
     url: `${SITE_URL}/en`,
     softwareVersion: "2.8.0",
     description:
       "Local-first 3D structural analysis to the Eurocodes: Timoshenko Rust/WASM solver, 3D CAD, EN 1990 → 1999 checks, vector calculation note — zero cloud.",
-    offers: [
-      { "@type": "Offer", name: "Open Source Edition", price: "0", priceCurrency: "EUR" },
-    ],
+    offers: [{ "@type": "Offer", name: "Open Source Edition", price: "0", priceCurrency: "EUR" }],
     featureList: [
       "3D Timoshenko beam solver, 12 DOF (Rust/WASM, sparse Cholesky)",
       "Eurocodes EN 1990 → 1999 (steel, stainless, aluminium, timber, concrete, fire)",
@@ -44,12 +43,12 @@ export const meta = defineMeta(() => {
     })),
   };
   return buildHeadTags({
-    title: "RDM Studio — 3D structural analysis to the Eurocodes, on your machine",
+    title: `${BRAND.name} — 3D structural analysis to the Eurocodes, on your machine`,
     description:
       "Local-first 3D structural analysis workshop: Timoshenko Rust/WASM solver, interactive CAD, EN 1990 → 1999 checks, 49 analytical benchmarks, vector calculation note. Zero cloud.",
     canonicalPath: "/en",
     ogType: "website",
-    ogTitle: "RDM Studio — 3D structural analysis to the Eurocodes, 100% local",
+    ogTitle: `${BRAND.name} — 3D structural analysis to the Eurocodes, 100% local`,
     ogDescription:
       "Timoshenko Rust/WASM solver, 3D CAD, EN 1990 → 1999 checks and 49 analytical benchmarks — your projects never leave your machine.",
     locale: "en",

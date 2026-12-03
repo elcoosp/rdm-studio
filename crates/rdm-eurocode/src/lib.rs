@@ -1,4 +1,4 @@
-//! Data-driven normative engine for RDM Studio: EN 1990 (Eurocode 0) load
+//! Data-driven normative engine for the studio: EN 1990 (Eurocode 0) load
 //! combinations and EN 1993-1-1 (Eurocode 3) member checks.
 //!
 //! All profile tables and material properties live in `data/*.json` embedded

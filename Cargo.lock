@@ -4275,6 +4275,7 @@ dependencies = [
  "hex",
  "rand 0.8.8",
  "rdm-api",
+ "rdm-entitlements",
  "rdm-model",
  "rdm-note",
  "rdm-solver",
@@ -4297,6 +4298,15 @@ dependencies = [
  "num-complex",
  "proptest",
  "realfft",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rdm-entitlements"
+version = "3.4.0"
+dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",

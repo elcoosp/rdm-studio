@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Workbox } from "workbox-window";
 import { Trans } from "@lingui/react/macro";
+import { t } from "@lingui/core/macro";
+import { toast } from "sonner";
+import { BRAND } from "@rdm-studio/ui/brand";
+import {
+  desktopVerifyUpdateManifest,
+  isDesktopLicenseRuntime,
+  type DesktopVerifiedManifest,
+} from "@/entitlements/desktopLicenseBridge";
 
 const UPDATE_CHECK_MIN_INTERVAL_MS = 60_000;
 const UPDATE_POLL_INTERVAL_MS = 10 * 60_000;
@@ -132,6 +140,84 @@ export function UpdatePrompt() {
         }}
       >
         <Trans>Recharger</Trans>
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Desktop auto-updater banner — surfaces the **verified** update manifest
+ * metadata (version + artifact) and maps every verification fault
+ * (downgrade / signature / wrong-platform / no-platform-artifact) to a
+ * clean error state. The verification runs in Rust via
+ * `desktop_verify_update_manifest` (never bypassing signature, platform-target
+ * or SemVer downgrade checks); the banner only renders inside the Tauri
+ * desktop shell.
+ */
+export function DesktopUpdateBanner({
+  signedManifestB64,
+  currentVersion,
+}: {
+  signedManifestB64: string | null;
+  currentVersion: string;
+}): React.ReactElement | null {
+  const [verified, setVerified] = useState<DesktopVerifiedManifest | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isDesktopLicenseRuntime() || signedManifestB64 === null) {
+      setVerified(null);
+      setError(null);
+      return;
+    }
+    let cancelled = false;
+    void desktopVerifyUpdateManifest(signedManifestB64, currentVersion)
+      .then((manifest) => {
+        if (!cancelled) {
+          setVerified(manifest);
+          setError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        const message = err instanceof Error ? err.message : String(err);
+        setError(message);
+        setVerified(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [signedManifestB64, currentVersion]);
+
+  if (!isDesktopLicenseRuntime() || signedManifestB64 === null) return null;
+  if (error !== null) {
+    return (
+      <div
+        className="fixed right-4 bottom-20 z-50 flex max-w-sm flex-col gap-1 rounded-panel border border-warn-border bg-warn-bg p-3 text-[12px] text-warn-text shadow-lg md:bottom-4"
+        role="alert"
+        data-testid="desktop-update-error"
+      >
+        <span className="font-medium">{t`Mise à jour refusée`}</span>
+        <span className="font-data text-[11px]">{error}</span>
+      </div>
+    );
+  }
+  if (verified === null) return null;
+  return (
+    <div
+      className="fixed right-4 bottom-20 z-50 flex max-w-sm items-center justify-between gap-3 rounded-panel border border-hairline bg-panel p-3 shadow-lg md:bottom-4"
+      role="status"
+      data-testid="desktop-update-prompt"
+    >
+      <span className="text-[13px] text-ink-secondary">
+        {t`${BRAND.name} ${verified.version} — ${verified.artifact_name}`}
+      </span>
+      <button
+        type="button"
+        className="rounded bg-accent px-3 py-1.5 text-[13px] text-white"
+        onClick={() => toast.info(t`Téléchargement via le gestionnaire de mises à jour du système`)}
+      >
+        <Trans>Installer</Trans>
       </button>
     </div>
   );

@@ -82,9 +82,29 @@ export function generateLicenseKey(
   // A3-H6: the payload carries an explicit expiry (UNIX epoch seconds) so
   // the desktop verifier can reject stale offline licences.
   const expiresAt = issuedAt + LICENCE_TTL_SECONDS;
-  const payload = `RDM-PRO|${email}|${customerId}|${subscriptionId}|${issuedAt}|${expiresAt}`;
-  const signature = signLicense(payload);
-  return `${payload}.${signature}`;
+  // Canonical `RDM-LIC2` licence key (the sole supported format — the legacy
+  // `RDM-PRO|…` pipe key was removed). The wire layout is exactly
+  // `rdm-desktop-core::license::sign_licence`: `RDM-LIC2` magic + 64-byte
+  // Ed25519 signature over the canonical JSON payload. The Stripe customer +
+  // subscription ids are retained by the calling site for the portal token +
+  // email; the licence key itself carries plan + dates (not Stripe ids).
+  const payload = {
+    plan: "pro",
+    extra_features: [],
+    issued_at: issuedAt,
+    expires_at: expiresAt,
+    seats: 1,
+    firm_name: email,
+    grace_period_days: 7,
+    machine_hash: null,
+  };
+  const payloadBytes = Buffer.from(JSON.stringify(payload), "utf-8");
+  const signature = cryptoSign(null, payloadBytes, loadPrivateKey());
+  const magic = Buffer.from("RDM-LIC2", "utf-8");
+  const binary = Buffer.concat([magic, signature, payloadBytes]);
+  void customerId;
+  void subscriptionId;
+  return binary.toString("base64");
 }
 
 function mintPortalToken(customerId: string): string | null {
@@ -126,8 +146,7 @@ async function deliverProLicenseEmail(
     to: email,
     subject: i18n._({
       id: "site.email.proLicense.subject",
-      message: "Votre licence {brandName} Pro est activée — clé Ed25519 inside",
-      values: { brandName: BRAND.name },
+      message: `Votre licence ${BRAND.name} Pro est activée — clé Ed25519 inside`,
     }),
     html: emailHtml,
   });

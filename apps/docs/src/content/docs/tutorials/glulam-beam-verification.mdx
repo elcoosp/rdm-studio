@@ -5,17 +5,14 @@ sidebar:
   order: 4
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
-import TryInStudio from '../../../components/TryInStudio.astro';
+import DocMedia from "../../../components/DocMedia.astro";
+import TryInStudio from "../../../components/TryInStudio.astro";
 
 This tutorial covers the **Timber & Multi-Material** catalog entry: a 12 m simply supported glulam beam GL24h (200 × 600 mm), permanent + variable loads, EN 1995-1-1 verification for bending, shear, vibration, and creep deflection. Open it instantly below.
 
 <TryInStudio template="glulam-beam" />
 
-<DocMedia
-  id="glulam-workspace"
-  type="screenshot"
-/>
+<DocMedia id="glulam-workspace" type="screenshot" />
 
 ## Step 1 — Geometry: Glulam Section
 
@@ -26,10 +23,7 @@ Open the studio and select **Timber & Multi-Material → Glulam Beam GL24h 12 m*
 - Material: GL24h (fm,k = 24 MPa, fv,k = 2.5 MPa, E0,mean = 11,600 MPa, G0,mean = 720 MPa, ρk = 380 kg/m³)
 - Lateral bracing: continuous (no LTB check needed)
 
-<DocMedia
-  id="glulam-geometry"
-  type="screenshot"
-/>
+<DocMedia id="glulam-geometry" type="screenshot" />
 
 ## Step 2 — Material Properties
 
@@ -46,10 +40,7 @@ Combination: `1.35·G + 1.50·Q` (EN 1990 6.10) → `qEd = 1.35×2.5 + 1.50×4.0
 
 Characteristic combination (ELS): `G + Q` → `qk = 6.5 kN/m`.
 
-<DocMedia
-  id="glulam-loads"
-  type="screenshot"
-/>
+<DocMedia id="glulam-loads" type="screenshot" />
 
 ## Step 4 — EN 1995 Verification
 
@@ -85,10 +76,7 @@ Press **Calculer**. The solver runs the Timoshenko beam formulation with shear d
 - Limit: `L/250 = 48 mm`
 - **Rate**: `η_creep = 19.7 / 48 = 0.41` ✓
 
-<DocMedia
-  id="glulam-results"
-  type="screenshot"
-/>
+<DocMedia id="glulam-results" type="screenshot" />
 
 ## Step 5 — EN 1995 Calculation Note
 
@@ -101,10 +89,7 @@ At **Rapport**, the vector PDF includes:
 - SHA-256 fingerprint
 - CalcTrace: each rate expands to KaTeX formula
 
-<DocMedia
-  id="glulam-report"
-  type="screenshot"
-/>
+<DocMedia id="glulam-report" type="screenshot" />
 
 ## Key Takeaways
 

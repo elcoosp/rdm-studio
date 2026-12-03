@@ -106,7 +106,11 @@ pub fn build_crash_report(
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
     let mut report = String::with_capacity(1024);
-    report.push_str("RDM Studio crash report (local only - never uploaded)\n");
+    let _ = writeln!(
+        report,
+        "{} crash report (local only - never uploaded)",
+        rdm_model::brand::BRAND_NAME
+    );
     let _ = writeln!(report, "timestamp_utc: {}\n", utc_stamp(now));
     let _ = writeln!(report, "app_version: {app_version}\n");
     let _ = writeln!(

@@ -1,4 +1,4 @@
-//! RDM Studio — Tauri v2 desktop shell (M18.09–M18.10).
+//! Tauri v2 desktop shell of the studio (M18.09–M18.10).
 //!
 //! Thin adapter over `rdm_desktop_core`: every `#[tauri::command]` maps
 //! 1:1 onto the engine protocol the web worker speaks, so the
@@ -85,7 +85,7 @@ fn app_data_dir() -> PathBuf {
             })
             .unwrap_or_else(|| PathBuf::from("/tmp"))
     };
-    base.join("fr.rdm-studio.desktop")
+    base.join(rdm_model::brand::BRAND_BUNDLE_ID)
 }
 
 /// M22-audit: the only filesystem roots the shell may touch — the user's
@@ -172,7 +172,12 @@ fn main() {
             reveal_in_folder,
         ])
         .run(tauri::generate_context!())
-        .expect("failed to run the RDM Studio desktop shell");
+        .unwrap_or_else(|e| {
+            panic!(
+                "failed to run the {} desktop shell: {e}",
+                rdm_model::brand::BRAND_NAME
+            )
+        });
 }
 
 /// JSON engine lane: `(endpoint, args) -> result | fault`.

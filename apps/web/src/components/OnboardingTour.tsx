@@ -192,97 +192,100 @@ export function OnboardingTour(): null {
   const { i18n } = useLingui();
   void i18n.locale;
   useEffect(() => {
-      let driverInstance: Driver | null = null;
-      let index = 0;
-      let cancelled = false;
-      const go = (stage: Stage, done: () => void) => {
-        const pathname = window.location.pathname;
-        if (pathname !== stage.to) {
-          void navigate({ to: stage.to });
-          window.setTimeout(done, 150);
-        } else {
-          done();
-        }
-      };
-      const start = () => {
-        const stages = buildStages();
-        index = 0;
-        void trackProductEvent("tour_started");
-        driverInstance = driver({
-            popoverClass: "driver-popover-rdm",
-            showProgress: true,
-            allowClose: true,
-            overlayOpacity: 0.55,
-            nextBtnText: t`Suivant`,
-            prevBtnText: t`Précédent`,
-            doneBtnText: t`Terminer`,
-            progressText: "{{current}} / 9",
-            onDestroyed: () => {
-              localStorage.setItem(TOUR_DONE_KEY, "1");
-              if (index >= stages.length - 1) {
-                void trackProductEvent("tour_completed");
-              } else {
-                void trackProductEvent("tour_skipped");
-              }
-            },
-            steps: stages.map((stage) => ({
-                  element: stage.element,
-                  popover: {
-                    title: `${stage.title}`,
-                    description: `<div class="rdm-tour-illustration" aria-hidden="true"></div>${stage.description}`,
-            onPopoverRender: (popover) => { const slot = popover.wrapper.querySelector(".rdm-tour-illustration"); if (slot) slot.innerHTML = stage.svg; },
-                    onNextClick: () => {
-                      index += 1;
-                      const next = stages[index];
-                      if (next === undefined) {
-                        driverInstance?.destroy();
-                        document.querySelector(".driver-popover-rdm")?.remove();
-                        return;
-                      }
-                      go(next, () => driverInstance?.moveNext());
-                    },
-                    onPrevClick: () => {
-                      index = Math.max(0, index - 1);
-                      go(stages[index] ?? stage, () => driverInstance?.movePrevious());
-                    },
-                  },
-            })),
-        });
-        const first = stages[0];
-        if (first !== undefined) {
-          go(first, () => {
-              if (!cancelled) {
-                driverInstance?.drive();
-              }
-          });
-        }
-      };
-      const shouldAutoStart = (): boolean => {
-        if (localStorage.getItem(TOUR_DONE_KEY) === "1") {
-          return false;
-        }
-        if (window.location.search.includes("?p=")) {
-          return false;
-        }
-        if (navigator.webdriver === true) {
-          return false;
-        }
-        return true;
-      };
-      const onStartEvent = () => start();
-      window.addEventListener("rdm-start-tour", onStartEvent);
-      if (shouldAutoStart()) {
-        window.setTimeout(() => {
-            if (!cancelled) {
-              start();
-            }
-          }, 400);
+    let driverInstance: Driver | null = null;
+    let index = 0;
+    let cancelled = false;
+    const go = (stage: Stage, done: () => void) => {
+      const pathname = window.location.pathname;
+      if (pathname !== stage.to) {
+        void navigate({ to: stage.to });
+        window.setTimeout(done, 150);
+      } else {
+        done();
       }
-      return () => {
-        cancelled = true;
-        window.removeEventListener("rdm-start-tour", onStartEvent);
-        driverInstance?.destroy();
-      };
-    }, [navigate]);
+    };
+    const start = () => {
+      const stages = buildStages();
+      index = 0;
+      void trackProductEvent("tour_started");
+      driverInstance = driver({
+        popoverClass: "driver-popover-rdm",
+        showProgress: true,
+        allowClose: true,
+        overlayOpacity: 0.55,
+        nextBtnText: t`Suivant`,
+        prevBtnText: t`Précédent`,
+        doneBtnText: t`Terminer`,
+        progressText: "{{current}} / 9",
+        onDestroyed: () => {
+          localStorage.setItem(TOUR_DONE_KEY, "1");
+          if (index >= stages.length - 1) {
+            void trackProductEvent("tour_completed");
+          } else {
+            void trackProductEvent("tour_skipped");
+          }
+        },
+        steps: stages.map((stage) => ({
+          element: stage.element,
+          popover: {
+            title: `${stage.title}`,
+            description: `<div class="rdm-tour-illustration" aria-hidden="true"></div>${stage.description}`,
+            onPopoverRender: (popover) => {
+              const slot = popover.wrapper.querySelector(".rdm-tour-illustration");
+              if (slot) slot.innerHTML = stage.svg;
+            },
+            onNextClick: () => {
+              index += 1;
+              const next = stages[index];
+              if (next === undefined) {
+                driverInstance?.destroy();
+                document.querySelector(".driver-popover-rdm")?.remove();
+                return;
+              }
+              go(next, () => driverInstance?.moveNext());
+            },
+            onPrevClick: () => {
+              index = Math.max(0, index - 1);
+              go(stages[index] ?? stage, () => driverInstance?.movePrevious());
+            },
+          },
+        })),
+      });
+      const first = stages[0];
+      if (first !== undefined) {
+        go(first, () => {
+          if (!cancelled) {
+            driverInstance?.drive();
+          }
+        });
+      }
+    };
+    const shouldAutoStart = (): boolean => {
+      if (localStorage.getItem(TOUR_DONE_KEY) === "1") {
+        return false;
+      }
+      if (window.location.search.includes("?p=")) {
+        return false;
+      }
+      if (navigator.webdriver === true) {
+        return false;
+      }
+      return true;
+    };
+    const onStartEvent = () => start();
+    window.addEventListener("rdm-start-tour", onStartEvent);
+    if (shouldAutoStart()) {
+      window.setTimeout(() => {
+        if (!cancelled) {
+          start();
+        }
+      }, 400);
+    }
+    return () => {
+      cancelled = true;
+      window.removeEventListener("rdm-start-tour", onStartEvent);
+      driverInstance?.destroy();
+    };
+  }, [navigate]);
   return null;
 }

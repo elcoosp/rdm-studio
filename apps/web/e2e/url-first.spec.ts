@@ -69,7 +69,10 @@ test("?p= deep link restores an arbitrary .rdm then strips itself", async ({ pag
   await expect(page).not.toHaveURL(/p=/);
 });
 
-test("viewport params survive step navigation (retainSearchParams)", async ({ page, browserName }) => {
+test("viewport params survive step navigation (retainSearchParams)", async ({
+  page,
+  browserName,
+}) => {
   await page.goto("/geometry?view=face-xz&render=wireframe&snap=10");
   if (browserName !== "firefox") {
     await expect(page.getByTestId(TEST_IDS.viewFaceXz)).toBeVisible();

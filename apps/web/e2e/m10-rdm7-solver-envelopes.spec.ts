@@ -77,7 +77,10 @@ test("validation certificate shows 49/49 with the RDM6/RDM7 filter pill", async 
   await expect(modal.getByText("RDM6 / RDM7 (Debard)")).toBeVisible();
 });
 
-test("EN 1990 Min/Max envelope view renders the callout overlays", async ({ page, browserName }) => {
+test("EN 1990 Min/Max envelope view renders the callout overlays", async ({
+  page,
+  browserName,
+}) => {
   test.skip(browserName === "firefox", "WebGL disabled on Firefox in playwright.config.ts");
   await page.goto("/results");
   const selector = page.getByTestId(TEST_IDS.combinationSelector);

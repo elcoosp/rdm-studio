@@ -19,7 +19,7 @@ env:
 
 jobs:
   lint:
-    name: G0 Format, Lint & Budget Ratchet
+    name: 01 · Code Quality & Lint Budget
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -60,11 +60,11 @@ jobs:
       - name: TypeScript Lint (oxlint)
         run: pnpm --filter web exec oxlint --deny-warnings
 
-      - name: Lint Budget (ratchet)
+      - name: Lint Budget Ratchet
         run: node scripts/lint-budget.mjs
 
   rust:
-    name: G0/G1 Rust Clippy & Workspace Tests
+    name: 02 · Rust Workspace, Clippy & Security
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -78,7 +78,7 @@ jobs:
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2.9.3
 
-      - name: Linux system deps (webkit2gtk-4.1 for rdm-desktop)
+      - name: Install Linux System Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config
@@ -89,13 +89,13 @@ jobs:
       - name: Rust Tests
         run: RUSTFLAGS="-D warnings" cargo test --workspace --all-features
 
-      - name: Cargo Deny (advisories, licenses, bans, sources)
+      - name: Cargo Deny Audit
         uses: EmbarkStudios/cargo-deny-action@v2.0.15
         with:
           command: check advisories licenses bans sources
 
   web-and-e2e:
-    name: G2–G6 WASM, Web Build, Unit & 3-Browser E2E
+    name: 04 · WASM, Web Build & 3-Browser E2E
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -155,12 +155,12 @@ jobs:
       - name: Unit Tests
         run: pnpm --filter web test:unit
 
-      - name: Check i18n catalogs (site)
+      - name: Verify i18n Catalogs
         run: |
           pnpm --filter site exec lingui check sync
           pnpm --filter site exec lingui check missing
           pnpm --filter site exec vitest run tests/funnel.test.ts tests/site-hardening.test.ts src/i18n/catalogFreshness.test.ts
-      - name: Production Dependency Audit (G10)
+      - name: Production Dependency Audit
         run: pnpm audit --prod --audit-level=high
 
       - name: Build Web Production Bundle
@@ -180,7 +180,7 @@ jobs:
         run: pnpm --filter web test:e2e
 
   physics-governance:
-    name: G1/G3/G4/G5 Physics & Normative Governance Gates
+    name: 03 · Physics & Normative Verification
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -198,7 +198,7 @@ jobs:
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2.9.3
 
-      - name: G1/G6 Physics AST Audit & Ratchet
+      - name: Physics AST Audit & Ratchet
         # M23.03 physics gate hardening: budget 2438 -> 896 (Wave 3 hoisted
         # 1489 inline magic floats into documented named `const`s across the
         # top 20 R2 files) + --deny-panic / --deny-web zero-tolerance gates
@@ -206,19 +206,19 @@ jobs:
         # fails CI immediately, independent of the aggregate R2 budget).
         run: cargo run -q -p rdm-lint-physics -- --deny-panic --deny-web --budget 896
 
-      - name: G4 Clause Oracle Registry Sync
+      - name: Clause Oracle Registry Sync
         run: |
           node scripts/gen-clause-tests.mjs
           git diff --exit-code crates/rdm-eurocode/tests/generated_clause_oracles.rs
 
-      - name: G3 Formula-Independent Mechanical Invariants
+      - name: Formula-Independent Mechanical Invariants
         run: RUSTFLAGS="-D warnings" cargo test --workspace --test "*invariants*"
 
-      - name: G5 Cross-Module Differential Parity
+      - name: Cross-Module Differential Parity
         run: RUSTFLAGS="-D warnings" cargo test --workspace --test "*parity*"
 
   g11-golden:
-    name: G11 Golden Parity (native vs wasm, 1e-9)
+    name: 05 · Native vs WASM Golden Parity
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -239,11 +239,11 @@ jobs:
         with:
           key: g11
 
-      - name: Native golden dump
+      - name: Native Golden Dump
         run: cargo run -p rdm-api --bin g11_dump -- target/g11-native.json
 
-      - name: Build wasm for Node
+      - name: Build WASM for Node
         run: wasm-pack build bindings/rdm-wasm --target nodejs --out-dir ../../target/g11-pkg
 
-      - name: Compare native vs wasm to 1e-9 relative
+      - name: Compare Native vs WASM Parity (1e-9)
         run: node scripts/g11-compare.mjs target/g11-native.json target/g11-pkg

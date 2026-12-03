@@ -1,0 +1,322 @@
+name: Desktop Release (Signing & Notarization)
+
+# Commercial Desktop Release Readiness milestone — the multi-OS release
+# pipeline that signs + notarizes + staple-authenticodes the desktop
+# bundles and publishes the signed `latest.json` + installers to the
+# GitHub Release. Triggered on `v*` tags (the release-cut workflow pushes
+# them) and `workflow_dispatch` for manual re-runs against an existing
+# tag.
+#
+# Runner boundary (AGENTS.md §4B.4): `codesign` and `xcrun notarytool`
+# only execute on macOS runners; Authenticode `signtool` only on Windows.
+# The Linux runner builds the AppImage/deb/rpm unsigned (Linux desktop
+# signing is not part of the milestone — see STATUS.md). The Ed25519
+# manifest + licence verification that gates *which* artifacts a host
+# accepts runs in `rdm-desktop-core` unit tests on every PR.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build & attach binaries to (e.g. v3.4.0)"
+        required: true
+        default: "v3.4.0"
+        type: string
+
+concurrency:
+  group: release-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+jobs:
+  verify-bundle-config:
+    name: Verify release bundle config (brand + signing parity)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install workspace JS deps
+        run: pnpm install --frozen-lockfile
+      - name: Brand sync + check + release-bundle verification
+        run: |
+          pnpm run brand:sync
+          pnpm run brand:check
+          node scripts/verify-release-bundle.mjs
+
+  build:
+    name: ${{ matrix.label }} bundle (${{ matrix.target }})
+    needs: verify-bundle-config
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            label: macos
+            target: aarch64-apple-darwin
+            args: "--bundles dmg --target aarch64-apple-darwin"
+          - os: macos-latest
+            label: macos
+            target: x86_64-apple-darwin
+            args: "--bundles dmg --target x86_64-apple-darwin"
+          - os: windows-latest
+            label: windows
+            target: x86_64-pc-windows-msvc
+            args: "--bundles nsis,msi"
+          - os: ubuntu-24.04
+            label: linux
+            target: x86_64-unknown-linux-gnu
+            args: "--bundles appimage,deb,rpm"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }},wasm32-unknown-unknown
+
+      - name: Cache Cargo & Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-desktop-${{ matrix.target }}
+
+      - name: Install prebuilt wasm-pack, tauri-cli & cargo-cyclonedx
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack,tauri-cli,cargo-cyclonedx
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Linux system deps (webkit2gtk-4.1)
+        if: matrix.label == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libicnsutils
+
+      - name: Install workspace JS deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Brand sync + check
+        run: |
+          pnpm run brand:sync
+          pnpm run brand:check
+
+      - name: Build WASM & Web bundle
+        run: |
+          pnpm run build:wasm
+          pnpm --filter web build
+
+      - name: Generate macOS .icns from the brand logo
+        if: matrix.label == 'macos'
+        run: |
+          mkdir -p apps/desktop/src-tauri/icons/icon.iconset
+          cd apps/desktop/src-tauri/icons
+          for s in 16 32 64 128 256 512; do
+            sips -z $s $s icon.png --out icon.iconset/icon_$s.png
+          done
+          iconutil -c icns icon.iconset -o icon.icns
+
+      # ----- macOS: Developer ID signing + notarization + stapling -----
+      - name: Import Apple Developer ID certificate
+        if: matrix.label == 'macos'
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.APPLE_CERTIFICATE }}
+          p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+
+      - name: Build, sign & notarize macOS bundle
+        if: matrix.label == 'macos'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: apps/desktop
+          tauriScript: cargo tauri
+          args: ${{ matrix.args }}
+          tagName: ${{ github.event.inputs.tag || github.ref_name }}
+          releaseName: "Studio desktop — ${{ github.event.inputs.tag || github.ref_name }}"
+          releaseDraft: false
+          prerelease: false
+
+      - name: Notarize + staple macOS .dmg (notarytool)
+        if: matrix.label == 'macos'
+        shell: bash
+        run: |
+          set -euo pipefail
+          DMG=$(find target -name "*.dmg" | head -n1)
+          if [ -z "$DMG" ]; then echo "No .dmg found"; exit 1; fi
+          # Submit the dmg for notarization and wait for the verdict.
+          xcrun notarytool submit "$DMG" \
+            --apple-id "$APPLE_ID" \
+            --password "$APPLE_PASSWORD" \
+            --team-id "$APPLE_TEAM_ID" \
+            --wait
+          # Staple the notarization ticket so an air-gapped machine can
+          # verify the bundle without contacting Apple.
+          xcrun stapler staple "$DMG"
+          xcrun stapler validate "$DMG"
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      # ----- Windows: Authenticode signing -----
+      - name: Build & Authenticode-sign Windows bundle
+        if: matrix.label == 'windows'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # tauri-action reads these for Authenticode (PVK/SPC pair).
+          TAURI_BUNDLER_UNSIGNED_INSTALLER_FORCE_SIGN: "true"
+        with:
+          projectPath: apps/desktop
+          tauriScript: cargo tauri
+          args: ${{ matrix.args }}
+          tagName: ${{ github.event.inputs.tag || github.ref_name }}
+          releaseName: "Studio desktop — ${{ github.event.inputs.tag || github.ref_name }}"
+          releaseDraft: false
+          prerelease: false
+
+      # ----- Linux: unsigned bundles (Linux desktop signing out of scope) -----
+      - name: Build Linux bundle (unsigned)
+        if: matrix.label == 'linux'
+        run: cargo tauri build --manifest-path apps/desktop/src-tauri/Cargo.toml ${{ matrix.args }} --no-sign
+
+      - name: CycloneDX SBOM of the Rust workspace
+        if: always()
+        run: cargo cyclonedx --output-format json --output-path target/sbom
+
+      - name: Collect artifacts + SHA-256 sums
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p dist-desktop
+          find target -type f \( \
+            -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" -o \
+            -name "*.dmg" -o -name "*.exe" -o -name "*.msi" -o \
+            -name "*.app.tar.gz" -o -name "latest.json" \) -exec cp {} dist-desktop/ \; || true
+          cp -r target/sbom dist-desktop/sbom || true
+          cd dist-desktop
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum * > SHA256SUMS.txt || true
+          else
+            shasum -a 256 * > SHA256SUMS.txt || true
+          fi
+
+      - name: Upload bundle artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-desktop-${{ matrix.label }}-${{ matrix.target }}
+          path: dist-desktop/
+
+      - name: Upload SHA256SUMS + latest.json to Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          if [ -f dist-desktop/SHA256SUMS.txt ]; then
+            cp dist-desktop/SHA256SUMS.txt "SHA256SUMS-${{ matrix.label }}-${{ matrix.target }}.txt"
+            gh release upload "$RELEASE_TAG" "SHA256SUMS-${{ matrix.label }}-${{ matrix.target }}.txt" --clobber
+          fi
+          if [ -f dist-desktop/latest.json ]; then
+            # The signed latest.json is published once per matrix; the
+            # macOS-aarch64 + macOS-x86_64 + windows + linux entries are
+            # merged by the release job below into a single latest.json.
+            cp dist-desktop/latest.json "latest-${{ matrix.label }}-${{ matrix.target }}.json"
+            gh release upload "$RELEASE_TAG" "latest-${{ matrix.label }}-${{ matrix.target }}.json" --clobber
+          fi
+
+      - name: SLSA provenance attestation
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist-desktop/*
+
+  publish-latest-json:
+    name: Publish merged signed latest.json
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: Download all release-desktop artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: release-desktop-*
+          merge-multiple: true
+          path: artifacts
+      - name: Merge per-platform latest.json into the canonical latest.json
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          # The Tauri updater reads a single latest.json at the release
+          # URL. Each matrix job produced a per-platform variant; merge
+          # their `platforms` maps into one document keyed by platform.
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "artifacts";
+            const files = fs.readdirSync(dir).filter(f => f.startsWith("latest-") && f.endsWith(".json"));
+            if (files.length === 0) { console.error("no per-platform latest.json found"); process.exit(1); }
+            const merged = { version: "", notes: "", pub_date: "", platforms: {} };
+            for (const f of files) {
+              const doc = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+              merged.version = merged.version || doc.version;
+              merged.notes = merged.notes || doc.notes || "";
+              merged.pub_date = merged.pub_date || doc.pub_date || new Date().toISOString();
+              Object.assign(merged.platforms, doc.platforms || {});
+            }
+            fs.writeFileSync("latest.json", JSON.stringify(merged, null, 2) + "\n");
+            console.log("merged platforms:", Object.keys(merged.platforms).join(", "));
+          '
+          gh release upload "$RELEASE_TAG" latest.json --clobber

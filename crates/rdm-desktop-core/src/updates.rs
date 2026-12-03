@@ -143,7 +143,7 @@ mod tests {
             "version": "3.0.0",
             "notes": "Sparse eigensolver release",
             "artifacts": [
-                {"name": "rdm-studio_3.0.0_amd64.AppImage", "sha256": "abc123", "size_bytes": 10}
+                {"name": format!("{}_3.0.0_amd64.AppImage", rdm_model::brand::BRAND_SLUG), "sha256": "abc123", "size_bytes": 10}
             ]
         }))
         .expect("manifest json")
@@ -181,15 +181,11 @@ mod tests {
         let (pk, signing) = vendor();
         let file = signed(&signing, &manifest_json());
         let manifest = verify_manifest(&pk, &file).expect("verify");
-        let artifacts = vec![(
-            "rdm-studio_3.0.0_amd64.AppImage".to_owned(),
-            b"corrupted!".to_vec(),
-        )];
+        let artifact = format!("{}_3.0.0_amd64.AppImage", rdm_model::brand::BRAND_SLUG);
+        let artifacts = vec![(artifact.clone(), b"corrupted!".to_vec())];
         assert_eq!(
             verify_bundle(&manifest, &artifacts),
-            Err(UpdateError::HashMismatch(
-                "rdm-studio_3.0.0_amd64.AppImage".to_owned()
-            ))
+            Err(UpdateError::HashMismatch(artifact))
         );
     }
 

@@ -52,8 +52,10 @@ packages/ui/dist/
 .vercel
 .env*
 
-# Synced from packages/brand-studio/assets at predev/prebuild
+# Synced from packages/brand-studio/assets at predev/prebuild (brand:sync)
 apps/*/public/illustrations/
+apps/web/public/logo-brand.png
+apps/site/public/logo-brand.png
 apps/web/public/logo-rdm-studio.png
 apps/site/public/logo-rdm-studio.png
 apps/docs/public/logo.png

@@ -364,7 +364,10 @@ mod tests {
         let theta_30 = history.last().map_or(20.0, |&(_, th)| th);
         // Under ISO 834 at 30 min (gas ~ 842 °C), unprotected steel exceeds 700 °C
         // (would plateau near ~200 °C if Celsius were raised to the 4th power).
-        assert!(theta_30 > 700.0, "expected > 700 °C at 30 min, got {theta_30}");
+        assert!(
+            theta_30 > 700.0,
+            "expected > 700 °C at 30 min, got {theta_30}"
+        );
     }
 
     #[test]

@@ -10,16 +10,21 @@ import {
 } from "./_components/EmailPrimitives";
 import { i18n } from "../../../apps/site/src/i18n/i18n";
 import type { SiteLocale } from "../../../apps/site/src/lib/i18nRoutes";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 interface ProductDiscoveryEmailProps {
   locale: SiteLocale;
   replyTo: string;
 }
 
-export function ProductDiscoveryEmail({ locale, replyTo }: ProductDiscoveryEmailProps): React.ReactElement {
+export function ProductDiscoveryEmail({
+  locale,
+  replyTo,
+}: ProductDiscoveryEmailProps): React.ReactElement {
   const preheader = i18n._({
     id: "site.email.productDiscovery.preheader",
-    message: "Une question pour orienter notre roadmap : quel contrôle Eurocode vous prend le plus de temps ?",
+    message:
+      "Une question pour orienter notre roadmap : quel contrôle Eurocode vous prend le plus de temps ?",
   });
   const subject = i18n._({
     id: "site.email.productDiscovery.subject",
@@ -32,7 +37,8 @@ export function ProductDiscoveryEmail({ locale, replyTo }: ProductDiscoveryEmail
       glyph: "steel-joint",
       label: i18n._({
         id: "site.email.productDiscovery.option1",
-        message: "Joints & connexions EC3-1-8 (base de données profils, groupes de boulons, soudures)",
+        message:
+          "Joints & connexions EC3-1-8 (base de données profils, groupes de boulons, soudures)",
       }),
     },
     {
@@ -48,7 +54,8 @@ export function ProductDiscoveryEmail({ locale, replyTo }: ProductDiscoveryEmail
       glyph: "shell-mesh",
       label: i18n._({
         id: "site.email.productDiscovery.option3",
-        message: "Coques & dalles 3D FEM (dalles, voiles, isocontours Von Mises & moments Wood–Armer)",
+        message:
+          "Coques & dalles 3D FEM (dalles, voiles, isocontours Von Mises & moments Wood–Armer)",
       }),
     },
     {
@@ -78,8 +85,7 @@ export function ProductDiscoveryEmail({ locale, replyTo }: ProductDiscoveryEmail
       <EmailBodyText marginBottom={14}>
         {i18n._({
           id: "site.email.productDiscovery.intro",
-          message:
-            "Je suis l'un des fondateurs de RDM Studio. On construit l'outil qu'on aurait voulu avoir quand on faisait des portiques, des poutres bois, des semelles — et qu'on perdait des heures sur des vérifications répétitives ou des exports pas propres.",
+          message: `Je suis l'un des fondateurs de ${BRAND.name}. On construit l'outil qu'on aurait voulu avoir quand on faisait des portiques, des poutres bois, des semelles — et qu'on perdait des heures sur des vérifications répétitives ou des exports pas propres.`,
         })}
       </EmailBodyText>
       <EmailBodyText marginBottom={18}>
@@ -90,7 +96,8 @@ export function ProductDiscoveryEmail({ locale, replyTo }: ProductDiscoveryEmail
         <strong style={{ color: EMAIL_TOKENS.inkPrimary }}>
           {i18n._({
             id: "site.email.productDiscovery.questionBold",
-            message: "quel contrôle Eurocode ou quel workflow vous prend le plus de temps aujourd'hui ?",
+            message:
+              "quel contrôle Eurocode ou quel workflow vous prend le plus de temps aujourd'hui ?",
           })}
         </strong>
       </EmailBodyText>
@@ -116,12 +123,17 @@ export function ProductDiscoveryEmail({ locale, replyTo }: ProductDiscoveryEmail
       </EmailBodyText>
 
       <EmailBodyText strong marginBottom={4}>
-        {i18n._({ id: "site.email.productDiscovery.signature", message: "— L'équipe RDM Studio" })}
+        {i18n._({
+          id: "site.email.productDiscovery.signature",
+          message: "— L'équipe {brandName}",
+          values: { brandName: BRAND.name },
+        })}
       </EmailBodyText>
       <EmailBodyText muted marginBottom={0}>
         {i18n._({
           id: "site.email.productDiscovery.replyToHint",
-          message: "Réponse directe : {email}", values: { email: replyTo },
+          message: "Réponse directe : {email}",
+          values: { email: replyTo },
         })}
       </EmailBodyText>
     </EmailLayout>
@@ -130,7 +142,7 @@ export function ProductDiscoveryEmail({ locale, replyTo }: ProductDiscoveryEmail
 
 ProductDiscoveryEmail.PreviewProps = {
   locale: "fr",
-  replyTo: "founder@rdm-studio.app",
+  replyTo: BRAND.founderEmail,
 } satisfies ProductDiscoveryEmailProps;
 
 export default ProductDiscoveryEmail;

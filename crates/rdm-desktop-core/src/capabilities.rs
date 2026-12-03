@@ -235,7 +235,7 @@ mod tests {
     fn default_capability_json() -> String {
         r#"{
           "identifier": "rdm-default",
-          "description": "Minimal RDM Studio shell permissions",
+          "description": "Minimal __BRAND_NAME__ shell permissions",
           "windows": ["main"],
           "permissions": [
             "core:default",
@@ -248,7 +248,7 @@ mod tests {
             "clipboard-manager:allow-write-text"
           ]
         }"#
-        .to_owned()
+        .replace("__BRAND_NAME__", rdm_model::brand::BRAND_NAME)
     }
 
     /// M18.12 DoD: the shipped capability set is fully inside the

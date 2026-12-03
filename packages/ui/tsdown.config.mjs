@@ -1,4 +1,4 @@
-import { defineConfig } from "tsdown";
+import { defineConfig } from "tsdown"
 
 export default defineConfig({
   entry: {
@@ -15,19 +15,21 @@ export default defineConfig({
   platform: "neutral",
   format: "esm",
   dts: true,
-  deps: { neverBundle: [
-    "@lingui/core",
-    "@lingui/react",
-    "@number-flow/react",
-    "@tanstack/react-router",
-    "@tanstack/react-table",
-    "lucide-react",
-    "motion",
-    "react",
-    "react-dom",
-    "sonner",
-    "vaul",
-    "uplot",
-    "valibot",
-  ] },
-});
+  deps: {
+    neverBundle: [
+      "@lingui/core",
+      "@lingui/react",
+      "@number-flow/react",
+      "@tanstack/react-router",
+      "@tanstack/react-table",
+      "lucide-react",
+      "motion",
+      "react",
+      "react-dom",
+      "sonner",
+      "vaul",
+      "uplot",
+      "valibot",
+    ],
+  },
+})

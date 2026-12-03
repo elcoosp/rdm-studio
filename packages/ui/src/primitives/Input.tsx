@@ -1,38 +1,55 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react"
 
-import { cn } from "../lib/cn";
+import { cn } from "../lib/cn"
 
 /** Input sizes (M19 design sync): dense tables → inspector → forms. */
 const inputSizes = {
   xs: "h-6 px-1.5 text-body-sm",
   sm: "h-7 px-2 text-body-sm",
   md: "h-8 px-2 text-body-sm",
-};
+}
 
-export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
+export interface InputProps
+  extendsOmit<InputHTMLAttributes<HTMLInputElement>, "size"> {
   /** Density step (`xs` for dense tables, `md` the form default). */
-  size?: "xs" | "sm" | "md";
   /** JetBrains Mono data font for numeric/technical values (default on). */
-  mono?: boolean;
   /** Trailing unit chip (`kN`, `MPa`, … — never a hardcoded conversion). */
-  unit?: string;
   /** Leading adornment (icon / prefix). */
-  leadingAdornment?: ReactNode;
   /** Optional class override for the outer flex container (e.g. `w-12 shrink-0`). */
-  wrapperClassName?: string;
+  size?: "xs" | "sm" | "md"
+  mono?: boolean
+  unit?: string
+  leadingAdornment?: ReactNode
+  wrapperClassName?: string
 }
 
 /** Text input (DESIGN.md §6): hairline border, mono data font, canonical
  * radius. The M19 design sync adds the size scale, the unit chip and the
  * leading adornment so the 28 hand-styled call sites collapse onto it. */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { className, wrapperClassName, size = "md", mono = true, unit, leadingAdornment, ...props },
+  {
+    className,
+    wrapperClassName,
+    size = "md",
+    mono = true,
+    unit,
+    leadingAdornment,
+    ...props
+  },
   ref,
 ) {
   return (
-    <div className={cn("relative inline-flex w-full min-w-0 items-center", wrapperClassName)}>
+    <div
+      className={cn(
+        "relative inline-flex w-full min-w-0 items-center",
+        wrapperClassName,
+      )}
+    >
       {leadingAdornment !== undefined && (
-        <span aria-hidden="true" className="pointer-events-none absolute left-2 text-ink-muted">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-2 text-ink-muted"
+        >
           {leadingAdornment}
         </span>
       )}
@@ -58,5 +75,5 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         </span>
       )}
     </div>
-  );
-});
+  )
+})

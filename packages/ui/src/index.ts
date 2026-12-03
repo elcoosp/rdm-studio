@@ -7,29 +7,29 @@
 // Tokens (import CSS separately: import "@rdm-studio/ui/tokens.css")
 
 // Icons (44 engineering + 5 workflow + brand)
-export * from "./icons";
+export * from "./icons"
 
 // Primitives (Button, Badge, Card with strict radii)
-export * from "./primitives";
+export * from "./primitives"
 
 // Interior micro-interactions (8 components + NumberFlowValue)
-export * from "./interior";
+export * from "./interior"
 
 // Templates (15-model engineering catalog)
-export * from "./templates";
+export * from "./templates"
 
 // Deep links (typed studio URL builders)
-export * from "./deeplinks";
+export * from "./deeplinks"
 
 // Viewport utilities (5-tier thermal spectrum)
-export * from "./viewport";
+export * from "./viewport"
 
 // Lib utilities
-export { cn } from "./lib/cn";
+export { cn } from "./lib/cn"
 export {
   formatFr,
   formatFrNumber,
   formatNumber,
   formatNumberWithUnit,
   formatTsv,
-} from "./lib/format";
+} from "./lib/format"

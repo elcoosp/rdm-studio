@@ -1,16 +1,19 @@
-import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
+import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field"
 
-import { cn } from "../lib/cn";
+import { cn } from "../lib/cn"
 
 /**
  * Stepped numeric input (Base UI NumberField) for `X/Y/Z`, `θx`, `ky/kz`
  * and load magnitudes: mono data font, hairline chrome, −/+ steppers.
  */
 export function NumberFieldRoot(props: NumberFieldPrimitive.Root.Props) {
-  return <NumberFieldPrimitive.Root {...props} />;
+  return <NumberFieldPrimitive.Root {...props} />
 }
 
-export function NumberFieldInput({ className, ...props }: NumberFieldPrimitive.Input.Props) {
+export function NumberFieldInput({
+  className,
+  ...props
+}: NumberFieldPrimitive.Input.Props) {
   return (
     <NumberFieldPrimitive.Input
       className={cn(
@@ -19,16 +22,25 @@ export function NumberFieldInput({ className, ...props }: NumberFieldPrimitive.I
       )}
       {...props}
     />
-  );
+  )
 }
 
-export function NumberFieldGroup({ className, ...props }: NumberFieldPrimitive.Group.Props) {
+export function NumberFieldGroup({
+  className,
+  ...props
+}: NumberFieldPrimitive.Group.Props) {
   return (
-    <NumberFieldPrimitive.Group className={cn("flex items-center gap-1", className)} {...props} />
-  );
+    <NumberFieldPrimitive.Group
+      className={cn("flex items-center gap-1", className)}
+      {...props}
+    />
+  )
 }
 
-function StepperButton({ className, ...props }: React.HTMLAttributes<HTMLButtonElement>) {
+function StepperButton({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       type="button"
@@ -38,7 +50,7 @@ function StepperButton({ className, ...props }: React.HTMLAttributes<HTMLButtonE
       )}
       {...props}
     />
-  );
+  )
 }
 
 export function NumberFieldDecrement({
@@ -46,8 +58,12 @@ export function NumberFieldDecrement({
   ...props
 }: NumberFieldPrimitive.Decrement.Props) {
   return (
-    <NumberFieldPrimitive.Decrement render={<StepperButton />} className={className} {...props} />
-  );
+    <NumberFieldPrimitive.Decrement
+      render={<StepperButton />}
+      className={className}
+      {...props}
+    />
+  )
 }
 
 export function NumberFieldIncrement({
@@ -55,6 +71,10 @@ export function NumberFieldIncrement({
   ...props
 }: NumberFieldPrimitive.Increment.Props) {
   return (
-    <NumberFieldPrimitive.Increment render={<StepperButton />} className={className} {...props} />
-  );
+    <NumberFieldPrimitive.Increment
+      render={<StepperButton />}
+      className={className}
+      {...props}
+    />
+  )
 }

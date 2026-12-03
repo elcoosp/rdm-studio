@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vitest/config"
 
 /**
  * Vitest config for `@rdm-studio/ui`: the package ships no React Vite plugin,
@@ -15,4 +15,4 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
   },
-});
+})

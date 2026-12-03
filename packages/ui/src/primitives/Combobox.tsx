@@ -1,7 +1,7 @@
-import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 
-import type { ReactNode } from "react";
-import { cn } from "../lib/cn";
+import type { ReactNode } from "react"
+import { cn } from "../lib/cn"
 
 /**
  * Searchable picker (Base UI Combobox) for the EN 10365/10210/10056
@@ -11,10 +11,14 @@ export function ComboboxRoot<T>({
   autoHighlight = true,
   ...props
 }: ComboboxPrimitive.Root.Props<T>) {
-  return <ComboboxPrimitive.Root autoHighlight={autoHighlight} {...props} />;
+  return <ComboboxPrimitive.Root autoHighlight={autoHighlight} {...props} />
 }
 
-export function ComboboxInput({ className, placeholder, ...props }: ComboboxPrimitive.Input.Props) {
+export function ComboboxInput({
+  className,
+  placeholder,
+  ...props
+}: ComboboxPrimitive.Input.Props) {
   return (
     <ComboboxPrimitive.Input
       placeholder={placeholder ?? "Rechercher un profilé…"}
@@ -24,10 +28,13 @@ export function ComboboxInput({ className, placeholder, ...props }: ComboboxPrim
       )}
       {...props}
     />
-  );
+  )
 }
 
-export function ComboboxTrigger({ className, ...props }: ComboboxPrimitive.Trigger.Props) {
+export function ComboboxTrigger({
+  className,
+  ...props
+}: ComboboxPrimitive.Trigger.Props) {
   return (
     <ComboboxPrimitive.Trigger
       className={cn(
@@ -36,18 +43,18 @@ export function ComboboxTrigger({ className, ...props }: ComboboxPrimitive.Trigg
       )}
       {...props}
     />
-  );
+  )
 }
 
 export function ComboboxContent<T>({
   className,
   children,
   renderItem,
+  /** Static nodes OR the items render function (Root needs `items`). */
   ...props
 }: Omit<ComboboxPrimitive.Popup.Props, "children"> & {
-  /** Static nodes OR the items render function (Root needs `items`). */
-  children?: ReactNode;
-  renderItem?: (item: T) => ReactNode;
+  children?: ReactNode
+  renderItem?: (item: T) => ReactNode
 }) {
   return (
     <ComboboxPrimitive.Portal>
@@ -65,10 +72,14 @@ export function ComboboxContent<T>({
         </ComboboxPrimitive.Popup>
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>
-  );
+  )
 }
 
-export function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.Props) {
+export function ComboboxItem({
+  className,
+  children,
+  ...props
+}: ComboboxPrimitive.Item.Props) {
   return (
     <ComboboxPrimitive.Item
       className={cn(
@@ -79,14 +90,20 @@ export function ComboboxItem({ className, children, ...props }: ComboboxPrimitiv
     >
       {children}
     </ComboboxPrimitive.Item>
-  );
+  )
 }
 
-export function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
+export function ComboboxEmpty({
+  className,
+  ...props
+}: ComboboxPrimitive.Empty.Props) {
   return (
     <ComboboxPrimitive.Empty
-      className={cn("px-2 py-3 text-center text-[12px] text-ink-muted", className)}
+      className={cn(
+        "px-2 py-3 text-center text-[12px] text-ink-muted",
+        className,
+      )}
       {...props}
     />
-  );
+  )
 }

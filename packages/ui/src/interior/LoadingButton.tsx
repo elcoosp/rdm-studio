@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react"
+import { motion, useReducedMotion } from "motion/react"
 
-import { cn } from "../lib/cn";
+import { cn } from "../lib/cn"
 
 /**
  * LoadingButton (interior.dev, "The label changes. The button stays put."):
@@ -11,93 +11,107 @@ import { cn } from "../lib/cn";
  * one instrument, not four buttons.
  */
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
-const CROSSFADE = { type: "spring", stiffness: 260, damping: 34, mass: 0.8 } as const;
-const INSTANT = { duration: 0 } as const;
+const CELL = {
+  type: "spring",
+  stiffness: 520,
+  damping: 34,
+  mass: 0.45,
+} as const
+const CROSSFADE = {
+  type: "spring",
+  stiffness: 260,
+  damping: 34,
+  mass: 0.8,
+} as const
+const INSTANT = { duration: 0 } as const
 
-export type AsyncActionStatus = "idle" | "pending" | "success" | "error";
+export type AsyncActionStatus = "idle" | "pending" | "success" | "error"
 
 export type UseAsyncActionOptions = {
-  action: () => unknown;
-  resetAfter?: number;
-  onError?: (error: unknown) => void;
-};
+  action: () => unknown
+  resetAfter?: number
+  onError?: (error: unknown) => void
+}
 
-export function useAsyncAction({ action, resetAfter = 1400, onError }: UseAsyncActionOptions) {
-  const [status, setStatus] = useState<AsyncActionStatus>("idle");
+export function useAsyncAction({
+  action,
+  resetAfter = 1400,
+  onError,
+}: UseAsyncActionOptions) {
+  const [status, setStatus] = useState<AsyncActionStatus>("idle")
 
-  const phase = useRef<AsyncActionStatus>("idle");
-  const runId = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const alive = useRef(true);
+  const phase = useRef<AsyncActionStatus>("idle")
+  const runId = useRef(0)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const alive = useRef(true)
 
-  const act = useRef(action);
-  const fail = useRef(onError);
+  const act = useRef(action)
+  const fail = useRef(onError)
 
   useEffect(() => {
-    act.current = action;
-    fail.current = onError;
-  });
+    act.current = action
+    fail.current = onError
+  })
 
   const clear = useCallback(() => {
     if (timer.current) {
-      clearTimeout(timer.current);
-      timer.current = null;
+      clearTimeout(timer.current)
+      timer.current = null
     }
-  }, []);
+  }, [])
 
   const reset = useCallback(() => {
-    runId.current += 1;
-    clear();
-    phase.current = "idle";
-    setStatus("idle");
-  }, [clear]);
+    runId.current += 1
+    clear()
+    phase.current = "idle"
+    setStatus("idle")
+  }, [clear])
 
   const run = useCallback(() => {
-    if (phase.current === "pending") return;
+    if (phase.current === "pending") return
 
-    clear();
-    const id = ++runId.current;
-    phase.current = "pending";
-    setStatus("pending");
+    clear()
+    const id = ++runId.current
+    phase.current = "pending"
+    setStatus("pending")
 
     const settle = (next: "success" | "error") => {
-      if (!alive.current || id !== runId.current) return;
-      clear();
-      phase.current = next;
-      setStatus(next);
+      if (!alive.current || id !== runId.current) return
+      clear()
+      phase.current = next
+      setStatus(next)
       timer.current = setTimeout(() => {
-        if (!alive.current || id !== runId.current) return;
-        phase.current = "idle";
-        setStatus("idle");
-      }, resetAfter);
-    };
+        if (!alive.current || id !== runId.current) return
+        phase.current = "idle"
+        setStatus("idle")
+      }, resetAfter)
+    }
 
     Promise.resolve()
       .then(() => act.current())
       .then(
         () => settle("success"),
         (error: unknown) => {
-          fail.current?.(error);
-          settle("error");
+          fail.current?.(error)
+          settle("error")
         },
-      );
-  }, [clear, resetAfter]);
+      )
+  }, [clear, resetAfter])
 
   useEffect(() => {
-    alive.current = true;
+    alive.current = true
     return () => {
-      alive.current = false;
-      clear();
-    };
-  }, [clear]);
+      alive.current = false
+      clear()
+    }
+  }, [clear])
 
   return {
     status,
     run,
     reset,
     pending: status === "pending",
-  };
+  }
 }
 
 function Spinner({ still }: { still: boolean }) {
@@ -110,9 +124,18 @@ function Spinner({ still }: { still: boolean }) {
       aria-hidden="true"
       className="shrink-0"
       animate={still ? undefined : { rotate: 360 }}
-      transition={still ? undefined : { duration: 0.85, repeat: Infinity, ease: "linear" }}
+      transition={
+        still ? undefined : { duration: 0.85, repeat: Infinity, ease: "linear" }
+      }
     >
-      <circle cx="6" cy="6" r="4.5" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.22" />
+      <circle
+        cx="6"
+        cy="6"
+        r="4.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeOpacity="0.22"
+      />
       <path
         d="M10.5 6A4.5 4.5 0 0 0 6 1.5"
         stroke="currentColor"
@@ -120,7 +143,7 @@ function Spinner({ still }: { still: boolean }) {
         strokeLinecap="round"
       />
     </motion.svg>
-  );
+  )
 }
 
 function CheckMark() {
@@ -141,7 +164,7 @@ function CheckMark() {
         strokeLinejoin="round"
       />
     </svg>
-  );
+  )
 }
 
 function AlertMark() {
@@ -154,24 +177,34 @@ function AlertMark() {
       aria-hidden="true"
       className="shrink-0"
     >
-      <path d="M6 2.9v3.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M6 9.05h.01" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <path
+        d="M6 2.9v3.5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M6 9.05h.01"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
     </svg>
-  );
+  )
 }
 
 export type LoadingButtonProps = {
-  onAction: () => unknown;
-  children: string;
-  pendingLabel?: string;
-  successLabel?: string;
-  errorLabel?: string;
-  resetAfter?: number;
-  disabled?: boolean;
-  onError?: (error: unknown) => void;
-  className?: string;
-  testId?: string;
-};
+  onAction: () => unknown
+  children: string
+  pendingLabel?: string
+  successLabel?: string
+  errorLabel?: string
+  resetAfter?: number
+  disabled?: boolean
+  onError?: (error: unknown) => void
+  className?: string
+  testId?: string
+}
 
 export function LoadingButton({
   onAction,
@@ -185,15 +218,15 @@ export function LoadingButton({
   className = "",
   testId,
 }: LoadingButtonProps): React.ReactElement {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion()
 
   const { status, run, pending } = useAsyncAction({
     action: onAction,
     resetAfter,
     onError,
-  });
+  })
 
-  const fade = reduced ? INSTANT : CROSSFADE;
+  const fade = reduced ? INSTANT : CROSSFADE
 
   const label =
     status === "pending"
@@ -202,7 +235,7 @@ export function LoadingButton({
         ? (successLabel ?? children)
         : status === "error"
           ? (errorLabel ?? children)
-          : children;
+          : children
 
   // Faces inherit the button's text color (currentColor) — variant
   // styling (cobalt solid OR outline accent) stays caller-controlled and
@@ -233,11 +266,11 @@ export function LoadingButton({
       icon: <AlertMark />,
     },
   ].filter((face) => face.text !== undefined) as {
-    key: AsyncActionStatus;
-    text: string;
-    tone: string;
-    icon: React.ReactNode;
-  }[];
+    key: AsyncActionStatus
+    text: string
+    tone: string
+    icon: React.ReactNode
+  }[]
 
   return (
     <>
@@ -252,10 +285,10 @@ export function LoadingButton({
         transition={CELL}
         onClick={(event) => {
           if (pending) {
-            event.preventDefault();
-            return;
+            event.preventDefault()
+            return
           }
-          run();
+          run()
         }}
         className={cn(
           "relative inline-flex h-9 select-none items-center justify-center rounded-sm border border-hairline bg-accent px-3.5 text-[13px] font-semibold text-white outline-none transition-[filter,background-color] duration-150 hover:bg-accent-strong focus-visible:shadow-[0_0_0_2px_var(--color-accent-ring)] disabled:opacity-50",
@@ -284,8 +317,12 @@ export function LoadingButton({
       </motion.button>
 
       <span role="status" aria-live="polite" className="sr-only">
-        {status === "success" ? (successLabel ?? "") : status === "error" ? (errorLabel ?? "") : ""}
+        {status === "success"
+          ? (successLabel ?? "")
+          : status === "error"
+            ? (errorLabel ?? "")
+            : ""}
       </span>
     </>
-  );
+  )
 }

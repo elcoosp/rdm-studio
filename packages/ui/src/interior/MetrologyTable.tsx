@@ -1,6 +1,6 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react"
 
-import { cn } from "../lib/cn";
+import { cn } from "../lib/cn"
 
 /**
  * Standardized sticky-header tabular data table for read-only engineering
@@ -11,24 +11,24 @@ import { cn } from "../lib/cn";
  * `OptimizerModal`, `AdvancedPanels`, and `M14Panels`.
  */
 export interface MetrologyColumn {
-  header: ReactNode;
-  align?: "left" | "right";
-  className?: string;
+  header: ReactNode
+  align?: "left" | "right"
+  className?: string
 }
 
 export interface MetrologyTableProps {
-  columns: readonly MetrologyColumn[];
+  columns: readonly MetrologyColumn[]
   /** Positional rows of pre-formatted cells (numbers go through `formatFr`). */
-  rows: readonly (readonly ReactNode[])[];
+  rows: readonly readonly ReactNode[][]
   /** Index of the selected row (renders the selected token). */
-  selectedRowIndex?: number;
+  selectedRowIndex?: number
   /** When provided, rows become clickable and gain the hover token. */
-  onRowClick?: (index: number) => void;
-  caption?: ReactNode;
-  emptyMessage?: ReactNode;
-  className?: string;
-  testId?: string;
-  bodyTestId?: string;
+  onRowClick?: (index: number) => void
+  caption?: ReactNode
+  emptyMessage?: ReactNode
+  className?: string
+  testId?: string
+  bodyTestId?: string
 }
 
 export function MetrologyTable({
@@ -61,13 +61,18 @@ export function MetrologyTable({
             ))}
           </tr>
         </thead>
-        <tbody data-testid={bodyTestId} className="font-data [font-variant-numeric:tabular-nums]">
+        <tbody
+          data-testid={bodyTestId}
+          className="font-data [font-variant-numeric:tabular-nums]"
+        >
           {rows.map((row, r) => {
-            const selected = selectedRowIndex === r;
+            const selected = selectedRowIndex === r
             return (
               <tr
                 key={r}
-                onClick={onRowClick !== undefined ? () => onRowClick(r) : undefined}
+                onClick={
+                  onRowClick !== undefined ? () => onRowClick(r) : undefined
+                }
                 className={cn(
                   "border-t border-hairline transition-colors",
                   selected
@@ -89,7 +94,7 @@ export function MetrologyTable({
                   </td>
                 ))}
               </tr>
-            );
+            )
           })}
           {rows.length === 0 && emptyMessage !== undefined ? (
             <tr className="border-t border-hairline">
@@ -100,9 +105,11 @@ export function MetrologyTable({
           ) : null}
         </tbody>
         {caption !== undefined ? (
-          <caption className="caption-bottom text-[10px] text-ink-muted">{caption}</caption>
+          <caption className="caption-bottom text-[10px] text-ink-muted">
+            {caption}
+          </caption>
         ) : null}
       </table>
     </div>
-  );
+  )
 }

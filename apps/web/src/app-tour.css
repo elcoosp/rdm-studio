@@ -100,11 +100,52 @@
   padding: 0;
 }
 
-@keyframes rdmDashFlow { to { stroke-dashoffset: -14; } }
-@keyframes rdmPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.18); } }
-@keyframes rdmDrawCurve { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@keyframes rdmFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
-.rdm-anim-dash { stroke-dasharray: 4 3; animation: rdmDashFlow 1.4s linear infinite; }
-.rdm-anim-pulse { transform-box: fill-box; transform-origin: center; animation: rdmPulse 1.8s ease-in-out infinite; }
-.rdm-anim-draw { stroke-dasharray: 100; animation: rdmDrawCurve 1.2s ease-out forwards; }
-.rdm-anim-float { animation: rdmFloat 1.6s ease-in-out infinite; }
+@keyframes rdmDashFlow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes rdmPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.18);
+  }
+}
+@keyframes rdmDrawCurve {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rdmFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+.rdm-anim-dash {
+  stroke-dasharray: 4 3;
+  animation: rdmDashFlow 1.4s linear infinite;
+}
+.rdm-anim-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rdmPulse 1.8s ease-in-out infinite;
+}
+.rdm-anim-draw {
+  stroke-dasharray: 100;
+  animation: rdmDrawCurve 1.2s ease-out forwards;
+}
+.rdm-anim-float {
+  animation: rdmFloat 1.6s ease-in-out infinite;
+}

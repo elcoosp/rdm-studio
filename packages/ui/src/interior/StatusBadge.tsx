@@ -1,6 +1,6 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 
-import { cn } from "../lib/cn";
+import { cn } from "../lib/cn"
 
 /**
  * StatusBadge (interior.dev-style animated state pill): the pill swaps its
@@ -10,7 +10,7 @@ import { cn } from "../lib/cn";
  * Daylight tokens: pass/fail/warn/accent tint backgrounds, 2px radius.
  */
 
-export type StatusTone = "pass" | "fail" | "warn" | "accent" | "neutral";
+export type StatusTone = "pass" | "fail" | "warn" | "accent" | "neutral"
 
 const TONES: Record<StatusTone, string> = {
   pass: "border-pass-border bg-pass-bg text-pass-text",
@@ -18,16 +18,16 @@ const TONES: Record<StatusTone, string> = {
   warn: "border-warn-border bg-warn-bg text-warn-text",
   accent: "border-accent bg-accent-tint text-accent",
   neutral: "border-hairline bg-panel-subtle text-ink-secondary",
-};
+}
 
 export type StatusBadgeProps = {
-  tone: StatusTone;
-  children: React.ReactNode;
-  className?: string;
-  testId?: string;
+  tone: StatusTone
+  children: React.ReactNode
+  className?: string
+  testId?: string
   /** JetBrains Mono readout (η values, λcr, degrees). */
-  mono?: boolean;
-};
+  mono?: boolean
+}
 
 export function StatusBadge({
   tone,
@@ -36,7 +36,7 @@ export function StatusBadge({
   testId,
   mono = false,
 }: StatusBadgeProps): React.ReactElement {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion()
   return (
     // The contract test id lives on a STABLE outer span — the animated
     // inner pill cross-fades between tones without ever duplicating the
@@ -59,5 +59,5 @@ export function StatusBadge({
         </motion.span>
       </AnimatePresence>
     </span>
-  );
+  )
 }

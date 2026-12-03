@@ -1,10 +1,14 @@
-import type { HTMLAttributes, ForwardRefExoticComponent, RefAttributes } from "react";
-import { cn } from "../lib/cn";
+import type {
+  HTMLAttributes,
+  ForwardRefExoticComponent,
+  RefAttributes,
+} from "react"
+import { cn } from "../lib/cn"
 
-export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  variant?: "pass" | "fail" | "warn" | "neutral" | "accent";
-  mono?: boolean;
-  size?: "sm" | "md";
+export interface BadgeProps extendsHTMLAttributes<HTMLSpanElement> {
+  variant?: "pass" | "fail" | "warn" | "neutral" | "accent"
+  mono?: boolean
+  size?: "sm" | "md"
 }
 
 const badgeVariants = {
@@ -14,12 +18,12 @@ const badgeVariants = {
   neutral: "bg-panel-subtle border-hairline text-ink-secondary",
   // M19 design sync: the accent badge of the app-side cva implementation.
   accent: "border-accent bg-accent-tint text-accent",
-};
+}
 
 const badgeSizes = {
   sm: "px-1.5 py-0 text-[10px]",
   md: "px-2 py-0.5 text-[11px]",
-};
+}
 
 export const Badge = Object.assign(
   (({
@@ -45,4 +49,4 @@ export const Badge = Object.assign(
     </span>
   )) as ForwardRefExoticComponent<BadgeProps & RefAttributes<HTMLSpanElement>>,
   { displayName: "Badge" },
-);
+)

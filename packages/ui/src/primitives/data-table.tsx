@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState } from "react"
 import {
   flexRender,
   getCoreRowModel,
@@ -7,10 +7,10 @@ import {
   type ColumnDef,
   type RowSelectionState,
   type SortingState,
-} from "@tanstack/react-table";
+} from "@tanstack/react-table"
 
-import { cn } from "../lib/cn";
-import { ListingTableHead, ListingTfoot, ListingTh } from "./table";
+import { cn } from "../lib/cn"
+import { ListingTableHead, ListingTfoot, ListingTh } from "./table"
 
 export function DataTable<T>({
   columns,
@@ -26,21 +26,21 @@ export function DataTable<T>({
   footer,
   className,
 }: {
-  columns: ColumnDef<T, unknown>[];
-  data: T[];
-  rowSelection?: RowSelectionState;
-  onRowSelectionChange?: (next: RowSelectionState) => void;
-  enableRowSelection?: boolean;
-  onRowClick?: (row: T, event: React.MouseEvent<HTMLTableRowElement>) => void;
-  onRowHover?: (row: T | null) => void;
-  onRowDelete?: (row: T) => void;
-  isRowActive?: (row: T) => boolean;
-  rowClassName?: (row: T) => string | undefined;
-  footer?: React.ReactNode;
-  className?: string;
+  columns: ColumnDef<T, unknown>[]
+  data: T[]
+  rowSelection?: RowSelectionState
+  onRowSelectionChange?: (next: RowSelectionState) => void
+  enableRowSelection?: boolean
+  onRowClick?: (row: T, event: React.MouseEvent<HTMLTableRowElement>) => void
+  onRowHover?: (row: T | null) => void
+  onRowDelete?: (row: T) => void
+  isRowActive?: (row: T) => boolean
+  rowClassName?: (row: T) => string | undefined
+  footer?: React.ReactNode
+  className?: string
 }) {
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const hostRef = useRef<HTMLDivElement>(null);
+  const [sorting, setSorting] = useState<SortingState>([])
+  const hostRef = useRef<HTMLDivElement>(null)
 
   const table = useReactTable({
     data,
@@ -54,18 +54,21 @@ export function DataTable<T>({
       onRowSelectionChange === undefined
         ? undefined
         : (updater) => {
-            const next = typeof updater === "function" ? updater(rowSelection ?? {}) : updater;
-            onRowSelectionChange(next);
+            const next =
+              typeof updater === "function"
+                ? updater(rowSelection ?? {})
+                : updater
+            onRowSelectionChange(next)
           },
     enableRowSelection,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-  });
+  })
 
-  const rows = table.getRowModel().rows;
+  const rows = table.getRowModel().rows
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    const target = event.target as HTMLElement | null;
+    const target = event.target as HTMLElement | null
     if (
       target !== null &&
       (target.tagName === "INPUT" ||
@@ -73,41 +76,50 @@ export function DataTable<T>({
         target.tagName === "SELECT" ||
         target.isContentEditable)
     ) {
-      return;
+      return
     }
     if (rows.length === 0) {
-      return;
+      return
     }
     const activeIdx =
-      isRowActive === undefined ? -1 : rows.findIndex((r) => isRowActive(r.original));
+      isRowActive === undefined
+        ? -1
+        : rows.findIndex((r) => isRowActive(r.original))
 
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const delta = event.key === "ArrowDown" ? 1 : -1;
+      event.preventDefault()
+      const delta = event.key === "ArrowDown" ? 1 : -1
       const nextIdx =
         activeIdx === -1
           ? delta > 0
             ? 0
             : rows.length - 1
-          : Math.max(0, Math.min(rows.length - 1, activeIdx + delta));
-      const nextRow = rows[nextIdx];
+          : Math.max(0, Math.min(rows.length - 1, activeIdx + delta))
+      const nextRow = rows[nextIdx]
       if (nextRow !== undefined) {
-        onRowClick?.(nextRow.original, event as unknown as React.MouseEvent<HTMLTableRowElement>);
-        onRowHover?.(nextRow.original);
-        const tr = hostRef.current?.querySelectorAll("tbody tr")[nextIdx];
-        tr?.scrollIntoView({ block: "nearest" });
+        onRowClick?.(
+          nextRow.original,
+          event as unknown as React.MouseEvent<HTMLTableRowElement>,
+        )
+        onRowHover?.(nextRow.original)
+        const tr = hostRef.current?.querySelectorAll("tbody tr")[nextIdx]
+        tr?.scrollIntoView({ block: "nearest" })
       }
-      return;
+      return
     }
 
-    if ((event.key === "Delete" || event.key === "Backspace") && activeIdx !== -1 && onRowDelete) {
-      const current = rows[activeIdx];
+    if (
+      (event.key === "Delete" || event.key === "Backspace") &&
+      activeIdx !== -1 &&
+      onRowDelete
+    ) {
+      const current = rows[activeIdx]
       if (current !== undefined) {
-        event.preventDefault();
-        onRowDelete(current.original);
+        event.preventDefault()
+        onRowDelete(current.original)
       }
     }
-  };
+  }
 
   return (
     <div
@@ -124,8 +136,8 @@ export function DataTable<T>({
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
-                const canSort = header.column.getCanSort();
-                const sorted = header.column.getIsSorted();
+                const canSort = header.column.getCanSort()
+                const sorted = header.column.getIsSorted()
                 return (
                   <ListingTh key={header.id}>
                     {canSort ? (
@@ -137,16 +149,26 @@ export function DataTable<T>({
                           sorted !== false && "font-semibold text-accent",
                         )}
                       >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
                         <span className="text-[9px] opacity-75" aria-hidden>
-                          {sorted === "asc" ? "▲" : sorted === "desc" ? "▼" : "⇅"}
+                          {sorted === "asc"
+                            ? "▲"
+                            : sorted === "desc"
+                              ? "▼"
+                              : "⇅"}
                         </span>
                       </button>
                     ) : (
-                      flexRender(header.column.columnDef.header, header.getContext())
+                      flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )
                     )}
                   </ListingTh>
-                );
+                )
               })}
             </tr>
           ))}
@@ -162,16 +184,16 @@ export function DataTable<T>({
                 rowClassName?.(row.original),
               )}
               onClick={(event) => {
-                onRowClick?.(row.original, event);
+                onRowClick?.(row.original, event)
                 if (!enableRowSelection) {
-                  return;
+                  return
                 }
                 if (event.shiftKey) {
-                  const next = { ...rowSelection };
-                  next[row.id] = true;
-                  onRowSelectionChange?.(next);
+                  const next = { ...rowSelection }
+                  next[row.id] = true
+                  onRowSelectionChange?.(next)
                 } else {
-                  onRowSelectionChange?.({ [row.id]: !row.getIsSelected() });
+                  onRowSelectionChange?.({ [row.id]: !row.getIsSelected() })
                 }
               }}
               onMouseEnter={() => onRowHover?.(row.original)}
@@ -199,5 +221,5 @@ export function DataTable<T>({
         ) : null}
       </table>
     </div>
-  );
+  )
 }

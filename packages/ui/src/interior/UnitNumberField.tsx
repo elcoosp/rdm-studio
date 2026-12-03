@@ -1,7 +1,7 @@
-import { useId, type ReactElement } from "react";
+import { useId, type ReactElement } from "react"
 
-import { NumberFieldInput, NumberFieldRoot } from "../primitives/NumberField";
-import { cn } from "../lib/cn";
+import { NumberFieldInput, NumberFieldRoot } from "../primitives/NumberField"
+import { cn } from "../lib/cn"
 
 /**
  * Unified labelled SI ↔ display `NumberField` (DESIGN.md §3 & §6): a single
@@ -16,30 +16,30 @@ import { cn } from "../lib/cn";
  * `mmStep`); `onValueChange` receives the next **source** value.
  */
 export interface UnitNumberFieldProps {
-  label: string;
+  label: string
   /** Stored / source value (e.g. SI metres). Displayed value = `value × scale`. */
-  value: number;
+  value: number
   /** Source → display scale (`1000` for `m ↔ mm`). Defaults to `1`. */
-  scale?: number;
+  scale?: number
   /** Display unit suffix rendered after the input (`mm`, `GPa`, …). */
-  unit?: string;
+  unit?: string
   /** Display-unit minimum bound. */
-  min?: number;
+  min?: number
   /** Display-unit maximum bound. */
-  max?: number;
+  max?: number
   /** Display-unit step. */
-  step?: number;
+  step?: number
   /** Receives the next **source** value (`display / scale`). */
-  onValueChange: (source: number) => void;
+  onValueChange: (source: number) => void
   /** `"row"` (label left, control right) or `"stacked"` (label above). */
-  layout?: "row" | "stacked";
-  id?: string;
-  testId?: string;
-  className?: string;
-  inputClassName?: string;
-  disabled?: boolean;
+  layout?: "row" | "stacked"
+  id?: string
+  testId?: string
+  className?: string
+  inputClassName?: string
+  disabled?: boolean
   /** Defaults to `"decimal"` (DESIGN.md §7.2 — prevents iOS Safari auto-zoom). */
-  inputMode?: "decimal" | "numeric";
+  inputMode?: "decimal" | "numeric"
 }
 
 export function UnitNumberField({
@@ -59,10 +59,10 @@ export function UnitNumberField({
   disabled,
   inputMode = "decimal",
 }: UnitNumberFieldProps): ReactElement {
-  const sourceScale = scale ?? 1;
-  const display = value * sourceScale;
-  const reactId = useId();
-  const fieldId = id ?? reactId;
+  const sourceScale = scale ?? 1
+  const display = value * sourceScale
+  const reactId = useId()
+  const fieldId = id ?? reactId
   return (
     <NumberFieldRoot
       value={display}
@@ -72,13 +72,15 @@ export function UnitNumberField({
       disabled={disabled}
       onValueChange={(next) => {
         if (next !== null && Number.isFinite(next)) {
-          onValueChange(next / sourceScale);
+          onValueChange(next / sourceScale)
         }
       }}
     >
       <div
         className={cn(
-          layout === "row" ? "flex items-center justify-between gap-2" : "flex flex-col gap-1",
+          layout === "row"
+            ? "flex items-center justify-between gap-2"
+            : "flex flex-col gap-1",
           className,
         )}
       >
@@ -101,5 +103,5 @@ export function UnitNumberField({
         </div>
       </div>
     </NumberFieldRoot>
-  );
+  )
 }

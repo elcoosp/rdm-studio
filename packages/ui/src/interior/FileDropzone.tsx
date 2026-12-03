@@ -7,9 +7,9 @@ import {
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
-} from "react";
+} from "react"
 
-import { cn } from "../lib/cn";
+import { cn } from "../lib/cn"
 
 /**
  * Accessible file dropzone (DESIGN.md §7): a `role="button"` drag-and-drop
@@ -21,22 +21,22 @@ import { cn } from "../lib/cn";
  */
 export interface FileDropzoneProps {
   /** `accept` forwarded to the hidden `<input type="file">`. */
-  accept?: string;
+  accept?: string
   /** Allow multiple files (default `false`). */
-  multiple?: boolean;
+  multiple?: boolean
   /** Fired with the first selected / dropped file. */
-  onFile: (file: File) => void;
+  onFile: (file: File) => void
   /** Primary label, e.g. `Glissez un fichier .dxf`. */
-  label: ReactNode;
+  label: ReactNode
   /** Optional secondary hint rendered under the label (full variant only). */
-  hint?: ReactNode;
+  hint?: ReactNode
   /** Extension badge rendered top-right (e.g. `.dxf`, `.csv`). */
-  extension?: string;
+  extension?: string
   /** `"full"` drop area (default) or `"compact"` button variant. */
-  variant?: "full" | "compact";
-  testId?: string;
-  className?: string;
-  disabled?: boolean;
+  variant?: "full" | "compact"
+  testId?: string
+  className?: string
+  disabled?: boolean
 }
 
 export function FileDropzone({
@@ -51,35 +51,39 @@ export function FileDropzone({
   className,
   disabled = false,
 }: FileDropzoneProps): ReactElement {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [dragOver, setDragOver] = useState(false);
-  const labelId = useId();
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [dragOver, setDragOver] = useState(false)
+  const labelId = useId()
 
   const open = () => {
-    if (!disabled) inputRef.current?.click();
-  };
+    if (!disabled) inputRef.current?.click()
+  }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (disabled) return;
-    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
-      event.preventDefault();
-      open();
+    if (disabled) return
+    if (
+      event.key === "Enter" ||
+      event.key === " " ||
+      event.key === "Spacebar"
+    ) {
+      event.preventDefault()
+      open()
     }
-  };
+  }
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setDragOver(false);
-    if (disabled) return;
-    const file = event.dataTransfer.files?.[0];
-    if (file) onFile(file);
-  };
+    event.preventDefault()
+    setDragOver(false)
+    if (disabled) return
+    const file = event.dataTransfer.files?.[0]
+    if (file) onFile(file)
+  }
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) onFile(file);
-    event.target.value = "";
-  };
+    const file = event.target.files?.[0]
+    if (file) onFile(file)
+    event.target.value = ""
+  }
 
   return (
     <div
@@ -91,8 +95,8 @@ export function FileDropzone({
       onClick={open}
       onKeyDown={handleKeyDown}
       onDragOver={(event) => {
-        event.preventDefault();
-        if (!disabled) setDragOver(true);
+        event.preventDefault()
+        if (!disabled) setDragOver(true)
       }}
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
@@ -137,5 +141,5 @@ export function FileDropzone({
         className="hidden"
       />
     </div>
-  );
+  )
 }

@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
-import { cn } from "../lib/cn";
-import { formatTsv } from "../lib/format";
-import { CopyButton, type CopyButtonProps } from "./CopyButton";
+import type { ReactNode } from "react"
+import { cn } from "../lib/cn"
+import { formatTsv } from "../lib/format"
+import { CopyButton, type CopyButtonProps } from "./CopyButton"
 
 /**
  * Horizontal Property Row (DESIGN.md §6):
@@ -9,12 +9,12 @@ import { CopyButton, type CopyButtonProps } from "./CopyButton";
  * #0F172A) + optional unit suffix (#94A3B8), separated by 1px solid #F1F5F9.
  */
 export interface PropertyRowProps {
-  label: ReactNode;
-  unit?: string;
-  htmlFor?: string;
-  children: ReactNode;
-  className?: string;
-  divider?: boolean;
+  label: ReactNode
+  unit?: string
+  htmlFor?: string
+  children: ReactNode
+  className?: string
+  divider?: boolean
 }
 
 export function PropertyRow({
@@ -45,11 +45,13 @@ export function PropertyRow({
           {children}
         </div>
         {unit !== undefined && unit !== "" ? (
-          <span className="font-data w-8 text-right text-[11px] text-ink-muted">{unit}</span>
+          <span className="font-data w-8 text-right text-[11px] text-ink-muted">
+            {unit}
+          </span>
         ) : null}
       </div>
     </div>
-  );
+  )
 }
 
 /**
@@ -61,7 +63,7 @@ export function TsvCopyButton({
   label = "Copier pour Excel",
   ...props
 }: Omit<CopyButtonProps, "value"> & {
-  rows: ReadonlyArray<ReadonlyArray<string | number>>;
+  rows: ReadonlyArray<ReadonlyArray<string | number>>
 }): React.ReactElement {
-  return <CopyButton value={formatTsv(rows)} label={label} {...props} />;
+  return <CopyButton value={formatTsv(rows)} label={label} {...props} />
 }

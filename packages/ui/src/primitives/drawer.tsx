@@ -1,21 +1,22 @@
-import type { ComponentProps } from "react";
-import { Drawer as VaulDrawer } from "vaul";
+import type { ComponentProps } from "react"
+import { Drawer as VaulDrawer } from "vaul"
 
-import { cn } from "../lib/cn";
+import { cn } from "../lib/cn"
 
 /**
  * Non-blocking tactile drawer (Vaul, DESIGN.md §4 mobile): snap points,
  * pointer-events-none overlay — 3D orbit and the h-14 tab bar stay live.
  */
-export const DrawerRoot = VaulDrawer.Root;
-export const DrawerTrigger: typeof VaulDrawer.Trigger = VaulDrawer.Trigger;
-export const DrawerClose: typeof VaulDrawer.Close = VaulDrawer.Close;
-export const DrawerTitle: typeof VaulDrawer.Title = VaulDrawer.Title;
-export const DrawerDescription: typeof VaulDrawer.Description = VaulDrawer.Description;
+export const DrawerRoot = VaulDrawer.Root
+export const DrawerTrigger: typeof VaulDrawer.Trigger = VaulDrawer.Trigger
+export const DrawerClose: typeof VaulDrawer.Close = VaulDrawer.Close
+export const DrawerTitle: typeof VaulDrawer.Title = VaulDrawer.Title
+export const DrawerDescription: typeof VaulDrawer.Description =
+  VaulDrawer.Description
 
 type DrawerContentProps = ComponentProps<typeof VaulDrawer.Content> & {
-  overlayClassName?: string;
-};
+  overlayClassName?: string
+}
 
 export function DrawerContent({
   className,
@@ -26,7 +27,10 @@ export function DrawerContent({
   return (
     <>
       <VaulDrawer.Overlay
-        className={cn("pointer-events-none bg-ink-primary/15", overlayClassName)}
+        className={cn(
+          "pointer-events-none bg-ink-primary/15",
+          overlayClassName,
+        )}
       />
       <VaulDrawer.Content
         className={cn(
@@ -39,5 +43,5 @@ export function DrawerContent({
         {children}
       </VaulDrawer.Content>
     </>
-  );
+  )
 }

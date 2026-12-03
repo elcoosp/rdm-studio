@@ -1,14 +1,14 @@
-import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
+import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 
-import { cn } from "../lib/cn";
+import { cn } from "../lib/cn"
 
 /**
  * Right-click context menu (Base UI) for the 3D stage — portal-rendered
  * at the pointer position, daylight chrome (white panel, hairline border,
  * 8px radius, soft overlay shadow).
  */
-export const ContextMenuRoot = ContextMenuPrimitive.Root;
-export const ContextMenuTrigger = ContextMenuPrimitive.Trigger;
+export const ContextMenuRoot = ContextMenuPrimitive.Root
+export const ContextMenuTrigger = ContextMenuPrimitive.Trigger
 
 export function ContextMenuContent({
   className,
@@ -31,7 +31,7 @@ export function ContextMenuContent({
         </ContextMenuPrimitive.Popup>
       </ContextMenuPrimitive.Positioner>
     </ContextMenuPrimitive.Portal>
-  );
+  )
 }
 
 export function ContextMenuItem({
@@ -49,7 +49,7 @@ export function ContextMenuItem({
     >
       {children}
     </ContextMenuPrimitive.Item>
-  );
+  )
 }
 
 export function ContextMenuSeparator({
@@ -57,8 +57,11 @@ export function ContextMenuSeparator({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <ContextMenuPrimitive.Separator className={cn("my-1 h-px bg-hairline", className)} {...props} />
-  );
+    <ContextMenuPrimitive.Separator
+      className={cn("my-1 h-px bg-hairline", className)}
+      {...props}
+    />
+  )
 }
 
 export function ContextMenuLabel({
@@ -68,10 +71,13 @@ export function ContextMenuLabel({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("px-3 py-1 text-[11px] font-medium tracking-wide text-ink-muted", className)}
+      className={cn(
+        "px-3 py-1 text-[11px] font-medium tracking-wide text-ink-muted",
+        className,
+      )}
       {...props}
     >
       {children}
     </div>
-  );
+  )
 }

@@ -4,35 +4,31 @@
  * Used across apps/site (gallery), apps/docs (TryInStudio), apps/web (quick-start)
  */
 
-import { STEEL_GRADE_355 } from "../catalogDefaults";
+import { STEEL_GRADE_355 } from "../catalogDefaults"
 
-export type Sector =
-  | "Building & Framing"
-  | "Naval & Lifting"
-  | "Bridges & Frames"
-  | "Timber & Multi-Material";
+export type Sector = "Building & Framing" | "Naval & Lifting" | "Bridges & Frames" | "Timber & Multi-Material"
 
 export interface EngineeringModel {
   /** Canonical English slug (URL-safe, used in ?template=) */
-  slug: string;
+  slug: string
   /** Human-readable title (sentence case) */
-  title: string;
+  title: string
   /** Sector category for filtering */
-  sector: Sector;
+  sector: Sector
   /** Short description for gallery cards */
-  description: string;
+  description: string
   /** SVG preview path (architectural outline) */
-  previewSvg: string;
+  previewSvg: string
   /** Mass in kg (approximate) */
-  massKg: number;
+  massKg: number
   /** Primary section designation (e.g., "IPE 300", "HEA 200") */
-  primarySection: string;
+  primarySection: string
   /** Legacy French slug aliases for backwards compatibility */
-  aliases: string[];
+  aliases: string[]
   /** Eurocode standards covered */
-  eurocodes: string[];
+  eurocodes: string[]
   /** Tags for search/filter */
-  tags: string[];
+  tags: string[]
 }
 
 // ============================================================
@@ -40,35 +36,35 @@ export interface EngineeringModel {
 // Must be defined BEFORE ENGINEERING_CATALOG to avoid TDZ
 // ============================================================
 
-const portalFrameSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="#1D4ED8" stroke-width="1.5"><polyline points="20,100 20,30 180,30 180,100" /><circle cx="20" cy="30" r="5" fill="currentColor" /><circle cx="180" cy="30" r="5" fill="currentColor" /><line x1="10" y1="100" x2="30" y2="100" /><line x1="10" y1="105" x2="22" y2="100" /><line x1="25" y1="105" x2="37" y2="100" /><line x1="170" y1="100" x2="190" y2="100" /><line x1="178" y1="105" x2="190" y2="100" /><line x1="163" y1="105" x2="175" y2="100" /></svg>`;
+const portalFrameSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="#1D4ED8" stroke-width="1.5"><polyline points="20,100 20,30 180,30 180,100" /><circle cx="20" cy="30" r="5" fill="currentColor" /><circle cx="180" cy="30" r="5" fill="currentColor" /><line x1="10" y1="100" x2="30" y2="100" /><line x1="10" y1="105" x2="22" y2="100" /><line x1="25" y1="105" x2="37" y2="100" /><line x1="170" y1="100" x2="190" y2="100" /><line x1="178" y1="105" x2="190" y2="100" /><line x1="163" y1="105" x2="175" y2="100" /></svg>`
 
-const warrenTrussSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="10" y1="20" x2="190" y2="20" /><line x1="10" y1="80" x2="190" y2="80" /><polyline points="10,20 40,80 70,20 100,80 130,20 160,80 190,20" stroke="#1D4ED8" /><circle cx="10" cy="20" r="4" fill="currentColor" /><circle cx="190" cy="20" r="4" fill="currentColor" /></svg>`;
+const warrenTrussSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="10" y1="20" x2="190" y2="20" /><line x1="10" y1="80" x2="190" y2="80" /><polyline points="10,20 40,80 70,20 100,80 130,20 160,80 190,20" stroke="#1D4ED8" /><circle cx="10" cy="20" r="4" fill="currentColor" /><circle cx="190" cy="20" r="4" fill="currentColor" /></svg>`
 
-const continuousBeamSvg = `<svg viewBox="0 0 200 80" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="10" y1="30" x2="190" y2="30" /><polygon points="40,30 30,55 50,55" /><polygon points="100,30 90,55 110,55" /><polygon points="160,30 150,55 170,55" /><line x1="5" y1="60" x2="195" y2="60" /></svg>`;
+const continuousBeamSvg = `<svg viewBox="0 0 200 80" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="10" y1="30" x2="190" y2="30" /><polygon points="40,30 30,55 50,55" /><polygon points="100,30 90,55 110,55" /><polygon points="160,30 150,55 170,55" /><line x1="5" y1="60" x2="195" y2="60" /></svg>`
 
-const cantileverSvg = `<svg viewBox="0 0 160 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><polyline points="20,50 20,20 140,20 140,50" stroke="#1D4ED8" /><circle cx="20" cy="20" r="5" fill="currentColor" /><circle cx="140" cy="20" r="5" fill="currentColor" /><line x1="10" y1="50" x2="30" y2="50" /><line x1="15" y1="55" x2="21" y2="50" /><line x1="24" y1="55" x2="30" y2="50" /><polygon points="140,50 125,70 155,70" /></svg>`;
+const cantileverSvg = `<svg viewBox="0 0 160 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><polyline points="20,50 20,20 140,20 140,50" stroke="#1D4ED8" /><circle cx="20" cy="20" r="5" fill="currentColor" /><circle cx="140" cy="20" r="5" fill="currentColor" /><line x1="10" y1="50" x2="30" y2="50" /><line x1="15" y1="55" x2="21" y2="50" /><line x1="24" y1="55" x2="30" y2="50" /><polygon points="140,50 125,70 155,70" /></svg>`
 
-const pitchedPortalSvg = `<svg viewBox="0 0 200 130" fill="none" stroke="#1D4ED8" stroke-width="1.5"><polyline points="20,100 20,40 100,15 180,40 180,100" stroke="#1D4ED8" /><circle cx="20" cy="40" r="5" fill="currentColor" /><circle cx="180" cy="40" r="5" fill="currentColor" /><line x1="10" y1="100" x2="30" y2="100" /><line x1="15" y1="105" x2="21" y2="100" /><line x1="24" y1="105" x2="30" y2="100" /><line x1="170" y1="100" x2="190" y2="100" /><line x1="175" y1="105" x2="181" y2="100" /><line x1="184" y1="105" x2="190" y2="100" /></svg>`;
+const pitchedPortalSvg = `<svg viewBox="0 0 200 130" fill="none" stroke="#1D4ED8" stroke-width="1.5"><polyline points="20,100 20,40 100,15 180,40 180,100" stroke="#1D4ED8" /><circle cx="20" cy="40" r="5" fill="currentColor" /><circle cx="180" cy="40" r="5" fill="currentColor" /><line x1="10" y1="100" x2="30" y2="100" /><line x1="15" y1="105" x2="21" y2="100" /><line x1="24" y1="105" x2="30" y2="100" /><line x1="170" y1="100" x2="190" y2="100" /><line x1="175" y1="105" x2="181" y2="100" /><line x1="184" y1="105" x2="190" y2="100" /></svg>`
 
-const prattTrussSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="10" y1="20" x2="190" y2="20" /><line x1="10" y1="80" x2="190" y2="80" /><polyline points="10,20 40,80 70,20 100,80 130,20 160,80 190,20" /><line x1="40" y1="80" x2="70" y2="20" stroke="#1D4ED8" /><line x1="100" y1="80" x2="130" y2="20" stroke="#1D4ED8" /><line x1="160" y1="80" x2="190" y2="20" stroke="#1D4ED8" /><circle cx="10" cy="20" r="4" fill="currentColor" /><circle cx="190" cy="20" r="4" fill="currentColor" /></svg>`;
+const prattTrussSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="10" y1="20" x2="190" y2="20" /><line x1="10" y1="80" x2="190" y2="80" /><polyline points="10,20 40,80 70,20 100,80 130,20 160,80 190,20" /><line x1="40" y1="80" x2="70" y2="20" stroke="#1D4ED8" /><line x1="100" y1="80" x2="130" y2="20" stroke="#1D4ED8" /><line x1="160" y1="80" x2="190" y2="20" stroke="#1D4ED8" /><circle cx="10" cy="20" r="4" fill="currentColor" /><circle cx="190" cy="20" r="4" fill="currentColor" /></svg>`
 
-const howeTrussSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="10" y1="20" x2="190" y2="20" /><line x1="10" y1="80" x2="190" y2="80" /><polyline points="10,80 40,20 70,80 100,20 130,80 160,20 190,80" /><line x1="40" y1="20" x2="70" y2="80" stroke="#1D4ED8" /><line x1="100" y1="20" x2="130" y2="80" stroke="#1D4ED8" /><line x1="160" y1="20" x2="190" y2="80" stroke="#1D4ED8" /><circle cx="10" cy="80" r="4" fill="currentColor" /><circle cx="190" cy="80" r="4" fill="currentColor" /></svg>`;
+const howeTrussSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="10" y1="20" x2="190" y2="20" /><line x1="10" y1="80" x2="190" y2="80" /><polyline points="10,80 40,20 70,80 100,20 130,80 160,20 190,80" /><line x1="40" y1="20" x2="70" y2="80" stroke="#1D4ED8" /><line x1="100" y1="20" x2="130" y2="80" stroke="#1D4ED8" /><line x1="160" y1="20" x2="190" y2="80" stroke="#1D4ED8" /><circle cx="10" cy="80" r="4" fill="currentColor" /><circle cx="190" cy="80" r="4" fill="currentColor" /></svg>`
 
-const bracedFrameSvg = `<svg viewBox="0 0 160 180" fill="none" stroke="#1D4ED8" stroke-width="1.5"><polyline points="20,160 20,120 140,120 140,160" /><polyline points="20,120 20,80 140,80 140,120" /><polyline points="20,80 20,40 140,40 140,80" /><line x1="20" y1="40" x2="140" y2="80" stroke="#1D4ED8" /><line x1="140" y1="40" x2="20" y2="80" stroke="#1D4ED8" /><line x1="20" y1="80" x2="140" y2="120" stroke="#1D4ED8" /><line x1="140" y1="80" x2="20" y2="120" stroke="#1D4ED8" /><line x1="20" y1="120" x2="140" y2="160" stroke="#1D4ED8" /><line x1="140" y1="120" x2="20" y2="160" stroke="#1D4ED8" /><circle cx="20" cy="40" r="4" fill="currentColor" /><circle cx="140" cy="40" r="4" fill="currentColor" /><line x1="10" y1="160" x2="30" y2="160" /><line x1="15" y1="165" x2="21" y2="160" /><line x1="24" y1="165" x2="30" y2="160" /><line x1="130" y1="160" x2="150" y2="160" /><line x1="135" y1="165" x2="141" y2="160" /><line x1="144" y1="165" x2="150" y2="160" /></svg>`;
+const bracedFrameSvg = `<svg viewBox="0 0 160 180" fill="none" stroke="#1D4ED8" stroke-width="1.5"><polyline points="20,160 20,120 140,120 140,160" /><polyline points="20,120 20,80 140,80 140,120" /><polyline points="20,80 20,40 140,40 140,80" /><line x1="20" y1="40" x2="140" y2="80" stroke="#1D4ED8" /><line x1="140" y1="40" x2="20" y2="80" stroke="#1D4ED8" /><line x1="20" y1="80" x2="140" y2="120" stroke="#1D4ED8" /><line x1="140" y1="80" x2="20" y2="120" stroke="#1D4ED8" /><line x1="20" y1="120" x2="140" y2="160" stroke="#1D4ED8" /><line x1="140" y1="120" x2="20" y2="160" stroke="#1D4ED8" /><circle cx="20" cy="40" r="4" fill="currentColor" /><circle cx="140" cy="40" r="4" fill="currentColor" /><line x1="10" y1="160" x2="30" y2="160" /><line x1="15" y1="165" x2="21" y2="160" /><line x1="24" y1="165" x2="30" y2="160" /><line x1="130" y1="160" x2="150" y2="160" /><line x1="135" y1="165" x2="141" y2="160" /><line x1="144" y1="165" x2="150" y2="160" /></svg>`
 
-const cantileverCanopySvg = `<svg viewBox="0 0 200 80" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="20" y1="50" x2="180" y2="20" stroke="#1D4ED8" stroke-width="3" /><circle cx="20" cy="50" r="5" fill="currentColor" /><line x1="10" y1="50" x2="30" y2="50" /><line x1="15" y1="55" x2="21" y2="50" /><line x1="24" y1="55" x2="30" y2="50" /></svg>`;
+const cantileverCanopySvg = `<svg viewBox="0 0 200 80" fill="none" stroke="#1D4ED8" stroke-width="1.5"><line x1="20" y1="50" x2="180" y2="20" stroke="#1D4ED8" stroke-width="3" /><circle cx="20" cy="50" r="5" fill="currentColor" /><line x1="10" y1="50" x2="30" y2="50" /><line x1="15" y1="55" x2="21" y2="50" /><line x1="24" y1="55" x2="30" y2="50" /></svg>`
 
-const pedestrianBridgeSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="#1D4ED8" stroke-width="1.5"><path d="M10,100 Q100,20 190,100" stroke="#1D4ED8" stroke-width="3" /><line x1="10" y1="100" x2="190" y2="100" /><polyline points="10,100 40,65 70,85 100,60 130,80 160,65 190,100" stroke="#1D4ED8" /><circle cx="10" cy="100" r="5" fill="currentColor" /><circle cx="190" cy="100" r="5" fill="currentColor" /></svg>`;
+const pedestrianBridgeSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="#1D4ED8" stroke-width="1.5"><path d="M10,100 Q100,20 190,100" stroke="#1D4ED8" stroke-width="3" /><line x1="10" y1="100" x2="190" y2="100" /><polyline points="10,100 40,65 70,85 100,60 130,80 160,65 190,100" stroke="#1D4ED8" /><circle cx="10" cy="100" r="5" fill="currentColor" /><circle cx="190" cy="100" r="5" fill="currentColor" /></svg>`
 
-const navalCradleSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="20" y="40" width="160" height="40" rx="3" stroke="#1D4ED8" /><circle cx="45" cy="85" r="10" /><circle cx="100" cy="85" r="10" /><circle cx="155" cy="85" r="10" /><line x1="20" y1="40" x2="20" y2="75" /><line x1="180" y1="40" x2="180" y2="75" /><polyline points="45,85 40,95 50,95" stroke="#1D4ED8" /><polyline points="100,85 95,95 105,95" stroke="#1D4ED8" /><polyline points="155,85 150,95 160,95" stroke="#1D4ED8" /></svg>`;
+const navalCradleSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="20" y="40" width="160" height="40" rx="3" stroke="#1D4ED8" /><circle cx="45" cy="85" r="10" /><circle cx="100" cy="85" r="10" /><circle cx="155" cy="85" r="10" /><line x1="20" y1="40" x2="20" y2="75" /><line x1="180" y1="40" x2="180" y2="75" /><polyline points="45,85 40,95 50,95" stroke="#1D4ED8" /><polyline points="100,85 95,95 105,95" stroke="#1D4ED8" /><polyline points="155,85 150,95 160,95" stroke="#1D4ED8" /></svg>`
 
-const liftingBeamSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="20" y="35" width="160" height="30" rx="2" /><circle cx="100" cy="15" r="8" stroke="#1D4ED8" stroke-width="2" /><line x1="100" y1="7" x2="100" y2="23" stroke="#1D4ED8" stroke-width="2" /><polyline points="92,23 100,15 108,23" stroke="#1D4ED8" stroke-width="2" /><circle cx="40" cy="50" r="6" fill="currentColor" /><circle cx="160" cy="50" r="6" fill="currentColor" /><line x1="20" y1="65" x2="60" y2="65" /><line x1="140" y1="65" x2="180" y2="65" /></svg>`;
+const liftingBeamSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="20" y="35" width="160" height="30" rx="2" /><circle cx="100" cy="15" r="8" stroke="#1D4ED8" stroke-width="2" /><line x1="100" y1="7" x2="100" y2="23" stroke="#1D4ED8" stroke-width="2" /><polyline points="92,23 100,15 108,23" stroke="#1D4ED8" stroke-width="2" /><circle cx="40" cy="50" r="6" fill="currentColor" /><circle cx="160" cy="50" r="6" fill="currentColor" /><line x1="20" y1="65" x2="60" y2="65" /><line x1="140" y1="65" x2="180" y2="65" /></svg>`
 
-const offshoreSkidSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="10" y="20" width="180" height="80" rx="3" /><rect x="20" y="30" width="160" height="60" stroke="#1D4ED8" stroke-dasharray="4 4" /><circle cx="40" cy="50" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="100" cy="50" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="160" cy="50" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="40" cy="90" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="100" cy="90" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="160" cy="90" r="5" fill="#1D4ED8" stroke="#1D4ED8" /></svg>`;
+const offshoreSkidSvg = `<svg viewBox="0 0 200 120" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="10" y="20" width="180" height="80" rx="3" /><rect x="20" y="30" width="160" height="60" stroke="#1D4ED8" stroke-dasharray="4 4" /><circle cx="40" cy="50" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="100" cy="50" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="160" cy="50" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="40" cy="90" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="100" cy="90" r="5" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="160" cy="90" r="5" fill="#1D4ED8" stroke="#1D4ED8" /></svg>`
 
-const glulamBeamSvg = `<svg viewBox="0 0 200 80" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="20" y="30" width="160" height="20" rx="2" /><line x1="20" y1="40" x2="180" y2="40" stroke="#1D4ED8" /><line x1="20" y1="46.67" x2="180" y2="46.67" stroke="#1D4ED8" /><line x1="20" y1="53.33" x2="180" y2="53.33" stroke="#1D4ED8" /><polygon points="20,30 10,55 30,55" /><polygon points="180,30 170,55 190,55" /></svg>`;
+const glulamBeamSvg = `<svg viewBox="0 0 200 80" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="20" y="30" width="160" height="20" rx="2" /><line x1="20" y1="40" x2="180" y2="40" stroke="#1D4ED8" /><line x1="20" y1="46.67" x2="180" y2="46.67" stroke="#1D4ED8" /><line x1="20" y1="53.33" x2="180" y2="53.33" stroke="#1D4ED8" /><polygon points="20,30 10,55 30,55" /><polygon points="180,30 170,55 190,55" /></svg>`
 
-const compositeBeamSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="20" y="20" width="160" height="20" rx="1" fill="#EFF6FF" /><rect x="20" y="40" width="160" height="40" rx="1" stroke="#1D4ED8" /><line x1="40" y1="80" x2="50" y2="60" stroke="#1D4ED8" /><line x1="100" y1="80" x2="100" y2="60" stroke="#1D4ED8" /><line x1="160" y1="80" x2="150" y2="60" stroke="#1D4ED8" /><circle cx="45" cy="75" r="4" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="100" cy="75" r="4" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="155" cy="75" r="4" fill="#1D4ED8" stroke="#1D4ED8" /><polygon points="20,40 10,70 30,70" /><polygon points="180,40 170,70 190,70" /></svg>`;
+const compositeBeamSvg = `<svg viewBox="0 0 200 100" fill="none" stroke="#1D4ED8" stroke-width="1.5"><rect x="20" y="20" width="160" height="20" rx="1" fill="#EFF6FF" /><rect x="20" y="40" width="160" height="40" rx="1" stroke="#1D4ED8" /><line x1="40" y1="80" x2="50" y2="60" stroke="#1D4ED8" /><line x1="100" y1="80" x2="100" y2="60" stroke="#1D4ED8" /><line x1="160" y1="80" x2="150" y2="60" stroke="#1D4ED8" /><circle cx="45" cy="75" r="4" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="100" cy="75" r="4" fill="#1D4ED8" stroke="#1D4ED8" /><circle cx="155" cy="75" r="4" fill="#1D4ED8" stroke="#1D4ED8" /><polygon points="20,40 10,70 30,70" /><polygon points="180,40 170,70 190,70" /></svg>`
 
 /** All 15 canonical engineering models */
 export const ENGINEERING_CATALOG: EngineeringModel[] = [
@@ -269,7 +265,7 @@ export const ENGINEERING_CATALOG: EngineeringModel[] = [
     eurocodes: ["EN 1994-1-1", "EN 1992-1-1", "EN 1993-1-1"],
     tags: ["Composite", "EN 1994", "Shear connection", "Construction stages"],
   },
-];
+]
 
 /** Sector list for filter UI */
 export const SECTORS: Sector[] = [
@@ -277,41 +273,41 @@ export const SECTORS: Sector[] = [
   "Naval & Lifting",
   "Bridges & Frames",
   "Timber & Multi-Material",
-];
+]
 
 /** Map of all slugs (canonical + aliases) to canonical slug */
 export const SLUG_ALIASES: Record<string, string> = (() => {
-  const map: Record<string, string> = {};
+  const map: Record<string, string> = {}
   for (const model of ENGINEERING_CATALOG) {
-    map[model.slug] = model.slug;
+    map[model.slug] = model.slug
     for (const alias of model.aliases) {
-      map[alias] = model.slug;
+      map[alias] = model.slug
     }
   }
-  return map;
-})();
+  return map
+})()
 
 /** Resolve any slug/alias to canonical slug */
 export function resolveSlug(slug: string): string {
-  return SLUG_ALIASES[slug] ?? slug;
+  return SLUG_ALIASES[slug] ?? slug
 }
 
 /** Get model by canonical slug */
 export function getModel(slug: string): EngineeringModel | undefined {
-  const canonical = resolveSlug(slug);
-  return ENGINEERING_CATALOG.find((m) => m.slug === canonical);
+  const canonical = resolveSlug(slug)
+  return ENGINEERING_CATALOG.find((m) => m.slug === canonical)
 }
 
 /** Get models by sector */
 export function getModelsBySector(sector: Sector): EngineeringModel[] {
-  return ENGINEERING_CATALOG.filter((m) => m.sector === sector);
+  return ENGINEERING_CATALOG.filter((m) => m.sector === sector)
 }
 
 /** Get all unique tags */
 export function getAllTags(): string[] {
-  const tags = new Set<string>();
+  const tags = new Set<string>()
   for (const model of ENGINEERING_CATALOG) {
-    for (const tag of model.tags) tags.add(tag);
+    for (const tag of model.tags) tags.add(tag)
   }
-  return [...tags].sort();
+  return [...tags].sort()
 }

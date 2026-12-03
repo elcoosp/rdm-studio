@@ -33,9 +33,7 @@ function buildFaqPortal(): { q: string; a: string }[] {
       }),
       a: i18n._({
         id: "site.calc.portal.faq.interaction.a",
-        message:
-          "L'équation 6.61 (NEd/MEd, profilés laminés, torsion négligeable) couvre le déversement pour sections bi-symétriques en flexion simple axe, la 6.62 la flexion bi-axiale. On choisit la plus défavorable des deux ; {brandName} calcule les deux taux et retient le maximum, avec le détail kyy/kyz et les facteurs d'équivalence Cmy,C0 traçables dans le CalcTrace.",
-        values: { brandName: BRAND.name },
+        message: `L'équation 6.61 (NEd/MEd, profilés laminés, torsion négligeable) couvre le déversement pour sections bi-symétriques en flexion simple axe, la 6.62 la flexion bi-axiale. On choisit la plus défavorable des deux ; ${BRAND.name} calcule les deux taux et retient le maximum, avec le détail kyy/kyz et les facteurs d'équivalence Cmy,C0 traçables dans le CalcTrace.`,
       }),
     },
     {
@@ -45,9 +43,7 @@ function buildFaqPortal(): { q: string; a: string }[] {
       }),
       a: i18n._({
         id: "site.calc.portal.faq.pdelta.a",
-        message:
-          "Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur {brandName} calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F.",
-        values: { brandName: BRAND.name },
+        message: `Par le coefficient αcr = Fcr/FEd (EN 1993-1-1 §5.2.1) : si αcr ≥ 10 (portiques contreventés) l'analyse du 1er ordre suffit ; entre 3 et 10, l'EN 1990 §5.1.4 (H) ou une analyse du 2nd ordre s'impose. Le solveur ${BRAND.name} calcule λcr (flambement linéaire global) et l'option P-Δ ajoute la raideur géométrique [Kg(N)] au système [Ke + Kg(N)]·u = F.`,
       }),
     },
     {
@@ -57,9 +53,7 @@ function buildFaqPortal(): { q: string; a: string }[] {
       }),
       a: i18n._({
         id: "site.calc.portal.faq.curve.a",
-        message:
-          "Pour le flambement d'axe fort (y-y) d'un laminé en S235 avec h/b ≤ 1,2 (cas du HEA 200 : 190/200), l'annexe tabulaire du §6.3.1.2 donne la courbe b (αimp = 0,34) pour t ≤ 100 mm ; l'axe faible (z-z) prend la courbe c. {brandName} sélectionne la courbe automatiquement selon h/b, tf et l'acier.",
-        values: { brandName: BRAND.name },
+        message: `Pour le flambement d'axe fort (y-y) d'un laminé en S235 avec h/b ≤ 1,2 (cas du HEA 200 : 190/200), l'annexe tabulaire du §6.3.1.2 donne la courbe b (αimp = 0,34) pour t ≤ 100 mm ; l'axe faible (z-z) prend la courbe c. ${BRAND.name} sélectionne la courbe automatiquement selon h/b, tf et l'acier.`,
       }),
     },
   ];

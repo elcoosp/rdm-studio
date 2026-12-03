@@ -8,6 +8,7 @@ lint:
     ./apps/web/node_modules/.bin/oxfmt --check packages/ui/src
     pnpm --filter web exec oxlint --deny-warnings
     node scripts/lint-budget.mjs
+    node scripts/check-brand.mjs
 
 # Gate G1 & G6: physics AST audit (ratchet at 896, --deny-panic & --deny-web at 0)
 lint-physics *ARGS:
@@ -24,11 +25,11 @@ gen-clauses:
 
 # Gate G3: formula-independent mechanical invariants (docs/INVARIANTS.md)
 invariants:
-    cargo nextest run --workspace -E 'test(invariants)' --no-fail-fast
+    cargo nextest run --workspace --test "*invariants*" --no-fail-fast
 
 # Gate G5: cross-module differential parity suite
 parity:
-    cargo nextest run --workspace -E 'test(parity)' --no-fail-fast
+    cargo nextest run --workspace --test "*parity*" --no-fail-fast
 
 # Full local CI parity check before pushing
 ci: lint lint-physics gen-clauses invariants parity

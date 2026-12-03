@@ -1,6 +1,4 @@
 [package]
-publish.workspace = true
-license.workspace = true
 name = "rdm-norm-macros"
 version.workspace = true
 edition.workspace = true

@@ -25,6 +25,22 @@ pub fn k_sigma_internal(psi: f64) -> f64 {
     }
 }
 
+/// Buckling factor `k_sigma` of an internal compression element computed
+/// directly from solver edge stresses where compression is negative
+/// (EN 1993-1-5 §4.4 Table 4.1, `psi = sigma_2 / sigma_1` with `sigma_1`
+/// taken as the maximum compressive stress in positive EC convention).
+#[must_use]
+pub fn k_sigma_from_solver_stresses(sigma_min: f64, sigma_max: f64) -> f64 {
+    let s1_ec = -sigma_min.min(sigma_max);
+    let s2_ec = -sigma_min.max(sigma_max);
+    let psi = if s1_ec.abs() < 1e-9 {
+        1.0
+    } else {
+        s2_ec / s1_ec
+    };
+    k_sigma_internal(psi)
+}
+
 /// Buckling factor `k_sigma` of an outstand element under uniform
 /// compression (EN 1993-1-5 Table 4.2).
 #[must_use]
@@ -395,6 +411,14 @@ mod tests {
         assert!(slender < slim);
         assert!(rho_outstand(2.0) >= 0.0);
         assert_abs_diff_eq!(rho_outstand(0.5), 1.0, epsilon = 1e-12);
+    }
+
+    /// MATH-03: solver stresses (compression negative) map cleanly to
+    /// Eurocode Table 4.1 (compression positive) for pure bending.
+    #[test]
+    fn test_class4_k_sigma_pure_bending() {
+        let k_sigma = k_sigma_from_solver_stresses(-355.0, 355.0);
+        assert_relative_eq!(k_sigma, 23.88, epsilon = 0.02);
     }
 
     #[test]

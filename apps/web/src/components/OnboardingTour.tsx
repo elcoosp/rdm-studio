@@ -18,9 +18,9 @@ type Stage = {
 };
 
 const TOUR_SVGS = {
-  cadImport: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" xmlns="http://w3.org" aria-hidden="true">
+  cadImport: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" aria-hidden="true">
     <line x1="24" y1="92" x2="284" y2="92" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
-    <path class="rdm-anim-draw" d="M58 92V44L154 22L250 44V92" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path pathLength="100" class="rdm-anim-draw" d="M58 92V44L154 22L250 44V92" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     <line class="rdm-anim-dash" x1="58" y1="44" x2="250" y2="44" stroke="#94A3B8" stroke-width="1"/>
     <line x1="154" y1="22" x2="154" y2="44" stroke="#1D4ED8" stroke-width="1.5"/>
     <circle cx="58" cy="92" r="3.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
@@ -33,7 +33,7 @@ const TOUR_SVGS = {
     <line x1="250" y1="10" x2="250" y2="18" stroke="#1D4ED8" stroke-width="1.2"/>
     <text x="154" y="11" text-anchor="middle" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600">L = 12.00 m · DXF / STEP</text>
   </svg>`,
-  viewportSnap: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" xmlns="http://w3.org" aria-hidden="true">
+  viewportSnap: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" aria-hidden="true">
     <path d="M84 74L154 44L224 74L154 100Z" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
     <line x1="84" y1="74" x2="84" y2="30" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
     <line x1="224" y1="74" x2="224" y2="30" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
@@ -47,8 +47,8 @@ const TOUR_SVGS = {
     <text x="16" y="99" fill="#D97706" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">Y</text>
     <text x="205" y="16" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="9" font-weight="600">SNAP ½L</text>
   </svg>`,
-  sectionsCatalog: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" xmlns="http://w3.org" aria-hidden="true">
-    <path class="rdm-anim-draw" d="M92 18H156V27H129V81H156V90H92V81H119V27H92V18Z" fill="#EFF6FF" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+  sectionsCatalog: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" aria-hidden="true">
+    <path pathLength="100" class="rdm-anim-draw" d="M92 18H156V27H129V81H156V90H92V81H119V27H92V18Z" fill="#EFF6FF" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
     <line x1="76" y1="18" x2="76" y2="90" stroke="#1D4ED8" stroke-width="1.2"/>
     <text x="68" y="57" text-anchor="end" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="9" font-weight="600">h=200</text>
     <line x1="92" y1="100" x2="156" y2="100" stroke="#1D4ED8" stroke-width="1.2"/>
@@ -58,7 +58,7 @@ const TOUR_SVGS = {
     <text x="178" y="67" fill="#475569" font-family="ui-monospace, monospace" font-size="9">Iy = 1943 cm⁴</text>
     <text x="178" y="82" fill="#059669" font-family="ui-monospace, monospace" font-size="9" font-weight="600">22.4 kg/m · EN 10365</text>
   </svg>`,
-  supportsRdm7: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" xmlns="http://w3.org" aria-hidden="true">
+  supportsRdm7: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" aria-hidden="true">
     <line x1="42" y1="36" x2="266" y2="36" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
     <line x1="42" y1="20" x2="42" y2="54" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M42 24L33 31M42 33L33 40M42 42L33 49M42 50L33 57" stroke="#64748B" stroke-width="1.3"/>
@@ -71,7 +71,7 @@ const TOUR_SVGS = {
     <text x="266" y="86" text-anchor="middle" fill="#059669" font-family="ui-monospace, monospace" font-size="8.5" font-weight="600">kz (kN/m)</text>
     <text x="154" y="99" text-anchor="middle" fill="#059669" font-family="ui-monospace, monospace" font-size="9" font-weight="700">6 DDL · HYPERSTATIQUE (h = 2)</text>
   </svg>`,
-  loadsEn1990: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" xmlns="http://w3.org" aria-hidden="true">
+  loadsEn1990: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" aria-hidden="true">
     <line x1="36" y1="68" x2="272" y2="68" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
     <line x1="56" y1="26" x2="252" y2="26" stroke="#D97706" stroke-width="1.8"/>
     <path class="rdm-anim-float" d="M56 26V60M52 54L56 61L60 54M95 26V60M91 54L95 61L99 54M134 26V60M130 54L134 61L138 54M173 26V60M169 54L173 61L177 54M212 26V60M208 54L212 61L216 54M252 26V60M248 54L252 61L256 54" stroke="#D97706" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -80,32 +80,44 @@ const TOUR_SVGS = {
     <text x="154" y="16" text-anchor="middle" fill="#D97706" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">1.35 G + 1.50 Q + 0.90 W (EN 1990)</text>
     <text x="154" y="99" text-anchor="middle" fill="#475569" font-family="ui-monospace, monospace" font-size="9">L = 6.00 m · qEd = 24.8 kN/m · ΣFz = -148.8 kN</text>
   </svg>`,
-  resultsSectionCut: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" xmlns="http://w3.org" aria-hidden="true">
+  resultsSectionCut: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" aria-hidden="true">
     <line x1="32" y1="30" x2="276" y2="30" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 3"/>
-    <path class="rdm-anim-draw" d="M32 30Q154 94 276 30" fill="#DBEAFE" fill-opacity="0.55" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path pathLength="100" class="rdm-anim-draw" d="M32 30Q154 94 276 30" fill="#DBEAFE" fill-opacity="0.55" stroke="#1D4ED8" stroke-width="2.2"/>
     <line x1="154" y1="12" x2="154" y2="88" stroke="#059669" stroke-width="1.5" stroke-dasharray="3 2"/>
     <circle class="rdm-anim-pulse" cx="154" cy="62" r="4" fill="#059669"/>
     <text x="154" y="10" text-anchor="middle" fill="#059669" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">x = 0.50 L</text>
     <text x="154" y="101" text-anchor="middle" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">My,max = 84.2 kN·m · Ratio EC3 = 68.4 %</text>
   </svg>`,
-  settingsBenchmarks: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" xmlns="http://w3.org" aria-hidden="true">
+  settingsBenchmarks: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" aria-hidden="true">
     <circle class="rdm-anim-pulse" cx="76" cy="52" r="30" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
-    <path class="rdm-anim-draw" d="M63 52L72 61L90 43" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path pathLength="100" class="rdm-anim-draw" d="M63 52L72 61L90 43" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="122" y="34" fill="#0F172A" font-family="ui-monospace, monospace" font-size="11" font-weight="700">41 / 41 BENCHMARKS</text>
     <text x="122" y="52" fill="#059669" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600">NF EN 1990 · EC3 · EC7 · EC8</text>
     <text x="122" y="69" fill="#475569" font-family="ui-monospace, monospace" font-size="9">6.10a/b · Timoshenko · P-Δ</text>
     <text x="122" y="85" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="9" font-weight="600">Écart analytique &lt; 0.01 %</text>
   </svg>`,
-  reportBim: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" xmlns="http://w3.org" aria-hidden="true">
+  reportBim: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" aria-hidden="true">
     <path d="M68 14H126L142 30V94H68V14Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round"/>
     <path d="M126 14V30H142" stroke="#0F172A" stroke-width="1.6" stroke-linejoin="round"/>
     <line x1="80" y1="36" x2="116" y2="36" stroke="#1D4ED8" stroke-width="2"/>
     <line x1="80" y1="48" x2="130" y2="48" stroke="#94A3B8" stroke-width="1.4"/>
     <line x1="80" y1="58" x2="124" y2="58" stroke="#94A3B8" stroke-width="1.4"/>
-    <path class="rdm-anim-draw" d="M80 78Q105 64 130 78" stroke="#1D4ED8" stroke-width="1.8" fill="none"/>
-
-  `, solverPdelta: `
-  `,
+    <path pathLength="100" class="rdm-anim-draw" d="M80 78Q105 64 130 78" stroke="#1D4ED8" stroke-width="1.8" fill="none"/>
+    <text x="162" y="34" fill="#0F172A" font-family="ui-monospace, monospace" font-size="10" font-weight="700">NOTE DE CALCUL A4</text>
+    <text x="162" y="52" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="9" font-weight="600">PDF Vectoriel · .docx · CSV</text>
+    <text x="162" y="68" fill="#475569" font-family="ui-monospace, monospace" font-size="9">IFC4 · SAF · HTML 3D</text>
+    <text x="162" y="84" fill="#059669" font-family="ui-monospace, monospace" font-size="8.5" font-weight="600">SHA-256 · Prêt à signer</text>
+  </svg>`,
+  solverPdelta: `<svg width="308" height="108" viewBox="0 0 308 108" fill="none" aria-hidden="true">
+    <rect class="rdm-anim-pulse" x="64" y="20" width="54" height="32" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+    <rect x="130" y="20" width="54" height="32" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+    <rect x="196" y="20" width="54" height="32" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+    <text x="91" y="40" text-anchor="middle" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="13" font-weight="700">⌘K</text>
+    <text x="157" y="40" text-anchor="middle" fill="#0F172A" font-family="ui-monospace, monospace" font-size="13" font-weight="700">⌘↵</text>
+    <text x="223" y="40" text-anchor="middle" fill="#0F172A" font-family="ui-monospace, monospace" font-size="13" font-weight="700">⌘P</text>
+    <text x="154" y="76" text-anchor="middle" fill="#0F172A" font-family="ui-monospace, monospace" font-size="10" font-weight="700">RUST / WASM · &lt; 20 ms</text>
+    <text x="154" y="93" text-anchor="middle" fill="#059669" font-family="ui-monospace, monospace" font-size="9" font-weight="600">100 % Local-first · Hors-ligne</text>
+  </svg>`,
 } as const;
 function buildStages(): Stage[] {
   return [
@@ -216,7 +228,8 @@ export function OnboardingTour(): null {
                   element: stage.element,
                   popover: {
                     title: `${stage.title}`,
-                    description: `<div class="rdm-tour-illustration" aria-hidden="true">${stage.svg}</div>${stage.description}`,
+                    description: `<div class="rdm-tour-illustration" aria-hidden="true"></div>${stage.description}`,
+            onPopoverRender: (popover) => { const slot = popover.wrapper.querySelector(".rdm-tour-illustration"); if (slot) slot.innerHTML = stage.svg; },
                     onNextClick: () => {
                       index += 1;
                       const next = stages[index];

@@ -7,6 +7,7 @@ import { SegmentedControl } from "@rdm-studio/ui/interior";
 import { useProjectStore, type ModelSettingsData } from "@/state/projectStore";
 import { LocaleSwitch } from "../routes/_studio";
 import { isTelemetryOptedOut, setTelemetryOptOut, trackProductEvent } from "@/lib/productTelemetry";
+import { useEntitlement, ProBadge } from "@/entitlements";
 
 export const DEFAULT_SETTINGS: ModelSettingsData = {
   national_annex: "FR",
@@ -37,6 +38,20 @@ export function SettingsPopover(): React.ReactElement {
   const updateSettings = useProjectStore((st) => st.updateSettings);
   const [open, setOpen] = useState(false);
   const [telemetryOptedOut, setTelemetryOptedOut] = useState(() => isTelemetryOptedOut());
+
+  // P-Δ second-order analysis is the second_order_p_delta Pro deliverable.
+  // Enabling the toggle flips it only when entitled; a Community user gets
+  // the contextual upgrade drawer pre-populated with the live member count.
+  // Disabling (turning it off) is never gated — you can always simplify.
+  const beamsCount = useProjectStore((st) => st.project.structure.beams.length);
+  const pDeltaEnt = useEntitlement("second_order_p_delta");
+  const onPDeltaChange = (checked: boolean): void => {
+    if (checked && !pDeltaEnt.allowed) {
+      pDeltaEnt.openUpgrade(beamsCount);
+      return;
+    }
+    updateSettings({ p_delta: checked });
+  };
 
   useEffect(() => {
     const openSettings = () => setOpen(true);
@@ -148,13 +163,14 @@ export function SettingsPopover(): React.ReactElement {
             className="flex cursor-pointer items-center justify-between gap-3 text-[12px] text-ink-primary"
             data-testid="settings-p-delta"
           >
-            <span>
+            <span className="flex items-center gap-1.5">
               <Trans>P-Δ (second ordre)</Trans>
+              <ProBadge feature="second_order_p_delta" />
             </span>
             <Switch
               className="shrink-0"
               checked={pDelta}
-              onCheckedChange={(checked) => updateSettings({ p_delta: checked })}
+              onCheckedChange={(checked) => onPDeltaChange(checked)}
               aria-label={t`P-Δ (second ordre)`}
               data-testid="settings-p-delta-switch"
             />

@@ -1,7 +1,8 @@
 import { cn } from "../lib/cn";
+import { BRAND, BRAND_URLS, formatFromHeader } from "../brand";
 
 /**
- * BrandMark — the official RDM Studio lockup using `/logo-rdm-studio.png`.
+ * BrandMark — the official studio lockup using the canonical `BRAND.logoPath`.
  */
 export function BrandMark({
   size = "sm",
@@ -18,11 +19,11 @@ export function BrandMark({
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-2", className)}>
       <img
-        src="/logo-rdm-studio.png"
+        src={BRAND.logoPath}
         width={size === "sm" ? 24 : 32}
         height={size === "sm" ? 24 : 32}
         style={{ width: size === "sm" ? 24 : 32, height: size === "sm" ? 24 : 32 }}
-        alt="RDM Studio"
+        alt={BRAND.name}
         className={cn(dim, "shrink-0 object-contain")}
       />
       <span className="flex min-w-0 flex-col leading-none">
@@ -33,7 +34,7 @@ export function BrandMark({
             wordmarkClassName,
           )}
         >
-          RDM Studio
+          {BRAND.name}
         </span>
         {showTagline ? (
           <span className="mt-1 text-[12px] leading-4 text-ink-secondary">

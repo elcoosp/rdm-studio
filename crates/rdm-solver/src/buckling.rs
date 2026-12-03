@@ -298,7 +298,9 @@ pub fn buckling_analysis_with(
     let l_inv_neg_g_t = l_inv_neg_g.transpose();
     let m_unsym = l_mat
         .solve_lower_triangular(&l_inv_neg_g_t)
-        .ok_or_else(|| BucklingError::Assembly("lower-triangular transpose solve failed".to_owned()))?;
+        .ok_or_else(|| {
+            BucklingError::Assembly("lower-triangular transpose solve failed".to_owned())
+        })?;
     let m_sym = (&m_unsym + m_unsym.transpose()) * 0.5;
     let eig = nalgebra::SymmetricEigen::new(m_sym);
     let mut indexed: Vec<(usize, f64)> = eig

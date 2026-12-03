@@ -1,4 +1,5 @@
 [package]
+publish = false
 name = "rdm-note"
 description = "BET-grade Note de calcul engine (M20): chapter registry, cartouche, revision indices, Ed25519 visa, DOCX v2 + PDF/A-2b v2 writers, G9 traceability audit"
 version.workspace = true

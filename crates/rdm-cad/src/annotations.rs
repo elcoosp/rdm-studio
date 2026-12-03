@@ -231,7 +231,8 @@ pub fn annotation_sheet_pdf(
             blocks: vec![
                 Block::Paragraph {
                     text: format!(
-                        "Feuille de cotes générée par RDM Studio : {} annotation(s).",
+                        "Feuille de cotes générée par {} : {} annotation(s).",
+                        rdm_model::brand::BRAND_NAME,
                         rows.len()
                     ),
                 },
@@ -239,7 +240,7 @@ pub fn annotation_sheet_pdf(
             ],
         }],
         model_hash: model_hash.to_owned(),
-        repro_stamp: "RDM Studio — feuille de cotes".to_owned(),
+        repro_stamp: format!("{} — feuille de cotes", rdm_model::brand::BRAND_NAME),
         packs: Vec::new(),
         indice: "A".to_owned(),
         evolutions: Vec::new(),

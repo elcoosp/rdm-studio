@@ -1,4 +1,4 @@
-//! Pad & strip footing design to EC2 / EC7 for RDM Studio (milestone M16
+//! Pad & strip footing design to EC2 / EC7 for the studio (milestone M16
 //! part B).
 //!
 //! The crate assembles the full GEO/STR design chain of a shallow

@@ -1,5 +1,5 @@
 //! Capability-based entitlements — the canonical single source of truth for
-//! what an RDM Studio install may do (Open-Core Entitlements milestone).
+//! what an application install may do (Open-Core Entitlements milestone).
 //!
 //! This crate is **deliberately pure data + logic**: it knows the
 //! [`PlanTier`] → [`Feature`] matrix, the offline [`LicenseClaims`] carried by

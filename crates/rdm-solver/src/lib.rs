@@ -76,7 +76,8 @@ pub use section_cut::{
     BeamState, StressGrid, StressPoint, beam_forces_at, superimposed_beam_state, von_mises_grid,
 };
 pub use seismic::{
-    GroundType, ModalResponse, SpectrumType, combine_cqc, combine_cqc_damping, combine_srss,
+    GroundType, ModalResponse, SpectrumType, combine_cqc, combine_cqc_damping,
+    combine_cqc_modal_damping, combine_srss, correlation_unequal_damping,
     cumulative_mass_ratio, damping_correction, elastic_spectrum, elastic_spectrum_with_damping,
     spectrum_parameters,
 };

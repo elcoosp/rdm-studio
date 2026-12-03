@@ -5,9 +5,13 @@ sidebar:
   order: 8
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import brand from "../../../../../brand.config.json";
 
-Beyond static and modal analysis, RDM Studio integrates transient time-history dynamics, geotechnical footing sizing, and cryptographic peer-review workflows in the same local-first workspace.
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../components/DocMedia.astro";
+
+Beyond static and modal analysis, {brand.name} integrates transient time-history dynamics, geotechnical footing sizing, and cryptographic peer-review workflows in the same local-first workspace.
 
 ## Time-history dynamics (Newmark-β)
 

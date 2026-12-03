@@ -1,4 +1,5 @@
 [package]
+publish = false
 license.workspace = true
 name = "rdm-cad"
 version = "3.4.0"

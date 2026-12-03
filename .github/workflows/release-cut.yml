@@ -1,0 +1,74 @@
+name: Cut SemVer Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "SemVer bump type (patch, minor, major)"
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
+
+permissions:
+  contents: write
+
+jobs:
+  cut:
+    name: Bump Version, Tag & Trigger Desktop Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: stable
+
+      - name: Compute & Apply SemVer Bump
+        id: ver
+        run: |
+          node -e '
+          const fs = require("fs");
+          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          let [maj, min, pat] = pkg.version.split(".").map(Number);
+          const bump = process.env.BUMP;
+          if (bump === "major") { maj++; min = 0; pat = 0; }
+          else if (bump === "minor") { min++; pat = 0; }
+          else { pat++; }
+          const next = `${maj}.${min}.${pat}`;
+          pkg.version = next;
+          fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+
+          let cargo = fs.readFileSync("Cargo.toml", "utf8");
+          cargo = cargo.replace(/(\[workspace\.package\][\s\S]*?\nversion\s*=\s*")[^"]+(")/, `$1${next}$2`);
+          fs.writeFileSync("Cargo.toml", cargo);
+
+          const tauriPath = "apps/desktop/src-tauri/tauri.conf.json";
+          if (fs.existsSync(tauriPath)) {
+            const tauri = JSON.parse(fs.readFileSync(tauriPath, "utf8"));
+            tauri.version = next;
+            fs.writeFileSync(tauriPath, JSON.stringify(tauri, null, 2) + "\n");
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${next}\n`);
+          '
+        env:
+          BUMP: ${{ inputs.bump }}
+
+      - name: Update Cargo.lock
+        run: cargo metadata --format-version 1 > /dev/null
+
+      - name: Commit, Tag & Push
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@://github.com"
+          git add package.json Cargo.toml Cargo.lock apps/desktop/src-tauri/tauri.conf.json
+          git commit -m "chore(release): v${VER}"
+          git tag -a "v${VER}" -m "Release v${VER}"
+          git push origin main --follow-tags

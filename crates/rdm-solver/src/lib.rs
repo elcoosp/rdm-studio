@@ -1,4 +1,4 @@
-//! 3D finite-element static solver for RDM Studio.
+//! 3D finite-element static solver for the studio.
 //!
 //! Pure Rust, strict SI units, no web dependencies. The public API solves
 //! each elementary load case once through a sparse Cholesky `LLᵀ`

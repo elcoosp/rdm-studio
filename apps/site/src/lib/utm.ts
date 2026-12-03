@@ -1,5 +1,14 @@
+import { BRAND_URLS } from "@rdm-studio/ui/brand";
+
 const STORAGE_KEY = "rdm-utm-attribution";
-const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "ref"] as const;
+const UTM_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "ref",
+] as const;
 
 export type UtmParams = Partial<Record<(typeof UTM_KEYS)[number], string>> & {
   landing_path?: string;
@@ -51,7 +60,10 @@ export function appendUtmsToUrl(url: string): string {
   const entries = Object.entries(utms).filter(([, v]) => typeof v === "string" && v.length > 0);
   if (entries.length === 0) return url;
   try {
-    const parsed = new URL(url, typeof window !== "undefined" ? window.location.origin : "https://rdm-studio-app.vercel.app");
+    const parsed = new URL(
+      url,
+      typeof window !== "undefined" ? window.location.origin : BRAND_URLS.app,
+    );
     for (const [k, v] of entries) {
       if (!parsed.searchParams.has(k) && v) {
         parsed.searchParams.set(k, v);

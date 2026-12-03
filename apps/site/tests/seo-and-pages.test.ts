@@ -7,6 +7,8 @@ import { SITE_URL } from "../src/lib/env";
 import { activateSiteLocale, i18n } from "../src/i18n/i18n";
 import { sectionHash } from "../src/lib/i18nRoutes";
 import type { GuideKey } from "../src/lib/guideContent";
+import { BRAND } from "@rdm-studio/ui/brand";
+
 
 /**
  * Comprehensive SSR / SEO / i18n test suite for the 24 localized marketing
@@ -182,9 +184,9 @@ describe("apps/site — AI-search / crawler discovery files", () => {
     // AI crawlers explicitly welcomed.
     expect(txt).toMatch(/GPTBot|ClaudeBot|PerplexityBot/);
   });
-  test("llms.txt exists and names RDM Studio + the 4 locales", () => {
+  test(`llms.txt exists and names ${BRAND.name} + the 4 locales`, () => {
     const txt = readFileSync(resolve(PUB, "llms.txt"), "utf8");
-    expect(txt).toContain("# RDM Studio");
+    expect(txt).toContain(`# ${BRAND.name}`);
     expect(txt).toContain("/en");
     expect(txt).toContain("/de");
     expect(txt).toContain("/es");

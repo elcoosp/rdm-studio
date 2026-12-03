@@ -3,10 +3,14 @@ title: "Plaques 2D & coques 3D"
 description: "Coques 3D MITC4 avec moments de Wood–Armer et plaques 2D CDT DKT 9 DDL validées sur le cas test de Kirsch."
 ---
 
-import DocMedia from '../../../../components/DocMedia.astro';
-import TryInStudio from '../../../../components/TryInStudio.astro';
+import brand from "../../../../../brand.config.json";
 
-Ce tutoriel couvre les deux moteurs de surface de RDM Studio : le **solveur coques 3D** (quadrilatères MITC4 sur dalles et voiles, intégré à l'ossature 3D complète) et le **studio FEM 2D autonome** (triangulation de Delaunay contrainte + éléments plans CST/LST + plaques DKT Kirchhoff à 9 DDL).
+const brandHost = `${brand.slug}-app.vercel.app`;
+
+import DocMedia from "../../../../components/DocMedia.astro";
+import TryInStudio from "../../../../components/TryInStudio.astro";
+
+Ce tutoriel couvre les deux moteurs de surface de {brand.name} : le **solveur coques 3D** (quadrilatères MITC4 sur dalles et voiles, intégré à l'ossature 3D complète) et le **studio FEM 2D autonome** (triangulation de Delaunay contrainte + éléments plans CST/LST + plaques DKT Kirchhoff à 9 DDL).
 
 <DocMedia id="fem2d-kirsch-fringe" type="video" />
 
@@ -20,6 +24,7 @@ Ce tutoriel couvre les deux moteurs de surface de RDM Studio : le **solveur coqu
    $`m_{x,t} = m_x + |m_{xy}|,\qquad m_{y,t} = m_y + |m_{xy}|`$
 
    (et la paire inférieure `b` en signe opposé), la méthode standard de décomposition de `(m_x, m_y, m_xy)` en besoins d'armatures supérieurs/inférieurs par direction.
+
 5. Flèches maximales et cartes de von Mises suivent la même machinerie d'enveloppes que les barres — la dalle participe automatiquement au P-Δ 3D et à la masse sismique.
 
 <DocMedia id="report-docx-export-flow" type="video" />
@@ -34,12 +39,12 @@ Ce tutoriel couvre les deux moteurs de surface de RDM Studio : le **solveur coqu
 
 ## Quel moteur pour quel besoin
 
-| Besoin | Moteur | Éléments |
-| --- | --- | --- |
-| Dalle articulated dans une ossature 3D | Solveur coques | MITC4 + barres 6 DDL/nœud |
-| Concentration de contraintes, traversées | Studio 2D | Triangles CST/LST |
-| Flexion de plaque sans ouvertures | Studio 2D | Triangles DKT (9 DDL) |
-| Dalles avec trémies | Studio 2D avec trous | Le CDT respecte chaque contour de trou |
+| Besoin                                   | Moteur               | Éléments                               |
+| ---------------------------------------- | -------------------- | -------------------------------------- |
+| Dalle articulated dans une ossature 3D   | Solveur coques       | MITC4 + barres 6 DDL/nœud              |
+| Concentration de contraintes, traversées | Studio 2D            | Triangles CST/LST                      |
+| Flexion de plaque sans ouvertures        | Studio 2D            | Triangles DKT (9 DDL)                  |
+| Dalles avec trémies                      | Studio 2D avec trous | Le CDT respecte chaque contour de trou |
 
 <TryInStudio template="portal-frame" />
 
@@ -48,6 +53,12 @@ Ce tutoriel couvre les deux moteurs de surface de RDM Studio : le **solveur coqu
 ```json
 {
   "slab": { "thickness_m": 0.2, "material": "C30/37", "mesh_m": 0.5, "wood_armer": true },
-  "plate2d": { "theory": "plane_stress", "element": "cst", "h_max_mm": 10, "h_refine_mm": 5, "hole_mm": 100 }
+  "plate2d": {
+    "theory": "plane_stress",
+    "element": "cst",
+    "h_max_mm": 10,
+    "h_refine_mm": 5,
+    "hole_mm": 100
+  }
 }
 ```

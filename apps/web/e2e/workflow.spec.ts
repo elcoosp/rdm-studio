@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
+import { BRAND } from "@rdm-studio/ui/brand";
 
 /**
  * E2E of the 5-step workflow with the real WASM solver in the worker
@@ -7,7 +8,7 @@ import { TEST_IDS } from "@rdm-studio/ui/testIds";
  */
 test("5-step workflow runs a real FE calculation", async ({ page }) => {
   await page.goto("/geometry");
-  await expect(page.getByRole("link", { name: /RDM Studio/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(BRAND.name) })).toBeVisible();
 
   // The demo project ships 3 nodes / 2 beams.
   await expect(page.getByTestId(TEST_IDS.dataDock)).toBeVisible();

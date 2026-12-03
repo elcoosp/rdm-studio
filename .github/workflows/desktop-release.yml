@@ -125,7 +125,7 @@ jobs:
           tauriScript: cargo tauri
           args: ${{ matrix.args }}
           tagName: ${{ github.event.inputs.tag || github.ref_name }}
-          releaseName: "RDM Studio ${{ github.event.inputs.tag || github.ref_name }}"
+          releaseName: "Studio desktop — ${{ github.event.inputs.tag || github.ref_name }}"
           releaseDraft: false
           prerelease: false
 

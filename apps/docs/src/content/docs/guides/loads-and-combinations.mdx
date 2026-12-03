@@ -5,30 +5,27 @@ sidebar:
   order: 3
 ---
 
-import DocMedia from '../../../components/DocMedia.astro';
+import DocMedia from "../../../components/DocMedia.astro";
 
 Loads are generated from normative parameters, not typed by hand. This guide covers
 every generator, the acceleration fields, and the two EN 1990 combination recipes.
 
-<DocMedia
-  id="loads-en1990"
-  type="screenshot"
-/>
+<DocMedia id="loads-en1990" type="screenshot" />
 
 ## Action families
 
 The **Charges** step organizes actions in EN 1990 families. Each action carries a
 γG/γQ factor set and the ψ values needed by the combination recipes.
 
-| Family | Source | Generator inputs |
-| --- | --- | --- |
-| G — permanent | self-weight + superimposed | densities from the material catalog |
-| Q — imposed | EN 1991-1-1 category | category A…K, qk, Qk |
-| W — wind | EN 1991-1-4 | vb, c/cd, terrain class, cpe zones |
-| S — snow | EN 1991-1-3 | sk, μ1/μ2 shapes, altitude |
-| T — thermal | EN 1991-1-5 | uniform ΔT, gradient ΔT |
-| Acc — acceleration | naval / lifting / seismic | (ax, ay, az) × g |
-| LM1 — moving | EN 1991-2 | TS ×2 axles + UDL lanes |
+| Family             | Source                     | Generator inputs                    |
+| ------------------ | -------------------------- | ----------------------------------- |
+| G — permanent      | self-weight + superimposed | densities from the material catalog |
+| Q — imposed        | EN 1991-1-1 category       | category A…K, qk, Qk                |
+| W — wind           | EN 1991-1-4                | vb, c/cd, terrain class, cpe zones  |
+| S — snow           | EN 1991-1-3                | sk, μ1/μ2 shapes, altitude          |
+| T — thermal        | EN 1991-1-5                | uniform ΔT, gradient ΔT             |
+| Acc — acceleration | naval / lifting / seismic  | (ax, ay, az) × g                    |
+| LM1 — moving       | EN 1991-2                  | TS ×2 axles + UDL lanes             |
 
 ## Wind: from vb to pressure
 

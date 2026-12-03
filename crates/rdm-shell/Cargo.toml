@@ -1,4 +1,5 @@
 [package]
+publish = false
 name = "rdm-shell"
 description = "Shell & 2D continuum finite-element kernels (CST/LST, DKT, MITC4, drilling membranes) for RDM Studio"
 version.workspace = true

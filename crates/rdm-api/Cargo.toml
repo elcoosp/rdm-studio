@@ -8,6 +8,7 @@ edition.workspace = true
 authors.workspace = true
 
 [dependencies]
+rdm-entitlements = { path = "../rdm-entitlements" }
 rdm-cad = { path = "../rdm-cad" }
 rdm-climate = { path = "../rdm-climate" }
 rdm-dyn = { path = "../rdm-dyn" }

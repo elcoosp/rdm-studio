@@ -1000,3 +1000,88 @@ launched in background (`/tmp/web-verify.log`) — `tsc` needs the
 `_marketing/index.tsx` grade interpolation (de/es/pt_BR) per AGENTS.md §6
 before the next release; then resume the roadmap milestone following M23.
 
+---
+
+## M24 — Open-Core Entitlements, Feature-Gating & Contextual Upsell UX (2026-12-03)
+
+Capability-based entitlements single source of truth + high-converting
+contextual upsell UX, layered on the existing Ed25519 licence verifier without
+scattering `if (isPro)` checks or regressing the pure engine crates.
+
+**Rust — single source of truth (`crates/rdm-entitlements`, new leaf crate):**
+`Feature` (10 wire ids), `PlanTier` (Community / Pro / Team / EnterpriseApi)
+with the capability matrix + canonical pricing (€0 / €79-mo / €790-yr / €249 /
+custom), `LicenseClaims` (plan / extra_features / issued_at / expires_at /
+7-day `grace_period_days` / seats / firm_name), `Entitlements` (`from_claims` +
+`require(Feature) -> LicenseRequiredError`), `GRACE_PERIOD_DAYS = 7`. Pure
+data/logic only — zero physics, zero crypto — so `rdm-api` (endpoint gating)
+and `rdm-desktop-core` (licence verification) share one definition without the
+`rdm-desktop-core -> rdm-api` dependency cycle.
+
+**Rust — `license.rs` v2 multi-tier key:** backward-compatible
+`RDM2|email|customer|sub|plan|issuedAt|expiresAt|seats|firmName|extra.sig`
+(base64 Ed25519 — the canonical TS/webhook encoding) -> `LicenseClaims` ->
+`Entitlements`; v1 `RDM-PRO` keys still verify (hex path preserved) and map to
+`Pro` via `legacy_claims_to_entitlements`. Grace-window rejection (past 7 days
+-> `Expired`; within grace -> verifies + `is_grace_period`).
+
+**Rust — `rdm-api` enforcement:** `ApiFaultKind::LicenseRequired` (unit
+variant, serializes `license_required`, preserves the `{kind, message}` wire
+contract) + `impl From<LicenseRequiredError>` + `pub fn require_feature(&Entitlements, Feature)`.
+Endpoint signatures stay entitlements-free (the R2 codegen backlog defers
+threading `&Entitlements` through ~120 call sites); the desktop command layer
+enforces via `require_feature` before delegating.
+
+**TS — web mirror (`apps/web/src/entitlements/`):** `feature.ts` (matrix +
+pricing mirror), `catalog.ts` (central upsell registry: required plan /
+Eurocode clause / live-metric key per feature), `copy.tsx` (translatable
+deliverable + ROI `t` literals), `useEntitlement` / `useGatedAction` hooks (+
+imperative `entitlementsFor` / `canUse` for `noteRequest`), `ProBadge`
+(disappears once unlocked), `FeatureGate` (`interactive-preview` try-before-buy
++ `deliverable-lock`), `EntitlementDrawer` (exact deliverable for the live
+model, Community / Pro / Team comparison, Monthly vs Annual — 2 months free
+default, Stripe CTA, offline Ed25519 key activation tab, 7-day grace banner).
+`licenseStore` evolved to `PlanTier` + v2 parsing + `licenseGraceState` (v1
+keys -> `pro`, backward-compatible). Wired `noteRequest` (watermark/logo via
+`canUse`), `report.tsx` (`community` watermark), `LicenseModal` / `LicenseBadge`
+(entitlements + €79 pricing). Mounted `<EntitlementDrawer />` in `__root.tsx`.
+
+**Site sync:** `stripe-webhook.ts` mints v2 keys carrying plan / seats /
+firmName (from session / subscription metadata); `create-checkout.ts` resolves
+Pro-monthly / Pro-annual / Team price ids + passes plan / cycle / seats in
+metadata; `pro-checkout.tsx` plan + cycle toggle; `billing-portal.ts` unchanged
+(plan-agnostic HMAC portal). HMAC + timing-safe-compare security preserved.
+
+**i18n:** `lingui extract` + translated every new / updated msgid into
+fr / en / de / es / pt_BR (56 msgids x 5 locales via
+`scripts/translate-entitlements.mjs`); `lingui compile` green;
+`en.po.test.ts` 2/2 PASS (0 untranslated in en). The pre-existing de / es /
+pt_BR backlog (~560 strings, M23-ui-dry's documented "translate de/es/pt_BR"
+deferred item) is unchanged.
+
+**Gates verified green (this sandbox):**
+- `cargo fmt --all --check` ✓
+- `cargo clippy -p rdm-entitlements -p rdm-desktop-core -p rdm-api --all-targets -- -D warnings` ✓
+- `cargo nextest run -p rdm-entitlements` (9/9) + `-p rdm-desktop-core license` (15/15) + `-p rdm-api support` (9/9) ✓
+- `cargo run -q -p rdm-lint-physics -- --deny-panic --deny-web --budget 896` ✓ (violations=817 ≤ 896, r5-panic=0, r9-web=0; `rdm-entitlements` adds 0)
+- `pnpm --filter web exec oxfmt --check` (web + `packages/ui/src`) ✓ (removed 5 stale `i18n/locales/*.js` artifacts that failed oxfmt — dead, `.mjs` is the live compiled catalog)
+- `pnpm --filter web exec oxlint --deny-warnings` ✓ (0/0)
+- `wasm-pack build bindings/rdm-wasm --target web --out-dir ../../apps/web/src/wasm-pkg` ✓ (3m29s, after `cargo clean` freed disk — the wasm32 release build first exhausted the 9.9 GB rootfs at `js-sys`)
+- `pnpm --filter web exec tsc --noEmit` ✓ (0 errors)
+- `pnpm --filter web test:unit` ✓ (262 / 262 tests, 29 files — +11 vs HEAD); added the missing `@rdm-studio/ui/testIds` alias to `vitest.config.ts` (first app code to import that subpath); `en.po.test.ts` 2/2 PASS
+- `pnpm --filter web build` ✓ (vite build + PWA, 182 precache entries)
+- `node scripts/gen-clause-tests.mjs` ✓ (17 clauses)
+
+**Env-blocked (not verified here — same constraints as every prior session):**
+- `cargo nextest run --workspace` / `cargo clippy --workspace`: `apps/desktop/src-tauri` needs `webkit2gtk-4.1` / `gdk-sys` (no sudo). Scoped to the pure crates above.
+- clause-oracle `git diff --exit-code`: the gen script runs `rustfmt --edition 2024`; the emitted file differs from HEAD by **formatting only** (identical clause content / oracle values) — a rustfmt-version drift, not a content regression (file reverted to HEAD).
+- `pnpm --filter @rdm/site build` + `pnpm test:e2e`: site needs the sibling `oxide` repo's built `dist/` (`@oxide-fw/*` `link:` overrides; cloned but unbuilt) and Playwright browsers / GPU (absent in sandbox).
+
+**Deviation from the task spec (documented):** the entitlements model types
+live in the new `crates/rdm-entitlements` leaf crate, not literally in
+`crates/rdm-desktop-core/src/license.rs`, because `rdm-desktop-core` depends on
+`rdm-api` (so the types cannot live in the former while `rdm-api`'s
+`ctx.entitlements.require(Feature)` imports them — a cycle). `license.rs`
+re-exports them (`pub use rdm_entitlements::{Entitlements, Feature,
+LicenseClaims, LicenseRequiredError, PlanTier}`) and holds the v2 verification.
+

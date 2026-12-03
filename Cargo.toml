@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/rdm-norm-macros",
+    "crates/rdm-entitlements",
     "crates/rdm-lint-physics",
     "crates/rdm-model",
     "crates/rdm-eurocode",

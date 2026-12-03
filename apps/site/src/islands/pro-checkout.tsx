@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { I18nProvider, Trans } from "@lingui/react";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { SegmentedControl } from "@rdm-studio/ui/interior";
 import { activateSiteLocale, i18n } from "../i18n/i18n";
 import { appendUtmsToUrl, captureUtmParams, getStoredUtms } from "../lib/utm";
 import { trackSiteEvent } from "../lib/productTelemetry";
 import type { SiteLocale } from "../lib/i18nRoutes";
+
+type Plan = "pro" | "team";
+type Cycle = "monthly" | "annual";
 
 export default function ProCheckoutIsland({
   locale,
@@ -14,6 +18,9 @@ export default function ProCheckoutIsland({
   fallbackHref: string;
 }) {
   activateSiteLocale(locale);
+  // Annual is the default (2 months free) per the Open-Core pricing matrix.
+  const [plan, setPlan] = useState<Plan>("pro");
+  const [cycle, setCycle] = useState<Cycle>("annual");
   const [loading, setLoading] = useState(false);
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
 
@@ -34,13 +41,18 @@ export default function ProCheckoutIsland({
     if (loading) return;
     setLoading(true);
     const utm = getStoredUtms();
-    void trackSiteEvent("pro_checkout_started", { locale, utm_source: utm.utm_source ?? "direct" });
+    void trackSiteEvent("pro_checkout_started", {
+      locale,
+      plan,
+      cycle,
+      utm_source: utm.utm_source ?? "direct",
+    });
 
     try {
       const res = await fetch("/api/create-checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale, utm }),
+        body: JSON.stringify({ locale, plan, cycle, utm }),
       });
       const data = (await res.json()) as { url?: string | null; fallback?: boolean };
       if (data.url) {
@@ -66,11 +78,51 @@ export default function ProCheckoutIsland({
             <span>
               <Trans
                 id="site.landing.branding.checkoutSuccess"
-                message="Abonnement Pro confirmé ! Votre clé de licence Ed25519 vient d'être envoyée par e-mail."
+                message="Abonnement confirmé ! Votre clé de licence Ed25519 vient d'être envoyée par e-mail."
               />
             </span>
           </div>
         ) : null}
+        <div className="flex flex-col gap-2">
+          <SegmentedControl
+            fullWidth
+            size="sm"
+            value={plan}
+            onValueChange={(v) => setPlan(v === "team" ? "team" : "pro")}
+            options={[
+              {
+                value: "pro",
+                label: <Trans id="site.checkout.plan.pro" message="Pro — 79 €/mo" />,
+                testId: "checkout-plan-pro",
+              },
+              {
+                value: "team",
+                label: <Trans id="site.checkout.plan.team" message="Team — 249 €/mo" />,
+                testId: "checkout-plan-team",
+              },
+            ]}
+          />
+          {plan === "pro" ? (
+            <SegmentedControl
+              fullWidth
+              size="sm"
+              value={cycle}
+              onValueChange={(v) => setCycle(v === "annual" ? "annual" : "monthly")}
+              options={[
+                {
+                  value: "monthly",
+                  label: <Trans id="site.checkout.cycle.monthly" message="Mensuel" />,
+                  testId: "checkout-cycle-monthly",
+                },
+                {
+                  value: "annual",
+                  label: <Trans id="site.checkout.cycle.annual" message="Annuel — 2 mois offerts" />,
+                  testId: "checkout-cycle-annual",
+                },
+              ]}
+            />
+          ) : null}
+        </div>
         <a
           href={fallbackHref}
           onClick={handleCheckout}

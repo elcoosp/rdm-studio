@@ -219,14 +219,14 @@ msgid "site.calc.timber.faq.kmod.q"
 msgstr "À quoi servent kmod et γM dans l'Eurocode 5 ?"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.branding.b5"
-msgstr "Abonnement mensuel résiliable en un clic · activation immédiate"
-
-#. js-lingui-explicit-id
 #: src/islands/pro-checkout.tsx
 msgid "site.landing.branding.checkoutSuccess"
 msgstr "Abonnement Pro confirmé ! Votre clé de licence Ed25519 vient d'être envoyée par e-mail."
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.b5"
+msgstr "Abonnement mensuel résiliable en un clic · activation immédiate"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
@@ -293,6 +293,11 @@ msgstr "Alu EN 1999"
 #: src/lib/guideContent.ts
 msgid "site.calc.portal.howto.s4"
 msgstr "Analyse de la sensibilité au second ordre P-Δ via αcr."
+
+#. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.checkout.cycle.annual"
+msgstr "Annuel — 2 mois offerts"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -1421,6 +1426,11 @@ msgid "site.landing.bento.fem2d.tag.cst"
 msgstr "Membrane CST"
 
 #. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.checkout.cycle.monthly"
+msgstr "Mensuel"
+
+#. js-lingui-explicit-id
 #: src/lib/schema.ts
 #: src/routes/layout.tsx
 msgid "site.footer.legal.notices"
@@ -1904,6 +1914,11 @@ msgid "site.header.nav.aria"
 msgstr "principale"
 
 #. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.checkout.plan.pro"
+msgstr "Pro — 79 €/mo"
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.col.product"
 msgstr "Produit"
@@ -2302,6 +2317,11 @@ msgstr "Taux EC3 η"
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.table.rate"
 msgstr "Taux η"
+
+#. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.checkout.plan.team"
+msgstr "Team — 249 €/mo"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx

@@ -48,17 +48,42 @@ export function verifyLicense(payload: string, signatureB64: string, publicKeyB6
   }
 }
 
+type LicencePlan = "pro" | "team" | "enterprise_api";
+
+/// Reads the plan from Stripe session/subscription metadata (default `pro`).
+function planFromMeta(meta: Stripe.Metadata | null | undefined): LicencePlan {
+  const raw = meta?.plan;
+  return raw === "team" || raw === "enterprise_api" ? raw : "pro";
+}
+
+/// Reads the seat count from metadata (default 1).
+function seatsFromMeta(meta: Stripe.Metadata | null | undefined): number {
+  const raw = Number(meta?.seats);
+  if (!Number.isFinite(raw) || raw <= 0) return 1;
+  return Math.floor(raw);
+}
+
+/**
+ * Mints a v2 `RDM2|email|customer|sub|plan|issuedAt|expiresAt|seats|firm|extra`
+ * licence key (Open-Core Entitlements). The signature is base64 Ed25519 over
+ * the exact payload bytes — the canonical encoding the web `licenseStore` and
+ * the desktop `verify_entitlements_key` both verify. Legacy v1 `RDM-PRO` keys
+ * still verify client-side, but are no longer minted.
+ */
 export function generateLicenseKey(
   email: string,
   customerId: string,
   subscriptionId: string,
+  plan: LicencePlan,
+  seats: number,
+  firmName: string,
   issuedAtSeconds?: number,
 ): string {
   const issuedAt = issuedAtSeconds ?? Math.floor(Date.now() / 1000);
   // A3-H6: the payload carries an explicit expiry (UNIX epoch seconds) so
   // the desktop verifier can reject stale offline licences.
   const expiresAt = issuedAt + LICENCE_TTL_SECONDS;
-  const payload = `RDM-PRO|${email}|${customerId}|${subscriptionId}|${issuedAt}|${expiresAt}`;
+  const payload = `RDM2|${email}|${customerId}|${subscriptionId}|${plan}|${issuedAt}|${expiresAt}|${seats}|${firmName}|`;
   const signature = signLicense(payload);
   return `${payload}.${signature}`;
 }
@@ -133,7 +158,16 @@ export const POST: APIRoute = async ({ request }) => {
           const subscription = await stripe.subscriptions.retrieve(session.subscription as string);
           const customer = await stripe.customers.retrieve(session.customer as string);
           if (!customer.deleted && customer.email) {
-            const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
+            const plan = planFromMeta(session.metadata);
+            const seats = seatsFromMeta(session.metadata);
+            const licenseKey = generateLicenseKey(
+              customer.email,
+              customer.id,
+              subscription.id,
+              plan,
+              seats,
+              customer.name || "",
+            );
             await deliverProLicenseEmail(customer.email, customer.id, licenseKey, session.metadata?.locale);
             console.log("Pro licence email processed for", customer.email);
           }
@@ -150,7 +184,16 @@ export const POST: APIRoute = async ({ request }) => {
           const subscription = await stripe.subscriptions.retrieve(subId);
           const customer = await stripe.customers.retrieve(invoice.customer as string);
           if (!customer.deleted && customer.email && invoice.billing_reason !== "subscription_create") {
-            const licenseKey = generateLicenseKey(customer.email, customer.id, subscription.id);
+            const plan = planFromMeta(subscription.metadata);
+            const seats = seatsFromMeta(subscription.metadata);
+            const licenseKey = generateLicenseKey(
+              customer.email,
+              customer.id,
+              subscription.id,
+              plan,
+              seats,
+              customer.name || "",
+            );
             await deliverProLicenseEmail(customer.email, customer.id, licenseKey, subscription.metadata?.locale);
             console.log("Pro licence renewed & emailed for", customer.email);
           }

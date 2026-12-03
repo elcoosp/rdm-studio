@@ -7,6 +7,7 @@ import { useFileOpening } from "@/hooks/useFileOpening";
 import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { CommandPalette } from "@/components/CommandPalette";
 import { LicenseModal } from "@/components/LicenseModal";
+import { EntitlementDrawer } from "@/entitlements";
 
 /**
  * Lean root (v2.1.0): the root route owns NOTHING layout-related — the
@@ -85,6 +86,7 @@ function RootLayout() {
       />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       {licenseOpen ? <LicenseModal onClose={() => setLicenseOpen(false)} /> : null}
+      <EntitlementDrawer />
     </>
   );
 }

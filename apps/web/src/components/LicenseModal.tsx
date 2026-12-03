@@ -6,9 +6,9 @@ import { CheckCircle2, KeyRound } from "lucide-react";
 import { Input } from "@rdm-studio/ui/primitives";
 import { StatusBadge, StudioModal } from "@rdm-studio/ui/interior";
 import { useLicenseStore } from "@/state/licenseStore";
+import { useEntitlement } from "@/entitlements";
 import { trackProductEvent } from "@/lib/productTelemetry";
 export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactElement {
-  const tier = useLicenseStore((s) => s.tier);
   const claims = useLicenseStore((s) => s.claims);
   const activateKey = useLicenseStore((s) => s.activateKey);
   const resetToFree = useLicenseStore((s) => s.resetToFree);
@@ -21,7 +21,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
   const [engineer, setEngineer] = useState(engineerName);
   const [checker, setChecker] = useState(checkerName);
   const [logoUrl, setLogoUrl] = useState<string | null>(firmLogoDataUrl);
-  const isPro = tier === "pro";
+  const isPro = useEntitlement("custom_firm_branding").allowed;
   const handleActivate = async () => {
     const res = await activateKey(keyInput);
     if (!res.ok) {
@@ -29,7 +29,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
       return;
     }
     setKeyInput("");
-    toast.success(t`Licence Pro Branding activée`);
+    toast.success(t`Licence Pro activée`);
     void trackProductEvent("firm_branding_saved");
   };
   const handleLogoFile = (file: File | undefined) => {
@@ -46,7 +46,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
   };
   const saveBranding = () => {
     if (!isPro) {
-      toast.error(t`Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche`);
+      toast.error(t`Activez une licence Pro (79 €/mois) pour personnaliser le cartouche`);
       return;
     }
     useLicenseStore.setState({
@@ -65,7 +65,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
       open
       onOpenChange={(next) => (next ? undefined : onClose())}
       title={t`Édition & branding`}
-      subtitle={t`Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane.`}
+      subtitle={t`Le moteur de calcul est 100 % gratuit et open source. La licence Pro (79 €/mois ou 790 €/an) déverrouille le cartouche bureau d’études sans filigrane.`}
       size="md"
       testId="license-modal"
     >
@@ -104,7 +104,7 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
       <div className="mt-3 border-t border-hairline pt-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-[13px] font-semibold text-ink-primary">
-            <Trans>Branding du bureau d’études — 29 €/mois</Trans>
+            <Trans>Branding du bureau d’études — Pro (79 €/mois)</Trans>
           </h3>
           <StatusBadge tone={isPro ? "pass" : "neutral"} mono>
             {isPro ? t`Pro actif` : t`Filigrane actif`}

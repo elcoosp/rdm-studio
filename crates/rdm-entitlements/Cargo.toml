@@ -1,0 +1,18 @@
+[package]
+publish.workspace = true
+license.workspace = true
+name = "rdm-entitlements"
+description = "Capability-based entitlements single source of truth: PlanTier, Feature matrix, LicenseClaims, Entitlements (7-day offline grace) and LicenseRequiredError. Pure data/logic only — zero physics, zero signature crypto — so rdm-api (endpoint gating) and rdm-desktop-core (licence verification) share one definition without a dependency cycle."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

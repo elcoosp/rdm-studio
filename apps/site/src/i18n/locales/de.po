@@ -220,14 +220,14 @@ msgid "site.calc.timber.faq.kmod.q"
 msgstr "Wozu dienen kmod und γM im Eurocode 5?"
 
 #. js-lingui-explicit-id
-#: src/routes/index/page.tsx
-msgid "site.landing.branding.b5"
-msgstr "Monatlich mit einem Klick kündbar · sofortige Aktivierung"
-
-#. js-lingui-explicit-id
 #: src/islands/pro-checkout.tsx
 msgid "site.landing.branding.checkoutSuccess"
 msgstr "Pro-Abonnement bestätigt! Ihr Ed25519-Lizenzschlüssel wurde per E-Mail gesendet."
+
+#. js-lingui-explicit-id
+#: src/routes/index/page.tsx
+msgid "site.landing.branding.b5"
+msgstr "Monatlich mit einem Klick kündbar · sofortige Aktivierung"
 
 #. js-lingui-explicit-id
 #: ../../packages/emails/src/StarterKitEmail.tsx
@@ -294,6 +294,11 @@ msgstr "Aluminium EN 1999"
 #: src/lib/guideContent.ts
 msgid "site.calc.portal.howto.s4"
 msgstr "Untersuchung der Empfindlichkeit nach Theorie II. Ordnung P-Δ über αcr."
+
+#. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.checkout.cycle.annual"
+msgstr "Jährlich"
 
 #. js-lingui-explicit-id
 #: src/routes/layout.tsx
@@ -1422,6 +1427,11 @@ msgid "site.landing.bento.fem2d.tag.cst"
 msgstr "CST-Scheibe"
 
 #. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.checkout.cycle.monthly"
+msgstr "Monatlich"
+
+#. js-lingui-explicit-id
 #: src/lib/schema.ts
 #: src/routes/layout.tsx
 msgid "site.footer.legal.notices"
@@ -1905,6 +1915,11 @@ msgid "site.header.nav.aria"
 msgstr "Hauptnavigation"
 
 #. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.checkout.plan.pro"
+msgstr "Pro"
+
+#. js-lingui-explicit-id
 #: src/routes/layout.tsx
 msgid "site.footer.col.product"
 msgstr "Produkt"
@@ -2303,6 +2318,11 @@ msgstr "EC3-Ausnutzung η"
 #: src/routes/calcul-poutre-ipe/page.tsx
 msgid "site.calc.table.rate"
 msgstr "Ausnutzung η"
+
+#. js-lingui-explicit-id
+#: src/islands/pro-checkout.tsx
+msgid "site.checkout.plan.team"
+msgstr "Team"
 
 #. js-lingui-explicit-id
 #: src/routes/index/page.tsx

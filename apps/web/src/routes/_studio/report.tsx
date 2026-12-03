@@ -429,7 +429,7 @@ function ReportPage() {
           <ReportTables />
           <FingerprintFooter qrDataUrl={qrDataUrl} />
           {/* v2.1.1: subtle Édition Découverte watermark (Pro removes it). */}
-          {licenseTier === "free" ? (
+          {licenseTier === "community" ? (
             <p
               className="font-data border-t border-hairline pt-2 text-center text-[10px] text-ink-muted"
               data-testid="edition-watermark"

@@ -1,4 +1,5 @@
 [package]
+publish = false
 name = "rdm-desktop"
 description = "Tauri v2 desktop shell of RDM Studio (M18.09 scaffold — DRAFT: compile verification pending on a webkit2gtk-capable machine, see README)"
 version.workspace = true
@@ -27,8 +28,10 @@ tauri-plugin-clipboard-manager = "2"
 tauri-plugin-single-instance = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
+base64 = "0.23"
 rdm-api = { path = "../../../crates/rdm-api" }
 rdm-desktop-core = { path = "../../../crates/rdm-desktop-core" }
+rdm-entitlements = { path = "../../../crates/rdm-entitlements" }
 rdm-model = { path = "../../../crates/rdm-model" }
 rdm-vault = { path = "../../../crates/rdm-vault" }
 

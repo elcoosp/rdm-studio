@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
+import { BRAND } from "@rdm-studio/ui/brand";
+
+const brandName = BRAND.name;
 
 export const Route = createFileRoute("/_marketing/privacy")({
   staticData: { surface: "marketing" },
@@ -100,7 +103,7 @@ function PrivacyPage() {
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-ink-secondary">
             <Trans>
-              RDM Studio est une station de calcul <strong>100 % locale</strong>. Le modèle
+              {brandName} est une station de calcul <strong>100 % locale</strong>. Le modèle
               structurel, les résultats, les notes de revue, les fichiers chiffrés et les journaux
               de crash restent sur votre disque. Il n'existe <strong>aucun serveur</strong>, aucun
               compte, aucune télémétrie et aucun canal réseau sortant dans le produit.
@@ -168,7 +171,7 @@ function PrivacyPage() {
             <li>
               <Trans>
                 <strong>Pare-feu :</strong> bloquez en sortie tous les domaines pour les postes
-                exécutant RDM Studio — l'application fonctionne à l'identique hors ligne. Un poste{" "}
+                exécutant {brandName} — l'application fonctionne à l'identique hors ligne. Un poste{" "}
                 <em>jamais connecté</em> installe et exécute l'application sans aucune erreur
                 réseau.
               </Trans>

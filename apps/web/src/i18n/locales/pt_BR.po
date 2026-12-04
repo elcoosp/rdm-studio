@@ -21,15 +21,30 @@ msgstr " Mécanisme à λ = {collapseLabel}"
 msgid ".docx téléchargé"
 msgstr ".docx téléchargé"
 
+#: src/components/FeedbackModal.tsx
+msgid ".rdm-bug.json"
+msgstr ""
+
 #: src/components/M21StudioPanels.tsx
 msgid "({x}, {y}, {z}) m"
 msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "(local, archive IndexedDB ou téléchargé du stockage cloud) ou un bundle "
+msgstr "(local, arquivo IndexedDB ou baixado do armazenamento na nuvem) ou um "
 
 #. placeholder {0}: template.name
 #. placeholder {1}: structure.beams.length
 #: src/components/ProjectGalleryModal.tsx
 msgid "{0} — {1} poutre(s) prête(s) à calculer."
 msgstr "{0} — {1} poutre(s) prête(s) à calculer."
+
+#. placeholder {0}: BRAND.name
+#. placeholder {1}: verified.version
+#. placeholder {2}: verified.artifact_name
+#: src/components/UpdatePrompt.tsx
+msgid "{0} {1} — {2}"
+msgstr ""
 
 #. placeholder {0}: group.group
 #. placeholder {1}: preset.label
@@ -126,6 +141,34 @@ msgstr "{brandName} réunit le solveur poutres 3D Timoshenko, la CAO interactive
 msgid "{key} — {count} membres"
 msgstr ""
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "{TEAM_SEATS_INCLUDED} sièges + €{TEAM_SEAT_PRICE_EUR}/siège"
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "{value} bolted joints in the active model"
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "{value} footings in the active model"
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "{value} members in the active model"
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "{value} modes extracted"
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "{value} sections candidate for optimization"
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "{value}-page A4 calculation note ready"
+msgstr ""
+
 #: src/routes/_studio/results.tsx
 msgid "← Configurer les liaisons"
 msgstr "← Configurer les liaisons"
@@ -197,6 +240,18 @@ msgstr "<0>Reprodutibilidade:</0> os artefactos de desktop publicados são repro
 #: src/routes/_marketing/privacy.tsx
 msgid "<0>Sandbox réseau :</0> exécutez le binaire de bureau dans un namespace sans réseau : <1>unshare -n ./rdm-studio</1> puis <2>strace -f -e trace=connect -o /tmp/rdm.strace</2> — le journal attendu ne contient <3>aucun</3> appel <4>connect()</4>. C'est exactement le job CI <5>desktop-zero-egress</5> exécuté à chaque release."
 msgstr "<0>Sandbox de rede:</0> execute o binário de desktop num namespace sem rede: <1>unshare -n ./rdm-studio</1> e depois <2>strace -f -e trace=connect -o /tmp/rdm.strace</2> — o registo esperado não contém <3>nenhuma</3> chamada <4>connect()</4>. É exatamente o job de CI <5>desktop-zero-egress</5> executado em cada release.\""
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "€{amount}/mo"
+msgstr ""
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "€{amount}/yr"
+msgstr ""
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "€0"
+msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "0 octet cloud"
@@ -590,11 +645,16 @@ msgstr "Actions du vent (EN 1991-1-4)"
 msgid "actions navales & levage"
 msgstr "actions navales & levage"
 
+#: src/entitlements/copy.tsx
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Active model ready"
+msgstr ""
+
 #: src/i18n/directorCatalog.ts
 msgid "Activer l'outil de dalle et voile 3D"
 msgstr ""
 
-#: src/components/LicenseModal.tsx
+#: src/entitlements/EntitlementDrawer.tsx
 msgid "Activer la clé"
 msgstr ""
 
@@ -606,9 +666,17 @@ msgstr ""
 msgid "Activer Plan 2D & recalculer"
 msgstr "Activer Plan 2D & recalculer"
 
-#: src/components/LicenseModal.tsx
-msgid "Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche"
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Activer une clé"
 msgstr ""
+
+#: src/components/LicenseModal.tsx
+msgid "Activez une licence Pro (RDM-LIC2) pour personnaliser le cartouche. La clé se colle dans le tiroir « Déverrouiller ce livrable »."
+msgstr ""
+
+#: src/components/LicenseModal.tsx
+#~ msgid "Activez une licence Pro Branding (29 €/mois) pour personnaliser le cartouche"
+#~ msgstr ""
 
 #: src/components/note/BetNoteStudio.tsx
 msgid "Adresse / contact"
@@ -749,6 +817,10 @@ msgstr ""
 
 #: src/components/note/NoteExportPanel.tsx
 msgid "Annexe trace synthèse — racines du graphe uniquement."
+msgstr ""
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Annuel — 2 mois offerts"
 msgstr ""
 
 #: src/components/CadImportDialog.tsx
@@ -963,6 +1035,10 @@ msgstr ""
 msgid "Aucun calcul — lancer l'étape 4."
 msgstr ""
 
+#: src/export/pdfBetChapters.ts
+msgid "AUCUN CALCUL — LANCER LE SOLVEUR"
+msgstr ""
+
 #: src/components/ReviewPanel.tsx
 msgid "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire est signé (Ed25519) et lié à l'empreinte du modèle."
 msgstr "No comments yet — pick a node or member, then publish: the comment is Ed25519-signed and bound to the model hash."
@@ -998,6 +1074,11 @@ msgstr "Aucun niveau — les déplacements inter-étages ne sont pas encore disp
 #: src/components/StudioM12Panels.tsx
 msgid "Aucun nœud à analyser"
 msgstr "Aucun nœud à analyser"
+
+#. placeholder {0}: snapshot.events.length
+#: src/components/FeedbackModal.tsx
+msgid "aucun nom de projet ni cote client · {0} événements capturés"
+msgstr "sem nome de projeto nem dimensões do cliente · {0} eventos capturados"
 
 #: src/components/FootingStudioModal.tsx
 #: src/components/FoundationTablePanel.tsx
@@ -1057,6 +1138,10 @@ msgstr "Aucune rotule plastique avant λmax — capacité élastique."
 msgid "Aucune sélection (batch)"
 msgstr "Aucune sélection (batch)"
 
+#: src/components/FeedbackModal.tsx
+msgid "Aucune session enregistrée à joindre"
+msgstr "Nenhuma sessão gravada para anexar"
+
 #: src/routes/_studio/results.tsx
 msgid "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la trace KaTeX."
 msgstr "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la trace KaTeX."
@@ -1101,6 +1186,10 @@ msgstr "Auditoria estática dos entregáveis"
 msgid "Audit terminé"
 msgstr ""
 
+#: src/entitlements/copy.tsx
+msgid "Audit-ready A4 vector PDF + Word .docx with a SHA-256 verification stamp and no watermark"
+msgstr ""
+
 #: src/components/note/NoteExportPanel.tsx
 msgid "Audit…"
 msgstr ""
@@ -1127,6 +1216,14 @@ msgstr "Auto-flambement EC3 (α_cr)"
 #: src/releases/userChangelog.ts
 msgid "Auto-flambement α_cr & Pushover plastique"
 msgstr "Auto-flambement α_cr & Pushover plastique"
+
+#: src/components/ReplayStudio.tsx
+msgid "Avance"
+msgstr "Avançar"
+
+#: src/components/ReplayStudio.tsx
+msgid "Avancer d'une frame"
+msgstr "Avançar um quadro"
 
 #: src/components/note/NoteRevisionsPanel.tsx
 msgid "Avant"
@@ -1233,6 +1330,10 @@ msgstr "Bibliothèque RDM 7"
 msgid "Bibliothèque RDM 7 (12 appuis groupés)"
 msgstr "Bibliothèque RDM 7 (12 appuis groupés)"
 
+#: src/routes/_studio/geometry.tsx
+msgid "Bibliothèques d'entreprise"
+msgstr ""
+
 #: src/components/CadImportDialog.tsx
 #: src/releases/userChangelog.ts
 msgid "BIM bidirectionnel"
@@ -1259,7 +1360,11 @@ msgstr "Branding Bureau d'Études"
 #~ msgstr "Branding du bureau d'études — 29 €/mois"
 
 #: src/components/LicenseModal.tsx
-msgid "Branding du bureau d’études — 29 €/mois"
+#~ msgid "Branding du bureau d’études — 29 €/mois"
+#~ msgstr ""
+
+#: src/components/LicenseModal.tsx
+msgid "Branding du bureau d’études — Pro"
 msgstr ""
 
 #: src/components/LicenseModal.tsx
@@ -1275,8 +1380,12 @@ msgid "Brouillon"
 msgstr ""
 
 #: src/components/FeedbackModal.tsx
-msgid "Bug / Anomalie"
-msgstr ""
+#~ msgid "Bug / Anomalie"
+#~ msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Bug interface"
+msgstr "Bug de interface"
 
 #: src/export/pdfBetChapters.ts
 msgid "Bureau d'études (BET)"
@@ -1369,6 +1478,10 @@ msgstr "CAO 3D interactive + optimiseur EC3"
 #: src/export/footingReportChapter.tsx
 msgid "Capacité"
 msgstr "Capacité"
+
+#: src/entitlements/copy.tsx
+msgid "Capture second-order effects the linear solver misses"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Capture temps réel de la vue 3D (étape 1–4)"
@@ -1770,7 +1883,11 @@ msgstr "clauses EN 1993-1-1"
 msgid "Clé"
 msgstr ""
 
-#: src/components/LicenseModal.tsx
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Clé de démo : demandez une clé d'évaluation à votre chargé de compte."
+msgstr ""
+
+#: src/entitlements/EntitlementDrawer.tsx
 msgid "Clé de licence invalide"
 msgstr ""
 
@@ -1832,6 +1949,10 @@ msgstr "Coller x y z"
 msgid "Collez le lien partagé (#k=…&e=…)"
 msgstr "Paste the shared link (#k=…&e=…)"
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Collez votre clé de licence Ed25519 (RDM-LIC2 — base64). La vérification est 100 % hors ligne — aucun aller-retour cloud."
+msgstr ""
+
 #: src/components/ConnectionStudioModal.tsx
 msgid "Colonnes de boulons"
 msgstr "Colonnes de boulons"
@@ -1877,6 +1998,10 @@ msgstr "Commandes clavier actives sur la scène 3D"
 msgid "Commentaire (signé Ed25519, ancré au modèle)…"
 msgstr "Comment (Ed25519-signed, model-anchored)…"
 
+#: src/entitlements/copy.tsx
+msgid "Community"
+msgstr ""
+
 #: src/components/CadToolbar.tsx
 msgid "Compacter"
 msgstr "Compacter"
@@ -1912,8 +2037,12 @@ msgid "Comportement axial"
 msgstr "Comportement axial"
 
 #: src/components/FeedbackModal.tsx
-msgid "Comportement inattendu, erreur calcul ou UI"
-msgstr ""
+#~ msgid "Comportement inattendu, erreur calcul ou UI"
+#~ msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Comportement inattendu, erreur ou UI"
+msgstr "Comportamento inesperado, erro ou UI"
 
 #: src/viewport3d/ForceDiagrams3D.tsx
 msgid "Composante"
@@ -2000,6 +2129,11 @@ msgstr "Consultez le 1er mode propre et les déformées modales."
 msgid "Consultez le résumé page 1 et le tableau des réactions aux appuis non pondérées."
 msgstr "Consulte o resumo da página 1 e a tabela de reações nos apoios sem ponderação."
 
+#. placeholder {0}: session.frames.length
+#: src/components/FeedbackModal.tsx
+msgid "Container .rdmrec décodé ({0} frames)"
+msgstr "Contêiner .rdmrec decodificado ({0} quadros)"
+
 #: src/releases/userChangelog.ts
 msgid "Conteneur .rdmshare & piste d'audit"
 msgstr ""
@@ -2078,6 +2212,7 @@ msgid "Copié !"
 msgstr "Copié !"
 
 #: src/components/ShareSnapshotModal.tsx
+#: src/entitlements/EntitlementDrawer.tsx
 msgid "Copier"
 msgstr "Copiar"
 
@@ -2241,6 +2376,10 @@ msgstr "Curseur de coupe magnétique"
 msgid "Curseur temporel"
 msgstr "Time scrubber"
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Custom"
+msgstr ""
+
 #: src/routes/_studio/loads.tsx
 msgid "Dalle / Paroi"
 msgstr ""
@@ -2376,9 +2515,10 @@ msgstr "Des écarts dépassent la tolérance de 3 %. Vérifiez les repères en �
 msgid "Des nombres non tracés bloquent la note (onglet Export)."
 msgstr ""
 
+#: src/components/BetaFeedbackBar.tsx
 #: src/components/LicenseModal.tsx
 msgid "Désactiver"
-msgstr ""
+msgstr "Desativar"
 
 #: src/export/pdfBetChapters.ts
 msgid "Descente de charges aux appuis selon l'EN 1997-1 : les efforts verticaux Rz, horizontaux Rx/Ry et moments d'encastrement Mx/My/Mz transmis aux fondations sont détaillés par combinaison ELU et ELS au chapitre Résultats."
@@ -2417,6 +2557,10 @@ msgstr "Dessin & Transformations"
 msgid "Dessin interactif de dalles et voiles en 3D, lissage Von Mises et chapitre dédié dans la note de calcul."
 msgstr "Desenho interativo 3D de lajes e paredes, suavização Von Mises e capítulo dedicado no relatório."
 
+#: src/entitlements/copy.tsx
+msgid "Detail and verify every joint without a standalone connection tool"
+msgstr ""
+
 #: src/routes/_studio/results.tsx
 msgid "Détails"
 msgstr "Détails"
@@ -2424,6 +2568,14 @@ msgstr "Détails"
 #: src/components/StudioM12Panels.tsx
 msgid "Détecter les niveaux (cotes Z)"
 msgstr "Détecter les niveaux (cotes Z)"
+
+#: src/components/ReplayStudio.tsx
+msgid "Déterminisme vérifié"
+msgstr "Determinismo verificado"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Déverrouiller ce livrable"
+msgstr ""
 
 #: src/routes/_studio/results.tsx
 msgid "Diagnostic"
@@ -2537,6 +2689,10 @@ msgstr "Distance au bord (e₂)"
 msgid "Distance d'about (e₁)"
 msgstr "Distance d'about (e₁)"
 
+#: src/components/ReplayStudio.tsx
+msgid "Divergence détectée"
+msgstr "Divergência detectada"
+
 #: src/components/M21StudioPanels.tsx
 msgid "Docteur"
 msgstr ""
@@ -2596,6 +2752,10 @@ msgstr "Dinâmica temporal Newmark-β, Sapatas EC2/EC7, Cascas 2D e Partilha E2E
 #: src/routes/_marketing/index.tsx
 msgid "EC3 complet + CalcTrace traçable"
 msgstr "EC3 complet + CalcTrace traçable"
+
+#: src/components/FeedbackModal.tsx
+msgid "Écart calcul / RDM7"
+msgstr "Discrepância de cálculo / RDM7"
 
 #: src/components/CompleteHallModal.tsx
 msgid "Écart de parité moteur — voir la console"
@@ -2717,6 +2877,10 @@ msgstr "Élévation Z (m)"
 msgid "Empreinte"
 msgstr ""
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Empreinte copiée"
+msgstr ""
+
 #: src/components/note/NoteExportPanel.tsx
 msgid "EMPREINTE DIFFÉRENTE — le document ne correspond pas au projet ouvert."
 msgstr ""
@@ -2761,6 +2925,10 @@ msgstr "EN 1990 → 1999"
 msgid "EN 1991-2 LM1"
 msgstr "EN 1991-2 LM1"
 
+#: src/entitlements/copy.tsx
+msgid "EN 1993-1-8 bolted joints, end-plates, base-plates and gussets/splices"
+msgstr ""
+
 #: src/components/note/NoteChapters.tsx
 msgid "en tête"
 msgstr ""
@@ -2773,6 +2941,14 @@ msgstr "Encastrer le nœud"
 msgid "Encastrer le nœud le plus à gauche"
 msgstr "Encastrer le nœud le plus à gauche"
 
+#: src/components/FeedbackModal.tsx
+msgid "Encodage .rdmrec impossible pour le moment"
+msgstr "Codificação .rdmrec indisponível no momento"
+
+#: src/components/FeedbackModal.tsx
+msgid "Enregistrement .rdmrec téléchargé (100 % local)"
+msgstr "Gravação .rdmrec baixada (100% local)"
+
 #: src/components/StudioM12Panels.tsx
 msgid "Enregistrer"
 msgstr "Enregistrer"
@@ -2784,6 +2960,11 @@ msgstr "Enregistrer le branding"
 #: src/components/ProjectGalleryModal.tsx
 msgid "Enregistrer le projet courant"
 msgstr "Enregistrer le projet courant"
+
+#: src/components/LicenseBadge.tsx
+#: src/entitlements/copy.tsx
+msgid "Enterprise API"
+msgstr ""
 
 #: src/components/MovingLoadPanel.tsx
 msgid "Entraxe (m)"
@@ -2832,6 +3013,14 @@ msgstr "Enveloppes ELU/ENS agrégées et comparateur de scénarios côte à côt
 #: src/releases/userChangelog.ts
 msgid "Enveloppes EN 1990"
 msgstr "Enveloppes EN 1990"
+
+#: src/components/FeedbackModal.tsx
+msgid "Envoi impossible — le .rdmrec local reste disponible"
+msgstr "Envio impossível — o .rdmrec local permanece disponível"
+
+#: src/components/FeedbackModal.tsx
+msgid "Envoyer le retour"
+msgstr "Enviar feedback"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Épaisseur (m)"
@@ -2925,6 +3114,10 @@ msgstr ""
 msgid "Ex. : Flèche maximale incorrecte sur console avec charge répartie"
 msgstr ""
 
+#: src/components/FeedbackModal.tsx
+msgid "Ex. : Moment d'about différent de RDM7 sur poutre mixte"
+msgstr "Ex.: momento de extremidade diferente do RDM7 em viga mista"
+
 #: src/components/M21StudioPanels.tsx
 #~ msgid "Exécuter"
 #~ msgstr ""
@@ -2965,6 +3158,10 @@ msgstr ""
 msgid "Export bloqué — audit G9"
 msgstr ""
 
+#: src/routes/_studio.tsx
+msgid "Export de récupération impossible"
+msgstr "Não foi possível exportar a recuperação"
+
 #: src/releases/userChangelog.ts
 msgid "Export DOCX/PDF/A & vérification d'intégrité"
 msgstr ""
@@ -3004,6 +3201,10 @@ msgstr "Exporter en TSV"
 #: src/components/CommandPalette.tsx
 msgid "Exporter IFC4"
 msgstr "Exporter IFC4"
+
+#: src/routes/_studio.tsx
+msgid "Exporter le .rdmrec"
+msgstr "Exportar o .rdmrec"
 
 #: src/components/ValidationModal.tsx
 msgid "Exporter TSV"
@@ -3049,6 +3250,10 @@ msgstr "Extrusion, miroir, rotation, répétition linéaire et fusion de doublon
 #: src/routes/_studio/report.tsx
 msgid "f (Hz)"
 msgstr "f (Hz)"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Facturation"
+msgstr ""
 
 #: src/components/EncryptProjectModal.tsx
 msgid "Faible"
@@ -3136,6 +3341,10 @@ msgstr "Filtrer nœuds…"
 msgid "Filtrer profilé, ID…"
 msgstr "Filtrer profilé, ID…"
 
+#: src/entitlements/copy.tsx
+msgid "Firm logo, title block and engineer stamp pre-filled on every calculation note"
+msgstr ""
+
 #: src/components/AdvancedPanels.tsx
 msgid "Flambement global λcr"
 msgstr "Flambement global λcr"
@@ -3184,13 +3393,21 @@ msgstr ""
 msgid "Fondations et descente de charges"
 msgstr ""
 
+#: src/entitlements/copy.tsx
+msgid "Footings with bearing, sliding and settlement per EN 1997-1 / EC2"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "Format .rdm"
 msgstr "Format .rdm"
 
 #: src/components/FeedbackModal.tsx
-msgid "Format de fichier .rdm-bug.json invalide"
-msgstr ""
+#~ msgid "Format de fichier .rdm-bug.json invalide"
+#~ msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Format de fichier non reconnu (.rdmrec ou .rdm-bug.json attendu)"
+msgstr "Formato de arquivo não reconhecido (esperado .rdmrec ou .rdm-bug.json)"
 
 #: src/routes/_studio/report.tsx
 msgid "Formats BIM & données"
@@ -3215,6 +3432,10 @@ msgstr ""
 #: src/components/EncryptProjectModal.tsx
 msgid "Fort"
 msgstr ""
+
+#: src/components/ReplayStudio.tsx
+msgid "Frame −1 : état initial du manifeste"
+msgstr "Quadro −1: estado inicial do manifesto"
 
 #: src/export/pdfBetChapters.ts
 msgid "Fréquences propres (EN 1998-1 §3.2.4)"
@@ -3384,6 +3605,10 @@ msgstr ""
 msgid "Générez une note PDF prête pour bureau de contrôle."
 msgstr "Générez une note PDF prête pour bureau de contrôle."
 
+#: src/entitlements/copy.tsx
+msgid "Geometric nonlinear P-Δ and pushover analysis"
+msgstr ""
+
 #: src/routes/_studio.tsx
 msgid "Géométrie"
 msgstr ""
@@ -3400,6 +3625,10 @@ msgstr "Géométrie, Liaisons, Charges, Résultats et Note de calcul 100 % local
 msgid "Glissez le plan de coupe le long de la barre."
 msgstr "Glissez le plan de coupe le long de la barre."
 
+#: src/components/FeedbackModal.tsx
+msgid "Glissez un container"
+msgstr "Arraste um contêiner"
+
 #: src/components/CadImportDialog.tsx
 msgid "Glissez un fichier ici ou cliquez pour parcourir"
 msgstr "Glissez un fichier ici ou cliquez pour parcourir"
@@ -3409,8 +3638,8 @@ msgid "Glissez une note (.docx / PDF) ici pour la vérifier"
 msgstr ""
 
 #: src/components/FeedbackModal.tsx
-msgid "Glissez-déposez un fichier"
-msgstr ""
+#~ msgid "Glissez-déposez un fichier"
+#~ msgstr ""
 
 #: src/components/ConnectionStudioModal.tsx
 msgid "Gorge de soudure a"
@@ -3510,6 +3739,10 @@ msgstr ""
 msgid "Hall industriel complet…"
 msgstr ""
 
+#: src/entitlements/copy.tsx
+msgid "Hand structural results to the BIM coordinator without a rebuild"
+msgstr ""
+
 #: src/components/Fem2dStudioModal.tsx
 msgid "Hauteur b (mm)"
 msgstr "Hauteur b (mm)"
@@ -3532,8 +3765,12 @@ msgid "Hypothèses de calcul"
 msgstr ""
 
 #: src/components/FeedbackModal.tsx
-msgid "Idée / Amélioration"
+msgid "Idée"
 msgstr ""
+
+#: src/components/FeedbackModal.tsx
+#~ msgid "Idée / Amélioration"
+#~ msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Identifiez immédiatement les nœuds instables et les corrections d'appuis recommandées."
@@ -3546,6 +3783,10 @@ msgstr "Identidade do escritório de engenharia"
 #: src/components/CadImportDialog.tsx
 msgid "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
 msgstr "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
+
+#: src/entitlements/copy.tsx
+msgid "IFC4 + SAF structural export for BIM coordination"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Import CAD STEP / IGES"
@@ -3588,8 +3829,12 @@ msgid "Importez vos filaires CAO directement dans le navigateur."
 msgstr "Importez vos filaires CAO directement dans le navigateur."
 
 #: src/components/FeedbackModal.tsx
-msgid "Impossible de lire ce fichier JSON"
-msgstr ""
+msgid "Impossible de lire ce fichier"
+msgstr "Não é possível ler este arquivo"
+
+#: src/components/FeedbackModal.tsx
+#~ msgid "Impossible de lire ce fichier JSON"
+#~ msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Imprimer"
@@ -3702,6 +3947,10 @@ msgstr "Inspecione os contornos de tensão e exporte os momentos de armadura par
 msgid "Inspectez χy, χz et χLT dans le diagnostic."
 msgstr "Inspectez χy, χz et χLT dans le diagnostic."
 
+#: src/components/UpdatePrompt.tsx
+msgid "Installer"
+msgstr ""
+
 #: src/components/ShareSnapshotModal.tsx
 msgid "Instantané invalide — "
 msgstr "Invalid snapshot — "
@@ -3750,6 +3999,10 @@ msgstr ""
 msgid "Itérations Newton-Raphson Kg et frontière de Pareto masse / taux EC3."
 msgstr "Itérations Newton-Raphson Kg et frontière de Pareto masse / taux EC3."
 
+#: src/components/FeedbackModal.tsx
+msgid "Joindre le modèle de calcul actuel"
+msgstr "Anexar o modelo de cálculo atual"
+
 #: src/routes/_studio/report.tsx
 msgid "Journal de revue signé Ed25519 (Alt+M)"
 msgstr ""
@@ -3761,6 +4014,10 @@ msgstr "Journal des nouveautés & partage #p="
 #: src/components/ReviewPanel.tsx
 msgid "JSON illisible."
 msgstr "Unreadable JSON."
+
+#: src/entitlements/copy.tsx
+msgid "Keep every engineer on the firm's approved materials and anchors"
+msgstr ""
 
 #: src/export/pdfBetChapters.ts
 msgid "kN, m, mm, MPa — repère global Z ascendant (g = 9,81 m/s²)"
@@ -3797,6 +4054,10 @@ msgstr "La palette ⌘K ouvre l'édition de licence : clé, empreinte et logo de
 #: src/routes/_marketing/privacy.tsx
 msgid "La politique de sécurité du contenu de la web app n'autorise aucune destination <0>connect-src</0> distante ; celle de l'application de bureau (Tauri) est une allowlist stricte sans origine externe. Toutes les polices et icônes sont embarquées dans le bundle (aucune CDN), et le service worker ne met en cache que les ressources locales de l'origine propre."
 msgstr "A Content-Security-Policy da web app não autoriza nenhum destino <0>connect-src</0> remoto; a da aplicação de desktop (Tauri) é uma allowlist estrita sem origem externa. Todas as fontes e ícones vão dentro do bundle (nenhuma CDN), e o service worker só coloca em cache recursos locais da origem própria.\""
+
+#: src/routes/_studio.tsx
+msgid "La timeline .rdmrec de la session précédente est récupérable localement (aucune donnée transmise)."
+msgstr "A linha do tempo .rdmrec da sessão anterior pode ser recuperada localmente (nenhum dado transmitido)."
 
 #: src/releases/userChangelog.ts
 msgid "La trace EN 1993-1-8 détaille chaque composante (bride en T, cisaillement, soudures) avec sa formule et son ratio."
@@ -3923,7 +4184,11 @@ msgid "Le moteur calcule en SI ; les conversions d'affichage (mm, kN) restent co
 msgstr "Le moteur calcule en SI ; les conversions d'affichage (mm, kN) restent cosmétiques."
 
 #: src/components/LicenseModal.tsx
-msgid "Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane."
+#~ msgid "Le moteur de calcul est 100 % gratuit et open source. La licence Pro Branding (29 €/mois) déverrouille le cartouche bureau d’études sans filigrane."
+#~ msgstr ""
+
+#: src/components/LicenseModal.tsx
+msgid "Le moteur de calcul est 100 % gratuit et open source. Le plan Pro déverrouille le cartouche bureau d’études sans filigrane."
 msgstr ""
 
 #: src/releases/userChangelog.ts
@@ -3933,6 +4198,10 @@ msgstr "Le poids propre est un cas à part, activable et combinable sans saisie 
 #: src/components/EncryptProjectModal.tsx
 msgid "Le projet sera chiffré avec Argon2id + XChaCha20-Poly1305 dans un conteneur <0>.rdmx</0>. Tout reste local sur votre machine."
 msgstr ""
+
+#: src/components/ReplayStudio.tsx
+msgid "Le recul/avance restaure le keyframe et les patches dans l'atelier 3D — la caméra suit la pose enregistrée. Inspector : dernière frame appliquée."
+msgstr "Voltar/avançar restaura o keyframe e os patches no estúdio 3D — a câmera segue a pose gravada. Inspetor: último quadro aplicado."
 
 #: src/releases/userChangelog.ts
 msgid "Le repère Z-up et les unités strictes (m, N, Pa) unifient saisie, calcul et rapport sans conversions."
@@ -3951,6 +4220,7 @@ msgid "Le walker AST rdm-lint-physics applique désormais le périmètre R2 d'AG
 msgstr ""
 
 #: src/components/DynamicsLensModal.tsx
+#: src/components/ReplayStudio.tsx
 msgid "Lecture"
 msgstr "Reproduzir"
 
@@ -4030,6 +4300,10 @@ msgstr "Les paramètres sont validés par schéma : une URL invalide retombe pro
 msgid "Les tassements créent des efforts internes pris en compte dans toutes les combinaisons."
 msgstr "Les tassements créent des efforts internes pris en compte dans toutes les combinaisons."
 
+#: src/entitlements/copy.tsx
+msgid "Let the optimizer propose lighter, code-compliant sections"
+msgstr ""
+
 #: src/routes/_studio.tsx
 msgid "Liaisons"
 msgstr ""
@@ -4051,6 +4325,10 @@ msgstr ""
 msgid "Licence"
 msgstr "Licence"
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Licence activée"
+msgstr ""
+
 #: src/routes/_marketing/legal.tsx
 msgid "Licence d'utilisation. L'édition Open Source est fournie gratuitement, sans aucun bridage des calculs, pour un usage professionnel ou pédagogique. L'option Branding Bureau d'Études (29 €/mois, sans engagement) personnalise vos résultats, notes PDF A4 et rapports .docx à l'image de votre cabinet."
 msgstr "Licence d'utilisation. L'édition Open Source est fournie gratuitement, sans aucun bridage des calculs, pour un usage professionnel ou pédagogique. L'option Branding Bureau d'Études (29 €/mois, sans engagement) personnalise vos résultats, notes PDF A4 et rapports .docx à l'image de votre cabinet."
@@ -4060,8 +4338,8 @@ msgid "Licence Offline Pro"
 msgstr "Licence Offline Pro"
 
 #: src/components/LicenseModal.tsx
-msgid "Licence Pro Branding activée"
-msgstr ""
+#~ msgid "Licence Pro Branding activée"
+#~ msgstr ""
 
 #: src/components/ShareSnapshotModal.tsx
 #: src/routes/_studio/report.tsx
@@ -4115,6 +4393,10 @@ msgstr "LM1"
 #: src/routes/_marketing/index.tsx
 msgid "Local-first, RGPD par conception"
 msgstr "Local-first, RGPD par conception"
+
+#: src/entitlements/copy.tsx
+msgid "Locked company material, section and anchor packs with engineer sign-off"
+msgstr ""
 
 #: src/components/ReviewPanel.tsx
 msgid "Log vérifié"
@@ -4211,6 +4493,10 @@ msgstr "Masquer"
 #: src/components/ReviewPanel.tsx
 msgid "Masquer ce commentaire"
 msgstr "Hide this comment"
+
+#: src/components/BetaFeedbackBar.tsx
+msgid "Masquer la bannière bêta"
+msgstr "Ocultar o banner beta"
 
 #: src/components/M21StudioPanels.tsx
 #: src/components/ScenarioCompareModal.tsx
@@ -4313,6 +4599,10 @@ msgstr "Membres inactifs (flambage / décompression) :"
 msgid "Mémoriser ici (cet onglet uniquement, effacée après {IDLE_LOCK_MINUTES} min d'inactivité)"
 msgstr ""
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Mensuel"
+msgstr ""
+
 #: src/components/CommandPalette.tsx
 msgid "Mentions légales"
 msgstr "Mentions légales"
@@ -4343,6 +4633,10 @@ msgstr "Miroir y"
 msgid "Miroir z"
 msgstr "Miroir z"
 
+#: src/components/UpdatePrompt.tsx
+msgid "Mise à jour refusée"
+msgstr ""
+
 #: src/routes/_marketing/privacy.tsx
 msgid "Mises à jour hors ligne"
 msgstr "Atualizações off-line\""
@@ -4354,6 +4648,10 @@ msgstr ""
 #: src/routes/_marketing/index.tsx
 msgid "Modal f₁..f₆"
 msgstr "Modal f₁..f₆"
+
+#: src/entitlements/copy.tsx
+msgid "Modal response spectrum (CQC/SRSS) and Newmark time-history per EN 1998"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Modales flottantes portalisées, contrôles segmentés adaptatifs, cube d'orientation 3D recalibré et tokens sémantiques."
@@ -4370,13 +4668,17 @@ msgstr "Mode"
 msgid "Mode {0}"
 msgstr "Mode {0}"
 
+#: src/components/FeedbackModal.tsx
+msgid "Mode local : le retour (.rdmrec) a été téléchargé"
+msgstr "Modo local: o feedback (.rdmrec) foi baixado"
+
 #: src/components/ValidationModal.tsx
 msgid "Modèle"
 msgstr "Modèle"
 
 #: src/components/FeedbackModal.tsx
-msgid "Modèle .rdm courant"
-msgstr ""
+#~ msgid "Modèle .rdm courant"
+#~ msgstr ""
 
 #: src/components/ProjectGalleryModal.tsx
 #: src/routes/_studio/report.tsx
@@ -4487,6 +4789,10 @@ msgstr "Momentos Wood–Armer (primeiro elemento)"
 #: src/releases/userChangelog.ts
 msgid "Moteur WASM en cache & déversement EC3 courbe d"
 msgstr "Moteur WASM en cache & déversement EC3 courbe d"
+
+#: src/entitlements/copy.tsx
+msgid "Multi-criteria automated section optimization"
+msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "multi-matériaux"
@@ -4736,8 +5042,12 @@ msgid "Notes vectorielles"
 msgstr "Notes vectorielles"
 
 #: src/components/FeedbackModal.tsx
-msgid "Nouveau retour"
-msgstr ""
+#~ msgid "Nouveau retour"
+#~ msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Nouveau retour / Écart RDM7"
+msgstr "Novo feedback / discrepância RDM7"
 
 #: src/components/WhatsNewModal.tsx
 #~ msgid "Nouveautés"
@@ -4750,7 +5060,7 @@ msgstr "Nouveautés de l'atelier"
 
 #: src/components/FeedbackModal.tsx
 msgid "Nouvelle norme, raccourci ou ergonomie"
-msgstr ""
+msgstr "Nova norma, atalho ou ergonomia"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Nouvelle surface"
@@ -4840,6 +5150,10 @@ msgstr "Où sont stockés mes projets ?"
 #: src/routes/_studio/report.tsx
 msgid "oui"
 msgstr ""
+
+#: src/routes/_studio/results.tsx
+msgid "Oui"
+msgstr "Sim"
 
 #: src/routes/_marketing/index.tsx
 msgid "Oui — glissez-déposez un .dxf, .step ou .igs dans l'atelier : la géométrie filaire devient nœuds et poutres, prête à être profilée et chargée. L'export .rdm est canonique et réimportable à l'identique."
@@ -4972,6 +5286,10 @@ msgstr ""
 msgid "Pack diagnostic téléchargé (.rdm-bug.json)"
 msgstr ""
 
+#: src/routes/_studio/geometry.tsx
+msgid "Packs matériaux / profilés / ancrages verrouillés"
+msgstr ""
+
 #: src/i18n/directorCatalog.ts
 msgid "Page de garde bureau d'études + badge solveur"
 msgstr ""
@@ -5074,6 +5392,7 @@ msgid "Passes"
 msgstr "Passes"
 
 #: src/components/DynamicsLensModal.tsx
+#: src/components/ReplayStudio.tsx
 msgid "Pause"
 msgstr "Pause"
 
@@ -5148,8 +5467,12 @@ msgid "Phrase secrète"
 msgstr ""
 
 #: src/components/FeedbackModal.tsx
-msgid "Pièces jointes de diagnostic (locales)"
-msgstr ""
+msgid "Pièces jointes (consentement explicite)"
+msgstr "Anexos (consentimento explícito)"
+
+#: src/components/FeedbackModal.tsx
+#~ msgid "Pièces jointes de diagnostic (locales)"
+#~ msgstr ""
 
 #: src/routes/_studio/geometry.tsx
 msgid "Placement des nœuds"
@@ -5277,6 +5600,10 @@ msgstr ""
 #: src/routes/_studio/results.tsx
 msgid "Position de la coupe"
 msgstr "Position de la coupe"
+
+#: src/components/ReplayStudio.tsx
+msgid "Position de relecture"
+msgstr "Posição de reprodução"
 
 #: src/components/MovingLoadPanel.tsx
 msgid "Position du convoi"
@@ -5415,13 +5742,19 @@ msgstr "Preuves techniques"
 msgid "Primitives partagées Swiss Metrology"
 msgstr ""
 
+#: src/components/LicenseBadge.tsx
+#: src/entitlements/copy.tsx
+#: src/entitlements/ProBadge.tsx
+msgid "Pro"
+msgstr ""
+
 #: src/components/LicenseModal.tsx
 msgid "Pro actif"
 msgstr ""
 
 #: src/components/LicenseBadge.tsx
-msgid "Pro Branding"
-msgstr ""
+#~ msgid "Pro Branding"
+#~ msgstr ""
 
 #: src/components/OnboardingTour.tsx
 msgid "Productivité clavier ⌘K"
@@ -5462,6 +5795,10 @@ msgstr "Profilés"
 msgid "Profils utilisés"
 msgstr "Profils utilisés"
 
+#: src/components/BetaFeedbackBar.tsx
+msgid "Programme Bêta BET"
+msgstr "Programa Beta BET"
+
 #: src/components/note/BetNoteStudio.tsx
 #: src/export/pdfBetChapters.ts
 msgid "Projet"
@@ -5486,6 +5823,10 @@ msgstr "Propriétés isotropes persistées dans la table des matériaux du proje
 #: src/releases/userChangelog.ts
 msgid "Protégez vos projets par phrase secrète avec effacement automatique de la clé en mémoire."
 msgstr "Proteja seus projetos com frase secreta e limpeza automática da chave na memória."
+
+#: src/entitlements/copy.tsx
+msgid "Prove fire resistance without a dedicated fire tool"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Provenance oracle systématique"
@@ -5537,6 +5878,10 @@ msgstr "Questões jurídicas: veja os <0>Termos legais (LCEN)</0> e a política 
 
 #: src/releases/userChangelog.ts
 msgid "R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode dans l'UI) sont désormais des portes CI bloquantes."
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "R30–R120 fire design per EN 1993-1-2"
 msgstr ""
 
 #: src/components/CadToolbar.tsx
@@ -5628,8 +5973,24 @@ msgid "Rechercher…"
 msgstr "Rechercher…"
 
 #: src/components/FeedbackModal.tsx
-msgid "reçu d'un collègue pour rejouer la session et charger son modèle."
+#~ msgid "reçu d'un collègue pour rejouer la session et charger son modèle."
+#~ msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "reçu d'un collègue."
 msgstr ""
+
+#: src/components/ReplayStudio.tsx
+msgid "Recul"
+msgstr "Voltar"
+
+#: src/components/ReplayStudio.tsx
+msgid "Reculer d'une frame"
+msgstr "Retroceder um quadro"
+
+#: src/routes/_studio.tsx
+msgid "Récupération exportée (100 % local)"
+msgstr "Recuperação exportada (100% local)"
 
 #: src/components/note/BetNoteStudio.tsx
 msgid "Rédacteur"
@@ -5694,8 +6055,8 @@ msgid "Relier les nœuds"
 msgstr "Conectar nós"
 
 #: src/components/FeedbackModal.tsx
-msgid "Relire un replay"
-msgstr ""
+#~ msgid "Relire un replay"
+#~ msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Remèdes 1-clic"
@@ -5816,6 +6177,14 @@ msgstr "Résultante filtrée :"
 msgid "Résultantes globales"
 msgstr "Résultantes globales"
 
+#: src/routes/_studio/results.tsx
+msgid "Résultat cohérent avec RDM7 / vos calculs ?"
+msgstr "Resultado coerente com RDM7 / seus cálculos?"
+
+#: src/components/FeedbackModal.tsx
+msgid "Résultat différent de votre référence"
+msgstr "Resultado diferente da sua referência"
+
 #: src/routes/_studio.tsx
 msgid "Résultats"
 msgstr ""
@@ -5844,6 +6213,26 @@ msgstr "Résultats σvM indisponibles"
 #: src/components/CharpenteWorkbenchPanel.tsx
 msgid "Retirer {0}"
 msgstr ""
+
+#: src/routes/_studio.tsx
+msgid "Retour BET"
+msgstr "Feedback BET"
+
+#: src/routes/_studio.tsx
+msgid "Retour BET · écart RDM7 · Studio Replay"
+msgstr "Feedback BET · discrepância RDM7 · Studio Replay"
+
+#: src/components/FeedbackModal.tsx
+msgid "Retour BET, écart RDM7 & Studio Replay"
+msgstr "Feedback BET, discrepância RDM7 e Studio Replay"
+
+#: src/components/FeedbackModal.tsx
+msgid "Retour envoyé"
+msgstr "Feedback enviado"
+
+#: src/components/FeedbackModal.tsx
+msgid "Retour envoyé — merci ! (télémétrie anonymisée + .rdmrec)"
+msgstr "Feedback enviado — obrigado! (telemetria anonimizada + .rdmrec)"
 
 #: src/releases/userChangelog.ts
 msgid "Retrouvez chaque outil CAD depuis la palette de commandes ⌘K."
@@ -5878,9 +6267,21 @@ msgstr "Rotation"
 msgid "Roulis θx (°)"
 msgstr "Roulis θx (°)"
 
+#: src/entitlements/copy.tsx
+msgid "Run seismic design inside the same model, no separate dynamics suite"
+msgstr ""
+
 #: src/routes/_marketing/index.tsx
 msgid "Rust + WASM · < 20 ms"
 msgstr "Rust + WASM · < 20 ms"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "S'abonner"
+msgstr ""
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "S'abonner avec Stripe"
+msgstr ""
 
 #: src/components/M21StudioPanels.tsx
 #~ msgid "Saisie invalide — le séparateur décimal est le point."
@@ -5889,6 +6290,10 @@ msgstr "Rust + WASM · < 20 ms"
 #: src/routes/_marketing/index.tsx
 msgid "sans engagement — marque blanche sur résultats & exports"
 msgstr "sans engagement — marque blanche sur résultats & exports"
+
+#: src/entitlements/copy.tsx
+msgid "Save about 3 hours per calculation note — generate audit-ready deliverables in one click"
+msgstr ""
 
 #: src/components/ScenarioCompareModal.tsx
 msgid "Scénario {slot}"
@@ -6061,10 +6466,14 @@ msgstr "Footings designed"
 msgid "Séquence de plastification (λ par rotule)"
 msgstr ""
 
-#. placeholder {0}: parsed.rrwebEvents?.length ?? 0
+#. placeholder {0}: bundle.rrwebEvents?.length ?? 0
 #: src/components/FeedbackModal.tsx
 msgid "Session chargée ({0} événements)"
-msgstr ""
+msgstr "Sessão carregada ({0} eventos)"
+
+#: src/routes/_studio.tsx
+msgid "Session interrompue détectée"
+msgstr "Sessão interrompida detectada"
 
 #: src/components/FeedbackModal.tsx
 msgid "Session Replay rrweb"
@@ -6073,6 +6482,10 @@ msgstr ""
 #: src/components/ValidationModal.tsx
 msgid "seuil 3 %"
 msgstr "seuil 3 %"
+
+#: src/entitlements/copy.tsx
+msgid "Ship client-ready notes with your firm's identity, no manual cartouche"
+msgstr ""
 
 #: src/routes/_marketing/legal.tsx
 msgid "Signalement d'un contenu illicite : un courrier électronique de contact est publié à l'ouverture de la boutique ; les demandes reçoivent une réponse dans un délai raisonnable conformément à la LCEN."
@@ -6091,8 +6504,16 @@ msgid "Signaler un bug ou une idée · Replay"
 msgstr ""
 
 #: src/components/FeedbackModal.tsx
-msgid "Signaler un bug, proposer une idée & Replay"
-msgstr ""
+#~ msgid "Signaler un bug, proposer une idée & Replay"
+#~ msgstr ""
+
+#: src/routes/_studio/results.tsx
+msgid "Signaler un écart"
+msgstr "Relatar uma discrepância"
+
+#: src/components/BetaFeedbackBar.tsx
+msgid "Signaler un écart RDM7"
+msgstr "Relatar discrepância RDM7"
 
 #: src/components/ReviewPanel.tsx
 msgid "Signature invalide"
@@ -6129,6 +6550,10 @@ msgstr ""
 #: src/components/AdvancedPanels.tsx
 msgid "Sismique EN 1998-1"
 msgstr "Sismique EN 1998-1"
+
+#: src/entitlements/copy.tsx
+msgid "Size footings and check stability in the same workflow"
+msgstr ""
 
 #: src/components/ClimaticLoadsModal.tsx
 msgid "sk explicite (kN/m²)"
@@ -6244,6 +6669,10 @@ msgstr "Studio Assemblages EC3-1-8"
 #: src/releases/userChangelog.ts
 msgid "Studio Éléments Finis 2D"
 msgstr "Studio Éléments Finis 2D"
+
+#: src/components/FeedbackModal.tsx
+msgid "Studio Replay"
+msgstr ""
 
 #: src/components/CommandPalette.tsx
 #: src/components/CompositeSectionStudio.tsx
@@ -6465,17 +6894,35 @@ msgstr ""
 msgid "Taux maximal global"
 msgstr ""
 
-#: src/components/FeedbackModal.tsx
-msgid "Télécharger .rdm-bug.json"
+#: src/components/LicenseBadge.tsx
+#: src/entitlements/copy.tsx
+#: src/entitlements/ProBadge.tsx
+msgid "Team"
 msgstr ""
+
+#: src/components/UpdatePrompt.tsx
+msgid "Téléchargement via le gestionnaire de mises à jour du système"
+msgstr ""
+
+#: src/components/FeedbackModal.tsx
+#~ msgid "Télécharger .rdm-bug.json"
+#~ msgstr ""
 
 #: src/components/ShareSnapshotModal.tsx
 msgid "Télécharger .rdmshare"
 msgstr "Download .rdmshare"
 
+#: src/components/FeedbackModal.tsx
+msgid "Télécharger en local (.rdmrec)"
+msgstr "Baixar localmente (.rdmrec)"
+
 #: src/i18n/directorCatalog.ts
 msgid "Télécharger la note de calcul"
 msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Télémétrie & timeline .rdmrec anonymisée"
+msgstr "Telemetria e linha do tempo .rdmrec anonimizadas"
 
 #: src/components/CompositeSectionStudio.tsx
 msgid "Télémétrie en attente du calcul…"
@@ -6533,6 +6980,10 @@ msgstr "Thermique & tirants"
 #: src/components/FeedbackModal.tsx
 msgid "Ticket GitHub pré-rempli"
 msgstr ""
+
+#: src/components/ReplayStudio.tsx
+msgid "Timeline vide (aucune frame enregistrée)"
+msgstr "Linha do tempo vazia (nenhum quadro gravado)"
 
 #: src/components/SettingsPopover.tsx
 msgid "Timoshenko"
@@ -6716,6 +7167,10 @@ msgstr ""
 msgid "Une nouvelle version est disponible."
 msgstr "Une nouvelle version est disponible."
 
+#: src/components/FeedbackModal.tsx
+msgid "uniquement sur accord explicite"
+msgstr "apenas com consentimento explícito"
+
 #: src/export/pdfBetChapters.ts
 msgid "Unités & conventions"
 msgstr ""
@@ -6728,6 +7183,14 @@ msgstr "Unités SI strictes"
 #: src/components/ParametricFrameModal.tsx
 msgid "Unités SI strictes (m)"
 msgstr "Unités SI strictes (m)"
+
+#: src/entitlements/FeatureGate.tsx
+msgid "Unlock the deliverable"
+msgstr ""
+
+#: src/entitlements/FeatureGate.tsx
+msgid "Unlock this deliverable"
+msgstr ""
 
 #: src/i18n/directorCatalog.ts
 msgid "URL chiffrée côté client et conteneur .rdmshare"
@@ -6833,6 +7296,10 @@ msgstr ""
 msgid "Vérification des assemblages boulonnés (classe 8.8 / 10.9) et soudés (cordons d'angle a >= 4 mm) selon l'EN 1993-1-8 : cisaillement des boulons (§3.6.1), pression diamétrale, résistance des platines d'about (§6.2.6) et rigidité rotationnelle."
 msgstr ""
 
+#: src/components/ReplayStudio.tsx
+msgid "Vérification du déterminisme…"
+msgstr "Verificando o determinismo…"
+
 #: src/routes/_studio/results.tsx
 msgid "Vérification EC3"
 msgstr "Vérification EC3"
@@ -6856,6 +7323,10 @@ msgstr "Vérification EN 1993-1-8 en cours…"
 #: src/routes/_studio/report.tsx
 msgid "Vérification Eurocode 3"
 msgstr "Vérification Eurocode 3"
+
+#: src/components/ReplayStudio.tsx
+msgid "Vérification indisponible"
+msgstr "Verificação indisponível"
 
 #: src/components/DynamicsLensModal.tsx
 msgid "Vérification manuelle au pic : N* = s*·k_Acc·N_Acc, comparé à Npl,Rd / MRd / Vpl,Rd de la combinaison ELU — les colonnes N*/M*/V* et les trois ratios permettent de recomposer chaque ligne à la main."
@@ -7020,6 +7491,19 @@ msgstr "Von Mises máx. (face sup.)"
 #: src/routes/_marketing/legal.tsx
 msgid "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
 msgstr "Vos droits (accès, rectification, effacement, portabilité) s'exercent directement sur votre poste : export .rdm pour la portabilité, suppression du stockage local pour l'effacement. Pour toute question relative à cette page, les coordonnées de contact publiées aux mentions légales s'appliquent."
+
+#: src/components/BetaFeedbackBar.tsx
+msgid "Vos modèles et cotes restent 100 % sur votre poste. Seuls des compteurs techniques anonymisés sont transmis."
+msgstr "Seus modelos e dimensões permanecem 100% na sua máquina. Apenas métricas técnicas anonimizadas são enviadas."
+
+#. placeholder {0}: grace.daysRemaining
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Votre abonnement est dans la fenêtre de grâce de {GRACE_PERIOD_DAYS} jours — {0} jours restants. Renouvelez pour conserver vos livrables."
+msgstr ""
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Vous avez déjà une clé ? Activez-la hors ligne"
+msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Vue 3D du modèle"

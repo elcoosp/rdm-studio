@@ -63,10 +63,10 @@ export function ProLicenseEmail({
   return (
     <EmailLayout locale={locale} preheader={preheader} badge="LICENCE PRO · ED25519">
       <EmailTitle>{subject}</EmailTitle>
-      <EmailBodyText marginBottom={10}>
+      <EmailBodyText>
         {i18n._({ id: "site.email.proLicense.greeting", message: "Bonjour," })}
       </EmailBodyText>
-      <EmailBodyText marginBottom={18}>
+      <EmailBodyText>
         {i18n._({
           id: "site.email.proLicense.intro",
           message:
@@ -90,8 +90,8 @@ export function ProLicenseEmail({
         })}
       </EmailSectionHeading>
 
-      {steps.map((s, idx) => (
-        <EmailIconRow key={s.num} badgeText={s.num} isLast={idx === steps.length - 1}>
+      {steps.map((s) => (
+        <EmailIconRow key={s.num} badgeText={s.num}>
           {s.label}
         </EmailIconRow>
       ))}
@@ -103,14 +103,14 @@ export function ProLicenseEmail({
         })}
       </EmailCtaButton>
 
-      <EmailBodyText marginBottom={8}>
+      <EmailBodyText>
         {i18n._({
           id: "site.email.proLicense.whatYouGet",
           message:
             "Ce que la licence Pro débloque : Firm Branding (logo, page 1 exécutive, SHA-256, export DOCX), modèles illimités, support prioritaire, et toutes les futures vérifications Eurocode (EC3-1-8 joints, EC7 semelles, coques 3D Wood–Armer, reprise de charges).",
         })}
       </EmailBodyText>
-      <EmailBodyText strong marginBottom={0}>
+      <EmailBodyText strong>
         {i18n._({
           id: "site.email.proLicense.signature",
           message: "— L'équipe {brandName}",

@@ -648,7 +648,12 @@ export function PersistentStage(): ReactElement {
             <div
               ref={wrapRef}
               data-testid="persistent-stage"
-              className="fixed z-10 flex flex-col overflow-hidden"
+              // z-[1] (was z-10): the canvas slots BETWEEN the results-route
+              // Sashay pane stacking contexts (diagram pane z-0 < stage <
+              // EC3 rail pane z-2) — a covering rail must paint above the
+              // canvas and stay interactive, while the canvas still shows
+              // above the diagram pane background.
+              className="fixed z-[1] flex flex-col overflow-hidden"
               style={{ visibility: "hidden" }}
             />
           }

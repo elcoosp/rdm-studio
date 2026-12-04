@@ -8,9 +8,7 @@ export const ProviderTooltip = {
   render: () => (
     <TooltipProvider delay={120}>
       <TooltipRoot>
-        <TooltipTrigger asChild>
-          <Button variant="outline">CalcTrace</Button>
-        </TooltipTrigger>
+        <TooltipTrigger render={<Button variant="outline">CalcTrace</Button>} />
         <TooltipContent>Formule complète + clause EN cliquable.</TooltipContent>
       </TooltipRoot>
     </TooltipProvider>

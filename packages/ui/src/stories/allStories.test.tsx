@@ -41,6 +41,22 @@ beforeAll(() => {
         dispatchEvent: () => false,
       }) as MediaQueryList);
   HTMLCanvasElement.prototype.getContext = (() => null) as never;
+  // jsdom has no ResizeObserver: @vcarl/sashay measures its frame with one
+  // on mount. The inert stub keeps the layout engine's first paint static
+  // (fraction snapping is exercised in the real browser via E2E).
+  if (typeof window.ResizeObserver === "undefined") {
+    window.ResizeObserver = class ResizeObserverStub {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    } as unknown as typeof ResizeObserver;
+  }
+  // jsdom has no Web Animations API either: Base UI's ScrollArea viewport
+  // defers a `getAnimations()` probe past the test body, and the resulting
+  // uncaught exception fails the whole vitest run (exit 1).
+  if (typeof Element.prototype.getAnimations === "undefined") {
+    Element.prototype.getAnimations = () => [] as Animation[];
+  }
 });
 
 const modules = import.meta.glob("./**/*.stories.tsx", { eager: true }) as Record<
@@ -67,8 +83,12 @@ describe("Storybook smoke + a11y (WCAG 2.1 AA)", () => {
       it(`${path.replace("./", "").replace(".stories.tsx", "")} › ${storyName} renders with zero console errors and zero a11y violations`, async () => {
         const errors: string[] = [];
         const warnings: string[] = [];
-        const errorSpy = vi.spyOn(console, "error").mockImplementation((m) => errors.push(String(m)));
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation((m) => warnings.push(String(m)));
+        const errorSpy = vi
+          .spyOn(console, "error")
+          .mockImplementation((m) => errors.push(String(m)));
+        const warnSpy = vi
+          .spyOn(console, "warn")
+          .mockImplementation((m) => warnings.push(String(m)));
 
         try {
           const Story = story as () => React.ReactElement;
@@ -77,12 +97,11 @@ describe("Storybook smoke + a11y (WCAG 2.1 AA)", () => {
           const results = await axe.run(document.body, {
             runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
           } as never);
-          const violations = (results as { violations: Array<{ id: string; nodes: unknown[] }> }).violations;
+          const violations = (results as { violations: Array<{ id: string; nodes: unknown[] }> })
+            .violations;
 
           expect(violations.map((v) => `${v.id} (${v.nodes.length} nodes)`)).toEqual([]);
-          const blockingErrors = errors.filter(
-            (m) => !m.includes("Error creating WebGL context"),
-          );
+          const blockingErrors = errors.filter((m) => !m.includes("Error creating WebGL context"));
           expect(blockingErrors, `console.error: ${errors.slice(0, 3).join(" | ")}`).toEqual([]);
           expect(warnings, `console.warn: ${warnings.slice(0, 3).join(" | ")}`).toEqual([]);
         } finally {

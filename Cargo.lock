@@ -4089,6 +4089,7 @@ name = "rdm-api"
 version = "3.4.0"
 dependencies = [
  "approx 0.6.0-rc2",
+ "flate2",
  "insta",
  "proptest",
  "rdm-cad",

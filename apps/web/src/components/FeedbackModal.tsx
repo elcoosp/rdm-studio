@@ -9,17 +9,25 @@ import {
   FolderOpen,
   Lightbulb,
   Play,
+  Ruler,
+  Send,
   Terminal,
 } from "lucide-react";
 import { Button, Checkbox, Input, Textarea } from "@rdm-studio/ui/primitives";
 import { FileDropzone } from "@rdm-studio/ui";
 import { StudioModal } from "@rdm-studio/ui/interior";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
 import { toast } from "sonner";
 import type { SessionEvent } from "@/lib/sessionRecorder";
 import { APP_VERSION } from "@/releases/userChangelog";
 import { getSessionSnapshot, type DiagnosticLogEntry } from "@/lib/sessionRecorder";
+import { exportSessionJson, recordModelKeyframe, type RecordingSessionJson } from "@/lib/flightRecorder";
+import { isBetaTelemetryEnabled, submitBetaFeedback } from "@/lib/betaTelemetryRelay";
+import { trackProductEvent } from "@/lib/productTelemetry";
+import { decodeRdmrec, encodeRdmrec } from "@/wasmBridge/recorderClient";
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
-import { downloadText } from "@/lib/download";
+import { downloadBytes, downloadText } from "@/lib/download";
+import { ReplayStudio } from "@/components/ReplayStudio";
 
 interface FeedbackBundle {
   format: "rdm-studio-feedback-v1";
@@ -41,17 +49,38 @@ interface Props {
   onClose: () => void;
 }
 
+type FeedbackCategory = "ecart" | "bug" | "idea";
+
+/** The `.rdmrec` container magic ("RDMR") as byte checks (no string cast). */
+function looksLikeRdmrecBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 4 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x44 &&
+    bytes[2] === 0x4d &&
+    bytes[3] === 0x52
+  );
+}
+
 export function FeedbackModal({ open, onClose }: Props) {
   const [tab, setTab] = useState<"report" | "replay">("report");
-  const [kind, setKind] = useState<"bug" | "idea">("bug");
+  const [kind, setKind] = useState<FeedbackCategory>("ecart");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [includeRdmrec, setIncludeRdmrec] = useState(true);
   const [includeReplay, setIncludeReplay] = useState(true);
   const [includeLogs, setIncludeLogs] = useState(true);
-  const [includeProject, setIncludeProject] = useState(true);
-  const [exported, setExported] = useState(false);
+  // M24: the raw model joins ONLY on explicit consent (the anonymized
+  // .rdmrec telemetry rides by default, scrubbed + geometry-stripped).
+  const [includeProject, setIncludeProject] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const [loadedBundle, setLoadedBundle] = useState<FeedbackBundle | null>(null);
+  const [replaySession, setReplaySession] = useState<{
+    session: RecordingSessionJson;
+    bytes: Uint8Array;
+  } | null>(null);
   const playerHostRef = useRef<HTMLDivElement | null>(null);
 
   const snapshot = useMemo(
@@ -99,7 +128,7 @@ export function FeedbackModal({ open, onClose }: Props) {
     const project = useProjectStore.getState().project;
     return {
       format: "rdm-studio-feedback-v1",
-      kind,
+      kind: kind === "idea" ? "idea" : "bug",
       title: title.trim() || (kind === "bug" ? "Anomalie atelier" : "Proposition d'amélioration"),
       description: description.trim(),
       createdAt: new Date().toISOString(),
@@ -124,7 +153,6 @@ export function FeedbackModal({ open, onClose }: Props) {
     const json = JSON.stringify(bundle, null, 2);
     const dateTag = new Date().toISOString().slice(0, 10);
     downloadText(`rdm-studio-${bundle.kind}-${dateTag}.rdm-bug.json`, json, "application/json");
-    setExported(true);
     toast.success(t`Pack diagnostic téléchargé (.rdm-bug.json)`);
   };
 
@@ -168,18 +196,85 @@ export function FeedbackModal({ open, onClose }: Props) {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
+  // ───────────────────────────────────────────────────────────────────────
+  // M24 — the .rdmrec flight-recorder attachments (scrubbed by default;
+  // the raw model rides ONLY when « Joindre le modèle brut » is checked).
+  // ───────────────────────────────────────────────────────────────────────
+
+  const encodeCurrentRecording = async (): Promise<Uint8Array | null> => {
+    let sessionJson = exportSessionJson();
+    if (sessionJson === null) {
+      recordModelKeyframe("snapshot", useProjectStore.getState().project, "");
+      sessionJson = exportSessionJson();
+    }
+    if (sessionJson === null) {
+      toast.error(t`Aucune session enregistrée à joindre`);
+      return null;
+    }
+    const rawModel = includeProject;
+    return encodeRdmrec(JSON.stringify(sessionJson), !rawModel, !rawModel);
+  };
+
+  const handleDownloadRdmrec = async () => {
+    try {
+      const bytes = await encodeCurrentRecording();
+      if (bytes === null) return;
+      const dateTag = new Date().toISOString().slice(0, 10);
+      downloadBytes(`rdm-session-${dateTag}.rdmrec`, bytes, "application/vnd.rdmstudio.rec");
+      toast.success(t`Enregistrement .rdmrec téléchargé (100 % local)`);
+    } catch {
+      toast.error(t`Encodage .rdmrec impossible pour le moment`);
+    }
+  };
+
+  const handleSubmitDirect = async () => {
+    setSending(true);
+    void trackProductEvent("feedback_submitted");
+    try {
+      if (isBetaTelemetryEnabled()) {
+        await submitBetaFeedback({
+          category: kind,
+          comment: description.trim() || title.trim(),
+          includeRecording: includeRdmrec,
+          includeModel: includeProject,
+        });
+        toast.success(t`Retour envoyé — merci ! (télémétrie anonymisée + .rdmrec)`);
+      } else {
+        // Automatic offline fallback: the anonymized recording leaves the
+        // machine only through this explicit local download.
+        await handleDownloadRdmrec();
+        toast.info(t`Mode local : le retour (.rdmrec) a été téléchargé`);
+      }
+      setSubmitted(true);
+    } catch {
+      toast.error(t`Envoi impossible — le .rdmrec local reste disponible`);
+    } finally {
+      setSending(false);
+    }
+  };
+
   const handleLoadReplayFile = async (file: File) => {
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as FeedbackBundle;
-      if (parsed.format !== "rdm-studio-feedback-v1") {
-        toast.error(t`Format de fichier .rdm-bug.json invalide`);
+      const buffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      if (looksLikeRdmrecBytes(bytes) || file.name.endsWith(".rdmrec")) {
+        const session = await decodeRdmrec(bytes);
+        setLoadedBundle(null);
+        setReplaySession({ session, bytes });
+        toast.success(t`Container .rdmrec décodé (${session.frames.length} frames)`);
         return;
       }
-      setLoadedBundle(parsed);
-      toast.success(t`Session chargée (${parsed.rrwebEvents?.length ?? 0} événements)`);
+      const text = new TextDecoder().decode(bytes);
+      const bundle: FeedbackBundle = JSON.parse(text);
+      if (bundle.format !== "rdm-studio-feedback-v1") {
+        toast.error(t`Format de fichier non reconnu (.rdmrec ou .rdm-bug.json attendu)`);
+        return;
+      }
+      setReplaySession(null);
+      setLoadedBundle(bundle);
+      toast.success(t`Session chargée (${bundle.rrwebEvents?.length ?? 0} événements)`);
     } catch {
-      toast.error(t`Impossible de lire ce fichier JSON`);
+      toast.error(t`Impossible de lire ce fichier`);
     }
   };
 
@@ -196,7 +291,7 @@ export function FeedbackModal({ open, onClose }: Props) {
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={t`Signaler un bug, proposer une idée & Replay`}
+      title={t`Retour BET, écart RDM7 & Studio Replay`}
       subtitle={t`100 % local-first · aucune donnée envoyée sans votre action`}
       size="md"
       testId="feedback-modal"
@@ -212,7 +307,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                 : "text-ink-secondary hover:text-ink-primary"
             }`}
           >
-            <Trans>Nouveau retour</Trans>
+            <Trans>Nouveau retour / Écart RDM7</Trans>
           </button>
           <button
             type="button"
@@ -225,14 +320,34 @@ export function FeedbackModal({ open, onClose }: Props) {
             }`}
           >
             <Play size={11} aria-hidden />
-            <Trans>Relire un replay</Trans>
+            <Trans>Studio Replay</Trans>
           </button>
         </div>
       }
     >
       {tab === "report" ? (
         <div className="space-y-4 p-5">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <button
+              type="button"
+              data-testid="feedback-kind-ecart"
+              onClick={() => setKind("ecart")}
+              className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
+                kind === "ecart"
+                  ? "border-accent bg-accent-tint/50 text-accent"
+                  : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
+              }`}
+            >
+              <Ruler size={15} aria-hidden />
+              <div>
+                <div className="text-[12.5px] font-semibold">
+                  <Trans>Écart calcul / RDM7</Trans>
+                </div>
+                <div className="text-[11px] opacity-80">
+                  <Trans>Résultat différent de votre référence</Trans>
+                </div>
+              </div>
+            </button>
             <button
               type="button"
               data-testid="feedback-kind-bug"
@@ -246,10 +361,10 @@ export function FeedbackModal({ open, onClose }: Props) {
               <Bug size={15} aria-hidden />
               <div>
                 <div className="text-[12.5px] font-semibold">
-                  <Trans>Bug / Anomalie</Trans>
+                  <Trans>Bug interface</Trans>
                 </div>
                 <div className="text-[11px] opacity-80">
-                  <Trans>Comportement inattendu, erreur calcul ou UI</Trans>
+                  <Trans>Comportement inattendu, erreur ou UI</Trans>
                 </div>
               </div>
             </button>
@@ -266,7 +381,7 @@ export function FeedbackModal({ open, onClose }: Props) {
               <Lightbulb size={15} aria-hidden />
               <div>
                 <div className="text-[12.5px] font-semibold">
-                  <Trans>Idée / Amélioration</Trans>
+                  <Trans>Idée</Trans>
                 </div>
                 <div className="text-[11px] opacity-80">
                   <Trans>Nouvelle norme, raccourci ou ergonomie</Trans>
@@ -289,9 +404,11 @@ export function FeedbackModal({ open, onClose }: Props) {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={
-                  kind === "bug"
-                    ? t`Ex. : Flèche maximale incorrecte sur console avec charge répartie`
-                    : t`Ex. : Ajouter un export DXF des diagrammes d'efforts`
+                  kind === "ecart"
+                    ? t`Ex. : Moment d'about différent de RDM7 sur poutre mixte`
+                    : kind === "bug"
+                      ? t`Ex. : Flèche maximale incorrecte sur console avec charge répartie`
+                      : t`Ex. : Ajouter un export DXF des diagrammes d'efforts`
                 }
               />
             </div>
@@ -315,21 +432,38 @@ export function FeedbackModal({ open, onClose }: Props) {
 
           <div className="rounded-md border border-hairline bg-canvas p-3">
             <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              <Trans>Pièces jointes de diagnostic (locales)</Trans>
+              <Trans>Pièces jointes (consentement explicite)</Trans>
             </div>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2">
               <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
                 <Checkbox
-                  checked={includeReplay}
-                  onCheckedChange={setIncludeReplay}
+                  checked={includeRdmrec}
+                  onCheckedChange={setIncludeRdmrec}
                   className="mt-0.5"
                 />
                 <div>
                   <div className="font-medium text-ink-primary">
-                    <Trans>Session Replay rrweb</Trans>
+                    <Trans>Télémétrie &amp; timeline .rdmrec anonymisée</Trans>
                   </div>
                   <div className="font-data text-[10.5px] text-ink-muted">
-                    {snapshot.events.length} <Trans>événements</Trans> · ~{snapshot.durationSec}s
+                    <Trans>aucun nom de projet ni cote client · {snapshot.events.length} événements capturés</Trans>
+                  </div>
+                </div>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
+                <Checkbox
+                  checked={includeProject}
+                  onCheckedChange={setIncludeProject}
+                  className="mt-0.5"
+                />
+                <div>
+                  <div className="font-medium text-ink-primary">
+                    <Trans>Joindre le modèle de calcul actuel</Trans>
+                  </div>
+                  <div className="font-data truncate text-[10.5px] text-ink-muted">
+                    <Trans>uniquement sur accord explicite</Trans> ·{" "}
+                    {useProjectStore.getState().project.name}
                   </div>
                 </div>
               </label>
@@ -352,23 +486,23 @@ export function FeedbackModal({ open, onClose }: Props) {
 
               <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
                 <Checkbox
-                  checked={includeProject}
-                  onCheckedChange={setIncludeProject}
+                  checked={includeReplay}
+                  onCheckedChange={setIncludeReplay}
                   className="mt-0.5"
                 />
                 <div>
                   <div className="font-medium text-ink-primary">
-                    <Trans>Modèle .rdm courant</Trans>
+                    <Trans>Session Replay rrweb</Trans>
                   </div>
-                  <div className="font-data truncate text-[10.5px] text-ink-muted">
-                    {useProjectStore.getState().project.name}
+                  <div className="font-data text-[10.5px] text-ink-muted">
+                    {snapshot.events.length} <Trans>événements</Trans> · ~{snapshot.durationSec}s
                   </div>
                 </div>
               </label>
             </div>
           </div>
 
-          <div className="-mx-5 -mb-5 mt-4 flex items-center justify-end gap-2 border-t border-hairline bg-panel-subtle px-5 py-3">
+          <div className="-mx-5 -mb-5 mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-hairline bg-panel-subtle px-5 py-3">
             <Button
               type="button"
               variant="outline"
@@ -382,14 +516,41 @@ export function FeedbackModal({ open, onClose }: Props) {
             </Button>
             <Button
               type="button"
-              variant="primary"
+              variant="outline"
               size="sm"
               data-testid="feedback-download"
               onClick={handleDownloadBundle}
               className="gap-1.5 whitespace-nowrap"
             >
-              {exported ? <Check size={13} aria-hidden /> : <Download size={13} aria-hidden />}
-              <Trans>Télécharger .rdm-bug.json</Trans>
+              <Download size={13} aria-hidden />
+              <Trans>.rdm-bug.json</Trans>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="feedback-download-rdmrec"
+              onClick={() => void handleDownloadRdmrec()}
+              className="gap-1.5 whitespace-nowrap"
+            >
+              <Download size={13} aria-hidden />
+              <Trans>Télécharger en local (.rdmrec)</Trans>
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              data-testid={TEST_IDS.feedbackSubmitDirect}
+              disabled={sending || submitted}
+              onClick={() => void handleSubmitDirect()}
+              className="gap-1.5 whitespace-nowrap"
+            >
+              {submitted ? <Check size={13} aria-hidden /> : <Send size={13} aria-hidden />}
+              {submitted ? (
+                <Trans>Retour envoyé</Trans>
+              ) : (
+                <Trans>Envoyer le retour</Trans>
+              )}
             </Button>
           </div>
         </div>
@@ -397,19 +558,24 @@ export function FeedbackModal({ open, onClose }: Props) {
         <div className="space-y-3 p-5">
           <FileDropzone
             variant="full"
-            accept=".json,.rdm-bug.json"
-            onFile={handleLoadReplayFile}
+            accept=".rdmrec,.json,.rdm-bug.json"
+            onFile={(file) => void handleLoadReplayFile(file)}
             label={
               <>
-                <Trans>Glissez-déposez un fichier</Trans>{" "}
-                <code className="font-data text-ink-primary">.rdm-bug.json</code>{" "}
+                <Trans>Glissez un container</Trans>{" "}
+                <code className="font-data text-ink-primary">.rdmrec</code>{" "}
                 <Trans>
-                  reçu d&apos;un collègue pour rejouer la session et charger son modèle.
+                  (local, archive IndexedDB ou téléchargé du stockage cloud) ou un bundle{" "}
                 </Trans>
+                <code className="font-data text-ink-primary">.rdm-bug.json</code>{" "}
+                <Trans>reçu d&apos;un collègue.</Trans>
               </>
             }
-            hint=".json · .rdm-bug.json"
+            hint=".rdmrec · .json · .rdm-bug.json"
           />
+          {replaySession !== null ? (
+            <ReplayStudio session={replaySession.session} sessionBytes={replaySession.bytes} />
+          ) : null}
           {loadedBundle ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-hairline bg-panel-subtle px-3 py-2 text-[12px]">

@@ -8,7 +8,7 @@ export default { title: "Primitives/Combobox", tags: ["autodocs"] };
 export const SectionPicker = {
   render: () => (
     <ComboboxRoot>
-      <ComboboxTrigger>Choisir un profil</ComboboxTrigger>
+      <ComboboxTrigger aria-label="Choisir un profil">Choisir un profil</ComboboxTrigger>
       <ComboboxContent>
         <ComboboxInput placeholder="Rechercher…" />
         {SECTIONS.map((s) => (

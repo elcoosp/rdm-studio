@@ -42,7 +42,7 @@ import { ForceVectors3D } from "./ForceVectors3D";
 import { CuttingPlane } from "./CuttingPlane";
 import { ViewportLabels } from "./ViewportLabels";
 import { DimensionLines } from "./DimensionLines";
-import { useBeamBoundsTree, pickBeamAtRay } from "./useBvhPicking";
+import { useBeamBoundsTree, pickBeamAtRay, recordPickProbeFromResult } from "./useBvhPicking";
 import { beamProfileLookup } from "./ProfileShapes";
 import { DrawGhost } from "./DrawGhost";
 import { SurfaceDrawGhost } from "./SurfaceDrawGhost";
@@ -134,6 +134,9 @@ function StagePickLayer({
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), camera);
       const result = pickBeamAtRay(raycaster, geometry);
+      // M24: every pointerdown raycast lands a PickProbe frame on the
+      // flight-recorder timeline (module-level ring — zero re-renders).
+      recordPickProbeFromResult(result);
       pickRef.current(result.beamId, result.lastSelectionMs);
     };
     dom.addEventListener("pointerdown", handler);

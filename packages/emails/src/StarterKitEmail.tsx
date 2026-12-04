@@ -1,4 +1,4 @@
-import { Row, Column, Text } from "react-email";
+import { Column, Row, Span, Text } from "@hyper-elements/react";
 import { EmailLayout, buildAppOrigin } from "./_components/EmailLayout";
 import {
   EMAIL_TOKENS,
@@ -78,29 +78,26 @@ export function StarterKitEmail({
   return (
     <EmailLayout locale={locale} preheader={preheader} badge="STARTER KIT · 5 .RDM">
       <EmailTitle>{subject}</EmailTitle>
-      <EmailBodyText marginBottom={10}>
+      <EmailBodyText>
         {i18n._({ id: "site.email.starterKit.greeting", message: "Bonjour," })}
       </EmailBodyText>
-      <EmailBodyText marginBottom={18}>
+      <EmailBodyText>
         {i18n._({
           id: "site.email.starterKit.intro",
           message: `Voici votre pack de démarrage Eurocodes — l'aide-mémoire technique (flambement, déversement, spectre sismique EN 1998-1, semelles EN 1997-1) et 5 modèles .rdm prêts à ouvrir dans ${BRAND.name}.`,
         })}
       </EmailBodyText>
 
-      <EmailCalloutCard marginBottom={18}>
-        <Row>
-          <Column style={{ width: "36px", verticalAlign: "top", paddingTop: "2px" }}>
-            {roleIcon}
-          </Column>
-          <Column style={{ verticalAlign: "top" }}>
+      <EmailCalloutCard>
+        <Row style={{ gap: 8 }}>
+          <Column style={{ width: 36, padding: "2px 0 0 0" }}>{roleIcon}</Column>
+          <Column style={{ flex: 1, gap: 4 }}>
             <Text
               style={{
                 fontFamily: EMAIL_TOKENS.fontMono,
                 fontSize: "11px",
                 fontWeight: 600,
                 color: EMAIL_TOKENS.accent,
-                margin: "0 0 4px 0",
               }}
             >
               {i18n._({
@@ -109,16 +106,14 @@ export function StarterKitEmail({
                 values: { slug: BRAND.slug },
               })}
             </Text>
-            <Text
-              style={{ fontSize: "12.5px", color: EMAIL_TOKENS.inkPrimary, margin: "0 0 4px 0" }}
-            >
+            <Text style={{ fontSize: "12.5px", color: EMAIL_TOKENS.inkPrimary }}>
               {i18n._({
                 id: "site.email.starterKit.standards",
                 message:
                   "Normes couvertes : EN 1990, EN 1991-1-1/1-3/1-4, EN 1993-1-1/1-8, EN 1995-1-1, EN 1997-1, EN 1998-1",
               })}
             </Text>
-            <Text style={{ fontSize: "12px", color: EMAIL_TOKENS.inkSecondary, margin: 0 }}>
+            <Text style={{ fontSize: "12px", color: EMAIL_TOKENS.inkSecondary }}>
               {i18n._({
                 id: "site.email.starterKit.roleHint",
                 message: "Discipline sélectionnée : {role}",
@@ -144,14 +139,14 @@ export function StarterKitEmail({
         })}
       </EmailSectionHeading>
 
-      <EmailCalloutCard padding="12px 14px" marginBottom={10}>
-        <EmailIconRow isLast icon={tip1Icon}>
-          <strong style={{ color: EMAIL_TOKENS.inkPrimary }}>
+      <EmailCalloutCard padding="12px 14px">
+        <EmailIconRow icon={tip1Icon}>
+          <Span style={{ fontWeight: 600, color: EMAIL_TOKENS.inkPrimary }}>
             {i18n._({
               id: "site.email.starterKit.tip1.title",
               message: "Ctrl+K / Cmd+K — Command Palette",
             })}
-          </strong>{" "}
+          </Span>{" "}
           {i18n._({
             id: "site.email.starterKit.tip1.desc",
             message:
@@ -160,14 +155,14 @@ export function StarterKitEmail({
         </EmailIconRow>
       </EmailCalloutCard>
 
-      <EmailCalloutCard padding="12px 14px" marginBottom={10}>
-        <EmailIconRow isLast icon={tip2Icon}>
-          <strong style={{ color: EMAIL_TOKENS.inkPrimary }}>
+      <EmailCalloutCard padding="12px 14px">
+        <EmailIconRow icon={tip2Icon}>
+          <Span style={{ fontWeight: 600, color: EMAIL_TOKENS.inkPrimary }}>
             {i18n._({
               id: "site.email.starterKit.tip2.title",
               message: "CalcTrace — Formules & clauses Eurocode",
             })}
-          </strong>{" "}
+          </Span>{" "}
           {i18n._({
             id: "site.email.starterKit.tip2.desc",
             message:
@@ -176,14 +171,14 @@ export function StarterKitEmail({
         </EmailIconRow>
       </EmailCalloutCard>
 
-      <EmailCalloutCard padding="12px 14px" marginBottom={18}>
-        <EmailIconRow isLast icon={tip3Icon}>
-          <strong style={{ color: EMAIL_TOKENS.inkPrimary }}>
+      <EmailCalloutCard padding="12px 14px">
+        <EmailIconRow icon={tip3Icon}>
+          <Span style={{ fontWeight: 600, color: EMAIL_TOKENS.inkPrimary }}>
             {i18n._({
               id: "site.email.starterKit.tip3.title",
               message: "Export PDF vectoriel & Word (.docx)",
             })}
-          </strong>{" "}
+          </Span>{" "}
           {i18n._({
             id: "site.email.starterKit.tip3.desc",
             message:
@@ -192,14 +187,14 @@ export function StarterKitEmail({
         </EmailIconRow>
       </EmailCalloutCard>
 
-      <EmailBodyText marginBottom={8}>
+      <EmailBodyText>
         {i18n._({
           id: "site.email.starterKit.closing",
           message:
             "Bon calcul, et n'hésitez pas à répondre à cet email si vous avez une question technique — je lis chaque message.",
         })}
       </EmailBodyText>
-      <EmailBodyText strong marginBottom={0}>
+      <EmailBodyText strong>
         {i18n._({
           id: "site.email.starterKit.signature",
           message: "— L'équipe {brandName}",

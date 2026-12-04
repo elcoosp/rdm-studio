@@ -91,8 +91,7 @@ function sigv4Headers(
   const { amzDate, dateStamp } = amzDates();
   const host = r2Host(config);
   const payloadHash = sha256Hex(payload);
-  const canonicalHeaders =
-    `content-type:${contentType}\nhost:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
+  const canonicalHeaders = `content-type:${contentType}\nhost:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
   const signedHeaders = "content-type;host;x-amz-content-sha256;x-amz-date";
   const canonicalRequest = [
     method,
@@ -103,12 +102,7 @@ function sigv4Headers(
     payloadHash,
   ].join("\n");
   const scope = `${dateStamp}/auto/s3/aws4_request`;
-  const stringToSign = [
-    "AWS4-HMAC-SHA256",
-    amzDate,
-    scope,
-    sha256Hex(canonicalRequest),
-  ].join("\n");
+  const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, sha256Hex(canonicalRequest)].join("\n");
   let signingKey = hmacSha256(`AWS4${config.secretAccessKey}`, dateStamp);
   signingKey = hmacSha256(signingKey, "auto");
   signingKey = hmacSha256(signingKey, "s3");

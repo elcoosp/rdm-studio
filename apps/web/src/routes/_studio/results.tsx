@@ -61,6 +61,11 @@ import {
 } from "@rdm-studio/ui/interior";
 import { SelectContent, SelectItem, SelectRoot, SelectTrigger } from "@/components/ui/select";
 import { trackProductEvent } from "@/lib/productTelemetry";
+// Workstream C — pure presentational KPI tile extracted verbatim from this
+// route (props-only, no hooks/state); DOM, Tailwind classes, `data-testid`
+// attributes and i18n fallback strings are 100 % identical to the inlined
+// original.
+import { KpiCard } from "./_components/KpiCard";
 
 export const Route = createFileRoute("/_studio/results")({
   staticData: {
@@ -1514,81 +1519,6 @@ function ResultsPage() {
       ) : null}
       {/* M20.10 — the "Why?" trace explorer (click any check ratio). */}
       <WhyDrawerHost />
-    </div>
-  );
-}
-
-/** One KPI card (DESIGN.md §6: 2px badges, tabular figures, p-2.5). */
-function KpiCard({
-  label,
-  value,
-  suffix = "",
-  decimals = 2,
-  pass,
-  passLabels,
-  onCorrective,
-  expandable,
-  expanded,
-  onToggleExpand,
-  testId,
-}: {
-  label: React.ReactNode;
-  value: number;
-  suffix?: string;
-  decimals?: number;
-  pass?: boolean;
-  passLabels?: { pass: string; fail: string };
-  onCorrective?: () => void;
-  expandable?: boolean;
-  expanded?: boolean;
-  onToggleExpand?: () => void;
-  testId?: string;
-}) {
-  return (
-    <div
-      className={`flex flex-col justify-between rounded-md border px-3 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${pass === false ? "border-fail-border bg-fail-bg/20" : "border-hairline bg-panel"}`}
-      data-testid={testId}
-    >
-      <p className="text-[11px] text-ink-muted">{label}</p>
-      <p
-        className="mt-1 text-[17px] font-semibold text-ink-primary"
-        data-testid={testId === undefined ? undefined : `${testId}-value`}
-        data-value={value}
-      >
-        <NumberFlowValue
-          value={value}
-          format={{ minimumFractionDigits: decimals, maximumFractionDigits: decimals }}
-        />
-        <span className="font-data text-[12px] text-ink-secondary"> {suffix}</span>
-      </p>
-      <div className="mt-1 flex flex-wrap items-center gap-1">
-        {pass !== undefined ? (
-          <StatusBadge tone={pass ? "pass" : "fail"} mono testId={`${testId}-badge`}>
-            {pass ? (passLabels?.pass ?? "Conforme EC3") : (passLabels?.fail ?? "Dépassement EC3")}
-          </StatusBadge>
-        ) : null}
-        {onCorrective !== undefined ? (
-          <button
-            type="button"
-            className="rounded bg-accent px-2 py-1 text-[11px] text-white"
-            data-testid="upgrade-1click"
-            onClick={onCorrective}
-          >
-            Renforcer (1 clic)
-          </button>
-        ) : null}
-        {expandable === true && onToggleExpand !== undefined ? (
-          <button
-            type="button"
-            aria-expanded={expanded === true}
-            data-testid="ec3-toggle"
-            className="ml-auto rounded border border-hairline px-1.5 py-0.5 text-[10px] text-ink-secondary"
-            onClick={onToggleExpand}
-          >
-            {expanded === true ? "Replier" : "Détails EC3"}
-          </button>
-        ) : null}
-      </div>
     </div>
   );
 }

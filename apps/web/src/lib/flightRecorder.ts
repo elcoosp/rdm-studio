@@ -200,11 +200,7 @@ function recorderId(): string {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Records one full-project keyframe (loadProject, template, resync). */
-export function recordModelKeyframe(
-  reason: string,
-  project: ProjectData,
-  modelHash: string,
-): void {
+export function recordModelKeyframe(reason: string, project: ProjectData, modelHash: string): void {
   initialProjectJson = project;
   if (modelHash.length > 0) lastModelHash = modelHash;
   pushFrame({ kind: "model_keyframe", reason, project, model_hash: modelHash });

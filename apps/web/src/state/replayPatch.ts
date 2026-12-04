@@ -121,9 +121,7 @@ export function applyPatchToStore(patch: Record<string, unknown>): boolean {
           ...st.project,
           structure: {
             ...st.project.structure,
-            nodes: st.project.structure.nodes.map((n) =>
-              n.id === nodeId ? { ...n, x, y, z } : n,
-            ),
+            nodes: st.project.structure.nodes.map((n) => (n.id === nodeId ? { ...n, x, y, z } : n)),
           },
         },
       }));

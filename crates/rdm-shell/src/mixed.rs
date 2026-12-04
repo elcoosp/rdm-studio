@@ -630,15 +630,27 @@ mod tests {
             releases: [[false; 6]; 2],
         };
         let stiff = beam.local_stiffness([0.0, 0.0, 0.0], [length, 0.0, 0.0]);
-        assert!(stiff[8][10].abs() > 0.0, "uz must couple with stored ry (θy)");
-        assert!(stiff[8][11].abs() < 1.0e-6, "uz must NOT couple with stored rz (θz)");
+        assert!(
+            stiff[8][10].abs() > 0.0,
+            "uz must couple with stored ry (θy)"
+        );
+        assert!(
+            stiff[8][11].abs() < 1.0e-6,
+            "uz must NOT couple with stored rz (θz)"
+        );
         let moment_y = 1000.0_f64;
         let kff = nalgebra::DMatrix::from_fn(6, 6, |row, col| stiff[6 + row][6 + col]);
         let mut force_free = nalgebra::DVector::zeros(6);
         force_free[4] = -moment_y; // stored ry = -physical My
         let disp_free = kff.lu().solve(&force_free).expect("cantilever solve");
         let exact = moment_y * length * length / (2.0 * young_e * iy);
-        assert!((disp_free[2].abs() - exact).abs() < 1.0e-12, "uz must be ML²/(2EIy)");
-        assert!(disp_free[1].abs() < 1.0e-12, "a moment about Y must not deflect along Y");
+        assert!(
+            (disp_free[2].abs() - exact).abs() < 1.0e-12,
+            "uz must be ML²/(2EIy)"
+        );
+        assert!(
+            disp_free[1].abs() < 1.0e-12,
+            "a moment about Y must not deflect along Y"
+        );
     }
 }

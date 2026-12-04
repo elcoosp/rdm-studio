@@ -26,12 +26,17 @@ overrides:
   "@oxide-fw/tailwind": "link:../oxide/packages/tailwind"
 
 patchedDependencies:
+  three@0.187.0: patches/three@0.187.0.patch
   vaul@1.1.2: patches/vaul@1.1.2.patch
 
 permissions:
   '@tanstack/react-router':
     skills: true
+  "@tanstack/react-table":
+    skills: true
   '@tanstack/router-core':
+    skills: true
+  "@tanstack/router-plugin":
     skills: true
   tsdown:
     skills: true

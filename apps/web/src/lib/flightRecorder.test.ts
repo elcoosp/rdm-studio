@@ -92,7 +92,10 @@ describe("zero Umami & zero Discord (apps/web)", () => {
         if (entry.isDirectory()) {
           if (entry.name === "node_modules" || entry.name === "wasm-pkg") continue;
           walk(full);
-        } else if (/\.(ts|tsx|js|jsx|mjs|json|html|css)$/.test(entry.name) && !/\.test\.|\.spec\./.test(entry.name)) {
+        } else if (
+          /\.(ts|tsx|js|jsx|mjs|json|html|css)$/.test(entry.name) &&
+          !/\.test\.|\.spec\./.test(entry.name)
+        ) {
           const content = readFileSync(full, "utf8");
           if (/discord(?:app)?\.com|discord\.gg/i.test(content)) {
             hits.push(full);
@@ -183,7 +186,11 @@ describe("flight recorder ring buffer", () => {
 
   it("seeds + detects the crash guard through the localStorage mirror", async () => {
     const stub = stubLocalStorage();
-    vi.stubGlobal("window", { localStorage: stub, addEventListener() {}, removeEventListener() {} });
+    vi.stubGlobal("window", {
+      localStorage: stub,
+      addEventListener() {},
+      removeEventListener() {},
+    });
     vi.stubGlobal("localStorage", stub);
     stub.setItem(
       "rdm-flight-crash-guard",
@@ -208,7 +215,11 @@ describe("flight recorder ring buffer", () => {
 
   it("rolls a bounded 10-session archive", async () => {
     const stub = stubLocalStorage();
-    vi.stubGlobal("window", { localStorage: stub, addEventListener() {}, removeEventListener() {} });
+    vi.stubGlobal("window", {
+      localStorage: stub,
+      addEventListener() {},
+      removeEventListener() {},
+    });
     vi.stubGlobal("localStorage", stub);
     for (let index = 0; index < 12; index += 1) {
       await saveSessionToArchiveNow(`session-${index}`, {
@@ -231,7 +242,11 @@ describe("flight recorder ring buffer", () => {
 
   it("starts the guard timers exactly once", () => {
     const stub = stubLocalStorage();
-    vi.stubGlobal("window", { localStorage: stub, addEventListener() {}, removeEventListener() {} });
+    vi.stubGlobal("window", {
+      localStorage: stub,
+      addEventListener() {},
+      removeEventListener() {},
+    });
     vi.stubGlobal("localStorage", stub);
     vi.stubGlobal("document", { visibilityState: "visible", addEventListener() {} });
     startFlightRecorder();
@@ -256,7 +271,11 @@ describe("beta relay gate (zero-egress contracts)", () => {
     vi.stubGlobal("fetch", fetchSpy);
     vi.stubGlobal("navigator", { sendBeacon: beaconSpy, userAgent: "Vitest/1" });
     const stub = stubLocalStorage();
-    vi.stubGlobal("window", { localStorage: stub, addEventListener() {}, removeEventListener() {} });
+    vi.stubGlobal("window", {
+      localStorage: stub,
+      addEventListener() {},
+      removeEventListener() {},
+    });
     vi.stubGlobal("localStorage", stub);
     vi.stubGlobal("document", { visibilityState: "visible", addEventListener() {} });
     vi.stubGlobal("crypto", { randomUUID: () => "test-uuid" });
@@ -273,7 +292,14 @@ describe("beta relay gate (zero-egress contracts)", () => {
     expect(isBetaTelemetryEnabled()).toBe(false);
     telemetry.trackProductEvent("solve_attempted", { n_nodes: 3 });
     recordModelPatch({ kind: "add_node" }, "geometry", "hash");
-    recordSolve({ lane: "solve_model", durationMs: 1, nNodes: 1, nBeams: 1, maxEta: null, faultKind: null });
+    recordSolve({
+      lane: "solve_model",
+      durationMs: 1,
+      nNodes: 1,
+      nBeams: 1,
+      maxEta: null,
+      faultKind: null,
+    });
     await flushBetaTelemetry();
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(beaconSpy).not.toHaveBeenCalled();

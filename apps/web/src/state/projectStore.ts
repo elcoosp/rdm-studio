@@ -2,6 +2,7 @@ import { get as idbGet, set as idbSet } from "idb-keyval";
 import { temporal } from "zundo";
 import { create } from "zustand";
 import { trackProductEvent } from "@/lib/productTelemetry";
+import { recordModelKeyframe } from "@/lib/flightRecorder";
 import { STEEL_GRADES, STEEL_GRADE_235JR } from "@/lib/catalogDefaults";
 import {
   ENGINEERING_TEMPLATES,
@@ -1427,27 +1428,36 @@ export const useProjectStore = create<ProjectState>()(
             structure: { ...st.project.structure, surfaces: [] },
           },
         })),
-      loadProject: (project) =>
-        set({
-          project: {
-            ...project,
-            structure: {
-              ...project.structure,
-              nodes: project.structure.nodes ?? [],
-              beams: project.structure.beams ?? [],
-              supports: project.structure.supports ?? [],
-              loads: project.structure.loads ?? [],
-              sections: project.structure.sections ?? {},
-              materials: project.structure.materials ?? {},
-              load_cases: project.structure.load_cases ?? [],
-              groups: project.structure.groups ?? [],
-              levels: project.structure.levels ?? [],
-              custom_sections: project.structure.custom_sections ?? [],
-              surfaces: project.structure.surfaces ?? [],
-            },
+      loadProject: (project) => {
+        // M24: every full-project load lands a keyframe on the flight-
+        // recorder timeline (instant timeline scrubbing without replaying
+        // from t = 0). The canonical model hash arrives with the handle
+        // open (`setRecorderModelHash`) — an empty hash here is expected.
+        const normalized: ProjectData = {
+          ...project,
+          structure: {
+            ...project.structure,
+            nodes: project.structure.nodes ?? [],
+            beams: project.structure.beams ?? [],
+            supports: project.structure.supports ?? [],
+            loads: project.structure.loads ?? [],
+            sections: project.structure.sections ?? {},
+            materials: project.structure.materials ?? {},
+            load_cases: project.structure.load_cases ?? [],
+            groups: project.structure.groups ?? [],
+            levels: project.structure.levels ?? [],
+            custom_sections: project.structure.custom_sections ?? [],
+            surfaces: project.structure.surfaces ?? [],
           },
-        }),
-      resetDemo: () => set({ project: demoProject() }),
+        };
+        set({ project: normalized });
+        recordModelKeyframe("load_project", normalized, "");
+      },
+      resetDemo: () => {
+        const demo = demoProject();
+        set({ project: demo });
+        recordModelKeyframe("reset_demo", demo, "");
+      },
     }),
     {
       limit: 50,
@@ -1642,6 +1652,7 @@ export async function rehydrateProject(): Promise<boolean> {
     return fromLs.saved_at >= fromIdb.saved_at ? fromLs : fromIdb;
   })();
   if (newest === null) {
+    recordModelKeyframe("init", useProjectStore.getState().project, "");
     return false;
   }
   useProjectStore.getState().loadProject(newest.project);

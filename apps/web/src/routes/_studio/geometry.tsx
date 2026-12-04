@@ -5,7 +5,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { t } from "@lingui/core/macro";
-import { IconFrame, IconPlus, PortalFrameIcon } from "@rdm-studio/ui/icons";
+import { IconFrame, IconPlus, PortalFrameIcon,
+  MaterialStainlessIcon,
+  MaterialAluminiumIcon,
+  AxialTensionOnly,
+  AxialCompressionOnly,
+  DimensionLinearIcon,
+} from "@rdm-studio/ui/icons";
 import { GeometryFullSearchSchema } from "@/schemas/searchParams.schema";
 import { useSelectedIds, useUpdateSearch, useViewportParams } from "@/hooks/useStudioQuery";
 import { useViewportStore } from "@/state/viewportStore";
@@ -618,13 +624,13 @@ function GeometryPage() {
               </SelectItem>
               <SelectItem value="304L">
                 <span className="flex items-center gap-1.5">
-                  <SteelJointIcon size={16} />
+                  <MaterialStainlessIcon size={16} />
                   Inox 304L
                 </span>
               </SelectItem>
               <SelectItem value="6061-T6">
                 <span className="flex items-center gap-1.5">
-                  <MassWeightIcon size={16} />
+                  <MaterialAluminiumIcon size={16} />
                   Alu 6061-T6
                 </span>
               </SelectItem>
@@ -1345,8 +1351,8 @@ function BeamPatchPanel({ beam }: { beam: BeamData }) {
           }}
           options={[
             { value: "Standard", label: <Trans>Standard</Trans> },
-            { value: "TensionOnly", label: <Trans>Tirant</Trans> },
-            { value: "CompressionOnly", label: <Trans>Buton</Trans> },
+            { value: "TensionOnly", label: <span className="inline-flex items-center gap-1.5"><AxialTensionOnly size={14} /><Trans>Tirant</Trans></span> },
+            { value: "CompressionOnly", label: <span className="inline-flex items-center gap-1.5"><AxialCompressionOnly size={14} /><Trans>Buton</Trans></span> },
           ]}
         />
         <span className="text-xs font-medium text-ink-secondary">
@@ -1658,7 +1664,8 @@ export function SectionDiagram({ dims }: { dims: SectionDims }) {
           </text>
         </g>
       </svg>
-      <figcaption className="font-data text-[10px] text-ink-muted">
+      <figcaption className="font-data flex items-center gap-1.5 text-[10px] text-ink-muted">
+        <DimensionLinearIcon size={13} />
         <Trans>Coupe EN — dimensions en mm</Trans>
       </figcaption>
     </figure>

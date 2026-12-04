@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Activity, Layers, Maximize2, Minimize2, Table2 } from "lucide-react";
-import { FlexuralBuckling } from "@rdm-studio/ui/icons";
+import { FlexuralBuckling,
+  LateralBucklingIcon,
+  EurocodeCheckIcon,
+} from "@rdm-studio/ui/icons";
 import { formatNumber } from "@rdm-studio/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
@@ -1348,7 +1351,7 @@ function ResultsPage() {
                             });
                           }}
                         >
-                          <FlexuralBuckling size={14} />
+                          <LateralBucklingIcon size={14} />
                           <Trans>Maintien latéral mi-travée (kz = 0,5)</Trans>
                         </button>
                       </div>
@@ -1422,7 +1425,8 @@ function ResultsPage() {
             data-testid="ec3-rail-empty"
           >
             <div>
-              <h3 className="text-[13px] font-semibold text-ink-primary">
+              <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-primary">
+                <EurocodeCheckIcon size={15} />
                 <Trans>Diagnostic Eurocode 3</Trans>
               </h3>
               <p className="mt-1.5 text-[12px] leading-5 text-ink-muted">

@@ -34,3 +34,5 @@ export * from "./collapsible";
 export * from "./context-menu";
 export * from "./drawer";
 export * from "./dropdown-menu";
+export { MetrologySashay, MetrologyPane } from "./sashay";
+export type { MetrologySashayProps, MetrologyPaneProps, SashayHandle } from "./sashay";

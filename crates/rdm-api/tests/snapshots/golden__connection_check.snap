@@ -6,11 +6,11 @@ expression: value
   "d0": 0.022,
   "e1": 0.05,
   "e2": 0.04,
-  "fb_rd": 0.0,
+  "fb_rd": 170909.0909,
   "ft_rd": 141120.0,
   "fv_rd": 94080.0,
   "fw_rd": 289444.935,
-  "governing": "Pression diamétrale",
+  "governing": "Arrachement en bloc",
   "grade": "8.8",
   "m_ed": 0.0,
   "n_bolts": 6.0,
@@ -39,11 +39,11 @@ expression: value
       "clause": "EN 1993-1-8 Table 3.4 (§3.5.2)",
       "formula_latex": "F_{b,Rd} = k_1 \\alpha_b f_u d t / \\gamma_{M2}",
       "limit": 1.0,
-      "passed": false,
+      "passed": true,
       "substituted": "α_b = min(e1/3d0, fu/fub) · k1 = min(2.8 e2/3d0 − 1.7, 2.5) · t = 12.0 mm",
       "title": "Pression diamétrale",
       "unit": "—",
-      "value": 20000000000000.0
+      "value": 0.1170212766
     },
     {
       "children": [],
@@ -101,7 +101,7 @@ expression: value
       "value": 0.0
     }
   ],
-  "utilization": 20000000000000.0,
+  "utilization": 2.462568952,
   "v_ed": 120000.0,
   "v_eff_rd": 48729.6,
   "weld_length": 0.3,

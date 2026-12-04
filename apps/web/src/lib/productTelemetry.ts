@@ -1,12 +1,18 @@
-// apps/web/src/lib/productTelemetry.ts — Product Analytics & Diagnostic Architecture v2.3.1
+// apps/web/src/lib/productTelemetry.ts — Product Analytics & Diagnostic Architecture v3.0.0
 //
 // Core telemetry engine for the studio. Every telemetry call passes through
 // `sanitizeTelemetryProps` (per-event allowlist + search-term truncation) and
 // is written to the IndexedDB black-box ring-buffer `rdm-diagnostic-log` (last
-// 100 sanitized events). Forwarding to Umami Cloud is gated on
-// `VITE_UMAMI_WEBSITE_ID` being set AND `localStorage["rdm-telemetry-optout"] !== "1"`.
+// 100 sanitized events). Zero-Umami (docs/plans/rdmrec.md): the Umami Cloud
+// bridge is GONE — events flow to the local flight recorder
+// (`recordProductEventFrame`) and, only on gated beta deployments
+// (`VITE_BETA_TELEMETRY === "1"` + opt-in + non-Tauri), to the same-origin
+// relay (`enqueueBetaTelemetry`). No third-party analytics, no Discord, no
+// external telemetry scripts — 0 bytes cloud in standard production.
 
 import { get, set } from "idb-keyval";
+import { recordProductEventFrame } from "./flightRecorder";
+import { enqueueBetaTelemetry } from "./betaTelemetryRelay";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Event taxonomy (42 events across 8 user flows)
@@ -174,6 +180,9 @@ const ALLOWLIST: Record<TelemetryEventKind, string[]> = {
   project_encrypted: ["remember"],
 };
 
+/** Number of registered event kinds (the 65-kind taxonomy contract). */
+export const TELEMETRY_EVENT_KIND_COUNT = Object.keys(ALLOWLIST).length;
+
 // Search-term fields — truncated to 24 safe chars `[a-zA-Z0-9._ -]`.
 const SEARCH_FIELDS = new Set(["query"]);
 
@@ -280,20 +289,8 @@ export async function clearDiagnosticLog(): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Umami Cloud bridge — opt-out gated
+// Opt-out switch (localStorage["rdm-telemetry-optout"])
 // ─────────────────────────────────────────────────────────────────────────────
-
-let umamiWebsiteId: string | null = null;
-
-export function getUmamiWebsiteId(): string | null {
-  if (umamiWebsiteId !== null) return umamiWebsiteId;
-  if (typeof import.meta.env !== "undefined" && import.meta.env.VITE_UMAMI_WEBSITE_ID) {
-    umamiWebsiteId = import.meta.env.VITE_UMAMI_WEBSITE_ID;
-  } else {
-    umamiWebsiteId = ""; // cached negative
-  }
-  return umamiWebsiteId || null;
-}
 
 export function isTelemetryOptedOut(): boolean {
   if (typeof localStorage === "undefined") return true;
@@ -304,24 +301,6 @@ export function setTelemetryOptOut(optedOut: boolean): void {
   if (typeof localStorage === "undefined") return;
   if (optedOut) localStorage.setItem("rdm-telemetry-optout", "1");
   else localStorage.removeItem("rdm-telemetry-optout");
-}
-
-function canForwardToUmami(): boolean {
-  return getUmamiWebsiteId() !== null && !isTelemetryOptedOut();
-}
-
-export function forwardToUmami(kind: TelemetryEventKind, props: Record<string, unknown>): void {
-  if (!canForwardToUmami()) return;
-  const umami = (
-    window as unknown as { umami?: (name: string, data?: Record<string, unknown>) => void }
-  ).umami;
-  if (typeof umami === "function") {
-    try {
-      umami(kind, props);
-    } catch {
-      // best-effort
-    }
-  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -345,10 +324,13 @@ export function trackProductEvent(
   // Always write to the local black-box ring buffer (best-effort, fire-and-forget).
   void writeDiagnosticEvent(event);
 
-  // Forward to Umami Cloud only when enabled and not opted out.
-  if (sanitized) {
-    forwardToUmami(kind, sanitized);
-  }
+  // Zero-Umami flight recorder: the sanitized event lands in the .rdmrec
+  // timeline (module-level ring, zero re-renders).
+  recordProductEventFrame(event);
+
+  // Same-origin beta relay: a no-op (0 bytes, 0 network calls) unless the
+  // deployment explicitly opted into the beta program.
+  enqueueBetaTelemetry(event);
 
   // WASEM north star: fires once per session when a valid solve AND an
   // export/share have both completed. Callers must invoke `recordWasemComponents`

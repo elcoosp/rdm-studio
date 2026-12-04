@@ -30,15 +30,39 @@ import { recordMovingEnvelope } from "@/export/sessionChecks";
 
 const RESPONSES = [
   { value: "Rz", label: "Rz" },
-  { value: "My", label: <span className="inline-flex items-center gap-1"><MomentDiagramIcon size={13} />My</span> },
-  { value: "Vy", label: <span className="inline-flex items-center gap-1"><ShearDiagramIcon size={13} />Vy</span> },
+  {
+    value: "My",
+    label: (
+      <span className="inline-flex items-center gap-1">
+        <MomentDiagramIcon size={13} />
+        My
+      </span>
+    ),
+  },
+  {
+    value: "Vy",
+    label: (
+      <span className="inline-flex items-center gap-1">
+        <ShearDiagramIcon size={13} />
+        Vy
+      </span>
+    ),
+  },
   { value: "N", label: "N" },
   { value: "uz", label: "uz" },
 ] as const;
 
 const PRESETS = [
   { value: "lm1", label: t`LM1` },
-  { value: "pont_roulant", label: <span className="inline-flex items-center gap-1.5"><CraneWheelLoadIcon size={14} />{t`Pont roulant`}</span> },
+  {
+    value: "pont_roulant",
+    label: (
+      <span className="inline-flex items-center gap-1.5">
+        <CraneWheelLoadIcon size={14} />
+        {t`Pont roulant`}
+      </span>
+    ),
+  },
   { value: "custom", label: t`Perso` },
 ] as const;
 

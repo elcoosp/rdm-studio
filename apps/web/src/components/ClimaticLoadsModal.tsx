@@ -22,23 +22,24 @@ import {
 } from "@rdm-studio/ui/primitives";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
 import { toast } from "sonner";
+import { TerrainSeaIcon, TerrainOpenIcon, TerrainSuburbanIcon, TerrainUrbanIcon, SnowUndriftedIcon, SnowDriftedIcon } from "@rdm-studio/ui/icons";
 import { useProjectStore, type LoadData } from "@/state/projectStore";
 import { feaClient, type ClimateReport } from "@/wasmBridge/workerClient";
 
 const TERRAINS = [
-  { value: "0", label: "0 — Mer, côte exposée" },
-  { value: "I", label: "I — plaines lacustres" },
-  { value: "II", label: "II — campagne ouverte" },
-  { value: "III", label: "III — obstacles fréquents" },
-  { value: "IV", label: "IV — ville (h > 15 m)" },
+  { value: "0", label: <span className="inline-flex items-center gap-1.5"><TerrainSeaIcon size={14} />0 — Mer, côte exposée</span> },
+  { value: "I", label: <span className="inline-flex items-center gap-1.5"><TerrainOpenIcon size={14} />I — plaines lacustres</span> },
+  { value: "II", label: <span className="inline-flex items-center gap-1.5"><TerrainOpenIcon size={14} />II — campagne ouverte</span> },
+  { value: "III", label: <span className="inline-flex items-center gap-1.5"><TerrainSuburbanIcon size={14} />III — obstacles fréquents</span> },
+  { value: "IV", label: <span className="inline-flex items-center gap-1.5"><TerrainUrbanIcon size={14} />IV — ville (h &gt; 15 m)</span> },
 ] as const;
 
 const ZONES = ["A1", "A2", "B1", "B2", "C1", "C2", "D", "E"] as const;
 
 const ARRANGEMENTS = [
-  { value: "undrifted", label: t`Non-drangé (μ1 | μ1)` },
-  { value: "drifted_left", label: t`Drangé amont (0,5μ1 | μ1)` },
-  { value: "drifted_right", label: t`Drangé aval (μ1 | 0,5μ1)` },
+  { value: "undrifted", label: <span className="inline-flex items-center gap-1.5"><SnowUndriftedIcon size={14} />{t`Non-drangé (μ1 | μ1)`}</span> },
+  { value: "drifted_left", label: <span className="inline-flex items-center gap-1.5"><SnowDriftedIcon size={14} />{t`Drangé amont (0,5μ1 | μ1)`}</span> },
+  { value: "drifted_right", label: <span className="inline-flex items-center gap-1.5"><SnowDriftedIcon size={14} />{t`Drangé aval (μ1 | 0,5μ1)`}</span> },
 ] as const;
 
 const fmt = formatFr;

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { Badge } from "@rdm-studio/ui/primitives";
-import { PortalFrameIcon } from "@rdm-studio/ui/icons";
+import { PortalFrameIcon, PrattTrussIcon, HoweTrussIcon, WarrenTrussIcon, PolonceauTrussIcon, LatticeTowerIcon, MonopitchPortalIcon } from "@rdm-studio/ui/icons";
 import { UnitNumberField } from "@rdm-studio/ui";
 import {
   SelectContent,
@@ -345,10 +345,10 @@ export function ParametricFrameModal({
         value={kind}
         onValueChange={(next) => setKind(next as GeneratorKind)}
         options={[
-          { value: "portal", label: "Portique", testId: "generator-type-portal" },
-          { value: "truss", label: "Treillis", testId: "generator-type-truss" },
-          { value: "polonceau", label: "Ferme retroussée", testId: "generator-type-polonceau" },
-          { value: "tower", label: "Pylône 3D", testId: "generator-type-tower" },
+          { value: "portal", label: <span className="inline-flex items-center gap-1.5"><PortalFrameIcon size={14} />Portique</span>, testId: "generator-type-portal" },
+          { value: "truss", label: <span className="inline-flex items-center gap-1.5"><PrattTrussIcon size={14} />Treillis</span>, testId: "generator-type-truss" },
+          { value: "polonceau", label: <span className="inline-flex items-center gap-1.5"><PolonceauTrussIcon size={14} />Ferme retroussée</span>, testId: "generator-type-polonceau" },
+          { value: "tower", label: <span className="inline-flex items-center gap-1.5"><LatticeTowerIcon size={14} />Pylône 3D</span>, testId: "generator-type-tower" },
         ]}
       />
 
@@ -405,8 +405,8 @@ export function ParametricFrameModal({
                   setPortal({ ...portal, rafterProfile: next as "broken" | "mono" })
                 }
                 options={[
-                  { value: "broken", label: "À traverse brisée" },
-                  { value: "mono", label: "Monopente" },
+                  { value: "broken", label: <span className="inline-flex items-center gap-1.5"><PortalFrameIcon size={14} />À traverse brisée</span> },
+                  { value: "mono", label: <span className="inline-flex items-center gap-1.5"><MonopitchPortalIcon size={14} />Monopente</span> },
                 ]}
               />
               <SegmentedControl
@@ -446,9 +446,9 @@ export function ParametricFrameModal({
                 value={truss.type}
                 onValueChange={(next) => setTruss({ ...truss, type: next as TrussParams["type"] })}
                 options={[
-                  { value: "pratt", label: "Pratt" },
-                  { value: "howe", label: "Howe" },
-                  { value: "warren", label: "Warren" },
+                  { value: "pratt", label: <span className="inline-flex items-center gap-1.5"><PrattTrussIcon size={14} />Pratt</span> },
+                  { value: "howe", label: <span className="inline-flex items-center gap-1.5"><HoweTrussIcon size={14} />Howe</span> },
+                  { value: "warren", label: <span className="inline-flex items-center gap-1.5"><WarrenTrussIcon size={14} />Warren</span> },
                 ]}
               />
               <div className="grid grid-cols-2 gap-2">

@@ -128,7 +128,7 @@ All interactive UI primitives (`Button`, `Select`, `Dialog`, `Command`, `Tabs`, 
 ## 7. Precision Ergonomics & Field-Grade UX Refinements (v1.1)
 
 1. **Exact SVG Icon Source (`mockups/icons-sheet.html` → `EngineeringIcons.tsx`):**
-   - Implement all 32 custom engineering icons (`ProfileIpe` through `ModalVibration`) using the exact `viewBox="0 0 24 24"`, `strokeWidth="1.5"`, `#0F172A` + `#1D4ED8` paths defined in `mockups/icons-sheet.html`.
+   - Implement all 97 custom engineering icons (`ProfileIpe` through `EurocodeCheckIcon` — 32 V1 + 12 V2 + 53 V3) using the exact `viewBox="0 0 24 24"`, `strokeWidth={1}` (`1px` stroke), `#0F172A` + `var(--color-accent)` paths defined in `mockups/icons-sheet.html`, `mockups/icons-sheet-v2.html`, and `mockups/icons-sheet-v3.html`.
 2. **3D Snap Cursor Glyphs & Haptics (`SnapGrid`):**
    - Render a dynamic 3D snap reticle at the cursor: **Cobalt square (`#1D4ED8`)** on existing nodes, **Cyan triangle (`#06B6D4`)** at beam midpoints, and **Slate crosshair (`#64748B`)** on metric grid intersections, paired with a subtle `navigator.vibrate(10)` pulse on touch devices.
 3. **Hold-`Alt` Keycap Hints (`KeycapHints`):**

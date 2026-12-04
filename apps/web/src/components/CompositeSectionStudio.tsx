@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
-import { ProfileIpe } from "@rdm-studio/ui/icons";
+import { ProfileIpe, CompositeWeldedI, CompositeBoxGirder, CompositeDoubleChannel, CompositePlatedBeam, CompositeCraneGirder } from "@rdm-studio/ui/icons";
 import { formatFr, UnitNumberField } from "@rdm-studio/ui";
 import {
   CopyButton,
@@ -53,6 +53,14 @@ const EMPTY_SECTIONS: CompositeSectionDefData[] = [];
 const fr = formatFr;
 
 /** M11.2 one-click presets: canonical built-ups, SI metres. */
+const PRESET_ICONS: Record<string, typeof ProfileIpe> = {
+  "prs-symetrique": CompositeWeldedI,
+  "caisson-soude": CompositeBoxGirder,
+  "2upn-dos-a-dos": CompositeDoubleChannel,
+  "ipe-platine-semelle": CompositePlatedBeam,
+  "hea-upn-roulement": CompositeCraneGirder,
+};
+
 const PRESETS: { slug: string; label: string; build: () => CompositeSectionDefData }[] = [
   {
     slug: "prs-symetrique",
@@ -387,12 +395,14 @@ export function CompositeSectionStudio({
               <Trans>Gabarits (1 clic)</Trans>
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {PRESETS.map((preset) => (
+              {PRESETS.map((preset) => {
+                const PresetIcon = PRESET_ICONS[preset.slug] ?? ProfileIpe;
+                return (
                 <button
                   key={preset.slug}
                   type="button"
                   data-testid={`composite-preset-${preset.slug}`}
-                  className={`rounded-sm border px-2 py-1 text-[12px] font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-1 text-[12px] font-medium transition-colors ${
                     def.name === preset.build().name
                       ? "border-accent bg-accent-tint text-accent"
                       : "border-hairline bg-panel text-ink-secondary hover:border-accent hover:text-accent"
@@ -403,9 +413,11 @@ export function CompositeSectionStudio({
                     setSelectedElement(0);
                   }}
                 >
+                  <PresetIcon size={14} />
                   {preset.label}
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
 

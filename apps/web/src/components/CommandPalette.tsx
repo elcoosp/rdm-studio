@@ -40,6 +40,7 @@ import { Kbd } from "@rdm-studio/ui/primitives";
 import { useProjectStore } from "@/state/projectStore";
 import { getStudioSteps, type StudioStep } from "@/router";
 import { useIsStudio, useSelectedIds } from "@/hooks/useStudioQuery";
+import { FemHolePlateIcon, SnowUndriftedIcon, TimeHistoryWaveIcon, SteppedBlockIcon } from "@rdm-studio/ui/icons";
 import { trackProductEvent } from "@/lib/productTelemetry";
 import { BRAND } from "@rdm-studio/ui/brand";
 
@@ -368,26 +369,26 @@ export function CommandPalette({
               />
               {/* M13.3: the 2D plane stress/strain & plate bending studio. */}
               <PaletteRow
-                icon={Grid2x2}
+                icon={FemHolePlateIcon}
                 label={t`Plaques & Élasticité 2D`}
                 onSelect={() => fire("rdm-open-fem2d-studio")}
               />
               {/* M14.1: the EN 1991 wind & snow climatic generator. */}
               <PaletteRow
-                icon={CloudSnow}
+                icon={SnowUndriftedIcon}
                 label={t`Générateur Vent & Neige (EN 1991)`}
                 onSelect={() => fire("rdm-open-climatic-loads")}
               />
               {/* M16.15: the time-history dynamics lens (chunked Newmark). */}
               <PaletteRow
-                icon={Activity}
+                icon={TimeHistoryWaveIcon}
                 label={t`Lentille temporelle — sollicitation dynamique`}
                 shortcut="⌥D"
                 onSelect={() => fire("rdm-open-dynamics")}
               />
               {/* M16.33: the EC2/EC7 footing studio. */}
               <PaletteRow
-                icon={Landmark}
+                icon={SteppedBlockIcon}
                 label={t`Studio semelles (EN 1997-1 / EC2)`}
                 shortcut="⌥F"
                 onSelect={() => fire("rdm-open-footing-studio")}

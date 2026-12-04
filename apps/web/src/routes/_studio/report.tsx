@@ -61,6 +61,7 @@ import { CopyButton, LoadingButton, SegmentedControl } from "@rdm-studio/ui/inte
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { CalcNotePdfIcon } from "@rdm-studio/ui/icons";
 import { trackProductEvent } from "@/lib/productTelemetry";
 // M20 — "Why?" trace explorer + BET-grade note de calcul studio.
 import { WhyDrawerHost, openWhyDrawer } from "@/components/trace/WhyDrawer";
@@ -471,7 +472,7 @@ function ReportPage() {
           {/* Documents sub-card */}
           <div className="border-b border-hairline py-3.5 first:pt-0 last:border-b-0 last:pb-0">
             <h3 className="flex items-center gap-1.5 text-[13px] font-semibold mb-2">
-              <FileText size={16} strokeWidth={1.5} className="text-accent" aria-hidden />
+              <CalcNotePdfIcon size={16} aria-hidden />
               <Trans>Documents</Trans>
             </h3>
             <LoadingButton

@@ -1,6 +1,6 @@
 // 44 Custom Engineering Icons + Workflow Icons + Brand Emblem
 // Ported verbatim from mockups/icons-sheet.html (32) and mockups/icons-sheet-v2.html (12)
-// 24x24 optical grid, 1.5px stroke, #0F172A ink + var(--color-accent) for accent paths
+// 24x24 optical grid, 1px stroke, #0F172A ink + var(--color-accent) for accent paths
 
 import type { SVGProps } from "react";
 
@@ -17,7 +17,7 @@ function Svg({ size = 22, className, children, ...props }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      strokeWidth={1}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -737,6 +737,570 @@ export function BrandEmblem({ size = 32, ...props }: IconProps) {
 }
 
 // ============================================================
+// V3 — MATERIALS, COMPOSITE SECTIONS & PARAMETRIC STRUCTURES
+// ============================================================
+
+export function MaterialSteelIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polygon points="6,8 14,5 19,7.5 19,16 11,19 6,16.5" />
+      <polyline points="6,8 11,10.5 19,7.5" stroke="var(--color-accent)" />
+      <line x1="11" y1="10.5" x2="11" y2="19" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function MaterialStainlessIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="5" y="5" width="14" height="14" rx="1.5" />
+      <line x1="8" y1="16" x2="16" y2="8" stroke="var(--color-accent)" />
+      <line x1="8" y1="11.5" x2="11.5" y2="8" stroke="var(--color-accent)" />
+      <line x1="12.5" y1="16" x2="16" y2="12.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function MaterialAluminiumIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="4.5" y="6" width="15" height="12" rx="1" />
+      <circle cx="9" cy="12" r="2" stroke="var(--color-accent)" />
+      <circle cx="15" cy="12" r="2" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function AxialTensionOnly({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="8.5" y1="12" x2="15.5" y2="12" />
+      <line x1="4" y1="12" x2="8.5" y2="12" stroke="var(--color-accent)" />
+      <polyline points="6.25,9.75 4,12 6.25,14.25" stroke="var(--color-accent)" />
+      <line x1="15.5" y1="12" x2="20" y2="12" stroke="var(--color-accent)" />
+      <polyline points="17.75,9.75 20,12 17.75,14.25" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function AxialCompressionOnly({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="12" y1="7" x2="12" y2="17" />
+      <line x1="4" y1="12" x2="9.5" y2="12" stroke="var(--color-accent)" />
+      <polyline points="7.25,9.75 9.5,12 7.25,14.25" stroke="var(--color-accent)" />
+      <line x1="20" y1="12" x2="14.5" y2="12" stroke="var(--color-accent)" />
+      <polyline points="16.75,9.75 14.5,12 16.75,14.25" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function CompositeWeldedI({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="5" y="4.5" width="14" height="2.25" />
+      <rect x="5" y="17.25" width="14" height="2.25" />
+      <rect x="10.75" y="6.75" width="2.5" height="10.5" />
+      <circle cx="9.25" cy="8" r="0.8" fill="var(--color-accent)" stroke="var(--color-accent)" />
+      <circle cx="14.75" cy="8" r="0.8" fill="var(--color-accent)" stroke="var(--color-accent)" />
+      <circle cx="9.25" cy="16" r="0.8" fill="var(--color-accent)" stroke="var(--color-accent)" />
+      <circle cx="14.75" cy="16" r="0.8" fill="var(--color-accent)" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function CompositeBoxGirder({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="5" y="5" width="14" height="14" rx="0.75" />
+      <rect x="7.75" y="7.75" width="8.5" height="8.5" stroke="var(--color-accent)" />
+      <line x1="5" y1="7.75" x2="19" y2="7.75" />
+      <line x1="5" y1="16.25" x2="19" y2="16.25" />
+    </Svg>
+  );
+}
+
+export function CompositeDoubleChannel({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <path d="M4.5 5h5.5v2.25H7v9.5h3V19H4.5V5Z" />
+      <path d="M19.5 5H14v2.25h3v9.5h-3V19h5.5V5Z" />
+      <line x1="12" y1="6" x2="12" y2="18" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function CompositePlatedBeam({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <path d="M6.5 4.5h11v2.25h-4.25v8.5H17.5v2.25h-11v-2.25h4.25v-8.5H6.5V4.5Z" />
+      <rect x="4.5" y="18.25" width="15" height="1.75" stroke="var(--color-accent)" fill="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function CompositeCraneGirder({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <path d="M6 8.5h12v2h-4.75v7H18v2H6v-2h4.75v-7H6v-2Z" />
+      <path d="M5 5.5h14v2.25H5V5.5Z" />
+      <rect x="10.25" y="3.5" width="3.5" height="2" stroke="var(--color-accent)" fill="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function PrattTrussIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4" y1="7.5" x2="20" y2="7.5" />
+      <line x1="4" y1="16.5" x2="20" y2="16.5" />
+      <line x1="4" y1="7.5" x2="4" y2="16.5" />
+      <line x1="9.3" y1="7.5" x2="9.3" y2="16.5" />
+      <line x1="14.7" y1="7.5" x2="14.7" y2="16.5" />
+      <line x1="20" y1="7.5" x2="20" y2="16.5" />
+      <line x1="4" y1="7.5" x2="9.3" y2="16.5" stroke="var(--color-accent)" />
+      <line x1="9.3" y1="7.5" x2="14.7" y2="16.5" stroke="var(--color-accent)" />
+      <line x1="20" y1="7.5" x2="14.7" y2="16.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function HoweTrussIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4" y1="7.5" x2="20" y2="7.5" />
+      <line x1="4" y1="16.5" x2="20" y2="16.5" />
+      <line x1="4" y1="7.5" x2="4" y2="16.5" />
+      <line x1="9.3" y1="7.5" x2="9.3" y2="16.5" />
+      <line x1="14.7" y1="7.5" x2="14.7" y2="16.5" />
+      <line x1="20" y1="7.5" x2="20" y2="16.5" />
+      <line x1="4" y1="16.5" x2="9.3" y2="7.5" stroke="var(--color-accent)" />
+      <line x1="9.3" y1="16.5" x2="14.7" y2="7.5" stroke="var(--color-accent)" />
+      <line x1="20" y1="16.5" x2="14.7" y2="7.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function PolonceauTrussIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polyline points="4,15.5 12,6.5 20,15.5" />
+      <polyline points="4,15.5 12,12.5 20,15.5" stroke="var(--color-accent)" />
+      <line x1="8" y1="11" x2="9.5" y2="13.5" stroke="var(--color-accent)" />
+      <line x1="16" y1="11" x2="14.5" y2="13.5" stroke="var(--color-accent)" />
+      <line x1="12" y1="6.5" x2="12" y2="12.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function LatticeTowerIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polyline points="6.5,19.5 9.5,4.5 14.5,4.5 17.5,19.5" />
+      <line x1="8.5" y1="9.5" x2="15.5" y2="9.5" />
+      <line x1="7.5" y1="14.5" x2="16.5" y2="14.5" />
+      <line x1="8.5" y1="9.5" x2="16.5" y2="14.5" stroke="var(--color-accent)" />
+      <line x1="15.5" y1="9.5" x2="7.5" y2="14.5" stroke="var(--color-accent)" />
+      <line x1="4.5" y1="19.5" x2="19.5" y2="19.5" />
+    </Svg>
+  );
+}
+
+export function MonopitchPortalIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polyline points="5.5,18.5 5.5,9.5 18.5,5.5 18.5,18.5" stroke="var(--color-accent)" />
+      <circle cx="5.5" cy="9.5" r="1.25" fill="currentColor" />
+      <circle cx="18.5" cy="5.5" r="1.25" fill="currentColor" />
+      <line x1="3.5" y1="18.5" x2="7.5" y2="18.5" />
+      <line x1="16.5" y1="18.5" x2="20.5" y2="18.5" />
+    </Svg>
+  );
+}
+
+export function BracingXIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="5" y="5" width="14" height="14" rx="0.5" />
+      <line x1="5" y1="5" x2="19" y2="19" stroke="var(--color-accent)" />
+      <line x1="19" y1="5" x2="5" y2="19" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function BracingKIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="5" y="5" width="14" height="14" rx="0.5" />
+      <polyline points="5,5 12,12 5,19" stroke="var(--color-accent)" />
+      <line x1="12" y1="12" x2="19" y2="12" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function ExecutionClassIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="5.5" y="5" width="13" height="14" rx="1" />
+      <polyline points="8.75,12.25 11,14.5 15.5,9.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function CorrosivityClassIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <path d="M12 4.5L18.5 7v5c0 4-2.75 6.75-6.5 7.75C8.25 18.75 5.5 16 5.5 12V7L12 4.5Z" />
+      <path d="M12 9c1.5 2 2.25 3 2.25 4a2.25 2.25 0 1 1-4.5 0c0-1 .75-2 2.25-4Z" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function TerrainSeaIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <path d="M4 15.5c2-1.5 4-1.5 6 0s4 1.5 6 0 3-1 4-0.5" stroke="var(--color-accent)" />
+      <path d="M4 18.5c2-1.5 4-1.5 6 0s4 1.5 6 0 3-1 4-0.5" />
+      <line x1="5" y1="8.5" x2="16" y2="8.5" stroke="var(--color-accent)" />
+      <polyline points="13.75,6.25 16,8.5 13.75,10.75" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function TerrainOpenIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4" y1="17.5" x2="20" y2="17.5" />
+      <circle cx="15.5" cy="11.5" r="2.75" stroke="var(--color-accent)" />
+      <line x1="15.5" y1="14.25" x2="15.5" y2="17.5" />
+      <line x1="5" y1="9.5" x2="10.5" y2="9.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function TerrainSuburbanIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="3.5" y1="18.5" x2="20.5" y2="18.5" />
+      <polyline points="5,18.5 5,13 8.5,10.5 12,13 12,18.5" />
+      <polyline points="13.5,18.5 13.5,11.5 16.5,9.5 19.5,11.5 19.5,18.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function TerrainUrbanIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="3.5" y1="19" x2="20.5" y2="19" />
+      <rect x="5" y="9" width="4.5" height="10" />
+      <rect x="10.5" y="5" width="4.5" height="14" stroke="var(--color-accent)" />
+      <rect x="16" y="11.5" width="3.5" height="7.5" />
+    </Svg>
+  );
+}
+
+export function SnowUndriftedIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polyline points="4.5,16.5 12,10.5 19.5,16.5" />
+      <polyline points="4.5,13 12,7 19.5,13" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function SnowDriftedIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polyline points="4.5,16.5 12,10.5 19.5,16.5" />
+      <polyline points="4.5,14.5 12,9 19.5,11" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function ActionFireIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4.5" y1="6" x2="19.5" y2="6" />
+      <path d="M12 9c2.5 2.5 3.75 4.25 3.75 6.25a3.75 3.75 0 1 1-7.5 0c0-1.25.6-2.5 1.75-3.75.2 1.1.9 1.6 1.5 1.6-.25-1.4.1-2.8.5-4.1Z" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function SoilProfileIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="5" y="5" width="14" height="14" rx="1" />
+      <line x1="5" y1="9.5" x2="19" y2="9.5" stroke="var(--color-accent)" />
+      <line x1="5" y1="14" x2="19" y2="14" strokeDasharray="2 2" />
+    </Svg>
+  );
+}
+
+export function SeismicSpectrumIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polyline points="5,5 5,19 19.5,19" />
+      <path d="M5 15.5L8.5 8.5H12.5C14.5 13.5 16.5 16 19.5 17" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function TimeHistoryWaveIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4" y1="12" x2="20" y2="12" stroke="#64748B" strokeDasharray="2 2" />
+      <polyline points="4,12 6.5,12 8,8.5 9.5,16.5 11.25,5.5 13,18.5 14.75,8 16.25,14.5 17.75,11 20,12" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function FemHolePlateIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="4.5" y="6" width="15" height="12" rx="1" />
+      <circle cx="12" cy="12" r="3" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function VonMisesStressIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4.5" y1="12" x2="19.5" y2="12" stroke="#64748B" strokeDasharray="2 2" />
+      <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="#64748B" strokeDasharray="2 2" />
+      <ellipse cx="12" cy="12" rx="4.25" ry="7.25" transform="rotate(35 12 12)" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function StripFootingIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="9.5" y="5" width="5" height="9" />
+      <rect x="4.5" y="14" width="15" height="3.5" stroke="var(--color-accent)" />
+      <line x1="3.5" y1="19.5" x2="20.5" y2="19.5" strokeDasharray="2 2" />
+    </Svg>
+  );
+}
+
+export function SteppedBlockIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="10" y="4.5" width="4" height="5.5" />
+      <rect x="7.5" y="10" width="9" height="4" />
+      <rect x="4.5" y="14" width="15" height="4" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function PileFoundationIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="4.5" y="5.5" width="15" height="3.5" />
+      <rect x="7" y="9" width="2.5" height="10" stroke="var(--color-accent)" />
+      <rect x="14.5" y="9" width="2.5" height="10" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function WinklerSpringIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4.5" y1="6.5" x2="19.5" y2="6.5" />
+      <polyline points="7.5,6.5 6.25,9 8.75,11.5 6.25,14 7.5,16.5" stroke="var(--color-accent)" />
+      <polyline points="12,6.5 10.75,9 13.25,11.5 10.75,14 12,16.5" stroke="var(--color-accent)" />
+      <polyline points="16.5,6.5 15.25,9 17.75,11.5 15.25,14 16.5,16.5" stroke="var(--color-accent)" />
+      <line x1="4.5" y1="18.5" x2="19.5" y2="18.5" />
+    </Svg>
+  );
+}
+
+export function NonlinearSpringIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polyline points="5,18 11,9.5 19,9.5" stroke="var(--color-accent)" />
+      <line x1="4.5" y1="18" x2="19.5" y2="18" />
+      <line x1="5" y1="5" x2="5" y2="19" />
+    </Svg>
+  );
+}
+
+export function PlasticHingeIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4.5" y1="12" x2="9" y2="12" />
+      <line x1="15" y1="12" x2="19.5" y2="12" />
+      <circle cx="12" cy="12" r="3" stroke="var(--color-accent)" />
+      <circle cx="12" cy="12" r="1" fill="var(--color-accent)" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function BucklingModeIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="12" y1="5" x2="12" y2="19" strokeDasharray="2 2" />
+      <path d="M12 5C15.5 9.5 15.5 14.5 12 19" stroke="var(--color-accent)" />
+      <line x1="12" y1="4.5" x2="12" y2="7.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function LateralBucklingIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="7" y="4.5" width="10" height="2" />
+      <rect x="7" y="17.5" width="10" height="2" />
+      <rect x="11" y="6.5" width="2" height="11" />
+      <path d="M15 6L18 9M18 9H15.5M18 9V6.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function ShearDiagramIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4.5" y1="7" x2="19.5" y2="7" />
+      <path d="M5.5 7V15.5C9.5 15.5 14.5 13 18.5 7" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function MomentDiagramIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4.5" y1="7" x2="19.5" y2="7" />
+      <path d="M5.5 7Q12 18.5 18.5 7" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function DimensionLinearIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="5.5" y1="7" x2="5.5" y2="17" />
+      <line x1="18.5" y1="7" x2="18.5" y2="17" />
+      <line x1="5.5" y1="12" x2="18.5" y2="12" stroke="var(--color-accent)" />
+      <polyline points="8,9.75 5.5,12 8,14.25" stroke="var(--color-accent)" />
+      <polyline points="16,9.75 18.5,12 16,14.25" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function CalcNotePdfIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <path d="M6 4.5H14.5L18 8V19.5H6V4.5Z" />
+      <line x1="8.5" y1="11" x2="15.5" y2="11" />
+      <line x1="8.5" y1="14.5" x2="13" y2="14.5" />
+      <polyline points="13.5,16 14.75,17.25 17,14.75" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function ShearLugIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="4.5" y="13.5" width="15" height="5" />
+      <rect x="5.5" y="9" width="13" height="2" />
+      <rect x="10.5" y="11" width="3" height="4.5" stroke="var(--color-accent)" fill="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function AnchorBoltIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4.5" y1="9.5" x2="19.5" y2="9.5" />
+      <rect x="9.5" y="6" width="5" height="2" />
+      <path d="M12 4.5v13.5h3.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function WeldFilletIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polyline points="6,5 6,18 19,18" />
+      <polygon points="6,11.5 6,18 12.5,18" stroke="var(--color-accent)" fill="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function BasePlateIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <rect x="9.5" y="4.5" width="5" height="10" />
+      <rect x="4.5" y="14.5" width="15" height="2.25" stroke="var(--color-accent)" />
+      <line x1="7" y1="13" x2="7" y2="18.5" stroke="var(--color-accent)" />
+      <line x1="17" y1="13" x2="17" y2="18.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function GussetPlateIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="5" y1="5" x2="5" y2="19" />
+      <line x1="5" y1="19" x2="19" y2="19" />
+      <polygon points="5,10.5 5,19 13.5,19" stroke="var(--color-accent)" />
+      <line x1="9" y1="15" x2="18" y2="6" />
+    </Svg>
+  );
+}
+
+export function HaunchBeamIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <polyline points="5.5,19 5.5,6.5 19.5,6.5" />
+      <polygon points="5.5,9 13.5,9 5.5,14.5" stroke="var(--color-accent)" />
+      <line x1="5.5" y1="9" x2="19.5" y2="9" />
+    </Svg>
+  );
+}
+
+export function CraneWheelLoadIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4" y1="16.5" x2="20" y2="16.5" />
+      <circle cx="12" cy="12.5" r="3.5" />
+      <line x1="12" y1="4.5" x2="12" y2="9" stroke="var(--color-accent)" />
+      <polyline points="9.75,7 12,9.25 14.25,7" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function Eigenmode2Icon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4" y1="12" x2="20" y2="12" stroke="#64748B" strokeDasharray="2 2" />
+      <path d="M4 12Q8 5.5 12 12T20 12" stroke="var(--color-accent)" />
+      <circle cx="12" cy="12" r="1.25" fill="currentColor" />
+    </Svg>
+  );
+}
+
+export function ContactGapIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <line x1="4.5" y1="9.5" x2="19.5" y2="9.5" />
+      <line x1="4.5" y1="14.5" x2="19.5" y2="14.5" />
+      <polyline points="9.75,6.5 12,8.75 14.25,6.5" stroke="var(--color-accent)" />
+      <polyline points="9.75,17.5 12,15.25 14.25,17.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+export function EurocodeCheckIcon({ size = 22, ...props }: IconProps) {
+  return (
+    <Svg size={size} {...props}>
+      <circle cx="12" cy="12" r="7.5" />
+      <polyline points="8.75,12.25 11,14.5 15.5,9.5" stroke="var(--color-accent)" />
+    </Svg>
+  );
+}
+
+// ============================================================
 // ICON REGISTRY (for dynamic access)
 // ============================================================
 
@@ -801,6 +1365,60 @@ export const engineeringIcons = {
   IconLoad,
   IconResults,
   IconReport,
+  // V3
+  MaterialSteelIcon,
+  MaterialStainlessIcon,
+  MaterialAluminiumIcon,
+  AxialTensionOnly,
+  AxialCompressionOnly,
+  CompositeWeldedI,
+  CompositeBoxGirder,
+  CompositeDoubleChannel,
+  CompositePlatedBeam,
+  CompositeCraneGirder,
+  PrattTrussIcon,
+  HoweTrussIcon,
+  PolonceauTrussIcon,
+  LatticeTowerIcon,
+  MonopitchPortalIcon,
+  BracingXIcon,
+  BracingKIcon,
+  ExecutionClassIcon,
+  CorrosivityClassIcon,
+  TerrainSeaIcon,
+  TerrainOpenIcon,
+  TerrainSuburbanIcon,
+  TerrainUrbanIcon,
+  SnowUndriftedIcon,
+  SnowDriftedIcon,
+  ActionFireIcon,
+  SoilProfileIcon,
+  SeismicSpectrumIcon,
+  TimeHistoryWaveIcon,
+  FemHolePlateIcon,
+  VonMisesStressIcon,
+  StripFootingIcon,
+  SteppedBlockIcon,
+  PileFoundationIcon,
+  WinklerSpringIcon,
+  NonlinearSpringIcon,
+  PlasticHingeIcon,
+  BucklingModeIcon,
+  LateralBucklingIcon,
+  ShearDiagramIcon,
+  MomentDiagramIcon,
+  DimensionLinearIcon,
+  CalcNotePdfIcon,
+  ShearLugIcon,
+  AnchorBoltIcon,
+  WeldFilletIcon,
+  BasePlateIcon,
+  GussetPlateIcon,
+  HaunchBeamIcon,
+  CraneWheelLoadIcon,
+  Eigenmode2Icon,
+  ContactGapIcon,
+  EurocodeCheckIcon,
   // Brand
   BrandEmblem,
 } as const;

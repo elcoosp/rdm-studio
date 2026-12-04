@@ -33,6 +33,12 @@ import {
   ThermalLoadIcon,
   TimberBeamIcon,
   MassWeightIcon,
+  SoilProfileIcon,
+  ActionFireIcon,
+  MaterialAluminiumIcon,
+  BucklingModeIcon,
+  SeismicSpectrumIcon,
+  MaterialSteelIcon,
 } from "@rdm-studio/ui/icons";
 import { trackProductEvent } from "@/lib/productTelemetry";
 import { useEntitlement, ProBadge, FeatureGate } from "@/entitlements";
@@ -174,9 +180,9 @@ export function AdvancedPanels(): ReactElement {
       <div className="mb-3 flex gap-1" role="tablist" aria-label={t`Analyses avancées`}>
         {(
           [
-            ["buckling", t`Flambement global λcr`],
-            ["seismic", t`Sismique EN 1998-1`],
-            ["materials", t`Multimatière / joints / feu`],
+            ["buckling", <span key="b" className="inline-flex items-center gap-1.5"><BucklingModeIcon size={14} />{t`Flambement global λcr`}</span>],
+            ["seismic", <span key="s" className="inline-flex items-center gap-1.5"><SeismicSpectrumIcon size={14} />{t`Sismique EN 1998-1`}</span>],
+            ["materials", <span key="m" className="inline-flex items-center gap-1.5"><MaterialSteelIcon size={14} />{t`Multimatière / joints / feu`}</span>],
           ] as const
         ).map(([key, label]) => (
           <Button
@@ -299,7 +305,7 @@ export function AdvancedPanels(): ReactElement {
                   <SelectContent>
                     {GROUND_TYPES.map((g) => (
                       <SelectItem key={g} value={g}>
-                        {g}
+                        <span className="inline-flex items-center gap-1.5"><SoilProfileIcon size={14} />{g}</span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -517,14 +523,14 @@ export function AdvancedPanels(): ReactElement {
               </SelectItem>
               <SelectItem value="ec3_fire">
                 <span className="flex items-center gap-1.5">
-                  <ThermalLoadIcon size={16} />
+                  <ActionFireIcon size={16} />
                   EC3-1-2 feu — θa,cr / R60
                   <ProBadge feature="fire_design_ec3" />
                 </span>
               </SelectItem>
               <SelectItem value="ec9_aluminium">
                 <span className="flex items-center gap-1.5">
-                  <MassWeightIcon size={16} />
+                  <MaterialAluminiumIcon size={16} />
                   EC9 aluminium 6082-T6
                 </span>
               </SelectItem>

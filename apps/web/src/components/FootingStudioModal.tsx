@@ -1,3 +1,4 @@
+import { SteppedBlockIcon, StripFootingIcon } from "@rdm-studio/ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { Trans } from "@lingui/react/macro";
@@ -658,8 +659,8 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
                 value={kind}
                 onValueChange={(next) => setKind(next === "Strip" ? "Strip" : "Pad")}
                 options={[
-                  { value: "Pad", label: t`Isolée`, testId: "footing-kind-pad" },
-                  { value: "Strip", label: t`Filante`, testId: "footing-kind-strip" },
+                  { value: "Pad", label: <span className="inline-flex items-center gap-1.5"><SteppedBlockIcon size={14} />{t`Isolée`}</span>, testId: "footing-kind-pad" },
+                  { value: "Strip", label: <span className="inline-flex items-center gap-1.5"><StripFootingIcon size={14} />{t`Filante`}</span>, testId: "footing-kind-strip" },
                 ]}
               />
             </label>

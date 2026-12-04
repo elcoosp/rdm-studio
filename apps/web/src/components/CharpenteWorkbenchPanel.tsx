@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@rdm-studio/ui/primitives";
-import { SteelJointIcon } from "@rdm-studio/ui/icons";
+import { SteelJointIcon, ExecutionClassIcon, CorrosivityClassIcon } from "@rdm-studio/ui/icons";
 import type { ReactElement } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useProjectStore } from "@/state/projectStore";
@@ -269,7 +269,7 @@ export function CharpenteWorkbenchPanel(): ReactElement {
             <SelectContent>
               {EXC_CLASSES.map((c) => (
                 <SelectItem key={c} value={c}>
-                  {c}
+                  <span className="inline-flex items-center gap-1.5"><ExecutionClassIcon size={14} />{c}</span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -289,7 +289,7 @@ export function CharpenteWorkbenchPanel(): ReactElement {
             <SelectContent>
               {CORROSIVITY_CLASSES.map((c) => (
                 <SelectItem key={c} value={c}>
-                  {c}
+                  <span className="inline-flex items-center gap-1.5"><CorrosivityClassIcon size={14} />{c}</span>
                 </SelectItem>
               ))}
             </SelectContent>

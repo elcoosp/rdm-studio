@@ -166,12 +166,14 @@ pub fn gusset_check(
     plate_thickness: f64,
     bolt_diameter: f64,
     fy: f64,
+    fu: f64,
     whitmore_plate_length: f64,
 ) -> Result<GussetReport, Ec3Error> {
     if n_bolt_rows == 0
         || pitch <= 0.0
         || plate_thickness <= 0.0
         || fy <= 0.0
+        || fu <= 0.0
         || whitmore_plate_length <= 0.0
     {
         return Err(Ec3Error::CheckUnavailable(
@@ -188,7 +190,7 @@ pub fn gusset_check(
     let hole = bolt_diameter + 0.002; // 2 mm clearance, EN 1993-1-8 §3.6
     let a_nt = (whitmore - hole).max(0.0) * plate_thickness;
     let a_nv = 2.0 * (spread - 0.5 * hole).max(0.0) * plate_thickness;
-    let v_eff = fy * a_nt / GAMMA_M2 + fy / 3.0f64.sqrt() * a_nv / GAMMA_M2;
+    let v_eff = fu * a_nt / GAMMA_M2 + fy / 3.0f64.sqrt() * a_nv / GAMMA_M2;
     Ok(GussetReport {
         whitmore_width: whitmore,
         whitmore_rd,
@@ -242,8 +244,8 @@ mod tests {
     /// 3-row gusset, pitch 70 mm, w = 40 mm, 10 mm plate, M16 bolts.
     #[test]
     fn gusset_hand_calculation() {
-        let report =
-            gusset_check(180e3, 3, 0.070, 0.040, 0.010, 0.016, 235e6, 0.200).expect("gusset");
+        let report = gusset_check(180e3, 3, 0.070, 0.040, 0.010, 0.016, 235e6, 360e6, 0.200)
+            .expect("gusset");
         // bw = 2*70 + 2*40*tan30 = 140 + 46.19 = 186.19 mm (< plate 200).
         let expected_w = 2.0 * 0.070 + 2.0 * 0.040 * (30f64).to_radians().tan();
         assert_relative_eq!(report.whitmore_width, expected_w, epsilon = 1e-12);
@@ -252,7 +254,7 @@ mod tests {
         let anv = 2.0 * (0.140 - 0.009) * 0.010;
         assert_relative_eq!(report.a_nt, ant, epsilon = 1e-12);
         assert_relative_eq!(report.a_nv, anv, epsilon = 1e-12);
-        let v_eff = 235e6 * ant / 1.25 + 235e6 / 3f64.sqrt() * anv / 1.25;
+        let v_eff = 360e6 * ant / 1.25 + 235e6 / 3f64.sqrt() * anv / 1.25;
         assert_relative_eq!(report.v_eff_rd, v_eff, max_relative = 2e-6);
         assert!(report.utilization_block_tear < 1.0);
         assert!(report.utilization_whitmore < 1.0);

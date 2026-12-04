@@ -11,6 +11,8 @@ use crate::interaction::CalcTraceNode;
 // bare inline literal. ===
 
 /// Empirical coefficient / benchmark parameter (value `0.002`).
+const EC2_K_200_MM: f64 = 200.0;
+const R2_1000_0: f64 = 1_000.0;
 const R2_0_002: f64 = 0.002;
 /// Empirical coefficient / benchmark parameter (value `0.004`).
 const R2_0_004: f64 = 0.004;
@@ -264,7 +266,7 @@ pub fn ec2_shear(
     fywd: f64,
 ) -> Vec<CalcTraceNode> {
     let fck = concrete_fck(class);
-    let k = (1.0 + (effective_depth_d / 1.0_f64).sqrt().min(2.0)).min(2.0);
+    let k = (1.0 + (EC2_K_200_MM / (effective_depth_d * R2_1000_0).max(R2_1E_9)).sqrt()).min(2.0);
     let rho = as_tension_m2 / (width_bw * effective_depth_d).max(R2_1E_9);
     // EN 1992-1-1:2004 §6.2.2 expr (6.4): ρ_l = A_sl/(b_w·d) ≤ 0.02
     // (upper bound only). The prior `.clamp(0.02, 1.0)` treated 0.02 as a
@@ -476,9 +478,10 @@ impl BoltGrade {
     #[must_use]
     pub fn alpha_v(self, threads_in_plane: bool) -> f64 {
         match self {
-            Self::Grade46 | Self::Grade56 | Self::Grade68 => R2_0_6,
-            _ if threads_in_plane => 0.5,
-            _ => R2_0_6,
+            Self::Grade68 | Self::Grade109 if threads_in_plane => 0.5,
+            Self::Grade46 | Self::Grade56 | Self::Grade88 | Self::Grade68 | Self::Grade109 => {
+                R2_0_6
+            }
         }
     }
 
@@ -591,7 +594,7 @@ pub fn ec3_bolt_shear_resistance(grade: BoltGrade, size: BoltSize, threads_in_pl
 /// (non-countersunk head).
 #[must_use]
 pub fn ec3_bolt_tension_resistance(grade: BoltGrade, size: BoltSize, countersunk: bool) -> f64 {
-    let k2 = if countersunk { 0.5 } else { R2_0_63 };
+    let k2 = if countersunk { R2_0_63 } else { R2_0_9 };
     k2 * grade.fub() * size.tensile_area() / GAMMA_M2
 }
 
@@ -943,7 +946,7 @@ pub fn ec3_connection_check(input: &ConnectionInput) -> ConnectionResult {
         "EN 1993-1-8 Table 3.4 (§3.6.1)",
         "Tension des boulons",
         "F_{t,Ed} / F_{t,Rd} \\le 1.0",
-        format!("F_{{t,Ed}} = {ft_ed:.1} N / F_{{t,Rd}} = {ft_rd:.1} N (k2 = 0,63)"),
+        format!("F_{{t,Ed}} = {ft_ed:.1} N / F_{{t,Rd}} = {ft_rd:.1} N (k2 = 0,90)"),
         ft_util,
         1.0,
         "—",
@@ -1234,6 +1237,13 @@ mod tests {
         let rho_low = 1.5e-3 / (0.25 * 0.45);
         let ratio = low[0].limit / capped[0].limit;
         assert_abs_diff_eq!(ratio, (rho_low / R2_0_02).cbrt(), epsilon = 2e-3);
+    }
+
+    #[test]
+    fn ec2_shear_size_factor_k_uses_d_in_mm() {
+        let shallow = ec2_shear(50e3, 0.25, 0.20, ConcreteClass::C30, 1.0e-3, 0.0, 500e6);
+        let deep = ec2_shear(50e3, 0.25, 0.80, ConcreteClass::C30, 4.0e-3, 0.0, 500e6);
+        assert_abs_diff_eq!(deep[0].limit / shallow[0].limit, 3.0, epsilon = 1e-9);
     }
 
     #[test]

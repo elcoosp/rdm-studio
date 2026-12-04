@@ -29,7 +29,7 @@ expression: value
     "children": [],
     "clause": "EN 1992-1-1 §6.2.2 (6.2.a)",
     "formula_latex": "V_{Rd,c} = 0.12\\,k\\,(100\\rho_l f_{ck})^{1/3} b_w d",
-    "limit": 6.738860197,
+    "limit": 6.72210712,
     "passed": false,
     "substituted": "k = 1.67 · ρl = 0.009 · fck = 30000000 Pa",
     "title": "Résistance sans armature d'effort tranchant",

@@ -1405,3 +1405,15 @@ launched in background (`/tmp/web-verify.log`) — `tsc` needs the
 `_marketing/index.tsx` grade interpolation (de/es/pt_BR) per AGENTS.md §6
 before the next release; then resume the roadmap milestone following M23.
 
+---
+
+### Eurocode Normative Audit Fixes (MATH-117, MATH-118, MATH-120, MATH-121)
+
+**Verified green:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`, `cargo nextest run --workspace --all-features --no-fail-fast` (**1011 passed, 0 failed**), `rdm-lint-physics` (`verified=105 unverified=0 violations=821`, `r5-panic=0`, `r9-web=0`), `node scripts/lint-budget.mjs`, and `pnpm run brand:check` (`0 drift violations`).
+
+**Fixes applied:**
+- **MATH-117 (`crates/rdm-eurocode/src/multi_material.rs`):** `BoltGrade::alpha_v` EN 1993-1-8:2005 Table 3.4 — `0.6` for classes `4.6`, `5.6`, and `8.8` (even with shear plane in threads); `0.5` for `6.8` and `10.9` with threads in shear plane.
+- **MATH-118 (`crates/rdm-eurocode/src/multi_material.rs`):** `ec3_bolt_tension_resistance` EN 1993-1-8:2005 Table 3.4 — `k2 = 0.9` for standard non-countersunk bolts and `k2 = 0.63` for countersunk bolts (`countersunk == true`).
+- **MATH-120 (`crates/rdm-eurocode/src/multi_material.rs`):** `ec2_shear` EN 1992-1-1:2004 §6.2.2(1) expr. (6.2.a) — `k = min(1 + sqrt(200 / d_mm), 2.0)` using `d` in millimetres (`effective_depth_d * 1000.0`).
+- **MATH-121 (`crates/rdm-eurocode/src/splices_gussets.rs`):** `gusset_check` EN 1993-1-8:2005 §3.10.2 expr. (3.9) — concentric block tearing resistance `V_eff,1,Rd = fu * A_nt / gamma_M2 + (fy / sqrt(3)) * A_nv / gamma_M2` using ultimate strength `fu` on the net tension area `A_nt`.
+- **Tests & Goldens:** Updated unit/integration assertions in `connections_ec3_8.rs`, `multi_material.rs`, `splices_gussets.rs`, and regenerated `golden__connection_check.snap` + `golden__multi_material_ec2.snap`.

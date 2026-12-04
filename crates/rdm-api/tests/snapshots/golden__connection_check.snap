@@ -7,8 +7,8 @@ expression: value
   "e1": 0.05,
   "e2": 0.04,
   "fb_rd": 0.0,
-  "ft_rd": 98784.0,
-  "fv_rd": 78400.0,
+  "ft_rd": 141120.0,
+  "fv_rd": 94080.0,
   "fw_rd": 289444.935,
   "governing": "Pression diamétrale",
   "grade": "8.8",
@@ -29,10 +29,10 @@ expression: value
       "formula_latex": "F_{v,Ed} / F_{v,Rd} \\le 1.0",
       "limit": 1.0,
       "passed": true,
-      "substituted": "n = 6 · F_{v,Ed} = 120000.0 N / F_{v,Rd} = 78400.0 N",
+      "substituted": "n = 6 · F_{v,Ed} = 120000.0 N / F_{v,Rd} = 94080.0 N",
       "title": "Cisaillement des boulons",
       "unit": "—",
-      "value": 0.2551020408
+      "value": 0.212585034
     },
     {
       "children": [],
@@ -51,7 +51,7 @@ expression: value
       "formula_latex": "F_{t,Ed} / F_{t,Rd} \\le 1.0",
       "limit": 1.0,
       "passed": true,
-      "substituted": "F_{t,Ed} = 0.0 N / F_{t,Rd} = 98784.0 N (k2 = 0,63)",
+      "substituted": "F_{t,Ed} = 0.0 N / F_{t,Rd} = 141120.0 N (k2 = 0,90)",
       "title": "Tension des boulons",
       "unit": "—",
       "value": 0.0
@@ -62,10 +62,10 @@ expression: value
       "formula_latex": "\\frac{F_{v,Ed}}{F_{v,Rd}} + \\frac{F_{t,Ed}}{1.4 F_{t,Rd}} \\le 1.0",
       "limit": 1.0,
       "passed": true,
-      "substituted": "0.255 + 0.000 = 0.255",
+      "substituted": "0.213 + 0.000 = 0.213",
       "title": "Interaction cisaillement + tension",
       "unit": "—",
-      "value": 0.2551020408
+      "value": 0.212585034
     },
     {
       "children": [],

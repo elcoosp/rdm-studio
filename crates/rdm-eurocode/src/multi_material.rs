@@ -274,8 +274,14 @@ pub fn ec2_shear(
     // upper bound to 1.0 instead of 0.02.
     let rho_c = rho.clamp(0.0, R2_0_02);
     let crdc = R2_0_12;
-    let vrdc =
-        crdc * k * (R2_100_0 * rho_c * fck).powf(1.0 / R2_3_0) * width_bw * effective_depth_d;
+    // EN 1992-1-1 (6.2a) is calibrated in MPa and mm (result in N):
+    // convert fck Pa->MPa and bw*d m^2->mm^2 before applying the 0.12 coefficient.
+    let fck_mpa = fck / (R2_1000_0 * R2_1000_0);
+    let vrdc = crdc
+        * k
+        * (R2_100_0 * rho_c * fck_mpa).powf(1.0 / R2_3_0)
+        * (width_bw * R2_1000_0)
+        * (effective_depth_d * R2_1000_0);
     let z = R2_0_9 * effective_depth_d;
     let vrds = asw_per_s * z * fywd;
     vec![
@@ -463,13 +469,14 @@ impl BoltGrade {
         }
     }
 
-    /// Yield strength `f_yb` (Pa) — Table 3.1 (`0.6·fub` for 4.6/5.6/6.8,
-    /// `0.9·fub` for 8.8/10.9).
+    /// Yield strength `f_yb` (Pa) — Table 3.1 (`fyb = fub × second-digit/10`:
+    /// 240/300/480/640/900 MPa for 4.6/5.6/6.8/8.8/10.9).
     #[must_use]
     pub fn fyb(self) -> f64 {
         match self {
-            Self::Grade46 | Self::Grade56 | Self::Grade68 => R2_0_6 * self.fub(),
-            Self::Grade88 | Self::Grade109 => R2_0_9 * self.fub(),
+            Self::Grade46 | Self::Grade56 => R2_0_6 * self.fub(),
+            Self::Grade68 | Self::Grade88 => R2_0_80 * self.fub(),
+            Self::Grade109 => R2_0_9 * self.fub(),
         }
     }
 
@@ -623,14 +630,13 @@ pub fn ec3_bolt_bearing_resistance(
     } else {
         e1 / (R2_3_0 * d0)
     };
-    let alpha_b = alpha_d.min(grade.bearing_fu_over_fub(plate_fu));
-    // Table 3.4 k1 — inner bolts keep the SCI P398 floor of 1.5; the edge
-    // row is clamped non-negative so degenerate e2 never returns a
-    // negative resistance.
+    // EN 1993-1-8 Table 3.4: alpha_b = min(alpha_d, f_ub/f_u, 1.0).
+    let alpha_b = alpha_d.min(grade.fub() / plate_fu).min(1.0);
+    // EN 1993-1-8 Table 3.4: k1 uses e2/d0 and p2/d0 (NOT 3*d0); no 1.5 floor.
     let k1 = if inner {
-        (R2_1_4 * p2 / (R2_3_0 * d0) - R2_1_7).clamp(R2_1_5, R2_2_5)
+        (R2_1_4 * p2 / d0 - R2_1_7).clamp(0.0, R2_2_5)
     } else {
-        (R2_2_8 * e2 / (R2_3_0 * d0) - R2_1_7).clamp(0.0, R2_2_5)
+        (R2_2_8 * e2 / d0 - R2_1_7).clamp(0.0, R2_2_5)
     };
     k1 * alpha_b.max(0.0) * plate_fu * d * plate_t / GAMMA_M2
 }
@@ -1064,7 +1070,10 @@ pub fn ec3_connection_check(input: &ConnectionInput) -> ConnectionResult {
 #[must_use]
 pub fn ec3_fire_critical_temperature(utilization_mu0: f64) -> f64 {
     let mu0 = utilization_mu0.clamp(R2_0_02, 1.0);
-    (R2_39_19 * (1.0 / (R2_0_9674 * mu0.powf(R2_3_833))).ln() + R2_482_0).clamp(R2_20_0, R2_1150_0)
+    // EN 1993-1-2 (4.22): the "- 1" inside the logarithm is mandatory
+    // (matches the verified fire.rs::critical_temperature).
+    (R2_39_19 * (1.0 / (R2_0_9674 * mu0.powf(R2_3_833)) - 1.0).ln() + R2_482_0)
+        .clamp(R2_20_0, R2_1150_0)
 }
 
 /// `R30 / R60 / R90` fire check: the section stays below the critical
@@ -1302,5 +1311,31 @@ mod tests {
         assert!(ok[0].passed);
         let fail = ec9_aluminium_check(500e3, 1.0e-3, AluminiumAlloy::Alloy6082T6, 0.7);
         assert!(!fail[0].passed);
+    }
+
+    #[test]
+    fn ec2_shear_vrdc_matches_en1992_6_2a_in_newtons() {
+        let nodes = ec2_shear(120e3, 0.25, 0.45, ConcreteClass::C30, 1.5e-3, 1.0e-3, 500e6);
+        let rho = 1.5e-3 / (0.25 * 0.45);
+        let k = 1.0 + (200.0_f64 / 450.0).sqrt();
+        let expected = 0.12 * k * (100.0 * rho * 30.0_f64).cbrt() * 250.0 * 450.0;
+        assert_abs_diff_eq!(nodes[0].limit, expected, epsilon = expected * 1e-9);
+        assert_abs_diff_eq!(nodes[0].limit, 76_948.9, epsilon = 1.0);
+    }
+
+    #[test]
+    fn fire_critical_temperature_matches_en1993_1_2_eq_4_22() {
+        assert_abs_diff_eq!(ec3_fire_critical_temperature(0.6), 554.3, epsilon = 0.5);
+        assert_abs_diff_eq!(ec3_fire_critical_temperature(0.8), 496.1, epsilon = 0.5);
+        assert_abs_diff_eq!(ec3_fire_critical_temperature(1.0), 349.1, epsilon = 0.5);
+    }
+
+    #[test]
+    fn bolt_fyb_matches_en1993_1_8_table_3_1() {
+        assert_abs_diff_eq!(BoltGrade::Grade46.fyb(), 240e6, epsilon = 1.0);
+        assert_abs_diff_eq!(BoltGrade::Grade56.fyb(), 300e6, epsilon = 1.0);
+        assert_abs_diff_eq!(BoltGrade::Grade68.fyb(), 480e6, epsilon = 1.0);
+        assert_abs_diff_eq!(BoltGrade::Grade88.fyb(), 640e6, epsilon = 1.0);
+        assert_abs_diff_eq!(BoltGrade::Grade109.fyb(), 900e6, epsilon = 1.0);
     }
 }

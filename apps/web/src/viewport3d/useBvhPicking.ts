@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from "three-mesh-bvh";
+import { recordPickProbe } from "@/lib/flightRecorder";
 
 /**
  * BVH-accelerated raycasting (ARCHITECTURE.md section 5, `useBvhPicking.ts`;
@@ -32,6 +33,21 @@ export interface PickResult {
   beamId: number | null;
   /** Wall-clock selection cost of the LAST raycast (ms). */
   lastSelectionMs: number;
+}
+
+const MS_TO_US = 1000;
+
+/**
+ * M24 — mirrors one BVH raycast outcome into the flight recorder
+ * (`PickProbe` frame: hit flag, beam id, microsecond latency). Exposes
+ * missed clicks and thin hitboxes on the .rdmrec timeline.
+ */
+export function recordPickProbeFromResult(result: PickResult): void {
+  recordPickProbe({
+    hit: result.beamId !== null,
+    beamId: result.beamId,
+    latencyUs: Math.round(result.lastSelectionMs * MS_TO_US),
+  });
 }
 
 /**

@@ -22,6 +22,7 @@ pub mod dynamics;
 pub mod footings;
 pub mod handle_api;
 pub mod note_api;
+pub mod recorder_api;
 pub mod surface_api;
 pub mod vault_api;
 

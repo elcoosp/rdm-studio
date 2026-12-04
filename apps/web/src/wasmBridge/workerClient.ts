@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SurfaceData } from "@/state/projectStore";
+import { recordSolve, type SolveTelemetryInput } from "@/lib/flightRecorder";
 import type { WorkerRequest } from "./fea.worker";
 import { MockEngineTransport, WasmWorkerTransport, type EngineTransport } from "./engineTransport";
 import { type EndpointMap, parseEndpointResponse, type TypedEndpoint } from "./endpointMap";
@@ -529,6 +530,9 @@ export interface PatchOutcomeDto {
   dirty: string;
   /** Load id allocated by an `AddLoad` patch (`load_id == 0`). */
   allocated_load_id: number | null;
+  /** M24 — canonical model hash AFTER the mutation (the flight
+   * recorder's replay-assertion input, computed engine-side). */
+  post_hash: string;
 }
 
 /** M19.10 — the small per-edit summary (counts, model hash, next ids). */
@@ -633,7 +637,13 @@ export type EngineFn =
   | "note_visa_verify_bytes"
   | "note_verify_bytes"
   | "note_revision_diff"
-  | "note_g9_audit";
+  | "note_g9_audit"
+  // M24 — the `.rdmrec` flight recorder (encode / decode / determinism).
+  | "recorder_encode_rdmrec"
+  | "recorder_decode_rdmrec"
+  | "recorder_verify_determinism"
+  | "recorder_magic_bytes"
+  | "recorder_looks_like_rdmrec";
 
 // ---------------------------------------------------------------------------
 // M18.20/M18.23 — .rdmx encrypted project container (rdm-vault facade)
@@ -1165,7 +1175,14 @@ class FeaClient {
         | { type: "DYN_FAULT"; token: number; fault: SolveFault }
         | { type: "DYN_CANCELLED"; token: number }
         | { type: "NOTE_BYTES_RESULT"; command: string; bytes: Uint8Array }
-        | { type: "NOTE_COMMAND_FAULT"; command: string; fault: SolveFault };
+        | { type: "NOTE_COMMAND_FAULT"; command: string; fault: SolveFault }
+        | { type: "SOLVE_TELEMETRY"; telemetry: SolveTelemetryInput };
+      // M24: worker solver timing hooks land straight in the flight
+      // recorder (non-blocking — no queue slot, no result coupling).
+      if (data.type === "SOLVE_TELEMETRY") {
+        recordSolve(data.telemetry);
+        return;
+      }
       // v1.8.0: lane messages bypass the ordered queue (priority lanes).
       if (data.type === "ENGINE_RESULT") {
         // M18.06: engine replies route through the injected transport

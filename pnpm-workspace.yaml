@@ -14,6 +14,7 @@ minimumReleaseAgeExclude:
   - three-mesh-bvh@0.10.0
   - "@types/node@26.6.11"
   - lucide-react@1.81.0 || 1.87.0
+  - arktype@3.0.3
 
 overrides:
   # Oxide v0.18.0 is not on the npm registry: the TS packages resolve to the

@@ -1,3 +1,4 @@
+import { Span } from "@hyper-elements/react";
 import { EmailLayout } from "./_components/EmailLayout";
 import {
   EMAIL_TOKENS,
@@ -79,42 +80,38 @@ export function ProductDiscoveryEmail({
   return (
     <EmailLayout locale={locale} preheader={preheader} badge="ROADMAP · RETOUR BET">
       <EmailTitle>{subject}</EmailTitle>
-      <EmailBodyText marginBottom={10}>
+      <EmailBodyText>
         {i18n._({ id: "site.email.productDiscovery.greeting", message: "Bonjour," })}
       </EmailBodyText>
-      <EmailBodyText marginBottom={14}>
+      <EmailBodyText>
         {i18n._({
           id: "site.email.productDiscovery.intro",
           message: `Je suis l'un des fondateurs de ${BRAND.name}. On construit l'outil qu'on aurait voulu avoir quand on faisait des portiques, des poutres bois, des semelles — et qu'on perdait des heures sur des vérifications répétitives ou des exports pas propres.`,
         })}
       </EmailBodyText>
-      <EmailBodyText marginBottom={18}>
+      <EmailBodyText>
         {i18n._({
           id: "site.email.productDiscovery.questionLead",
           message: "Une seule question pour qu'on priorise bien :",
         })}{" "}
-        <strong style={{ color: EMAIL_TOKENS.inkPrimary }}>
+        <Span style={{ fontWeight: 600, color: EMAIL_TOKENS.inkPrimary }}>
           {i18n._({
             id: "site.email.productDiscovery.questionBold",
             message:
               "quel contrôle Eurocode ou quel workflow vous prend le plus de temps aujourd'hui ?",
           })}
-        </strong>
+        </Span>
       </EmailBodyText>
 
-      <EmailCalloutCard marginBottom={18}>
-        {topics.map((topic, index) => (
-          <EmailIconRow
-            key={topic.key}
-            icon={<EmailEngineeringIcon glyph={topic.glyph} />}
-            isLast={index === topics.length - 1}
-          >
+      <EmailCalloutCard>
+        {topics.map((topic) => (
+          <EmailIconRow key={topic.key} icon={<EmailEngineeringIcon glyph={topic.glyph} />}>
             {topic.label}
           </EmailIconRow>
         ))}
       </EmailCalloutCard>
 
-      <EmailBodyText marginBottom={14}>
+      <EmailBodyText>
         {i18n._({
           id: "site.email.productDiscovery.replyCall",
           message:
@@ -122,14 +119,14 @@ export function ProductDiscoveryEmail({
         })}
       </EmailBodyText>
 
-      <EmailBodyText strong marginBottom={4}>
+      <EmailBodyText strong>
         {i18n._({
           id: "site.email.productDiscovery.signature",
           message: "— L'équipe {brandName}",
           values: { brandName: BRAND.name },
         })}
       </EmailBodyText>
-      <EmailBodyText muted marginBottom={0}>
+      <EmailBodyText muted>
         {i18n._({
           id: "site.email.productDiscovery.replyToHint",
           message: "Réponse directe : {email}",

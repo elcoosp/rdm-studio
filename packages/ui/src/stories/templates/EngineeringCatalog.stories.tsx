@@ -7,12 +7,12 @@ export const CatalogBySector = {
   render: () => (
     <div className="flex w-[560px] flex-col gap-4 bg-panel p-6 rounded-lg border border-hairline">
       {SECTORS.map((sector) => (
-        <section key={sector.id}>
-          <h3 className="font-data text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">{sector.label}</h3>
+        <section key={sector}>
+          <h3 className="font-data text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">{sector}</h3>
           <ul className="flex flex-col gap-1 text-[12px] text-ink-secondary">
-            {getModelsBySector(sector.id).map((m) => (
-              <li key={m.id}>
-                <strong className="text-ink-primary">{m.name}</strong> — {m.id}
+            {getModelsBySector(sector).map((m) => (
+              <li key={m.slug}>
+                <strong className="text-ink-primary">{m.title}</strong> — {m.slug}
               </li>
             ))}
           </ul>

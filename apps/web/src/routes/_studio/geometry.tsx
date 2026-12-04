@@ -5,7 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { t } from "@lingui/core/macro";
-import { IconFrame, IconPlus, PortalFrameIcon,
+import {
+  IconFrame,
+  IconPlus,
+  PortalFrameIcon,
   MaterialStainlessIcon,
   MaterialAluminiumIcon,
   AxialTensionOnly,
@@ -1351,8 +1354,24 @@ function BeamPatchPanel({ beam }: { beam: BeamData }) {
           }}
           options={[
             { value: "Standard", label: <Trans>Standard</Trans> },
-            { value: "TensionOnly", label: <span className="inline-flex items-center gap-1.5"><AxialTensionOnly size={14} /><Trans>Tirant</Trans></span> },
-            { value: "CompressionOnly", label: <span className="inline-flex items-center gap-1.5"><AxialCompressionOnly size={14} /><Trans>Buton</Trans></span> },
+            {
+              value: "TensionOnly",
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <AxialTensionOnly size={14} />
+                  <Trans>Tirant</Trans>
+                </span>
+              ),
+            },
+            {
+              value: "CompressionOnly",
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <AxialCompressionOnly size={14} />
+                  <Trans>Buton</Trans>
+                </span>
+              ),
+            },
           ]}
         />
         <span className="text-xs font-medium text-ink-secondary">

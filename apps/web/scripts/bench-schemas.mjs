@@ -24,7 +24,7 @@ import * as v from "valibot";
 import * as pkg from "arktype";
 import * as P from "../src/schemas/project.schema";
 import * as S from "../src/schemas/searchParams.schema";
-import { GraphDtoSchema, G9ViolationSchema, TraceNodeSchema } from "../src/wasmBridge/wasmBoundary";
+import { GraphDtoSchema, G9ViolationSchema } from "../src/wasmBridge/wasmBoundary";
 import { HandleSummarySchema } from "../src/wasmBridge/endpointMap";
 import * as PL from "./bench-payloads.mjs";
 const BetaTelemetryBodyValibot = v.strictObject({
@@ -32,13 +32,22 @@ const BetaTelemetryBodyValibot = v.strictObject({
   app_version: v.string(),
   user_agent_short: v.string(),
   events: v.array(
-    v.strictObject({ ts: v.number(), kind: v.string(), props: v.optional(v.record(v.string(), v.unknown())) }),
+    v.strictObject({
+      ts: v.number(),
+      kind: v.string(),
+      props: v.optional(v.record(v.string(), v.unknown())),
+    }),
   ),
   rdmrec_base64: v.optional(v.string()),
   utm_source: v.optional(v.pipe(v.string(), v.maxLength(128))),
   utm_campaign: v.optional(v.pipe(v.string(), v.maxLength(128))),
   feedback: v.optional(
-    v.strictObject({ id: v.string(), category: v.string(), comment: v.string(), include_model: v.boolean() }),
+    v.strictObject({
+      id: v.string(),
+      category: v.string(),
+      comment: v.string(),
+      include_model: v.boolean(),
+    }),
   ),
 });
 
@@ -68,34 +77,132 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 
 const vp = (schema) => (input) => v.safeParse(schema, input);
 const projectCases = () => [
-  ["project/portal-frame valid", vp(P.ProjectFileSchema), (i) => ProjectFileArk(i), () => PL.smallPortalFrame()],
+  [
+    "project/portal-frame valid",
+    vp(P.ProjectFileSchema),
+    (i) => ProjectFileArk(i),
+    () => PL.smallPortalFrame(),
+  ],
   ["project/hall-200 valid", vp(P.ProjectFileSchema), (i) => ProjectFileArk(i), () => PL.hall200()],
-  ["envelope/hall-200 valid", vp(P.PersistedEnvelopeSchema), (i) => PersistedEnvelopeArk(i), () => PL.persistedEnvelope(PL.hall200())],
-  ["project/invalid (10 payloads)", vp(P.ProjectFileSchema), (i) => ProjectFileArk(i), () => PL.invalidProjects()],
-  ["envelope/invalid (3 payloads)", vp(P.PersistedEnvelopeSchema), (i) => PersistedEnvelopeArk(i), () => PL.invalidEnvelopes()],
+  [
+    "envelope/hall-200 valid",
+    vp(P.PersistedEnvelopeSchema),
+    (i) => PersistedEnvelopeArk(i),
+    () => PL.persistedEnvelope(PL.hall200()),
+  ],
+  [
+    "project/invalid (10 payloads)",
+    vp(P.ProjectFileSchema),
+    (i) => ProjectFileArk(i),
+    () => PL.invalidProjects(),
+  ],
+  [
+    "envelope/invalid (3 payloads)",
+    vp(P.PersistedEnvelopeSchema),
+    (i) => PersistedEnvelopeArk(i),
+    () => PL.invalidEnvelopes(),
+  ],
 ];
 const searchCases = () => [
-  ["search/base valid", vp(S.StudioBaseSearchSchema), (i) => arkSearchParse(StudioBaseSearchArk, i), () => PL.searchPayloads().baseValid],
-  ["search/base invalid→fallback", vp(S.StudioBaseSearchSchema), (i) => arkSearchParse(StudioBaseSearchArk, i), () => PL.searchPayloads().baseInvalid],
-  ["search/geometry-full valid", vp(S.GeometryFullSearchSchema), (i) => arkSearchParse(GeometryFullSearchArk, i), () => PL.searchPayloads().geometryValid],
-  ["search/geometry-full invalid", vp(S.GeometryFullSearchSchema), (i) => arkSearchParse(GeometryFullSearchArk, i), () => PL.searchPayloads().geometryInvalid],
-  ["search/loads-full valid", vp(S.LoadsFullSearchSchema), (i) => arkSearchParse(LoadsFullSearchArk, i), () => PL.searchPayloads().loadsValid],
-  ["search/loads-full invalid", vp(S.LoadsFullSearchSchema), (i) => arkSearchParse(LoadsFullSearchArk, i), () => PL.searchPayloads().loadsInvalid],
-  ["search/results-full valid", vp(S.ResultsFullSearchSchema), (i) => arkSearchParse(ResultsFullSearchArk, i), () => PL.searchPayloads().resultsValid],
-  ["search/results-full invalid", vp(S.ResultsFullSearchSchema), (i) => arkSearchParse(ResultsFullSearchArk, i), () => PL.searchPayloads().resultsInvalid],
+  [
+    "search/base valid",
+    vp(S.StudioBaseSearchSchema),
+    (i) => arkSearchParse(StudioBaseSearchArk, i),
+    () => PL.searchPayloads().baseValid,
+  ],
+  [
+    "search/base invalid→fallback",
+    vp(S.StudioBaseSearchSchema),
+    (i) => arkSearchParse(StudioBaseSearchArk, i),
+    () => PL.searchPayloads().baseInvalid,
+  ],
+  [
+    "search/geometry-full valid",
+    vp(S.GeometryFullSearchSchema),
+    (i) => arkSearchParse(GeometryFullSearchArk, i),
+    () => PL.searchPayloads().geometryValid,
+  ],
+  [
+    "search/geometry-full invalid",
+    vp(S.GeometryFullSearchSchema),
+    (i) => arkSearchParse(GeometryFullSearchArk, i),
+    () => PL.searchPayloads().geometryInvalid,
+  ],
+  [
+    "search/loads-full valid",
+    vp(S.LoadsFullSearchSchema),
+    (i) => arkSearchParse(LoadsFullSearchArk, i),
+    () => PL.searchPayloads().loadsValid,
+  ],
+  [
+    "search/loads-full invalid",
+    vp(S.LoadsFullSearchSchema),
+    (i) => arkSearchParse(LoadsFullSearchArk, i),
+    () => PL.searchPayloads().loadsInvalid,
+  ],
+  [
+    "search/results-full valid",
+    vp(S.ResultsFullSearchSchema),
+    (i) => arkSearchParse(ResultsFullSearchArk, i),
+    () => PL.searchPayloads().resultsValid,
+  ],
+  [
+    "search/results-full invalid",
+    vp(S.ResultsFullSearchSchema),
+    (i) => arkSearchParse(ResultsFullSearchArk, i),
+    () => PL.searchPayloads().resultsInvalid,
+  ],
 ];
 const dtoCases = () => [
-  ["dto/trace-graph (40 nodes)", vp(GraphDtoSchema), (i) => GraphDtoArk(i), () => PL.traceGraphDto()],
-  ["dto/g9-violations (25 rows)", vp(v.array(G9ViolationSchema)), (i) => G9ArrayArk(i), () => PL.g9Violations()],
-  ["dto/handle-summary", vp(HandleSummarySchema), (i) => HandleSummaryArk(i), () => ({
-    n_nodes: 130, n_beams: 200, n_surfaces: 4, n_loads: 200, n_supports: 30, n_hinges: 0,
-    next_node_id: 131, next_beam_id: 201, next_load_id: 201, model_hash: "deadbeef01",
-  })],
-  ["dto/invalid (5 payloads)", vp(v.array(G9ViolationSchema)), (i) => G9ArrayArk(i), () => PL.invalidDtos()],
+  [
+    "dto/trace-graph (40 nodes)",
+    vp(GraphDtoSchema),
+    (i) => GraphDtoArk(i),
+    () => PL.traceGraphDto(),
+  ],
+  [
+    "dto/g9-violations (25 rows)",
+    vp(v.array(G9ViolationSchema)),
+    (i) => G9ArrayArk(i),
+    () => PL.g9Violations(),
+  ],
+  [
+    "dto/handle-summary",
+    vp(HandleSummarySchema),
+    (i) => HandleSummaryArk(i),
+    () => ({
+      n_nodes: 130,
+      n_beams: 200,
+      n_surfaces: 4,
+      n_loads: 200,
+      n_supports: 30,
+      n_hinges: 0,
+      next_node_id: 131,
+      next_beam_id: 201,
+      next_load_id: 201,
+      model_hash: "deadbeef01",
+    }),
+  ],
+  [
+    "dto/invalid (5 payloads)",
+    vp(v.array(G9ViolationSchema)),
+    (i) => G9ArrayArk(i),
+    () => PL.invalidDtos(),
+  ],
 ];
 const telemetryCases = () => [
-  ["telemetry/valid (200 events)", vp(BetaTelemetryBodyValibot), (i) => BetaTelemetryBodyArk(i), () => PL.telemetryBody()],
-  ["telemetry/invalid (5 bodies)", vp(BetaTelemetryBodyValibot), (i) => BetaTelemetryBodyArk(i), () => PL.invalidTelemetryBodies()],
+  [
+    "telemetry/valid (200 events)",
+    vp(BetaTelemetryBodyValibot),
+    (i) => BetaTelemetryBodyArk(i),
+    () => PL.telemetryBody(),
+  ],
+  [
+    "telemetry/invalid (5 bodies)",
+    vp(BetaTelemetryBodyValibot),
+    (i) => BetaTelemetryBodyArk(i),
+    () => PL.invalidTelemetryBodies(),
+  ],
 ];
 
 const allCases = () => [...projectCases(), ...searchCases(), ...dtoCases(), ...telemetryCases()];
@@ -111,7 +218,9 @@ function valibotOut(result) {
 }
 function arkOut(out) {
   if (out instanceof pkg.ArkErrors) {
-    const first = [...out].slice(0, 3).map((e) => `${e.path?.join(".")} ${String(e.problem ?? e.message).slice(0, 160)}`);
+    const first = [...out]
+      .slice(0, 3)
+      .map((e) => `${e.path?.join(".")} ${String(e.problem ?? e.message).slice(0, 160)}`);
     return { REJECT: first };
   }
   return normalize(out);
@@ -128,9 +237,17 @@ function runEquivalence() {
       const aOut = arkOut(aParse(JSON.parse(JSON.stringify(payload))));
       const aIsReject = aOut && typeof aOut === "object" && "REJECT" in aOut;
       const vIsReject = vOut === "REJECT";
-      const same = vIsReject === aIsReject && (vIsReject || JSON.stringify(vOut) === JSON.stringify(aOut));
+      const same =
+        vIsReject === aIsReject && (vIsReject || JSON.stringify(vOut) === JSON.stringify(aOut));
       if (!same) {
-        mismatches.push({ label, payloadKeys: Object.keys(payload).join(","), arkReject: aIsReject ? aOut.REJECT : undefined, vReject: vIsReject, vOutLen: vIsReject ? 0 : JSON.stringify(vOut)?.length, aOutLen: aIsReject ? 0 : JSON.stringify(aOut)?.length });
+        mismatches.push({
+          label,
+          payloadKeys: Object.keys(payload).join(","),
+          arkReject: aIsReject ? aOut.REJECT : undefined,
+          vReject: vIsReject,
+          vOutLen: vIsReject ? 0 : JSON.stringify(vOut)?.length,
+          aOutLen: aIsReject ? 0 : JSON.stringify(aOut)?.length,
+        });
       }
     }
   }
@@ -195,23 +312,31 @@ function benchOnce(label, parse, make, { warmupMs = 120, runMs = 350, batchMax =
 /* Phase 3: cold start (fresh child process per library)               */
 /* ------------------------------------------------------------------ */
 
-
 function coldStart() {
   const runs = { valibot: [], arktype: [] };
   for (let i = 0; i < 4; i++) {
     for (const lib of Object.keys(runs)) {
       const wStart = performance.now();
-      const res = spawnSync(process.execPath, ["--import", "tsx", resolve(HERE, "bench-schemas-cold.mjs"), lib], {
-        cwd: resolve(HERE),
-        encoding: "utf8",
-        timeout: 60_000,
-      });
+      const res = spawnSync(
+        process.execPath,
+        ["--import", "tsx", resolve(HERE, "bench-schemas-cold.mjs"), lib],
+        {
+          cwd: resolve(HERE),
+          encoding: "utf8",
+          timeout: 60_000,
+        },
+      );
       const wallMs = performance.now() - wStart;
       const line = (res.stdout ?? "").trim().split("\n").pop();
       try {
         runs[lib].push({ ...JSON.parse(line), wallMs: Number(wallMs.toFixed(1)) });
       } catch {
-        runs[lib].push({ importDefineMs: -1, firstParseMs: -1, totalMs: -1, error: (res.stderr ?? "").slice(0, 200) });
+        runs[lib].push({
+          importDefineMs: -1,
+          firstParseMs: -1,
+          totalMs: -1,
+          error: (res.stderr ?? "").slice(0, 200),
+        });
       }
     }
   }
@@ -257,15 +382,25 @@ async function main() {
   console.log(`| ${header.join(" | ")} |`);
   console.log(`|${header.map(() => "---").join("|")}|`);
   for (const [label, lib, r] of rows) {
-    console.log(`| ${label} | ${lib} | ${fmt(r.opsPerSec)} | ${r.p50us} | ${r.p99us} | ${r.meanUs} | ${r.iters} |`);
+    console.log(
+      `| ${label} | ${lib} | ${fmt(r.opsPerSec)} | ${r.p50us} | ${r.p99us} | ${r.meanUs} | ${r.iters} |`,
+    );
   }
 
-  console.log("\n=== PHASE 3: cold start (fresh process: import + define + first parse of hall-200) ===");
+  console.log(
+    "\n=== PHASE 3: cold start (fresh process: import + define + first parse of hall-200) ===",
+  );
   const cold = coldStart();
-  console.log("| library | process wall (median of 4, incl. node boot + imports + define + first parse) | schema define→first parse (median) |");
+  console.log(
+    "| library | process wall (median of 4, incl. node boot + imports + define + first parse) | schema define→first parse (median) |",
+  );
   console.log("|---|---|---|");
-  console.log(`| valibot 1.5.0 | ${cold.valibot.wallMedianMs} ms | ${cold.valibot.firstParseMedianMs} ms |`);
-  console.log(`| arktype 3.0.3 | ${cold.arktype.wallMedianMs} ms | ${cold.arktype.firstParseMedianMs} ms |`);
+  console.log(
+    `| valibot 1.5.0 | ${cold.valibot.wallMedianMs} ms | ${cold.valibot.firstParseMedianMs} ms |`,
+  );
+  console.log(
+    `| arktype 3.0.3 | ${cold.arktype.wallMedianMs} ms | ${cold.arktype.firstParseMedianMs} ms |`,
+  );
 
   if (process.argv.includes("--json")) {
     const outPath = resolve(HERE, "../../out/bench-schemas.json");

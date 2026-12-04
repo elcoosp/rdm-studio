@@ -6,9 +6,10 @@
 //! transverse shears `γx = ∂w/∂x − θy`, `γy = ∂w/∂y + θx`).
 //!
 //! The assumed covariant shear-strain field (Dvorkin–Bathe MITC4) is
-//! interpolated from the Cartesian tying-point values at
-//! `(±√3/5, ±√3/5)`: `γx` linear in `η` (constant in `ξ`), `γy` linear in
-//! `ξ` (constant in `η`). Stiffness integration is the 2×2 Gauss rule.
+//! interpolated from the covariant tying-point values at the edge midpoints
+//! (Dvorkin–Bathe; Ko–Lee–Bathe 2016 Eq. 5): `ε̃_r` at `(0, ±1)` (linear in `η`,
+//! constant in `ξ`), `ε̃_s` at `(±1, 0)` (linear in `ξ`, constant in `η`).
+//! Stiffness integration is the 2×2 Gauss rule.
 //! The element is shear-locking-free: the assumed field reproduces the
 //! Kirchhoff (zero-shear) state exactly for every constant-curvature mode,
 //! stable down to `t/L = 1e-6` (verified by the locking study).
@@ -16,9 +17,6 @@
 use crate::kernel::{ElasticMaterial, ElementKernel, PlateStress};
 use crate::membrane::{GAUSS_2D, quad_deta, quad_dxi, quad_jacobian, quad_shape};
 use crate::plane::{KernelError, mat3_vec3};
-
-/// MITC4 tying-point coordinate (Dvorkin–Bathe: `√3/5`).
-const TYING: f64 = 0.346_410_161_513_775_46; // √3/5
 
 /// MITC4 plate-bending/shear kernel (12 DOF: `(w, θx, θy)` per node).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -161,28 +159,29 @@ fn covariant_shear_rows(coords: &[[f64; 2]; 4], xi: f64, eta: f64) -> ([f64; 12]
 }
 
 /// MITC4 assumed shear `B` (2×12) at `(xi, eta)`: the COVARIANT shear
-/// strains (Dvorkin–Bathe) are interpolated from the tying-point values at
-/// `(±√3/5, ±√3/5)` — `ε̃_r` linear in `η` (constant in `ξ`), `ε̃_s` linear
+/// strains (Dvorkin–Bathe) are interpolated from the edge-midpoint values
+/// `(0, ±1)` / `(±1, 0)` — `ε̃_r` linear in `η` (constant in `ξ`), `ε̃_s` linear
 /// in `ξ` (constant in `η`) — and converted back to Cartesian components
 /// with the pointwise inverse Jacobian. Interpolating the Cartesian
 /// components directly is only equivalent for local-frame-aligned
 /// rectangles and contaminates the assumed field on skewed quads.
 #[must_use]
 fn mitc4_shear_b(coords: &[[f64; 2]; 4], xi: f64, eta: f64) -> [f64; 24] {
-    let (b_r_pp, b_s_pp, _) = covariant_shear_rows(coords, TYING, TYING);
-    let (b_r_pm, _b_s_pm, _) = covariant_shear_rows(coords, TYING, -TYING);
-    let (_b_r_mp, b_s_mp, _) = covariant_shear_rows(coords, -TYING, TYING);
-    // ε̃_r(ξ,η) = ε̃_r(ξt, +ηt)·(1 + η/ηt)/2 + ε̃_r(ξt, −ηt)·(1 − η/ηt)/2
-    // ε̃_s(ξ,η) = ε̃_s(+ξt, ηt)·(1 + ξ/ξt)/2 + ε̃_s(−ξt, ηt)·(1 − ξ/ξt)/2
-    let hx_p = f64::midpoint(1.0, eta / TYING);
-    let hx_m = (1.0 - eta / TYING) / 2.0;
-    let hy_p = f64::midpoint(1.0, xi / TYING);
-    let hy_m = (1.0 - xi / TYING) / 2.0;
+    // Dvorkin–Bathe MITC4: collocate ε̃_r at the η = ±1 edge midpoints (ξ = 0)
+    // and ε̃_s at the ξ = ±1 edge midpoints (η = 0), then interpolate linearly.
+    let (b_r_top, _, _) = covariant_shear_rows(coords, 0.0, 1.0);
+    let (b_r_bot, _, _) = covariant_shear_rows(coords, 0.0, -1.0);
+    let (_, b_s_right, _) = covariant_shear_rows(coords, 1.0, 0.0);
+    let (_, b_s_left, _) = covariant_shear_rows(coords, -1.0, 0.0);
+    let hx_p = f64::midpoint(1.0, eta);
+    let hx_m = (1.0 - eta) / 2.0;
+    let hy_p = f64::midpoint(1.0, xi);
+    let hy_m = (1.0 - xi) / 2.0;
     let mut b_r = [0.0_f64; 12];
     let mut b_s = [0.0_f64; 12];
     for col in 0..12 {
-        b_r[col] = hx_p * b_r_pp[col] + hx_m * b_r_pm[col];
-        b_s[col] = hy_p * b_s_pp[col] + hy_m * b_s_mp[col];
+        b_r[col] = hx_p * b_r_top[col] + hx_m * b_r_bot[col];
+        b_s[col] = hy_p * b_s_right[col] + hy_m * b_s_left[col];
     }
     // Covariant → Cartesian at (xi, eta): [γx; γy] = J⁻¹ · [ε̃_r; ε̃_s]
     // with J = [[x,ξ, y,ξ], [x,η, y,η]] and det from quad_dxy.
@@ -298,6 +297,41 @@ impl ElementKernel<12> for Mitc4Kernel {
                 self.d_s[0][0] * shear[0] + self.d_s[0][1] * shear[1],
                 self.d_s[1][0] * shear[0] + self.d_s[1][1] * shear[1],
             ],
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Mitc4Kernel;
+    use crate::kernel::{ElasticMaterial, ElementKernel};
+
+    /// FINAL-MATH-01: MITC4 must reproduce the Kirchhoff zero-shear state of a
+    /// constant-curvature field exactly, even on skewed quads (Dvorkin–Bathe
+    /// edge-midpoint tying; Ko–Lee–Bathe 2016, Eq. 5). Pure bending κx=1:
+    /// w=x²/2, θy=x, θx=0 ⇒ exact transverse shear force (0,0).
+    #[test]
+    fn pure_bending_zero_assumed_shear_on_skewed_quads() {
+        let mat = ElasticMaterial {
+            e: 1.0e7,
+            nu: 0.3,
+            rho: 0.0,
+        };
+        let quads = [
+            [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]],
+            [[0.0, 0.0], [2.0, 0.0], [2.5, 1.0], [0.5, 1.0]],
+            [[0.0, 0.0], [2.0, 0.0], [1.7, 1.0], [0.2, 0.9]],
+        ];
+        for coords in quads {
+            let kernel = Mitc4Kernel::new(coords, mat, 0.01).expect("valid quad");
+            let mut u = [0.0_f64; 12];
+            for (i, &[x, _y]) in coords.iter().enumerate() {
+                u[3 * i] = 0.5 * x * x; // w = x²/2
+                u[3 * i + 2] = x; // θy = x ; θx = 0
+            }
+            let s = kernel.recover_stress(&u);
+            assert!(s.v[0].abs() < 1.0e-9, "spurious Vx = {}", s.v[0]);
+            assert!(s.v[1].abs() < 1.0e-9, "spurious Vy = {}", s.v[1]);
         }
     }
 }

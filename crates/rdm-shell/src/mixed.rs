@@ -67,11 +67,11 @@ impl Beam12 {
         let d2 = 6.0 * ei_z / l.powi(2);
         let d3 = 4.0 * ei_z / l;
         let d4 = 2.0 * ei_z / l;
-        // (uz, θy): DOFs 2, 5, 8, 11.
-        let py = [2, 5, 8, 11];
+        // (uz, θy): DOFs 2, 4, 8, 10 — θy (ry) lives at indices 4 and 10.
+        let py = [2, 4, 8, 10];
         let vy = [c1, -c2, -c1, -c2, c3, c2, c4, c1, c2, c3];
-        // (uy, θz): DOFs 1, 4, 7, 10.
-        let pz = [1, 4, 7, 10];
+        // (uy, θz): DOFs 1, 5, 7, 11 — θz (rz) lives at indices 5 and 11.
+        let pz = [1, 5, 7, 11];
         let vz = [d1, d2, -d1, d2, d3, -d2, d4, d1, -d2, d3];
         for (idx, [k11, k12, k13, k14, k22, k23, k24, k33, k34, k44]) in [(py, vy), (pz, vz)] {
             let [i1, i2, i3, i4] = idx;
@@ -91,16 +91,6 @@ impl Beam12 {
             k[i4][i2] = k24;
             k[i4][i3] = k34;
             k[i4][i4] = k44;
-            // Shell library stores rotations as -physical: K_stored = S K S with
-            // S = diag(1,1,1,-1,-1,-1) per node. frames.rs T = blockdiag(R,R)
-            // then applies unchanged.
-            for a in 0..12 {
-                let sa = if a % 6 >= 3 { -1.0 } else { 1.0 };
-                for b in 0..12 {
-                    let sb = if b % 6 >= 3 { -1.0 } else { 1.0 };
-                    k[a][b] *= sa * sb;
-                }
-            }
         }
         // End releases: zero the released-DOF rows/cols (simple hinge model:
         // the diagonal pinned DOF gets a small residual for stability).
@@ -618,4 +608,37 @@ pub struct MixedMaterial {
 /// Returns an error on factorization failure.
 pub fn solve_mixed_structure(model: &MixedModel, force: &[f64]) -> Result<Vec<f64>, String> {
     model.solve(force)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Beam12;
+
+    /// FINAL-MATH-02: bending about local y must couple uz with θy (DOFs 2/4/8/10),
+    /// not θz. A tip moment about Y deflects the cantilever in Z by ML²/(2EIy);
+    /// the weak-axis inertia Iz must not enter. (SPIE PM288 Table 1.1.)
+    #[test]
+    fn tip_moment_about_y_bends_in_z_with_strong_axis_inertia() {
+        let (young_e, shear_g) = (2.0e11_f64, 8.0e10_f64);
+        let (iy, iz) = (1.0e-4_f64, 5.0e-5_f64);
+        let length = 2.0_f64;
+        let beam = Beam12 {
+            nodes: [0, 1],
+            e: young_e,
+            g: shear_g,
+            section: [1.0e-2, iy, iz, 1.0e-5],
+            releases: [[false; 6]; 2],
+        };
+        let stiff = beam.local_stiffness([0.0, 0.0, 0.0], [length, 0.0, 0.0]);
+        assert!(stiff[8][10].abs() > 0.0, "uz must couple with stored ry (θy)");
+        assert!(stiff[8][11].abs() < 1.0e-6, "uz must NOT couple with stored rz (θz)");
+        let moment_y = 1000.0_f64;
+        let kff = nalgebra::DMatrix::from_fn(6, 6, |row, col| stiff[6 + row][6 + col]);
+        let mut force_free = nalgebra::DVector::zeros(6);
+        force_free[4] = -moment_y; // stored ry = -physical My
+        let disp_free = kff.lu().solve(&force_free).expect("cantilever solve");
+        let exact = moment_y * length * length / (2.0 * young_e * iy);
+        assert!((disp_free[2].abs() - exact).abs() < 1.0e-12, "uz must be ML²/(2EIy)");
+        assert!(disp_free[1].abs() < 1.0e-12, "a moment about Y must not deflect along Y");
+    }
 }

@@ -134,6 +134,12 @@ export const ResultsSearchSchema = v.object({
   sls: v.fallback(v.optional(v.union([v.literal(200), v.literal(250), v.literal(300)])), undefined),
   diagrams: v.fallback(v.optional(v.union([v.literal(0), v.literal(1)])), undefined),
   modal: v.fallback(v.optional(v.picklist(["optim", "compare", "connection"])), undefined),
+  /** Sashay EC3-rail frame arrangement code (`?layout=`, opaque ≤ 32 chars:
+   *  one hex digit per visible divider + spine offset + open bars). */
+  layout: v.fallback(
+    v.optional(v.pipe(v.string(), v.maxLength(32), v.regex(/^[0-9a-fA-F.]*$/))),
+    undefined,
+  ),
 });
 
 export type ResultsSearch = v.InferOutput<typeof ResultsSearchSchema>;

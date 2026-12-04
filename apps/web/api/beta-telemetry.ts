@@ -9,7 +9,19 @@
 // inserted into `beta_events`, explicit feedback lands in
 // `beta_feedback`, and an optional Resend alert fires for feedback or
 // solver faults.
-import { strictObject, is, array, number, optional, record, string, boolean, unknown } from "valibot";
+import {
+  strictObject,
+  is,
+  array,
+  maxLength,
+  number,
+  optional,
+  pipe,
+  record,
+  string,
+  boolean,
+  unknown,
+} from "valibot";
 import {
   betaEnv,
   initBetaSchema,
@@ -21,6 +33,7 @@ import {
 
 const MAX_BODY_BYTES = 1_048_576;
 const MAX_EVENTS_PER_REQUEST = 200;
+const MAX_UTM_LENGTH = 128;
 const RDMREC_MIME = "application/vnd.rdmstudio.rec";
 
 const FeedbackSchema = strictObject({
@@ -42,6 +55,9 @@ const BetaTelemetryBodySchema = strictObject({
     }),
   ),
   rdmrec_base64: optional(string()),
+  // Landing cohort (`?utm_source=…&utm_campaign=…`), sanitized client-side.
+  utm_source: optional(pipe(string(), maxLength(MAX_UTM_LENGTH))),
+  utm_campaign: optional(pipe(string(), maxLength(MAX_UTM_LENGTH))),
   feedback: optional(FeedbackSchema),
 });
 
@@ -169,6 +185,26 @@ export default async function handler(request: Request): Promise<Response> {
       ],
     })),
   ];
+  // Landing cohort: one deduped `utm_cohort` row per session (zero schema
+  // migration — rides the generic beta_events props_json column).
+  if (body.utm_source !== undefined || body.utm_campaign !== undefined) {
+    sessionStatements.push({
+      sql: `INSERT INTO beta_events (session_id, ts, kind, props_json)
+            SELECT ?, ?, 'utm_cohort', ?
+            WHERE NOT EXISTS (
+              SELECT 1 FROM beta_events WHERE session_id = ? AND kind = 'utm_cohort'
+            )`,
+      args: [
+        body.session_id,
+        now,
+        JSON.stringify({
+          source: body.utm_source !== undefined ? body.utm_source : null,
+          campaign: body.utm_campaign !== undefined ? body.utm_campaign : null,
+        }),
+        body.session_id,
+      ],
+    });
+  }
   if (body.feedback !== undefined) {
     sessionStatements.push({
       sql: `INSERT INTO beta_feedback (id, session_id, created_at, category, comment, has_model, rdmrec_key)

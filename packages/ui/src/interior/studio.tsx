@@ -1,4 +1,4 @@
-import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "../lib/cn";
@@ -108,14 +108,22 @@ export function StudioModal({
   testId,
   children,
 }: StudioModalProps) {
+  // Stable listener: the callback lives in a ref so the keydown listener is
+  // registered exactly once per `open` — a re-render during the Escape
+  // dispatch (any state update from an earlier window keydown handler) must
+  // never remove the in-flight listener, or Escape could not close the modal.
+  const onOpenChangeRef = useRef(onOpenChange);
+  useEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  }, [onOpenChange]);
   useEffect(() => {
     if (!open) return;
     const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onOpenChange(false);
+      if (event.key === "Escape") onOpenChangeRef.current(false);
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [open, onOpenChange]);
+  }, [open]);
   if (!open || typeof document === "undefined") {
     return null;
   }

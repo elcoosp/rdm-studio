@@ -163,6 +163,9 @@ export const PatchOutcomeSchema = v.object({
   inverse: v.record(v.string(), v.unknown()),
   dirty: v.string(),
   allocated_load_id: v.union([v.number(), v.null()]),
+  // M24: post-mutation canonical model hash (the flight recorder's
+  // replay-assertion input — merged into the outcome payload engine-side).
+  post_hash: v.string(),
 });
 export type PatchOutcome = v.InferOutput<typeof PatchOutcomeSchema>;
 

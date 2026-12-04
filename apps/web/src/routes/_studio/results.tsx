@@ -13,6 +13,7 @@ import { IconResults } from "@rdm-studio/ui/icons";
 import { BottomSheet } from "@/components/BottomSheet";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { shouldShowRdm7ConfidenceToast } from "@/lib/flightRecorder";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { computeModelMassKg, nextHeavierProfile } from "@/lib/resultsMath";
@@ -185,6 +186,29 @@ function ResultsPage() {
   const isMobile = useMediaQuery("(max-width: 767px)");
   const navigate = useNavigate();
   const slotRef = useStageSlot("results");
+  // M24: one-time post-solve confidence micro-toast (once per SESSION,
+  // only after a successful Eurocode check landed in the flight recorder).
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!shouldShowRdm7ConfidenceToast()) return;
+      toast(t`Résultat cohérent avec RDM7 / vos calculs ?`, {
+        duration: 12000,
+        action: {
+          label: t`Oui`,
+          onClick: () => {
+            void trackProductEvent("feedback_submitted", { rating: 5 });
+          },
+        },
+        cancel: {
+          label: t`Signaler un écart`,
+          onClick: () => {
+            window.dispatchEvent(new Event("rdm-open-feedback"));
+          },
+        },
+      });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
   // v2.1.0: EVERY Step 4 selection lives in the URL (`combo`, `sls`,
   // `scale`, `cutBeam`, `cut`, `diagrams`, `modal`) — no Zustand or
   // useState mirror anywhere.

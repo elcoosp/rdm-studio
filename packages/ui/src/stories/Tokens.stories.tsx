@@ -1,4 +1,3 @@
-
 import type { ReactElement } from "react";
 
 const COLOR_GROUPS: Array<{ title: string; colors: Array<[string, string]> }> = [
@@ -55,7 +54,6 @@ function Swatch({ name, value }: { name: string; value: string }): ReactElement 
       <div
         className="size-8 rounded-sm border border-hairline"
         style={{ backgroundColor: value }}
-        aria-label={name}
       />
       <code className="text-[11px] text-ink-secondary">{name}</code>
     </div>

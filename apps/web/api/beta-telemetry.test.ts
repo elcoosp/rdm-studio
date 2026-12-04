@@ -64,15 +64,21 @@ describe("POST /api/beta-telemetry", () => {
     vi.stubEnv("BETA_ADMIN_TOKEN", ENV.BETA_ADMIN_TOKEN);
     vi.stubEnv("RESEND_API_KEY", ENV.RESEND_API_KEY);
     vi.stubEnv("BETA_ALERT_EMAIL", ENV.BETA_ALERT_EMAIL);
-    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
-      fetchCalls.push({ url, init: init ?? {} });
-      if (url.includes("/v2/pipeline") === false) {
-        return new Response("{}", { status: 200 });
-      }
-      return new Response(JSON.stringify({ results: [{ type: "ok", response: { result: [] } }] }), {
-        status: 200,
-      });
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        fetchCalls.push({ url, init: init ?? {} });
+        if (url.includes("/v2/pipeline") === false) {
+          return new Response("{}", { status: 200 });
+        }
+        return new Response(
+          JSON.stringify({ results: [{ type: "ok", response: { result: [] } }] }),
+          {
+            status: 200,
+          },
+        );
+      }),
+    );
   });
 
   afterEach(() => {
@@ -167,6 +173,27 @@ describe("POST /api/beta-telemetry", () => {
     // The Resend alert fired for the explicit feedback.
     const resend = fetchCalls.find((call) => call.url.includes("resend.com"));
     expect(resend).toBeDefined();
+  });
+
+  it("stores the utm cohort as one deduped beta_events row", async () => {
+    const response = await handler(
+      postRequest(baseBody({ utm_source: "bet-mail", utm_campaign: "rdm7-beta" })),
+    );
+    expect(response.status).toBe(200);
+    const batchCalls = fetchCalls.filter((call) => {
+      const bodyText = String(call.init.body ?? "");
+      return bodyText.includes("INSERT INTO beta_sessions");
+    });
+    expect(batchCalls.length).toBe(1);
+    const batchBody = String(batchCalls[0]?.init.body ?? "");
+    expect(batchBody).toContain("'utm_cohort'");
+    expect(batchBody).toContain("NOT EXISTS");
+    expect(batchBody).toContain("rdm7-beta");
+  });
+
+  it("rejects a utm_campaign over the 128-char cap", async () => {
+    const response = await handler(postRequest(baseBody({ utm_campaign: "x".repeat(129) })));
+    expect(response.status).toBe(400);
   });
 
   it("rejects unauthorized admin reads", async () => {

@@ -134,12 +134,16 @@ export function useAppHotkeys(onTogglePalette: () => void): void {
       if (event.key !== "Escape" || !window.location.pathname.startsWith("/geometry")) {
         return;
       }
+      // A StudioModal/dialog owns Escape when open (Nouveautés, feedback,
+      // validation, …) — never mutate the model behind it, and never flush a
+      // synchronous re-render mid-dispatch (it could drop another listener).
+      if (document.querySelector('[role="dialog"]') !== null) {
+        return;
+      }
       event.preventDefault();
-      if (document.querySelector('[role="dialog"]') === null) {
-        const active = document.activeElement;
-        if (active instanceof HTMLElement && active !== document.body) {
-          active.blur();
-        }
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active !== document.body) {
+        active.blur();
       }
       useProjectStore.getState().clearBeamSelection();
       clearSelection();

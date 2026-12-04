@@ -438,10 +438,10 @@ function GeometryPage() {
         <div className="grid grid-cols-2 gap-1.5">
           {(
             [
-              ["naval-cradle", "Berceau naval DNV", "inspector-quick-naval-cradle"],
-              ["lifting-beam", "Palonnier 20 t", "inspector-quick-lifting-beam"],
-              ["workshop-jib", "Potence 5 t", "inspector-quick-workshop-jib"],
-              ["portal-frame", "Portique 18 m", "inspector-quick-portal-frame"],
+              ["naval-cradle", t`Berceau naval DNV`, "inspector-quick-naval-cradle"],
+              ["lifting-beam", t`Palonnier 20 t`, "inspector-quick-lifting-beam"],
+              ["workshop-jib", t`Potence 5 t`, "inspector-quick-workshop-jib"],
+              ["portal-frame", t`Portique 18 m`, "inspector-quick-portal-frame"],
             ] as const
           ).map(([kind, label, testId]) => (
             <button
@@ -834,13 +834,13 @@ function GeometryPage() {
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               {(
                 [
-                  ["warren", "Treillis Warren 24 m"],
-                  ["portique", "Portique 18 m"],
-                  ["potence", "Potence HEA 200"],
-                  ["travees", "Poutre 3 travées"],
-                  ["naval-cradle", "Berceau de transport naval DNV"],
-                  ["lifting-beam", "Palonnier de levage 20 t"],
-                  ["workshop-jib", "Potence d'atelier 5 t"],
+                  ["warren", t`Treillis Warren 24 m`],
+                  ["portique", t`Portique 18 m`],
+                  ["potence", t`Potence HEA 200`],
+                  ["travees", t`Poutre 3 travées`],
+                  ["naval-cradle", t`Berceau de transport naval DNV`],
+                  ["lifting-beam", t`Palonnier de levage 20 t`],
+                  ["workshop-jib", t`Potence d'atelier 5 t`],
                 ] as const
               ).map(([kind, label]) => (
                 <button

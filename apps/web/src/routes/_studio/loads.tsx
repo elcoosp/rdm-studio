@@ -556,11 +556,11 @@ function LoadsPage() {
         <div className="mt-2 flex items-center justify-between gap-2">
           <span className="font-data text-[11px] text-ink-muted">
             {field === undefined
-              ? "aucun champ actif"
-              : `actif : (${field.ax_g} ; ${field.ay_g} ; ${field.az_g}) ×g`}
+              ? t`aucun champ actif`
+              : t`actif : (${field.ax_g} ; ${field.ay_g} ; ${field.az_g}) ×g`}
           </span>
           <Button size="sm" onClick={() => applyField(axG, ayG, azG)}>
-            Appliquer
+            <Trans>Appliquer</Trans>
           </Button>
         </div>
       </div>

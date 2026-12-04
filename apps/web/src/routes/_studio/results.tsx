@@ -845,7 +845,7 @@ function ResultsPage() {
             label={
               <span className="flex items-center gap-1">
                 <MassWeightIcon size={18} />
-                Masse totale
+                <Trans>Masse totale</Trans>
               </span>
             }
             value={massKg ?? 0}
@@ -857,7 +857,7 @@ function ResultsPage() {
             label={
               <span className="flex items-center gap-1">
                 <DeflectionLimit size={18} />
-                Flèche max ELS
+                <Trans>Flèche max ELS</Trans>
               </span>
             }
             value={maxSlsDeflMm}
@@ -873,7 +873,7 @@ function ResultsPage() {
             label={
               <span className="flex items-center gap-1">
                 <SectionCut size={18} />
-                Taux max EC3
+                <Trans>Taux max EC3</Trans>
               </span>
             }
             value={maxUls * 100}
@@ -886,7 +886,7 @@ function ResultsPage() {
             label={
               <span className="flex items-center gap-1">
                 <ModalVibration size={18} />
-                1er mode propre
+                <Trans>1er mode propre</Trans>
               </span>
             }
             value={modal?.modes[0]?.frequency_hz ?? 0}
@@ -2394,10 +2394,10 @@ function SectionCutCard({
           />
         </div>
         <h3 className="text-[11px] font-medium text-ink-secondary">
-          {slsLabel !== undefined ? `${slsLabel} · Déplacements ELS` : "Déplacements ELS"}
+          {slsLabel !== undefined ? `${slsLabel} · ${t`Déplacements ELS`}` : t`Déplacements ELS`}
         </h3>
         <p className="font-data text-[11px] text-ink-primary">
-          Flèche max = {formatMm(maxSlsDeflMm / 1000)}
+          {t`Flèche max`} = {formatMm(maxSlsDeflMm / 1000)}
         </p>
       </div>
     </div>

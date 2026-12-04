@@ -14,11 +14,7 @@
 // 60 s when mutations/solves happened, and switch to
 // `navigator.sendBeacon` on `visibilitychange === "hidden"` so the batch
 // and the recording survive tab close.
-import {
-  isTelemetryOptedOut,
-  getSessionId,
-  type TelemetryEvent,
-} from "./productTelemetry";
+import { isTelemetryOptedOut, getSessionId, type TelemetryEvent } from "./productTelemetry";
 import { APP_VERSION } from "@/releases/userChangelog";
 import { exportSessionJson } from "./flightRecorder";
 import { bytesToBase64, encodeRdmrec } from "@/wasmBridge/recorderClient";
@@ -26,6 +22,9 @@ import { bytesToBase64, encodeRdmrec } from "@/wasmBridge/recorderClient";
 const FLUSH_INTERVAL_MS = 5000;
 const RECORDING_INTERVAL_MS = 60000;
 const BETA_RELAY_ENDPOINT = "/api/beta-telemetry";
+/** Cap on the re-queued batch when the relay is down (offline / 503). */
+const MAX_PERSISTED_QUEUE = 400;
+const MAX_UTM_LENGTH = 128;
 
 /** One queued, PII-scrubbed beta record (already allowlist-sanitized). */
 export interface BetaTelemetryRecord {
@@ -41,6 +40,10 @@ export interface BetaTelemetryPayload {
   user_agent_short: string;
   events: BetaTelemetryRecord[];
   rdmrec_base64?: string;
+  /** Landing cohort (only set when `?utm_source=…` was on the entry URL). */
+  utm_source?: string;
+  /** Landing cohort (only set when `?utm_campaign=…` was on the entry URL). */
+  utm_campaign?: string;
   feedback?: {
     id: string;
     category: string;
@@ -92,6 +95,38 @@ function userAgentShort(): string {
   return major.length > 0 ? `${engine} ${major}` : engine;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// UTM cohort tagging: the beta deployment URL carries
+// `?utm_source=…&utm_campaign=…` — capture it ONCE at app boot (the studio
+// route strips foreign params on navigation) and stamp every payload so the
+// unattended external test is cohort-attributable without cookies or storage.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function utmParam(search: string, key: string): string | null {
+  const value = new URLSearchParams(search).get(key);
+  if (value === null) return null;
+  const sanitized = value
+    .trim()
+    .replace(/[^A-Za-z0-9._~-]/g, "_")
+    .slice(0, MAX_UTM_LENGTH);
+  return sanitized.length > 0 ? sanitized : null;
+}
+
+function readUtmCohort(): { source: string | null; campaign: string | null } {
+  if (typeof window === "undefined") return { source: null, campaign: null };
+  const search = window.location !== undefined ? window.location.search : "";
+  return { source: utmParam(search, "utm_source"), campaign: utmParam(search, "utm_campaign") };
+}
+
+const utmCohort = readUtmCohort();
+
+/** Stamps the landing cohort onto a payload (no-op when absent). */
+function withUtmCohort(payload: BetaTelemetryPayload): BetaTelemetryPayload {
+  if (utmCohort.source !== null) payload.utm_source = utmCohort.source;
+  if (utmCohort.campaign !== null) payload.utm_campaign = utmCohort.campaign;
+  return payload;
+}
+
 /** Queues one sanitized product event (no-op unless the beta gate opens). */
 export function enqueueBetaTelemetry(event: TelemetryEvent): void {
   if (!isBetaTelemetryEnabled()) return;
@@ -107,31 +142,45 @@ export function markBetaMutation(): void {
   mutationSeen = true;
 }
 
-/** Drains the queue into one POST (100% fail-silent). */
+/** Drains the queue into one POST (fail-silent — the batch is re-queued). */
 export async function flushBetaTelemetry(): Promise<void> {
   if (!isBetaTelemetryEnabled()) return;
   const events = queue;
   queue = [];
   if (events.length === 0) return;
-  await sendBetaPayload({
-    session_id: getSessionId(),
-    app_version: APP_VERSION,
-    user_agent_short: userAgentShort(),
-    events,
-  });
+  const sent = await sendBetaPayload(
+    withUtmCohort({
+      session_id: getSessionId(),
+      app_version: APP_VERSION,
+      user_agent_short: userAgentShort(),
+      events,
+    }),
+  );
+  if (!sent) {
+    // Unattended resilience: the relay is down (offline / 503 unconfigured
+    // credentials) — put the batch back so a later flush still delivers it.
+    queue = [...events.slice(-MAX_PERSISTED_QUEUE), ...queue];
+  }
 }
 
-async function sendBetaPayload(payload: BetaTelemetryPayload): Promise<void> {
+/**
+ * Sends one payload to the same-origin endpoint. `true` only on an HTTP 2xx
+ * — a 503 (persistence unconfigured), 4xx or network fault resolves `false`
+ * so callers can fall back to the local `.rdmrec` download honestly.
+ */
+async function sendBetaPayload(payload: BetaTelemetryPayload): Promise<boolean> {
   try {
-    await fetch(BETA_RELAY_ENDPOINT, {
+    const response = await fetch(BETA_RELAY_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
       keepalive: true,
     });
+    return response.ok;
   } catch {
     // fail-silent by contract: local dev (404), offline, relay down — the
     // next batch simply re-accumulates locally.
+    return false;
   }
 }
 
@@ -148,14 +197,19 @@ async function encodeScrubbedRecording(): Promise<string | null> {
   }
 }
 
-/** Explicit submission (FeedbackModal) — batch + recording + feedback row. */
+/**
+ * Explicit submission (FeedbackModal) — batch + recording + feedback row.
+ * Resolves `true` only when the relay accepted the payload (HTTP 2xx); a
+ * 503 (credentials unconfigured), 4xx or offline fault resolves `false` so
+ * the caller falls back to the local `.rdmrec` download.
+ */
 export async function submitBetaFeedback(feedback: {
   category: string;
   comment: string;
   includeRecording: boolean;
   includeModel: boolean;
-}): Promise<void> {
-  if (!isBetaTelemetryEnabled()) return;
+}): Promise<boolean> {
+  if (!isBetaTelemetryEnabled()) return false;
   const events = queue;
   queue = [];
   const payload: BetaTelemetryPayload = {
@@ -174,7 +228,9 @@ export async function submitBetaFeedback(feedback: {
     const rdmrec = await encodeScrubbedRecording();
     if (rdmrec !== null) payload.rdmrec_base64 = rdmrec;
   }
-  await sendBetaPayload(payload);
+  const sent = await sendBetaPayload(withUtmCohort(payload));
+  if (!sent) queue = [...events.slice(-MAX_PERSISTED_QUEUE), ...queue];
+  return sent;
 }
 
 /** The hidden-tab path: `navigator.sendBeacon` keeps the batch + recording. */
@@ -189,11 +245,13 @@ export function beaconBetaTelemetry(): void {
     user_agent_short: userAgentShort(),
     events,
   };
-  const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify(withUtmCohort(payload))], { type: "application/json" });
   try {
-    navigator.sendBeacon(BETA_RELAY_ENDPOINT, blob);
+    const delivered = navigator.sendBeacon(BETA_RELAY_ENDPOINT, blob);
+    if (delivered !== true) queue = [...events.slice(-MAX_PERSISTED_QUEUE), ...queue];
   } catch {
     // best-effort — the 2 s crash-guard and local archive stay authoritative
+    queue = [...events.slice(-MAX_PERSISTED_QUEUE), ...queue];
   }
 }
 
@@ -216,7 +274,12 @@ async function recordingTick(): Promise<void> {
     events,
   };
   if (rdmrec !== null) payload.rdmrec_base64 = rdmrec;
-  await sendBetaPayload(payload);
+  const sent = await sendBetaPayload(withUtmCohort(payload));
+  if (!sent) {
+    // Relay down — keep the events and re-arm the recording cadence.
+    queue = [...events.slice(-MAX_PERSISTED_QUEUE), ...queue];
+    mutationSeen = true;
+  }
 }
 
 /**

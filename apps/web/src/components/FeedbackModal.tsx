@@ -21,7 +21,11 @@ import { toast } from "sonner";
 import type { SessionEvent } from "@/lib/sessionRecorder";
 import { APP_VERSION } from "@/releases/userChangelog";
 import { getSessionSnapshot, type DiagnosticLogEntry } from "@/lib/sessionRecorder";
-import { exportSessionJson, recordModelKeyframe, type RecordingSessionJson } from "@/lib/flightRecorder";
+import {
+  exportSessionJson,
+  recordModelKeyframe,
+  type RecordingSessionJson,
+} from "@/lib/flightRecorder";
 import { isBetaTelemetryEnabled, submitBetaFeedback } from "@/lib/betaTelemetryRelay";
 import { trackProductEvent } from "@/lib/productTelemetry";
 import { decodeRdmrec, encodeRdmrec } from "@/wasmBridge/recorderClient";
@@ -232,13 +236,22 @@ export function FeedbackModal({ open, onClose }: Props) {
     void trackProductEvent("feedback_submitted");
     try {
       if (isBetaTelemetryEnabled()) {
-        await submitBetaFeedback({
+        // `false` ⇒ the relay refused or is unreachable (503 unconfigured
+        // credentials, 4xx, offline) — fall back to the local download.
+        const delivered = await submitBetaFeedback({
           category: kind,
           comment: description.trim() || title.trim(),
           includeRecording: includeRdmrec,
           includeModel: includeProject,
         });
-        toast.success(t`Retour envoyé — merci ! (télémétrie anonymisée + .rdmrec)`);
+        if (delivered) {
+          toast.success(t`Retour envoyé — merci ! (télémétrie anonymisée + .rdmrec)`);
+        } else {
+          await handleDownloadRdmrec();
+          toast.warning(
+            t`Serveur indisponible — l'enregistrement .rdmrec a été téléchargé en local`,
+          );
+        }
       } else {
         // Automatic offline fallback: the anonymized recording leaves the
         // machine only through this explicit local download.
@@ -446,7 +459,10 @@ export function FeedbackModal({ open, onClose }: Props) {
                     <Trans>Télémétrie &amp; timeline .rdmrec anonymisée</Trans>
                   </div>
                   <div className="font-data text-[10.5px] text-ink-muted">
-                    <Trans>aucun nom de projet ni cote client · {snapshot.events.length} événements capturés</Trans>
+                    <Trans>
+                      aucun nom de projet ni cote client · {snapshot.events.length} événements
+                      capturés
+                    </Trans>
                   </div>
                 </div>
               </label>
@@ -546,11 +562,7 @@ export function FeedbackModal({ open, onClose }: Props) {
               className="gap-1.5 whitespace-nowrap"
             >
               {submitted ? <Check size={13} aria-hidden /> : <Send size={13} aria-hidden />}
-              {submitted ? (
-                <Trans>Retour envoyé</Trans>
-              ) : (
-                <Trans>Envoyer le retour</Trans>
-              )}
+              {submitted ? <Trans>Retour envoyé</Trans> : <Trans>Envoyer le retour</Trans>}
             </Button>
           </div>
         </div>

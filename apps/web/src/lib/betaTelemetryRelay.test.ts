@@ -43,7 +43,11 @@ describe("beta relay recording cadence", () => {
     vi.stubGlobal("fetch", fetchSpy);
     vi.stubGlobal("navigator", { sendBeacon: beaconSpy, userAgent: "Vitest/1" });
     const stub = stubStorage();
-    vi.stubGlobal("window", { localStorage: stub, addEventListener() {}, removeEventListener() {} });
+    vi.stubGlobal("window", {
+      localStorage: stub,
+      addEventListener() {},
+      removeEventListener() {},
+    });
     vi.stubGlobal("localStorage", stub);
     vi.stubGlobal("document", { visibilityState: "visible", addEventListener() {} });
     vi.stubGlobal("crypto", { randomUUID: () => "fb-uuid" });
@@ -114,5 +118,58 @@ describe("beta relay recording cadence", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const [url] = fetchSpy.mock.calls[0] as [string];
     expect(url).toBe("/api/beta-telemetry");
+  });
+
+  it("resolves false on a 503 relay and re-queues the drained batch", async () => {
+    fetchSpy = vi.fn(() => Promise.resolve(new Response("{}", { status: 503 })));
+    vi.stubGlobal("fetch", fetchSpy);
+    telemetry.trackProductEvent("studio_opened");
+    const { submitBetaFeedback } = await import("./betaTelemetryRelay");
+    const sent = await submitBetaFeedback({
+      category: "bug",
+      comment: "test",
+      includeRecording: false,
+      includeModel: false,
+    });
+    expect(sent).toBe(false);
+    // Unattended resilience: the drained events ride back in the queue.
+    expect(queuedBetaRecordsForTests().map((record) => record.kind)).toEqual(["studio_opened"]);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("resolves true on an accepted submission (HTTP 2xx)", async () => {
+    telemetry.trackProductEvent("studio_opened");
+    const { submitBetaFeedback } = await import("./betaTelemetryRelay");
+    const sent = await submitBetaFeedback({
+      category: "bug",
+      comment: "test",
+      includeRecording: false,
+      includeModel: false,
+    });
+    expect(sent).toBe(true);
+    expect(queuedBetaRecordsForTests()).toEqual([]);
+  });
+
+  it("stamps the boot-time utm cohort onto flushed payloads", async () => {
+    vi.resetModules();
+    const stub = stubStorage();
+    vi.stubGlobal("window", {
+      location: { search: "?utm_source=bet-mail&utm_campaign=rdm7-beta" },
+      localStorage: stub,
+      addEventListener() {},
+      removeEventListener() {},
+    });
+    vi.stubGlobal("localStorage", stub);
+    vi.stubGlobal("navigator", { sendBeacon: beaconSpy, userAgent: "Vitest/1" });
+    vi.stubGlobal("document", { visibilityState: "visible", addEventListener() {} });
+    vi.stubEnv("VITE_BETA_TELEMETRY", "1");
+    const freshRelay = await import("./betaTelemetryRelay");
+    freshRelay.enqueueBetaTelemetry({ kind: "studio_opened", ts: 1, session_id: "s" });
+    await freshRelay.flushBetaTelemetry();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(String(init.body)) as { utm_source?: string; utm_campaign?: string };
+    expect(body.utm_source).toBe("bet-mail");
+    expect(body.utm_campaign).toBe("rdm7-beta");
   });
 });

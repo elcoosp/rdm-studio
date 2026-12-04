@@ -513,6 +513,10 @@ msgstr "15 liaisons normalisées, matrice 6 DDL et contrôle d'isostaticité en 
 msgid "15 modèles prêts à calculer (portique, treillis, Polonceau…) et import/export .rdm de bout en bout."
 msgstr "15 modèles prêts à calculer (portique, treillis, Polonceau…) et import/export .rdm de bout en bout."
 
+#: src/routes/_studio/results.tsx
+msgid "1er mode propre"
+msgstr ""
+
 #: src/components/CompositeSectionStudio.tsx
 msgid "2×UPN dos-à-dos"
 msgstr "2×UPN dos-à-dos"
@@ -604,6 +608,13 @@ msgstr "Total steel"
 #: src/routes/_marketing/index.tsx
 msgid "Acier, inox, alu, bois, béton, boulons, feu"
 msgstr "Acier, inox, alu, bois, béton, boulons, feu"
+
+#. placeholder {0}: field.ax_g
+#. placeholder {1}: field.ay_g
+#. placeholder {2}: field.az_g
+#: src/routes/_studio/loads.tsx
+msgid "actif : ({0} ; {1} ; {2}) ×g"
+msgstr ""
 
 #: src/components/CadImportDialog.tsx
 msgid "Action annulable (Ctrl+Z)"
@@ -842,6 +853,7 @@ msgid "Application Desktop native & barre unifiée"
 msgstr ""
 
 #: src/routes/_studio/geometry.tsx
+#: src/routes/_studio/loads.tsx
 msgid "Appliquer"
 msgstr ""
 
@@ -1037,6 +1049,10 @@ msgstr ""
 
 #: src/export/pdfBetChapters.ts
 msgid "AUCUN CALCUL — LANCER LE SOLVEUR"
+msgstr ""
+
+#: src/routes/_studio/loads.tsx
+msgid "aucun champ actif"
 msgstr ""
 
 #: src/components/ReviewPanel.tsx
@@ -1293,6 +1309,14 @@ msgstr "benchmarks analytiques"
 #: src/components/ValidationModal.tsx
 msgid "benchmarks passent"
 msgstr "benchmarks passent"
+
+#: src/routes/_studio/geometry.tsx
+msgid "Berceau de transport naval DNV"
+msgstr ""
+
+#: src/routes/_studio/geometry.tsx
+msgid "Berceau naval DNV"
+msgstr ""
 
 #: src/components/SettingsPopover.tsx
 msgid "Bernoulli"
@@ -2474,6 +2498,10 @@ msgstr "Déplacement inter-étages (ELS)"
 msgid "Déplacement inter-étages (SLS d_r / h ≤ 1/300)"
 msgstr ""
 
+#: src/routes/_studio/results.tsx
+msgid "Déplacements ELS"
+msgstr ""
+
 #: src/export/pdfBetChapters.ts
 #: src/routes/_studio/report.tsx
 msgid "Déplacements extrêmes ELS"
@@ -3362,8 +3390,13 @@ msgid "Flèche |uz| max"
 msgstr "Max. Durchbiegung |uz|"
 
 #: src/components/ScenarioCompareModal.tsx
+#: src/routes/_studio/results.tsx
 msgid "Flèche max"
 msgstr "Flèche max"
+
+#: src/routes/_studio/results.tsx
+msgid "Flèche max ELS"
+msgstr ""
 
 #: src/viewport3d/SurfaceContourLegend.tsx
 msgid "Flèche uz (m)"
@@ -4517,6 +4550,10 @@ msgstr ""
 #~ msgid "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
 #~ msgstr "Masse {0} kg · Carbone {1} kg CO₂e · Coût {2} € ({COST_EUR_PER_KG} €/kg)"
 
+#: src/routes/_studio/results.tsx
+msgid "Masse totale"
+msgstr ""
+
 #: src/export/pdfBetChapters.ts
 msgid "Masse totale acier"
 msgstr ""
@@ -5310,6 +5347,14 @@ msgstr "Palette de commandes"
 msgid "Palette de commandes contextuelle, ⌘Entrée pour calculer, ⌘P pour le rapport, Alt pour les raccourcis — tout tourne en moins de 20 ms, hors-ligne."
 msgstr "Palette de commandes contextuelle, ⌘Entrée pour calculer, ⌘P pour le rapport, Alt pour les raccourcis — tout tourne en moins de 20 ms, hors-ligne."
 
+#: src/routes/_studio/geometry.tsx
+msgid "Palonnier 20 t"
+msgstr ""
+
+#: src/routes/_studio/geometry.tsx
+msgid "Palonnier de levage 20 t"
+msgstr ""
+
 #: src/components/ReviewPanel.tsx
 msgid "par"
 msgstr "von"
@@ -5586,6 +5631,7 @@ msgid "Portée L (m)"
 msgstr "Portée L (m)"
 
 #: src/routes/_marketing/index.tsx
+#: src/routes/_studio/geometry.tsx
 msgid "Portique 18 m"
 msgstr "Portique 18 m"
 
@@ -5637,6 +5683,18 @@ msgstr "Poteaux, Traverses, Diagonales…"
 msgid "Poteaux, traverses, pannes et contreventements sont classés automatiquement depuis le modèle, avec sélection par lot."
 msgstr ""
 
+#: src/routes/_studio/geometry.tsx
+msgid "Potence 5 t"
+msgstr ""
+
+#: src/routes/_studio/geometry.tsx
+msgid "Potence d'atelier 5 t"
+msgstr ""
+
+#: src/routes/_studio/geometry.tsx
+msgid "Potence HEA 200"
+msgstr ""
+
 #: src/routes/_marketing/index.tsx
 msgid "pour toujours — 100 % des calculs sans bridage"
 msgstr "pour toujours — 100 % des calculs sans bridage"
@@ -5661,6 +5719,7 @@ msgid "Poutre"
 msgstr "Poutre"
 
 #: src/routes/_marketing/index.tsx
+#: src/routes/_studio/geometry.tsx
 msgid "Poutre 3 travées"
 msgstr "Poutre 3 travées"
 
@@ -6466,6 +6525,10 @@ msgstr "Footings designed"
 msgid "Séquence de plastification (λ par rotule)"
 msgstr ""
 
+#: src/components/FeedbackModal.tsx
+msgid "Serveur indisponible — l'enregistrement .rdmrec a été téléchargé en local"
+msgstr ""
+
 #. placeholder {0}: bundle.rrwebEvents?.length ?? 0
 #: src/components/FeedbackModal.tsx
 msgid "Session chargée ({0} événements)"
@@ -6890,6 +6953,10 @@ msgstr "Taux max"
 msgid "Taux max assemblage"
 msgstr ""
 
+#: src/routes/_studio/results.tsx
+msgid "Taux max EC3"
+msgstr ""
+
 #: src/export/pdfBetChapters.ts
 msgid "Taux maximal global"
 msgstr ""
@@ -7092,6 +7159,7 @@ msgid "Traverses"
 msgstr ""
 
 #: src/routes/_marketing/index.tsx
+#: src/routes/_studio/geometry.tsx
 msgid "Treillis Warren 24 m"
 msgstr "Treillis Warren 24 m"
 

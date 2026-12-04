@@ -69,7 +69,14 @@ pub fn handle_open(project_json: &str) -> Result<JsValue, JsValue> {
 
 /// Applies one typed reversible patch to an open handle. Returns the
 /// [`PatchOutcome`] (applied patch, exact inverse, dirty kind, allocated
-/// load id) — the undo history on the JS side stores `inverse`.
+/// load id) plus the post-mutation canonical `model_hash` (`post_hash`) —
+/// the undo history on the JS side stores `inverse`, the flight recorder
+/// stores `(applied, dirty, post_hash)`.
+///
+/// The payload accepts BOTH the serde-tagged internal shape
+/// (`{ "kind": "move_node", ... }`) and the store's externally-tagged
+/// envelope (`{ "MoveNode": { ... } }`) — one owner of the coercion in
+/// `rdm_api::recorder::coerce_store_patch_json`.
 ///
 /// # Errors
 ///
@@ -77,33 +84,54 @@ pub fn handle_open(project_json: &str) -> Result<JsValue, JsValue> {
 /// handle state is untouched — atomic apply, M19.09).
 #[wasm_bindgen]
 pub fn handle_apply_patch(handle_id: u32, patch_json: &str) -> Result<JsValue, JsValue> {
-    let patch: rdm_api::patch::Patch = serde_json::from_str(patch_json)
-        .map_err(|e| handle_fault(format!("invalid patch payload: {e}")))?;
-    let outcome = with_registry(|map| {
+    let patch = rdm_api::recorder::coerce_store_patch_json(patch_json)
+        .map_err(|fault| handle_fault(fault.message))?;
+    let (outcome, post_hash) = with_registry(|map| {
         let handle = map
             .get_mut(&handle_id)
             .ok_or_else(|| handle_fault(format!("unknown handle {handle_id}")))?;
-        handle.apply_patch(patch).map_err(handle_fault)
+        let outcome = handle.apply_patch(patch).map_err(handle_fault)?;
+        Ok((outcome, handle.model_hash().to_owned()))
     })?;
-    serde_wasm_bindgen::to_value(&outcome).map_err(Into::into)
+    outcome_with_post_hash(&outcome, post_hash)
 }
 
 /// Applies an inverse patch (undo path — same atomicity and cache rules).
+/// The returned outcome carries the same `post_hash` extension as
+/// [`handle_apply_patch`].
 ///
 /// # Errors
 ///
 /// Returns a fault-shaped `JsValue` when the inverse is rejected.
 #[wasm_bindgen]
 pub fn handle_undo(handle_id: u32, inverse_json: &str) -> Result<JsValue, JsValue> {
-    let inverse: rdm_api::patch::Patch = serde_json::from_str(inverse_json)
-        .map_err(|e| handle_fault(format!("invalid inverse payload: {e}")))?;
-    let outcome = with_registry(|map| {
+    let inverse = rdm_api::recorder::coerce_store_patch_json(inverse_json)
+        .map_err(|fault| handle_fault(fault.message))?;
+    let (outcome, post_hash) = with_registry(|map| {
         let handle = map
             .get_mut(&handle_id)
             .ok_or_else(|| handle_fault(format!("unknown handle {handle_id}")))?;
-        handle.undo(inverse).map_err(handle_fault)
+        let outcome = handle.undo(inverse).map_err(handle_fault)?;
+        Ok((outcome, handle.model_hash().to_owned()))
     })?;
-    serde_wasm_bindgen::to_value(&outcome).map_err(Into::into)
+    outcome_with_post_hash(&outcome, post_hash)
+}
+
+/// Serializes a [`rdm_api::patch::PatchOutcome`] with the `post_hash`
+/// extension field merged in (the recorder's replay-assertion input —
+/// computed by the same `ProjectHandle` that applied the patch).
+fn outcome_with_post_hash(
+    outcome: &rdm_api::patch::PatchOutcome,
+    post_hash: String,
+) -> Result<JsValue, JsValue> {
+    let mut payload = serde_json::to_value(outcome)
+        // R5-ratified: serialization of a well-formed PatchOutcome cannot
+        // fail; the fallback is unreachable defensive cover.
+        .unwrap_or_else(|_| serde_json::Value::Object(serde_json::Map::new()));
+    if let serde_json::Value::Object(ref mut map) = payload {
+        map.insert("post_hash".to_owned(), serde_json::Value::String(post_hash));
+    }
+    serde_wasm_bindgen::to_value(&payload).map_err(Into::into)
 }
 
 /// Small summary payload (counts, model hash, next ids) — the < 2 KB

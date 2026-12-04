@@ -21,8 +21,7 @@ if (which === "valibot") {
 const t1 = performance.now();
 const ok = parse(PL.hall200());
 const t2 = performance.now();
-const rejected =
-  ok && typeof ok === "object" && ("success" in ok ? ok.success === false : false);
+const rejected = ok && typeof ok === "object" && ("success" in ok ? ok.success === false : false);
 if (rejected) {
   console.error("COLD PARSE REJECTED — mirror or payload mismatch");
   process.exit(1);

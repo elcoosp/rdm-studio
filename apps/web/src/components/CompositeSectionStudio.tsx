@@ -2,7 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
-import { ProfileIpe, CompositeWeldedI, CompositeBoxGirder, CompositeDoubleChannel, CompositePlatedBeam, CompositeCraneGirder } from "@rdm-studio/ui/icons";
+import {
+  ProfileIpe,
+  CompositeWeldedI,
+  CompositeBoxGirder,
+  CompositeDoubleChannel,
+  CompositePlatedBeam,
+  CompositeCraneGirder,
+} from "@rdm-studio/ui/icons";
 import { formatFr, UnitNumberField } from "@rdm-studio/ui";
 import {
   CopyButton,
@@ -398,24 +405,24 @@ export function CompositeSectionStudio({
               {PRESETS.map((preset) => {
                 const PresetIcon = PRESET_ICONS[preset.slug] ?? ProfileIpe;
                 return (
-                <button
-                  key={preset.slug}
-                  type="button"
-                  data-testid={`composite-preset-${preset.slug}`}
-                  className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-1 text-[12px] font-medium transition-colors ${
-                    def.name === preset.build().name
-                      ? "border-accent bg-accent-tint text-accent"
-                      : "border-hairline bg-panel text-ink-secondary hover:border-accent hover:text-accent"
-                  }`}
-                  onClick={() => {
-                    const next = preset.build();
-                    setDef(next);
-                    setSelectedElement(0);
-                  }}
-                >
-                  <PresetIcon size={14} />
-                  {preset.label}
-                </button>
+                  <button
+                    key={preset.slug}
+                    type="button"
+                    data-testid={`composite-preset-${preset.slug}`}
+                    className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-1 text-[12px] font-medium transition-colors ${
+                      def.name === preset.build().name
+                        ? "border-accent bg-accent-tint text-accent"
+                        : "border-hairline bg-panel text-ink-secondary hover:border-accent hover:text-accent"
+                    }`}
+                    onClick={() => {
+                      const next = preset.build();
+                      setDef(next);
+                      setSelectedElement(0);
+                    }}
+                  >
+                    <PresetIcon size={14} />
+                    {preset.label}
+                  </button>
                 );
               })}
             </div>

@@ -7,15 +7,35 @@
 import * as pkg from "arktype";
 
 const t = pkg.type;
-const ForceArk = t({ fx: "number", fy: "number", fz: "number", mx: "number", my: "number", mz: "number" });
+const ForceArk = t({
+  fx: "number",
+  fy: "number",
+  fz: "number",
+  mx: "number",
+  my: "number",
+  mz: "number",
+});
 const Dir3Ark = t({ x: "number", y: "number", z: "number" });
 const LocalAxesArk = t({ x: Dir3Ark, y: Dir3Ark, z: Dir3Ark });
 const Coord3Ark = t(["number", "number", "number"]);
 const LoadCaseNameArk = "'Permanent' | 'Variable' | 'Wind' | 'Snow' | 'Acceleration'";
 const Releases6Ark = ["boolean[]", "=", () => [false, false, false, false, false, false]];
 
-const LoadArk = t({ case: LoadCaseNameArk, kind: "'Nodal'", node_id: "number.integer", forces: ForceArk }).onUndeclaredKey("delete")
-  .or({ case: LoadCaseNameArk, kind: "'PointOnSpan'", beam_id: "number.integer", position_ratio: "number >= 0 & number <= 1", forces: ForceArk }).onUndeclaredKey("delete")
+const LoadArk = t({
+  case: LoadCaseNameArk,
+  kind: "'Nodal'",
+  node_id: "number.integer",
+  forces: ForceArk,
+})
+  .onUndeclaredKey("delete")
+  .or({
+    case: LoadCaseNameArk,
+    kind: "'PointOnSpan'",
+    beam_id: "number.integer",
+    position_ratio: "number >= 0 & number <= 1",
+    forces: ForceArk,
+  })
+  .onUndeclaredKey("delete")
   .or({
     case: LoadCaseNameArk,
     kind: "'Trapezoid'",
@@ -26,10 +46,34 @@ const LoadArk = t({ case: LoadCaseNameArk, kind: "'Nodal'", node_id: "number.int
     a_start: ["(number | null)", "?"],
     a_end: ["(number | null)", "?"],
     local_axes: [LocalAxesArk.or("null"), "?"],
-  }).onUndeclaredKey("delete")
-  .or({ case: LoadCaseNameArk, kind: "'Uniform'", beam_id: "number.integer", q_start: "number", q_end: "number", direction: Dir3Ark }).onUndeclaredKey("delete")
-  .or({ case: LoadCaseNameArk, kind: "'Thermal'", beam_id: "number.integer", dt: "number", dt_y: "number = 0", dt_z: "number = 0" }).onUndeclaredKey("delete")
-  .or({ case: LoadCaseNameArk, kind: "'AccelerationField'", ax_g: "number", ay_g: "number", az_g: "number" }).onUndeclaredKey("delete");
+  })
+  .onUndeclaredKey("delete")
+  .or({
+    case: LoadCaseNameArk,
+    kind: "'Uniform'",
+    beam_id: "number.integer",
+    q_start: "number",
+    q_end: "number",
+    direction: Dir3Ark,
+  })
+  .onUndeclaredKey("delete")
+  .or({
+    case: LoadCaseNameArk,
+    kind: "'Thermal'",
+    beam_id: "number.integer",
+    dt: "number",
+    dt_y: "number = 0",
+    dt_z: "number = 0",
+  })
+  .onUndeclaredKey("delete")
+  .or({
+    case: LoadCaseNameArk,
+    kind: "'AccelerationField'",
+    ax_g: "number",
+    ay_g: "number",
+    az_g: "number",
+  })
+  .onUndeclaredKey("delete");
 
 const StructureArk = t({
   nodes: t({ id: "number.integer", x: "number", y: "number", z: "number" }).array(),
@@ -70,7 +114,8 @@ const StructureArk = t({
     t({
       id: "number.integer",
       code: "string",
-      category: "'Permanent' | 'Variable' | 'Wind' | 'Snow' | 'Temperature' | 'Accidental' | 'Acceleration'",
+      category:
+        "'Permanent' | 'Variable' | 'Wind' | 'Snow' | 'Temperature' | 'Accidental' | 'Acceleration'",
       psi0: "number = 1",
       psi1: "number = 0",
       psi2: "number = 0",
@@ -81,15 +126,19 @@ const StructureArk = t({
   groups: [t({ id: "number.integer", name: "string", beam_ids: "number.integer[]" }).array(), "?"],
   levels: [t({ id: "number.integer", elevation: "number", name: "string?" }).array(), "?"],
   surfaces: t({
-      id: "number.integer",
-      polygon: Coord3Ark.array(),
-      holes: Coord3Ark.array().array().default(() => []),
-      thickness: "number",
-      material_id: "string",
-      local_axis: [Coord3Ark.or("null"), "?"],
-      mesh_size: [["number", "|", "null"], "?"],
-      diaphragm: "boolean = false",
-    }).array().default(() => []),
+    id: "number.integer",
+    polygon: Coord3Ark.array(),
+    holes: Coord3Ark.array()
+      .array()
+      .default(() => []),
+    thickness: "number",
+    material_id: "string",
+    local_axis: [Coord3Ark.or("null"), "?"],
+    mesh_size: [["number", "|", "null"], "?"],
+    diaphragm: "boolean = false",
+  })
+    .array()
+    .default(() => []),
   custom_sections: ["unknown[]", "=", () => []],
   surface_loads: [
     t({
@@ -213,18 +262,83 @@ const SourceRefArk = t({
   hash: "(string | null)?",
   draft: "boolean",
 });
-const TraceNodeArk = t({ kind: "'input'", id: "string", key: "string", label: "string", value: "number", unit: "string", source: SourceRefArk }).onUndeclaredKey("delete")
-  .or({ kind: "'value'", id: "string", key: "string", label: "string", value: "number", unit: "string", origin: "(string | null)?" }).onUndeclaredKey("delete")
-  .or({ kind: "'formula'", id: "string", key: "string", latex: "string", ast: ["unknown", "?"], substituted: "string", result: "string", operands: "string[]", clause: "(string | null)?" }).onUndeclaredKey("delete")
-  .or({ kind: "'clause'", id: "string", reference: "string", title: "string", source: SourceRefArk }).onUndeclaredKey("delete")
-  .or({ kind: "'check'", id: "string", key: "string", label: "string", eta: "number", limit: "number", unit: "string", passed: "boolean", formula: "string", clause: "string" }).onUndeclaredKey("delete");
-const GraphDtoArk = t({ nodes: { "[string]": TraceNodeArk }, roots: "string[]", meta: { model_hash: "string", stamp: "string" } });
-const G9ViolationArk = t({ chapter: "string", block_index: "number", row: "number | null", column: "number | null", reason: "string" });
+const TraceNodeArk = t({
+  kind: "'input'",
+  id: "string",
+  key: "string",
+  label: "string",
+  value: "number",
+  unit: "string",
+  source: SourceRefArk,
+})
+  .onUndeclaredKey("delete")
+  .or({
+    kind: "'value'",
+    id: "string",
+    key: "string",
+    label: "string",
+    value: "number",
+    unit: "string",
+    origin: "(string | null)?",
+  })
+  .onUndeclaredKey("delete")
+  .or({
+    kind: "'formula'",
+    id: "string",
+    key: "string",
+    latex: "string",
+    ast: ["unknown", "?"],
+    substituted: "string",
+    result: "string",
+    operands: "string[]",
+    clause: "(string | null)?",
+  })
+  .onUndeclaredKey("delete")
+  .or({
+    kind: "'clause'",
+    id: "string",
+    reference: "string",
+    title: "string",
+    source: SourceRefArk,
+  })
+  .onUndeclaredKey("delete")
+  .or({
+    kind: "'check'",
+    id: "string",
+    key: "string",
+    label: "string",
+    eta: "number",
+    limit: "number",
+    unit: "string",
+    passed: "boolean",
+    formula: "string",
+    clause: "string",
+  })
+  .onUndeclaredKey("delete");
+const GraphDtoArk = t({
+  nodes: { "[string]": TraceNodeArk },
+  roots: "string[]",
+  meta: { model_hash: "string", stamp: "string" },
+});
+const G9ViolationArk = t({
+  chapter: "string",
+  block_index: "number",
+  row: "number | null",
+  column: "number | null",
+  reason: "string",
+});
 const G9ArrayArk = G9ViolationArk.array();
 const HandleSummaryArk = t({
-  n_nodes: "number", n_beams: "number", n_surfaces: "number", n_loads: "number",
-  n_supports: "number", n_hinges: "number", next_node_id: "number", next_beam_id: "number",
-  next_load_id: "number", model_hash: "string",
+  n_nodes: "number",
+  n_beams: "number",
+  n_surfaces: "number",
+  n_loads: "number",
+  n_supports: "number",
+  n_hinges: "number",
+  next_node_id: "number",
+  next_beam_id: "number",
+  next_load_id: "number",
+  model_hash: "string",
 });
 
 /* beta-telemetry strict body mirror (verbatim shape of apps/web/api/beta-telemetry.ts). */
@@ -239,17 +353,33 @@ const BetaTelemetryBodyArk = t({
   utm_source: ["(string <= 128)", "?"],
   utm_campaign: ["(string <= 128)", "?"],
   feedback: [
-    t({ id: "string", category: "string", comment: "string", include_model: "boolean" }).onUndeclaredKey("reject"),
+    t({
+      id: "string",
+      category: "string",
+      comment: "string",
+      include_model: "boolean",
+    }).onUndeclaredKey("reject"),
     "?",
   ],
 }).onUndeclaredKey("reject");
 
-
-
 export {
-  ProjectFileArk, PersistedEnvelopeArk, StudioBaseSearchArk, GeometrySearchArk,
-  LoadsSearchArk, ResultsSearchArk, GeometryFullSearchArk, LoadsFullSearchArk,
-  ResultsFullSearchArk, arkFallback, arkSearchParse, TraceNodeArk, GraphDtoArk,
-  G9ArrayArk, HandleSummaryArk, BetaTelemetryBodyArk,
-  LoadArk, StructureArk,
+  ProjectFileArk,
+  PersistedEnvelopeArk,
+  StudioBaseSearchArk,
+  GeometrySearchArk,
+  LoadsSearchArk,
+  ResultsSearchArk,
+  GeometryFullSearchArk,
+  LoadsFullSearchArk,
+  ResultsFullSearchArk,
+  arkFallback,
+  arkSearchParse,
+  TraceNodeArk,
+  GraphDtoArk,
+  G9ArrayArk,
+  HandleSummaryArk,
+  BetaTelemetryBodyArk,
+  LoadArk,
+  StructureArk,
 };

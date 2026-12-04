@@ -6,6 +6,9 @@
 
 import { STEEL_GRADE_355 } from "../catalogDefaults";
 
+/** Re-exported for catalog consumers (S355 structural steel, EN 10025-2). */
+export { STEEL_GRADE_355 };
+
 export type Sector =
   | "Building & Framing"
   | "Naval & Lifting"

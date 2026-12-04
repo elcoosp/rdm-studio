@@ -138,9 +138,8 @@ async function deliverProLicenseEmail(
     ? `${siteOrigin()}/api/billing-portal?token=${encodeURIComponent(token)}`
     : `${siteOrigin()}/api/billing-portal`;
   const resend = new Resend(RESEND_API_KEY);
-  const emailHtml = await import("react-email").then(({ render }) =>
-    render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl })),
-  );
+  const { render } = await import("@rdm-studio/emails");
+  const emailHtml = (await render(ProLicenseEmail({ locale, licenseKey, customerPortalUrl }))).html;
   await resend.emails.send({
     from: RESEND_FROM_EMAIL,
     to: email,

@@ -27,9 +27,33 @@ import { STEEL_GRADES, DEFAULT_STEEL_GRADE } from "@/lib/catalogDefaults";
  */
 
 const TOPOLOGIES = [
-  { value: "end_plate", label: <span className="inline-flex items-center gap-1.5"><BasePlateIcon size={14} />{t`Platine d'about`}</span> },
-  { value: "fin_plate", label: <span className="inline-flex items-center gap-1.5"><WeldFilletIcon size={14} />{t`Éclisse / Attache d'âme`}</span> },
-  { value: "gusset", label: <span className="inline-flex items-center gap-1.5"><GussetPlateIcon size={14} />{t`Gousset de treillis`}</span> },
+  {
+    value: "end_plate",
+    label: (
+      <span className="inline-flex items-center gap-1.5">
+        <BasePlateIcon size={14} />
+        {t`Platine d'about`}
+      </span>
+    ),
+  },
+  {
+    value: "fin_plate",
+    label: (
+      <span className="inline-flex items-center gap-1.5">
+        <WeldFilletIcon size={14} />
+        {t`Éclisse / Attache d'âme`}
+      </span>
+    ),
+  },
+  {
+    value: "gusset",
+    label: (
+      <span className="inline-flex items-center gap-1.5">
+        <GussetPlateIcon size={14} />
+        {t`Gousset de treillis`}
+      </span>
+    ),
+  },
 ] as const;
 
 const BOLT_GRADES = ["4.6", "5.6", "6.8", "8.8", "10.9"] as const;

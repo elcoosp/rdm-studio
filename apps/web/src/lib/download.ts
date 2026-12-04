@@ -6,15 +6,25 @@
  * `FeedbackModal`, `csvExport`, `noteRequest`, and `report`.
  */
 
-/** Trigger a browser download for raw bytes with the given filename + MIME. */
-export function downloadBytes(filename: string, bytes: Uint8Array, mime: string): void {
-  const blob = new Blob([bytes.buffer as ArrayBuffer], { type: mime });
-  const url = URL.createObjectURL(blob);
+function triggerAnchorDownload(url: string, filename: string): void {
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = filename;
+  anchor.rel = "noopener";
+  anchor.style.display = "none";
+  document.body.appendChild(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Trigger a browser download for raw bytes with the given filename + MIME. */
+export function downloadBytes(filename: string, bytes: Uint8Array, mime: string): void {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const blob = new Blob([copy], { type: mime });
+  const url = URL.createObjectURL(blob);
+  triggerAnchorDownload(url, filename);
 }
 
 /** Trigger a browser download for a text blob (default UTF-8 CSV MIME). */
@@ -25,11 +35,7 @@ export function downloadText(
 ): void {
   const blob = new Blob([text], { type: mime });
   const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  triggerAnchorDownload(url, filename);
 }
 
 /** Decode a `data:` URL into raw bytes (figure / firm-logo embedding). */

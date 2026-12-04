@@ -34,10 +34,9 @@ fn m20_grade88_shear_and_tension_match_table_34() {
 // oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)
 #[test]
 fn m20_bearing_resistance_matches_hand_calculation() {
-    // S355 plate t = 12 mm, e1 = 60 mm, e2 = 70 mm, p1 = 80 mm, p2 = 90 mm.
-    // d0 = 22 mm: αd = 60/66 = 0.9091 ≤ fu/fub = 470/800 = 0.5875 → αb = 0.5875
-    // k1 = min(2.8·70/66 − 1.7, 2.5) = 1.2697
-    // Fb,Rd = 1.2697 · 0.5875 · 470e6 · 0.020 · 0.012 / 1.25 = 67 314 N
+    // S355 fu=470, 8.8 fub=800, M20 d=20 d0=22, t=12, e1=60 e2=70 p1=80 p2=90 (mm).
+    // alpha_b = min(alpha_d, fub/fu, 1.0); k1 = min(2.8 e2/d0 - 1.7, 2.5).
+    // Edge: alpha_d=60/66=0.90909, k1=2.5 -> Fb,Rd = 205090.9 N.
     let fb = ec3_bolt_bearing_resistance(
         BoltGrade::Grade88,
         BoltSize::M20,
@@ -49,10 +48,8 @@ fn m20_bearing_resistance_matches_hand_calculation() {
         0.090,
         false,
     );
-    assert_abs_diff_eq!(fb, 67_314.0, epsilon = 67_314.0 * TOL);
-    // Inner bolt: αd = p1/(3 d0) − 0.25 = 80/66 − 0.25 = 0.9621 → still
-    // capped by 0.5875; k1 = max(1.4·90/66 − 1.7, 1.5) = 1.5 (Table 3.4
-    // floor). Fb,Rd = 1.5 · 0.5875 · 112 800 / 1.25 = 79 524 N
+    assert_abs_diff_eq!(fb, 205_090.9, epsilon = 205_090.9 * TOL);
+    // Inner: alpha_d=80/66-0.25=0.96212, k1=min(1.4*90/22-1.7,2.5)=2.5 -> 217054.5 N.
     let fb_inner = ec3_bolt_bearing_resistance(
         BoltGrade::Grade88,
         BoltSize::M20,
@@ -64,7 +61,7 @@ fn m20_bearing_resistance_matches_hand_calculation() {
         0.090,
         true,
     );
-    assert_abs_diff_eq!(fb_inner, 79_524.0, epsilon = 79_524.0 * TOL);
+    assert_abs_diff_eq!(fb_inner, 217_054.5, epsilon = 217_054.5 * TOL);
 }
 
 // oracle: EN 1993-1-8:2005 — joint design resistance clauses (table-by-table citation in each test body)

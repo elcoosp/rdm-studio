@@ -1,3 +1,5 @@
+import { recordSanitizedLog } from "./flightRecorder";
+
 export type SessionEvent = { type: number; data: unknown; timestamp: number; delay?: number };
 
 export interface DiagnosticLogEntry {
@@ -29,6 +31,9 @@ function pushLog(level: DiagnosticLogEntry["level"], parts: unknown[]): void {
     .join(" ")
     .slice(0, 2000);
   logs.push({ ts: new Date().toISOString(), level, message });
+  // Zero-Umami flight recorder: mirror the sanitized line into the
+  // .rdmrec timeline (the WASM scrubber re-sanitizes paths at encode time).
+  recordSanitizedLog(level, message);
   if (logs.length > MAX_LOGS) {
     logs.splice(0, logs.length - MAX_LOGS);
   }

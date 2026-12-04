@@ -9,7 +9,7 @@
  */
 import { build } from "vite";
 import { gzipSync } from "node:zlib";
-import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 
@@ -85,18 +85,25 @@ function fmt(n) {
 }
 
 const results = [];
-for (const [name, entry] of [["valibot", entryValibot], ["arktype", entryArktype]]) {
+for (const [name, entry] of [
+  ["valibot", entryValibot],
+  ["arktype", entryArktype],
+]) {
   results.push(await buildOne(name, entry));
 }
 console.log("=== PHASE 4: production bundle size (minified ES, actual Vite build output) ===");
 console.log("| validation layer | minified | gzipped (level 9) |");
 console.log("|---|---|---|");
 for (const r of results) {
-  console.log(`| ${r.name === "valibot" ? "valibot 1.5.0 (real schemas)" : "arktype 3.0.3 (mirrors)"} | ${fmt(r.minified)} | ${fmt(r.gzipped)} |`);
+  console.log(
+    `| ${r.name === "valibot" ? "valibot 1.5.0 (real schemas)" : "arktype 3.0.3 (mirrors)"} | ${fmt(r.minified)} | ${fmt(r.gzipped)} |`,
+  );
 }
 const v = results[0];
 const a = results[1];
-console.log(`\nDelta: arktype ${(((a.gzipped - v.gzipped) / v.gzipped) * 100).toFixed(1)}% gzip vs valibot (${(a.gzipped - v.gzipped).toLocaleString("en-US")} bytes)`);
+console.log(
+  `\nDelta: arktype ${(((a.gzipped - v.gzipped) / v.gzipped) * 100).toFixed(1)}% gzip vs valibot (${(a.gzipped - v.gzipped).toLocaleString("en-US")} bytes)`,
+);
 for (const r of results) console.log(r.name, "chunks:", JSON.stringify(r.parts));
 mkdirSync(resolve(HERE, "../../out"), { recursive: true });
 writeFileSync(resolve(HERE, "../../out/bench-bundle.json"), JSON.stringify(results, null, 2));

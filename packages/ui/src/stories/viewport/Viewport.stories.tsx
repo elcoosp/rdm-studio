@@ -1,6 +1,6 @@
 
 import { SVG_ACCENT, SVG_ACCENT_SOFT, SVG_DANGER, SVG_GRID, SVG_INK, SVG_INK_MUTED, SVG_OK, SVG_SURFACE, SVG_WARN } from "../../viewport/palette";
-import { HeroFallbackSvg } from "../../viewport/HeroViewport3D";
+import { HeroFallbackSvg, HeroViewport3D } from "../../viewport/HeroViewport3D";
 import { SpectralLogoCube } from "../../viewport/SpectralLogoCube";
 
 const PALETTE: Array<[string, string]> = [

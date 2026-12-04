@@ -1,0 +1,47 @@
+/**
+ * Swiss Metrology Daylight theme for `@vcarl/sashay` (DESIGN.md §2/§4).
+ *
+ * Load AFTER `@vcarl/sashay/style.css` (the base ships in `@layer sashay`,
+ * so these unlayered rules win without specificity fights). Everything
+ * maps 1:1 onto the existing `--color-*` token custom properties — zero
+ * dark-mode classes, zero `slate-*`, zero ad-hoc radii:
+ *
+ *   frame canvas   `#F8FAFC`  → `--sashay-bg`
+ *   edge labels    `#475569`  → `--sashay-fg`
+ *   muted chrome   `#94A3B8`  → `--sashay-muted`
+ *   hairline edges `#E2E8F0`  → `--sashay-border`
+ *   pane surface   `#FFFFFF`  → `--sashay-pane-bg`
+ *   raised strips  `#F1F5F9`  → `--sashay-raised-bg`
+ *   accent         `#1D4ED8`  → `--sashay-accent`
+ */
+@import "@vcarl/sashay/style.css";
+
+.metrology-sashay {
+  --sashay-bg: var(--color-canvas);
+  --sashay-fg: var(--color-ink-secondary);
+  --sashay-muted: var(--color-ink-muted);
+  --sashay-border: var(--color-hairline);
+  --sashay-pane-bg: var(--color-panel);
+  --sashay-raised-bg: var(--color-panel-subtle);
+  --sashay-accent: var(--color-accent);
+
+  /* Docked chrome: zero drop shadows (DESIGN.md §5) — only the frame
+     background is painted; panes paint themselves. */
+  background: var(--color-canvas);
+  box-shadow: none;
+}
+
+/* Pane interiors are the app's own elements: white surface, 1px hairline
+   frame, and scrolling content (the frame itself must keep overflow: clip). */
+.metrology-sashay [data-sashay-pane] {
+  background: var(--color-panel);
+  border: 1px solid var(--color-hairline);
+  border-radius: 0;
+  overflow: hidden auto;
+  box-shadow: none;
+}
+
+/* Edge grips and compact tabs stay quiet until hover: cobalt on interaction. */
+.metrology-sashay [data-sashay-pane]:hover {
+  border-color: var(--color-hairline-strong);
+}

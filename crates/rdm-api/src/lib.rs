@@ -33,6 +33,7 @@ pub mod handle;
 pub mod modal;
 pub mod patch;
 pub mod pushover;
+pub mod recorder;
 pub mod seismic;
 pub mod session;
 pub mod shell;

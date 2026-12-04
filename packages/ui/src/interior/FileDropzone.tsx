@@ -130,6 +130,7 @@ export function FileDropzone({
         ref={inputRef}
         type="file"
         accept={accept}
+        aria-label={label}
         multiple={multiple}
         onChange={handleChange}
         disabled={disabled}

@@ -155,7 +155,7 @@ pub fn kn_factor(beta: f64, n: f64) -> f64 {
 }
 
 /// Chord-face failure resistance of a T/Y/X joint (Table 7.11):
-/// `N1,Rd = kn fy0 t0^2 / ((1-beta) sin theta1) (2 beta / sin theta1
+/// `N1,Rd = kn fy0 t0^2 / ((1-beta) sin theta1) (2 h1/(b0 sin theta1)
 /// + 4 sqrt(1-beta)) / gamma_M5`, valid for `beta <= 0.85`.
 ///
 /// # Errors
@@ -170,9 +170,11 @@ pub fn chord_face_tyx(input: &RhsJointInput) -> Result<f64, Ec3Error> {
     }
     let kn = kn_factor(beta, input.n);
     let sin_t = input.theta1.sin().max(1e-6);
+    // EN 1993-1-8 Table 7.11 (CESTRUCO Eq. 10.7): the load-spreading term uses
+    // the brace in-plane DEPTH h1, not the width ratio beta = b1/b0.
     Ok(
         kn * input.fy0 * input.t0 * input.t0 / ((1.0 - beta) * sin_t)
-            * (2.0 * beta / sin_t + 4.0 * (1.0 - beta).sqrt())
+            * (2.0 * input.h1 / (input.b0 * sin_t) + 4.0 * (1.0 - beta).sqrt())
             / GAMMA_M5,
     )
 }
@@ -391,5 +393,40 @@ mod tests {
         let kn = kn_factor(0.75, 0.25);
         assert_abs_diff_eq!(kn, (0.75 - 0.1) / 0.75, epsilon = 1e-12);
         assert!(kn_factor(0.4, 0.9) <= 1.0);
+    }
+
+    /// FINAL-MATH-05: EN 1993-1-8 Table 7.11 chord face failure uses the brace
+    /// in-plane depth h1 in 2*h1/(b0*sin(theta1)), not beta=b1/b0. Rectangular
+    /// brace b1=0.15, h1=0.10 on SHS 200x200x8, T-joint 90deg, n=0 -> 180.48 kN.
+    #[test]
+    fn chord_face_tyx_uses_brace_depth_not_width_ratio() {
+        let input = RhsJointInput {
+            kind: RhsJointType::T,
+            b0: 0.20,
+            h0: 0.20,
+            t0: 0.008,
+            b1: 0.15,
+            h1: 0.10,
+            t1: 0.006,
+            b2: 0.0,
+            h2: 0.0,
+            t2: 0.0,
+            gap: 0.0,
+            theta1: std::f64::consts::FRAC_PI_2,
+            n: 0.0,
+            fy0: 235e6,
+        };
+        let n1 = chord_face_tyx(&input).expect("valid");
+        let expected = 235e6 * 0.008 * 0.008 / 0.25 * (2.0 * 0.10 / 0.20 + 4.0 * 0.25_f64.sqrt());
+        assert_abs_diff_eq!(n1, expected, epsilon = 1e-6);
+        assert_abs_diff_eq!(n1, 180_480.0, epsilon = 1.0);
+        let mut sq = input.clone();
+        sq.b1 = 0.10;
+        sq.h1 = 0.10;
+        assert_abs_diff_eq!(
+            chord_face_tyx(&sq).expect("valid"),
+            115_159.0,
+            epsilon = 1.0
+        );
     }
 }

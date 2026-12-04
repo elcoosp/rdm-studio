@@ -178,10 +178,11 @@ test.describe("Beta critical path 4 — calculation note chapters, cartouche, G9
     await expect(page.getByTestId(TEST_IDS.exportPdf)).toBeVisible({ timeout: 30_000 });
 
     // The SHA-256 model fingerprint footer renders (deterministic cartouche marker).
-    await expect(page.getByTestId(TEST_IDS.modelFingerprint)).toBeVisible({ timeout: 30_000 });
-    const fingerprint = (await page.getByTestId(TEST_IDS.modelFingerprint).textContent()) ?? "";
-    expect(fingerprint.trim(), "model fingerprint is a 64-char hex digest").toMatch(
+    const fingerprintEl = page.getByTestId(TEST_IDS.modelFingerprint);
+    await expect(fingerprintEl).toBeVisible({ timeout: 30_000 });
+    await expect(fingerprintEl, "model fingerprint resolves to a 64-char hex digest").toHaveText(
       /[0-9a-f]{64}/i,
+      { timeout: 30_000 },
     );
 
     // Chapters tab — the registry loads the engine layout.

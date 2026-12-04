@@ -65,7 +65,7 @@ import { trackProductEvent } from "@/lib/productTelemetry";
 // route (props-only, no hooks/state); DOM, Tailwind classes, `data-testid`
 // attributes and i18n fallback strings are 100 % identical to the inlined
 // original.
-import { KpiCard } from "./_components/KpiCard";
+import { KpiCard } from "./-components/KpiCard";
 
 export const Route = createFileRoute("/_studio/results")({
   staticData: {

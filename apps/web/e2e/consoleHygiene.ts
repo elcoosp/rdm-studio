@@ -25,6 +25,9 @@ const EXCLUDED_PATTERNS = [
   /swiftshader/i,
   /gpu.process/i,
   /graphite|angle|opengl|vulkan/i,
+  // WebKit logs aborted in-flight module/fetch calls during rapid route
+  // navigation as a console error (already excluded from pageerror below).
+  /Unhandled Promise Rejection: TypeError: Load failed/i,
 ];
 
 /** Console + page errors captured for a page, filterable by the allow-list. */

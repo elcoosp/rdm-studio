@@ -902,7 +902,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           if (typeof sessionJson === "string") {
             result = recorder_encode_rdmrec(sessionJson, args[1] === true, args[2] === true);
           } else {
-            result = { kind: "Fault", message: "recorder_encode_rdmrec expects a session JSON string" };
+            result = {
+              kind: "Fault",
+              message: "recorder_encode_rdmrec expects a session JSON string",
+            };
           }
           break;
         }

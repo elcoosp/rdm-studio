@@ -187,6 +187,7 @@ overrides:
   '@oxide-fw/tailwind': link:../oxide/packages/tailwind
 
 patchedDependencies:
+  three@0.187.0: 8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b
   vaul@1.1.2: 91698bccd76b9b84132860ff4169041fd199d3998039f402911f615e66fe4e6a
 
 importers:
@@ -258,10 +259,10 @@ importers:
         version: link:../../packages/ui
       '@react-three/drei':
         specifier: 10.7.9
-        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(@types/three@0.187.0)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)))(@types/react@19.3.3)(@types/three@0.187.0)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       '@react-three/fiber':
         specifier: 9.8.2
-        version: 9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+        version: 9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       clsx:
         specifier: 2.1.1
         version: 2.1.1
@@ -294,7 +295,7 @@ importers:
         version: 4.3.5
       three:
         specifier: ^0.187.0
-        version: 0.187.0
+        version: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
     devDependencies:
       '@lingui/cli':
         specifier: 6.12.0
@@ -364,10 +365,10 @@ importers:
         version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-three/drei':
         specifier: 10.7.9
-        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(@types/three@0.187.0)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)))(@types/react@19.3.3)(@types/three@0.187.0)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       '@react-three/fiber':
         specifier: 9.8.2
-        version: 9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+        version: 9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       '@takumi-rs/helpers':
         specifier: ^2.22.1
         version: 2.22.1(react@19.3.1)
@@ -445,10 +446,10 @@ importers:
         version: 0.21.3(react@19.3.1)
       three:
         specifier: 0.187.0
-        version: 0.187.0
+        version: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
       three-mesh-bvh:
         specifier: 0.10.0
-        version: 0.10.0(three@0.187.0)
+        version: 0.10.0(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
@@ -659,10 +660,10 @@ importers:
     devDependencies:
       '@react-three/drei':
         specifier: 10.7.9
-        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(@types/three@0.187.0)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)))(@types/react@19.3.3)(@types/three@0.187.0)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       '@react-three/fiber':
         specifier: 9.8.2
-        version: 9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+        version: 9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       '@tsdown/css':
         specifier: ^0.23.8
         version: 0.23.8(jiti@2.7.0)(postcss@8.5.34)(tsdown@0.23.8)(yaml@2.9.1)
@@ -686,7 +687,7 @@ importers:
         version: 0.13.2
       three:
         specifier: 0.187.0
-        version: 0.187.0
+        version: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
       tsdown:
         specifier: ^0.23.8
         version: 0.23.8(@tsdown/css@0.23.8)(typescript@7.0.2)
@@ -10167,10 +10168,10 @@ snapshots:
     dependencies:
       moo: 0.5.3
 
-  '@monogrid/gainmap-js@3.7.3(three@0.187.0)':
+  '@monogrid/gainmap-js@3.7.3(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))':
     dependencies:
       promise-worker-transferable: 1.0.4
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
 
   '@napi-rs/wasm-runtime@1.2.4(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)':
     dependencies:
@@ -10650,28 +10651,28 @@ snapshots:
       - react-dom
       - sass
 
-  '@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(@types/three@0.187.0)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)':
+  '@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)))(@types/react@19.3.3)(@types/three@0.187.0)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))':
     dependencies:
       '@babel/runtime': 7.29.16
       '@mediapipe/tasks-vision': 0.10.17
-      '@monogrid/gainmap-js': 3.7.3(three@0.187.0)
-      '@react-three/fiber': 9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@monogrid/gainmap-js': 3.7.3(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
+      '@react-three/fiber': 9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       '@use-gesture/react': 10.3.1(react@19.3.1)
-      camera-controls: 3.1.2(three@0.187.0)
+      camera-controls: 3.1.2(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       cross-env: 7.0.3
       detect-gpu: 5.0.70
       glsl-noise: 0.0.0
       hls.js: 1.7.4
-      maath: 0.10.8(@types/three@0.187.0)(three@0.187.0)
-      meshline: 3.3.1(three@0.187.0)
+      maath: 0.10.8(@types/three@0.187.0)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
+      meshline: 3.3.1(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       react: 19.3.1
-      stats-gl: 2.4.2(@types/three@0.187.0)(three@0.187.0)
+      stats-gl: 2.4.2(@types/three@0.187.0)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       stats.js: 0.17.0
       suspend-react: 0.1.3(react@19.3.1)
-      three: 0.187.0
-      three-mesh-bvh: 0.8.3(three@0.187.0)
-      three-stdlib: 2.36.1(three@0.187.0)
-      troika-three-text: 0.52.5(three@0.187.0)
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
+      three-mesh-bvh: 0.8.3(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
+      three-stdlib: 2.36.1(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
+      troika-three-text: 0.52.5(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       tunnel-rat: 0.1.2(@types/react@19.3.3)(immer@11.2.13)(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
       utility-types: 3.11.0
@@ -10683,7 +10684,7 @@ snapshots:
       - '@types/three'
       - immer
 
-  '@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)':
+  '@react-three/fiber@9.8.2(@types/react@19.3.3)(immer@11.2.13)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))':
     dependencies:
       '@babel/runtime': 7.29.16
       '@types/webxr': 0.5.24
@@ -10694,7 +10695,7 @@ snapshots:
       react-use-measure: 2.1.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       scheduler: 0.28.0
       suspend-react: 0.1.3(react@19.3.1)
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
       use-sync-external-store: 1.7.0(react@19.3.1)
       zustand: 5.1.0(@types/react@19.3.3)(immer@11.2.13)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     optionalDependencies:
@@ -12040,9 +12041,9 @@ snapshots:
 
   camelcase@6.3.0: {}
 
-  camera-controls@3.1.2(three@0.187.0):
+  camera-controls@3.1.2(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)):
     dependencies:
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
 
   caniuse-lite@1.0.30001829: {}
 
@@ -13466,10 +13467,10 @@ snapshots:
 
   lz-string@1.5.0: {}
 
-  maath@0.10.8(@types/three@0.187.0)(three@0.187.0):
+  maath@0.10.8(@types/three@0.187.0)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)):
     dependencies:
       '@types/three': 0.187.0
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
 
   magic-string@0.30.21:
     dependencies:
@@ -13684,9 +13685,9 @@ snapshots:
 
   mdn-data@2.27.1: {}
 
-  meshline@3.3.1(three@0.187.0):
+  meshline@3.3.1(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)):
     dependencies:
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
 
   meshoptimizer@1.1.1: {}
 
@@ -15321,10 +15322,10 @@ snapshots:
       fuse.js: 7.5.0
       zod: 4.6.7
 
-  stats-gl@2.4.2(@types/three@0.187.0)(three@0.187.0):
+  stats-gl@2.4.2(@types/three@0.187.0)(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)):
     dependencies:
       '@types/three': 0.187.0
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
 
   stats.js@0.17.0: {}
 
@@ -15550,15 +15551,15 @@ snapshots:
     dependencies:
       any-promise: 1.3.0
 
-  three-mesh-bvh@0.10.0(three@0.187.0):
+  three-mesh-bvh@0.10.0(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)):
     dependencies:
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
 
-  three-mesh-bvh@0.8.3(three@0.187.0):
+  three-mesh-bvh@0.8.3(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)):
     dependencies:
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
 
-  three-stdlib@2.36.1(three@0.187.0):
+  three-stdlib@2.36.1(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)):
     dependencies:
       '@types/draco3d': 1.4.10
       '@types/offscreencanvas': 2019.7.3
@@ -15566,9 +15567,9 @@ snapshots:
       draco3d: 1.5.9
       fflate: 0.6.11
       potpack: 1.0.2
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
 
-  three@0.187.0: {}
+  three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b): {}
 
   tiny-inflate@1.0.3: {}
 
@@ -15607,17 +15608,17 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  troika-three-text@0.52.5(three@0.187.0):
+  troika-three-text@0.52.5(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)):
     dependencies:
       bidi-js: 1.1.0
-      three: 0.187.0
-      troika-three-utils: 0.52.5(three@0.187.0)
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
+      troika-three-utils: 0.52.5(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b))
       troika-worker-utils: 0.52.0
       webgl-sdf-generator: 1.1.1
 
-  troika-three-utils@0.52.5(three@0.187.0):
+  troika-three-utils@0.52.5(three@0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)):
     dependencies:
-      three: 0.187.0
+      three: 0.187.0(patch_hash=8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b)
 
   troika-worker-utils@0.52.0: {}
 

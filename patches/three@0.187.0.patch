@@ -1,0 +1,30 @@
+diff --git a/build/three.cjs b/build/three.cjs
+index 5a5f6ecd062fb1b9b08f6c110e5b97a92f7fc4b1..ae03ac018f5b0c87c7982b85b6797e6ed3a9d091 100644
+--- a/build/three.cjs
++++ b/build/three.cjs
+@@ -6,12 +6,19 @@
+  * The CommonJS build of three is deprecated. three is ESM-only going forward;
+  * this entry now re-exports the ES module via require(esm) and will be removed
+  * in a future release.
+- * 
++ *
+  * Replace `require('three')` with `import * as THREE from 'three'`.
++ *
++ * PATCH (pre-beta hardening, Workstream B): the upstream `process.emitWarning`
++ * call emitted a `[THREE_CJS_DEPRECATED]` Node DeprecationWarning on every
++ * worker the first time a classic-CJS three-consumer (e.g. `@react-three/fiber`,
++ * `maath`, `three-stdlib`) performed a runtime `require("three")`. Under
++ * vitest's node environment those CJS bundles are externalized to Node's native
++ * resolver (their inner `require("three")` cannot be redirected by Vite's
++ * resolve.alias / resolveId hook), so the warning polluted `pnpm test:unit`.
++ * Removing the `emitWarning` is fully behaviour-preserving — the CJS entry
++ * still re-exports the ES module via `require(esm)` exactly as before; only the
++ * informational deprecation notice is suppressed. The ESM `import` path is
++ * unaffected.
+  */
+-process.emitWarning(
+-	'`require("three")` is deprecated and will be removed.\n' +
+-	'Replace `const THREE = require("three")` with `import * as THREE from "three"`.',
+-	{ type: 'DeprecationWarning', code: 'THREE_CJS_DEPRECATED' }
+-);
+ module.exports = require( './three.module.js' );

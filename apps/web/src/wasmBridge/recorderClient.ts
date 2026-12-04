@@ -6,10 +6,7 @@
 // thread. Binary payloads cross the boundary as Uint8Array (structured
 // clone); session payloads ride JSON strings.
 import { feaClient } from "./workerClient";
-import type {
-  RecordingSessionJson,
-  ReplayAuditReport,
-} from "@/lib/flightRecorder";
+import type { RecordingSessionJson, ReplayAuditReport } from "@/lib/flightRecorder";
 
 /**
  * Encodes one recording session into the binary `.rdmrec` container

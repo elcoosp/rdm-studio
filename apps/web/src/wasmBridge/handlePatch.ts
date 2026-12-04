@@ -10,6 +10,12 @@
  */
 import { feaClient } from "./workerClient";
 import type { PatchOutcomeDto } from "./workerClient";
+import {
+  currentRecorderModelHash,
+  recordModelKeyframe,
+  recordModelPatch,
+  setRecorderModelHash,
+} from "@/lib/flightRecorder";
 
 /** The < 2 KB boundary-traffic budget of M19.10 (edits only). */
 export const PATCH_PAYLOAD_BUDGET_BYTES = 2048;
@@ -49,6 +55,7 @@ export async function openHandleForProject(projectJson: string): Promise<number>
   const opened = await feaClient.handleOpen(projectJson);
   handleId = opened.handleId;
   lastFault = null;
+  setRecorderModelHash(opened.summary.model_hash);
   return opened.handleId;
 }
 
@@ -65,7 +72,9 @@ export async function closeHandleForProject(): Promise<void> {
  * Emits one typed patch to the handle (fire-and-forget — the store stays
  * the rendering source of truth; the handle mirrors it engine-side).
  * Rejected patches are atomic (state untouched) and recorded as the last
- * fault; the bridge stays silent when no handle is open.
+ * fault; the bridge stays silent when no handle is open. Applied patches
+ * are mirrored into the flight recorder (applied patch + dirty kind +
+ * post-mutation canonical hash — the replay-assertion triple).
  */
 export async function emitStorePatch(patch: PatchCommand): Promise<PatchOutcomeDto | null> {
   if (handleId === null) {
@@ -81,6 +90,7 @@ export async function emitStorePatch(patch: PatchCommand): Promise<PatchOutcomeD
   try {
     const outcome = await feaClient.handleApplyPatch(handleId, payload);
     lastFault = null;
+    recordModelPatch(outcome.applied, outcome.dirty, outcome.post_hash);
     return outcome;
   } catch (error) {
     lastFault = String(error);
@@ -91,27 +101,39 @@ export async function emitStorePatch(patch: PatchCommand): Promise<PatchOutcomeD
 /**
  * Replays an exact inverse on the handle (the zundo undo path — applying
  * it restores the engine state byte-for-byte, `apply ∘ inverse = identity`).
+ * The applied outcome is mirrored into the flight recorder like any edit.
  */
-export async function undoOnHandle(inverse: PatchCommand): Promise<void> {
+export async function undoOnHandle(inverse: PatchCommand): Promise<PatchOutcomeDto | null> {
   if (handleId === null) {
-    return;
+    return null;
   }
   try {
-    await feaClient.handleUndo(handleId, JSON.stringify(inverse));
+    const outcome = await feaClient.handleUndo(handleId, JSON.stringify(inverse));
     lastFault = null;
+    recordModelPatch(outcome.applied, outcome.dirty, outcome.post_hash);
+    return outcome;
   } catch (error) {
     lastFault = String(error);
+    return null;
   }
 }
 
 /**
  * Undo/redo parity over the handle: the zundo temporal walk restores the
  * store snapshot; the engine mirror re-syncs by re-opening the handle on
- * the restored canonical project (exact, monotone, idempotent).
+ * the restored canonical project (exact, monotone, idempotent). A resync
+ * keyframe marks the restored state on the flight-recorder timeline so
+ * timeline scrubbing never replays from t = 0.
  */
 export async function resyncHandleAfterHistory(projectJson: string): Promise<void> {
   await closeHandleForProject();
   await openHandleForProject(projectJson);
+  try {
+    const project: Parameters<typeof recordModelKeyframe>[1] = JSON.parse(projectJson);
+    recordModelKeyframe("resync", project, currentRecorderModelHash());
+  } catch {
+    // The resync keyframe stays best-effort — the handle is already open.
+  }
 }
 
 // ---------------------------------------------------------------------------

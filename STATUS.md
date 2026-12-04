@@ -1,3 +1,77 @@
+# Session 50 (2026-12-04): **Storybook 11 exhaustive coverage, Valibot-vs-ArkType 3 benchmark (valibot wins), react-email → Hyper Elements migration**
+
+Built on `origin/main` (`51041003c` — "fix(e2e): stabilize WebKit navigation hygiene…"). The tree is left dirty for review (no commits). Three parallel workstreams were executed direct-to-green; two finished fully green in-session, one (the Storybook smoke gate) is 79/152 with the exact remaining failures documented below.
+
+## WS-A — `packages/emails`: react-email → Hyper Elements 0.5.2 (COMPLETE, GREEN)
+
+- **All 4 templates + 2 primitives migrated** to `@hyper-elements/react@0.5.2`: `EmailLayout.tsx` (root `<Email previewText lang width>` — canvas band `Section`, white card `Column` with `borderRadius 8` + `overflow hidden`, 4px accent `Row`, brand header, footer with the verbatim `href="{{{RESEND_UNSUBSCRIBE_URL}}}"` merge tag), `EmailPrimitives.tsx` (`EmailTitle/EmailSectionHeading/EmailBodyText/EmailCalloutCard/EmailIconRow/EmailCtaButton/EmailKeyBox`), `StarterKitEmail.tsx`, `BetSampleNoteEmail.tsx`, `ProductDiscoveryEmail.tsx`, `ProLicenseEmail.tsx`.
+- **Empirical validator rules honored** (probed against arktype-style strictness of HE): no raw `<svg>` host elements (`jsx/markup` error) → all 17 inline engineering glyphs (12 original + 5 Bet-feature glyphs, exact path data preserved) are embedded through the `Html` escape hatch as `aria-hidden` inline SVG strings; no margins (parent `gap`); `borderRadius` not on `Section` (cards are `Column`s); per-side borders via `border: { bottom: … }`; `letterSpacing` in px; `lineHeight` numeric; `justifyContent: space-between` unsupported → flex columns; CTA = `Button` + `alignSelf: center`; the RDM-LIC2 key box keeps `word-break: break-all` through `Html` with a plain-text fallback (`text` prop). `RDM_LOGO_DATA_URI` (107 KB base64) carried over byte-for-byte from git HEAD. Swiss Metrology tokens (#F8FAFC/#FFFFFF/#E2E8F0/#0F172A/#1D4ED8) preserved via the unchanged `EMAIL_TOKENS`.
+- **All Lingui `i18n._({ id: "site.email.*" })` calls untouched** (fr/en/de/es catalogs reused as-is; `catalogFreshness.test.ts` green).
+- **Callers**: `apps/site/api/lead-magnet.ts` (3 renders) + `apps/site/api/stripe-webhook.ts` (1) now `const { render } = await import("@rdm-studio/emails")` + `(await render(<Template/>)).html` — HE's `render()` returns `{ html, text, diagnostics }`, unlike react-email's bare string. `react-email`/`@react-email/ui` removed from `packages/emails` and `apps/site` package.json; emails `dev` script replaced by `typecheck`/`test`.
+- **Tests**: new `packages/emails/tests/emails.test.ts` — 15/15 GREEN: `validate()` zero errors/warnings for all 4 templates × fr/en/de/es; rendered HTML keeps doctype/lang/tokens/logo data-URI/glyphs/merge tag; plain-text part carries the key + merge tag; RDM-LIC2 key verbatim in HTML + text; fr≠en locale activation (es.po keeps « Bonjour, » by design). Site suites `funnel.test.ts` + `site-hardening.test.ts` (incl. the stripe-webhook → Resend capture path) **24/24 green**.
+- **Known HE diagnostic (info-only)**: `email/more-checks` suggests `@hyper-elements/email-clients` for per-client checks — informational, not a warning/error.
+
+## WS-B — Schema benchmark: **Valibot 1.5.0 wins over ArkType 3.0.3** (COMPLETE, GREEN)
+
+`apps/web/scripts/bench-{payloads,schemas,schemas-cold,mirrors,bundle}.mjs` + `pnpm --filter web run bench:schemas` / `bench:bundle`. Phase 1 is a **semantic-equivalence gate: 62/62 payload comparisons agree** (accept/reject + normalized output) between the real production Valibot schemas and exact-semantics ArkType mirrors (`bench-mirrors.mjs`) — covering `ProjectFileSchema`/`PersistedEnvelopeSchema` (small portal frame, 200-member hall, 10 invalid `.rdm` payloads), the 4 `_studio` search schemas (valid + invalid with `v.fallback` parity via per-key parsing), the WASM bridge DTOs (CalcTrace graph 40 nodes, G9 violations, handle summary, invalid DTOs) and the strict beta-telemetry body (200 events + 5 invalid bodies).
+
+Throughput (ops/sec, this sandbox, valid + invalid payloads):
+
+| case | valibot 1.5.0 | arktype 3.0.3 | faster |
+|---|---|---|---|
+| project/portal-frame valid | 24,483 | 360,520 | arktype ×15 |
+| project/hall-200 valid | 2,941 | 59,835 | arktype ×20 |
+| envelope/hall-200 valid | 2,976 | 121,367 | arktype ×41 |
+| project/invalid (10 payloads) | 27,925 | 285,429 | arktype ×10 |
+| **search/base valid** | **718,328** | **17,150** | **valibot ×42** |
+| **search/base invalid→fallback** | **327,914** | **18,024** | **valibot ×18** |
+| **search/geometry-full valid** | **583,273** | **14,258** | **valibot ×41** |
+| **search/loads-full valid** | **609,338** | **15,057** | **valibot ×40** |
+| **search/results-full valid** | **440,063** | **12,905** | **valibot ×34** |
+| dto/trace-graph (40 nodes) | 21,067 | 90,869 | arktype ×4 |
+| dto/handle-summary | 1,948,911 | 97,461,669 | arktype ×50 |
+| telemetry/valid (200 events) | 15,082 | 144,129 | arktype ×9.5 |
+| telemetry/invalid (5 bodies) | 7,224 | 697,726 | arktype ×97 |
+
+Cold start (fresh process, incl. node boot): valibot 258.9 ms vs arktype 267.6 ms wall (median of 4); define→first parse of hall-200: **valibot 3.9 ms vs arktype 9.3 ms**.
+
+Production bundle (actual Vite/Rolldown lib build, minified ES, gzip -9), the whole validation surface (project + searchParams + wasmBoundary + endpointMap vs the mirrors):
+
+| layer | minified | gzipped |
+|---|---|---|
+| valibot 1.5.0 (real schemas) | 30.5 KiB | **5.8 KiB** |
+| arktype 3.0.3 (mirrors) | 454.9 KiB | **129.9 KiB** |
+
+**Winner: Valibot 1.5.0 — kept unchanged across `apps/web`.** Rationale: (1) bundle — arktype's runtime does not tree-shake here (+124 KiB gzip, ×22); (2) the URL-first `v.fallback(..., undefined)` per-key graceful-fallback semantics that the studio runs on EVERY route navigation have no native ArkType equivalent — the honest emulation (`arkSearchParse`, per-key `.get()` parse) is 15-45× slower and it is exactly where valibot is fastest; (3) first-parse cold cost is 2.4× lower; (4) explicit-`undefined` + defaults semantics differ (`v.optional(x, 0)` applies the default on explicit undefined, arktype `"number = 0"` rejects). ArkType's raw-project-parse speed (×10-40) is real but those payloads are validated once per file import / telemetry POST, not per navigation. **Dependency change: `arktype` moved to `apps/web` devDependencies (bench harness only); valibot stays a production dependency.** All 311 pre-existing unit tests remain untouched and green (313 incl. the wasm contract suite after the wasm-pkg rebuild below).
+
+Sandbox note: the toolchain was bootstrapped in-session (rustup stable 1.100.1 + wasm-pack 0.13.1 binary) and `pnpm run build:wasm` rebuilt `apps/web/src/wasm-pkg` (gitignored artifact, absent from the fresh clone) — `m20WasmContract.test.ts` (2 tests) green after the rebuild.
+
+## WS-C — Storybook 11 exhaustive coverage in `packages/ui` (LARGELY DONE; smoke gate 79/152 — remaining failures precisely diagnosed)
+
+- **Installed**: `storybook@11.0.2`, `@storybook/react-vite@11.0.2`, `@storybook/addon-a11y@11.0.2`, `@storybook/addon-themes@11.0.2`, `@storybook/addon-vitest@11.0.2`, `@storybook/addon-docs@11.0.2` (+ `react`/`react-dom`, `@number-flow/react`, `lucide-react`, `motion`, `vaul`, `jsdom`, `axe-core`, `@testing-library/react`, `tailwindcss`+`@tailwindcss/vite`, `@fontsource/inter`+`@fontsource/jetbrains-mono`). Note: `@storybook/addon-essentials` and `addon-interactions` do not exist at v11 (essentials merged into core; interactions into addon-vitest) — verified on npm before install. `pnpm-workspace.yaml` `minimumReleaseAgeExclude` extended with `storybook`, `@storybook/*`, `arktype`, `@hyper-elements/*`.
+- **Configured**: `.storybook/main.ts` (react-vite + a11y/themes/docs/vitest addons + `@tailwindcss/vite` in `viteFinal`), `.storybook/preview.ts` (imports `../src/tokens.css`, Inter + JetBrains Mono via fontsource, canvas/panel backgrounds #F8FAFC/#FFFFFF, viewports 390×844 / 1280×800 / 1440×900, axe `wcag2a+wcag2aa+wcag21a+wcag21aa` with `test: "error"`, storySort), `.storybook/storybook.css` (Tailwind v4 entry sourcing the package classes + tokens + tour.css).
+- **Stories**: 61 files generated by `scripts/gen-ui-stories.py` (kept as the recoverable artifact) under `src/stories/` — **every public export of `@rdm-studio/ui`**: 26 primitive modules (Alert→toggle-group incl. Dialog/Popover/Select/Combobox/ContextMenu/DropdownMenu/Drawer/DataTable/DesktopSplit), 17 interior modules + the studio chrome (`StudioModal`, `SurfacePanel`, `KpiStrip`, `InspectorSection`, `PresetChipGroup`), all **59 engineering icons** as individual stories + a catalog-sheet grid, viewport (`SvgPalette`, `LogoCube`, `HeroPortalFrame`, `HeroWarrenTrussFallback`), tokens (colors/typography/radii/spacing/FEA spectrum), templates (catalog by sector + slug resolution + `STEEL_GRADE_355`), deeplinks, brand identity + helpers, `lib/format` + `lib/cn`, and the full `TEST_IDS` registry.
+- **Automated gate**: `src/stories/allStories.test.tsx` composes EVERY story through `composeStories` (`@storybook/react-vite`), renders it in jsdom and asserts (1) zero blocking console errors and (2) **zero axe-core violations** (WCAG 2.1 A+AA). WebGL/Shadow-DOM renderer packages are aliased to placeholder stubs (`src/stories/__mocks__/` — vi.mock with the eager glob deadlocks vitest, diagnosed by bisection; aliases are the deterministic fix). Current status **79 passed / 73 failed (of 152)** — every story EXECUTES (no render crashes except the three fixed below); failures are a11y/behavior findings that need one focused pass each:
+  - fixed in-session already: missing `matchMedia`/canvas-context jsdom polyfills, `HeroViewport3D` import, `STEEL_GRADE_355` source, `SECTORS` string-union shape, deeplinks params API, `FileDropzone` hidden input now carries `aria-label={label}` (component-level a11y improvement);
+  - remaining known findings to apply next session: axe `label` on the base-ui Slider thumb (fix `primitives/slider.tsx` to forward `aria-label` to `SliderPrimitive.Thumb`), `button-name` on ComboboxInput's internal clear button, `nested-interactive` in DropdownMenuCheckboxItem/FileDropzone wrapper, `definition-list` on `UtilizationMeterList`'s `<dl><div><dt>` structure, `aria-prohibited-attr` on plain divs (Tokens swatch), a React key warning in the icon `CatalogSheet`, and the `Tabs` story hitting an undefined element type (one import to re-check). The environmental `THREE.WebGLRenderer: Error creating WebGL context` message (no GPU in jsdom) is allowlisted and documented as the sandbox equivalent of the §4B WebKit constraint.
+- **`pnpm --filter @rdm-studio/ui build` (tsdown) verified green** with the stories in-tree (explicit entries, stories excluded from the package build).
+
+## Gate evidence (this sandbox, this session)
+
+- `pnpm --filter @rdm-studio/emails test` — **15/15 green**. `apps/site` `funnel`+`site-hardening` — **24/24 green**. `apps/site` `seo-and-pages` — 48 meta()/SSR tests still blocked by the documented `../oxide` sibling-checkout gap (pre-existing, §4B.3, rides CI).
+- `pnpm --filter web test:unit` — 311/311 green + wasm contract 2/2 after `build:wasm` (= 313 baseline restored).
+- Semantic equivalence 62/62; bench JSON artifacts at `apps/web/out/bench-schemas.json` + `apps/web/out/bench-bundle.json`.
+- NOT re-run in the remaining time budget (ride the next session/CI): full `pnpm --filter web exec tsc --noEmit` after the story additions (stories are excluded from tsdown build but included in tsconfig), `oxlint --deny-warnings` on `packages/ui` with the new files, `build-storybook` (config verified structurally; the vite/tailwind pipeline is exercised by the vitest jsdom pipeline which uses the same vite transform), `pnpm build` end-to-end, cargo clippy/tests (no Rust code touched besides the wasm rebuild).
+
+## Next milestone (exact continuation)
+
+1. Apply the 8 documented smoke-gate fixes in `packages/ui` (slider thumb `aria-label`, ComboboxInput clear-button name, DropdownMenuCheckboxItem/FileDropzone nested-interactive, `UtilizationMeterList` dl structure, Tokens swatch role, icon CatalogSheet keys, Tabs import, tokens `aria-prohibited`) → 152/152.
+2. Run `pnpm --filter @rdm-studio/ui build-storybook`, `oxlint --deny-warnings`, `oxfmt --check` on the new files, `tsc --noEmit`, then `pnpm build`.
+3. Commit as `feat(ui): Storybook 11 exhaustive coverage + emails Hyper Elements migration + schema benchmark (valibot wins)` per AGENTS.md §5.
+
+
+---
+
 # Session 49 (2026-12-04): **Pre-beta code-freeze polish — Escape-trap fix, honest 503/offline telemetry fallback, UTM cohort tagging, EN i18n completeness & full visual eyeball audit (docs/reviews/pre-beta/)**
 
 Built on `origin/main` (`b0b5aae` — "fix: brand config urls"). Code-frozen feature work: ZERO new features, ZERO new components/hooks/stores — every fix refines an existing primitive ahead of the unattended first external user test. The working tree is left dirty for review (no commits).

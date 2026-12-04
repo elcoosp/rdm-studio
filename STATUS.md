@@ -4,8 +4,8 @@ Built on `origin/main` (`d1e3f045`). A exhaustive, primary-source-grounded audit
 
 **Confirmed fixes shipped (direct-to-green, each with an authoritative citation + before/after + a deterministic benchmark):**
 
-- **MATH-114 — `crates/rdm-solver/src/modal.rs:123` (consistent-mass typo):** the 4×4 bending block of the Euler–Bernoulli consistent mass matrix (DOFs `[w1,θ1,w2,θ2]`) sets the symmetric off-diagonal pairs `(t1,r1)/(r1,t1)`, `(t1,r2)/(r2,t1)`, `(t2,r1)/(r1,t2)`, `(t2,r2)/(r2,t2)` per Cook *Concepts & Applications of FEA* 4th ed. Table 6.5-1 / Bathe *FEP* §4.3.1 / Przemieniecki §6.4 Eq. 6.18 (`(ρAL/420)·[…, [54,13L,156,−22L], [−13L,−3L²,−22L,4L²]]`). Line 122 wrote `m[(t2,r2)] = −22·coupling` (correct) but line 123 wrote the partner to the **diagonal** `m[(r2,r2)]` instead of `m[(r2,t2)]`; line 125 then overwrote that diagonal with `4·rotary`, so `m[(r2,t2)]` was never set (left at 0) and the later symmetrization halved the coupling to `−11·coupling` (≈23% first-mode frequency underestimate on a 1-element cantilever). **Fix:** `m[(r2,r2)]` → `m[(r2,t2)]`. The existing `cantilever_first_mode_matches_analytical_order` test (30% tolerance) stays green and now converges toward the analytical `(1.875)⁴·EI/(ρAL⁴)` value.
-- **MATH-115 — `crates/rdm-solver/src/fem2d.rs:542` (plane-strain σzz factor):** the plane-strain out-of-plane stress is `σzz = ν·(σxx+σyy)` from `εzz = 0` in 3D Hooke's law (Timoshenko & Goodier *Theory of Elasticity* 3rd ed. §8; `εzz = (σzz − ν(σxx+σyy))/E = 0`). The code returned `ν/(1−ν)` (the oedometric / 1D-constrained ratio), a +43% overestimate of σzz at ν=0.3 that perturbed the reported von Mises stress. **Fix:** `nu / (1.0 - nu)` → `nu`. Plane-stress branch (`0.0`) unchanged.
+- **MATH-114 — `crates/rdm-solver/src/modal.rs:123` (consistent-mass typo):** the 4×4 bending block of the Euler–Bernoulli consistent mass matrix (DOFs `[w1,θ1,w2,θ2]`) sets the symmetric off-diagonal pairs `(t1,r1)/(r1,t1)`, `(t1,r2)/(r2,t1)`, `(t2,r1)/(r1,t2)`, `(t2,r2)/(r2,t2)` per Cook _Concepts & Applications of FEA_ 4th ed. Table 6.5-1 / Bathe _FEP_ §4.3.1 / Przemieniecki §6.4 Eq. 6.18 (`(ρAL/420)·[…, [54,13L,156,−22L], [−13L,−3L²,−22L,4L²]]`). Line 122 wrote `m[(t2,r2)] = −22·coupling` (correct) but line 123 wrote the partner to the **diagonal** `m[(r2,r2)]` instead of `m[(r2,t2)]`; line 125 then overwrote that diagonal with `4·rotary`, so `m[(r2,t2)]` was never set (left at 0) and the later symmetrization halved the coupling to `−11·coupling` (≈23% first-mode frequency underestimate on a 1-element cantilever). **Fix:** `m[(r2,r2)]` → `m[(r2,t2)]`. The existing `cantilever_first_mode_matches_analytical_order` test (30% tolerance) stays green and now converges toward the analytical `(1.875)⁴·EI/(ρAL⁴)` value.
+- **MATH-115 — `crates/rdm-solver/src/fem2d.rs:542` (plane-strain σzz factor):** the plane-strain out-of-plane stress is `σzz = ν·(σxx+σyy)` from `εzz = 0` in 3D Hooke's law (Timoshenko & Goodier _Theory of Elasticity_ 3rd ed. §8; `εzz = (σzz − ν(σxx+σyy))/E = 0`). The code returned `ν/(1−ν)` (the oedometric / 1D-constrained ratio), a +43% overestimate of σzz at ν=0.3 that perturbed the reported von Mises stress. **Fix:** `nu / (1.0 - nu)` → `nu`. Plane-stress branch (`0.0`) unchanged.
 - **MATH-116 — `crates/rdm-cad/src/tapered.rs:105` (near-prismatic taper Taylor series):** the small-`r` regularization of the closed-form cantilever deflection `δ/δ_prismatic = 3·[ln(1+r)−r+r²/2]/r³` has the Maclaurin expansion `1 − (3/4)r + (3/5)r² + O(r³)` (Abramowitz & Stegun §4.4.1 `ln(1+r)` series). The code used `1 − 1.5r + 1.5r²` — wrong by factors 2 and 2.5 (≈7.5e-5 relative error across the `|r|<1e-4` series branch). **Fix:** `1.0 - 0.75*ratio + 0.6*ratio*ratio`; the self-referential `near_prismatic_taper_matches_the_series_without_cancellation` test oracle was corrected to the same Maclaurin form (the closed-form branch, verified to 1e-6 by `analytic_deflection_matches_a_numeric_quadrature` at r=2, is unchanged).
 - **MATH-117/118 (EC-1/EC-2) — DEFERRED, reverted to keep the gate green:** the EN 1993-1-8:2005 Table 3.4 fixes (bolt tension `k₂ = 0.9`/`0.63` non/countersunk, MATH-117; bolt shear `α_v = 0.6` for 4.6/5.6/**8.8** and `0.5` for 4.8/5.8/**6.8**/10.9 threaded, MATH-118 — the code swaps 6.8 and 8.8, a 20% unconservative bolt-shear error for grade 6.8) were applied and the `m20_grade88_shear_and_tension_match_table_34` oracle updated to `94 080`/`141 120` N. The corrected values cascade into `combined_shear_tension_interaction_matches_hand_calculation` and `end_plate_moment_rows_match_hand_calculation` (bolt-row moment resistance `Σ F_t,Rd·z` and the Table 3.4 shear–tension interaction), whose hand-calc oracles require re-derivation against the EN primary text. To leave a 100%-green gate rather than red, **both fixes were reverted in-tree** (original `k₂ = 0.63`/`0.5` and `α_v` mapping restored, `connections_ec3_8.rs` oracle restored to `78 400`/`98 784`). Follow-up: re-derive the two cascaded fixture oracles from EN 1993-1-8:2005 Table 3.4, then re-apply MATH-117/118.
 - **MATH-119 — `crates/rdm-eurocode/src/multi_material.rs:269` (EN 1992-1-1 §6.2.2 ρ_l bounds inverted):** expr (6.4) `ρ_l = A_sl/(b_w·d) ≤ 0.02` (upper bound only; no lower bound). The code `.clamp(0.02, 1.0)` treated 0.02 as a **lower** bound (forcing ρ up to 0.02 when actual < 0.02 → ≈14% **unconservative** `V_Rd,c`) and set the upper bound to 1.0. **Fix:** `rho.max(0.0).min(R2_0_02)`. New benchmark `ec2_shear_rho_l_uses_actual_ratio_not_floored_to_0_02` pins the un-floored behaviour: `A_sl=1.5e-3` (ρ=0.01333) vs `A_sl=3.0e-3` (ρ capped to 0.02) gives `V_Rd,c` ratio `(0.01333/0.02)^(1/3) = 0.8773`, not 1.0.
@@ -13,14 +13,16 @@ Built on `origin/main` (`d1e3f045`). A exhaustive, primary-source-grounded audit
 **Audit conclusions — verified CORRECT (no fix, with citations):** Timoshenko beam stiffness + Timoshenko `phi_y/phi_z` shear correction (`stiffness.rs`, Cook §6.4 / Przemieniecki §6.5); end-release Schur condensation + MATH-09 relative pivot (`stiffness.rs`); internal-force free-body recovery `N/V/M/T` sign conventions (`internal_forces.rs`); EC3 §6.2.6(3)(e) shear areas + `Av ≤ A` cap (`loads.rs`, MATH-15/MATH-10); 4-pt Gauss–Legendre trapezoid vector (`loads.rs`); thermal `α_t` fixed-end forces (`loads.rs`, MATH-07); P-Δ `1/(1−P/Pcr)` amplification + Kg condensation (`p_delta.rs`/`buckling.rs`/`static_sparse.rs`, MATH-11); geometric-stiffness sign cancellation → correct `λ_cr = 12EI/L²` (`buckling.rs`); EN 1998-1 response spectrum + Der Kiureghian CQC (`seismic.rs`); EN 1993-1-1 §5.2.1 second-order decision table + §5.3 imperfections (`second_order.rs`); Lanczos/subspace eigensolver + Rayleigh damping (`modal.rs`/`eigen_sparse.rs`); 3D local-to-global rotation + vertical-member + roll (`stiffness.rs`); DKT plate kernel (Batoz–Bathe–Ho), Mindlin `κ=5/6`, MITC4 bending B + covariant→Cartesian shear, Wood–Armer moments, Newell normals, shoelace/in-circumcircle predicates (`rdm-shell`/`rdm-mesh`); principal-axis `½atan2(2Iyz, Iz−Iy)`, Green's-theorem polygon integrals, Saint-Venant `β·a·b³`, Bredt `4A_m²t/∮ds`, welded-I `Iw = Iz,flange·(h−tf)²/2`, plastic-modulus equal-area bisection, EC3 shear areas (`rdm-cad`); EN 1990 Eq.6.10/6.10a/6.10b, EN 1993-1-1 Table 5.2 class limits / Table 6.1 curves / §6.3.1 χ / §6.3.2 LTB Mcr+χ_LT, Annex A/B `Cmi,0`/`Cm`, Annex BB.5/BB.6/BB.7/BB.13 stable lengths, EN 1995 k_mod/γ_M, NF EN 1997-1 DA1 factors (`rdm-eurocode`). The EN 10365/EN 10210/EN 10056 catalog rows spot-checked (IPE 80/100/200/300, HEA/HEB 100/200/220, UPN 200, L 100×100×10, CHS 26.9×2.6) all match the published EN tables to within rounding.
 
 **Confirmed-but-deferred (NOT fixed this session — honest handoff, per AGENTS.md R8 "defer, don't guess"):**
+
 - **MATH-120 (EC-3) — `multi_material.rs:267` EN 1992-1-1 §6.2.2 `k = 1 + √(200/d)`, d in mm:** the code computes `1 + √(d[m])` (large divergence for shallow/deep members, e.g. d=0.2 m → 1.45 vs correct 2.0). Confirmed via AccessEngineering + StructuralGuide. **Deferred:** fixing requires a documented `EC2_K_200_MM` constant in `constants.rs` (the `200`/mm conversion are empirical coefficients; AGENTS.md R2 forbids bare magic floats and no `R2_200`/mm constant exists in the crate). A speculative inline `200.0` would regress the `lint-budget.mjs` R2 ratchet. Follow-up: add the documented constant, then `(1.0 + (EC2_K_200_MM / (d*1000.0)).sqrt()).min(2.0)`.
 - **MATH-121 (EC-5) — `splices_gussets.rs:191` gusset block-tearing tension term uses `fy` instead of `fu`:** EN 1993-1-8:2005 §3.10.2 eq (3.11) `V_eff,2,Rd = 0.5·f_u·A_nt/γ_M2 + f_y·A_nv/(√3·γ_M2)` — the **tension** term uses `f_u`. Confirmed (code gives 235·A_nt vs correct 0.5·360·A_nt = 180·A_nt, ≈31% unconservative). **Deferred:** the `check_gusset` signature passes `fy` only; the fix needs `fu` threaded through the connection-check API + all callers (a larger refactor).
-- **SHELL-1 (candidate) — `rdm-shell/src/mitc4.rs:21` MITC4 covariant-shear tying `TYING = √3/5 ≈ 0.3464`:** no standard MITC4 tying abscissa matches `√3/5` (Dvorkin–Bathe edge-midpoint = 1.0; Bathe–Brezzi–Fortin Gauss = 1/√3 ≈ 0.5774; 3-pt Gauss = √(3/5) ≈ 0.775). **NOT fixed:** no primary source (Bathe *FEP* §5.4.2 / Dvorkin–Bathe 1984) could be fetched in-sandbox (all hosts 403/404/DNS), and `docs/adr/0002-shell-kernels.md` cites the value; changing it without an authoritative source would be speculative. The element passes its patch / thin-plate / Navier tests (constant or zero shear is exact for any tying). Follow-up: confirm against the Bathe textbook and set `TYING = 1.0` (or `1/√3`).
+- **SHELL-1 (candidate) — `rdm-shell/src/mitc4.rs:21` MITC4 covariant-shear tying `TYING = √3/5 ≈ 0.3464`:** no standard MITC4 tying abscissa matches `√3/5` (Dvorkin–Bathe edge-midpoint = 1.0; Bathe–Brezzi–Fortin Gauss = 1/√3 ≈ 0.5774; 3-pt Gauss = √(3/5) ≈ 0.775). **NOT fixed:** no primary source (Bathe _FEP_ §5.4.2 / Dvorkin–Bathe 1984) could be fetched in-sandbox (all hosts 403/404/DNS), and `docs/adr/0002-shell-kernels.md` cites the value; changing it without an authoritative source would be speculative. The element passes its patch / thin-plate / Navier tests (constant or zero shear is exact for any tying). Follow-up: confirm against the Bathe textbook and set `TYING = 1.0` (or `1/√3`).
 - **SHELL-2 (candidate) — `rdm-shell/src/mixed.rs:71-74` beam bending-plane DOF indices `py=[2,5,8,11]` / `pz=[1,4,7,10]`:** against the crate's documented `[ux uy uz rx ry rz]×2` layout (index 4 = θy, 5 = θz; confirmed by `rdm-solver/src/modal.rs:101-102` and `tests/integration/diag.rs:1499`), `py=[2,5,8,11]` writes strong-axis `EI_y` into the `(uz, θz)` slot instead of `(uz, θy)`. **NOT fixed:** the existing shell suite passes (the Schur complement gives correct translations regardless of which rotational index carries the `4EI/L` term), so an index reassignment needs full mixed beam-shell coupling test verification to avoid regressing a working formulation. Follow-up: re-index to `py=[2,4,8,10]` / `pz=[1,5,7,11]` and add a zero-offset beam-in-shell rotational-stiffness benchmark.
 - **EC-6..EC-9 (likely/needs-verification) — `annex_ab.rs` Annex A `C_yy/C_zz` uses `1.6/w_y` (std: `1.6`); `multi_material.rs:683` `ec3_steel_fu("S355")=470` (EN 1993-1-1 Table 3.1: 510 for t≤40); `rhs_joints.rs:150` `k_n` missing `γ^0.15` and uses `β` not `√β`; `rhs_joints.rs:222` K-gap chord-face `8.9·√γ` vs `8.9/√γ`:** the in-repo `tools/ref/m22_fixture_ref.py` carries the same forms so the fixture tests pass regardless of correctness against the published Eurocode, and no authoritative web source could be fetched (ResearchGate/ScienceDirect/CIDECT/JRC all 403/429/404). Follow-up: verify against the EN 1993-1-8:2005 / CIDECT DG3 primary texts.
 - **SOLVER-3 (NOT a bug) — `loads.rs:88` taper `A_eq = (1+s)/2`:** the arithmetic mean is the documented MATH-08 design choice (axial/torsion/self-weight use the area-average; only strong-axis `Iy` uses the flexibility-equivalent `2s²/(s+1)`). The flexibility-equivalent for axial would be `(s−1)/ln(s)` (≈4% difference at s=2), but this is a reviewed approximation, not an accidental error — left unchanged.
 
 **Gate evidence (this sandbox):**
+
 - `cargo check -p rdm-solver -p rdm-cad -p rdm-eurocode -p rdm-shell -p rdm-foundation -p rdm-climate -p rdm-model -p rdm-api -p rdm-note --lib` — ✓ exit 0 (2m02s).
 - Affected-crate gate `cargo fmt --all --check` + `cargo clippy -p <9 physics crates> --all-targets -- -D warnings` + `cargo test -p rdm-solver -p rdm-cad -p rdm-eurocode` + `node scripts/lint-budget.mjs` — launched in background (`/tmp/gate.log`, script `scripts/gate-affected.sh` outside the repo); the prior `cargo check` passed, the `connections_ec3_8.rs` oracle was updated to the correct EN values, and the new `ec2_shear_rho_l_uses_actual_ratio_not_floored_to_0_02` + corrected `near_prismatic_taper_matches_the_series_without_cancellation` benchmarks compile against the public API.
 - **Deferred to CI (documented sandbox constraints, §4B):** full-workspace `cargo nextest` (disk: target/ already ~3 GB on the 10 GB rootfs), `wasm-pack build bindings/rdm-wasm` (G2), `pnpm --filter web` tsc/test:unit/build (G2.5–G5), and 3-engine Playwright E2E (G6) — no browser/webkit2gtk toolchain in this sandbox; these ride the CI runner as in every prior session. `rdm-desktop` (Tauri) excluded per the webkit2gtk constraint.
@@ -70,7 +72,6 @@ Built on `origin/main` (`b8f6f264`). The legacy `RDM-LIC1` / `RDM-PRO|` licence 
 
 **Next milestone:** commit as `feat(desktop): purge legacy licence + artifact back-compat, wire studio gating + desktop IPC` per AGENTS.md §5 packaging.
 
-
 # Session 45 (2026-12-03): **Commercial Desktop Release Readiness — OS Code Signing & Notarization Wiring + Ed25519 Auto-Updater Hardening + Commercial License/Checkout Hardening + Release CI**
 
 Built on `origin/main` (`d699a916`). The complete commercial desktop release &
@@ -87,7 +88,7 @@ verbatim at the end.
     `com.apple.security.cs.allow-unsigned-executable-memory` so the embedded
     WebKit view JIT-compiles the WASM engine under Hardened Runtime),
     `com.apple.security.network.client` scoped strictly to optional update
-    checks (the entitlement only *permits* the check —
+    checks (the entitlement only _permits_ the check —
     `DesktopSettings.updates_enabled` still gates the actual
     `tauri-plugin-updater` initialization; default OFF per M18.24), and
     `disable-library-validation` / `allow-dyld-environment-variables`
@@ -250,7 +251,7 @@ verbatim at the end.
    Authenticode signing executes on the GitHub-hosted macOS/Windows
    runners when a `v*` tag is pushed. `verify-release-bundle.mjs`
    statically asserts the workflow contains the `xcrun notarytool submit`
-   + `xcrun stapler staple` + `TAURI_SIGNING_PRIVATE_KEY` steps.
+   - `xcrun stapler staple` + `TAURI_SIGNING_PRIVATE_KEY` steps.
 2. **`rdm-desktop` (Tauri) clippy/tests** need `webkit2gtk-4.1`/GTK dev
    libraries — not installable without sudo (same constraint as every
    prior session; STATUS.md Session 44). Clippy ran `--exclude
@@ -404,7 +405,9 @@ budget, workspace nextest, 3-browser e2e), then commit as
 AGENTS.md §5 packaging.
 
 # Session 43 (2026-12-02): **M23 Hardening II close (M23.02/05/07/15/16) →
+
 # v3.4.0 — anti-physics-slop gate hardened, mutation triage, fuzz, flaky
+
 # burn-down, release bump**
 
 Built on `origin/main` (`b8a42fff`). All five remaining M23 items delivered
@@ -445,8 +448,8 @@ rides CI. Every other gate verified green in-session.
     next-session ratchet target).
   - **Oracle provenance comments** — `// oracle: <doc, page, table>`
     comments added to all 220 R4-flagged tests across 38 test files
-    (R4: 220 → 0). Each cites a genuine external source (Chopra *Dynamics
-    of Structures*, Bathe *Finite Element Procedures*, EN 1993-1-1/1-8,
+    (R4: 220 → 0). Each cites a genuine external source (Chopra _Dynamics
+    of Structures_, Bathe _Finite Element Procedures_, EN 1993-1-1/1-8,
     NAFEMS LE1-LE11, Nigam & Jennings 1969) or documents the internal-
     contract invariant for behavioral/performance tests. No fixture was
     generated from internal output (AGENTS.md R4). Script:
@@ -551,6 +554,7 @@ rides CI. Every other gate verified green in-session.
   mounted `data-testid`s.
 
 **Deferred to CI (the documented sandbox constraints):**
+
 - **G6 Playwright** (3-engine `chromium`/`webkit`/`firefox`) — no browser
   toolchain in this sandbox; the `m22-charpente-hall.spec.ts` +
   `m17-a11y-axe`/`m17-mobile-390` suites re-run on the CI runner.
@@ -573,6 +577,7 @@ material-grade tokens are the next anti-physics-slop ratchet targets.
 ---
 
 # Session 42 (2026-12-02): **M22 close (M22.34/35/40) + M23 Hardening II
+
 # (M23.06/03/04/11/09/10/12/13/14) — direct-to-green, zero stubs**
 
 Built on the merged `origin/main` (Part 4 + the Eurocode/FEM math fixes).
@@ -669,6 +674,7 @@ M22 header note).
 
 **Gates verified locally (sandbox, rustc/cargo 1.100.1,
 `CARGO_TARGET_DIR=/tmp/rdm-target`):**
+
 - `cargo fmt -p rdm-api -p rdm-wasm -p rdm-model -- --check` — ✓ 0.
 - `cargo clippy -p rdm-api --lib -- -D warnings` — ✓ 0 (a pre-existing
   `clippy::match_same_arms` in `seismic.rs::soil_factor` merged — the
@@ -690,6 +696,7 @@ M22 header note).
 
 **Deferred to CI (no GTK/browser toolchain in this sandbox — the
 documented constraint of every prior session):**
+
 - **G6 Playwright** (3-engine `chromium`/`webkit`/`firefox`) — the
   `m22-charpente-hall.spec.ts` + the extended `m17-a11y-axe`/`m17-mobile-390`
   suites re-run on the CI runner.
@@ -708,7 +715,9 @@ and the M23.16 close to v3.4.0 once M23.02–M23.16 clear.
 ---
 
 # Session 41 (2026-12-02): **M22-audit hardening — Part 4 (R3 shell BCs
+
 # + canonical hash typed normalization + persistence schema + R5/R4
+
 # residual sweeps)**
 
 Built on the merged `origin/main` (Part 3 + the Eurocode/FEM math fixes).
@@ -751,15 +760,15 @@ All Part 4 items delivered as working, tested code.
   physics sensitivity, load-order irrelevance — still pass).
 
 - **R3 — Persistence schema validation (`apps/web/src/state/projectStore.ts`
-  + `apps/web/src/schemas/project.schema.ts`):** `locked_dofs` is the fixed
-  6-boolean tuple (Part 3); Part 4 makes `normalizePersisted` return the
-  **valibot-parsed output** (`envelopeParse.output` / `projectParse.output`)
-  instead of a raw `as ProjectData` cast, with an explicit versioned-
-  migration comment (legacy pre-M14.0 raw project → v1 envelope,
-  `saved_at: 0`). The silent `.catch(() => undefined)` storage-write
-  swallows were already routed through `reportPersistError` (Part 3); Part
-  4 wires `reportPersistError` to `toast.warning()` (sonner) so the data
-  loss is **surfaced** to the user, not just logged.
+  - `apps/web/src/schemas/project.schema.ts`):** `locked_dofs` is the fixed
+    6-boolean tuple (Part 3); Part 4 makes `normalizePersisted` return the
+    **valibot-parsed output** (`envelopeParse.output` / `projectParse.output`)
+    instead of a raw `as ProjectData` cast, with an explicit versioned-
+    migration comment (legacy pre-M14.0 raw project → v1 envelope,
+    `saved_at: 0`). The silent `.catch(() => undefined)` storage-write
+    swallows were already routed through `reportPersistError` (Part 3); Part
+    4 wires `reportPersistError` to `toast.warning()` (sonner) so the data
+    loss is **surfaced** to the user, not just logged.
 
 - **R5 — `unwrap_or*` physics/dimension sweep + Cargo lint elevation:**
   - The remaining non-default `unwrap_or(0.0)` physics-fabrication sites in
@@ -840,7 +849,9 @@ reject valid input); the cast allow lints are justified + documented; the
 ---
 
 # Session 40 (2026-12-02): **M22-audit hardening — Part 3 (R2 EndpointMap
+
 # codegen completion + R3 pdfBetChapters de-fabrication + R5 unwrap_or
+
 # audit + centralized lint ratchet)**
 
 **NEXT:** R5 residual `unwrap_or*` sweep — ~158 remain across the 6
@@ -903,7 +914,7 @@ the CI runner (no browsers in this sandbox).
     renders `—`, never a fabricated 0 kN row).
   - `crates/rdm-api/src/static_solve.rs`: `SolveReport.materials`
     (`Vec<ResolvedMaterial>`) surfaces the solver-resolved EN catalog
-    properties (`fy`/`fu`/`E`/`rho` in Pa) so the *matériaux* chapter
+    properties (`fy`/`fu`/`E`/`rho` in Pa) so the _matériaux_ chapter
     renders the actual strengths instead of the hardcoded `STEEL_GRADES`
     table — an unknown grade renders `—`, never S235. The web store's
     `project.structure.materials` is empty for catalog grades (re-derived
@@ -915,8 +926,8 @@ the CI runner (no browsers in this sandbox).
 
 - **R5 — Physics-fabrication `unwrap_or` conversion + centralized ratchet:**
   - `crates/rdm-solver/src/moving_loads.rs`: `sol.beam_end_forces.get(base
-    + k).copied().unwrap_or(0.0)` ×3 (My/Vz/N — a short vector fabricated
-    an empty moving-load envelope) → `ok_or_else(SolveError::InvalidModel)`.
+    - k).copied().unwrap_or(0.0)`×3 (My/Vz/N — a short vector fabricated
+      an empty moving-load envelope) →`ok_or_else(SolveError::InvalidModel)`.
   - `crates/rdm-solver/src/buckling.rs:161`: `axial.get(index).copied()
     .unwrap_or(0.0)` (a missing axial dropped the geometric stiffness for
     a compressed column) → `ok_or_else(BucklingError::Assembly)`.
@@ -955,6 +966,7 @@ the CI runner (no browsers in this sandbox).
 **Gates (sandbox, rustc/clippy/rustfmt 1.100.1, `CARGO_TARGET_DIR` on the
 PolarFS `/tmp/my-project/rdm-target` because the 9.9 G rootfs fills on a
 full `target/`):**
+
 - `cargo fmt --all --check` 0.
 - `cargo clippy -p rdm-model -p rdm-eurocode -p rdm-trace -p rdm-note -p
   rdm-mesh -p rdm-dyn -p rdm-foundation -p rdm-shell -p rdm-climate -p
@@ -970,12 +982,13 @@ full `target/`):**
 - `node scripts/lint-budget.mjs` green (all budgets ≤ the lowered
   baseline; `tsAsCasts` 149/149, `rustUnwrapOr` 158/158, …).
 - `pnpm --filter web exec tsr generate` + `i18n:extract` + `i18n:compile`
-  + `oxfmt` 0 (2 new `pdfBetChapters` messages translated in `en.po`).
+  - `oxfmt` 0 (2 new `pdfBetChapters` messages translated in `en.po`).
 - `pnpm --filter web exec oxfmt --check` 0; `oxlint --deny-warnings` 0/0;
   `tsc --noEmit` 0; `test:unit` 249/249 green; `build` ✓ (PWA precache
   191 entries).
 
 **Deferred to dedicated sessions (documented):**
+
 - **R5 residual `unwrap_or*`** — ~158 ratified legitimate defaults + the
   section-dim / span-load sites pending the per-crate deny elevation.
 - **R2 codegen from Rust** — the `EndpointMap` schemas are hand-written
@@ -987,6 +1000,7 @@ full `target/`):**
 ---
 
 # Session 40 (2026-12-02): **Structural mechanics & Eurocode math fixes
+
 # (MATH-01 … MATH-15) — all 15 to green**
 
 **NEXT:** R2 multi-session codegen continuation (see Session 39 below) — the
@@ -1042,6 +1056,7 @@ a pre-existing `rdm-desktop` `ApiFaultKind`→`String` mismatch and two
 ---
 
 # Session 39 (2026-12-02): **M22-audit hardening — Part 2 (R2 typed
+
 # boundary + R3 pure reports + R5 deny ratchet)**
 
 **NEXT:** R2 multi-session codegen continuation — wire the remaining ~60
@@ -1099,11 +1114,11 @@ WASM-reachable crates (R5) + per-crate `deny` elevation on `rdm-solver` /
   envelopes + SLS deflection limits, computed Rust-side):**
   - `crates/rdm-api/src/static_solve.rs`: `CombinationReport.reactions`
     (`[6n]` superposed support reactions from `superimpose`), `BeamEnvelope`
-    + `SolveReport.governing_envelopes` (per-beam `[min, max]` of
-    `N/Vy/Vz/Mx/My/Mz` over all ULS combinations), `BeamCombinationResult.
-    sls_deflection_limits` (`[L/200, L/250, L/300]`). The renderer reads
-    these directly instead of recombining elementary-case arrays
-    client-side.
+    - `SolveReport.governing_envelopes` (per-beam `[min, max]` of
+      `N/Vy/Vz/Mx/My/Mz` over all ULS combinations), `BeamCombinationResult.
+      sls_deflection_limits` (`[L/200, L/250, L/300]`). The renderer reads
+      these directly instead of recombining elementary-case arrays
+      client-side.
   - `apps/web/src/export/csvExport.ts` + `apps/web/src/routes/_studio/
     report.tsx`: deleted the hardcoded `[["G",1.35],["Q",1.5]]` /
     `[["G",1],["Q",1]]` fallbacks and the `rx += factor * (reactions[i] ??
@@ -1139,6 +1154,7 @@ WASM-reachable crates (R5) + per-crate `deny` elevation on `rdm-solver` /
 
 **Gates (sandbox, rustc 1.100.1, `CARGO_TARGET_DIR` on the 755 G PolarFS
 because the 9.9 G rootfs fills on a full `target/`):**
+
 - `cargo fmt --all --check` 0.
 - `cargo clippy -p rdm-model -p rdm-eurocode -p rdm-trace -p rdm-note -p
   rdm-mesh -p rdm-dyn -p rdm-foundation -p rdm-shell -p rdm-climate -p
@@ -1161,6 +1177,7 @@ because the 9.9 G rootfs fills on a full `target/`):**
   238/238 green; `pnpm --filter web build` ✓ (PWA precache 191 entries).
 
 **Deferred to dedicated sessions (documented):**
+
 - **R2 codegen** — wiring the remaining ~60 `EngineFn` endpoints into
   `EndpointMap` with per-endpoint valibot schemas + `FeaClient.typedCall<K>`
   (deleting the ~40 `as Promise<X>` casts). The handle lane (5 endpoints) +
@@ -1185,6 +1202,7 @@ because the 9.9 G rootfs fills on a full `target/`):**
 ---
 
 # Session 38 (2026-12-02): **M22-audit hardening — R1 ratchet + R2 typed
+
 # boundary skeleton + R3 de-fabrication + R5 vendor hygiene**
 
 **Prior NEXT (now Part 2 above):** R2 multi-session codegen — wire the
@@ -1194,7 +1212,6 @@ remaining ~60 `EngineFn` endpoints into `EndpointMap` (R2), convert
 combination reactions / envelopes / deflection limits (R3), then per-crate
 elevate `unwrap_used` / `expect_used` / `panic` to `deny` as the budget
 ratchets (R5).
-
 
 **Shipped (direct-to-green, zero stubs, no version bump — kept 3.0.0):**
 
@@ -1292,6 +1309,7 @@ strides.test.ts endpointMap.test.ts` 22/22 green;
 `wasm-pack build bindings/rdm-wasm --target web` 0.
 
 **Deferred to dedicated sessions (documented):**
+
 - **R2 codegen** — wiring the remaining ~60 `EngineFn` endpoints into
   `EndpointMap` and converting `ApiFault` to a `#[serde(tag="kind")]` enum
   (≈120 call sites + the wire contract). The skeleton + handle lane are the
@@ -1412,6 +1430,7 @@ before the next release; then resume the roadmap milestone following M23.
 **Verified green:** `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`, `cargo nextest run --workspace --all-features --no-fail-fast` (**1011 passed, 0 failed**), `rdm-lint-physics` (`verified=105 unverified=0 violations=821`, `r5-panic=0`, `r9-web=0`), `node scripts/lint-budget.mjs`, and `pnpm run brand:check` (`0 drift violations`).
 
 **Fixes applied:**
+
 - **MATH-117 (`crates/rdm-eurocode/src/multi_material.rs`):** `BoltGrade::alpha_v` EN 1993-1-8:2005 Table 3.4 — `0.6` for classes `4.6`, `5.6`, and `8.8` (even with shear plane in threads); `0.5` for `6.8` and `10.9` with threads in shear plane.
 - **MATH-118 (`crates/rdm-eurocode/src/multi_material.rs`):** `ec3_bolt_tension_resistance` EN 1993-1-8:2005 Table 3.4 — `k2 = 0.9` for standard non-countersunk bolts and `k2 = 0.63` for countersunk bolts (`countersunk == true`).
 - **MATH-120 (`crates/rdm-eurocode/src/multi_material.rs`):** `ec2_shear` EN 1992-1-1:2004 §6.2.2(1) expr. (6.2.a) — `k = min(1 + sqrt(200 / d_mm), 2.0)` using `d` in millimetres (`effective_depth_d * 1000.0`).
@@ -1425,6 +1444,7 @@ before the next release; then resume the roadmap milestone following M23.
 **Verified green:** `oxfmt --check`, `oxlint` (0 warnings, 0 errors), `tsc --noEmit`, `node scripts/lint-budget.mjs`, `pnpm run brand:check`, and **81 / 81 Playwright tests** across Chromium, Firefox, and WebKit (`marketing`, `m12-connections-moving-groups`, `m16-dynamic`, `m16-footing`, `m20-note-trace`, `m21-hall-benchmark`, `real-world-scenarios`).
 
 **Fixes applied:**
+
 - **`apps/web/e2e/proLicense.ts`:** Added `enableProPlan(page)` helper seeding `localStorage["rdm-license"]` with `tier: "pro"` for Pro-gated E2E workflows (`m12`, `m16-dynamic`, `m16-footing`, `m20-note-trace`, `real-world-scenarios`).
 - **`apps/web/e2e/marketing.spec.ts`:** Normalized `BRAND_URLS.docs` before appending `/` to avoid duplicate `https://https://`.
 - **`apps/web/e2e/m21-hall-benchmark.spec.ts`:** Switched palette trigger from `ControlOrMeta+k` to `#rdm-cmdk` click so WebKit on Linux opens the command palette reliably.
@@ -1437,6 +1457,7 @@ before the next release; then resume the roadmap milestone following M23.
 **Verified green:** `oxfmt --check`, `oxlint` (0 warnings, 0 errors), `tsc --noEmit`, `node scripts/lint-budget.mjs`, `pnpm run brand:check`, and **81 / 81 Playwright tests** across Chromium, Firefox, and WebKit (`marketing`, `m12-connections-moving-groups`, `m16-dynamic`, `m16-footing`, `m20-note-trace`, `m21-hall-benchmark`, `real-world-scenarios`).
 
 **Fixes applied:**
+
 - **`apps/web/e2e/proLicense.ts`:** Added `enableProPlan(page)` helper seeding `localStorage["rdm-license"]` with `tier: "pro"` for Pro-gated E2E workflows (`m12`, `m16-dynamic`, `m16-footing`, `m20-note-trace`, `real-world-scenarios`).
 - **`apps/web/e2e/marketing.spec.ts`:** Normalized `BRAND_URLS.docs` before appending `/` to avoid duplicate `https://https://`.
 - **`apps/web/e2e/m21-hall-benchmark.spec.ts`:** Switched palette trigger from `ControlOrMeta+k` to `#rdm-cmdk` click so WebKit on Linux opens the command palette reliably.

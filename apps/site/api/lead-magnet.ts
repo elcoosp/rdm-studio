@@ -296,15 +296,16 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    const starterEmailHtml = await import("react-email").then(({ render }) =>
-      render(
+    const { render } = await import("@rdm-studio/emails");
+    const starterEmailHtml = (
+      await render(
         StarterKitEmail({
           locale,
           role,
           studioTemplateUrl: studioTemplateHref(templateHint(role), locale),
         }),
-      ),
-    );
+      )
+    ).html;
 
     await resend.emails.send({
       from: RESEND_FROM_EMAIL,
@@ -328,9 +329,9 @@ export const POST: APIRoute = async ({ request }) => {
     const j3 = new Date(Date.now() + 3 * 86400_000).toISOString();
     const j7 = new Date(Date.now() + 7 * 86400_000).toISOString();
 
-    const betSampleHtml = await import("react-email").then(({ render }) =>
-      render(BetSampleNoteEmail({ locale, brandingUrl: brandingHref(locale) })),
-    );
+    const betSampleHtml = (
+      await render(BetSampleNoteEmail({ locale, brandingUrl: brandingHref(locale) }))
+    ).html;
 
     await resend.emails.send({
       from: RESEND_FROM_EMAIL,
@@ -346,11 +347,11 @@ export const POST: APIRoute = async ({ request }) => {
       },
     });
 
-    const productDiscoveryHtml = await import("react-email").then(({ render }) =>
-      render(
+    const productDiscoveryHtml = (
+      await render(
         ProductDiscoveryEmail({ locale, replyTo: FOUNDER_NOTIFY_EMAIL || BRAND.founderEmail }),
-      ),
-    );
+      )
+    ).html;
 
     await resend.emails.send({
       from: RESEND_FROM_EMAIL,

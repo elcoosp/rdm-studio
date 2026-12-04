@@ -1,0 +1,23 @@
+/* Storybook-only Tailwind entry for @rdm-studio/ui stories: generates the
+ * utilities used by the package's own components (bg-panel, border-hairline,
+ * text-ink-*, rounded-*, z-50, ...) from the Swiss Metrology tokens. */
+@import "tailwindcss";
+@import "../src/tokens.css" layer(theme);
+@import "../src/tour.css";
+
+@source "../src";
+
+html,
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* JetBrains Mono numerals keep tabular alignment in stories. */
+.font-data,
+code,
+kbd,
+pre {
+  font-variant-numeric: tabular-nums;
+}

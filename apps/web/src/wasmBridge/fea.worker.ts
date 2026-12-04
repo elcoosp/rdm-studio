@@ -70,6 +70,11 @@ import init, {
   handle_query_repro_stamp,
   handle_export_json,
   handle_close,
+  recorder_encode_rdmrec,
+  recorder_decode_rdmrec,
+  recorder_verify_determinism,
+  recorder_magic_bytes,
+  recorder_looks_like_rdmrec,
   note_generate_docx,
   note_generate_pdf,
   note_g9_audit,
@@ -250,6 +255,12 @@ export interface EngineCallRequest {
     | "handle_query_repro_stamp"
     | "handle_export_json"
     | "handle_close"
+    // M24 — the `.rdmrec` flight recorder (encode / decode / determinism).
+    | "recorder_encode_rdmrec"
+    | "recorder_decode_rdmrec"
+    | "recorder_verify_determinism"
+    | "recorder_magic_bytes"
+    | "recorder_looks_like_rdmrec"
     // M20 — calculation graph & BET-grade note de calcul (the small JSON
     // endpoints; the multi-hundred-kB .docx/PDF bytes ride NOTE_COMMAND).
     | "trace_graph_json"
@@ -365,6 +376,54 @@ async function ensureReady(): Promise<void> {
   await ready;
 }
 
+// ---------------------------------------------------------------------------
+// M24 — non-blocking solver timing hooks (docs/plans/rdmrec.md, subsystem 2).
+// Every solve lane posts a SOLVE_TELEMETRY message back to the worker
+// client, which feeds the flight recorder WITHOUT touching the result
+// delivery paths (no queue slot, no await, no latency added).
+// ---------------------------------------------------------------------------
+
+const ENGINE_TELEMETRY_FNS: ReadonlySet<string> = new Set([
+  "handle_query_case",
+  "solve_fem2d_json",
+  "solve_surface_json",
+]);
+
+function workerNowMs(): number {
+  return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
+
+function emitSolveTelemetry(
+  lane: string,
+  startMs: number,
+  nNodes: number,
+  nBeams: number,
+  maxEta: number | null,
+  faultKind: string | null,
+): void {
+  self.postMessage({
+    type: "SOLVE_TELEMETRY",
+    telemetry: {
+      lane,
+      durationMs: workerNowMs() - startMs,
+      nNodes,
+      nBeams,
+      maxEta,
+      faultKind,
+    },
+  });
+}
+
+/** Extracts a string fault kind from an untyped wasm fault payload. */
+function faultKindOf(payload: unknown): string {
+  if (typeof payload === "object" && payload !== null && "kind" in payload) {
+    if (typeof payload.kind === "string" && payload.kind.length > 0) {
+      return payload.kind;
+    }
+  }
+  return "fault";
+}
+
 /** v1.8.0: stateful session (cached factorization) + latest-wins token. */
 let session: ModelSession | null = null;
 let liveToken = 0;
@@ -428,10 +487,12 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   if (request.type === "LIVE_SOLVE") {
     liveToken = request.token;
     const session = ensureSession();
+    const liveT0 = workerNowMs();
     const applied: void | { kind?: string } = session.apply_delta(
       serializeProjectForWasm(request.project),
     ) as unknown as void | { kind?: string };
     if (applied !== undefined && applied.kind === "Fault") {
+      emitSolveTelemetry("live_solve", liveT0, 0, 0, null, faultKindOf(applied));
       self.postMessage({ type: "LIVE_FAULT", token: request.token, fault: applied });
       return;
     }
@@ -441,6 +502,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       return;
     }
     if (ok !== true) {
+      emitSolveTelemetry("live_solve", liveT0, 0, 0, null, faultKindOf(ok));
       self.postMessage({
         type: "LIVE_FAULT",
         token: request.token,
@@ -448,6 +510,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       });
       return;
     }
+    emitSolveTelemetry("live_solve", liveT0, 0, 0, null, null);
     self.postMessage({ type: "LIVE_RESULT", token: request.token });
     return;
   }
@@ -463,6 +526,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     }
     const weights = request.weights.map((w) => `["${w.case}", ${w.weight}]`).join(",");
     // Case codes map onto the LoadCase enum spellings.
+    const caseT0 = workerNowMs();
     const result = session.solve_case_rhs(
       `[${weights}]`
         .replaceAll('"G"', '"Permanent"')
@@ -472,12 +536,14 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         .replaceAll('"Acc"', '"Acceleration"'),
     );
     if ((result as { kind?: string }).kind === "Fault") {
+      emitSolveTelemetry("solve_case_rhs", caseT0, 0, 0, null, faultKindOf(result));
       self.postMessage({ type: "CASE_FAULT", token: request.token, fault: result });
       return;
     }
     if (liveToken !== 0 && request.token !== liveToken) {
       return;
     }
+    emitSolveTelemetry("solve_case_rhs", caseT0, 0, 0, null, null);
     self.postMessage({ type: "CASE_RESULT", token: request.token, response: result });
     return;
   }
@@ -489,6 +555,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   if (request.type === "ENGINE_CALL") {
     const args = request.args as unknown[];
     let result: unknown;
+    const engineT0 = workerNowMs();
     try {
       switch (request.fn) {
         case "model_doctor_findings":
@@ -828,11 +895,68 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           );
           break;
         }
+        case "recorder_encode_rdmrec": {
+          // M24 — the `.rdmrec` flight recorder (session JSON in, binary
+          // container out; the scrubber runs engine-side when requested).
+          const sessionJson = args[0];
+          if (typeof sessionJson === "string") {
+            result = recorder_encode_rdmrec(sessionJson, args[1] === true, args[2] === true);
+          } else {
+            result = { kind: "Fault", message: "recorder_encode_rdmrec expects a session JSON string" };
+          }
+          break;
+        }
+        case "recorder_decode_rdmrec": {
+          const bytes = args[0];
+          if (bytes instanceof Uint8Array) {
+            result = recorder_decode_rdmrec(bytes);
+          } else {
+            result = { kind: "Fault", message: "recorder_decode_rdmrec expects Uint8Array bytes" };
+          }
+          break;
+        }
+        case "recorder_verify_determinism": {
+          const bytes = args[0];
+          if (bytes instanceof Uint8Array) {
+            result = recorder_verify_determinism(bytes);
+          } else {
+            result = {
+              kind: "Fault",
+              message: "recorder_verify_determinism expects Uint8Array bytes",
+            };
+          }
+          break;
+        }
+        case "recorder_magic_bytes":
+          result = recorder_magic_bytes();
+          break;
+        case "recorder_looks_like_rdmrec":
+          result = recorder_looks_like_rdmrec(args[0]);
+          break;
         default:
           result = { kind: "Fault", message: "unrouted engine call" };
       }
     } catch (error) {
-      result = { kind: "Fault", message: String(error) };
+      const msg =
+        error instanceof Map
+          ? JSON.stringify(Object.fromEntries(error))
+          : typeof error === "object" && error !== null
+            ? JSON.stringify(error)
+            : String(error);
+      result = { kind: "Fault", message: msg };
+    }
+    // M24: solve-shaped engine calls ride the same non-blocking telemetry
+    // lane (duration only — node/beam counts are query-lane boundaries).
+    if (ENGINE_TELEMETRY_FNS.has(request.fn)) {
+      const faulted = typeof result === "object" && result !== null && "kind" in result;
+      emitSolveTelemetry(
+        `engine:${request.fn}`,
+        engineT0,
+        0,
+        0,
+        null,
+        faulted ? faultKindOf(result) : null,
+      );
     }
     self.postMessage({
       type: "ENGINE_RESULT",
@@ -851,11 +975,14 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     return;
   }
   if (request.type === "MODAL_ANALYSIS") {
+    const modalT0 = workerNowMs();
     const report = modal_analysis(serializeProjectForWasm(request.project), request.nModes);
     if ((report as { kind?: string }).kind === "Fault") {
+      emitSolveTelemetry("modal_analysis", modalT0, 0, 0, null, faultKindOf(report));
       self.postMessage({ type: "MODAL_FAULT", fault: report });
       return;
     }
+    emitSolveTelemetry("modal_analysis", modalT0, 0, 0, null, null);
     self.postMessage({ type: "MODAL_RESULT", report });
     return;
   }
@@ -1081,9 +1208,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   if (request.project === undefined) {
     return;
   }
+  const solveT0 = workerNowMs();
   const result = solve(serializeProjectForWasm(request.project));
   const fault = (result as { kind?: string }).kind;
   if (typeof fault === "string") {
+    emitSolveTelemetry("solve_model", solveT0, 0, 0, null, fault);
     console.error("[fea.worker] solve fault:", fault, (result as { message?: string }).message);
     self.postMessage({ type: "SOLVE_FAULT", fault: result });
     return;
@@ -1101,5 +1230,6 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     "beams —",
     report.combinations.map((c) => c.label).join(", "),
   );
+  emitSolveTelemetry("solve_model", solveT0, report.n_nodes, report.n_beams, null, null);
   self.postMessage({ type: "SOLVE_RESULT", report: result });
 };

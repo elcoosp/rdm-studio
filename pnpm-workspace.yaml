@@ -15,6 +15,7 @@ minimumReleaseAgeExclude:
   - "@types/node@26.6.11"
   - lucide-react@1.81.0 || 1.87.0
   - arktype@3.0.3
+  - "@vcarl/sashay@1.3.1"
 
 overrides:
   # Oxide v0.18.0 is not on the npm registry: the TS packages resolve to the

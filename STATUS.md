@@ -1429,3 +1429,16 @@ before the next release; then resume the roadmap milestone following M23.
 - **`apps/web/e2e/marketing.spec.ts`:** Normalized `BRAND_URLS.docs` before appending `/` to avoid duplicate `https://https://`.
 - **`apps/web/e2e/m21-hall-benchmark.spec.ts`:** Switched palette trigger from `ControlOrMeta+k` to `#rdm-cmdk` click so WebKit on Linux opens the command palette reliably.
 - **`apps/web/e2e/m16-dynamic.spec.ts` & `apps/web/e2e/m20-note-trace.spec.ts`:** Waited for synthetic record synthesis completion before opening the record picker and ran the G9 gate ahead of PDF/A export under parallel Firefox load.
+
+---
+
+### CI E2E 3-Browser & Nightly Fuzz Stabilization
+
+**Verified green:** `oxfmt --check`, `oxlint` (0 warnings, 0 errors), `tsc --noEmit`, `node scripts/lint-budget.mjs`, `pnpm run brand:check`, and **81 / 81 Playwright tests** across Chromium, Firefox, and WebKit (`marketing`, `m12-connections-moving-groups`, `m16-dynamic`, `m16-footing`, `m20-note-trace`, `m21-hall-benchmark`, `real-world-scenarios`).
+
+**Fixes applied:**
+- **`apps/web/e2e/proLicense.ts`:** Added `enableProPlan(page)` helper seeding `localStorage["rdm-license"]` with `tier: "pro"` for Pro-gated E2E workflows (`m12`, `m16-dynamic`, `m16-footing`, `m20-note-trace`, `real-world-scenarios`).
+- **`apps/web/e2e/marketing.spec.ts`:** Normalized `BRAND_URLS.docs` before appending `/` to avoid duplicate `https://https://`.
+- **`apps/web/e2e/m21-hall-benchmark.spec.ts`:** Switched palette trigger from `ControlOrMeta+k` to `#rdm-cmdk` click so WebKit on Linux opens the command palette reliably.
+- **`apps/web/e2e/m16-dynamic.spec.ts` & `apps/web/e2e/m20-note-trace.spec.ts`:** Waited for synthetic record synthesis completion before opening the record picker and ran the G9 gate ahead of PDF/A export under parallel Firefox load.
+- **`fuzz/run_all.sh`:** Passed `--target "$(rustc -vV | awk '/^host:/ {print $2}')"` to `cargo fuzz run` so prebuilt musl `cargo-fuzz` binaries target the `gnu` host toolchain where `-Zsanitizer=address` and `std` are available.

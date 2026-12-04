@@ -15,7 +15,8 @@ if [ -z "$targets" ]; then
 fi
 for target in $targets; do
   echo "== fuzz target: $target (${SECS}s) =="
-  if ! cargo fuzz run "$target" -- -max_total_time="$SECS" -rss_limit_mb=4096; then
+  HOST_TARGET="$(rustc -vV | awk '/^host:/ {print $2}')"
+  if ! cargo fuzz run --target "$HOST_TARGET" "$target" -- -max_total_time="$SECS" -rss_limit_mb=4096; then
     echo "CRASH in $target"
     status=1
   fi

@@ -7,9 +7,7 @@ export default { title: "Primitives/Dialog", tags: ["autodocs"] };
 export const Triggered = {
   render: () => (
     <DialogRoot>
-      <DialogTrigger asChild>
-        <Button>Ouvrir la fenêtre</Button>
-      </DialogTrigger>
+      <DialogTrigger render={<Button>Ouvrir la fenêtre</Button>} />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Importer un modèle .rdm</DialogTitle>
@@ -17,9 +15,7 @@ export const Triggered = {
             Le fichier est validé par le schéma strict avant d'atteindre le solveur.
           </DialogDescription>
         </DialogHeader>
-        <DialogClose asChild>
-          <Button variant="secondary">Fermer</Button>
-        </DialogClose>
+        <DialogClose render={<Button variant="secondary">Fermer</Button>} />
       </DialogContent>
     </DialogRoot>
   ),

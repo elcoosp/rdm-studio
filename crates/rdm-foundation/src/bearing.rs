@@ -13,7 +13,7 @@
 //! * Shape factors per the Annex D table: rectangular `sq = 1 + (B'/L') sin
 //!   phi'`, `sgamma = 1 - 0.3 B'/L'`; square/circular `sq = 1 + sin phi'`,
 //!   `sgamma = 0.7`; `sc = (sq Nq - 1)/(Nq - 1)` in every case.
-//! * Base inclination `bq = bgamma = 1 - alpha tan^2 phi'`,
+//! * Base inclination `bq = bgamma = (1 - alpha tan phi')^2`,
 //!   `bc = bq - (1 - bq)/(Nc tan phi')`; horizontal bases give 1.0.
 //! * Load inclination: `iq = (1 - H/(V + A' c' cot phi'))^m`,
 //!   `igamma = (...)^{m+1}`, `ic = iq - (1 - iq)/(Nc tan phi')`, with the
@@ -248,7 +248,8 @@ pub fn drained_bearing(input: DrainedInput) -> Result<DrainedBearing, DesignErro
     let alpha = input
         .base_inclination_rad
         .clamp(0.0, std::f64::consts::FRAC_PI_2);
-    let bq = (1.0 - alpha * tan_phi * tan_phi).max(0.0);
+    // EN 1997-1:2004 Annex D.4 Eq. (D.5): bq = bgamma = (1 - alpha*tan(phi'))^2.
+    let bq = (1.0 - alpha * tan_phi).powi(2).max(0.0);
     let bgamma = bq;
     let bc = if tan_phi < R2_1E_12 {
         // phi' -> 0: the bc correction term vanishes.
@@ -722,6 +723,31 @@ mod tests {
         let nq = bearing_factors(30.0).expect("valid phi").nq;
         let shape = drained_shape_factors(b_prime, l_prime, 30.0, nq);
         assert_relative_eq!(shape.sgamma, 0.86, epsilon = 1e-6);
+    }
+
+    /// FINAL-MATH-04: EN 1997-1:2004 Annex D.4 Eq. (D.5) base inclination
+    /// factor is bq = bgamma = (1 - alpha*tan(phi'))^2, NOT 1 - alpha*tan^2(phi').
+    #[test]
+    fn annex_d_base_inclination_bq_is_squared_bracket() {
+        let res = drained_bearing(DrainedInput {
+            b_prime_m: 2.0,
+            l_prime_m: 2.0,
+            phi_d_deg: 30.0,
+            c_prime_d_kpa: 0.0,
+            q_eff_kpa: 20.0,
+            gamma_prime_kn_m3: 18.0,
+            v_kn: 1000.0,
+            h_kn: 0.0,
+            theta_rad: 0.0,
+            base_inclination_rad: 0.1,
+        })
+        .expect("valid drained input");
+        let tan_phi = 30.0_f64.to_radians().tan();
+        let expected = (1.0 - 0.1 * tan_phi).powi(2);
+        assert_abs_diff_eq!(res.bq, expected, epsilon = 1e-12);
+        assert_abs_diff_eq!(res.bq, 0.887_863, epsilon = 1e-6);
+        let flat = drained_flat(2.0, 2.0, 30.0, 0.0, 20.0, 18.0, 1000.0, 0.0);
+        assert_abs_diff_eq!(flat.bq, 1.0, epsilon = TOL);
     }
 
     /// Overturning and EQU eccentricity ratios: 2e/D and 4e/D, worst axis.

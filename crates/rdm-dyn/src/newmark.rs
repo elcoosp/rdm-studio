@@ -722,7 +722,9 @@ impl Assembled {
         // pairs with the `+c_c·C` block added to K̂ on the operator side).
         let s_coef_u = -c_c;
         let s_coef_v = 1.0 - config.gamma / config.beta;
-        let s_coef_a = dt * (config.gamma / (2.0 * config.beta) - 1.0);
+        // Gavin CEE 541 Eq. (25)/(38): in the "-C·s_n" load form the a_n
+        // history coefficient is +Δt(1 − γ/(2β)), not Δt(γ/(2β) − 1).
+        let s_coef_a = dt * (1.0 - config.gamma / (2.0 * config.beta));
         let khat_coef_k = 1.0 + c_c * beta;
         let khat_coef_m = c_c * alpha + c_m;
         // Effective operator on the free DOFs.
@@ -1003,7 +1005,7 @@ fn integrate(
     for step in 0..n_steps {
         // Effective-load right-hand side:
         // p_{n+1} + M(c_m·u_n + c_v·v_n + c_a·a_n) − C·s_n,
-        // s_n = (1 − γ/β)(v_n + Δt·a_n).
+        // s_n = −c_c·u_n + (1 − γ/β)·v_n + Δt(1 − γ/(2β))·a_n.
         let s_free: Vec<f64> = (0..n_free)
             .map(|i| {
                 assembled.s_coef_u * u[i] + assembled.s_coef_v * v[i] + assembled.s_coef_a * a[i]
@@ -1198,4 +1200,53 @@ pub fn solve_base_excitation_with_initial(
     let p_free = base_load_free(&layout, ground_accel_history);
     let ground = ground_histories(ground_accel_history, problem.dt());
     integrate(problem, layout, &p_free, initial, Some(&ground))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mass::StiffnessTriplet;
+
+    /// FINAL-MATH-03: the a_n damping-history coefficient must be
+    /// dt*(1 - gamma/(2*beta)) (Gavin CEE541 Eq. 25/38).
+    #[test]
+    fn damped_newmark_first_step_matches_published_recurrence() {
+        let (m, k, br) = (1.0_f64, 100.0_f64, 0.02_f64);
+        let (gamma, beta, dt) = (0.6_f64, 0.4_f64, 0.05_f64);
+        let (u0, v0) = (0.01_f64, 0.0_f64);
+        let c = br * k;
+        let problem = TimeHistoryProblem::builder(1)
+            .stiffness_triplets(&[StiffnessTriplet {
+                row: 0,
+                col: 0,
+                val: k,
+            }])
+            .mass_diagonal(&[m])
+            .rayleigh_damping(RayleighDamping::new(0.0, br).expect("damping"))
+            .newmark_config(NewmarkConfig { beta, gamma })
+            .steps(4, dt)
+            .probe_dofs(&[0])
+            .build()
+            .expect("problem");
+        let forces = vec![vec![0.0_f64]; 5];
+        let initial = InitialState {
+            displacement: vec![u0],
+            velocity: vec![v0],
+        };
+        let sol = solve_forces_with_initial(&problem, &forces, &initial).expect("solve");
+        let a0 = (0.0 - c * v0 - k * u0) / m;
+        let cm = 1.0 / (beta * dt * dt);
+        let cv = 1.0 / (beta * dt);
+        let ca = 1.0 / (2.0 * beta) - 1.0;
+        let cc = gamma / (beta * dt);
+        let khat = k + cc * c + cm * m;
+        let rhs = m * (cm * u0 + cv * v0 + ca * a0)
+            + c * (cc * u0 + (gamma / beta - 1.0) * v0 + dt * (gamma / (2.0 * beta) - 1.0) * a0);
+        let u1 = rhs / khat;
+        assert!(
+            (sol.displacement_at(1, 0) - u1).abs() < 1.0e-12,
+            "u1 = {}, published Newmark u1 = {u1}",
+            sol.displacement_at(1, 0)
+        );
+    }
 }

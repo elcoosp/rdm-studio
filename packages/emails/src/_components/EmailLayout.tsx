@@ -1,18 +1,6 @@
-import {
-  Html,
-  Head,
-  Body,
-  Container,
-  Section,
-  Row,
-  Column,
-  Text,
-  Img,
-  Link,
-  Preview,
-} from "react-email";
 import { activateSiteLocale, i18n } from "../../../../apps/site/src/i18n/i18n";
 import type { SiteLocale } from "../../../../apps/site/src/lib/i18nRoutes";
+import { Column, Email, Image, Link, Row, Section, Text } from "@hyper-elements/react";
 import { EMAIL_TOKENS } from "./EmailPrimitives";
 import { BRAND, BRAND_URLS } from "@rdm-studio/ui/brand";
 
@@ -43,156 +31,137 @@ export function EmailLayout({
   activateSiteLocale(locale);
 
   return (
-    <Html lang={locale}>
-      <Head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
-      <Preview>{preheader}</Preview>
-      <Body
-        style={{
-          backgroundColor: EMAIL_TOKENS.canvas,
-          color: EMAIL_TOKENS.inkPrimary,
-          fontFamily: EMAIL_TOKENS.fontSans,
-          margin: 0,
-          padding: 0,
-        }}
-      >
-        <Container
-          style={{ width: "100%", maxWidth: "600px", margin: "0 auto", padding: "32px 16px" }}
+    <Email
+      previewText={preheader}
+      lang={locale}
+      width={600}
+      title={BRAND.name}
+      style={{
+        backgroundColor: EMAIL_TOKENS.canvas,
+        color: EMAIL_TOKENS.inkPrimary,
+        fontFamily: EMAIL_TOKENS.fontSans,
+      }}
+    >
+      {/* Canvas band: the 32px/16px outer padding the old Container carried. */}
+      <Section style={{ padding: "32px 16px", gap: 24 }}>
+        <Column
+          style={{
+            backgroundColor: EMAIL_TOKENS.panel,
+            border: { width: 1, style: "solid", color: EMAIL_TOKENS.hairline },
+            borderRadius: "8px",
+            overflow: "hidden",
+          }}
         >
-          <Section
+          {/* 4px accent bar (the old `&nbsp;` spacer row). */}
+          <Row style={{ height: 4, backgroundColor: EMAIL_TOKENS.accent }} />
+
+          {/* Brand header strip. */}
+          <Column
             style={{
-              backgroundColor: EMAIL_TOKENS.panel,
-              border: `1px solid ${EMAIL_TOKENS.hairline}`,
-              borderRadius: "8px",
-              overflow: "hidden",
+              padding: "16px 24px",
+              border: { bottom: { width: 1, style: "solid", color: EMAIL_TOKENS.hairline } },
+              backgroundColor: EMAIL_TOKENS.canvas,
             }}
           >
-            <Row>
-              <Column
-                style={{
-                  height: "4px",
-                  backgroundColor: EMAIL_TOKENS.accent,
-                  fontSize: "0px",
-                  lineHeight: "0px",
-                }}
-              >
-                &nbsp;
+            <Row style={{ gap: 8 }}>
+              <Column style={{ width: 36, padding: 0 }}>
+                <Image
+                  src={{ src: RDM_LOGO_DATA_URI, width: 256, height: 256 }}
+                  alt={BRAND.name}
+                  style={{ width: 28, height: 28, borderRadius: "4px" }}
+                />
+              </Column>
+              <Column style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    fontSize: "15px",
+                    fontWeight: 600,
+                    letterSpacing: "-0.15px",
+                    color: EMAIL_TOKENS.inkPrimary,
+                    lineHeight: 1.25,
+                  }}
+                >
+                  {BRAND.name}
+                </Text>
+                <Text
+                  style={{
+                    fontSize: "11px",
+                    color: EMAIL_TOKENS.inkSecondary,
+                    lineHeight: 1.25,
+                  }}
+                >
+                  {i18n._({
+                    id: "site.email.header.tagline",
+                    message: "Atelier de calcul de structures 3D",
+                  })}
+                </Text>
+              </Column>
+              <Column style={{ padding: 0 }}>
+                <Text
+                  style={{
+                    fontFamily: EMAIL_TOKENS.fontMono,
+                    fontSize: "10px",
+                    fontWeight: 600,
+                    letterSpacing: "0.6px",
+                    textTransform: "uppercase",
+                    color: EMAIL_TOKENS.accent,
+                    backgroundColor: EMAIL_TOKENS.accentTint,
+                    border: { width: 1, style: "solid", color: EMAIL_TOKENS.accentBorder },
+                    borderRadius: "4px",
+                    padding: "4px 8px",
+                    textAlign: "right",
+                  }}
+                >
+                  {badge}
+                </Text>
               </Column>
             </Row>
+          </Column>
 
-            <Section
-              style={{
-                padding: "16px 24px",
-                borderBottom: `1px solid ${EMAIL_TOKENS.hairline}`,
-                backgroundColor: EMAIL_TOKENS.canvas,
-              }}
-            >
-              <Row>
-                <Column style={{ width: "36px", verticalAlign: "middle" }}>
-                  <Img
-                    src={RDM_LOGO_DATA_URI}
-                    width={28}
-                    height={28}
-                    alt={BRAND.name}
-                    style={{ display: "block", width: "28px", height: "28px", borderRadius: "4px" }}
-                  />
-                </Column>
-                <Column style={{ verticalAlign: "middle" }}>
-                  <Text
-                    style={{
-                      fontSize: "15px",
-                      fontWeight: 600,
-                      letterSpacing: "-0.01em",
-                      color: EMAIL_TOKENS.inkPrimary,
-                      margin: 0,
-                      lineHeight: "1.25",
-                    }}
-                  >
-                    {BRAND.name}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: "11px",
-                      color: EMAIL_TOKENS.inkSecondary,
-                      margin: 0,
-                      lineHeight: "1.25",
-                    }}
-                  >
-                    {i18n._({
-                      id: "site.email.header.tagline",
-                      message: "Atelier de calcul de structures 3D",
-                    })}
-                  </Text>
-                </Column>
-                <Column align="right" style={{ verticalAlign: "middle", whiteSpace: "nowrap" }}>
-                  <Text
-                    style={{
-                      fontFamily: EMAIL_TOKENS.fontMono,
-                      fontSize: "10px",
-                      fontWeight: 600,
-                      letterSpacing: "0.06em",
-                      textTransform: "uppercase",
-                      color: EMAIL_TOKENS.accent,
-                      backgroundColor: EMAIL_TOKENS.accentTint,
-                      border: `1px solid ${EMAIL_TOKENS.accentBorder}`,
-                      borderRadius: "4px",
-                      padding: "4px 8px",
-                      margin: 0,
-                      display: "inline-block",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {badge}
-                  </Text>
-                </Column>
-              </Row>
-            </Section>
+          {/* Body content (template children, spaced by the card gap). */}
+          <Column style={{ padding: "28px 28px 24px 28px", gap: 14 }}>{children}</Column>
+        </Column>
 
-            <Section style={{ padding: "28px 28px 24px 28px" }}>{children}</Section>
-          </Section>
-
-          <Section style={{ marginTop: "24px", textAlign: "center" }}>
-            <Text
-              style={{
-                fontSize: "11px",
-                color: EMAIL_TOKENS.inkMuted,
-                fontFamily: EMAIL_TOKENS.fontMono,
-                lineHeight: "1.6",
-                margin: 0,
-              }}
+        {/* Footer (outside the card; the 24px gap comes from the band). */}
+        <Column style={{ gap: 4 }}>
+          <Text
+            style={{
+              fontSize: "11px",
+              color: EMAIL_TOKENS.inkMuted,
+              fontFamily: EMAIL_TOKENS.fontMono,
+              lineHeight: 1.6,
+              textAlign: "center",
+            }}
+          >
+            {i18n._({
+              id: "site.email.footer.localFirst",
+              message:
+                "{brandName} — Local-first structural engineering. Zero cloud. Your models, your data.",
+              values: { brandName: BRAND.name },
+            })}
+          </Text>
+          <Text
+            style={{
+              fontSize: "11px",
+              color: EMAIL_TOKENS.inkMuted,
+              fontFamily: EMAIL_TOKENS.fontMono,
+              lineHeight: 1.6,
+              textAlign: "center",
+            }}
+          >
+            {i18n._({
+              id: "site.email.footer.unsubscribePrompt",
+              message: "Vous ne souhaitez plus recevoir ces emails ?",
+            })}{" "}
+            <Link
+              href="{{{RESEND_UNSUBSCRIBE_URL}}}"
+              style={{ color: EMAIL_TOKENS.accent, textDecoration: "underline" }}
             >
-              {i18n._({
-                id: "site.email.footer.localFirst",
-                message:
-                  "{brandName} — Local-first structural engineering. Zero cloud. Your models, your data.",
-                values: { brandName: BRAND.name },
-              })}
-            </Text>
-            <Text
-              style={{
-                fontSize: "11px",
-                color: EMAIL_TOKENS.inkMuted,
-                fontFamily: EMAIL_TOKENS.fontMono,
-                lineHeight: "1.6",
-                margin: "4px 0 0 0",
-              }}
-            >
-              {i18n._({
-                id: "site.email.footer.unsubscribePrompt",
-                message: "Vous ne souhaitez plus recevoir ces emails ?",
-              })}{" "}
-              <Link
-                href="{{{RESEND_UNSUBSCRIBE_URL}}}"
-                style={{ color: EMAIL_TOKENS.accent, textDecoration: "underline" }}
-              >
-                {i18n._({ id: "site.email.footer.unsubscribeCta", message: "Se désinscrire" })}
-              </Link>
-            </Text>
-          </Section>
-        </Container>
-      </Body>
-    </Html>
+              {i18n._({ id: "site.email.footer.unsubscribeCta", message: "Se désinscrire" })}
+            </Link>
+          </Text>
+        </Column>
+      </Section>
+    </Email>
   );
 }

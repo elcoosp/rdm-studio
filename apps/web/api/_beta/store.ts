@@ -8,6 +8,8 @@
 // never sees anything but the same-origin endpoints.
 import { createHash, createHmac } from "node:crypto";
 
+import { BRAND } from "@rdm-studio/ui/brand";
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Environment (all optional — the endpoints degrade to 503 when unconfigured)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -319,7 +321,7 @@ export async function sendResendAlert(
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: "RDM Studio Beta <onboarding@resend.dev>",
+        from: `${BRAND.name} Beta <onboarding@resend.dev>`,
         to: [to],
         subject,
         html,

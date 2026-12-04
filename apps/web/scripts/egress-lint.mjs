@@ -10,6 +10,10 @@
 // into a temp fixture and asserts the lint FAILS.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
+
+const BRAND = JSON.parse(
+  readFileSync(new URL("../../../brand.config.json", import.meta.url), "utf8"),
+);
 import { join } from "node:path";
 
 // Strict allowlist: the application is fully offline (P3, 0 bytes cloud).
@@ -50,7 +54,9 @@ const ALLOWED_HOSTS = new Set([
   "bit.ly",
   // User-initiated release/doc links rendered in the changelog modal
   // (clickable <a href> — navigation, never automatic egress).
-  "rdm-studio-docs.vercel.app",
+  `${BRAND.slug}-docs.vercel.app`,
+  `${BRAND.slug}-app.vercel.app`,
+  `${BRAND.slug}-site.vercel.app`,
   // Emoji-font fallback path constants of the bundled rrweb player
   // (strings only; the app bundle never resolves them — CSP blocks it).
   "cdn.jsdelivr.net",

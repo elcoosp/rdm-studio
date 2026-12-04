@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
+import { enableProPlan } from "./proLicense";
 
 test.describe.configure({ mode: "serial" });
 
@@ -65,12 +66,23 @@ async function setupDynamicsLens(page: Page) {
   const generateBtn = page.getByRole("button", { name: /Générer un signal synthétique/i });
   await expect(generateBtn).toBeVisible({ timeout: 10_000 });
   await generateBtn.click();
+  // Wait for the synthesis worker round-trip to finish (button re-enables once record is stored).
+  await expect(generateBtn).toBeEnabled({ timeout: 30_000 });
 
   // Record picker: wait for the synthesized record to appear, then pick it.
   const recordSelect = page.getByTestId(TEST_IDS.dynamicsRecordSelect);
   await expect(recordSelect).toBeVisible({ timeout: 20_000 });
-  await recordSelect.click();
-  await expect(page.getByRole("option", { name: /Synthétique/ })).toBeVisible({ timeout: 20_000 });
+  await expect
+    .poll(
+      async () => {
+        const opt = page.getByRole("option", { name: /Synthétique/ }).first();
+        if (await opt.isVisible().catch(() => false)) return true;
+        await recordSelect.click();
+        return opt.isVisible().catch(() => false);
+      },
+      { timeout: 30_000, intervals: [500] },
+    )
+    .toBe(true);
   await page
     .getByRole("option", { name: /Synthétique/ })
     .first()
@@ -89,6 +101,7 @@ async function waitForDynamicsComplete(page: Page): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
+  await enableProPlan(page);
   await solvePortique(page);
 });
 

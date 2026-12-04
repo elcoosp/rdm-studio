@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
+import { enableProPlan } from "./proLicense";
 
 /**
  * M16.33 / M16.34 / M16.36 — footing studio fed by solver reactions,
@@ -79,6 +80,7 @@ async function stubClipboard(page: Page): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
+  await enableProPlan(page);
   await solvePortique(page);
 });
 

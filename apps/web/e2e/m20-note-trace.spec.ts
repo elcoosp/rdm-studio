@@ -1,6 +1,11 @@
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { enableProPlan } from "./proLicense";
+
+test.beforeEach(async ({ page }) => {
+  await enableProPlan(page);
+});
 
 /**
  * M20 — calculation graph & BET-grade note de calcul (v3.1.0):
@@ -61,9 +66,11 @@ test("BET note exports a native .docx with real OOXML bytes", async ({ page }) =
 });
 
 test("BET note exports PDF/A-oriented bytes", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   await page.goto("/report");
   await page.getByTestId(TEST_IDS.noteTabExport).click();
+  await page.getByTestId(TEST_IDS.noteG9Run).click();
+  await expect(page.getByTestId(TEST_IDS.noteG9Result)).toBeVisible({ timeout: 60_000 });
   const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
   await page.getByTestId(TEST_IDS.noteExportPdf).click();
   const download = await downloadPromise;
@@ -111,7 +118,7 @@ test("the chapter registry loads the engine layout and applies trade presets", a
   await expect(
     page.getByTestId(TEST_IDS.noteChapterList).getByTestId(/^note-chapter-/),
   ).toHaveCount(13, {
-    timeout: 30_000,
+    timeout: 60_000,
   });
   // Standards chapter carries the « en tête » (first) badge (M20.22).
   await expect(page.getByTestId(TEST_IDS.noteChapterNormesPacks)).toContainText(

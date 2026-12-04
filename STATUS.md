@@ -1417,3 +1417,15 @@ before the next release; then resume the roadmap milestone following M23.
 - **MATH-120 (`crates/rdm-eurocode/src/multi_material.rs`):** `ec2_shear` EN 1992-1-1:2004 §6.2.2(1) expr. (6.2.a) — `k = min(1 + sqrt(200 / d_mm), 2.0)` using `d` in millimetres (`effective_depth_d * 1000.0`).
 - **MATH-121 (`crates/rdm-eurocode/src/splices_gussets.rs`):** `gusset_check` EN 1993-1-8:2005 §3.10.2 expr. (3.9) — concentric block tearing resistance `V_eff,1,Rd = fu * A_nt / gamma_M2 + (fy / sqrt(3)) * A_nv / gamma_M2` using ultimate strength `fu` on the net tension area `A_nt`.
 - **Tests & Goldens:** Updated unit/integration assertions in `connections_ec3_8.rs`, `multi_material.rs`, `splices_gussets.rs`, and regenerated `golden__connection_check.snap` + `golden__multi_material_ec2.snap`.
+
+---
+
+### CI E2E 3-Browser Stabilization (Pro Gating, Docs URL & WebKit/Firefox Timing)
+
+**Verified green:** `oxfmt --check`, `oxlint` (0 warnings, 0 errors), `tsc --noEmit`, `node scripts/lint-budget.mjs`, `pnpm run brand:check`, and **81 / 81 Playwright tests** across Chromium, Firefox, and WebKit (`marketing`, `m12-connections-moving-groups`, `m16-dynamic`, `m16-footing`, `m20-note-trace`, `m21-hall-benchmark`, `real-world-scenarios`).
+
+**Fixes applied:**
+- **`apps/web/e2e/proLicense.ts`:** Added `enableProPlan(page)` helper seeding `localStorage["rdm-license"]` with `tier: "pro"` for Pro-gated E2E workflows (`m12`, `m16-dynamic`, `m16-footing`, `m20-note-trace`, `real-world-scenarios`).
+- **`apps/web/e2e/marketing.spec.ts`:** Normalized `BRAND_URLS.docs` before appending `/` to avoid duplicate `https://https://`.
+- **`apps/web/e2e/m21-hall-benchmark.spec.ts`:** Switched palette trigger from `ControlOrMeta+k` to `#rdm-cmdk` click so WebKit on Linux opens the command palette reliably.
+- **`apps/web/e2e/m16-dynamic.spec.ts` & `apps/web/e2e/m20-note-trace.spec.ts`:** Waited for synthetic record synthesis completion before opening the record picker and ran the G9 gate ahead of PDF/A export under parallel Firefox load.

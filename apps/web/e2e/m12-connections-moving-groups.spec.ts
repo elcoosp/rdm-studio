@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
+import { enableProPlan } from "./proLicense";
+
+test.beforeEach(async ({ page }) => {
+  await enableProPlan(page);
+});
 
 /**
  * M12 — Steel Connections EC3-1-8, Moving Loads & Influence Lines,

@@ -32,7 +32,7 @@ test("M21.38 — 24 m duopitch hall built from scripted input in ≤ 90 s", asyn
   // Open the palette and run the array command (M21.28). Blur the command
   // input first: hotkeys are disabled on form tags by design.
   await page.locator('[data-testid="m21-command-input"]').blur();
-  await page.keyboard.press("ControlOrMeta+k");
+  await page.locator("#rdm-cmdk").click();
   const palette = page.getByTestId("command-palette");
   await expect(palette).toBeVisible({ timeout: 15_000 });
   await palette.locator("input").fill("Répétition");

@@ -45,7 +45,7 @@ test("legal page covers LCEN, CGU/CGV, RGPD and the responsibility clause", asyn
   // bundled inside the PWA) — an external link to the docs host.
   await expect(page.getByTestId(TEST_IDS.docsLink)).toHaveAttribute(
     "href",
-    `https://${BRAND_URLS.docs}/`,
+    `${BRAND_URLS.docs.replace(/\/+$/, "")}/`,
   );
   // The RGPD anchor from the footer scrolls to the section.
   await page.goto("/legal");

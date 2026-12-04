@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
+import { enableProPlan } from "./proLicense";
+
+test.beforeEach(async ({ page }) => {
+  await enableProPlan(page);
+});
 
 /**
  * v2.0.1 real-world structural engineering E2E & edge cases (G6):

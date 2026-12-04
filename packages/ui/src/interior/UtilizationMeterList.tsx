@@ -45,6 +45,8 @@ export function UtilizationMeterList({
               ? "text-warn-text"
               : "text-pass-text";
         return (
+          // axe-core `only-dlitems`: a <div> group inside a <dl> may contain
+          // ONLY <dt>/<dd> children — the meter lives inside the <dd>.
           <div key={`${meter.clause ?? ""}-${meter.label}`} className="flex items-center gap-2">
             <dt className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-[11px] text-ink-secondary">{meter.label}</span>
@@ -52,18 +54,15 @@ export function UtilizationMeterList({
                 <span className="font-data text-[10px] text-ink-muted">{meter.clause}</span>
               ) : null}
             </dt>
-            <UtilizationProgress
-              value={meter.ratio}
-              aria-label={`${meter.label}${meter.clause ? ` (${meter.clause})` : ""}`}
-              className="h-1.5 w-24"
-            />
-            <dd
-              className={cn(
-                "font-data w-16 shrink-0 text-right text-[11px] [font-variant-numeric:tabular-nums]",
-                tone,
-              )}
-            >
-              {formatFr(pct, digits)} %
+            <dd className={cn("flex shrink-0 items-center gap-2", tone)}>
+              <UtilizationProgress
+                value={meter.ratio}
+                aria-label={`${meter.label}${meter.clause ? ` (${meter.clause})` : ""}`}
+                className="h-1.5 w-24"
+              />
+              <span className="font-data w-16 text-right text-[11px] [font-variant-numeric:tabular-nums]">
+                {formatFr(pct, digits)} %
+              </span>
             </dd>
           </div>
         );

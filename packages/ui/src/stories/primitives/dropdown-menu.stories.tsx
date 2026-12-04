@@ -7,9 +7,7 @@ export default { title: "Primitives/DropdownMenu", tags: ["autodocs"] };
 export const LayersMenu = {
   render: () => (
     <DropdownMenuRoot>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline">Calques</Button>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline">Calques</Button>} />
       <DropdownMenuContent>
         <DropdownMenuLabel>Affichage</DropdownMenuLabel>
         <DropdownMenuCheckboxItem checked>Nœuds</DropdownMenuCheckboxItem>

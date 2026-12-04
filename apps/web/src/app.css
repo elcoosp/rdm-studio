@@ -5,6 +5,9 @@
  * keep overriding where the app intentionally differs (scrollbars,
  * selection); do NOT re-add a @theme block here. */
 @import "@rdm-studio/ui/tokens.css";
+/* @vcarl/sashay base engine styles + the Swiss Metrology Daylight theme
+ * (.metrology-sashay) for the results-route sliding EC3 diagnostic rail. */
+@import "@rdm-studio/ui/sashay.css";
 /* v2.0.1: tw-animate-css — the `animate-in` / `animate-out` utilities
  * driving the smooth Base UI popup transitions (popover, dialog,
  * dropdown-menu, tooltip, collapsible). */

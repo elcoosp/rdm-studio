@@ -18,7 +18,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Download, GripVertical, FileText, Lock, PenTool, Share2, Printer } from "lucide-react";
+import { Download, GripVertical, Lock, PenTool, Share2, Printer } from "lucide-react";
 import { buildShareUrl } from "@/lib/urlShare";
 import { useProjectStore, type ProjectData } from "@/state/projectStore";
 import QRCode from "qrcode";

@@ -61,8 +61,11 @@ function waitForSelector(selector: string, timeoutMs = 1_800): Promise<Element |
     const tick = () => {
       const found = document.querySelector(selector);
       if (found !== null) {
-        resolve(found);
-        return;
+        const rect = found.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          resolve(found);
+          return;
+        }
       }
       if (Date.now() - started > timeoutMs) {
         resolve(null);
@@ -166,9 +169,9 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
         const triggerEl = await waitForSelector(card.stop.clickSelector, 2500);
         if (triggerEl instanceof HTMLElement) triggerEl.click();
       }
-      const step1El = await waitForSelector(card.stop.selector, 3000);
+      const step1El = await waitForSelector(card.stop.selector, 10_000);
       if (step1El === null) return;
-      const step2El = await waitForSelector(card.stop.selector2, 1200);
+      const step2El = await waitForSelector(card.stop.selector2, 18_000);
       const [t1, t2] = card.tour;
       const steps = [
         {

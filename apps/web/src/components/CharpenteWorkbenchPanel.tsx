@@ -269,7 +269,10 @@ export function CharpenteWorkbenchPanel(): ReactElement {
             <SelectContent>
               {EXC_CLASSES.map((c) => (
                 <SelectItem key={c} value={c}>
-                  <span className="inline-flex items-center gap-1.5"><ExecutionClassIcon size={14} />{c}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <ExecutionClassIcon size={14} />
+                    {c}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -289,7 +292,10 @@ export function CharpenteWorkbenchPanel(): ReactElement {
             <SelectContent>
               {CORROSIVITY_CLASSES.map((c) => (
                 <SelectItem key={c} value={c}>
-                  <span className="inline-flex items-center gap-1.5"><CorrosivityClassIcon size={14} />{c}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CorrosivityClassIcon size={14} />
+                    {c}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>

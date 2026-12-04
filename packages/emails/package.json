@@ -11,21 +11,21 @@
     "./ProLicenseEmail": "./src/ProLicenseEmail.tsx"
   },
   "scripts": {
-    "dev": "email dev --dir src --port 3000"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@hyper-elements/react": "0.5.2",
     "@lingui/core": "^6.12.0",
     "@rdm-studio/ui": "workspace:*",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-email": "^6.11.18"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@react-email/ui": "^6.11.18",
     "@types/node": "^25.9.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "react-email": "^6.11.18",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -43,7 +43,20 @@ import { FoundationTablePanel } from "@/components/FoundationTablePanel";
 import { ReviewPanel } from "@/components/ReviewPanel";
 import { ShareSnapshotModal } from "@/components/ShareSnapshotModal";
 import { FeedbackModal } from "@/components/FeedbackModal";
+import { BetaFeedbackBar } from "@/components/BetaFeedbackBar";
 import { startSessionRecorder } from "@/lib/sessionRecorder";
+import {
+  clearCrashGuard,
+  exportTailSessionJson,
+  hasSessionFault,
+  readCrashRecovery,
+  startFlightRecorder,
+} from "@/lib/flightRecorder";
+import { startBetaTelemetryRelay } from "@/lib/betaTelemetryRelay";
+import { encodeRdmrec } from "@/wasmBridge/recorderClient";
+import { downloadBytes } from "@/lib/download";
+import { TEST_IDS } from "@rdm-studio/ui/testIds";
+import { toast } from "sonner";
 import { SegmentedControl, Tooltip } from "@rdm-studio/ui/interior";
 import { BrandMark, Button } from "@rdm-studio/ui/primitives";
 import { openProjectOrCadFile } from "@/hooks/useFileOpening";
@@ -374,6 +387,49 @@ function StudioLayout() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   useEffect(() => {
     startSessionRecorder();
+    startFlightRecorder();
+    startBetaTelemetryRelay();
+    // M24 crash guard: a dirty guard record means the previous session
+    // ended without a clean pagehide — surface the one-click .rdmrec
+    // recovery toast (non-blocking, dismissed after clear).
+    void (async () => {
+      const recovery = await readCrashRecovery();
+      if (recovery === null) return;
+      await clearCrashGuard();
+      const sessionJson = exportTailSessionJson(recovery.framesTail, null, "");
+      if (sessionJson === null) return;
+      toast(t`Session interrompue détectée`, {
+        description: t`La timeline .rdmrec de la session précédente est récupérable localement (aucune donnée transmise).`,
+        duration: 12000,
+        action: {
+          label: t`Exporter le .rdmrec`,
+          onClick: () => {
+            encodeRdmrec(JSON.stringify(sessionJson), true, true)
+              .then((bytes) => {
+                downloadBytes(
+                  `rdm-crash-recovery-${recovery.sessionId.slice(0, 8)}.rdmrec`,
+                  bytes,
+                  "application/vnd.rdmstudio.rec",
+                );
+                toast.success(t`Récupération exportée (100 % local)`);
+              })
+              .catch(() => {
+                toast.error(t`Export de récupération impossible`);
+              });
+          },
+        },
+      });
+    })();
+  }, []);
+  // M24: the « Retour BET » badge lights up once a solver fault or console
+  // error landed in the flight-recorder timeline (2 s poll, no re-render
+  // of the stage).
+  const [betFaultSeen, setBetFaultSeen] = useState(false);
+  useEffect(() => {
+    const poll = setInterval(() => {
+      setBetFaultSeen(hasSessionFault());
+    }, 2000);
+    return () => clearInterval(poll);
   }, []);
   const prevPathRef = useRef<string | null>(null);
   const dwellStartRef = useRef<number>(0);
@@ -570,6 +626,34 @@ function StudioLayout() {
             <BadgeCheck size={14} strokeWidth={1.5} className="text-pass-text" aria-hidden />
             <span className="hidden 2xl:inline font-data">49 / 49</span>
           </button>
+          {/* M24: high-visibility BET trigger — status badge when a solver
+              fault or console error occurred this session. */}
+          <Tooltip label={<Trans>Retour BET · écart RDM7 · Studio Replay</Trans>} side="bottom">
+            <button
+              type="button"
+              data-testid={TEST_IDS.feedbackBetTrigger}
+              aria-label="Retour BET"
+              className={`flex h-7 shrink-0 items-center gap-1 rounded-sm border px-2 text-[12px] font-medium transition-colors ${
+                betFaultSeen
+                  ? "border-fea-max bg-fea-max/10 text-fea-max hover:bg-fea-max/20"
+                  : "border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-accent"
+              }`}
+              onClick={() => setFeedbackOpen(true)}
+            >
+              <MessageSquarePlus size={14} strokeWidth={1.6} aria-hidden />
+              <span className="hidden lg:inline">
+                <Trans>Retour BET</Trans>
+              </span>
+              {betFaultSeen ? (
+                <span
+                  className="font-data rounded-full bg-fea-max px-1 text-[10px] font-semibold text-white"
+                  aria-hidden
+                >
+                  !
+                </span>
+              ) : null}
+            </button>
+          </Tooltip>
           <Tooltip label={<Trans>Signaler un bug ou une idée · Replay</Trans>} side="bottom">
             <button
               type="button"
@@ -593,6 +677,7 @@ function StudioLayout() {
           </Tooltip>
         </div>
       </header>
+      <BetaFeedbackBar />
       {validationOpen ? <ValidationModal onClose={() => setValidationOpen(false)} /> : null}
       {feedbackOpen ? (
         <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />

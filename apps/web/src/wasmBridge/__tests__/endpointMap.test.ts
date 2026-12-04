@@ -58,6 +58,7 @@ describe("endpointMap handle lane", () => {
       inverse: {},
       dirty: "geometry",
       allocated_load_id: null,
+      post_hash: "abc",
     });
     expect(res.ok).toBe(true);
   });
@@ -180,6 +181,7 @@ describe("endpointMap schemas", () => {
       inverse: {},
       dirty: "loads",
       allocated_load_id: 42,
+      post_hash: "abc",
     });
     expect(r.success).toBe(true);
   });

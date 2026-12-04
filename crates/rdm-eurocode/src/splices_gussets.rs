@@ -144,8 +144,8 @@ pub struct GussetReport {
     pub a_nt: f64,
     /// Net area in shear along the block planes (m²).
     pub a_nv: f64,
-    /// Block tearing resistance `Veff,Rd = fy Ant/gM2 + (fy/sqrt3) Anv/gM2`
-    /// (N, concentric loading, expression (3.9)).
+    /// Block tearing resistance `Veff,1,Rd = fu Ant/gM2 + (fy/sqrt3) Anv/gM0`
+    /// (N, concentric loading, EN 1993-1-8 expression (3.9)).
     pub v_eff_rd: f64,
     /// Utilization of the bracing force against the block tearing.
     pub utilization_block_tear: f64,
@@ -190,7 +190,9 @@ pub fn gusset_check(
     let hole = bolt_diameter + 0.002; // 2 mm clearance, EN 1993-1-8 §3.6
     let a_nt = (whitmore - hole).max(0.0) * plate_thickness;
     let a_nv = 2.0 * (spread - 0.5 * hole).max(0.0) * plate_thickness;
-    let v_eff = fu * a_nt / GAMMA_M2 + fy / 3.0f64.sqrt() * a_nv / GAMMA_M2;
+    // EN 1993-1-8 Eq. (3.9): tension RUPTURE on Ant uses gamma_M2;
+    // shear YIELDING on Anv uses gamma_M0.
+    let v_eff = fu * a_nt / GAMMA_M2 + fy / 3.0f64.sqrt() * a_nv / GAMMA_M0;
     Ok(GussetReport {
         whitmore_width: whitmore,
         whitmore_rd,
@@ -254,7 +256,8 @@ mod tests {
         let anv = 2.0 * (0.140 - 0.009) * 0.010;
         assert_relative_eq!(report.a_nt, ant, epsilon = 1e-12);
         assert_relative_eq!(report.a_nv, anv, epsilon = 1e-12);
-        let v_eff = 360e6 * ant / 1.25 + 235e6 / 3f64.sqrt() * anv / 1.25;
+        // Eq. (3.9): the shear-yielding term carries gamma_M0 = 1.0.
+        let v_eff = 360e6 * ant / 1.25 + 235e6 / 3f64.sqrt() * anv / 1.0;
         assert_relative_eq!(report.v_eff_rd, v_eff, max_relative = 2e-6);
         assert!(report.utilization_block_tear < 1.0);
         assert!(report.utilization_whitmore < 1.0);
@@ -271,5 +274,20 @@ mod tests {
         let force = (100e3_f64 * 100e3 + 40e3 * 40e3).sqrt();
         assert_relative_eq!(report.force, force, epsilon = 1e-12);
         assert_abs_diff_eq!(report.n_bolts, 6.0, epsilon = 1e-12);
+    }
+
+    /// FINAL-MATH-07: EN 1993-1-8 Eq. (3.9) — the shear-yielding term
+    /// (fy/sqrt3)*Anv carries gamma_M0 = 1.0, NOT gamma_M2 = 1.25.
+    /// 3-row gusset, p=70, w=40, t=10 mm, M16 (d0=18 mm), S235:
+    /// Veff,1,Rd = 360e6*Ant/1.25 + (235e6/sqrt3)*Anv/1.0 = 839.856 kN.
+    #[test]
+    fn block_tearing_shear_term_uses_gamma_m0() {
+        let r = gusset_check(180e3, 3, 0.070, 0.040, 0.010, 0.016, 235e6, 360e6, 0.200)
+            .expect("gusset");
+        let expected = 360e6 * r.a_nt / 1.25 + 235e6 / 3f64.sqrt() * r.a_nv / 1.0;
+        assert_relative_eq!(r.v_eff_rd, expected, max_relative = 1e-12);
+        assert_abs_diff_eq!(r.v_eff_rd, 839_856.0, epsilon = 2.0);
+        let shear_term = r.v_eff_rd - 360e6 * r.a_nt / 1.25;
+        assert_abs_diff_eq!(shear_term, 235e6 / 3f64.sqrt() * r.a_nv, epsilon = 1e-6);
     }
 }

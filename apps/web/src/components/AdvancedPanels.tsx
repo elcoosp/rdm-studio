@@ -32,7 +32,6 @@ import {
   SteelJointIcon,
   ThermalLoadIcon,
   TimberBeamIcon,
-  MassWeightIcon,
   SoilProfileIcon,
   ActionFireIcon,
   MaterialAluminiumIcon,
@@ -180,9 +179,27 @@ export function AdvancedPanels(): ReactElement {
       <div className="mb-3 flex gap-1" role="tablist" aria-label={t`Analyses avancées`}>
         {(
           [
-            ["buckling", <span key="b" className="inline-flex items-center gap-1.5"><BucklingModeIcon size={14} />{t`Flambement global λcr`}</span>],
-            ["seismic", <span key="s" className="inline-flex items-center gap-1.5"><SeismicSpectrumIcon size={14} />{t`Sismique EN 1998-1`}</span>],
-            ["materials", <span key="m" className="inline-flex items-center gap-1.5"><MaterialSteelIcon size={14} />{t`Multimatière / joints / feu`}</span>],
+            [
+              "buckling",
+              <span key="b" className="inline-flex items-center gap-1.5">
+                <BucklingModeIcon size={14} />
+                {t`Flambement global λcr`}
+              </span>,
+            ],
+            [
+              "seismic",
+              <span key="s" className="inline-flex items-center gap-1.5">
+                <SeismicSpectrumIcon size={14} />
+                {t`Sismique EN 1998-1`}
+              </span>,
+            ],
+            [
+              "materials",
+              <span key="m" className="inline-flex items-center gap-1.5">
+                <MaterialSteelIcon size={14} />
+                {t`Multimatière / joints / feu`}
+              </span>,
+            ],
           ] as const
         ).map(([key, label]) => (
           <Button
@@ -305,7 +322,10 @@ export function AdvancedPanels(): ReactElement {
                   <SelectContent>
                     {GROUND_TYPES.map((g) => (
                       <SelectItem key={g} value={g}>
-                        <span className="inline-flex items-center gap-1.5"><SoilProfileIcon size={14} />{g}</span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <SoilProfileIcon size={14} />
+                          {g}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>

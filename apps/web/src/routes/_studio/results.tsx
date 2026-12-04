@@ -1,9 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Activity, Layers, Maximize2, Minimize2, Table2 } from "lucide-react";
-import { FlexuralBuckling,
-  LateralBucklingIcon,
-  EurocodeCheckIcon,
-} from "@rdm-studio/ui/icons";
+import { LateralBucklingIcon, EurocodeCheckIcon } from "@rdm-studio/ui/icons";
 import { formatNumber } from "@rdm-studio/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
@@ -21,7 +18,6 @@ import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { computeModelMassKg, nextHeavierProfile } from "@/lib/resultsMath";
 import { guideForFault, guideText } from "@/lib/errorCatalogue";
-import { NumberFlowValue } from "@rdm-studio/ui/interior";
 import {
   LoadCombination,
   MassWeightIcon,
@@ -63,6 +59,10 @@ import {
   Tooltip,
 } from "@rdm-studio/ui/interior";
 import { SelectContent, SelectItem, SelectRoot, SelectTrigger } from "@/components/ui/select";
+// WS-B: fraction-snapping EC3 diagnostic rail (@vcarl/sashay) — keyboard
+// resizable `aria-valuenow` edges, `?layout=` deep links, compact-mode tabs.
+import { MetrologyPane, MetrologySashay } from "@rdm-studio/ui/primitives";
+import type { SashayHandle } from "@rdm-studio/ui/primitives";
 import { trackProductEvent } from "@/lib/productTelemetry";
 // Workstream C — pure presentational KPI tile extracted verbatim from this
 // route (props-only, no hooks/state); DOM, Tailwind classes, `data-testid`
@@ -358,6 +358,27 @@ function ResultsPage() {
   const [railTab, setRailTab] = useState<"ec3" | "advanced">("ec3");
   const [railExpanded, setRailExpanded] = useState(false);
   const [railLayoutTick, setRailLayoutTick] = useState(0);
+  // WS-B: the rail width is a Sashay snap fraction now — the boolean tracks
+  // the measured pane (≥ 2/5 of the frame = "wide") so the toggle button and
+  // the uPlot remount key stay honest while the user drags or arrow-keys.
+  const sashRef = useRef<SashayHandle>(null);
+  const railBodyRef = useRef<HTMLDivElement>(null);
+  const snapRail = useCallback((wide: boolean) => {
+    void sashRef.current?.fit([wide ? 1 / 2 : 2 / 3]);
+  }, []);
+  const handleLayoutChange = useCallback(
+    (code: string) => {
+      setRailLayoutTick((n) => n + 1);
+      // SashayHandle exposes no element ref: measure via the documented
+      // [data-sashay-pane] structure (rail body → pane → frame).
+      const pane = railBodyRef.current?.parentElement;
+      const frameW = pane?.parentElement?.getBoundingClientRect().width ?? 0;
+      const railW = pane?.getBoundingClientRect().width ?? 0;
+      if (frameW > 0 && railW > 0) setRailExpanded(railW / frameW >= 0.4);
+      updateSearch((prev) => ({ ...prev, layout: code }));
+    },
+    [updateSearch],
+  );
   // The docked inspector drives `?cutBeam=` + `?cut=` (0..1) directly —
   // the persistent stage renders the plane from the URL, no store hop.
   const cutBeamId = cutting?.beamId ?? project.structure.beams[0]?.id ?? 0;
@@ -1038,63 +1059,55 @@ function ResultsPage() {
           </table>
         </div>
       ) : null}
-      {/* Zone 2 — viewport row: persistent stage slot + 340px EC3 rail. */}
-      <div className="flex min-h-[340px] flex-1 gap-2 lg:min-h-0">
-        <section className="relative min-w-0 flex-1 overflow-hidden rounded-panel border border-hairline bg-panel">
-          <div ref={slotRef} className="h-full w-full" data-testid="results-stage-slot" />
-          <StageContent
-            k="results"
-            options={{
-              colorRatios: scaledDeformed?.colorRatios,
-              displacements: scaledDeformed?.displacements,
-              deformScale: scaledDeformed?.deformScale,
-              wireframe: false,
-              selectedBeamId,
-            }}
-          >
-            {null}
-          </StageContent>
-          {/* v2.1.1: thermal legend at bottom-LEFT (clear of the XYZ
-              gizmo at bottom-right), labels synced to the active scale. */}
-          {report !== null ? (
-            <div
-              className="absolute bottom-8 left-3 z-30 flex w-56 max-w-[60%] items-center gap-2 rounded-panel border border-hairline bg-panel/90 p-1.5 backdrop-blur"
-              data-testid="fea-legend"
+      {/* Zone 2 — viewport row as a fraction-snapping Sashay frame: the
+          persistent stage pane + the EC3 diagnostic rail (`?layout=` deep
+          link, keyboard `←`/`→` edges with aria-valuenow, compact edge-tabs
+          below 40rem). Desktop default: diagram 2/3 · rail 1/3; phones start
+          rail-closed (tab strip) per the v1.1 mobile contract. */}
+      <div className="relative min-h-[340px] min-w-0 flex-1 overflow-hidden lg:min-h-0">
+      <MetrologySashay
+        ref={sashRef}
+        className="h-full min-h-[340px] w-full"
+        layout={search.layout}
+        defaultLayout={[2 / 3]}
+        compactLayout={[1]}
+        onLayoutChange={handleLayoutChange}
+      >
+        <MetrologyPane id="diagram" title="Diagrammes" focus={2 / 3}>
+          <section className="relative h-full min-w-0 overflow-hidden rounded-panel border border-hairline bg-panel">
+            <div ref={slotRef} className="h-full w-full" data-testid="results-stage-slot" />
+            <StageContent
+              k="results"
+              options={{
+                colorRatios: scaledDeformed?.colorRatios,
+                displacements: scaledDeformed?.displacements,
+                deformScale: scaledDeformed?.deformScale,
+                wireframe: false,
+                selectedBeamId,
+              }}
             >
-              <span className="font-data text-[11px] text-ink-muted">
-                {scaleMode === "ec3" ? "η = 0" : scaleMode === "svm" ? "0" : "Min"}
-              </span>
-              <div
-                className="h-2 flex-1 rounded"
-                style={{
-                  background: `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1]
-                    .map((t) => {
-                      const [r, g, b] = spectrumColor(t);
-                      return `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)}) ${t * 100}%`;
-                    })
-                    .join(", ")})`,
-                }}
-              />
-              <span className="font-data text-[11px] text-ink-muted">
-                {scaleMode === "ec3" ? "η = 1,25" : scaleMode === "svm" ? "235 MPa (fy)" : "Max"}
-              </span>
-            </div>
-          ) : null}
-        </section>
-        {/* v2.1.1: right 340px diagnostic rail — 2 clean tabs so the EC3
-            verification AND the advanced analyses (λcr, sismique,
-            multimatière) fit with zero clipping inside 100dvh. */}
+              {null}
+            </StageContent>
+          </section>
+        </MetrologyPane>
+        {/* v2.1.1 → WS-B: the EC3 diagnostic rail is a Sashay pane now — 2
+            clean tabs (EC3 verification | advanced analyses λcr, sismique,
+            multimatière) that snap to ⅓/½ of the frame instead of the rigid
+            340px/620px boolean. The width still survives the `?layout=`
+            deep link and the compact tab strip on 390×844 phones. */}
         {report !== null && inspected !== null ? (
-          <aside
-            onTransitionEnd={(e) => {
-              if (e.propertyName === "width") setRailLayoutTick((n) => n + 1);
-            }}
-            className={`hidden shrink-0 flex-col overflow-hidden rounded-panel border border-hairline bg-panel transition-[width] duration-200 ease-out md:flex ${
-              railExpanded ? "w-[min(620px,54vw)]" : "w-[340px]"
-            }`}
+          <MetrologyPane
+            id="ec3"
+            title="Diagnostic EC3"
+            focus={1 / 3}
+            opensTo={[1 / 2, 2 / 3, 3 / 4]}
             data-testid="ec3-rail"
+            className="flex shrink-0 flex-col overflow-hidden rounded-panel border border-hairline bg-panel"
           >
-            <div className="flex shrink-0 items-center gap-1.5 border-b border-hairline p-1.5">
+            <div
+              ref={railBodyRef}
+              className="flex shrink-0 items-center gap-1.5 border-b border-hairline p-1.5"
+            >
               <SegmentedControl
                 className="min-w-0 flex-1"
                 label={t`Diagnostic`}
@@ -1102,7 +1115,7 @@ function ResultsPage() {
                 onValueChange={(next) => {
                   const tab = next as "ec3" | "advanced";
                   setRailTab(tab);
-                  setRailExpanded(tab === "advanced");
+                  snapRail(tab === "advanced");
                 }}
                 options={[
                   { value: "ec3", label: t`Vérification EC3`, testId: "rail-tab-ec3" },
@@ -1112,14 +1125,14 @@ function ResultsPage() {
               <Tooltip
                 label={
                   railExpanded
-                    ? "Réduire le panneau (340 px)"
-                    : "Agrandir le panneau atelier (620 px)"
+                    ? "Réduire le panneau (⅓ du cadre)"
+                    : "Agrandir le panneau (½ du cadre)"
                 }
                 side="bottom"
               >
                 <button
                   type="button"
-                  onClick={() => setRailExpanded((v) => !v)}
+                  onClick={() => snapRail(!railExpanded)}
                   aria-label={railExpanded ? "Réduire le panneau" : "Agrandir le panneau"}
                   className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-hairline bg-canvas/60 text-ink-secondary transition-colors hover:border-accent hover:text-accent"
                 >
@@ -1418,11 +1431,14 @@ function ResultsPage() {
                 </div>
               )}
             </div>
-          </aside>
+          </MetrologyPane>
         ) : (
-          <aside
-            className="hidden w-[340px] shrink-0 flex-col justify-between overflow-hidden rounded-panel border border-hairline bg-panel p-3.5 md:flex"
+          <MetrologyPane
+            id="ec3-empty"
+            title="Diagnostic EC3"
+            focus={1 / 3}
             data-testid="ec3-rail-empty"
+            className="flex shrink-0 flex-col justify-between overflow-hidden rounded-panel border border-hairline bg-panel p-3.5"
           >
             <div>
               <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-primary">
@@ -1446,8 +1462,35 @@ function ResultsPage() {
                 <Trans>← Configurer les liaisons</Trans>
               </button>
             </div>
-          </aside>
+          </MetrologyPane>
         )}
+      </MetrologySashay>
+                  {/* v2.1.1: thermal legend at bottom-LEFT (clear of the XYZ
+              gizmo at bottom-right), labels synced to the active scale. */}
+        {report !== null ? (
+          <div
+            className="absolute bottom-8 left-3 z-30 flex w-56 max-w-[60%] items-center gap-2 rounded-panel border border-hairline bg-panel/90 p-1.5 backdrop-blur"
+            data-testid="fea-legend"
+          >
+            <span className="font-data text-[11px] text-ink-muted">
+              {scaleMode === "ec3" ? "η = 0" : scaleMode === "svm" ? "0" : "Min"}
+            </span>
+            <div
+              className="h-2 flex-1 rounded"
+              style={{
+                background: `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1]
+                  .map((t) => {
+                    const [r, g, b] = spectrumColor(t);
+                    return `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)}) ${t * 100}%`;
+                  })
+                  .join(", ")})`,
+              }}
+            />
+            <span className="font-data text-[11px] text-ink-muted">
+              {scaleMode === "ec3" ? "η = 1,25" : scaleMode === "svm" ? "235 MPa (fy)" : "Max"}
+            </span>
+          </div>
+        ) : null}
       </div>
       {/* Zone 3 — bottom precision dock (h-[220px]). v2.1.1: the
           "Enveloppes 3D" view renders ForceDiagrams3DPanel INSIDE the

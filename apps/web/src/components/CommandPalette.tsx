@@ -13,7 +13,6 @@ import {
   FileText,
   FileType2,
   FolderOpen,
-  Grid2x2,
   Home,
   Layers,
   KeyRound,
@@ -27,9 +26,6 @@ import {
   Sparkles,
   Spline,
   Wrench,
-  CloudSnow,
-  Activity,
-  Landmark,
   Table2,
   MessageSquareText,
   Lock,
@@ -40,7 +36,12 @@ import { Kbd } from "@rdm-studio/ui/primitives";
 import { useProjectStore } from "@/state/projectStore";
 import { getStudioSteps, type StudioStep } from "@/router";
 import { useIsStudio, useSelectedIds } from "@/hooks/useStudioQuery";
-import { FemHolePlateIcon, SnowUndriftedIcon, TimeHistoryWaveIcon, SteppedBlockIcon } from "@rdm-studio/ui/icons";
+import {
+  FemHolePlateIcon,
+  SnowUndriftedIcon,
+  TimeHistoryWaveIcon,
+  SteppedBlockIcon,
+} from "@rdm-studio/ui/icons";
 import { trackProductEvent } from "@/lib/productTelemetry";
 import { BRAND } from "@rdm-studio/ui/brand";
 

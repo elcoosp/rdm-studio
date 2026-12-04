@@ -252,9 +252,11 @@ pub fn interaction_6_61_6_62(
         1.0,
         "-",
     );
-    // Eq. 6.62 — out-of-plane buckling incl. LTB.
+    // Eq. 6.62 — out-of-plane buckling incl. LTB. The strong-axis moment term
+    // uses Mb,Rd = chi_LT * Mc,Rd,y (EN 1993-1-1 Eq. 6.62; JRC SIMOES Ex. 3 Step 5).
+    let mb_rd = (input.chi_lt * my_rd).max(R2_1E_9);
     let n62 = n_ratio / input.n_b_rd_z.max(R2_1E_9)
-        + factors.kz_y * input.my_ed.abs() / my_rd
+        + factors.kz_y * input.my_ed.abs() / mb_rd
         + factors.kz_z * input.mz_ed.abs() / mz_rd;
     let n62_node = CalcTraceNode::leaf(
         "EN 1993-1-1 §6.3.3 (6.62)",
@@ -419,5 +421,38 @@ mod tests {
         let nodes = interaction_6_61_6_62(&input(), InteractionAnnex::A);
         assert!(nodes.iter().map(CalcTraceNode::count).sum::<usize>() >= 2);
         assert!(nodes.iter().all(|n| !n.formula_latex.is_empty()));
+    }
+
+    /// FINAL-MATH-06: EN 1993-1-1 Eq. (6.62) My term must use Mb,Rd = chi_LT*Mc,Rd,y.
+    /// chi_LT < 1 (LTB unrestrained) must raise the 6.62 utilization.
+    #[test]
+    fn eq_6_62_applies_chi_lt_to_the_strong_axis_moment_term() {
+        let base = InteractionInput {
+            n_ed: -200e3,
+            my_ed: 60e3,
+            mz_ed: 10e3,
+            n_b_rd_y: 800e3,
+            n_b_rd_z: 800e3,
+            mc_y_rd: 120e3,
+            mc_z_rd: 40e3,
+            chi_lt: 1.0,
+            lambda_bar_y_sq: 0.5,
+            lambda_bar_z_sq: 0.5,
+            moment_ratio_psi: 1.0,
+        };
+        let f = annex_b_factors(&base);
+        let mut unrestrained = base;
+        unrestrained.chi_lt = 0.5;
+        let n62 = interaction_6_61_6_62(&unrestrained, InteractionAnnex::B)[1].value;
+        let expected = 200e3 / 800e3 + f.kz_y * 60e3 / (0.5 * 120e3) + f.kz_z * 10e3 / 40e3;
+        assert!(
+            (n62 - expected).abs() < 1e-9,
+            "6.62 = {n62}, expected {expected}"
+        );
+        let restrained = interaction_6_61_6_62(&base, InteractionAnnex::B)[1].value;
+        assert!(
+            n62 > restrained + 1e-6,
+            "chi_LT must reduce Mb,Rd and raise 6.62"
+        );
     }
 }

@@ -1,4 +1,4 @@
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { CameraControls, Grid } from "@react-three/drei";
 import { OrientationTriad3D, TriadCameraSync, type TriadDomHandles } from "./OrientationTriad3D";
 import {
@@ -30,6 +30,8 @@ interface CameraControlsLike {
     targetZ: number,
     transition: boolean,
   ): Promise<boolean>;
+  /** M24: current orbit target (camera-probe + replay-restore reads). */
+  getTarget(out: THREE.Vector3, receiveEndValue?: boolean): THREE.Vector3;
   /** Synchronize camera-controls spherical space after changing camera.up to Z-up. */
   updateCameraUp(): void;
 }
@@ -39,6 +41,7 @@ import * as THREE from "three";
 import { useProjectStore } from "@/state/projectStore";
 import { useViewportStore, type CameraPreset } from "@/state/viewportStore";
 import { useViewportParams } from "@/hooks/useStudioQuery";
+import { recordCameraPose } from "@/lib/flightRecorder";
 import { LayerToolbar } from "./LayerToolbar";
 import { modelBounds } from "./ProfileShapes";
 import { SnapOverlay, type ViewportRuntime } from "./SnapOverlay";
@@ -59,6 +62,130 @@ const PRESET_POSITIONS: Record<CameraPreset, [number, number, number]> = {
   "face-xz": [0, 8, 0.001],
   "side-yz": [8, 0.001, 0],
 };
+
+// ---------------------------------------------------------------------------
+// M24 — flight-recorder camera probes & replay restore (ref-based, the
+// components return null and never touch React state: ZERO re-renders on
+// the 10 Hz probe path).
+// ---------------------------------------------------------------------------
+
+/** Probe cadence (10 Hz) and dead-band (5 mm) of the camera recorder. */
+const CAMERA_PROBE_INTERVAL_MS = 100;
+const CAMERA_PROBE_MIN_MOVE_MM = 5;
+const MM_PER_M = 1000;
+
+const REPLAY_CAMERA_EVENT = "rdm-replay-camera";
+
+export interface ReplayCameraPose {
+  pos_mm: [number, number, number];
+  target_mm: [number, number, number];
+}
+
+/** Dispatches one replay camera restore (Studio Replay scrubber → stage). */
+export function dispatchReplayCamera(pose: ReplayCameraPose): void {
+  window.dispatchEvent(new CustomEvent<ReplayCameraPose>(REPLAY_CAMERA_EVENT, { detail: pose }));
+}
+
+/**
+ * 10 Hz camera probe: records a quantized `CameraPose` frame when the eye
+ * or the orbit target moved by more than 5 mm since the last probe.
+ */
+function CameraProbeBridge({
+  controlsRef,
+  view,
+}: {
+  controlsRef: RefObject<CameraControlsImpl | null>;
+  view: string;
+}) {
+  const camera = useThree((s) => s.camera);
+  const probe = useRef({
+    lastAt: 0,
+    lastPos: [Number.NaN, Number.NaN, Number.NaN] as [number, number, number],
+    lastTarget: [Number.NaN, Number.NaN, Number.NaN] as [number, number, number],
+    target: new THREE.Vector3(),
+  });
+  useFrame(() => {
+    const controls = controlsRef.current;
+    if (controls === null) return;
+    const state = probe.current;
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (now - state.lastAt < CAMERA_PROBE_INTERVAL_MS) return;
+    state.lastAt = now;
+    controls.getTarget(state.target);
+    const pos = camera.position;
+    const posMm: [number, number, number] = [
+      Math.round(pos.x * MM_PER_M),
+      Math.round(pos.y * MM_PER_M),
+      Math.round(pos.z * MM_PER_M),
+    ];
+    const targetMm: [number, number, number] = [
+      Math.round(state.target.x * MM_PER_M),
+      Math.round(state.target.y * MM_PER_M),
+      Math.round(state.target.z * MM_PER_M),
+    ];
+    const moved =
+      Math.abs(posMm[0] - state.lastPos[0]) +
+        Math.abs(posMm[1] - state.lastPos[1]) +
+        Math.abs(posMm[2] - state.lastPos[2]) >
+        CAMERA_PROBE_MIN_MOVE_MM ||
+      Math.abs(targetMm[0] - state.lastTarget[0]) +
+        Math.abs(targetMm[1] - state.lastTarget[1]) +
+        Math.abs(targetMm[2] - state.lastTarget[2]) >
+        CAMERA_PROBE_MIN_MOVE_MM ||
+      Number.isNaN(state.lastPos[0]);
+    if (!moved) return;
+    state.lastPos = posMm;
+    state.lastTarget = targetMm;
+    recordCameraPose(view, posMm, targetMm);
+  });
+  return null;
+}
+
+/**
+ * Replay restore: listens for Studio Replay scrubber poses and glides the
+ * camera to the exact recorded eye/target (no transition — inspection
+ * wants the exact millisecond framing).
+ */
+function ReplayCameraBridge({
+  controlsRef,
+}: {
+  controlsRef: RefObject<CameraControlsImpl | null>;
+}) {
+  useEffect(() => {
+    const onPose = (event: Event) => {
+      if (!(event instanceof CustomEvent)) return;
+      const detail: unknown = event.detail;
+      if (typeof detail !== "object" || detail === null) return;
+      if (
+        !("pos_mm" in detail) ||
+        !("target_mm" in detail) ||
+        !Array.isArray(detail.pos_mm) ||
+        !Array.isArray(detail.target_mm)
+      ) {
+        return;
+      }
+      const controls = controlsRef.current;
+      if (controls === null) return;
+      const posMm: unknown = detail.pos_mm;
+      const targetMm: unknown = detail.target_mm;
+      if (!Array.isArray(posMm) || !Array.isArray(targetMm)) return;
+      void controls
+        .setLookAt(
+          Number(posMm[0]) / MM_PER_M,
+          Number(posMm[1]) / MM_PER_M,
+          Number(posMm[2]) / MM_PER_M,
+          Number(targetMm[0]) / MM_PER_M,
+          Number(targetMm[1]) / MM_PER_M,
+          Number(targetMm[2]) / MM_PER_M,
+          false,
+        )
+        .catch(() => undefined);
+    };
+    window.addEventListener(REPLAY_CAMERA_EVENT, onPose);
+    return () => window.removeEventListener(REPLAY_CAMERA_EVENT, onPose);
+  }, [controlsRef]);
+  return null;
+}
 
 /** In-Canvas bridge exposing camera + canvas to the DOM snap overlay. */
 function RuntimeBridge({
@@ -439,6 +566,10 @@ export function ViewportCanvas({
           {children}
           {/* v2.4.0: cursor-anchored orbit pivot (right-click / wheel). */}
           <PivotToCursor controlsRef={controlsRef} />
+          {/* M24: 10 Hz camera probe (ref-based, zero re-renders) + the
+              Studio Replay camera restore bridge. */}
+          <CameraProbeBridge controlsRef={controlsRef} view={cameraPreset} />
+          <ReplayCameraBridge controlsRef={controlsRef} />
           {/* v1.3.0 defect 5: bottom-right so the top-right view-preset
               bar (3D Iso | Dessus XY | Face XZ | Côté YZ) stays clear. */}
           {/* v2.4.0: 72px margins keep the gizmo clear of the bottom-right

@@ -1220,13 +1220,15 @@ export const useProjectStore = create<ProjectState>()(
         set((st) => {
           const groups = st.project.structure.groups ?? [];
           const id = groupId ?? groups.reduce((m, g) => Math.max(m, g.id), 0) + 1;
-          const others = groups.filter((g) => g.id !== id);
+          const nextGroups = groups.some((g) => g.id === id)
+            ? groups.map((g) => (g.id === id ? { id, name, beam_ids: beamIds } : g))
+            : [...groups, { id, name, beam_ids: beamIds }];
           return {
             project: {
               ...st.project,
               structure: {
                 ...st.project.structure,
-                groups: [...others, { id, name, beam_ids: beamIds }],
+                groups: nextGroups,
               },
             },
           };

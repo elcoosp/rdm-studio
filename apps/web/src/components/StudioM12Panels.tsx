@@ -98,7 +98,9 @@ export function MemberGroupsPanel() {
             const memberPreview =
               g.beam_ids.length === 0
                 ? t`vide`
-                : g.beam_ids.map((id) => "P" + id).join(", ");
+                : g.beam_ids.length <= 3
+                  ? g.beam_ids.map((id) => "P" + id).join(", ")
+                  : `${g.beam_ids.slice(0, 3).map((id) => "P" + id).join(", ")}, +${g.beam_ids.length - 3}`;
             return (
               <li
                 key={g.id}
@@ -116,7 +118,7 @@ export function MemberGroupsPanel() {
                   <span className="truncate text-[12px] font-medium text-ink-primary">
                     {g.name}
                   </span>
-                  <span className="font-data shrink-0 rounded bg-panel-subtle px-1.5 py-0.5 text-[10px] text-ink-secondary">
+                  <span className="font-data min-w-0 truncate rounded bg-panel-subtle px-1.5 py-0.5 text-[10px] text-ink-secondary">
                     {g.beam_ids.length} · {memberPreview}
                   </span>
                 </button>

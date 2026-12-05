@@ -90,7 +90,7 @@ export function BottomSheet({
           <div
             aria-hidden
             onClick={() => setOpen(false)}
-            className="fixed inset-x-0 top-0 bottom-14 z-40 bg-ink-primary/20"
+            className="fixed inset-x-0 top-0 bottom-14 z-40 bg-ink-primary/25 backdrop-blur-[1px]"
           />
           {/* Sheet panel: bottom-14 keeps the bottom edge flush above the h-14 mobile tab bar */}
           <div

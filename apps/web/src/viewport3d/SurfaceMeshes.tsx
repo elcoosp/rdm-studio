@@ -162,8 +162,8 @@ export function SurfaceMeshes({
   if (!surfaceMesh) return null;
 
   return (
-    <group data-testid="surface-meshes">
-      <mesh geometry={surfaceMesh.geometry} data-testid="surface-mesh">
+    <group userData={{ testId: "surface-meshes" }}>
+      <mesh geometry={surfaceMesh.geometry} userData={{ testId: "surface-mesh" }}>
         <meshStandardMaterial
           vertexColors
           side={THREE.DoubleSide}
@@ -193,7 +193,7 @@ function SurfaceMeshBadge({ surface, quality }: SurfaceMeshBadgeProps) {
   const minAngle = formatFixed(quality[1], 0);
 
   return (
-    <group data-testid="surface-mesh-badge">
+    <group userData={{ testId: "surface-mesh-badge" }}>
       <Html position={[surface.polygon[0]?.[0] ?? 0, surface.polygon[0]?.[1] ?? 0, 0.5]} center>
         <div className="font-data pointer-events-none whitespace-nowrap rounded-sm border border-accent-ring bg-panel/95 px-2 py-1 text-[11px] text-ink-primary shadow-[0_4px_12px_rgba(15,23,42,0.10)] [font-variant-numeric:tabular-nums]">
           <span>quads</span>

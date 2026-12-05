@@ -68,7 +68,7 @@ export function DrawGhost(): React.ReactElement | null {
         : null;
 
   return (
-    <group data-testid="draw-ghost">
+    <group userData={{ testId: "draw-ghost" }}>
       <Line
         points={[
           [start.x, start.y, start.z],

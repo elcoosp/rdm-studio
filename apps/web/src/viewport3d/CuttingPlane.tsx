@@ -68,7 +68,7 @@ export function CuttingPlane({
   }
   return (
     <group position={placement.center} quaternion={placement.quaternion}>
-      <mesh data-testid="cutting-plane" geometry={planeGeometry}>
+      <mesh userData={{ testId: "cutting-plane" }} geometry={planeGeometry}>
         <meshBasicMaterial
           color="#1D4ED8"
           transparent

@@ -48,7 +48,7 @@ export function SurfaceDrawGhost(): React.ReactElement | null {
   }, [allPoints, isClosed]);
 
   return (
-    <group data-testid="surface-draw-ghost">
+    <group userData={{ testId: "surface-draw-ghost" }}>
       {/* Polygon edges */}
       {allPoints.length >= 2 && (
         <Line
@@ -95,7 +95,7 @@ export function SurfaceDrawGhost(): React.ReactElement | null {
         <mesh
           key={i}
           position={[point[0], point[1], point[2] + 0.01]}
-          data-testid={"surface-vertex-" + i}
+          userData={{ testId: "surface-vertex-" + i }}
         >
           <circleGeometry args={[0.15, 8]} />
           <meshBasicMaterial color={ACCENT} />
@@ -103,7 +103,7 @@ export function SurfaceDrawGhost(): React.ReactElement | null {
       ))}
       {/* Live cursor marker */}
       {cursor !== null && (
-        <mesh position={[cursor[0], cursor[1], cursor[2] + 0.01]} data-testid="surface-cursor">
+        <mesh position={[cursor[0], cursor[1], cursor[2] + 0.01]} userData={{ testId: "surface-cursor" }}>
           <circleGeometry args={[0.1, 8]} />
           <meshBasicMaterial color={ACCENT} transparent opacity={0.7} />
         </mesh>

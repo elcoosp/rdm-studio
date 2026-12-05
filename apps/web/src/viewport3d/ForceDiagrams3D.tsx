@@ -227,7 +227,7 @@ function DiagramRibbons({
   }, [geometries]);
 
   return (
-    <group data-testid="force-diagrams-3d">
+    <group userData={{ testId: "force-diagrams-3d" }}>
       {geometries.map((entry) => (
         <mesh key={entry.beamId} geometry={entry.geometry}>
           <meshBasicMaterial

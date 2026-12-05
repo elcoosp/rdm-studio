@@ -116,7 +116,7 @@ export function DimensionLines({
     return null;
   }
   return (
-    <group data-testid="dimension-lines">
+    <group userData={{ testId: "dimension-lines" }}>
       {lines.map((line) => (
         <DimensionLine key={line.key} a={line.a} b={line.b} length={line.length} />
       ))}

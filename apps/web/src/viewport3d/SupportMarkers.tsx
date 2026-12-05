@@ -116,7 +116,7 @@ function SupportSymbol({
         hasIncline ? (
           // M12.4: inclined roller — cone + disc tilted by α about Y so the
           // rolling plane matches the Support.incline restraint line.
-          <group rotation={[0, inclineTiltY, 0]} data-testid="inclined-roller-marker">
+          <group rotation={[0, inclineTiltY, 0]} userData={{ testId: "inclined-roller-marker" }}>
             <mesh position={[0, 0, -0.07]} geometry={ROLLER_CONE_GEO} material={MID_MATERIAL} />
             <mesh
               position={[0, 0, -0.15]}
@@ -147,7 +147,7 @@ function SupportSymbol({
         <mesh
           geometry={SPRING_GEO}
           material={SPRING_MATERIAL}
-          data-testid="spring-coil"
+          userData={{ testId: "spring-coil" }}
           position={[0, 0, -0.22]}
           rotation={
             springAxis === 2
@@ -161,7 +161,7 @@ function SupportSymbol({
       {/* M10.2: prescribed-displacement arrow (cyan) along its axis. */}
       {settlementAxis !== undefined ? (
         <group
-          data-testid="settlement-arrow"
+          userData={{ testId: "settlement-arrow" }}
           rotation={
             settlementAxis === 0
               ? [0, 0, Math.PI / 2]

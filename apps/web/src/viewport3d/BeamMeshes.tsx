@@ -729,7 +729,7 @@ export function TurnbuckleMarkers({
       {markers.map((marker) => (
         <group
           key={marker.key}
-          data-testid={`turnbuckle-${marker.key}`}
+          userData={{ testId: `turnbuckle-${marker.key}` }}
           position={marker.position}
           quaternion={marker.quaternion}
         >

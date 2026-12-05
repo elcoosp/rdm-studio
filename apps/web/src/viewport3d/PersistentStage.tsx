@@ -263,7 +263,7 @@ function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: n
       <mesh
         rotation={[Math.PI / 2, 0, 0]}
         position={[0, 0, -0.001]}
-        data-testid="grid-pick-plane"
+        userData={{ testId: "grid-pick-plane" }}
         onClick={(event) => {
           event.stopPropagation();
           const p = event.point;

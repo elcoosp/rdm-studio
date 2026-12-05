@@ -548,13 +548,11 @@ export function PersistentStage(): ReactElement {
             if (lastKey !== key) {
               el.style.visibility = "visible";
               el.style.pointerEvents = "auto";
-              const hostEl = slot.parentElement ?? slot;
-              const radius = getComputedStyle(hostEl).borderRadius;
               el.style.left = `${r.left}px`;
               el.style.top = `${r.top}px`;
               el.style.width = `${effectiveWidth}px`;
               el.style.height = `${r.height}px`;
-              el.style.borderRadius = radius || "8px";
+              el.style.borderRadius = "var(--radius-panel, 6px)";
               lastKey = key;
               // v2.0.2: refresh the cached snapshot once the pane settles.
               window.setTimeout(() => {

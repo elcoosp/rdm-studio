@@ -352,12 +352,49 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
     };
   }, [result]);
 
-  const toSvg = (x: number, y: number): [number, number] | null => {
-    if (bounds === null) {
+  const meshPolygons = useMemo(() => {
+    if (result === null || bounds === null || fringe === null) {
       return null;
     }
-    return [x - bounds.minX, bounds.maxY - y];
-  };
+    return result.triangles.map((tri, k) => {
+      const pts = tri
+        .map((n) => {
+          const v = result.vertices[n] ?? [0, 0];
+          return `${(v[0] - bounds.minX) * 1e3},${(bounds.maxY - v[1]) * 1e3}`;
+        })
+        .join(" ");
+      let sum = 0;
+      for (let j = 0; j < 3; j += 1) {
+        const row = result.nodal_fields[tri[j] ?? 0] ?? [];
+        sum += Math.abs(row[fringe.slot] ?? 0);
+      }
+      const fill = tierColor(sum / 3 / fringe.max);
+      return <polygon key={k} points={pts} fill={fill} />;
+    });
+  }, [result, bounds, fringe]);
+
+  const principalCrosses = useMemo(() => {
+    if (result === null || bounds === null || fringe === null || theory === "plate_bending") {
+      return null;
+    }
+    const invMax = 1 / Math.max(fringe.max, 1e-12);
+    return result.vertices.map((v, n) => {
+      const row = result.nodal_fields[n] ?? [];
+      const s1 = row[1] ?? 0;
+      const theta = row[3] ?? 0;
+      const cx = (v[0] - bounds.minX) * 1e3;
+      const cy = (bounds.maxY - v[1]) * 1e3;
+      const len = Math.abs(s1) * invMax * 18;
+      const dx = Math.cos(theta) * len;
+      const dy = -Math.sin(theta) * len;
+      return (
+        <g key={n}>
+          <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy} />
+          <line x1={cx + dy} y1={cy - dx} x2={cx - dy} y2={cy + dx} />
+        </g>
+      );
+    });
+  }, [result, bounds, fringe, theory]);
 
   const displayValue = (raw: number): string => {
     if (theory === "plate_bending") {
@@ -601,62 +638,17 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
                 viewBox={`0 0 ${(bounds.maxX - bounds.minX) * 1e3} ${(bounds.maxY - bounds.minY) * 1e3}`}
                 preserveAspectRatio="xMidYMid meet"
               >
-                {result.triangles.map((tri, k) => {
-                  const nodePx = (n: number): [number, number] => {
-                    const v = result.vertices[n] ?? [0, 0];
-                    const p = toSvg(v[0], v[1]) ?? [0, 0];
-                    return [p[0] * 1e3, p[1] * 1e3];
-                  };
-                  const nodeField = (n: number): number => {
-                    const row = result.nodal_fields[n] ?? [];
-                    return Math.abs(row[fringe.slot] ?? 0);
-                  };
-                  const pts = tri
-                    .map(nodePx)
-                    .map(([x, y]) => `${x},${y}`)
-                    .join(" ");
-                  const avg = tri.reduce((acc, n) => acc + nodeField(n), 0) / 3;
-                  const fill = tierColor(avg / fringe.max);
-                  return (
-                    <polygon
-                      key={k}
-                      points={pts}
-                      fill={fill}
-                      stroke={wireframe ? "rgba(255,255,255,0.55)" : "none"}
-                      strokeWidth={wireframe ? 6 : 0}
-                    />
-                  );
-                })}
-                {crosses && theory !== "plate_bending"
-                  ? result.vertices.map((v, n) => {
-                      const row = result.nodal_fields[n] ?? [];
-                      const s1 = row[1] ?? 0;
-                      const theta = row[3] ?? 0;
-                      const c = toSvg(v[0], v[1]);
-                      if (c === null) {
-                        return null;
-                      }
-                      const len = (Math.abs(s1) / Math.max(fringe.max, 1e-12)) * 0.018 * 1e3;
-                      const dx = Math.cos(theta) * len;
-                      const dy = -Math.sin(theta) * len;
-                      return (
-                        <g key={n} stroke="var(--color-ink-primary)" strokeWidth={5} opacity={0.7}>
-                          <line
-                            x1={c[0] * 1e3 - dx}
-                            y1={c[1] * 1e3 - dy}
-                            x2={c[0] * 1e3 + dx}
-                            y2={c[1] * 1e3 + dy}
-                          />
-                          <line
-                            x1={c[0] * 1e3 + dy}
-                            y1={c[1] * 1e3 - dx}
-                            x2={c[0] * 1e3 - dy}
-                            y2={c[1] * 1e3 + dx}
-                          />
-                        </g>
-                      );
-                    })
-                  : null}
+                <g
+                  stroke={wireframe ? "rgba(255,255,255,0.55)" : "none"}
+                  strokeWidth={wireframe ? 6 : 0}
+                >
+                  {meshPolygons}
+                </g>
+                {crosses && principalCrosses !== null ? (
+                  <g stroke="var(--color-ink-primary)" strokeWidth={5} opacity={0.7}>
+                    {principalCrosses}
+                  </g>
+                ) : null}
               </svg>
             ) : (
               <div className="flex h-full items-center justify-center text-[12px] text-ink-muted">

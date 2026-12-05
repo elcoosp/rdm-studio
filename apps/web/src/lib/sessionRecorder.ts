@@ -8,12 +8,39 @@ export interface DiagnosticLogEntry {
   message: string;
 }
 
-const MAX_EVENTS = 1500;
+const MAX_EVENTS = 1200;
 const MAX_LOGS = 120;
+const SESSION_STORAGE_KEY = "rdm:rrweb:session:v1";
+
+function loadPersistedEvents(): SessionEvent[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as SessionEvent[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+let persistTimer: ReturnType<typeof setTimeout> | null = null;
+function schedulePersist(list: SessionEvent[]): void {
+  if (typeof window === "undefined" || persistTimer !== null) return;
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    try {
+      const slice = list.length > 600 ? list.slice(list.length - 600) : list;
+      window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(slice));
+    } catch {
+      /* ignore quota exceeded */
+    }
+  }, 800);
+}
 
 let started = false;
-let events: SessionEvent[] = [];
-let previousCheckout: SessionEvent[] = [];
+let events: SessionEvent[] = loadPersistedEvents();
+let previousCheckout: SessionEvent[] = events;
 let currentCheckout: SessionEvent[] = [];
 const logs: DiagnosticLogEntry[] = [];
 
@@ -84,6 +111,7 @@ export function startSessionRecorder(): void {
           currentCheckout.push(event);
           const merged = [...previousCheckout, ...currentCheckout];
           events = merged.length > MAX_EVENTS ? merged.slice(merged.length - MAX_EVENTS) : merged;
+          schedulePersist(events);
         },
       });
     })
@@ -113,4 +141,9 @@ export function clearSessionBuffer(): void {
   previousCheckout = [];
   currentCheckout = [];
   logs.length = 0;
+  try {
+    window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
 }

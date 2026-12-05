@@ -88,10 +88,18 @@ export function FeedbackModal({ open, onClose }: Props) {
   const [replayDocked, setReplayDocked] = useState(false);
   const playerHostRef = useRef<HTMLDivElement | null>(null);
 
-  const snapshot = useMemo(
-    () => (open ? getSessionSnapshot() : { events: [], logs: [], durationSec: 0 }),
-    [open],
-  );
+  const [snapTick, setSnapTick] = useState(0);
+  useEffect(() => {
+    if (!open) return;
+    setSnapTick((n) => n + 1);
+    const id = setInterval(() => setSnapTick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [open]);
+
+  const snapshot = useMemo(() => {
+    void snapTick;
+    return open ? getSessionSnapshot() : { events: [], logs: [], durationSec: 0 };
+  }, [open, snapTick]);
   const rdmrecFrameCount = useMemo(
     () => (open ? (exportSessionJson()?.frames.length ?? 0) : 0),
     [open],

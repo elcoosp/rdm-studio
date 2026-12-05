@@ -470,13 +470,14 @@ export function M21StudioPanels(): ReactElement {
             <button
               type="button"
               data-testid="m21-nomenclature-run"
+              aria-label={t`Nomenclature`}
               disabled={!hasProject}
               aria-expanded={nomenclatureOpen}
               onClick={() => void runNomenclature()}
               className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-2 ${nomenclatureOpen ? "bg-accent-tint text-accent" : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"}`}
             >
               <ListChecks size={13} className="text-ink-muted" aria-hidden />
-              <span>
+              <span className="hidden sm:inline">
                 <Trans>Nomenclature</Trans>
               </span>
             </button>

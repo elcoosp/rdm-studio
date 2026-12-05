@@ -521,6 +521,7 @@ function hydrateSectionEntry(designation: string, raw: unknown): Record<string, 
         const iz = typeof norm.iz === "number" ? norm.iz : 1.42e-6;
         cached = {
           ...norm,
+          shape: typeof norm.shape === "string" ? norm.shape : inferSectionShape(designation),
           wel_y: typeof norm.wel_y === "number" ? norm.wel_y : iy / 0.1,
           wel_z: typeof norm.wel_z === "number" ? norm.wel_z : iz / 0.05,
         };
@@ -545,7 +546,7 @@ function hydrateSectionEntry(designation: string, raw: unknown): Record<string, 
     }
     hydratedSectionCache.set(designation, cached);
   }
-  return { ...cached, ...obj, shape: cached.shape ?? obj.shape };
+  return { ...cached, ...obj, shape: cached.shape ?? obj.shape ?? inferSectionShape(designation) };
 }
 
 function hydrateMaterialEntry(designation: string, raw: unknown): Record<string, unknown> {

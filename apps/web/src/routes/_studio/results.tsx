@@ -356,28 +356,43 @@ function ResultsPage() {
   // v2.1.1: the 340px rail splits into 2 tabs (EC3 verification |
   // advanced analyses) so λcr / sismique / multimatière never clip.
   const [railTab, setRailTab] = useState<"ec3" | "advanced">("ec3");
-  const [railExpanded, setRailExpanded] = useState(false);
+  const [railExpanded, setRailExpanded] = useState(() => search.layout === "6");
   const [railLayoutTick, setRailLayoutTick] = useState(0);
   // WS-B: the rail width is a Sashay snap fraction now — the boolean tracks
   // the measured pane (≥ 2/5 of the frame = "wide") so the toggle button and
   // the uPlot remount key stay honest while the user drags or arrow-keys.
   const sashRef = useRef<SashayHandle>(null);
   const railBodyRef = useRef<HTMLDivElement>(null);
-  const snapRail = useCallback((wide: boolean) => {
-    setRailExpanded(wide);
-    void sashRef.current?.fit([wide ? 1 / 2 : 2 / 3]);
+  const syncRailExpandedFromDom = useCallback(() => {
+    const pane = railBodyRef.current?.closest<HTMLElement>("[data-sashay-pane]");
+    const frame = railBodyRef.current?.closest<HTMLElement>("[data-sashay-frame]");
+    const frameW = frame?.getBoundingClientRect().width ?? 0;
+    const railW = pane?.getBoundingClientRect().width ?? 0;
+    if (frameW > 0 && railW > 0) {
+      setRailExpanded(railW / frameW >= 0.4);
+    }
   }, []);
+  const snapRail = useCallback(
+    (wide: boolean) => {
+      setRailExpanded(wide);
+      void sashRef.current?.fit([wide ? 1 / 2 : 2 / 3]);
+      window.setTimeout(syncRailExpandedFromDom, 240);
+    },
+    [syncRailExpandedFromDom],
+  );
   const handleLayoutChange = useCallback(
     (code: string) => {
       setRailLayoutTick((n) => n + 1);
-      const pane = railBodyRef.current?.closest<HTMLElement>("[data-sashay-pane]");
-      const frame = railBodyRef.current?.closest<HTMLElement>("[data-sashay-frame]");
-      const frameW = frame?.getBoundingClientRect().width ?? 0;
-      const railW = pane?.getBoundingClientRect().width ?? 0;
-      if (frameW > 0 && railW > 0) setRailExpanded(railW / frameW >= 0.4);
+      if (code === "6") {
+        setRailExpanded(true);
+      } else if (code === "8") {
+        setRailExpanded(false);
+      } else {
+        window.setTimeout(syncRailExpandedFromDom, 240);
+      }
       updateSearch((prev) => ({ ...prev, layout: code }));
     },
-    [updateSearch],
+    [syncRailExpandedFromDom, updateSearch],
   );
   // The docked inspector drives `?cutBeam=` + `?cut=` (0..1) directly —
   // the persistent stage renders the plane from the URL, no store hop.

@@ -179,14 +179,26 @@ export function LicenseModal({ onClose }: { onClose: () => void }): React.ReactE
             </button>
           ) : null}
         </div>
-        <button
-          type="button"
-          disabled={!canBrand}
-          onClick={saveBranding}
-          className="mt-2 rounded-sm border border-accent px-3 py-1.5 text-[13px] font-semibold text-accent hover:bg-accent-tint disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Trans>Enregistrer le branding</Trans>
-        </button>
+        {canBrand ? (
+          <button
+            type="button"
+            onClick={saveBranding}
+            className="mt-2 rounded-sm border border-accent px-3 py-1.5 text-[13px] font-semibold text-accent hover:bg-accent-tint"
+          >
+            <Trans>Enregistrer le branding</Trans>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              branding.openUpgrade();
+            }}
+            className="mt-3 rounded-sm bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-white hover:bg-accent-hover"
+          >
+            <Trans>Déverrouiller le branding Pro</Trans>
+          </button>
+        )}
       </div>
     </StudioModal>
   );

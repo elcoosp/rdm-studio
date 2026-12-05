@@ -306,7 +306,7 @@ export function FeedbackModal({ open, onClose }: Props) {
       }}
       title={t`Retour BET, écart RDM7 & Studio Replay`}
       subtitle={t`100 % local-first · aucune donnée envoyée sans votre action`}
-      size="md"
+      size="lg"
       testId="feedback-modal"
       headerExtra={
         <div className="flex items-center gap-1 rounded-md border border-hairline bg-canvas p-0.5">
@@ -345,13 +345,13 @@ export function FeedbackModal({ open, onClose }: Props) {
               type="button"
               data-testid="feedback-kind-ecart"
               onClick={() => setKind("ecart")}
-              className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
+              className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-left transition-colors ${
                 kind === "ecart"
                   ? "border-accent bg-accent-tint/50 text-accent"
                   : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
               }`}
             >
-              <Ruler size={15} aria-hidden />
+              <Ruler size={15} className="mt-0.5 shrink-0" aria-hidden />
               <div>
                 <div className="text-[12.5px] font-semibold">
                   <Trans>Écart calcul / RDM7</Trans>
@@ -365,13 +365,13 @@ export function FeedbackModal({ open, onClose }: Props) {
               type="button"
               data-testid="feedback-kind-bug"
               onClick={() => setKind("bug")}
-              className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
+              className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-left transition-colors ${
                 kind === "bug"
                   ? "border-accent bg-accent-tint/50 text-accent"
                   : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
               }`}
             >
-              <Bug size={15} aria-hidden />
+              <Bug size={15} className="mt-0.5 shrink-0" aria-hidden />
               <div>
                 <div className="text-[12.5px] font-semibold">
                   <Trans>Bug interface</Trans>
@@ -385,13 +385,13 @@ export function FeedbackModal({ open, onClose }: Props) {
               type="button"
               data-testid="feedback-kind-idea"
               onClick={() => setKind("idea")}
-              className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-left transition-colors ${
+              className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-left transition-colors ${
                 kind === "idea"
                   ? "border-accent bg-accent-tint/50 text-accent"
                   : "border-hairline bg-canvas text-ink-secondary hover:text-ink-primary"
               }`}
             >
-              <Lightbulb size={15} aria-hidden />
+              <Lightbulb size={15} className="mt-0.5 shrink-0" aria-hidden />
               <div>
                 <div className="text-[12.5px] font-semibold">
                   <Trans>Idée</Trans>
@@ -447,18 +447,18 @@ export function FeedbackModal({ open, onClose }: Props) {
             <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
               <Trans>Pièces jointes (consentement explicite)</Trans>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <label className="flex min-w-0 cursor-pointer items-start gap-2.5 rounded-sm border border-hairline bg-panel p-2.5 text-[11.5px]">
                 <Checkbox
                   checked={includeRdmrec}
                   onCheckedChange={setIncludeRdmrec}
-                  className="mt-0.5"
+                  className="mt-0.5 shrink-0"
                 />
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="font-medium text-ink-primary">
                     <Trans>Télémétrie &amp; timeline .rdmrec anonymisée</Trans>
                   </div>
-                  <div className="font-data text-[10.5px] text-ink-muted">
+                  <div className="font-data mt-0.5 text-[10.5px] leading-snug text-ink-muted">
                     <Trans>
                       aucun nom de projet ni cote client · {snapshot.events.length} événements
                       capturés
@@ -467,50 +467,50 @@ export function FeedbackModal({ open, onClose }: Props) {
                 </div>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
+              <label className="flex min-w-0 cursor-pointer items-start gap-2.5 rounded-sm border border-hairline bg-panel p-2.5 text-[11.5px]">
                 <Checkbox
                   checked={includeProject}
                   onCheckedChange={setIncludeProject}
-                  className="mt-0.5"
+                  className="mt-0.5 shrink-0"
                 />
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="font-medium text-ink-primary">
                     <Trans>Joindre le modèle de calcul actuel</Trans>
                   </div>
-                  <div className="font-data truncate text-[10.5px] text-ink-muted">
+                  <div className="font-data mt-0.5 truncate text-[10.5px] leading-snug text-ink-muted">
                     <Trans>uniquement sur accord explicite</Trans> ·{" "}
                     {useProjectStore.getState().project.name}
                   </div>
                 </div>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
+              <label className="flex min-w-0 cursor-pointer items-start gap-2.5 rounded-sm border border-hairline bg-panel p-2.5 text-[11.5px]">
                 <Checkbox
                   checked={includeLogs}
                   onCheckedChange={setIncludeLogs}
-                  className="mt-0.5"
+                  className="mt-0.5 shrink-0"
                 />
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="font-medium text-ink-primary">
-                    <Trans>Logs console & erreurs</Trans>
+                    <Trans>Logs console &amp; erreurs</Trans>
                   </div>
-                  <div className="font-data text-[10.5px] text-ink-muted">
+                  <div className="font-data mt-0.5 text-[10.5px] leading-snug text-ink-muted">
                     {snapshot.logs.length} <Trans>entrées capturées</Trans>
                   </div>
                 </div>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2 rounded-sm border border-hairline bg-panel p-2 text-[11.5px]">
+              <label className="flex min-w-0 cursor-pointer items-start gap-2.5 rounded-sm border border-hairline bg-panel p-2.5 text-[11.5px]">
                 <Checkbox
                   checked={includeReplay}
                   onCheckedChange={setIncludeReplay}
-                  className="mt-0.5"
+                  className="mt-0.5 shrink-0"
                 />
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="font-medium text-ink-primary">
                     <Trans>Session Replay rrweb</Trans>
                   </div>
-                  <div className="font-data text-[10.5px] text-ink-muted">
+                  <div className="font-data mt-0.5 text-[10.5px] leading-snug text-ink-muted">
                     {snapshot.events.length} <Trans>événements</Trans> · ~{snapshot.durationSec}s
                   </div>
                 </div>
@@ -518,40 +518,42 @@ export function FeedbackModal({ open, onClose }: Props) {
             </div>
           </div>
 
-          <div className="-mx-5 -mb-5 mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-hairline bg-panel-subtle px-5 py-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              data-testid="feedback-github"
-              onClick={handleOpenGitHubIssue}
-              className="gap-1.5 whitespace-nowrap"
-            >
-              <ExternalLink size={13} aria-hidden />
-              <Trans>Ticket GitHub pré-rempli</Trans>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              data-testid="feedback-download"
-              onClick={handleDownloadBundle}
-              className="gap-1.5 whitespace-nowrap"
-            >
-              <Download size={13} aria-hidden />
-              <Trans>.rdm-bug.json</Trans>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              data-testid="feedback-download-rdmrec"
-              onClick={() => void handleDownloadRdmrec()}
-              className="gap-1.5 whitespace-nowrap"
-            >
-              <Download size={13} aria-hidden />
-              <Trans>Télécharger en local (.rdmrec)</Trans>
-            </Button>
+          <div className="-mx-5 -mb-5 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-panel-subtle px-5 py-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="feedback-github"
+                onClick={handleOpenGitHubIssue}
+                className="gap-1.5 whitespace-nowrap"
+              >
+                <ExternalLink size={13} aria-hidden />
+                <Trans>Ticket GitHub pré-rempli</Trans>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="feedback-download"
+                onClick={handleDownloadBundle}
+                className="gap-1.5 whitespace-nowrap"
+              >
+                <Download size={13} aria-hidden />
+                <Trans>.rdm-bug.json</Trans>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="feedback-download-rdmrec"
+                onClick={() => void handleDownloadRdmrec()}
+                className="gap-1.5 whitespace-nowrap"
+              >
+                <Download size={13} aria-hidden />
+                <Trans>Télécharger (.rdmrec)</Trans>
+              </Button>
+            </div>
             <Button
               type="button"
               variant="primary"

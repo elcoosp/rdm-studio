@@ -226,7 +226,9 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
             </span>
             <SelectRoot value={terrain} onValueChange={(v) => setTerrain(String(v))}>
               <SelectTrigger aria-label={t`Terrain`} className="h-7 w-auto gap-1 text-[12px]">
-                <SelectValue />
+                <SelectValue>
+                  {TERRAINS.find((o) => o.value === terrain)?.label ?? terrain}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {TERRAINS.map((option) => (
@@ -365,7 +367,9 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
             </span>
             <SelectRoot value={arrangement} onValueChange={(v) => setArrangement(String(v))}>
               <SelectTrigger aria-label={t`Arrangement`} className="h-7 w-auto gap-1 text-[12px]">
-                <SelectValue />
+                <SelectValue>
+                  {ARRANGEMENTS.find((o) => o.value === arrangement)?.label ?? arrangement}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {ARRANGEMENTS.map((option) => (

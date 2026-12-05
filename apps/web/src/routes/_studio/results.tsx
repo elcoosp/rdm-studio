@@ -701,7 +701,7 @@ function ResultsPage() {
       : null;
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto p-3 lg:overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto px-3 pt-3 pb-0 md:p-3 lg:overflow-hidden">
       {/* Zone 1 — compact solve header + KPI strip. */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <h2 className="text-[15px] font-semibold">

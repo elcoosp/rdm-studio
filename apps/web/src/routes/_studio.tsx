@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import {
   createFileRoute,
@@ -365,7 +366,7 @@ function AnimatedStepIcon({
           r="2.25"
           animate={
             engaged
-              ? { scale: [1, 1.24, 1], stroke: ["currentColor", "var(--color-accent)", "currentColor"] }
+              ? { scale: [1, 1.24, 1], stroke: ["var(--color-ink-secondary)", "var(--color-accent)", "var(--color-ink-secondary)"] }
               : { scale: 1 }
           }
           style={{ transformOrigin: "12px 18.25px" }}
@@ -650,6 +651,108 @@ function ProjectTitle({ name }: { name: string }) {
   );
 }
 
+function WorkflowStepLinks({
+  steps,
+  pathname,
+  engagedStep,
+  onEngageStep,
+  translateShort,
+  translateFull,
+  variant,
+}: {
+  steps: readonly { path: string; stepOrder: number; label: string; mobileLabel: string; icon?: ComponentType<{ size?: number; className?: string }> }[];
+  pathname: string;
+  engagedStep: string | null;
+  onEngageStep: (path: string | null) => void;
+  translateShort: (label: string) => string;
+  translateFull: (label: string) => string;
+  variant: "header" | "mobile";
+}) {
+  const isHeader = variant === "header";
+  return (
+    <>
+      {steps.map((step) => {
+        const active = pathname === step.path;
+        const engaged = engagedStep === step.path;
+        const shortLabel = translateShort(step.mobileLabel);
+        const fullLabel = translateFull(step.label);
+        return (
+          <Link
+            key={step.path}
+            to={step.path}
+            aria-current={active ? "page" : undefined}
+            title={isHeader ? fullLabel : undefined}
+            aria-label={`Étape ${step.stepOrder} : ${shortLabel}`}
+            onMouseEnter={isHeader ? () => onEngageStep(step.path) : undefined}
+            onMouseLeave={
+              isHeader
+                ? () => onEngageStep(engaged ? null : engagedStep)
+                : undefined
+            }
+            onPointerDown={!isHeader ? () => onEngageStep(step.path) : undefined}
+            onPointerUp={!isHeader ? () => onEngageStep(null) : undefined}
+            onPointerCancel={!isHeader ? () => onEngageStep(null) : undefined}
+            className={
+              isHeader
+                ? `group relative flex shrink-0 items-center gap-2 px-2.5 text-[13px] tracking-[-0.01em] transition-colors lg:px-3 ${
+                    active
+                      ? "font-semibold text-accent"
+                      : "font-medium text-ink-secondary hover:text-ink-primary"
+                  }`
+                : `group relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] transition-colors ${
+                    active
+                      ? "font-semibold text-accent"
+                      : "text-ink-secondary active:text-accent"
+                  }`
+            }
+          >
+            {isHeader && engaged && !active ? (
+              <motion.span
+                layoutId="stepper-hover"
+                transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                className="pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-md bg-panel-subtle/80"
+              />
+            ) : null}
+            {step.icon !== undefined ? (
+              <span
+                className={`relative z-10 inline-flex shrink-0 transition-colors ${
+                  active
+                    ? "text-accent"
+                    : isHeader
+                      ? "text-ink-muted group-hover:text-accent"
+                      : "text-ink-secondary group-active:text-accent"
+                }`}
+              >
+                <AnimatedStepIcon
+                  Icon={step.icon}
+                  path={step.path}
+                  active={active}
+                  engaged={engaged || active}
+                  size={isHeader ? 17 : 20}
+                />
+              </span>
+            ) : null}
+            <span className={isHeader ? "relative z-10 whitespace-nowrap" : "relative z-10"}>
+              {shortLabel}
+            </span>
+            {active ? (
+              <motion.span
+                layoutId={isHeader ? "stepper-pill" : "mobile-stepper-pill"}
+                transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                className={
+                  isHeader
+                    ? "absolute inset-x-1.5 bottom-0 h-[2px] rounded-full bg-accent"
+                    : "absolute inset-x-3 top-0 h-[2px] rounded-full bg-accent"
+                }
+              />
+            ) : null}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
 class StudioOutletErrorBoundary extends Component<
   { children: ReactNode; resetKey: string; onReportBug: () => void },
   { error: Error | null; prevKey: string }
@@ -918,53 +1021,15 @@ function StudioLayout() {
           className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-1 lg:gap-2 xl:gap-3 md:flex"
           aria-label="workflow"
         >
-          {steps.map((step) => {
-            const active = pathname === step.path;
-            const hovered = hoveredStep === step.path;
-            const shortLabel = translateStepShort(step.mobileLabel);
-            const fullLabel = translateStepFull(step.label);
-            return (
-              <Link
-                key={step.path}
-                to={step.path}
-                aria-current={active ? "page" : undefined}
-                title={fullLabel}
-                aria-label={`Étape ${step.stepOrder} : ${shortLabel}`}
-                onMouseEnter={() => setHoveredStep(step.path)}
-                onMouseLeave={() => setHoveredStep((cur) => (cur === step.path ? null : cur))}
-                className={`group relative flex shrink-0 items-center gap-2 px-2.5 text-[13px] tracking-[-0.01em] transition-colors lg:px-3 ${
-                  active
-                    ? "font-semibold text-accent"
-                    : "font-medium text-ink-secondary hover:text-ink-primary"
-                }`}
-              >
-                {hovered && !active ? (
-                  <motion.span
-                    layoutId="stepper-hover"
-                    transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                    className="pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-md bg-panel-subtle/80"
-                  />
-                ) : null}
-                <span
-                  className={`relative z-10 inline-flex shrink-0 transition-colors ${
-                    active
-                      ? "text-accent"
-                      : "text-ink-muted group-hover:text-accent"
-                  }`}
-                >
-                  {step.icon !== undefined ? <AnimatedStepIcon Icon={step.icon} path={step.path} active={active} engaged={hovered || active} size={17} /> : null}
-                </span>
-                <span className="relative z-10 whitespace-nowrap">{shortLabel}</span>
-                {active ? (
-                  <motion.span
-                    layoutId="stepper-pill"
-                    transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                    className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-full bg-accent"
-                  />
-                ) : null}
-              </Link>
-            );
-          })}
+          <WorkflowStepLinks
+            steps={steps}
+            pathname={pathname}
+            engagedStep={hoveredStep}
+            onEngageStep={setHoveredStep}
+            translateShort={translateStepShort}
+            translateFull={translateStepFull}
+            variant="header"
+          />
         </nav>
         {/* Right zone: uniform h-7 action groups separated by vertical hairlines. */}
         <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 bg-panel/95 pl-1.5 md:ml-0">
@@ -1093,38 +1158,15 @@ function StudioLayout() {
           className="fixed inset-x-0 bottom-0 z-40 flex h-14 items-stretch border-t border-hairline bg-panel"
           aria-label="workflow mobile"
         >
-          {steps.map((step) => {
-            const active = pathname === step.path;
-            return (
-              <Link
-                key={step.path}
-                to={step.path}
-                aria-label={`Étape ${step.stepOrder} : ${translateStepShort(step.mobileLabel)}`}
-                onPointerDown={() => setHoveredStep(step.path)}
-                onPointerUp={() => setHoveredStep(null)}
-                onPointerCancel={() => setHoveredStep(null)}
-                className={`group relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] transition-colors ${active ? "font-semibold text-accent" : "text-ink-secondary active:text-accent"}`}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId="mobile-stepper-pill"
-                    transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                    className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-accent"
-                  />
-                ) : null}
-                {step.icon !== undefined ? (
-                  <AnimatedStepIcon
-                    Icon={step.icon}
-                    path={step.path}
-                    active={active}
-                    engaged={active || hoveredStep === step.path}
-                    size={20}
-                  />
-                ) : null}
-                {translateStepShort(step.mobileLabel)}
-              </Link>
-            );
-          })}
+          <WorkflowStepLinks
+            steps={steps}
+            pathname={pathname}
+            engagedStep={hoveredStep}
+            onEngageStep={setHoveredStep}
+            translateShort={translateStepShort}
+            translateFull={translateStepFull}
+            variant="mobile"
+          />
         </nav>
       ) : null}
       <OnboardingTour />

@@ -1,5 +1,6 @@
-import { Html } from "@react-three/drei";
-import { useEffect, useMemo, useState } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
 import { useSearch } from "@tanstack/react-router";
 import { useViewportParams } from "@/hooks/useStudioQuery";
 import { feaClient, useLastReport, type BeamEnvelopeDto } from "@/wasmBridge/workerClient";
@@ -33,30 +34,81 @@ const TONE: Record<BadgeKind, string> = {
 };
 
 function ProjectedBadges({ items }: { items: BadgeItem[] }) {
-  if (items.length === 0) {
-    return null;
-  }
-  return (
-    <group data-testid="viewport-labels">
-      {items.map((item) => (
-        <Html
-          key={item.key}
-          position={item.position}
-          center
-          zIndexRange={[25, 15]}
-          style={{ pointerEvents: "none", userSelect: "none" }}
-        >
-          <span
-            className={`font-data inline-block whitespace-nowrap rounded-xs border px-1.5 py-0.5 text-[10px] leading-none [font-variant-numeric:tabular-nums] ${TONE[item.kind]}`}
-            style={{ boxShadow: "0 1px 4px rgba(15, 23, 42, 0.10)" }}
-            data-testid={item.testId}
-          >
-            {item.text}
-          </span>
-        </Html>
-      ))}
-    </group>
-  );
+  const { camera, gl, size } = useThree();
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
+  const vec = useMemo(() => new THREE.Vector3(), []);
+
+  useEffect(() => {
+    const parent = gl.domElement.parentElement;
+    if (!parent) return;
+    const div = document.createElement("div");
+    div.setAttribute("data-testid", "viewport-labels");
+    div.style.position = "absolute";
+    div.style.inset = "0";
+    div.style.pointerEvents = "none";
+    div.style.userSelect = "none";
+    div.style.overflow = "hidden";
+    div.style.zIndex = "18";
+    parent.appendChild(div);
+    overlayRef.current = div;
+    return () => {
+      itemRefs.current.clear();
+      div.remove();
+      overlayRef.current = null;
+    };
+  }, [gl]);
+
+  useEffect(() => {
+    const host = overlayRef.current;
+    if (!host) return;
+    const keepKeys = new Set(items.map((it) => it.key));
+    for (const [key, el] of itemRefs.current.entries()) {
+      if (!keepKeys.has(key)) {
+        el.remove();
+        itemRefs.current.delete(key);
+      }
+    }
+    for (const item of items) {
+      let span = itemRefs.current.get(item.key);
+      if (!span) {
+        span = document.createElement("span");
+        span.style.position = "absolute";
+        span.style.left = "0";
+        span.style.top = "0";
+        span.style.willChange = "transform";
+        span.style.boxShadow = "0 1px 4px rgba(15, 23, 42, 0.10)";
+        host.appendChild(span);
+        itemRefs.current.set(item.key, span);
+      }
+      span.className = `font-data inline-block whitespace-nowrap rounded-xs border px-1.5 py-0.5 text-[10px] leading-none [font-variant-numeric:tabular-nums] ${TONE[item.kind]}`;
+      span.textContent = item.text;
+      if (item.testId) span.setAttribute("data-testid", item.testId);
+      else span.removeAttribute("data-testid");
+    }
+  }, [items]);
+
+  useFrame(() => {
+    if (items.length === 0) return;
+    const halfW = size.width * 0.5;
+    const halfH = size.height * 0.5;
+    for (const item of items) {
+      const span = itemRefs.current.get(item.key);
+      if (!span) continue;
+      vec.set(item.position[0], item.position[1], item.position[2]);
+      vec.project(camera);
+      if (vec.z > 1) {
+        span.style.display = "none";
+        continue;
+      }
+      span.style.display = "inline-block";
+      const x = Math.round(vec.x * halfW + halfW);
+      const y = Math.round(-vec.y * halfH + halfH);
+      span.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    }
+  });
+
+  return null;
 }
 
 export function ViewportLabels({

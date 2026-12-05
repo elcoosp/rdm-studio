@@ -114,43 +114,33 @@ export function FeedbackModal({ open, onClose }: Props) {
     host.innerHTML = "";
     if (!loadedBundle?.rrwebEvents || loadedBundle.rrwebEvents.length < 2) return;
 
-    let cancelled = false;
-    let instance: { $destroy?: () => void } | null = null;
-    void Promise.all([import("rrweb-player"), import("rrweb-player/dist/style.css")])
-      .then(([mod]) => {
-        if (cancelled || !playerHostRef.current) return;
-        const PlayerCtor = mod.default;
-        instance = new PlayerCtor({
-          target: playerHostRef.current,
-          props: {
-            events: loadedBundle.rrwebEvents as never,
-            width: 680,
-            height: 380,
-            autoPlay: true,
-            showController: true,
-          },
-        }) as unknown as { $destroy?: () => void };
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-      try {
-        instance?.$destroy?.();
-      } catch {
-        /* ignore cleanup */
+    // Strip <script> nodes from recorded snapshots so rrweb's sandboxed iframe never logs blocked-script warnings
+    const stripScripts = (node: unknown): unknown => {
+      if (!node || typeof node !== "object") return node;
+      const obj = node as Record<string, unknown>;
+      if (obj.tagName === "script" || obj.tagName === "SCRIPT") return null;
+      if (Array.isArray(obj.childNodes)) {
+        return {
+          ...obj,
+          childNodes: obj.childNodes.map(stripScripts).filter((c) => c !== null),
+        };
       }
-      host.innerHTML = "";
+      if (obj.node && typeof obj.node === "object") {
+        return { ...obj, node: stripScripts(obj.node) };
+      }
+      return obj;
     };
-  }, [loadedBundle]);
 
-  useEffect(() => {
-    const host = playerHostRef.current;
-    if (!host) return;
-    host.innerHTML = "";
-    if (!loadedBundle?.rrwebEvents || loadedBundle.rrwebEvents.length < 2) return;
+    const sanitizedEvents = loadedBundle.rrwebEvents.map((ev) => ({
+      ...ev,
+      data: stripScripts(ev.data),
+    }));
 
     let cancelled = false;
     let instance: { $destroy?: () => void } | null = null;
+    const width = Math.max(540, Math.min(820, (host.clientWidth || 760) - 16));
+    const height = Math.round(width * 0.56);
+
     void Promise.all([import("rrweb-player"), import("rrweb-player/dist/style.css")])
       .then(([mod]) => {
         if (cancelled || !playerHostRef.current) return;
@@ -158,9 +148,9 @@ export function FeedbackModal({ open, onClose }: Props) {
         instance = new PlayerCtor({
           target: playerHostRef.current,
           props: {
-            events: loadedBundle.rrwebEvents as never,
-            width: 680,
-            height: 380,
+            events: sanitizedEvents as never,
+            width,
+            height,
             autoPlay: true,
             showController: true,
           },

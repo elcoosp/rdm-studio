@@ -1100,7 +1100,7 @@ function ResultsPage() {
             id="ec3"
             title="Diagnostic EC3"
             focus={1 / 3}
-            opensTo={[1 / 3]}
+            opensTo={[1 / 2, 2 / 3, 3 / 4]}
             minWidth={280}
             maxWidth="55%"
             data-testid="ec3-rail"
@@ -1437,10 +1437,11 @@ function ResultsPage() {
           </MetrologyPane>
         ) : (
           <MetrologyPane
-            id="ec3-empty"
+            id="ec3"
             title="Diagnostic EC3"
             focus={1 / 3}
-            minWidth={320}
+            opensTo={[1 / 2, 2 / 3, 3 / 4]}
+            minWidth={280}
             maxWidth="55%"
             data-testid="ec3-rail-empty"
             className="flex h-full min-w-0 flex-col justify-between overflow-hidden bg-panel p-3.5"
@@ -1891,25 +1892,25 @@ function DockedInspector({
 
   const maxDockHeight = () =>
     typeof window !== "undefined"
-      ? Math.max(220, Math.min(380, Math.round(window.innerHeight * 0.42)))
-      : 360;
+      ? Math.max(260, Math.min(480, Math.round(window.innerHeight * 0.55)))
+      : 420;
 
   const [dockHeight, setDockHeight] = useState<number>(() => {
     try {
       const saved = Number(window.localStorage.getItem("rdm-dock-height"));
       const cap = maxDockHeight();
-      return Number.isFinite(saved) && saved >= 200 && saved <= cap ? saved : 220;
+      return Number.isFinite(saved) && saved >= 200 && saved <= cap ? saved : 230;
     } catch {
-      return 220;
+      return 230;
     }
   });
   const [dockDragging, setDockDragging] = useState(false);
 
   const commitDockHeight = useCallback((raw: number) => {
     const cap = maxDockHeight();
-    const snaps = [220, 300, 360].filter((s) => s <= cap);
+    const snaps = [230, 310, 390].filter((s) => s <= cap);
     const clamped = Math.min(cap, Math.max(200, Math.round(raw)));
-    const nearest = snaps.find((s) => Math.abs(s - clamped) <= 18) ?? clamped;
+    const nearest = snaps.find((s) => Math.abs(s - clamped) <= 16) ?? clamped;
     setDockHeight(nearest);
     try {
       window.localStorage.setItem("rdm-dock-height", String(nearest));
@@ -1921,21 +1922,44 @@ function DockedInspector({
   const startDockDrag = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       e.preventDefault();
+      const target = e.currentTarget;
+      const pointerId = e.pointerId;
+      try {
+        target.setPointerCapture(pointerId);
+      } catch {
+        // Synthetic pointer events in tests may not have an active pointerId
+      }
       const startY = e.clientY;
       const startH = dockHeight;
       setDockDragging(true);
+      document.body.style.cursor = "ns-resize";
+      document.body.style.userSelect = "none";
+      const cleanup = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+        try {
+          if (target.hasPointerCapture(pointerId)) {
+            target.releasePointerCapture(pointerId);
+          }
+        } catch {
+          // Ignore release errors
+        }
+        setDockDragging(false);
+      };
       const onMove = (ev: PointerEvent) => {
         const next = Math.min(maxDockHeight(), Math.max(200, Math.round(startH + (startY - ev.clientY))));
         setDockHeight(next);
       };
       const onUp = (ev: PointerEvent) => {
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        setDockDragging(false);
+        cleanup();
         commitDockHeight(startH + (startY - ev.clientY));
       };
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
     },
     [dockHeight, commitDockHeight],
   );
@@ -1963,7 +1987,7 @@ function DockedInspector({
             commitDockHeight(dockHeight - 40);
           }
         }}
-        className="group relative -my-1 flex h-3 cursor-ns-resize select-none items-center justify-center focus:outline-none"
+        className="group relative z-20 -my-1.5 flex h-4 cursor-ns-resize touch-none select-none items-center justify-center focus:outline-none"
       >
         <span
           aria-hidden

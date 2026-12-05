@@ -64,6 +64,11 @@ interface ViewportState {
       cursor: [number, number, number] | null;
     } | null,
   ) => void;
+  /** Unit-aware step argument shared between CadToolbar and the CAO command bar. */
+  cadUnitValue: string;
+  setCadUnitValue: (value: string) => void;
+  cadFeedback: string | null;
+  setCadFeedback: (feedback: string | null) => void;
 }
 
 export const useViewportStore = create<ViewportState>()((set) => ({
@@ -80,4 +85,8 @@ export const useViewportStore = create<ViewportState>()((set) => ({
   setDrawGhost: (ghost) => set({ drawGhost: ghost }),
   surfaceDrawGhost: null,
   setSurfaceDrawGhost: (ghost) => set({ surfaceDrawGhost: ghost }),
+  cadUnitValue: "4m",
+  setCadUnitValue: (value) => set({ cadUnitValue: value }),
+  cadFeedback: null,
+  setCadFeedback: (feedback) => set({ cadFeedback: feedback }),
 }));

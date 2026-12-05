@@ -1,15 +1,20 @@
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
-import { Badge, Button, TooltipProvider } from "@rdm-studio/ui/primitives";
+import { Badge, Button, Input, TooltipProvider } from "@rdm-studio/ui/primitives";
 import { formatNumber } from "@rdm-studio/ui";
 import { CornerDownLeft, ListChecks, Stethoscope, Terminal, X } from "lucide-react";
 import type { ReactElement } from "react";
 import { useMemo, useRef, useState } from "react";
+import { snapCandidates } from "@/modeling/cadTools";
 import { useProjectStore } from "@/state/projectStore";
+import { useViewportStore } from "@/state/viewportStore";
 import { feaClient } from "@/wasmBridge/workerClient";
 
 export function M21StudioPanels(): ReactElement {
   const project = useProjectStore((s) => s.project);
+  const cadUnitValue = useViewportStore((st) => st.cadUnitValue);
+  const setCadUnitValue = useViewportStore((st) => st.setCadUnitValue);
+  const cadFeedback = useViewportStore((st) => st.cadFeedback);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [doctor, setDoctor] = useState<DoctorFinding[] | null>(null);
@@ -73,6 +78,15 @@ export function M21StudioPanels(): ReactElement {
   };
 
   const doctorCount = useMemo(() => doctor?.length ?? 0, [doctor]);
+  const snapsCount = useMemo(
+    () =>
+      snapCandidates(
+        { nodes: project.structure.nodes, beams: project.structure.beams },
+        { x: 0, y: 0, z: 0 },
+        2,
+      ).length,
+    [project.structure.nodes, project.structure.beams],
+  );
   const hasProject =
     project.structure.nodes.length > 0 ||
     Boolean((globalThis as { __rdmProjectJson?: string }).__rdmProjectJson);
@@ -217,7 +231,7 @@ export function M21StudioPanels(): ReactElement {
               data-testid="m21-command-input"
               aria-label={t`Ligne de commande`}
               placeholder="@3,0,0 · 6<45"
-              className="font-data h-6 w-20 bg-transparent px-1 text-[11px] text-ink-primary placeholder:text-ink-muted focus:outline-none xl:w-28"
+              className="font-data h-6 w-14 bg-transparent px-1 text-[11px] text-ink-primary placeholder:text-ink-muted focus:outline-none sm:w-20 xl:w-28"
               value={commandInput}
               onChange={(e) => setCommandInput(e.target.value)}
               onKeyDown={(e) => {
@@ -254,6 +268,33 @@ export function M21StudioPanels(): ReactElement {
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
+            <div className="inline-flex h-6 items-center gap-1 rounded border border-hairline bg-canvas/80 px-1.5">
+              <label
+                htmlFor="cad-unit-value"
+                className="hidden shrink-0 whitespace-nowrap text-[10.5px] font-medium text-ink-muted md:inline"
+              >
+                <Trans>Pas</Trans>
+              </label>
+              <Input
+                id="cad-unit-value"
+                size="xs"
+                wrapperClassName="w-10 shrink-0"
+                value={cadUnitValue}
+                onChange={(e) => setCadUnitValue(e.target.value)}
+                aria-label={t`Valeur unitaire`}
+                className="h-5 border-0 px-0.5 text-center text-[11px] font-semibold shadow-none focus-visible:ring-1 focus-visible:ring-accent"
+              />
+              <span
+                aria-live="polite"
+                className="font-data hidden text-[10.5px] text-ink-muted sm:inline"
+                data-testid="cad-feedback"
+              >
+                {cadFeedback ?? `${snapsCount} pts`}
+              </span>
+            </div>
+
+            <span className="mx-0.5 h-3.5 w-px bg-hairline" aria-hidden />
+
             <div data-testid="m21-doctor" className="flex items-center">
             <button
               type="button"

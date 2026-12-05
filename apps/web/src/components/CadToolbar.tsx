@@ -87,8 +87,8 @@ export function CadToolbar(): ReactElement {
   const toggleDeleteBeamMode = useViewportStore((st) => st.toggleDeleteBeamMode);
   const setDeleteBeamMode = useViewportStore((st) => st.setDeleteBeamMode);
   const [cheatOpen, setCheatOpen] = useState(false);
-  const [input, setInput] = useState("4m");
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const input = useViewportStore((st) => st.cadUnitValue);
+  const setFeedback = useViewportStore((st) => st.setCadFeedback);
 
   // v2.4.0: Escape exits the two-step beam deletion mode.
   useEffect(() => {
@@ -201,12 +201,6 @@ export function CadToolbar(): ReactElement {
     return () => window.removeEventListener("rdm-cad-command", onPaletteCommand);
   }, []);
 
-  const snaps = snapCandidates(
-    { nodes: project.structure.nodes, beams: project.structure.beams },
-    { x: 0, y: 0, z: 0 },
-    2,
-  );
-
   return (
     <div
       className="flex h-10 items-center justify-between gap-3 border-b border-hairline bg-panel px-3"
@@ -303,40 +297,17 @@ export function CadToolbar(): ReactElement {
         </button>
       </div>
 
-      {/* Right: crisp inline metrology step & shortcuts */}
-      <div className="flex shrink-0 items-center gap-2">
-        <div className="inline-flex h-7 items-center gap-1.5 rounded-md border border-hairline bg-canvas/70 px-2">
-          <label
-            htmlFor="cad-unit-value"
-            className="hidden shrink-0 whitespace-nowrap text-[11px] font-medium text-ink-muted sm:inline"
-          >
-            <Trans>Pas</Trans>
-          </label>
-          <Input
-            id="cad-unit-value"
-            size="xs"
-            wrapperClassName="w-12 shrink-0"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            aria-label={t`Valeur unitaire`}
-            className="border-0 px-1 text-center text-[11.5px] font-semibold shadow-2xs focus-visible:ring-1 focus-visible:ring-accent"
-          />
-          <span
-            aria-live="polite"
-            className="font-data hidden text-[11px] text-ink-muted md:inline"
-            data-testid="cad-feedback"
-          >
-            {feedback ?? `${snaps.length} pts`}
-          </span>
-        </div>
-
+      {/* Right: compact shortcuts trigger (Pas 4m 1 pts lives in the docked CAO bar below) */}
+      <div className="flex shrink-0 items-center">
         <button
           type="button"
           onClick={() => setCheatOpen(true)}
           aria-label={t`Raccourcis clavier`}
-          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
         >
-          <Trans>Raccourcis</Trans>
+          <span className="hidden sm:inline">
+            <Trans>Raccourcis</Trans>
+          </span>
           <Kbd className="font-data px-1 py-0 text-[10px]">?</Kbd>
         </button>
       </div>

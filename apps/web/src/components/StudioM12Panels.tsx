@@ -130,6 +130,9 @@ export function MemberGroupsPanel() {
                     className="font-data rounded border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[10.5px] text-ink-secondary transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-40"
                     onClick={() => {
                       upsertMemberGroup(g.name, [...batchIds], g.id);
+                      toast.success(
+                        t`Groupe « ${g.name} » mis à jour (${batchIds.length} barre(s))`,
+                      );
                     }}
                   >
                     <Trans>Affecter</Trans> ({batchIds.length})

@@ -216,7 +216,7 @@ function AnimatedStepIcon({
   engaged: boolean;
   size?: number;
 }) {
-  const accent = active || engaged ? "var(--color-accent)" : "currentColor";
+  const accent = active || engaged ? "var(--color-accent)" : "var(--color-ink-muted)";
 
   if (path === "/geometry") {
     return (
@@ -946,13 +946,13 @@ function StudioLayout() {
                   />
                 ) : null}
                 <span
-                  className={`relative z-10 hidden shrink-0 transition-colors lg:inline-flex ${
+                  className={`relative z-10 inline-flex shrink-0 transition-colors ${
                     active
                       ? "text-accent"
                       : "text-ink-muted group-hover:text-accent"
                   }`}
                 >
-                  {step.icon !== undefined ? <AnimatedStepIcon Icon={step.icon} path={step.path} active={active} engaged={hovered} size={16} /> : null}
+                  {step.icon !== undefined ? <AnimatedStepIcon Icon={step.icon} path={step.path} active={active} engaged={hovered || active} size={17} /> : null}
                 </span>
                 <span className="relative z-10 whitespace-nowrap">{shortLabel}</span>
                 {active ? (

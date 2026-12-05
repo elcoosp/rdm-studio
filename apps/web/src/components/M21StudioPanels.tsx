@@ -10,6 +10,75 @@ import { useProjectStore } from "@/state/projectStore";
 import { useViewportStore } from "@/state/viewportStore";
 import { feaClient } from "@/wasmBridge/workerClient";
 
+function formatDoctorFinding(f: DoctorFinding): { label: string; badge: string } {
+  const n = f.subjects?.length ?? 0;
+  switch (f.code) {
+    case "zero-length":
+      return {
+        label: t`${n || 1} barre(s) de longueur nulle`,
+        badge: t`longueur-nulle`,
+      };
+    case "duplicate-nodes":
+      return {
+        label: t`${n || 1} nœud(s) confondu(s) peuvent être fusionnés`,
+        badge: t`nœuds-doublons`,
+      };
+    case "unconnected-node":
+      return {
+        label: t`${n || 1} nœud(s) isolé(s) sans barre connectée`,
+        badge: t`nœud-isolé`,
+      };
+    case "dangling-reference":
+      return {
+        label: t`${n || 1} barre(s) référencent des nœuds inexistants`,
+        badge: t`réf-orpheline`,
+      };
+    case "missing-supports":
+      if (f.message.includes("no support at all")) {
+        return {
+          label: t`Aucun appui défini sur le modèle`,
+          badge: t`sans-appui`,
+        };
+      }
+      return {
+        label: t`${n || 1} nœud(s) au sol sans liaison d'appui`,
+        badge: t`appuis-manquants`,
+      };
+    case "unit-anomaly": {
+      const m = /([0-9.]+)\s*m/.exec(f.message);
+      const val = m?.[1] ?? "";
+      return {
+        label: f.message.includes("millimetres")
+          ? t`Coordonnée maximale ${val} m — échelle probable en millimètres`
+          : t`Coordonnée maximale ${val} m — échelle probable en kilomètres`,
+        badge: t`anomalie-unité`,
+      };
+    }
+    case "unknown-section":
+      return {
+        label: t`${n || 1} barre(s) référencent un profilé hors catalogue`,
+        badge: t`profilé-inconnu`,
+      };
+    case "duplicate-member":
+      return {
+        label: t`${n || 1} barre(s) superposée(s) en doublon`,
+        badge: t`barre-doublon`,
+      };
+    case "layer-orphan":
+      return {
+        label: t`${n || 1} entrée(s) de calque pointent vers des barres supprimées`,
+        badge: t`calque-orphelin`,
+      };
+    case "unsplit-junction":
+      return {
+        label: t`${n || 1} barre(s) présentent une jonction en T/X non découpée`,
+        badge: t`jonction-non-découpée`,
+      };
+    default:
+      return { label: f.message, badge: f.code };
+  }
+}
+
 export function M21StudioPanels(): ReactElement {
   const project = useProjectStore((s) => s.project);
   const cadUnitValue = useViewportStore((st) => st.cadUnitValue);
@@ -206,16 +275,19 @@ export function M21StudioPanels(): ReactElement {
               data-testid="m21-doctor-findings"
               className="max-h-40 space-y-1 overflow-y-auto text-[11.5px] text-fail-text"
             >
-              {doctor.slice(0, 8).map((f) => (
-                <li
-                  key={f.code}
-                  data-finding-code={f.code}
-                  className="flex items-start justify-between gap-2 rounded border border-fail-border bg-fail-bg px-2 py-1"
-                >
-                  <span>{f.message}</span>
-                  <span className="font-data shrink-0 text-[10px] opacity-80">{f.code}</span>
-                </li>
-              ))}
+              {doctor.slice(0, 8).map((f) => {
+                const localized = formatDoctorFinding(f);
+                return (
+                  <li
+                    key={f.code}
+                    data-finding-code={f.code}
+                    className="flex items-start justify-between gap-2 rounded border border-fail-border bg-fail-bg px-2 py-1"
+                  >
+                    <span>{localized.label}</span>
+                    <span className="font-data shrink-0 text-[10px] opacity-80">{localized.badge}</span>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p

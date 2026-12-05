@@ -2008,7 +2008,7 @@ function DockedInspector({
       </div>
       <section
         style={{ height: `${dockHeight}px` }}
-        className="grid shrink-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-[260px_1fr] lg:grid-cols-[280px_1fr]"
+        className="grid shrink-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-[330px_1fr] lg:grid-cols-[360px_1fr]"
         data-testid="docked-inspector"
       >
       <SectionCutCard
@@ -2026,6 +2026,7 @@ function DockedInspector({
         onScaleModeChange={onScaleModeChange}
         slsLabel={slsLabel}
         maxSlsDeflMm={maxSlsDeflMm}
+        compact={dockHeight < 280}
       />
       <div className="flex min-h-0 flex-col rounded-panel border border-hairline bg-panel p-2.5">
         {/* Dock header: title + 1-line color-key pill strip + the view
@@ -2197,6 +2198,7 @@ function SectionCutCard({
   onScaleModeChange,
   slsLabel,
   maxSlsDeflMm,
+  compact = false,
 }: {
   beamId: number;
   station: number;
@@ -2222,6 +2224,7 @@ function SectionCutCard({
   onScaleModeChange: (next: "svm" | "auto") => void;
   slsLabel?: string;
   maxSlsDeflMm: number;
+  compact?: boolean;
 }) {
   const beam = beams.find((b) => b.id === beamId);
   const designation = beam?.section_id ?? "";
@@ -2316,12 +2319,16 @@ function SectionCutCard({
   return (
     <div className="flex min-h-0 flex-col overflow-hidden rounded-panel border border-hairline bg-panel">
       {/* Header */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-2.5 py-1.5">
+      <div className={`flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-2.5 ${compact ? "py-1" : "py-1.5"}`}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <SectionCut size={15} strokeWidth={1.5} className="shrink-0 text-accent" />
+          <SectionCut size={14} strokeWidth={1.5} className="shrink-0 text-accent" />
           <span className="font-data truncate text-[11px] font-medium text-ink-secondary">
-            <Trans>Coupe transversale</Trans>
-            {designation ? ` — ${designation}` : ""}
+            {compact ? (designation || t`Coupe`) : (
+              <>
+                <Trans>Coupe</Trans>
+                {designation ? ` · ${designation}` : ""}
+              </>
+            )}
           </span>
         </div>
         {/* Thermal scale toggle: 0 → fy (235) | 0 → Max */}
@@ -2338,14 +2345,14 @@ function SectionCutCard({
       </div>
 
       {/* 2-Column Body */}
-      <div className="grid min-h-0 flex-1 grid-cols-[120px_1fr] gap-0">
+      <div className={`grid min-h-0 flex-1 ${compact ? "grid-cols-[92px_1fr]" : "grid-cols-[124px_1fr]"} gap-0`}>
         {/* Left: True profile outline with thermal gradient */}
-        <div className="relative flex min-w-0 items-center justify-center bg-panel-subtle/35 p-1.5">
+        <div className="relative flex min-w-0 items-center justify-center border-r border-hairline/60 bg-panel-subtle/35 p-1">
           {stress !== null && dims !== null ? (
             <>
               <svg
                 viewBox="0 0 140 100"
-                className="h-full max-h-[110px] w-full max-w-[120px]"
+                className={`h-full w-full ${compact ? "max-h-[76px] max-w-[84px]" : "max-h-[116px] max-w-[116px]"}`}
                 role="img"
                 aria-label={`Coupe 2D ${designation} - gradient thermique σvM`}
               >
@@ -2407,36 +2414,42 @@ function SectionCutCard({
           )}
         </div>
 
-        {/* Right: 3 fiber stress readouts */}
-        <div className="flex min-w-0 flex-col justify-center gap-1.5 p-2">
+        {/* Right: 3 fiber stress readouts (single-line pills when compact, 2-line cards when expanded) */}
+        <div className={`flex min-w-0 flex-col justify-center ${compact ? "gap-1 px-2 py-1" : "gap-1.5 p-2"}`}>
           {fibers !== null ? (
             <>
-              <div className="flex items-center gap-1.5 rounded-sm border border-fail-border bg-fail-bg px-2 py-1">
-                <span className="h-2 w-2 shrink-0 rounded bg-fail-text" aria-hidden />
-                <div className="min-w-0 flex-1">
-                  <p className="font-data text-[11px] leading-tight text-ink-primary">
-                    <span className="text-fail-text">+{formatNumber(fibers.top, 1)} MPa</span>
-                  </p>
-                  <p className="truncate text-[10px] leading-tight text-ink-muted">Semelle sup. (Ed)</p>
+              <div className={`flex items-center justify-between gap-1.5 rounded-sm border border-fail-border bg-fail-bg px-2 ${compact ? "py-0.5" : "py-1"}`}>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="h-2 w-2 shrink-0 rounded bg-fail-text" aria-hidden />
+                  <span className="truncate text-[10px] text-ink-muted">
+                    {compact ? t`Semelle sup.` : t`Semelle sup. (Ed)`}
+                  </span>
                 </div>
+                <span className="font-data shrink-0 text-[11px] font-medium text-fail-text">
+                  +{formatNumber(fibers.top, 1)} MPa
+                </span>
               </div>
-              <div className="flex items-center gap-1.5 rounded-sm border border-pass-border bg-pass-bg px-2 py-1">
-                <span className="h-2 w-2 shrink-0 rounded bg-pass-text" aria-hidden />
-                <div className="min-w-0 flex-1">
-                  <p className="font-data text-[11px] leading-tight text-ink-primary">
-                    <span className="text-pass-text">{formatNumber(fibers.na, 1)} MPa</span>
-                  </p>
-                  <p className="truncate text-[10px] leading-tight text-ink-muted">Axe neutre G</p>
+              <div className={`flex items-center justify-between gap-1.5 rounded-sm border border-pass-border bg-pass-bg px-2 ${compact ? "py-0.5" : "py-1"}`}>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="h-2 w-2 shrink-0 rounded bg-pass-text" aria-hidden />
+                  <span className="truncate text-[10px] text-ink-muted">
+                    {compact ? t`Axe neutre` : t`Axe neutre G`}
+                  </span>
                 </div>
+                <span className="font-data shrink-0 text-[11px] font-medium text-pass-text">
+                  {formatNumber(fibers.na, 1)} MPa
+                </span>
               </div>
-              <div className="flex items-center gap-1.5 rounded-sm border border-accent-ring bg-accent-tint px-2 py-1">
-                <span className="h-2 w-2 shrink-0 rounded bg-accent" aria-hidden />
-                <div className="min-w-0 flex-1">
-                  <p className="font-data text-[11px] leading-tight text-ink-primary">
-                    <span className="text-accent">-{formatNumber(Math.abs(fibers.bottom), 1)} MPa</span>
-                  </p>
-                  <p className="truncate text-[10px] leading-tight text-ink-muted">Semelle inf. (Ed)</p>
+              <div className={`flex items-center justify-between gap-1.5 rounded-sm border border-accent-ring bg-accent-tint px-2 ${compact ? "py-0.5" : "py-1"}`}>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="h-2 w-2 shrink-0 rounded bg-accent" aria-hidden />
+                  <span className="truncate text-[10px] text-ink-muted">
+                    {compact ? t`Semelle inf.` : t`Semelle inf. (Ed)`}
+                  </span>
                 </div>
+                <span className="font-data shrink-0 text-[11px] font-medium text-accent">
+                  -{formatNumber(Math.abs(fibers.bottom), 1)} MPa
+                </span>
               </div>
             </>
           ) : (
@@ -2447,8 +2460,8 @@ function SectionCutCard({
         </div>
       </div>
 
-      {/* Metrological Footer */}
-      {inspected !== null && (
+      {/* Metrological Footer (expanded dock only; merged into bottom strip when compact) */}
+      {!compact && inspected !== null && (
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-hairline bg-panel-subtle/35 px-2.5 py-1.5">
           <div className="font-data flex items-center gap-2 text-[10px] text-ink-secondary">
             <span>Classe {inspected.class_index ?? "—"}</span>
@@ -2468,7 +2481,7 @@ function SectionCutCard({
       )}
 
       {/* Station slider + SLS displacement */}
-      <div className="shrink-0 border-t border-hairline bg-panel-subtle/35 px-2.5 py-1.5">
+      <div className={`shrink-0 border-t border-hairline bg-panel-subtle/35 px-2.5 ${compact ? "py-1" : "py-1.5"}`}>
         <div className="mb-1 flex items-center gap-2 text-[10px] text-ink-muted">
           <span className="shrink-0">x ∈ [0, L]</span>
           <SliderDetents
@@ -2485,9 +2498,15 @@ function SectionCutCard({
           />
         </div>
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="truncate text-[10px] font-medium text-ink-secondary">
-            {slsLabel !== undefined ? `${slsLabel} · ${t`Déplacements ELS`}` : t`Déplacements ELS`}
-          </h3>
+          {compact && inspected !== null ? (
+            <span className="font-data truncate text-[10px] text-ink-secondary">
+              Cl.{inspected.class_index ?? "—"} · χy {formatNumber(inspected.chi_y ?? 1, 2).replace(".", ",")} · χz {formatNumber(inspected.chi_z ?? 1, 2).replace(".", ",")}
+            </span>
+          ) : (
+            <h3 className="truncate text-[10px] font-medium text-ink-secondary">
+              {slsLabel !== undefined ? `${slsLabel} · ${t`Déplacements ELS`}` : t`Déplacements ELS`}
+            </h3>
+          )}
           <p className="font-data shrink-0 text-[11px] font-medium text-ink-primary">
             {t`Flèche max`} = {formatMm(maxSlsDeflMm / 1000)}
           </p>

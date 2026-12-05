@@ -516,7 +516,14 @@ function hydrateSectionEntry(designation: string, raw: unknown): Record<string, 
       const cat = catalog_section_properties(designation) as Record<string, unknown>;
       if (cat && cat.kind !== "Fault" && typeof cat.it === "number") {
         const { designation: _d, ...rest } = cat;
-        cached = normalizeProfileVariant(rest);
+        const norm = normalizeProfileVariant(rest);
+        const iy = typeof norm.iy === "number" ? norm.iy : 1.943e-5;
+        const iz = typeof norm.iz === "number" ? norm.iz : 1.42e-6;
+        cached = {
+          ...norm,
+          wel_y: typeof norm.wel_y === "number" ? norm.wel_y : iy / 0.1,
+          wel_z: typeof norm.wel_z === "number" ? norm.wel_z : iz / 0.05,
+        };
       }
     } catch {
       // Fallback below if designation is custom/non-catalog.

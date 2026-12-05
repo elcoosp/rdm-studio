@@ -206,12 +206,12 @@ export function ModelDataTable({
           (`data-dock` → tabs + table pane) stay addressable under the
           v2.5.0 `model-data-table` contract. */}
       <div className="overflow-hidden" data-testid="data-dock">
-        <div className={embedded ? "flex min-h-9 flex-wrap items-center gap-1.5 bg-canvas/55 px-2 py-1.5" : "flex h-8 items-center gap-1 bg-canvas/55 px-2.5"}>
+        <div className={embedded ? "flex min-h-9 flex-wrap items-center gap-1.5 bg-canvas/55 px-2.5 py-1.5" : "flex h-9 items-center gap-1.5 bg-canvas/55 px-2.5"}>
           <button
             type="button"
             data-testid="dock-tab-nodes"
-            className={`flex h-7 items-center rounded px-2 text-[12px] ${
-              tab === "nodes" ? "bg-accent-tint text-accent" : "text-ink-secondary"
+            className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-xs px-2.5 text-[12px] font-medium transition-colors ${
+              tab === "nodes" ? "bg-accent-tint text-accent font-semibold" : "text-ink-secondary hover:text-ink-primary"
             }`}
             onClick={() => setTab("nodes")}
           >
@@ -220,29 +220,31 @@ export function ModelDataTable({
           <button
             type="button"
             data-testid="dock-tab-beams"
-            className={`flex h-7 items-center rounded px-2 text-[12px] ${
-              tab === "beams" ? "bg-accent-tint text-accent" : "text-ink-secondary"
+            className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-xs px-2.5 text-[12px] font-medium transition-colors ${
+              tab === "beams" ? "bg-accent-tint text-accent font-semibold" : "text-ink-secondary hover:text-ink-primary"
             }`}
             onClick={() => setTab("beams")}
           >
             Poutres ({beamCount})
           </button>
-          <div className="relative ml-2 flex items-center">
-            <Search size={12} className="pointer-events-none absolute left-2 text-ink-muted" aria-hidden />
+          <span className="mx-0.5 h-4 w-px shrink-0 bg-hairline" aria-hidden />
+          <div className="relative flex w-40 shrink-0 items-center sm:w-48">
             <Input
+              size="sm"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={tab === "nodes" ? t`Filtrer nœuds…` : t`Filtrer profilé, ID…`}
+              placeholder={tab === "nodes" ? t`Filtrer nœuds…` : t`Filtrer profilé…`}
               aria-label={t`Filtrer le tableau`}
-              className="w-32 pr-6 pl-6 sm:w-40"
+              leadingAdornment={<Search size={12} className="text-ink-muted" aria-hidden />}
+              className={query !== "" ? "h-7 rounded-xs pr-6 text-[11px]" : "h-7 rounded-xs text-[11px]"}
             />
             {query !== "" ? (
               <button
                 type="button"
                 aria-label={t`Effacer le filtre`}
                 onClick={() => setQuery("")}
-                className="absolute right-1.5 text-ink-muted hover:text-ink-primary"
+                className="absolute right-1.5 z-10 text-ink-muted hover:text-ink-primary"
               >
                 <X size={12} />
               </button>
@@ -252,33 +254,35 @@ export function ModelDataTable({
             type="button"
             onClick={copyActiveTsv}
             title={t`Copier le tableau au format TSV (Excel)`}
-            className="ml-1 inline-flex h-6 items-center gap-1 rounded border border-hairline bg-panel px-1.5 text-[11px] text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-xs border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
           >
             <ClipboardCopy size={11} aria-hidden />
             <span className="hidden sm:inline">{t`TSV`}</span>
           </button>
-          <span
-            className="ml-auto hidden items-center gap-1 pr-1 text-[10px] text-ink-muted lg:flex"
-            data-testid="paste-coords-hint"
-          >
-            <ClipboardPaste size={12} strokeWidth={1.5} aria-hidden />
-            {t`Coller x y z`}
-          </span>
-          {!embedded ? (
-            <button
-              type="button"
-              aria-label={open ? "Replier le tableau de données" : "Déplier le tableau de données"}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:text-ink-primary"
-              data-testid="data-dock-toggle"
-              onClick={() => setOpen(!open)}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <span
+              className="hidden shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-ink-muted xl:flex"
+              data-testid="paste-coords-hint"
             >
+              <ClipboardPaste size={12} strokeWidth={1.5} aria-hidden />
+              {t`Coller x y z`}
+            </span>
+            {!embedded ? (
+              <button
+                type="button"
+                aria-label={open ? "Replier le tableau de données" : "Déplier le tableau de données"}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xs text-ink-muted transition-colors hover:bg-panel hover:text-ink-primary"
+                data-testid="data-dock-toggle"
+                onClick={() => setOpen(!open)}
+              >
               {open ? (
                 <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
               ) : (
                 <ChevronUp size={14} strokeWidth={1.5} aria-hidden />
               )}
-            </button>
-          ) : null}
+              </button>
+            ) : null}
+          </div>
         </div>
         {open ? (
           <div

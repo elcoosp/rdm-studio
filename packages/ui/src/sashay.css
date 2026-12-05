@@ -1,18 +1,5 @@
 /**
  * Swiss Metrology Daylight theme for `@vcarl/sashay` (DESIGN.md §2/§4).
- *
- * Load AFTER `@vcarl/sashay/style.css` (the base ships in `@layer sashay`,
- * so these unlayered rules win without specificity fights). Everything
- * maps 1:1 onto the existing `--color-*` token custom properties — zero
- * dark-mode classes, zero `slate-*`, zero ad-hoc radii:
- *
- *   frame canvas   `#F8FAFC`  → `--sashay-bg`
- *   edge labels    `#475569`  → `--sashay-fg`
- *   muted chrome   `#94A3B8`  → `--sashay-muted`
- *   hairline edges `#E2E8F0`  → `--sashay-border`
- *   pane surface   `#FFFFFF`  → `--sashay-pane-bg`
- *   raised strips  `#F1F5F9`  → `--sashay-raised-bg`
- *   accent         `#1D4ED8`  → `--sashay-accent`
  */
 @import "@vcarl/sashay/style.css";
 
@@ -24,24 +11,64 @@
   --sashay-pane-bg: var(--color-panel);
   --sashay-raised-bg: var(--color-panel-subtle);
   --sashay-accent: var(--color-accent);
+  --sashay-edge-width: 10px;
 
-  /* Docked chrome: zero drop shadows (DESIGN.md §5) — only the frame
-     background is painted; panes paint themselves. */
   background: var(--color-canvas);
   box-shadow: none;
 }
 
-/* Pane interiors are the app's own elements: white surface, 1px hairline
-   frame, and scrolling content (the frame itself must keep overflow: clip). */
+/* Single crisp hairline frame per pane; internal flex children manage their own scroll
+   so sticky tab bars (Vérif. EC3 | Analyses) never scroll out of view. */
 .metrology-sashay [data-sashay-pane] {
   background: var(--color-panel);
   border: 1px solid var(--color-hairline);
-  border-radius: 0;
-  overflow: hidden auto;
+  border-radius: var(--radius-panel, 6px);
+  overflow: hidden;
   box-shadow: none;
+  transition: border-color 150ms ease;
 }
 
-/* Edge grips and compact tabs stay quiet until hover: cobalt on interaction. */
 .metrology-sashay [data-sashay-pane]:hover {
   border-color: var(--color-hairline-strong);
+}
+
+/* Interactive divider edge between panes */
+.metrology-sashay [data-sashay-edge] {
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  transition: background-color 150ms ease;
+}
+
+.metrology-sashay [data-sashay-edge]::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: transparent;
+  transition: background-color 150ms ease, width 150ms ease;
+}
+
+.metrology-sashay [data-sashay-edge]:hover::before,
+.metrology-sashay [data-sashay-edge]:focus-visible::before,
+.metrology-sashay[data-dragging] [data-sashay-edge]::before {
+  width: 2px;
+  background: var(--color-accent);
+}
+
+.metrology-sashay [data-sashay-dots] {
+  opacity: 0.65;
+  transition: opacity 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.metrology-sashay [data-sashay-edge]:hover [data-sashay-dots],
+.metrology-sashay [data-sashay-edge]:focus-visible [data-sashay-dots],
+.metrology-sashay[data-dragging] [data-sashay-edge] [data-sashay-dots] {
+  opacity: 1;
+  color: var(--color-accent);
 }

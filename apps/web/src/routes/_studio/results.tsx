@@ -1073,8 +1073,8 @@ function ResultsPage() {
         compactLayout={[1]}
         onLayoutChange={handleLayoutChange}
       >
-        <MetrologyPane id="diagram" title="Diagrammes" focus={2 / 3}>
-          <section className="relative h-full min-w-0 overflow-hidden rounded-panel border border-hairline bg-panel">
+        <MetrologyPane id="diagram" title="Diagrammes" focus={2 / 3} minWidth={340}>
+          <section className="relative h-full min-w-0 overflow-hidden bg-panel">
             <div ref={slotRef} className="h-full w-full" data-testid="results-stage-slot" />
             <StageContent
               k="results"
@@ -1100,9 +1100,11 @@ function ResultsPage() {
             id="ec3"
             title="Diagnostic EC3"
             focus={1 / 3}
-            opensTo={[1 / 2, 2 / 3, 3 / 4]}
+            minWidth={320}
+            maxWidth="55%"
+            opensTo={[2 / 3]}
             data-testid="ec3-rail"
-            className="flex shrink-0 flex-col overflow-hidden rounded-panel border border-hairline bg-panel"
+            className="flex h-full min-w-0 flex-col overflow-hidden bg-panel"
           >
             <div
               ref={railBodyRef}
@@ -1438,8 +1440,10 @@ function ResultsPage() {
             id="ec3-empty"
             title="Diagnostic EC3"
             focus={1 / 3}
+            minWidth={320}
+            maxWidth="55%"
             data-testid="ec3-rail-empty"
-            className="flex shrink-0 flex-col justify-between overflow-hidden rounded-panel border border-hairline bg-panel p-3.5"
+            className="flex h-full min-w-0 flex-col justify-between overflow-hidden bg-panel p-3.5"
           >
             <div>
               <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-primary">

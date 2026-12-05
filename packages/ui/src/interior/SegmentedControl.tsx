@@ -55,7 +55,7 @@ export function SegmentedControl({
     : `repeat(${count}, minmax(max-content, 1fr))`;
   const segClass =
     size === "sm"
-      ? "min-w-0 truncate px-1.5 py-[3px] text-center text-[11px] font-medium leading-[18px] tracking-[-0.01em] whitespace-nowrap"
+      ? "min-w-0 truncate px-1 py-[3px] text-center text-[11px] font-medium leading-[18px] tracking-[-0.01em] whitespace-nowrap"
       : SEG;
 
   const [internal, setInternal] = useState(() => defaultValue ?? options[0]?.value ?? "");

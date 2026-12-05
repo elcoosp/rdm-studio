@@ -57,8 +57,8 @@ const PRESETS = [
   {
     value: "pont_roulant",
     label: (
-      <span className="inline-flex items-center gap-1.5">
-        <CraneWheelLoadIcon size={14} />
+      <span className="inline-flex items-center gap-1">
+        <CraneWheelLoadIcon size={12} />
         {t`Pont roulant`}
       </span>
     ),

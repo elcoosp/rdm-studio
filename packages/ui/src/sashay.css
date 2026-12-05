@@ -19,9 +19,10 @@
   box-shadow: none;
 }
 
-/* Remove the dead outer-left Sashay edge before the first pane so the 3D stage aligns flush left */
-.metrology-sashay > [data-sashay-edge]:first-child {
-  display: none;
+/* Remove any non-separator outer edge (e.g., dead outer-left handle before the first pane) */
+.metrology-sashay [data-sashay-edge]:not([role="separator"]) {
+  display: none !important;
+  width: 0 !important;
 }
 
 .metrology-sashay [data-sashay-pane] {

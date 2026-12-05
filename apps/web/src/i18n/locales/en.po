@@ -52,6 +52,31 @@ msgstr "{0} {1} — {2}"
 msgid "{0} {1} — appliquer au nœud sélectionné"
 msgstr "{0} {1} — appliquer au nœud sélectionné"
 
+#. placeholder {0}: n || 1
+#: src/components/M21StudioPanels.tsx
+msgid "{0} barre(s) de longueur nulle"
+msgstr "{0} member(s) have zero length"
+
+#. placeholder {0}: n || 1
+#: src/components/M21StudioPanels.tsx
+msgid "{0} barre(s) présentent une jonction en T/X non découpée"
+msgstr "{0} member(s) carry an unsplit T/X junction"
+
+#. placeholder {0}: n || 1
+#: src/components/M21StudioPanels.tsx
+msgid "{0} barre(s) référencent des nœuds inexistants"
+msgstr "{0} member(s) reference missing nodes"
+
+#. placeholder {0}: n || 1
+#: src/components/M21StudioPanels.tsx
+msgid "{0} barre(s) référencent un profilé hors catalogue"
+msgstr "{0} member(s) reference a section outside the table"
+
+#. placeholder {0}: n || 1
+#: src/components/M21StudioPanels.tsx
+msgid "{0} barre(s) superposée(s) en doublon"
+msgstr "{0} twin member(s) overlap"
+
 #. placeholder {0}: showcase.members
 #. placeholder {1}: showcase.sections
 #: src/routes/_marketing/index.tsx
@@ -63,15 +88,35 @@ msgstr "{0} members · {1}"
 msgid "{0} élément(s) — Wood–Armer : mxt, myt, mxb, myb par élément."
 msgstr "{0} element(s) — Wood–Armer: mxt, myt, mxb, myb per element."
 
+#. placeholder {0}: n || 1
+#: src/components/M21StudioPanels.tsx
+msgid "{0} entrée(s) de calque pointent vers des barres supprimées"
+msgstr "{0} layer entry/entries reference deleted members"
+
 #. placeholder {0}: zs.length
 #: src/components/StudioM12Panels.tsx
 msgid "{0} niveaux détectés depuis les cotes Z des nœuds"
 msgstr "{0} levels detected from the node Z elevations"
 
+#. placeholder {0}: n || 1
+#: src/components/M21StudioPanels.tsx
+msgid "{0} nœud(s) au sol sans liaison d'appui"
+msgstr "{0} ground node(s) carry no restraint"
+
+#. placeholder {0}: n || 1
+#: src/components/M21StudioPanels.tsx
+msgid "{0} nœud(s) confondu(s) peuvent être fusionnés"
+msgstr "{0} coincident node(s) can be merged"
+
 #. placeholder {0}: points.length
 #: src/components/ModelDataTable.tsx
 msgid "{0} nœud(s) créé(s) depuis le presse-papiers"
 msgstr "{0} node(s) created from the clipboard"
+
+#. placeholder {0}: n || 1
+#: src/components/M21StudioPanels.tsx
+msgid "{0} nœud(s) isolé(s) sans barre connectée"
+msgstr "{0} node(s) carry no member"
 
 #. placeholder {0}: draft.nodes.length
 #. placeholder {1}: draft.beams.length
@@ -738,8 +783,12 @@ msgid "Adresse du chantier"
 msgstr "Site address"
 
 #: src/components/StudioM12Panels.tsx
-msgid "affecter la sélection"
-msgstr "assign selection"
+msgid "Affecter"
+msgstr "Assign"
+
+#: src/components/StudioM12Panels.tsx
+#~ msgid "affecter la sélection"
+#~ msgstr "assign selection"
 
 #: src/components/FeedbackModal.tsx
 msgid "Afficher sur la scène 3D"
@@ -899,6 +948,10 @@ msgstr "Annual — 2 months free"
 msgid "Annuler"
 msgstr "Undo"
 
+#: src/components/M21StudioPanels.tsx
+msgid "anomalie-unité"
+msgstr "unit-anomaly"
+
 #: src/routes/_marketing.tsx
 msgid "API & validation <0>↗</0>"
 msgstr "API & validation <0>↗</0>"
@@ -994,6 +1047,10 @@ msgstr "Edge restraints (South · East · North · West)"
 msgid "Appuis RDM 7 préconfigurés (encastrement, glissant-z…) éditables en un clic depuis la bibliothèque."
 msgstr "Preconfigured RDM 7 restraints (fixed, gliding-z…) editable in one click from the library."
 
+#: src/components/M21StudioPanels.tsx
+msgid "appuis-manquants"
+msgstr "missing-supports"
+
 #: src/components/note/NoteRevisionsPanel.tsx
 msgid "Après"
 msgstr "After"
@@ -1085,6 +1142,10 @@ msgstr "No supports — select a node then pick a preset."
 #: src/components/FoundationTablePanel.tsx
 msgid "Aucun appui dans le modèle courant."
 msgstr "No support in the current model."
+
+#: src/components/M21StudioPanels.tsx
+msgid "Aucun appui défini sur le modèle"
+msgstr "No support defined on the model"
 
 #: src/components/FootingStudioModal.tsx
 msgid "Aucun appui sous ce nœud — choisissez un appui existant."
@@ -1312,6 +1373,14 @@ msgstr "Step forward one frame"
 msgid "Avant"
 msgstr "Before"
 
+#: src/routes/_studio/results.tsx
+msgid "Axe neutre"
+msgstr "Neutral axis"
+
+#: src/routes/_studio/results.tsx
+msgid "Axe neutre G"
+msgstr "Neutral axis G"
+
 #: src/i18n/directorCatalog.ts
 msgid "Badges de classe de section (Tableau 5.2)"
 msgstr "Section class badges (Table 5.2)"
@@ -1336,6 +1405,10 @@ msgstr "Integrated titlebar and unified workstation keyboard shortcuts."
 #: src/routes/_studio/geometry.tsx
 msgid "Barre de treillis (articuler N1/N2)"
 msgstr "Truss member (pin-joint N1/N2)"
+
+#: src/components/M21StudioPanels.tsx
+msgid "barre-doublon"
+msgstr "duplicate-member"
 
 #: src/export/pdfBetChapters.ts
 msgid "barres"
@@ -1569,6 +1642,10 @@ msgstr "Calculez le facteur critique global α_cr et appliquez les longueurs eff
 #: src/entitlements/copy.tsx
 msgid "Calculez vos fondations et le ferraillage directement depuis la descente de charges du solveur."
 msgstr "Design foundations and reinforcement directly from solver support reactions."
+
+#: src/components/M21StudioPanels.tsx
+msgid "calque-orphelin"
+msgstr "layer-orphan"
 
 #: src/components/ReviewPanel.tsx
 msgid "caméra"
@@ -2319,6 +2396,14 @@ msgstr "Convoys & influence lines"
 msgid "Convois & Lignes d'influence"
 msgstr "Trains & Influence Lines"
 
+#: src/components/M21StudioPanels.tsx
+msgid "Coordonnée maximale {val} m — échelle probable en kilomètres"
+msgstr "Maximum coordinate {val} m — likely kilometre scale"
+
+#: src/components/M21StudioPanels.tsx
+msgid "Coordonnée maximale {val} m — échelle probable en millimètres"
+msgstr "Maximum coordinate {val} m — likely millimetre scale"
+
 #: src/releases/userChangelog.ts
 msgid "Coordonnées Z-up"
 msgstr "Z-up coordinates"
@@ -2381,6 +2466,10 @@ msgstr "3D Shells & Wood–Armer, 49/49 Validation Book & .rdmx Vault"
 msgid "Coques 3D, dalles & moments Wood–Armer"
 msgstr "3D shells, slabs & Wood–Armer moments"
 
+#: src/routes/_studio/results.tsx
+msgid "Coupe"
+msgstr "Section cut"
+
 #: src/components/CompositeSectionStudio.tsx
 msgid "Coupe composée — grille millimétrique"
 msgstr "Composite section — millimetre grid"
@@ -2394,8 +2483,8 @@ msgid "Coupe EN — dimensions en mm"
 msgstr "EN section — dimensions in mm"
 
 #: src/routes/_studio/results.tsx
-msgid "Coupe transversale"
-msgstr "Cross-section"
+#~ msgid "Coupe transversale"
+#~ msgstr "Cross-section"
 
 #: src/i18n/directorCatalog.ts
 msgid "Courbe de capacité rotules plastiques Vb(δ)"
@@ -2692,6 +2781,10 @@ msgstr "Detect levels (Z elevations)"
 #: src/components/ReplayStudio.tsx
 msgid "Déterminisme vérifié"
 msgstr "Determinism verified"
+
+#: src/entitlements/FeatureGate.tsx
+msgid "Déverrouiller"
+msgstr "Unlock"
 
 #: src/entitlements/EntitlementDrawer.tsx
 msgid "Déverrouiller ce livrable"
@@ -3505,9 +3598,17 @@ msgstr "Filtrer les charges"
 msgid "Filtrer nœuds…"
 msgstr "Filtrer nœuds…"
 
+#: src/routes/_studio/loads.tsx
+msgid "Filtrer par cas de charge"
+msgstr "Filter by load case"
+
 #: src/components/ModelDataTable.tsx
-msgid "Filtrer profilé, ID…"
-msgstr "Filtrer profilé, ID…"
+#~ msgid "Filtrer profilé, ID…"
+#~ msgstr "Filtrer profilé, ID…"
+
+#: src/components/ModelDataTable.tsx
+msgid "Filtrer profilé…"
+msgstr "Filter section…"
 
 #: src/entitlements/copy.tsx
 #~ msgid "Firm logo, title block and engineer stamp pre-filled on every calculation note"
@@ -3892,8 +3993,14 @@ msgstr "Group “{0}” created on {1} beam(s)"
 
 #. placeholder {0}: g.name
 #: src/components/StudioM12Panels.tsx
-msgid "Groupe « {0} » mis à jour"
-msgstr "Group “{0}” updated"
+#~ msgid "Groupe « {0} » mis à jour"
+#~ msgstr "Group “{0}” updated"
+
+#. placeholder {0}: g.name
+#. placeholder {1}: batchIds.length
+#: src/components/StudioM12Panels.tsx
+msgid "Groupe « {0} » mis à jour ({1} barre(s))"
+msgstr "Group “{0}” updated ({1} member(s))"
 
 #: src/components/StudioM12Panels.tsx
 msgid "Groupes de barres"
@@ -4191,6 +4298,10 @@ msgstr "Itérations Newton-Raphson Kg et frontière de Pareto masse / taux EC3."
 #: src/components/FeedbackModal.tsx
 msgid "Joindre le modèle de calcul actuel"
 msgstr "Attach the current calculation model"
+
+#: src/components/M21StudioPanels.tsx
+msgid "jonction-non-découpée"
+msgstr "unsplit-junction"
 
 #: src/routes/_studio/report.tsx
 msgid "Journal de revue signé Ed25519 (Alt+M)"
@@ -4651,6 +4762,10 @@ msgstr "Weld length"
 msgid "Longueur L (m)"
 msgstr "Length L (m)"
 
+#: src/components/M21StudioPanels.tsx
+msgid "longueur-nulle"
+msgstr "zero-length"
+
 #: src/routes/_studio/geometry.tsx
 msgid "Longueurs de flambement"
 msgstr "Buckling lengths"
@@ -4836,7 +4951,7 @@ msgstr "Legal notice (LCEN)"
 
 #: src/routes/_studio.tsx
 msgid "Menu outils et aide"
-msgstr ""
+msgstr "Tools and help menu"
 
 #: src/components/note/NoteChapters.tsx
 msgid "Métier de départ (ordre et chapitres issus du moteur)"
@@ -5088,6 +5203,10 @@ msgstr "Node"
 msgid "Nœud sélectionné"
 msgstr "Selected node"
 
+#: src/components/M21StudioPanels.tsx
+msgid "nœud-isolé"
+msgstr "unconnected-node"
+
 #: src/components/trace/WhyDrawer.tsx
 #: src/export/pdfBetChapters.ts
 msgid "nœuds"
@@ -5100,6 +5219,10 @@ msgstr "Nodes"
 #: src/routes/_studio/report.tsx
 msgid "Nœuds / Poutres / Appuis / Charges"
 msgstr "Nodes / Beams / Supports / Loads"
+
+#: src/components/M21StudioPanels.tsx
+msgid "nœuds-doublons"
+msgstr "duplicate-nodes"
 
 #: src/components/StudioM12Panels.tsx
 msgid "Nom"
@@ -5444,7 +5567,7 @@ msgstr "RDM 7 CAD tools, springs & EN 1990 envelopes"
 
 #: src/routes/_studio.tsx
 msgid "Outils de l'atelier"
-msgstr ""
+msgstr "Studio tools"
 
 #: src/components/CadToolbar.tsx
 #~ msgid "Outils secondaires"
@@ -5650,7 +5773,7 @@ msgstr "Share the encrypted snapshot"
 msgid "Partager les statistiques d'usage anonymes (sans cookie)"
 msgstr "Share anonymous usage statistics (no cookie)"
 
-#: src/components/CadToolbar.tsx
+#: src/components/M21StudioPanels.tsx
 msgid "Pas"
 msgstr "Pas"
 
@@ -6080,6 +6203,10 @@ msgstr "Primary section"
 msgid "Profilé secondaire"
 msgstr "Secondary section"
 
+#: src/components/M21StudioPanels.tsx
+msgid "profilé-inconnu"
+msgstr "unknown-section"
+
 #: src/routes/_marketing/index.tsx
 msgid "Profilés"
 msgstr "Sections"
@@ -6301,9 +6428,17 @@ msgstr "Author"
 msgid "Rédacteur / Vérificateur"
 msgstr "Author / Checker"
 
+#: src/routes/_studio/results.tsx
+msgid "Redimensionner le panneau d'efforts internes"
+msgstr "Resize internal forces panel"
+
 #: src/components/OptimizerModal.tsx
 msgid "Réduire la portée ou ajouter un appui"
 msgstr "Shorten the span or add a support"
+
+#: src/components/M21StudioPanels.tsx
+msgid "réf-orpheline"
+msgstr "dangling-reference"
 
 #: src/components/note/BetNoteStudio.tsx
 msgid "Référence"
@@ -6387,6 +6522,10 @@ msgstr "Replace the working model"
 #: src/components/ParametricFrameModal.tsx
 msgid "Remplacer le projet"
 msgstr "Replace project"
+
+#: src/components/StudioM12Panels.tsx
+msgid "Remplacer les membres par la sélection courante"
+msgstr "Replace members with current selection"
 
 #: src/viewport3d/LayerToolbar.tsx
 msgid "Rendu filaire"
@@ -6617,6 +6756,10 @@ msgstr "Subscribe with Stripe"
 msgid "sans engagement — marque blanche sur résultats & exports"
 msgstr "sans engagement — marque blanche sur résultats & exports"
 
+#: src/components/M21StudioPanels.tsx
+msgid "sans-appui"
+msgstr "no-supports"
+
 #: src/entitlements/copy.tsx
 #~ msgid "Save about 3 hours per calculation note — generate audit-ready deliverables in one click"
 #~ msgstr "Save about 3 hours per calculation note — generate audit-ready deliverables in one click"
@@ -6727,6 +6870,10 @@ msgstr "Select"
 msgid "Sélectionner la famille {key}"
 msgstr "Select the {key} family"
 
+#: src/components/StudioM12Panels.tsx
+msgid "Sélectionner les barres de ce groupe en 3D"
+msgstr "Select this group's members in 3D"
+
 #: src/routes/_studio/geometry.tsx
 msgid "Sélectionner un matériau"
 msgstr "Select a material"
@@ -6770,6 +6917,22 @@ msgstr "Select a member and run the calculation"
 #: src/routes/_studio/geometry.tsx
 msgid "Sélectionnez une poutre pour éditer ses caractéristiques."
 msgstr "Select a member to edit its properties."
+
+#: src/routes/_studio/results.tsx
+msgid "Semelle inf."
+msgstr "Bottom flange"
+
+#: src/routes/_studio/results.tsx
+msgid "Semelle inf. (Ed)"
+msgstr "Bottom flange (Ed)"
+
+#: src/routes/_studio/results.tsx
+msgid "Semelle sup."
+msgstr "Top flange"
+
+#: src/routes/_studio/results.tsx
+msgid "Semelle sup. (Ed)"
+msgstr "Top flange (Ed)"
 
 #: src/routes/_studio/results.tsx
 msgid "Semelles"
@@ -7211,6 +7374,11 @@ msgstr "Foundation table"
 msgid "Tableau fondations — Descente de charges (Alt+B)"
 msgstr "Foundation table — Load takedown (Alt+B)"
 
+#: src/routes/_studio/geometry.tsx
+#: src/routes/_studio/loads.tsx
+msgid "Tables"
+msgstr "Tables"
+
 #: src/releases/userChangelog.ts
 msgid "Tables métrologiques"
 msgstr "Tables métrologiques"
@@ -7555,8 +7723,8 @@ msgid "Unités SI strictes (m)"
 msgstr "Strict SI units (m)"
 
 #: src/entitlements/FeatureGate.tsx
-msgid "Unlock the deliverable"
-msgstr "Unlock the deliverable"
+#~ msgid "Unlock the deliverable"
+#~ msgstr "Unlock the deliverable"
 
 #: src/entitlements/FeatureGate.tsx
 msgid "Unlock this deliverable"
@@ -7595,7 +7763,7 @@ msgstr "Value"
 msgid "Valeur / eta"
 msgstr "Value / eta"
 
-#: src/components/CadToolbar.tsx
+#: src/components/M21StudioPanels.tsx
 msgid "Valeur unitaire"
 msgstr "Unit value"
 
@@ -7777,6 +7945,10 @@ msgstr "To"
 #: src/components/ValidationModal.tsx
 msgid "Version"
 msgstr "Version"
+
+#: src/components/StudioM12Panels.tsx
+msgid "vide"
+msgstr "empty"
 
 #: src/routes/_studio/loads.tsx
 msgid "Vidées"

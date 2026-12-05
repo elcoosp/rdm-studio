@@ -272,6 +272,8 @@ export function SpectralLogoCube({
   activeViewRef.current = activeView;
   const onOrbitDeltaRef = useRef(onOrbitDelta);
   onOrbitDeltaRef.current = onOrbitDelta;
+  const syncQuatLatestRef = useRef(syncQuaternionRef);
+  syncQuatLatestRef.current = syncQuaternionRef;
   const viewcubeSpinRef = useRef<((dx: number, dy: number, active: boolean) => void) | null>(null);
   const px = size ?? (mode === "viewcube" ? 74 : 96);
 
@@ -305,7 +307,12 @@ export function SpectralLogoCube({
       host.appendChild(renderer.domElement);
 
       const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
-      cam.position.set(7, 6, 7.5);
+      if (mode === "viewcube") {
+        cam.position.set(0, 0, 12);
+        cam.up.set(0, 1, 0);
+      } else {
+        cam.position.set(7, 6, 7.5);
+      }
       cam.lookAt(0, 0, 0);
 
       const scene = new THREE.Scene();
@@ -618,8 +625,13 @@ export function SpectralLogoCube({
         if (!reducedMotion) uTime.value += dt;
         const t = uTime.value;
         if (mode === "viewcube") {
-          if (!dragging) userQ.slerp(new THREE.Quaternion(), reducedMotion ? 1 : 0.14);
-          group.quaternion.copy(userQ);
+          const extQ = syncQuatLatestRef.current?.current;
+          if (extQ) {
+            group.quaternion.copy(extQ).invert();
+          } else {
+            if (!dragging) userQ.slerp(new THREE.Quaternion(), reducedMotion ? 1 : 0.14);
+            group.quaternion.copy(userQ);
+          }
           const activeTarget = hoveredPresetLocal ?? activeViewRef.current ?? "iso";
           for (const preset of Object.keys(faceHighlightMeshes) as SpectralCubeViewPreset[]) {
             const mat = faceHighlightMeshes[preset].material as THREE.MeshBasicMaterial;

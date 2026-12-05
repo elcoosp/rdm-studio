@@ -204,6 +204,168 @@ function OfflinePill() {
  * v2.1.2 inline-editable project title: click to edit, `Enter` saves
  * (`setName`), `Escape` cancels, blur commits the draft unchanged.
  */
+function WorkflowStepGlyph({
+  path,
+  active,
+  hovered,
+}: {
+  path: string;
+  active: boolean;
+  hovered: boolean;
+}) {
+  const engaged = active || hovered;
+  switch (path) {
+    case "/geometry":
+      return (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0 overflow-visible">
+          <motion.path
+            d="M3 13V4.5L8 2.5L13 4.5V13"
+            stroke="currentColor"
+            strokeWidth={active ? 1.8 : 1.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animate={hovered ? { pathLength: [0.65, 1] } : { pathLength: 1 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+          />
+          <motion.circle
+            cx="3"
+            cy="4.5"
+            r="1.35"
+            fill="currentColor"
+            animate={{ scale: engaged ? 1.25 : 0.9 }}
+            transition={{ type: "spring", stiffness: 450, damping: 22 }}
+          />
+          <motion.circle
+            cx="8"
+            cy="2.5"
+            r="1.35"
+            fill="currentColor"
+            animate={{ y: hovered ? -0.8 : 0, scale: engaged ? 1.25 : 0.9 }}
+            transition={{ type: "spring", stiffness: 450, damping: 22 }}
+          />
+          <motion.circle
+            cx="13"
+            cy="4.5"
+            r="1.35"
+            fill="currentColor"
+            animate={{ scale: engaged ? 1.25 : 0.9 }}
+            transition={{ type: "spring", stiffness: 450, damping: 22 }}
+          />
+        </svg>
+      );
+    case "/supports":
+      return (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0 overflow-visible">
+          <motion.polygon
+            points="8,3.2 12.2,10.2 3.8,10.2"
+            stroke="currentColor"
+            strokeWidth={active ? 1.8 : 1.5}
+            strokeLinejoin="round"
+            animate={{ y: hovered ? -0.9 : 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 24 }}
+          />
+          <line x1="2.2" y1="12.5" x2="13.8" y2="12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <motion.path
+            d="M4.2 14.5L5.7 12.5M7.3 14.5L8.8 12.5M10.4 14.5L11.9 12.5"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            animate={{ x: hovered ? 1.1 : 0 }}
+            transition={{ type: "spring", stiffness: 360, damping: 24 }}
+          />
+        </svg>
+      );
+    case "/loads":
+      return (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0 overflow-visible">
+          <line x1="2.5" y1="13" x2="13.5" y2="13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <motion.g
+            animate={hovered ? { y: [0, 1.6, 0] } : { y: 0 }}
+            transition={{ duration: 0.55, ease: "easeInOut" }}
+          >
+            <line x1="4.5" y1="2.5" x2="4.5" y2="9.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M3 8.3L4.5 10L6 8.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </motion.g>
+          <motion.g
+            animate={hovered ? { y: [0, 2.1, 0] } : { y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: "easeInOut" }}
+          >
+            <line x1="8" y1="2.5" x2="8" y2="10.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M6.4 8.6L8 10.4L9.6 8.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </motion.g>
+          <motion.g
+            animate={hovered ? { y: [0, 1.6, 0] } : { y: 0 }}
+            transition={{ duration: 0.55, delay: 0.16, ease: "easeInOut" }}
+          >
+            <line x1="11.5" y1="2.5" x2="11.5" y2="9.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M10 8.3L11.5 10L13 8.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </motion.g>
+        </svg>
+      );
+    case "/results":
+      return (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0 overflow-visible">
+          <line x1="2.2" y1="5.2" x2="13.8" y2="5.2" stroke="currentColor" strokeWidth="1.25" strokeDasharray="1.8 1.8" opacity="0.65" />
+          <motion.path
+            d="M2.2 5.2C4.6 12.6 11.4 12.6 13.8 5.2"
+            stroke="currentColor"
+            strokeWidth={active ? 1.8 : 1.5}
+            strokeLinecap="round"
+            animate={hovered ? { pathLength: [0.35, 1] } : { pathLength: 1 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          />
+          <motion.circle
+            cx="8"
+            cy="10.7"
+            r="1.45"
+            fill="currentColor"
+            animate={{ scale: engaged ? [1, 1.35, 1.15] : 0.9 }}
+            transition={{ duration: 0.45 }}
+          />
+        </svg>
+      );
+    default:
+      return (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className="shrink-0 overflow-visible">
+          <rect x="3" y="2.2" width="10" height="11.6" rx="1.6" stroke="currentColor" strokeWidth={active ? 1.75 : 1.5} />
+          <motion.line
+            x1="5.3"
+            y1="5.5"
+            x2="10.7"
+            y2="5.5"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            animate={{ scaleX: hovered ? [0.6, 1] : 1 }}
+            style={{ originX: "5.3px" }}
+            transition={{ duration: 0.35 }}
+          />
+          <motion.line
+            x1="5.3"
+            y1="8.1"
+            x2="9.6"
+            y2="8.1"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            animate={{ scaleX: hovered ? [0.5, 1] : 1 }}
+            style={{ originX: "5.3px" }}
+            transition={{ duration: 0.35, delay: 0.06 }}
+          />
+          <motion.path
+            d="M6.2 10.8L7.6 12L10.4 9.6"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            animate={hovered ? { pathLength: [0, 1] } : { pathLength: 1 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+          />
+        </svg>
+      );
+  }
+}
+
 function HeaderActionsDropdown({
   betFaultSeen,
   onOpenWhatsNew,
@@ -508,6 +670,7 @@ function StudioLayout() {
   };
   const project = useProjectStore((s) => s.project);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [hoveredStep, setHoveredStep] = useState<string | null>(null);
   const nodeCount = project.structure.nodes.length;
   const beamCount = project.structure.beams.length;
   const isMobile = useMediaQuery("(max-width: 767px)");
@@ -662,14 +825,15 @@ function StudioLayout() {
             </span>
           </div>
         </div>
-        {/* Center zone: tactile segmented workflow pill rail (shared labels with mobile bottom nav, no numeric prefixes). */}
+        {/* Center zone: refined Swiss Metrology workflow rail with kinetic hover SVGs & floating cobalt hairline. */}
         <nav
           id="rdm-steps"
-          className="mx-auto hidden min-w-0 shrink items-center gap-0.5 rounded-lg border border-hairline bg-canvas/90 p-0.5 shadow-2xs md:flex"
+          className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-1 lg:gap-2 xl:gap-3 md:flex"
           aria-label="workflow"
         >
           {steps.map((step) => {
             const active = pathname === step.path;
+            const hovered = hoveredStep === step.path;
             const shortLabel = translateStepShort(step.mobileLabel);
             const fullLabel = translateStepFull(step.label);
             return (
@@ -679,29 +843,38 @@ function StudioLayout() {
                 aria-current={active ? "page" : undefined}
                 title={fullLabel}
                 aria-label={`Étape ${step.stepOrder} : ${shortLabel}`}
-                className={`relative flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] transition-colors lg:px-3 ${
+                onMouseEnter={() => setHoveredStep(step.path)}
+                onMouseLeave={() => setHoveredStep((cur) => (cur === step.path ? null : cur))}
+                className={`group relative flex shrink-0 items-center gap-2 px-2.5 text-[13px] tracking-[-0.01em] transition-colors lg:px-3 ${
                   active
                     ? "font-semibold text-accent"
                     : "font-medium text-ink-secondary hover:text-ink-primary"
                 }`}
               >
+                {hovered && !active ? (
+                  <motion.span
+                    layoutId="stepper-hover"
+                    transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                    className="pointer-events-none absolute inset-x-0.5 inset-y-2 rounded-md bg-panel-subtle/80"
+                  />
+                ) : null}
+                <span
+                  className={`relative z-10 hidden shrink-0 transition-colors lg:inline-flex ${
+                    active
+                      ? "text-accent"
+                      : "text-ink-muted group-hover:text-accent"
+                  }`}
+                >
+                  <WorkflowStepGlyph path={step.path} active={active} hovered={hovered} />
+                </span>
+                <span className="relative z-10 whitespace-nowrap">{shortLabel}</span>
                 {active ? (
                   <motion.span
                     layoutId="stepper-pill"
-                    transition={{ type: "spring", stiffness: 540, damping: 40 }}
-                    className="absolute inset-0 rounded-md bg-panel shadow-xs ring-1 ring-hairline"
+                    transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                    className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-full bg-accent"
                   />
                 ) : null}
-                {step.icon !== undefined ? (
-                  <span
-                    className={`relative z-10 hidden shrink-0 lg:inline-flex ${
-                      active ? "text-accent" : "text-ink-muted"
-                    }`}
-                  >
-                    <step.icon size={15} />
-                  </span>
-                ) : null}
-                <span className="relative z-10 whitespace-nowrap">{shortLabel}</span>
               </Link>
             );
           })}

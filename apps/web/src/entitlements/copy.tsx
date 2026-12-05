@@ -79,3 +79,29 @@ case "enterprise_api":
 return t`Enterprise API`;
 }
 }
+
+
+export function featureClause(id: FeatureId): string {
+  switch (id) {
+    case "note_signable_export":
+      return t`PDF A4 vectoriel + Word .docx + sceau SHA-256`;
+    case "custom_firm_branding":
+      return t`Logo cabinet + cartouche + visa ingénieur`;
+    case "bim_interop_pro":
+      return t`Export structurel IFC4 + SAF`;
+    case "connections_ec3":
+      return t`EN 1993-1-8 (platines, attaches, pieds de poteaux, goussets)`;
+    case "second_order_p_delta":
+      return t`EN 1993-1-1 non-linéaire P-Δ + Pushover`;
+    case "dynamics_seismic_ec8":
+      return t`EN 1998 (modal CQC/SRSS + temporel Newmark)`;
+    case "fire_design_ec3":
+      return t`EN 1993-1-2 (résistance au feu R30–R120)`;
+    case "geotech_foundations_ec7":
+      return t`EN 1997-1 / EC2 (portance, glissement, tassement)`;
+    case "section_optimizer":
+      return t`Optimisation multi-critères des profilés`;
+    case "shared_firm_libraries":
+      return t`Packs matériaux/profilés/ancrages verrouillés + visa`;
+  }
+}

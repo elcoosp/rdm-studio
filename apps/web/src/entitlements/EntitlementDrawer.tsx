@@ -16,7 +16,7 @@ type FeatureId,
 type PlanTierId,
 } from "./feature";
 import { TEAM_SEATS_INCLUDED, TEAM_SEAT_PRICE_EUR, catalogEntry } from "./catalog";
-import { featureDeliverable, featureRoi, metricLabel, planLabel } from "./copy";
+import { featureClause, featureDeliverable, featureRoi, metricLabel, planLabel } from "./copy";
 import { DeliverablePreviewSvg } from "./DeliverablePreviewSvg";
 import { useUpgradeDrawer } from "./upgradeDrawerStore";
 import { licenseGraceState, useLicenseStore } from "@/state/licenseStore";
@@ -109,7 +109,7 @@ return (
 open={open}
 onOpenChange={(next) => (next ? undefined : close())}
 title={t`Déverrouiller ce livrable`}
-subtitle={entry?.clause ?? featureDeliverable(feature)}
+subtitle={featureClause(feature)}
 size="lg"
 testId={TEST_IDS.entitlementDrawer}
 >
@@ -125,9 +125,9 @@ className="flex flex-col gap-3.5 rounded-lg border border-hairline bg-panel p-3.
 <StatusBadge tone="accent" mono>
 {planLabel(targetPlan)}
 </StatusBadge>
-{entry?.clause ? (
+{true ? (
 <span className="font-data rounded-sm border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[10.5px] text-ink-secondary">
-{entry.clause}
+{featureClause(feature)}
 </span>
 ) : null}
 </div>

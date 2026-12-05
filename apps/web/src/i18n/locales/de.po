@@ -3053,8 +3053,28 @@ msgid "EN 1991-2 LM1"
 msgstr "EN 1991-2 LM1"
 
 #: src/entitlements/copy.tsx
+msgid "EN 1993-1-1 non-linéaire P-Δ + Pushover"
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "EN 1993-1-2 (résistance au feu R30–R120)"
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "EN 1993-1-8 (platines, attaches, pieds de poteaux, goussets)"
+msgstr ""
+
+#: src/entitlements/copy.tsx
 #~ msgid "EN 1993-1-8 bolted joints, end-plates, base-plates and gussets/splices"
 #~ msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "EN 1997-1 / EC2 (portance, glissement, tassement)"
+msgstr ""
+
+#: src/entitlements/copy.tsx
+msgid "EN 1998 (modal CQC/SRSS + temporel Newmark)"
+msgstr ""
 
 #: src/components/note/NoteChapters.tsx
 msgid "en tête"
@@ -3300,6 +3320,10 @@ msgstr "Export IFC4 structurel"
 #: src/releases/userChangelog.ts
 msgid "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
 msgstr "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
+
+#: src/entitlements/copy.tsx
+msgid "Export structurel IFC4 + SAF"
+msgstr ""
 
 #: src/entitlements/copy.tsx
 msgid "Export structurel IFC4 + SAF prêt pour la coordination BIM"
@@ -4562,6 +4586,10 @@ msgstr "Log verified"
 msgid "Logo BET, synthèse page 1 & réactions ELS"
 msgstr "Bürologo, Seite-1-Übersicht & GZG-Reaktionen"
 
+#: src/entitlements/copy.tsx
+msgid "Logo cabinet + cartouche + visa ingénieur"
+msgstr ""
+
 #: src/components/LicenseModal.tsx
 #~ msgid "Logo du bureau d'études"
 #~ msgstr ""
@@ -5300,6 +5328,10 @@ msgstr ""
 msgid "Optimisation groupée"
 msgstr "Optimisation groupée"
 
+#: src/entitlements/copy.tsx
+msgid "Optimisation multi-critères des profilés"
+msgstr ""
+
 #: src/routes/_marketing/index.tsx
 msgid "optimiseur 1-clic"
 msgstr "optimiseur 1-clic"
@@ -5483,6 +5515,10 @@ msgstr ""
 msgid "Packs matériaux / profilés / ancrages verrouillés"
 msgstr ""
 
+#: src/entitlements/copy.tsx
+msgid "Packs matériaux/profilés/ancrages verrouillés + visa"
+msgstr ""
+
 #: src/i18n/directorCatalog.ts
 msgid "Page de garde bureau d'études + badge solveur"
 msgstr ""
@@ -5596,6 +5632,10 @@ msgstr "Passes"
 #: src/components/ReplayStudio.tsx
 msgid "Pause"
 msgstr "Pause"
+
+#: src/entitlements/copy.tsx
+msgid "PDF A4 vectoriel + Word .docx + sceau SHA-256"
+msgstr ""
 
 #: src/routes/_marketing/index.tsx
 msgid "PDF A4 vectoriel Takumi (polices embarquées), .docx structuré, BIM IFC4 / SAF / OpenSees / glTF et maquette 3D HTML autonome — la note de calcul sort prête à signer."

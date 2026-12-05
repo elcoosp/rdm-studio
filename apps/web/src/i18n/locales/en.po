@@ -3041,8 +3041,28 @@ msgid "EN 1991-2 LM1"
 msgstr "EN 1991-2 LM1"
 
 #: src/entitlements/copy.tsx
+msgid "EN 1993-1-1 non-linéaire P-Δ + Pushover"
+msgstr "EN 1993-1-1 geometric nonlinear P-Δ + pushover"
+
+#: src/entitlements/copy.tsx
+msgid "EN 1993-1-2 (résistance au feu R30–R120)"
+msgstr "EN 1993-1-2 (fire resistance R30–R120)"
+
+#: src/entitlements/copy.tsx
+msgid "EN 1993-1-8 (platines, attaches, pieds de poteaux, goussets)"
+msgstr "EN 1993-1-8 (end-plates, fin-plates, base-plates, gussets)"
+
+#: src/entitlements/copy.tsx
 #~ msgid "EN 1993-1-8 bolted joints, end-plates, base-plates and gussets/splices"
 #~ msgstr "EN 1993-1-8 bolted joints, end-plates, base-plates and gussets/splices"
+
+#: src/entitlements/copy.tsx
+msgid "EN 1997-1 / EC2 (portance, glissement, tassement)"
+msgstr "EN 1997-1 / EC2 (bearing, sliding, settlement)"
+
+#: src/entitlements/copy.tsx
+msgid "EN 1998 (modal CQC/SRSS + temporel Newmark)"
+msgstr "EN 1998 (modal CQC/SRSS + Newmark time-history)"
 
 #: src/components/note/NoteChapters.tsx
 msgid "en tête"
@@ -3288,6 +3308,10 @@ msgstr "Structural IFC4 export"
 #: src/releases/userChangelog.ts
 msgid "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
 msgstr "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
+
+#: src/entitlements/copy.tsx
+msgid "Export structurel IFC4 + SAF"
+msgstr "IFC4 + SAF structural export"
 
 #: src/entitlements/copy.tsx
 msgid "Export structurel IFC4 + SAF prêt pour la coordination BIM"
@@ -4550,6 +4574,10 @@ msgstr "Log verified"
 msgid "Logo BET, synthèse page 1 & réactions ELS"
 msgstr "Firm logo, page-1 summary & SLS reactions"
 
+#: src/entitlements/copy.tsx
+msgid "Logo cabinet + cartouche + visa ingénieur"
+msgstr "Firm logo + title block + engineer stamp"
+
 #: src/components/LicenseModal.tsx
 #~ msgid "Logo du bureau d'études"
 #~ msgstr "Engineering firm logo"
@@ -5284,6 +5312,10 @@ msgstr "Automated multi-objective section optimization (mass / utilization Paret
 msgid "Optimisation groupée"
 msgstr "Grouped optimization"
 
+#: src/entitlements/copy.tsx
+msgid "Optimisation multi-critères des profilés"
+msgstr "Multi-criteria automated section optimization"
+
 #: src/routes/_marketing/index.tsx
 msgid "optimiseur 1-clic"
 msgstr "1-click optimizer"
@@ -5467,6 +5499,10 @@ msgstr "Diagnostic bundle downloaded (.rdm-bug.json)"
 msgid "Packs matériaux / profilés / ancrages verrouillés"
 msgstr "Locked material / section / anchor packs"
 
+#: src/entitlements/copy.tsx
+msgid "Packs matériaux/profilés/ancrages verrouillés + visa"
+msgstr "Locked company material/section/anchor packs + sign-off"
+
 #: src/i18n/directorCatalog.ts
 msgid "Page de garde bureau d'études + badge solveur"
 msgstr "Branded report cover + solver badge"
@@ -5580,6 +5616,10 @@ msgstr "Passes"
 #: src/components/ReplayStudio.tsx
 msgid "Pause"
 msgstr "Pause"
+
+#: src/entitlements/copy.tsx
+msgid "PDF A4 vectoriel + Word .docx + sceau SHA-256"
+msgstr "Vector PDF A4 + Word .docx + SHA-256 stamp"
 
 #: src/routes/_marketing/index.tsx
 msgid "PDF A4 vectoriel Takumi (polices embarquées), .docx structuré, BIM IFC4 / SAF / OpenSees / glTF et maquette 3D HTML autonome — la note de calcul sort prête à signer."

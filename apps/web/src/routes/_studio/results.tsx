@@ -1073,7 +1073,7 @@ function ResultsPage() {
         compactLayout={[1]}
         onLayoutChange={handleLayoutChange}
       >
-        <MetrologyPane id="diagram" title="Diagrammes" focus={1 / 3} minWidth={300}>
+        <MetrologyPane id="diagram" title="Diagrammes" focus={2 / 3} minWidth={320}>
           <section className="relative h-full min-w-0 overflow-hidden bg-panel">
             <div ref={slotRef} className="h-full w-full" data-testid="results-stage-slot" />
             <StageContent
@@ -1100,9 +1100,8 @@ function ResultsPage() {
             id="ec3"
             title="Diagnostic EC3"
             focus={1 / 3}
-            minWidth={320}
+            minWidth={300}
             maxWidth="55%"
-            opensTo={[2 / 3]}
             data-testid="ec3-rail"
             className="flex h-full min-w-0 flex-col overflow-hidden bg-panel"
           >
@@ -1889,19 +1888,26 @@ function DockedInspector({
     return () => observer.disconnect();
   }, [syncCursor]);
 
+  const maxDockHeight = () =>
+    typeof window !== "undefined"
+      ? Math.max(220, Math.min(380, Math.round(window.innerHeight * 0.42)))
+      : 360;
+
   const [dockHeight, setDockHeight] = useState<number>(() => {
     try {
       const saved = Number(window.localStorage.getItem("rdm-dock-height"));
-      return Number.isFinite(saved) && saved >= 200 && saved <= 560 ? saved : 240;
+      const cap = maxDockHeight();
+      return Number.isFinite(saved) && saved >= 200 && saved <= cap ? saved : 220;
     } catch {
-      return 240;
+      return 220;
     }
   });
   const [dockDragging, setDockDragging] = useState(false);
 
   const commitDockHeight = useCallback((raw: number) => {
-    const snaps = [220, 320, 440];
-    const clamped = Math.min(540, Math.max(200, Math.round(raw)));
+    const cap = maxDockHeight();
+    const snaps = [220, 300, 360].filter((s) => s <= cap);
+    const clamped = Math.min(cap, Math.max(200, Math.round(raw)));
     const nearest = snaps.find((s) => Math.abs(s - clamped) <= 18) ?? clamped;
     setDockHeight(nearest);
     try {
@@ -1918,7 +1924,7 @@ function DockedInspector({
       const startH = dockHeight;
       setDockDragging(true);
       const onMove = (ev: PointerEvent) => {
-        const next = Math.min(540, Math.max(200, Math.round(startH + (startY - ev.clientY))));
+        const next = Math.min(maxDockHeight(), Math.max(200, Math.round(startH + (startY - ev.clientY))));
         setDockHeight(next);
       };
       const onUp = (ev: PointerEvent) => {

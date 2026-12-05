@@ -536,23 +536,31 @@ export function PersistentStage(): ReactElement {
               }
             }
           }
-          const effectiveWidth = Math.max(80, effectiveRight - r.left);
-          const key = `${formatFixed(r.left, 1)}|${formatFixed(r.top, 1)}|${formatFixed(effectiveWidth, 1)}|${formatFixed(r.height, 1)}`;
-          if (lastKey !== key) {
-            el.style.visibility = "visible";
-            el.style.pointerEvents = "auto";
-            el.style.left = `${r.left + 1}px`;
-            el.style.top = `${r.top + 1}px`;
-            el.style.width = `${effectiveWidth - 2}px`;
-            el.style.height = `${r.height - 2}px`;
-            lastKey = key;
-            // v2.0.2: refresh the cached snapshot once the pane settles.
-            window.setTimeout(() => {
-              const png = useStageStore.getState().capture?.() ?? null;
-              if (png !== null) {
-                useStageStore.getState().setLastSnapshot(png);
-              }
-            }, 350);
+          const effectiveWidth = Math.max(0, effectiveRight - r.left);
+          if (effectiveWidth < 120 || r.height < 120) {
+            if (lastKey !== "collapsed") {
+              el.style.visibility = "hidden";
+              el.style.pointerEvents = "none";
+              lastKey = "collapsed";
+            }
+          } else {
+            const key = `${formatFixed(r.left, 1)}|${formatFixed(r.top, 1)}|${formatFixed(effectiveWidth, 1)}|${formatFixed(r.height, 1)}`;
+            if (lastKey !== key) {
+              el.style.visibility = "visible";
+              el.style.pointerEvents = "auto";
+              el.style.left = `${r.left + 1}px`;
+              el.style.top = `${r.top + 1}px`;
+              el.style.width = `${effectiveWidth - 2}px`;
+              el.style.height = `${r.height - 2}px`;
+              lastKey = key;
+              // v2.0.2: refresh the cached snapshot once the pane settles.
+              window.setTimeout(() => {
+                const png = useStageStore.getState().capture?.() ?? null;
+                if (png !== null) {
+                  useStageStore.getState().setLastSnapshot(png);
+                }
+              }, 350);
+            }
           }
         }
       }

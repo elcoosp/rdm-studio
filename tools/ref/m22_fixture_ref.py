@@ -427,7 +427,7 @@ def fixture_annex_ab():
     czy_yz = max(0.6 * math.sqrt(wz / wy) * p["wel_z"] / p["wpl_z"],
                  1.0 + (wz - 1.0) * ((2.0 - 14.0 * cmz ** 2 * lam_max ** 2 / wz ** 5) * n_pl_ratio - c_lt))
     czy_zy = max(0.6 * math.sqrt(wy / wz) * p["wel_y"] / p["wpl_y"],
-                 1.0 + (wy - 1.0) * ((2.0 - 14.0 * cmy ** 2 * lam_max ** 2 / wy ** 5) * n_pl_ratio - c_lt))
+                 1.0 + (wy - 1.0) * ((2.0 - 14.0 * cmy ** 2 * lam_max ** 2 / wy ** 5) * n_pl_ratio - d_lt))
     czz = max(p["wel_z"] / p["wpl_z"],
               1.0 + (wz - 1.0) * ((2.0 - 1.6 / wz * cmz ** 2 * lam_max
                                    - 1.6 / wz * cmz ** 2 * lam_max ** 2 - e_lt) * n_pl_ratio))

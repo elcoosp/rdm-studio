@@ -521,13 +521,18 @@ export function PersistentStage(): ReactElement {
         } else {
           const r = slot.getBoundingClientRect();
           let effectiveRight = r.right;
-          const sashFrame = slot.closest("[data-sashay-frame]");
+          const sashFrame = slot.closest<HTMLElement>("[data-sashay-frame]");
           if (sashFrame !== null) {
+            const isDragging = sashFrame.hasAttribute("data-dragging");
+            const dragMark = isDragging
+              ? sashFrame.querySelector<HTMLElement>("[data-sashay-mark][data-primary]")
+              : null;
             const sepEdge = sashFrame.querySelector<HTMLElement>('[data-sashay-edge][role="separator"]');
-            if (sepEdge !== null) {
-              const edgeLeft = sepEdge.getBoundingClientRect().left;
-              if (edgeLeft > r.left + 80) {
-                effectiveRight = Math.min(effectiveRight, edgeLeft);
+            const boundEl = dragMark ?? sepEdge;
+            if (boundEl !== null) {
+              const boundLeft = boundEl.getBoundingClientRect().left;
+              if (boundLeft > r.left + 80) {
+                effectiveRight = Math.min(effectiveRight, boundLeft);
               }
             }
           }

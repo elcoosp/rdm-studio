@@ -13,6 +13,20 @@ export interface ReleaseMeta {
 
 export const RELEASE_META: readonly ReleaseMeta[] = [
   {
+    version: "v3.4.0",
+    date: "2026-12-05",
+    sha: "cb91f57",
+    githubReleaseUrl: "https://github.com",
+    illustrationPath: null,
+  },
+  {
+    version: "v3.3.0",
+    date: "2026-12-04",
+    sha: "9f8341c",
+    githubReleaseUrl: "https://github.com",
+    illustrationPath: null,
+  },
+  {
     version: "v3.0.0",
     date: "2026-12-01",
     sha: "b0e562b",

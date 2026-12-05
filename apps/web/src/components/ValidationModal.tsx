@@ -2,7 +2,8 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
-import { Search } from "lucide-react";
+import { BadgeCheck, Search } from "lucide-react";
+import { APP_VERSION } from "@/releases/userChangelog";
 import { feaClient, type BenchResultDto } from "@/wasmBridge/workerClient";
 import { useProjectStore } from "@/state/projectStore";
 import { SegmentedControl } from "@rdm-studio/ui/interior";
@@ -307,16 +308,7 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
       onOpenChange={(next) => (next ? undefined : onClose())}
       title={t`Certificat de Validation Analytique`}
       subtitle={t`Suite de 49 benchmarks analytiques — RDM, Eurocode 3 & RDM6/RDM7`}
-      icon={
-        <img
-          src="/illustrations/tour-settings-benchmarks.png"
-          alt=""
-          width={96}
-          height={54}
-          className="shrink-0 object-contain"
-          aria-hidden="true"
-        />
-      }
+      icon={<BadgeCheck size={16} strokeWidth={1.75} className="text-pass-text" aria-hidden />}
       size="lg"
       testId="validation-modal"
       headerExtra={
@@ -342,7 +334,7 @@ export function ValidationModal({ onClose }: { onClose: () => void }): React.Rea
             <span className="font-semibold">{t`Modèle`}:</span> {fingerprint}
           </span>
           <span>
-            <span className="font-semibold">{t`Version`}:</span> {BRAND.name} v2.3.0
+            <span className="font-semibold">{t`Version`}:</span> {BRAND.name} v{APP_VERSION}
           </span>
           <span>
             <span className="font-semibold">{t`Date`}:</span>{" "}

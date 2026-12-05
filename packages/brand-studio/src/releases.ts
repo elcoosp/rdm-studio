@@ -8,6 +8,22 @@ export interface ReleaseSpec {
 
 export const RELEASE_CATALOG: readonly ReleaseSpec[] = [
   {
+    version: "v3.4.0",
+    title: "M23 Physics Anti-Slop Gate, Mutation & Fuzz Hardening",
+    subtitle: "AST walker R1–R9 · WASM panic detection · Oracle provenance",
+    tags: ["AST Physics Gate", "Mutation & Fuzz", "Oracle Provenance"],
+    stitchIllustrationPrompt:
+      "Name the screen \"v3.4.0\". Square 1:1 composition, pure isometric architectural engineering illustration centered on a solid #FFFFFF background with generous white margins, zero rendered text, zero labels, zero numbers, zero watermarks, zero logos inside the artwork: a precision brushed-aluminum metrology verification caliper and translucent cobalt prism inspecting a multi-bay steel frame with emerald pass nodes, Swiss metrology daylight studio render with soft contact shadows.",
+  },
+  {
+    version: "v3.3.0",
+    title: "Steel Frame Charpente Pack, Complete Industrial Hall & Fabrication",
+    subtitle: "EN 1993-1-1 · EN 1090-2 EXC1–EXC4 · ISO 12944-5 C1–C5",
+    tags: ["Charpente Family Tree", "Complete Industrial Hall", "EN 1090-2 & Cost"],
+    stitchIllustrationPrompt:
+      "Name the screen \"v3.3.0\". Square 1:1 composition, pure isometric architectural engineering illustration centered on a solid #FFFFFF background with generous white margins, zero rendered text, zero labels, zero numbers, zero watermarks, zero logos inside the artwork: an industrial multi-bay steel portal hall showing color-coded columns, rafters, purlins, and diagonal X-bracing with bolted baseplates and #1D4ED8 cobalt structural highlight accents, Swiss metrology daylight studio render with soft contact shadows.",
+  },
+  {
     version: "v3.0.0",
     title: "Native Desktop Workstation, Woodbury Pushover & Design System v3",
     subtitle: "Tauri v2 macOS/Win/Linux · B-Orthogonal Sparse Eigen · @rdm-studio/ui",

@@ -4,7 +4,7 @@ import { Badge, Button, Input, TooltipProvider } from "@rdm-studio/ui/primitives
 import { formatNumber } from "@rdm-studio/ui";
 import { CornerDownLeft, ListChecks, Stethoscope, Terminal, X } from "lucide-react";
 import type { ReactElement } from "react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { snapCandidates } from "@/modeling/cadTools";
 import { useProjectStore } from "@/state/projectStore";
 import { useViewportStore } from "@/state/viewportStore";
@@ -29,6 +29,33 @@ export function M21StudioPanels(): ReactElement {
     const override = (globalThis as { __rdmProjectJson?: string }).__rdmProjectJson;
     return override && override.length > 0 ? override : JSON.stringify(project);
   };
+
+  useEffect(() => {
+    const hasModel =
+      project.structure.nodes.length > 0 ||
+      Boolean((globalThis as { __rdmProjectJson?: string }).__rdmProjectJson);
+    if (!hasModel) {
+      setDoctor(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void feaClient
+        .modelDoctorFindings(resolveProjectJson())
+        .then((findings) => {
+          if (!cancelled) {
+            setDoctor(findings as DoctorFinding[]);
+          }
+        })
+        .catch(() => {
+          /* worker not ready yet */
+        });
+    }, 150);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [project.structure]);
 
   const runDoctor = async (): Promise<void> => {
     setBusy(true);

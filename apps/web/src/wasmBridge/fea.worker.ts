@@ -878,7 +878,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           result = export_bim(serializeProjectForWasm(args[0]), args[1] as string);
           break;
         case "multi_material_check_json":
-          result = multi_material_check_json(args[0] as string, JSON.stringify(args[1]));
+          result = multi_material_check_json(serializeProjectForWasm(args[0]), JSON.stringify(args[1]));
           break;
         case "migrate_project_json":
           result = migrate_project_json(args[0] as string);
@@ -979,7 +979,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         // edit sends one typed patch (~hundreds of bytes) and receives
         // the small outcome + summary payloads (< 2 KB budget).
         case "handle_open":
-          result = handle_open(args[0] as string);
+          result = handle_open(serializeProjectForWasm(args[0]));
           break;
         case "handle_apply_patch":
           result = handle_apply_patch(args[0] as number, args[1] as string);

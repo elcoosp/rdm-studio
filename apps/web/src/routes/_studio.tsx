@@ -631,14 +631,14 @@ function StudioLayout() {
           verified at 1440×900, 860×900 and 390×844. */}
       <header
         data-tauri-drag-region={isTauriDesktop ? "" : undefined}
-        className={`flex h-12 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel pr-2 sm:gap-3 sm:pr-3 ${isTauriDesktop ? "pl-[78px] sm:pl-[82px]" : "pl-3 sm:pl-4"}`}
+        className={`flex h-12 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel/95 backdrop-blur-xs pr-2 sm:gap-3 sm:pr-3 ${isTauriDesktop ? "pl-[78px] sm:pl-[82px]" : "pl-3 sm:pl-4"}`}
       >
-        {/* Left zone: brand + inline project title + gallery trigger. */}
-        <div className="flex min-w-0 shrink items-center gap-1">
+        {/* Left zone: brand + inline project pill + live model telemetry. */}
+        <div className="flex min-w-0 shrink items-center gap-1.5">
           <Link
             to="/geometry"
             id="rdm-logo"
-            className="flex shrink-0 items-center gap-1.5 text-accent"
+            className="flex shrink-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-accent transition-opacity hover:opacity-90"
           >
             <BrandMark size="sm" wordmarkClassName="hidden xl:inline" />
           </Link>
@@ -649,23 +649,23 @@ function StudioLayout() {
               type="button"
               aria-label="Galerie de projets"
               title="Galerie de projets"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-panel-subtle hover:text-accent"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-transparent text-ink-muted transition-colors hover:border-hairline hover:bg-canvas hover:text-accent"
               onClick={() => setGalleryOpen(true)}
             >
-              <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
+              <ChevronDown size={14} strokeWidth={1.6} aria-hidden />
             </button>
           </Tooltip>
-          <span className="hidden font-data text-ink-muted sm:inline">/</span>
-          <ProjectTitle name={project.name} />
-          <span className="font-data hidden shrink-0 text-[11px] text-ink-muted 2xl:inline">
-            {nodeCount} nœuds · {beamCount} poutres
-          </span>
+          <div className="flex min-w-0 items-center gap-1.5 rounded-md border border-hairline bg-canvas/70 px-1.5 py-0.5">
+            <ProjectTitle name={project.name} />
+            <span className="font-data hidden shrink-0 rounded bg-panel px-1.5 py-0.5 text-[10px] text-ink-muted ring-1 ring-hairline 2xl:inline">
+              {nodeCount}N · {beamCount}B
+            </span>
+          </div>
         </div>
-        {/* Center zone: the unified hairline SEGMENTED workflow rail —
-            crisp white active card + Cobalt text + 2px underline. */}
+        {/* Center zone: tactile segmented workflow pill rail (shared labels with mobile bottom nav, no numeric prefixes). */}
         <nav
           id="rdm-steps"
-          className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-1.5 overflow-hidden lg:gap-2.5 xl:gap-5 md:flex"
+          className="mx-auto hidden min-w-0 shrink items-center gap-0.5 rounded-lg border border-hairline bg-canvas/90 p-0.5 shadow-2xs md:flex"
           aria-label="workflow"
         >
           {steps.map((step) => {
@@ -678,39 +678,36 @@ function StudioLayout() {
                 to={step.path}
                 aria-current={active ? "page" : undefined}
                 title={fullLabel}
-                // v2.3.1: the locked E2E contract matches the stepper by
-                // accessible name «Étape N» (workflow, url-first,
-                // console-hygiene, real-world specs) while the visible text
-                // stays «N. Label» (v211-polish reads the text nodes).
                 aria-label={`Étape ${step.stepOrder} : ${shortLabel}`}
-                className={`relative flex shrink-0 items-center gap-1.5 px-1 text-[13px] transition-colors ${
-                  active ? "font-semibold text-accent" : "text-ink-secondary hover:text-ink-primary"
+                className={`relative flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] transition-colors lg:px-3 ${
+                  active
+                    ? "font-semibold text-accent"
+                    : "font-medium text-ink-secondary hover:text-ink-primary"
                 }`}
               >
-                {step.icon !== undefined ? (
-                  <span className="hidden shrink-0 lg:inline-flex">
-                    <step.icon size={16} />
-                  </span>
-                ) : null}
-                <span className="whitespace-nowrap">
-                  {step.stepOrder}. {shortLabel}
-                </span>
                 {active ? (
                   <motion.span
-                    layoutId="stepper-underline"
-                    transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
+                    layoutId="stepper-pill"
+                    transition={{ type: "spring", stiffness: 540, damping: 40 }}
+                    className="absolute inset-0 rounded-md bg-panel shadow-xs ring-1 ring-hairline"
                   />
                 ) : null}
+                {step.icon !== undefined ? (
+                  <span
+                    className={`relative z-10 hidden shrink-0 lg:inline-flex ${
+                      active ? "text-accent" : "text-ink-muted"
+                    }`}
+                  >
+                    <step.icon size={15} />
+                  </span>
+                ) : null}
+                <span className="relative z-10 whitespace-nowrap">{shortLabel}</span>
               </Link>
             );
           })}
         </nav>
-        {/* Right zone: uniform h-7 action groups separated by vertical
-            hairlines — Undo | Redo, ⌘K, offline/license telemetry (2xl+),
-            Réglages, 49/49 validation, ?, FR | EN. Secondary pills hide
-            below 2xl so the named stepper never overflows. */}
-        <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 bg-panel pl-1.5 md:ml-0">
+        {/* Right zone: uniform h-7 action groups separated by vertical hairlines. */}
+        <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 bg-panel/95 pl-1.5 md:ml-0">
           <OfflinePill />
           <SettingsPopover />
           <HeaderActionsDropdown
@@ -723,7 +720,7 @@ function StudioLayout() {
             <button
               type="button"
               id="rdm-cmdk"
-              className="font-data relative flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[11px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+              className="font-data relative flex h-7 shrink-0 items-center gap-1 rounded-md border border-hairline bg-canvas/75 px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:bg-panel hover:text-ink-primary"
               onClick={() => window.dispatchEvent(new Event("rdm-open-palette"))}
             >
               ⌘K
@@ -736,9 +733,9 @@ function StudioLayout() {
               onClick={() => setValidationOpen(true)}
               aria-label="Validation — 49 benchmarks analytiques"
               title="Validation — 49 benchmarks analytiques"
-              className="flex h-7 shrink-0 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+              className="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-md border border-pass-border/80 bg-pass-bg/60 px-2 text-[11.5px] font-medium text-pass-text transition-colors hover:bg-pass-bg"
             >
-              <BadgeCheck size={14} strokeWidth={1.5} className="text-pass-text" aria-hidden />
+              <BadgeCheck size={14} strokeWidth={1.6} className="text-pass-text" aria-hidden />
               <span className="hidden 2xl:inline font-data">49 / 49</span>
             </button>
             <Tooltip label={<Trans>Signaler un bug, un écart RDM7 ou une idée</Trans>} side="bottom">
@@ -842,11 +839,11 @@ function StudioLayout() {
               <Link
                 key={step.path}
                 to={step.path}
-                aria-label={`Étape ${step.stepOrder} : ${step.mobileLabel}`}
+                aria-label={`Étape ${step.stepOrder} : ${translateStepShort(step.mobileLabel)}`}
                 className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] ${active ? "text-accent" : "text-ink-secondary"}`}
               >
                 {step.icon !== undefined ? <step.icon size={20} /> : null}
-                {step.mobileLabel}
+                {translateStepShort(step.mobileLabel)}
               </Link>
             );
           })}

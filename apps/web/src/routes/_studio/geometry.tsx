@@ -893,7 +893,7 @@ function GeometryPage() {
           </div>
         ) : null}
         <div
-          className="pointer-events-none absolute top-2.5 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-hairline/80 bg-panel/85 px-3 py-1 text-[10.5px] text-ink-secondary shadow-2xs backdrop-blur-xs md:flex"
+          className="pointer-events-none absolute top-11 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-hairline/80 bg-panel/85 px-3 py-1 text-[10.5px] text-ink-secondary shadow-2xs backdrop-blur-xs xl:flex"
           data-testid="viewport-hint"
         >
           <span className="inline-flex items-center gap-1">

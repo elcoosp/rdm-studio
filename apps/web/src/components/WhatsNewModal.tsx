@@ -277,7 +277,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
           data-testid="whats-new-timeline"
           className="flex w-full shrink-0 flex-col border-b border-hairline bg-panel-subtle/70 md:w-[220px] md:border-b-0 md:border-r"
         >
-          <div className="border-b border-hairline p-3">
+          <div className="border-b border-hairline p-2.5 md:p-3">
             <Input
               size="sm"
               mono={false}
@@ -288,7 +288,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
               leadingAdornment={<Search size={13} />}
             />
           </div>
-          <div className="relative min-h-0 flex-1 overflow-y-auto px-2 py-1">
+          <div className="relative flex flex-row gap-1 overflow-x-auto px-2 py-1.5 md:min-h-0 md:flex-1 md:flex-col md:gap-0 md:overflow-x-visible md:overflow-y-auto md:py-1">
             {RELEASE_ORDER.map((version, index) => {
               const isActive = version === active;
               const meta = releaseMetaFor(version);
@@ -298,7 +298,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                   key={version}
                   type="button"
                   data-testid={`whats-new-version-${version}`}
-                  className={`relative flex w-full flex-col items-start gap-0.5 rounded-md px-3 py-2 text-left transition-colors ${
+                  className={`relative flex shrink-0 flex-col items-start gap-0.5 rounded-md px-2.5 py-1.5 text-left transition-colors md:w-full md:shrink md:px-3 md:py-2 ${
                     isActive
                       ? "bg-accent-tint text-accent"
                       : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
@@ -307,11 +307,11 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                 >
                   {index < RELEASE_ORDER.length - 1 ? (
                     <span
-                      className="absolute left-[15px] top-6 h-[calc(100%-8px)] w-px bg-border-subtle"
+                      className="absolute left-[15px] top-6 hidden h-[calc(100%-8px)] w-px bg-border-subtle md:block"
                       aria-hidden
                     />
                   ) : null}
-                  <span className="flex items-center gap-1.5 font-data text-[12px] font-medium">
+                  <span className="flex items-center gap-1.5 font-data text-[12px] font-medium whitespace-nowrap">
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-accent" : "bg-ink-muted"}`}
                       aria-hidden
@@ -324,7 +324,9 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
                     ) : null}
                   </span>
                   {meta !== null ? (
-                    <span className="pl-3 font-data text-[10px] text-ink-muted">{meta.date}</span>
+                    <span className="pl-3 font-data text-[10px] text-ink-muted whitespace-nowrap">
+                      {meta.date}
+                    </span>
                   ) : null}
                 </button>
               );
@@ -335,7 +337,7 @@ export function WhatsNewModal({ onClose }: { onClose: () => void }) {
             target="_blank"
             rel="noreferrer"
             data-testid="whats-new-github"
-            className="flex items-center gap-1.5 border-t border-hairline px-4 py-3 text-[12px] text-ink-secondary hover:text-accent"
+            className="hidden items-center gap-1.5 border-t border-hairline px-4 py-3 text-[12px] text-ink-secondary hover:text-accent md:flex"
           >
             <Trans>Notes GitHub ↗</Trans>
           </a>

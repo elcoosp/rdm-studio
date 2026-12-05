@@ -203,12 +203,12 @@ export function CadToolbar(): ReactElement {
 
   return (
     <div
-      className="flex h-10 items-center justify-between gap-3 border-b border-hairline bg-panel px-3"
+      className="flex h-10 min-w-0 items-center justify-between gap-1.5 overflow-hidden border-b border-hairline bg-panel px-2"
       role="toolbar"
       aria-label={t`Outils CAD`}
     >
       {/* Left: clean ghost CAD tool pills with inline monospaced keycaps (zero redundant tooltips) */}
-      <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden xl:gap-1">
         {PRIMARY.map((tool) => {
           const shortcut = CAD_COMMANDS.find((c) => c.id === tool.id)?.shortcut;
           return (
@@ -217,7 +217,7 @@ export function CadToolbar(): ReactElement {
               type="button"
               onClick={() => runCommand(tool.id)}
               data-testid={tool.id === "surface" ? "cad-surface-tool" : undefined}
-              className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary active:bg-accent-tint active:text-accent"
+              className="group inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary active:bg-accent-tint active:text-accent xl:gap-1.5 xl:px-2"
             >
               <ToolIcon
                 Icon={tool.icon}
@@ -305,7 +305,7 @@ export function CadToolbar(): ReactElement {
           aria-label={t`Raccourcis clavier`}
           className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
         >
-          <span className="hidden sm:inline">
+          <span className="hidden 2xl:inline">
             <Trans>Raccourcis</Trans>
           </span>
           <Kbd className="font-data px-1 py-0 text-[10px]">?</Kbd>

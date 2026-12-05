@@ -20,7 +20,7 @@ import { TEST_IDS } from "@rdm-studio/ui/testIds";
 import { toast } from "sonner";
 import type { SessionEvent } from "@/lib/sessionRecorder";
 import { APP_VERSION } from "@/releases/userChangelog";
-import { getSessionSnapshot, type DiagnosticLogEntry } from "@/lib/sessionRecorder";
+import { getSessionSnapshot, startSessionRecorder, type DiagnosticLogEntry } from "@/lib/sessionRecorder";
 import {
   exportSessionJson,
   recordModelKeyframe,
@@ -91,6 +91,9 @@ export function FeedbackModal({ open, onClose }: Props) {
   const [snapTick, setSnapTick] = useState(0);
   useEffect(() => {
     if (!open) return;
+    if (getSessionSnapshot().events.length === 0) {
+      startSessionRecorder(true);
+    }
     setSnapTick((n) => n + 1);
     const id = setInterval(() => setSnapTick((n) => n + 1), 1000);
     return () => clearInterval(id);

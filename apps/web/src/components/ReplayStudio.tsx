@@ -84,7 +84,7 @@ export function ReplayStudio({
   const { t } = useLingui();
   const frames: RecordedFrame[] = session.frames;
   const [cursor, setCursor] = useState(() => (frames.length > 0 ? 0 : -1));
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(() => floating && frames.length > 1);
   const [speedIndex, setSpeedIndex] = useState(0);
   const [report, setReport] = useState<ReplayAuditReport | null>(null);
   const [verifyError, setVerifyError] = useState<string | null>(null);
@@ -110,9 +110,16 @@ export function ReplayStudio({
 
   useEffect(() => {
     if (!playing) return;
-    const speed = SPEEDS[speedIndex];
-    const interval = PLAY_INTERVAL_BASE_MS / (speed === undefined ? 1 : speed);
-    const timer = setInterval(() => {
+    const speed = SPEEDS[speedIndex] ?? 1;
+    const currentEv = cursor >= 0 ? frames[cursor]?.event.kind : undefined;
+    const isVisual =
+      currentEv === "model_keyframe" ||
+      currentEv === "model_patch" ||
+      currentEv === "camera_pose" ||
+      currentEv === "solve_telemetry";
+    const baseMs = isVisual ? PLAY_INTERVAL_BASE_MS : 60;
+    const interval = Math.max(30, baseMs / speed);
+    const timer = setTimeout(() => {
       setCursor((current) => {
         if (current >= frames.length - 1) {
           setPlaying(false);
@@ -121,8 +128,8 @@ export function ReplayStudio({
         return current + 1;
       });
     }, interval);
-    return () => clearInterval(timer);
-  }, [playing, speedIndex, frames.length]);
+    return () => clearTimeout(timer);
+  }, [playing, speedIndex, cursor, frames]);
 
   useEffect(() => {
     if (!floating) return;

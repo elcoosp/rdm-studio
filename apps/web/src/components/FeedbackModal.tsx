@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import {
@@ -86,6 +87,9 @@ export function FeedbackModal({ open, onClose }: Props) {
     bytes: Uint8Array;
   } | null>(null);
   const [replayDocked, setReplayDocked] = useState(false);
+  const [routeBeforeReplay, setRouteBeforeReplay] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
   const playerHostRef = useRef<HTMLDivElement | null>(null);
 
   const snapshot = useMemo(
@@ -279,7 +283,7 @@ export function FeedbackModal({ open, onClose }: Props) {
         const session = await decodeRdmrec(bytes);
         setLoadedBundle(null);
         setReplaySession({ session, bytes });
-        setReplayDocked(true);
+        enterLiveViewportForReplay();
         toast.success(t`Container .rdmrec décodé (${session.frames.length} frames) — scène 3D active`);
         return;
       }
@@ -304,6 +308,14 @@ export function FeedbackModal({ open, onClose }: Props) {
     onClose();
   };
 
+  const enterLiveViewportForReplay = () => {
+    if (location.pathname !== "/geometry") {
+      setRouteBeforeReplay(location.pathname);
+      void navigate({ to: "/geometry" });
+    }
+    setReplayDocked(true);
+  };
+
   const handleReplayCurrentSession = async () => {
     let sessionJson = exportSessionJson();
     if (sessionJson === null) {
@@ -315,11 +327,11 @@ export function FeedbackModal({ open, onClose }: Props) {
       return;
     }
     try {
-      const bytes = await encodeRdmrec(JSON.stringify(sessionJson), false, false);
-      const decoded = await decodeRdmrec(bytes);
+      const localSession = structuredClone(sessionJson);
+      const bytes = await encodeRdmrec(JSON.stringify(localSession), false, false);
       setLoadedBundle(null);
-      setReplaySession({ session: decoded, bytes });
-      setReplayDocked(true);
+      setReplaySession({ session: localSession, bytes });
+      enterLiveViewportForReplay();
     } catch {
       toast.error(t`Impossible de préparer la relecture`);
     }
@@ -346,6 +358,10 @@ export function FeedbackModal({ open, onClose }: Props) {
             onExitRestore={(snapshotBefore) => {
               if (snapshotBefore !== null) {
                 useProjectStore.getState().loadProject(snapshotBefore);
+              }
+              if (routeBeforeReplay !== null) {
+                void navigate({ to: routeBeforeReplay as never });
+                setRouteBeforeReplay(null);
               }
               setReplayDocked(false);
               setReplaySession(null);

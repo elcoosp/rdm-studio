@@ -349,6 +349,17 @@ mod seismic_combine_tests {
                 settlement: [0.0; 6],
             });
         }
+        // Restrain out-of-plane Uy at midspans so vertical Uz bending occupies the
+        // lowest two modes regardless of torsional polar-inertia ordering.
+        for node_id in [2u32, 5] {
+            s.supports.push(Support {
+                node_id,
+                locked_dofs: [false, true, false, true, false, false],
+                spring_stiffness: [0.0; 6],
+                incline: None,
+                settlement: [0.0; 6],
+            });
+        }
         serde_json::to_string(&rdm_model::ProjectFile::new("seisme", s)).expect("serialize project")
     }
 

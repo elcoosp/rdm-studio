@@ -4,53 +4,53 @@ expression: value
 ---
 {
   "ag_g": 0.25,
-  "combined_g": 0.08055873541,
-  "cumulative_mass_ratio": 0.3544292835,
+  "combined_g": 2.009687001e-30,
+  "cumulative_mass_ratio": 6.450062673e-30,
   "direction": "Z",
   "ground": "A",
   "method": "cqc",
   "modes": [
     {
       "frequency_hz": 7.979075702,
-      "mass_ratio": 6.166287208e-34,
+      "mass_ratio": 2.962182148e-34,
       "mode_index": 1.0,
       "period_s": 0.1253277995,
       "spectral_g": 0.5633194988
     },
     {
-      "frequency_hz": 11.39227638,
-      "mass_ratio": 2.784571141e-32,
+      "frequency_hz": 9.860790426,
+      "mass_ratio": 9.754105499e-36,
       "mode_index": 2.0,
+      "period_s": 0.1014117486,
+      "spectral_g": 0.5035293716
+    },
+    {
+      "frequency_hz": 11.39227638,
+      "mass_ratio": 1.414838209e-32,
+      "mode_index": 3.0,
       "period_s": 0.08777876927,
       "spectral_g": 0.4694469232
     },
     {
+      "frequency_hz": 11.78364456,
+      "mass_ratio": 1.73550335e-31,
+      "mode_index": 4.0,
+      "period_s": 0.08486338798,
+      "spectral_g": 0.4621584699
+    },
+    {
+      "frequency_hz": 34.44758486,
+      "mass_ratio": 1.068951098e-31,
+      "mode_index": 5.0,
+      "period_s": 0.02902961134,
+      "spectral_g": 0.3225740283
+    },
+    {
       "frequency_hz": 35.30000557,
-      "mass_ratio": 3.117140241e-27,
-      "mode_index": 3.0,
+      "mass_ratio": 6.155162874e-30,
+      "mode_index": 6.0,
       "period_s": 0.02832860743,
       "spectral_g": 0.3208215186
-    },
-    {
-      "frequency_hz": 37.0837596,
-      "mass_ratio": 0.1928584828,
-      "mode_index": 4.0,
-      "period_s": 0.02696598217,
-      "spectral_g": 0.3174149554
-    },
-    {
-      "frequency_hz": 50.40929046,
-      "mass_ratio": 6.072609863e-28,
-      "mode_index": 5.0,
-      "period_s": 0.01983761309,
-      "spectral_g": 0.2995940327
-    },
-    {
-      "frequency_hz": 52.65131582,
-      "mass_ratio": 0.1615708007,
-      "mode_index": 6.0,
-      "period_s": 0.01899287766,
-      "spectral_g": 0.2974821941
     }
   ],
   "spectrum": "Type1"

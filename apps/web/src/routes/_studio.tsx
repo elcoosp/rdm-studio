@@ -204,6 +204,116 @@ function OfflinePill() {
  * v2.1.2 inline-editable project title: click to edit, `Enter` saves
  * (`setName`), `Escape` cancels, blur commits the draft unchanged.
  */
+function WorkflowStepDropdown({
+  steps,
+  pathname,
+  translateStepShort,
+  translateStepFull,
+}: {
+  steps: ReadonlyArray<{
+    path: string;
+    stepOrder: number;
+    label: string;
+    mobileLabel: string;
+    icon?: React.ComponentType<{ size?: number; className?: string }>;
+  }>;
+  pathname: string;
+  translateStepShort: (label: string) => string;
+  translateStepFull: (label: string) => string;
+}) {
+  const [open, setOpen] = useState(false);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const activeStep = steps.find((st) => st.path === pathname) ?? steps[0];
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (hostRef.current && !hostRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (!activeStep) return null;
+  const ActiveIcon = activeStep.icon;
+  const activeShort = translateStepShort(activeStep.mobileLabel);
+
+  return (
+    <div ref={hostRef} className="relative mx-auto flex items-center lg:hidden">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Étape ${activeStep.stepOrder} : ${activeShort}`}
+        onClick={() => setOpen((v) => !v)}
+        className="flex h-7 items-center gap-1.5 rounded-sm border border-accent/35 bg-accent-tint/50 px-2 text-[12px] font-semibold text-accent transition-colors hover:bg-accent-tint"
+      >
+        {ActiveIcon !== undefined ? <ActiveIcon size={15} className="shrink-0" /> : null}
+        <span className="whitespace-nowrap">
+          {activeStep.stepOrder}. {activeShort}
+        </span>
+        <ChevronDown
+          size={13}
+          strokeWidth={1.75}
+          className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        />
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          aria-label="workflow menu"
+          className="absolute top-full left-1/2 z-50 mt-1.5 w-56 -translate-x-1/2 rounded-panel border border-hairline bg-panel p-1 shadow-lg"
+        >
+          {steps.map((step) => {
+            const active = pathname === step.path;
+            const shortLabel = translateStepShort(step.mobileLabel);
+            const fullLabel = translateStepFull(step.label);
+            const Icon = step.icon;
+            return (
+              <Link
+                key={step.path}
+                to={step.path}
+                role="menuitem"
+                aria-current={active ? "page" : undefined}
+                aria-label={`Étape ${step.stepOrder} : ${shortLabel}`}
+                title={fullLabel}
+                onClick={() => setOpen(false)}
+                className={`flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-[12.5px] transition-colors ${
+                  active
+                    ? "bg-accent-tint font-semibold text-accent"
+                    : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  {Icon !== undefined ? <Icon size={15} className="shrink-0" /> : null}
+                  <span>
+                    {step.stepOrder}. {shortLabel}
+                  </span>
+                </span>
+                <span className="font-data text-[10px] text-ink-muted">Alt+{step.stepOrder}</span>
+              </Link>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function ProjectTitle({ name }: { name: string }) {
   const setName = useProjectStore((s) => s.setName);
   const [editing, setEditing] = useState(false);
@@ -219,7 +329,7 @@ function ProjectTitle({ name }: { name: string }) {
       <button
         type="button"
         title="Renommer le projet"
-        className="block min-w-0 max-w-[110px] truncate rounded px-1 py-0.5 text-left text-[12px] font-medium text-ink-primary hover:bg-panel-subtle sm:max-w-[145px] lg:max-w-[175px] xl:max-w-[220px]"
+        className="block min-w-0 max-w-[115px] truncate rounded px-1 py-0.5 text-left text-[12px] font-medium text-ink-primary hover:bg-panel-subtle sm:max-w-[160px] lg:max-w-[175px] xl:max-w-[220px]"
         data-testid="project-title"
         onClick={() => {
           setDraft(name);
@@ -518,9 +628,10 @@ function StudioLayout() {
         </div>
         {/* Center zone: the unified hairline SEGMENTED workflow rail —
             crisp white active card + Cobalt text + 2px underline. */}
+        <WorkflowStepDropdown steps={steps} pathname={pathname} translateStepShort={translateStepShort} translateStepFull={translateStepFull} />
         <nav
           id="rdm-steps"
-          className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-1.5 overflow-hidden lg:gap-2.5 xl:gap-5 md:flex"
+          className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-2.5 overflow-hidden xl:gap-5 lg:flex"
           aria-label="workflow"
         >
           {steps.map((step) => {

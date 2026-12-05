@@ -17,8 +17,11 @@
 
   background: var(--color-canvas);
   box-shadow: none;
-  margin-left: calc(var(--sashay-edge-width, 10px) * -0.5);
-  width: calc(100% + var(--sashay-edge-width, 10px) * 0.5);
+}
+
+/* Remove the dead outer-left Sashay edge before the first pane so the 3D stage aligns flush left */
+.metrology-sashay > [data-sashay-edge]:first-child {
+  display: none;
 }
 
 .metrology-sashay [data-sashay-pane] {

@@ -178,10 +178,11 @@ pub fn annex_a_factors(input: &AnnexInput) -> InteractionFactors {
             * ((2.0 - R2_14_0 * cmz * cmz * lambda_max * lambda_max / wz.powi(5)) * n_pl_ratio
                 - c_lt))
         .max(R2_0_6 * (wz / wy).sqrt() * input.wel_z / input.wpl_z);
+    // EN 1993-1-1 Table A.1 (B.32): Czy subtracts d_LT (while Cyz subtracts c_LT).
     let czy_zy = (1.0
         + (wy - 1.0)
             * ((2.0 - R2_14_0 * cmy * cmy * lambda_max * lambda_max / wy.powi(5)) * n_pl_ratio
-                - c_lt))
+                - d_lt))
         .max(R2_0_6 * (wy / wz).sqrt() * input.wel_y / input.wpl_y);
     let czz = (1.0
         + (wz - 1.0)
@@ -191,7 +192,6 @@ pub fn annex_a_factors(input: &AnnexInput) -> InteractionFactors {
                 - e_lt)
                 * n_pl_ratio))
         .max(input.wel_z / input.wpl_z);
-    let _ = d_lt; // dLT feeds Czz through eLT in Table A.1
     let kyy = cmy * cmlt * mu_y / (1.0 - n_y) / cyy;
     let kyz = cmz * mu_y / (1.0 - n_z) / czy_yz - R2_0_6 * (wz / wy).sqrt();
     let kzy = cmy * cmlt * mu_z / (1.0 - n_y) / czy_zy - R2_0_6 * (wy / wz).sqrt();
@@ -354,5 +354,17 @@ mod tests {
         assert_abs_diff_eq!(cmi0_linear(0.33, 1.0), 0.8593, epsilon = 1e-12);
         // psi = -1.0, n = 0.5: 0.79 + 0.21*(-1) + 0.36*(-1.33)*0.5 = 0.58 - 0.2394 = 0.3406.
         assert_abs_diff_eq!(cmi0_linear(-1.0, 0.5), 0.3406, epsilon = 1e-12);
+    }
+
+    #[test]
+    fn annex_a_czy_uses_dlt_not_clt() {
+        // EN 1993-1-1 Table A.1 (B.32): Czy subtracts dLT, not cLT.
+        // FX-EC3-ANNEX-AB (HEA 240, S235): dLT=0.54066 > cLT=0.44560
+        // -> Czy=0.834918, kzy=0.968_673, Eq.(6.62)=1.63339.
+        let (input, _fx) = fixture_input();
+        let f = annex_a_factors(&input);
+        assert_abs_diff_eq!(f.kzy, 0.968_673, epsilon = 2e-4);
+        let (_u61, u62) = utilization_6_61_6_62(&input, &f);
+        assert_abs_diff_eq!(u62, 1.633_128_4, epsilon = 1e-5);
     }
 }

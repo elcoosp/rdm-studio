@@ -204,30 +204,20 @@ function OfflinePill() {
  * v2.1.2 inline-editable project title: click to edit, `Enter` saves
  * (`setName`), `Escape` cancels, blur commits the draft unchanged.
  */
-function WorkflowStepDropdown({
-  steps,
-  pathname,
-  translateStepShort,
-  translateStepFull,
+function HeaderActionsDropdown({
+  betFaultSeen,
+  onOpenWhatsNew,
+  onOpenValidation,
+  onOpenFeedback,
 }: {
-  steps: ReadonlyArray<{
-    path: string;
-    stepOrder: number;
-    label: string;
-    mobileLabel: string;
-    icon?: React.ComponentType<{ size?: number; className?: string }>;
-  }>;
-  pathname: string;
-  translateStepShort: (label: string) => string;
-  translateStepFull: (label: string) => string;
+  betFaultSeen: boolean;
+  onOpenWhatsNew: () => void;
+  onOpenValidation: () => void;
+  onOpenFeedback: () => void;
 }) {
+  const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
-  const activeStep = steps.find((st) => st.path === pathname) ?? steps[0];
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -247,67 +237,112 @@ function WorkflowStepDropdown({
     };
   }, [open]);
 
-  if (!activeStep) return null;
-  const ActiveIcon = activeStep.icon;
-  const activeShort = translateStepShort(activeStep.mobileLabel);
-
   return (
-    <div ref={hostRef} className="relative mx-auto flex items-center lg:hidden">
+    <div ref={hostRef} className="relative flex items-center xl:hidden">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Étape ${activeStep.stepOrder} : ${activeShort}`}
+        aria-label={t`Menu outils et aide`}
+        title={t`Menu outils et aide`}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-7 items-center gap-1.5 rounded-sm border border-accent/35 bg-accent-tint/50 px-2 text-[12px] font-semibold text-accent transition-colors hover:bg-accent-tint"
+        className="relative flex h-7 items-center gap-1 rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
       >
-        {ActiveIcon !== undefined ? <ActiveIcon size={15} className="shrink-0" /> : null}
-        <span className="whitespace-nowrap">
-          {activeStep.stepOrder}. {activeShort}
-        </span>
+        <span>⋯</span>
         <ChevronDown
-          size={13}
-          strokeWidth={1.75}
-          className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+          size={12}
+          strokeWidth={1.6}
+          className={`transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden
         />
+        {betFaultSeen ? (
+          <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
+        ) : null}
       </button>
       {open ? (
         <div
           role="menu"
-          aria-label="workflow menu"
-          className="absolute top-full left-1/2 z-50 mt-1.5 w-56 -translate-x-1/2 rounded-panel border border-hairline bg-panel p-1 shadow-lg"
+          aria-label={t`Outils de l'atelier`}
+          className="absolute top-full right-0 z-50 mt-1.5 w-60 rounded-panel border border-hairline bg-panel p-1 shadow-lg"
         >
-          {steps.map((step) => {
-            const active = pathname === step.path;
-            const shortLabel = translateStepShort(step.mobileLabel);
-            const fullLabel = translateStepFull(step.label);
-            const Icon = step.icon;
-            return (
-              <Link
-                key={step.path}
-                to={step.path}
-                role="menuitem"
-                aria-current={active ? "page" : undefined}
-                aria-label={`Étape ${step.stepOrder} : ${shortLabel}`}
-                title={fullLabel}
-                onClick={() => setOpen(false)}
-                className={`flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-[12.5px] transition-colors ${
-                  active
-                    ? "bg-accent-tint font-semibold text-accent"
-                    : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  {Icon !== undefined ? <Icon size={15} className="shrink-0" /> : null}
-                  <span>
-                    {step.stepOrder}. {shortLabel}
-                  </span>
-                </span>
-                <span className="font-data text-[10px] text-ink-muted">Alt+{step.stepOrder}</span>
-              </Link>
-            );
-          })}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              window.dispatchEvent(new Event("rdm-open-palette"));
+            }}
+            className="flex w-full items-center justify-between rounded-sm px-2.5 py-1.5 text-left text-[12.5px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+          >
+            <span>
+              <Trans>Palette de commandes</Trans>
+            </span>
+            <span className="font-data text-[10.5px] text-ink-muted">⌘K</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onOpenWhatsNew();
+            }}
+            className="flex w-full items-center justify-between rounded-sm px-2.5 py-1.5 text-left text-[12.5px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+          >
+            <span>
+              <Trans>Nouveautés</Trans>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onOpenValidation();
+            }}
+            className="flex w-full items-center justify-between rounded-sm px-2.5 py-1.5 text-left text-[12.5px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+          >
+            <span className="flex items-center gap-1.5">
+              <BadgeCheck size={14} className="text-pass-text" aria-hidden />
+              <span>
+                <Trans>Validation (49 / 49)</Trans>
+              </span>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onOpenFeedback();
+            }}
+            className="flex w-full items-center justify-between rounded-sm px-2.5 py-1.5 text-left text-[12.5px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+          >
+            <span className="flex items-center gap-1.5">
+              <MessageSquarePlus size={14} aria-hidden />
+              <span>
+                <Trans>Retour & Studio Replay</Trans>
+              </span>
+            </span>
+            {betFaultSeen ? (
+              <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
+            ) : null}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              window.dispatchEvent(new Event("rdm-start-tour"));
+            }}
+            className="flex w-full items-center justify-between rounded-sm px-2.5 py-1.5 text-left text-[12.5px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+          >
+            <span className="flex items-center gap-1.5">
+              <Compass size={14} aria-hidden />
+              <span>
+                <Trans>Visite guidée illustrée</Trans>
+              </span>
+            </span>
+          </button>
         </div>
       ) : null}
     </div>
@@ -628,10 +663,9 @@ function StudioLayout() {
         </div>
         {/* Center zone: the unified hairline SEGMENTED workflow rail —
             crisp white active card + Cobalt text + 2px underline. */}
-        <WorkflowStepDropdown steps={steps} pathname={pathname} translateStepShort={translateStepShort} translateStepFull={translateStepFull} />
         <nav
           id="rdm-steps"
-          className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-2.5 overflow-hidden xl:gap-5 lg:flex"
+          className="mx-auto hidden h-full min-w-0 shrink items-stretch gap-1.5 overflow-hidden lg:gap-2.5 xl:gap-5 md:flex"
           aria-label="workflow"
         >
           {steps.map((step) => {
@@ -677,61 +711,67 @@ function StudioLayout() {
             Réglages, 49/49 validation, ?, FR | EN. Secondary pills hide
             below 2xl so the named stepper never overflows. */}
         <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1 bg-panel pl-1.5 md:ml-0">
-          <button
-            type="button"
-            id="rdm-cmdk"
-            className="font-data relative hidden h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[11px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary md:flex"
-            onClick={() => window.dispatchEvent(new Event("rdm-open-palette"))}
-          >
-            ⌘K
-            <KeycapHint label="⌘K" />
-          </button>
           <OfflinePill />
-          {/* M13.1: Nouveautés trigger with the pulsing cobalt dot while
-              `localStorage["rdm-whats-new-seen"] !== APP_VERSION`. */}
-          <WhatsNewTrigger onOpen={() => setWhatsNewOpen(true)} />
-          <span className="h-5 w-px bg-hairline max-md:hidden" aria-hidden />
           <SettingsPopover />
-          <button
-            type="button"
-            onClick={() => setValidationOpen(true)}
-            aria-label="Validation — 49 benchmarks analytiques"
-            title="Validation — 49 benchmarks analytiques"
-            className="flex h-7 shrink-0 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
-          >
-            <BadgeCheck size={14} strokeWidth={1.5} className="text-pass-text" aria-hidden />
-            <span className="hidden 2xl:inline font-data">49 / 49</span>
-          </button>
-          <Tooltip label={<Trans>Signaler un bug, un écart RDM7 ou une idée</Trans>} side="bottom">
+          <HeaderActionsDropdown
+            betFaultSeen={betFaultSeen}
+            onOpenWhatsNew={() => setWhatsNewOpen(true)}
+            onOpenValidation={() => setValidationOpen(true)}
+            onOpenFeedback={() => setFeedbackOpen(true)}
+          />
+          <div className="hidden items-center gap-1 xl:flex">
             <button
               type="button"
-              data-testid={TEST_IDS.feedbackBetTrigger}
-              aria-label={t`Retour`}
-              className="flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
-              onClick={() => setFeedbackOpen(true)}
+              id="rdm-cmdk"
+              className="font-data relative flex h-7 shrink-0 items-center rounded-sm border border-hairline bg-panel px-2 text-[11px] text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+              onClick={() => window.dispatchEvent(new Event("rdm-open-palette"))}
             >
-              <MessageSquarePlus size={14} strokeWidth={1.5} aria-hidden />
-              <span className="hidden lg:inline">
-                <Trans>Retour</Trans>
-              </span>
-              {betFaultSeen ? (
-                <span
-                  className="size-1.5 rounded-full bg-amber-500"
-                  aria-hidden
-                />
-              ) : null}
+              ⌘K
+              <KeycapHint label="⌘K" />
             </button>
-          </Tooltip>
-          <Tooltip label={<Trans>Visite guidée illustrée</Trans>} side="bottom">
+            <WhatsNewTrigger onOpen={() => setWhatsNewOpen(true)} />
+            <span className="h-5 w-px bg-hairline" aria-hidden />
             <button
               type="button"
-              aria-label="Visite guidée illustrée"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
-              onClick={() => window.dispatchEvent(new Event("rdm-start-tour"))}
+              onClick={() => setValidationOpen(true)}
+              aria-label="Validation — 49 benchmarks analytiques"
+              title="Validation — 49 benchmarks analytiques"
+              className="flex h-7 shrink-0 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[12px] font-medium text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
             >
-              <Compass size={14} strokeWidth={1.6} aria-hidden />
+              <BadgeCheck size={14} strokeWidth={1.5} className="text-pass-text" aria-hidden />
+              <span className="hidden 2xl:inline font-data">49 / 49</span>
             </button>
-          </Tooltip>
+            <Tooltip label={<Trans>Signaler un bug, un écart RDM7 ou une idée</Trans>} side="bottom">
+              <button
+                type="button"
+                data-testid={TEST_IDS.feedbackBetTrigger}
+                aria-label={t`Retour`}
+                className="flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
+                onClick={() => setFeedbackOpen(true)}
+              >
+                <MessageSquarePlus size={14} strokeWidth={1.5} aria-hidden />
+                <span>
+                  <Trans>Retour</Trans>
+                </span>
+                {betFaultSeen ? (
+                  <span
+                    className="size-1.5 rounded-full bg-amber-500"
+                    aria-hidden
+                  />
+                ) : null}
+              </button>
+            </Tooltip>
+            <Tooltip label={<Trans>Visite guidée illustrée</Trans>} side="bottom">
+              <button
+                type="button"
+                aria-label="Visite guidée illustrée"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"
+                onClick={() => window.dispatchEvent(new Event("rdm-start-tour"))}
+              >
+                <Compass size={14} strokeWidth={1.6} aria-hidden />
+              </button>
+            </Tooltip>
+          </div>
         </div>
       </header>
       <BetaFeedbackBar />

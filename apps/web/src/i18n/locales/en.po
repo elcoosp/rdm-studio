@@ -4834,6 +4834,10 @@ msgstr "Legal notice"
 msgid "Mentions légales (LCEN)"
 msgstr "Legal notice (LCEN)"
 
+#: src/routes/_studio.tsx
+msgid "Menu outils et aide"
+msgstr ""
+
 #: src/components/note/NoteChapters.tsx
 msgid "Métier de départ (ordre et chapitres issus du moteur)"
 msgstr "Trade starter (order and chapters from the engine)"
@@ -5291,9 +5295,9 @@ msgstr "Vector notes"
 msgid "Nouveau retour / Écart RDM7"
 msgstr "New feedback / RDM7 discrepancy"
 
-#: src/components/WhatsNewModal.tsx
-#~ msgid "Nouveautés"
-#~ msgstr "What's new"
+#: src/routes/_studio.tsx
+msgid "Nouveautés"
+msgstr "What's new"
 
 #: src/components/CommandPalette.tsx
 #: src/components/WhatsNewModal.tsx
@@ -5438,6 +5442,10 @@ msgstr "RDM 7 CAD tools"
 msgid "Outils CAD RDM 7, ressorts & enveloppes EN 1990"
 msgstr "RDM 7 CAD tools, springs & EN 1990 envelopes"
 
+#: src/routes/_studio.tsx
+msgid "Outils de l'atelier"
+msgstr ""
+
 #: src/components/CadToolbar.tsx
 #~ msgid "Outils secondaires"
 #~ msgstr "Secondary tools"
@@ -5561,6 +5569,7 @@ msgid "Palette ⌘K"
 msgstr "⌘K palette"
 
 #: src/components/CadToolbar.tsx
+#: src/routes/_studio.tsx
 msgid "Palette de commandes"
 msgstr "Palette de commandes"
 
@@ -6522,6 +6531,10 @@ msgstr "Remove {0}"
 #: src/routes/_studio.tsx
 msgid "Retour"
 msgstr "Feedback"
+
+#: src/routes/_studio.tsx
+msgid "Retour & Studio Replay"
+msgstr "Feedback & Studio Replay"
 
 #: src/routes/_studio.tsx
 #~ msgid "Retour BET"
@@ -7589,6 +7602,10 @@ msgstr "Unit value"
 #: src/components/CommandPalette.tsx
 msgid "Validation — 49 benchmarks analytiques"
 msgstr "Validation — 49 benchmarks analytiques"
+
+#: src/routes/_studio.tsx
+msgid "Validation (49 / 49)"
+msgstr "Validation (49 / 49)"
 
 #: src/releases/userChangelog.ts
 msgid "Validation locale"

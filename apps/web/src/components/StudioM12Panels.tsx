@@ -50,44 +50,47 @@ export function MemberGroupsPanel() {
       <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
         <Trans>Groupes de barres</Trans>
       </h3>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-col gap-2">
         <Input
+          mono={false}
           value={name}
           onChange={(e) => setName(e.currentTarget.value)}
           placeholder={t`Poteaux, Traverses, Diagonales…`}
-          className="min-w-[140px] flex-1"
+          className="w-full"
           data-testid="member-group-name"
         />
-        <Button
-          variant="outline"
-          size="md"
-          className="shrink-0"
-          data-testid="member-group-create"
-          disabled={name.trim() === "" || batchIds.length === 0}
-          onClick={() => {
-            upsertMemberGroup(name.trim(), [...batchIds]);
-            toast.success(t`Groupe « ${name.trim()} » créé sur ${batchIds.length} barre(s)`);
-            void trackProductEvent("member_group_created", { members: batchIds.length });
-            setName("");
-          }}
-        >
-          <Trans>Créer depuis la sélection</Trans>
-        </Button>
-      </div>
-      <div className="mt-1 flex items-center justify-between">
-        <button
-          type="button"
-          className="text-[11px] text-accent hover:underline"
-          data-testid="member-group-select-all"
-          onClick={() => {
-            useProjectStore.getState().selectAllBeams();
-          }}
-        >
-          <Trans>Tout sélectionner</Trans>
-        </button>
-        <p className="font-data text-[10px] text-ink-muted">
-          {t`Sélection batch actuelle`} : {batchLabel}
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+            <button
+              type="button"
+              className="font-medium text-accent hover:underline"
+              data-testid="member-group-select-all"
+              onClick={() => {
+                useProjectStore.getState().selectAllBeams();
+              }}
+            >
+              <Trans>Tout sélectionner</Trans>
+            </button>
+            <span className="font-data truncate text-[10.5px] text-ink-muted">
+              {t`Sélection batch actuelle`} : {batchLabel}
+            </span>
+          </div>
+          <Button
+            variant="secondary"
+            size="md"
+            className="shrink-0"
+            data-testid="member-group-create"
+            disabled={name.trim() === "" || batchIds.length === 0}
+            onClick={() => {
+              upsertMemberGroup(name.trim(), [...batchIds]);
+              toast.success(t`Groupe « ${name.trim()} » créé sur ${batchIds.length} barre(s)`);
+              void trackProductEvent("member_group_created", { members: batchIds.length });
+              setName("");
+            }}
+          >
+            <Trans>Créer depuis la sélection</Trans>
+          </Button>
+        </div>
       </div>
       {(groups ?? []).length > 0 ? (
         <ul className="mt-1.5 space-y-1">

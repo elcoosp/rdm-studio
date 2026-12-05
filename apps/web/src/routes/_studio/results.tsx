@@ -1540,6 +1540,7 @@ function ResultsPage() {
       ) : null}
       {/* Phone drawer: nodal displacements + SI/UI conversion note. */}
       {isMobile ? (
+        <div className="-mx-3 w-[calc(100%+1.5rem)] shrink-0">
         <BottomSheet testId="inspector-sheet" title={<Trans>Déplacements nodaux</Trans>}>
           {report === null ? (
             <p className="text-[13px] text-ink-muted">
@@ -1579,6 +1580,7 @@ function ResultsPage() {
             </>
           ) : null}
         </BottomSheet>
+        </div>
       ) : null}
       {optimizerOpen ? <OptimizerModal onClose={() => setOptimizerOpen(false)} /> : null}
       {scenarioOpen ? <ScenarioCompareModal onClose={() => setScenarioOpen(false)} /> : null}

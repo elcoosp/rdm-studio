@@ -790,27 +790,27 @@ function GeometryPage() {
           slot — it can no longer overlap the app header, the in-stage
           layer toolbar or the Iso|XY|XZ|YZ camera presets. */}
       <CadToolbar />
-      <M21StudioPanels />
-      {/* M15 Part 2: Surface load tool button — appears when surfaces exist. */}
-      {(project.structure.surfaces ?? []).length > 0 && (
-        <button
-          type="button"
-          data-testid="surface-load-tool"
-          className="absolute top-12 right-3 z-20 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-[11px] font-medium text-ink-secondary shadow-[0_4px_12px_rgba(15,23,42,0.10)] hover:border-accent hover:text-accent transition-colors"
-          onClick={() => setSurfaceLoadPopoverOpen(true)}
-          aria-label={t`Charge surfacique`}
-        >
-          <SurfacePressure size={16} />
-          <span className="hidden sm:inline ml-1">
-            <Trans>Charge surfacique</Trans>
-          </span>
-        </button>
-      )}
       <div
         ref={slotRef}
         className="relative min-h-0 flex-1 overflow-hidden bg-canvas"
         data-testid="geometry-stage-slot"
       >
+        <M21StudioPanels />
+        {/* M15 Part 2: Surface load tool button — appears when surfaces exist. */}
+        {(project.structure.surfaces ?? []).length > 0 && (
+          <button
+            type="button"
+            data-testid="surface-load-tool"
+            className="absolute top-3 right-3 z-20 rounded-sm border border-hairline bg-panel px-2 py-1.5 text-[11px] font-medium text-ink-secondary shadow-[0_4px_12px_rgba(15,23,42,0.10)] hover:border-accent hover:text-accent transition-colors"
+            onClick={() => setSurfaceLoadPopoverOpen(true)}
+            aria-label={t`Charge surfacique`}
+          >
+            <SurfacePressure size={16} />
+            <span className="hidden sm:inline ml-1">
+              <Trans>Charge surfacique</Trans>
+            </span>
+          </button>
+        )}
         {project.structure.nodes.length === 0 ? (
           <div
             className="flex h-full flex-col items-center justify-center gap-2 bg-canvas text-center"

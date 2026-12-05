@@ -1106,10 +1106,11 @@ function ResultsPage() {
           >
             <div
               ref={railBodyRef}
-              className="flex shrink-0 items-center gap-1.5 border-b border-hairline p-1.5"
+              className="flex min-w-0 shrink-0 items-center gap-1.5 overflow-hidden border-b border-hairline p-1.5"
             >
               <SegmentedControl
-                className="min-w-0 flex-1"
+                size="sm"
+                className="min-w-0 flex-1 overflow-hidden"
                 label={t`Diagnostic`}
                 value={railTab}
                 onValueChange={(next) => {
@@ -1118,8 +1119,8 @@ function ResultsPage() {
                   snapRail(tab === "advanced");
                 }}
                 options={[
-                  { value: "ec3", label: t`Vérification EC3`, testId: "rail-tab-ec3" },
-                  { value: "advanced", label: t`Analyses avancées`, testId: "rail-tab-advanced" },
+                  { value: "ec3", label: t`Vérif. EC3`, testId: "rail-tab-ec3" },
+                  { value: "advanced", label: t`Analyses`, testId: "rail-tab-advanced" },
                 ]}
               />
               <Tooltip

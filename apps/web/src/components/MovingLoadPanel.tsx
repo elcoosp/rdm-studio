@@ -217,7 +217,7 @@ export function MovingLoadPanel() {
           values: (_u: uPlot, ticks: number[]) => ticks.map((v) => fr(v, 1)),
         },
         {
-          size: 46,
+          size: 56,
           values: (_u: uPlot, ticks: number[]) => ticks.map((v) => fr(v, 2)),
         },
       ],
@@ -257,6 +257,8 @@ export function MovingLoadPanel() {
       </h3>
       <div className="mt-2">
         <SegmentedControl
+          size="sm"
+          fullWidth
           label={t`Convoi`}
           value={preset}
           onValueChange={setPreset}
@@ -277,6 +279,9 @@ export function MovingLoadPanel() {
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <SegmentedControl
+              size="sm"
+              fullWidth
+              className="w-full"
               label={t`Réponse`}
               value={response}
               onValueChange={setResponse}

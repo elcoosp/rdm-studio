@@ -44,7 +44,7 @@ export function BottomSheet({
     return (
       <aside
         data-testid={testId}
-        className="h-full w-80 shrink-0 space-y-3 overflow-y-auto border-r border-hairline bg-panel p-3"
+        className="h-full w-80 shrink-0 space-y-3 overflow-x-hidden overflow-y-auto border-r border-hairline bg-panel p-3"
       >
         <h2 className="text-[15px] font-semibold">{title}</h2>
         {children}

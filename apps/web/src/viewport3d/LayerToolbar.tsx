@@ -40,7 +40,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
   const { t } = useLingui();
 
   const btnClass = (active: boolean) =>
-    `flex h-6 w-6 items-center justify-center rounded-sm transition-colors ${
+    `flex h-6 w-6 shrink-0 items-center justify-center rounded-sm transition-colors ${
       active
         ? "bg-accent/14 text-accent font-medium"
         : "text-ink-muted hover:bg-panel-subtle hover:text-ink-primary"
@@ -48,7 +48,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
 
   return (
     <div
-      className="pointer-events-auto flex h-8 flex-wrap items-center gap-0.5 rounded-md border border-hairline bg-panel/95 px-1 shadow-xs backdrop-blur sm:flex-nowrap lg:gap-1 lg:px-1.5"
+      className="pointer-events-auto flex h-8 max-w-full flex-nowrap items-center gap-0.5 overflow-x-auto overflow-y-hidden rounded-md border border-hairline bg-panel/95 px-1 shadow-xs backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-1 lg:px-1.5"
       data-testid="layer-toolbar"
     >
       <TooltipGroup>
@@ -67,7 +67,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
           </Tooltip>
         ))}
 
-        <span className="mx-0.5 h-3.5 w-px bg-hairline" aria-hidden />
+        <span className="mx-0.5 h-3.5 w-px shrink-0 bg-hairline" aria-hidden />
 
         {METROLOGY_LAYERS.map(([key, label, Icon]) => (
           <Tooltip key={key} label={label} side="bottom">
@@ -84,7 +84,7 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
           </Tooltip>
         ))}
 
-        <span className="mx-0.5 h-3.5 w-px bg-hairline" aria-hidden />
+        <span className="mx-0.5 h-3.5 w-px shrink-0 bg-hairline" aria-hidden />
 
         <Tooltip label={t`Rendu volumique 3D`} side="bottom">
           <button
@@ -112,17 +112,17 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
           </button>
         </Tooltip>
 
-        <span className="mx-0.5 h-3.5 w-px bg-hairline" aria-hidden />
+        <span className="mx-0.5 h-3.5 w-px shrink-0 bg-hairline" aria-hidden />
 
         <Tooltip label={t`Grille d'accrochage magnétique`} side="bottom">
-          <div className="flex items-center gap-0.5 pl-0.5">
+          <div className="flex shrink-0 items-center gap-0.5 pl-0.5">
             <MagneticSnap size={14} className="mr-0.5 hidden text-ink-secondary lg:inline" />
             {SNAP_STEPS.map(([value, label]) => (
               <button
                 key={value}
                 type="button"
                 data-testid={`snap-${label}`}
-                className={`font-data h-5 rounded-sm px-1.5 text-[10px] font-medium transition-colors ${
+                className={`font-data h-5 shrink-0 rounded-sm px-1.5 text-[10px] font-medium transition-colors ${
                   snapStep === value
                     ? "bg-accent text-white shadow-2xs"
                     : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"

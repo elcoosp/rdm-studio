@@ -431,10 +431,40 @@ let liveToken = 0;
  * (the CANCEL_DYN handler cancels the job of the matching token). */
 const dynJobs = new Map<number, DynamicsJob>();
 
+const PROFILE_VARIANT_MAP: Record<string, string> = {
+  IPE: "DoubleSymmetricI",
+  HEA: "DoubleSymmetricI",
+  HEB: "DoubleSymmetricI",
+  HEM: "DoubleSymmetricI",
+  I: "DoubleSymmetricI",
+  UPN: "Channel",
+  UPE: "Channel",
+  U: "Channel",
+  CHS: "CircularHollow",
+  RHS: "RectangularHollow",
+  SHS: "RectangularHollow",
+  L: "Angle",
+};
+
+function normalizeProfileVariant(obj: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...obj };
+  if (typeof out.kind === "string" && PROFILE_VARIANT_MAP[out.kind]) {
+    out.kind = PROFILE_VARIANT_MAP[out.kind];
+  }
+  if (typeof out.profile === "string" && PROFILE_VARIANT_MAP[out.profile]) {
+    out.profile = PROFILE_VARIANT_MAP[out.profile];
+  }
+  if (typeof out.profile === "object" && out.profile !== null) {
+    out.profile = normalizeProfileVariant(out.profile as Record<string, unknown>);
+  }
+  return out;
+}
+
 function flattenCompositeDef(raw: unknown): unknown {
   if (typeof raw !== "object" || raw === null) return raw;
-  const def = raw as { elements?: unknown[]; [k: string]: unknown };
-  if (!Array.isArray(def.elements)) return raw;
+  const base = normalizeProfileVariant(raw as Record<string, unknown>);
+  const def = base as { elements?: unknown[]; [k: string]: unknown };
+  if (!Array.isArray(def.elements)) return base;
   return {
     ...def,
     elements: def.elements.map((el) => {
@@ -442,9 +472,9 @@ function flattenCompositeDef(raw: unknown): unknown {
       const item = el as { kind?: unknown; [k: string]: unknown };
       if (typeof item.kind === "object" && item.kind !== null) {
         const { kind, ...rest } = item;
-        return { ...(kind as Record<string, unknown>), ...rest };
+        return normalizeProfileVariant({ ...(kind as Record<string, unknown>), ...rest });
       }
-      return item;
+      return normalizeProfileVariant(item as Record<string, unknown>);
     }),
   };
 }

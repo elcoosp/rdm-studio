@@ -178,11 +178,20 @@ function ReportPage() {
   // cancellable in useEffect, never in useMemo.
   useEffect(() => {
     let cancelled = false;
-    void QRCode.toDataURL(shareUrl, { margin: 1, width: 176 }).then((url) => {
-      if (!cancelled) {
-        setQrDataUrl(url);
-      }
-    });
+    const fallbackUrl =
+      typeof window !== "undefined" ? `${window.location.origin}/report` : "https://rdm-studio.app";
+    const payload = shareUrl.length <= 2200 ? shareUrl : fallbackUrl;
+    void QRCode.toDataURL(payload, { margin: 1, width: 176 })
+      .then((url) => {
+        if (!cancelled) {
+          setQrDataUrl(url);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setQrDataUrl("");
+        }
+      });
     return () => {
       cancelled = true;
     };

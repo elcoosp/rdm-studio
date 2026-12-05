@@ -81,7 +81,7 @@ fn consistent_mass_local(
     a: f64,
     iy: f64,
     iz: f64,
-    it: f64,
+    _it: f64,
     length: f64,
 ) -> SMatrix<f64, ELEMENT_DOFS, ELEMENT_DOFS> {
     let mut m = SMatrix::<f64, ELEMENT_DOFS, ELEMENT_DOFS>::zeros();
@@ -91,8 +91,10 @@ fn consistent_mass_local(
     m[(6, 6)] = 2.0 * axial;
     m[(0, 6)] = axial;
     m[(6, 0)] = axial;
-    // Torsion Rx: ρItL/6 [[2,1],[1,2]] at DOFs (3, 9).
-    let torsion = rho * it * length / 6.0;
+    // Torsion Rx: ρIpL/6 [[2,1],[1,2]] at DOFs (3, 9), Ip = Iy + Iz
+    // (polar second moment of area = mass moment of inertia about the axis),
+    // NOT the St-Venant torsional constant It.
+    let torsion = rho * (iy + iz) * length / 6.0;
     m[(3, 3)] = 2.0 * torsion;
     m[(9, 9)] = 2.0 * torsion;
     m[(3, 9)] = torsion;
@@ -868,6 +870,20 @@ impl DenseCholesky {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn torsional_mass_uses_polar_moment_not_st_venant() {
+        // Open section: It << Ip. Torsional diagonal = ρ·Ip·L/3, off-diag = ρ·Ip·L/6.
+        let (rho, a, iy, iz, it, l) = (7850.0, 2.24e-3, 1.94e-5, 1.34e-6, 1.0e-7, 2.0);
+        let m = consistent_mass_local(rho, a, iy, iz, it, l);
+        let ip = iy + iz;
+        let diag = rho * ip * l / 3.0;
+        approx::assert_abs_diff_eq!(m[(3, 3)], diag, epsilon = diag * 1e-12);
+        approx::assert_abs_diff_eq!(m[(9, 9)], diag, epsilon = diag * 1e-12);
+        approx::assert_abs_diff_eq!(m[(3, 9)], rho * ip * l / 6.0, epsilon = 1e-12);
+        // Guard: it must NOT drive the torsional mass (Ip/It ≈ 207 here).
+        assert!(m[(3, 3)] > 100.0 * rho * it * l / 3.0);
+    }
+
     use super::*;
     use rdm_model::{Beam, MaterialProperties, Node, SectionProperties, SectionShape, Structure};
 
@@ -954,7 +970,7 @@ mod tests {
         // ratio stays within [0, 1] and the first two bending modes carry a
         // substantial share of the total mass `M_T = ρ·A·L_total`.
         let structure = cantilever();
-        let report = modal_analysis(&structure, 2).expect("modal analysis");
+        let report = modal_analysis(&structure, 4).expect("modal analysis");
         let total_mass = 7850.0 * 2.24e-3 * 4.0;
         for mode in &report.modes {
             for d in 0..3 {

@@ -874,7 +874,8 @@ fn solve_system(
 fn principal_2d(sx: f64, sy: f64, txy: f64) -> (f64, f64, f64) {
     let mean = f64::midpoint(sx, sy);
     let radius = (((sx - sy) / 2.0).powi(2) + txy * txy).sqrt();
-    let theta = 0.5 * txy.atan2(sx - sy);
+    // tan(2θp) = 2τxy/(σxx−σyy): the atan2 numerator carries the factor 2.
+    let theta = 0.5 * (2.0 * txy).atan2(sx - sy);
     (mean + radius, mean - radius, theta)
 }
 
@@ -882,4 +883,21 @@ fn principal_2d(sx: f64, sy: f64, txy: f64) -> (f64, f64, f64) {
 fn von_mises_plane(sx: f64, sy: f64, txy: f64, sigma_z_factor: f64) -> f64 {
     let sz = sigma_z_factor * (sx + sy);
     (((sx - sy).powi(2) + (sy - sz).powi(2) + (sz - sx).powi(2) + 6.0 * txy * txy) / 2.0).sqrt()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::principal_2d;
+
+    #[test]
+    fn principal_angle_carries_two_tau() {
+        // σxx=100, σyy=0, τxy=50 MPa -> tan2θp=100/100=1 -> θp=22.5°=π/8.
+        let (s1, s2, th) = principal_2d(100e6, 0.0, 50e6);
+        approx::assert_abs_diff_eq!(s1, 120.710_678e6, epsilon = 1.0);
+        approx::assert_abs_diff_eq!(s2, -20.710_678e6, epsilon = 1.0);
+        approx::assert_abs_diff_eq!(th, std::f64::consts::FRAC_PI_8, epsilon = 1e-12);
+        // Pure shear stays at 45° (regression guard for the coincident case).
+        let (_, _, th_shear) = principal_2d(0.0, 0.0, 40e6);
+        approx::assert_abs_diff_eq!(th_shear, std::f64::consts::FRAC_PI_4, epsilon = 1e-12);
+    }
 }

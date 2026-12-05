@@ -50,17 +50,18 @@ export function MemberGroupsPanel() {
       <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
         <Trans>Groupes de barres</Trans>
       </h3>
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         <Input
           value={name}
           onChange={(e) => setName(e.currentTarget.value)}
           placeholder={t`Poteaux, Traverses, Diagonales…`}
-          className="h-8 flex-1 text-[12px]"
+          className="min-w-[140px] flex-1"
           data-testid="member-group-name"
         />
         <Button
           variant="outline"
-          size="sm"
+          size="md"
+          className="shrink-0"
           data-testid="member-group-create"
           disabled={name.trim() === "" || batchIds.length === 0}
           onClick={() => {

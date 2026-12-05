@@ -64,7 +64,7 @@ export const Button = Object.assign(
     ...props
   }: ButtonProps) => {
     const cls = cn(
-      "inline-flex items-center justify-center gap-1.5 rounded-sm font-semibold transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
+      "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-sm font-semibold transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]",
       "disabled:opacity-40 disabled:pointer-events-none",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring focus-visible:ring-offset-2",
       buttonVariants[variant],

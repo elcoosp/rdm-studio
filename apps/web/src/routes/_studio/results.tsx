@@ -2008,7 +2008,7 @@ function DockedInspector({
       </div>
       <section
         style={{ height: `${dockHeight}px` }}
-        className="grid shrink-0 grid-cols-1 gap-3 overflow-hidden rounded-panel border border-hairline bg-panel p-2.5 md:grid-cols-[260px_1fr] lg:grid-cols-[280px_1fr]"
+        className="grid shrink-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-[260px_1fr] lg:grid-cols-[280px_1fr]"
         data-testid="docked-inspector"
       >
       <SectionCutCard
@@ -2027,7 +2027,7 @@ function DockedInspector({
         slsLabel={slsLabel}
         maxSlsDeflMm={maxSlsDeflMm}
       />
-      <div className="flex min-h-0 flex-col">
+      <div className="flex min-h-0 flex-col rounded-panel border border-hairline bg-panel p-2.5">
         {/* Dock header: title + 1-line color-key pill strip + the view
             switcher (5 courbes | Enveloppes 3D). */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">

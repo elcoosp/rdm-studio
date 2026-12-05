@@ -63,12 +63,14 @@ const R2_10_0: f64 = 10.0;
 const R2_1E_12: f64 = 1e-12;
 /// Empirical coefficient / benchmark parameter (value `1.2`).
 const R2_1_2: f64 = 1.2;
+/// Empirical coefficient / benchmark parameter (value `1.15`).
+const R2_1_15: f64 = 1.15;
 /// Empirical coefficient / benchmark parameter (value `1.35`).
 const R2_1_35: f64 = 1.35;
+/// Empirical coefficient / benchmark parameter (value `1.4`).
+const R2_1_4: f64 = 1.4;
 /// Empirical coefficient / benchmark parameter (value `1.5`).
 const R2_1_5: f64 = 1.5;
-/// Empirical coefficient / benchmark parameter (value `1.7`).
-const R2_1_7: f64 = 1.7;
 /// Empirical coefficient / benchmark parameter (value `1.8`).
 const R2_1_8: f64 = 1.8;
 /// Empirical coefficient / benchmark parameter (value `24.0`).
@@ -154,11 +156,11 @@ pub enum En1998GroundType {
     A,
     /// Stiff deposits (B): TB 0.15, TC 0.5, TD 2.0, S 1.2.
     B,
-    /// Medium deposits (C): TB 0.20, TC 0.6, TD 2.0, S 1.35.
+    /// Medium deposits (C): TB 0.20, TC 0.6, TD 2.0, S 1.15.
     C,
     /// Soft deposits (D): TB 0.20, TC 0.8, TD 2.0, S 1.35.
     D,
-    /// Very soft profiles (E): TB 0.15, TC 0.5, TD 2.0, S 1.7.
+    /// Very soft profiles (E): TB 0.15, TC 0.5, TD 2.0, S 1.4.
     E,
 }
 
@@ -169,9 +171,9 @@ impl En1998GroundType {
         match self {
             Self::A => (R2_0_15, R2_0_4, 2.0, 1.0),
             Self::B => (R2_0_15, 0.5, 2.0, R2_1_2),
-            Self::C => (R2_0_20, R2_0_6, 2.0, R2_1_35),
+            Self::C => (R2_0_20, R2_0_6, 2.0, R2_1_15),
             Self::D => (R2_0_20, R2_0_8, 2.0, R2_1_35),
-            Self::E => (R2_0_15, 0.5, 2.0, R2_1_7),
+            Self::E => (R2_0_15, 0.5, 2.0, R2_1_4),
         }
     }
 }
@@ -703,4 +705,32 @@ pub fn check_acceptance(
         min_spectrum_ratio: min_ratio,
         pass,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// PASS4-MATH-01: EN 1998-1 Table 3.2 Type 1 soil factors — C = 1.15, E = 1.4.
+    #[test]
+    fn type1_soil_factors_match_table_3_2() {
+        let (tb, tc, td, s_c) = En1998GroundType::C.parameters();
+        assert!((tb - 0.20).abs() < 1e-12 && (tc - 0.6).abs() < 1e-12 && (td - 2.0).abs() < 1e-12);
+        assert!(
+            (s_c - 1.15).abs() < 1e-12,
+            "ground C S = {s_c}, expected 1.15"
+        );
+        let (_, _, _, s_e) = En1998GroundType::E.parameters();
+        assert!(
+            (s_e - 1.4).abs() < 1e-12,
+            "ground E S = {s_e}, expected 1.4"
+        );
+
+        let spec_c = En1998Spectrum::new(En1998GroundType::C, 1.0, 0.05).expect("valid");
+        assert!((spec_c.value(0.3) - 2.875).abs() < 1e-9);
+        assert!((spec_c.target_pga() - 1.15).abs() < 1e-12);
+        let spec_e = En1998Spectrum::new(En1998GroundType::E, 1.0, 0.05).expect("valid");
+        assert!((spec_e.value(0.3) - 3.500).abs() < 1e-9);
+        assert!((spec_e.target_pga() - 1.4).abs() < 1e-12);
+    }
 }

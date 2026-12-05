@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { ListingTableHead, ListingTfoot, ListingTh } from "@/components/ui/table";
 import { useSelectedIds } from "@/hooks/useStudioQuery";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -406,7 +407,7 @@ function LoadsPage() {
   };
 
   const loadsTable = (
-      <div className="shrink-0 overflow-hidden rounded border border-hairline bg-panel">
+      <div className="shrink-0 border-t border-hairline bg-panel">
         {(() => {
           const beamLenMap = new Map<number, number>();
           const nodeMap = new Map(nodes.map((n) => [n.id, n]));
@@ -482,42 +483,53 @@ function LoadsPage() {
           };
           return (
             <>
-              <div className="flex flex-wrap items-center gap-1.5 border-b border-hairline bg-canvas/55 px-2 py-1">
-                {(
-                  [
-                    { id: "ALL", label: t`Tous` },
-                    { id: "Permanent", label: "G" },
-                    { id: "Variable", label: "Q" },
-                    { id: "Wind", label: _(msg`V`) },
-                    { id: "Snow", label: _(msg`N`) },
-                    { id: "Acceleration", label: "Acc" },
-                  ] as const
-                ).map((pill) => (
-                  <button
-                    key={pill.id}
-                    type="button"
-                    onClick={() => setLoadCaseFilter(pill.id)}
-                    className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${loadCaseFilter === pill.id ? "bg-accent-tint text-accent" : "text-ink-secondary hover:text-ink-primary"}`}
-                  >
-                    {pill.label}
-                  </button>
-                ))}
+              <div className="flex h-9 items-center gap-1.5 border-b border-hairline bg-panel-subtle/60 px-2.5">
+                <div className="flex items-center gap-0.5" role="group" aria-label={t`Filtrer par cas de charge`}>
+                  {(
+                    [
+                      { id: "ALL", label: t`Tous` },
+                      { id: "Permanent", label: "G" },
+                      { id: "Variable", label: "Q" },
+                      { id: "Wind", label: _(msg`V`) },
+                      { id: "Snow", label: _(msg`N`) },
+                      { id: "Acceleration", label: "Acc" },
+                    ] as const
+                  ).map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setLoadCaseFilter(pill.id)}
+                      className={`h-6 rounded-xs px-2 text-[11px] font-medium transition-colors ${
+                        loadCaseFilter === pill.id
+                          ? "bg-accent-tint text-accent font-semibold"
+                          : "text-ink-secondary hover:bg-panel hover:text-ink-primary"
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="h-4 w-px shrink-0 bg-hairline" aria-hidden />
                 <Input
+                  size="sm"
                   type="text"
                   value={loadSearch}
                   onChange={(e) => setLoadSearch(e.target.value)}
                   placeholder={t`Filtrer B1, N2…`}
                   aria-label={t`Filtrer les charges`}
-                  className="ml-1 w-32"
+                  leadingAdornment={<Search size={12} className="text-ink-muted" />}
+                  className="h-6.5 w-44 rounded-xs text-[11px]"
                 />
-                <span className="font-data ml-auto text-[11px] text-ink-muted">
-                  {indexed.length + " / " + loads.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={copyLoadsTsv}
-                  className="rounded border border-hairline bg-panel px-1.5 py-0.5 text-[11px] text-ink-secondary hover:border-accent hover:text-accent"
-                >{t`TSV`}</button>
+                <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                  <span className="font-data text-[11px] tabular-nums text-ink-muted">
+                    {indexed.length + " / " + loads.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={copyLoadsTsv}
+                    className="font-data inline-flex h-6 items-center rounded-xs border border-hairline bg-panel px-2 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                  >{t`TSV`}</button>
+                </div>
               </div>
               <div
                 tabIndex={0}

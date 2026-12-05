@@ -14,7 +14,7 @@ import { cn } from "../lib/cn";
 const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
 
 const SEG =
-  "px-3 py-[7px] text-center text-[13px] font-medium leading-[18px] tracking-[-0.01em] whitespace-nowrap";
+  "flex items-center justify-center px-3 py-1.5 text-center text-[13px] font-medium leading-none tracking-[-0.01em] whitespace-nowrap";
 
 export type SegmentedOption = {
   value: string;
@@ -55,7 +55,7 @@ export function SegmentedControl({
     : `repeat(${count}, minmax(max-content, 1fr))`;
   const segClass =
     size === "sm"
-      ? "min-w-0 truncate px-1 py-[3px] text-center text-[11px] font-medium leading-[18px] tracking-[-0.01em] whitespace-nowrap"
+      ? "flex min-w-0 items-center justify-center truncate px-1.5 py-1 text-center text-[11px] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
       : SEG;
 
   const [internal, setInternal] = useState(() => defaultValue ?? options[0]?.value ?? "");
@@ -165,7 +165,7 @@ export function SegmentedControl({
             that glides under the active option — nothing else moves. */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-sm bg-panel shadow-[0_0_0_1px_var(--color-hairline)]"
+          className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden rounded-sm border border-hairline bg-panel"
           style={{ width: `${100 / count}%`, x: thumbX }}
           initial={false}
         >

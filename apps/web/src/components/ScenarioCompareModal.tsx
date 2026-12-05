@@ -88,41 +88,62 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
       size="lg"
       testId="scenario-compare-modal"
     >
-      <div className="mb-4 flex flex-wrap gap-2">
+      <form
+        className="mb-4 flex items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (newName.trim().length === 0) return;
+          void saveSnapshot(newName.trim(), project).then(() => {
+            void listSnapshots().then(setNames);
+            setNewName("");
+          });
+        }}
+      >
         <Input
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder={t`Nom du scénario`}
           aria-label={t`Nom du scénario`}
-          className="h-8"
+          className="h-8 min-w-0 flex-1"
         />
         <Button
           variant="primary"
-          size="md"
-          className="text-sm"
-          type="button"
-          onClick={() => {
-            if (newName.trim().length === 0) {
-              return;
-            }
-            void saveSnapshot(newName.trim(), project).then(() => {
-              void listSnapshots().then(setNames);
-              setNewName("");
-            });
-          }}
+          size="sm"
+          className="h-8 shrink-0"
+          type="submit"
         >
           <Trans>Photographier le modèle actuel</Trans>
         </Button>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
+      </form>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {(
           [
             ["A", left, setLeft],
             ["B", right, setRight],
           ] as const
         ).map(([slot, value, setter]) => (
-          <div key={slot} className="rounded-lg border border-hairline p-3 ">
-            <p className="mb-1 text-xs font-bold text-ink-muted">{slot}</p>
+          <div key={slot} className="flex flex-col rounded-panel border border-hairline bg-canvas/40 p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                <Trans>Scénario {slot}</Trans>
+              </span>
+              {value !== null ? (
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  className="h-6 px-1.5 text-[11px] text-fail-text hover:bg-fail-bg/50"
+                  type="button"
+                  onClick={() => {
+                    void deleteSnapshot(value.name).then(() => {
+                      void listSnapshots().then(setNames);
+                      setter(null);
+                    });
+                  }}
+                >
+                  <Trans>Supprimer</Trans>
+                </Button>
+              ) : null}
+            </div>
             {/* v2.1.2: scenario picker as a Base UI Select (zero raw selects). */}
             <SelectRoot
               value={value?.name ?? ""}
@@ -137,7 +158,7 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
             >
               <SelectTrigger
                 aria-label={t`Scénario ${slot}`}
-                className="h-8 text-sm"
+                className="h-8 w-full bg-panel text-sm"
                 data-testid={`scenario-slot-${slot}`}
               >
                 <SelectValue />
@@ -153,8 +174,8 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
             </SelectRoot>
             {value !== null ? (
               <MetrologySpecList
-                columns={2}
-                className="mt-2"
+                columns={3}
+                className="mt-3 border-t border-hairline pt-2.5"
                 items={[
                   { label: t`Masse`, value: formatNumber(value.meta.massKg, 1), unit: "kg" },
                   { label: t`Taux max`, value: formatNumber(value.meta.maxUtilization, 2) },
@@ -166,27 +187,11 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
                 ]}
               />
             ) : null}
-            {value !== null ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="mt-2 text-xs text-fail-text"
-                type="button"
-                onClick={() => {
-                  void deleteSnapshot(value.name).then(() => {
-                    void listSnapshots().then(setNames);
-                    setter(null);
-                  });
-                }}
-              >
-                <Trans>Supprimer</Trans>
-              </Button>
-            ) : null}
           </div>
         ))}
       </div>
       {deltas !== null ? (
-        <div className="mt-4 flex flex-wrap gap-2" aria-live="polite">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3" aria-live="polite">
           {chip(t`Δ Masse`, deltas.mass, "kg")}
           {chip(t`Δ CO₂`, deltas.carbon, "kg")}
           {chip(t`Δ η`, deltas.utilization, "")}

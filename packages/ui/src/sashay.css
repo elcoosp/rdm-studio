@@ -32,6 +32,13 @@
   border-color: var(--color-hairline-strong);
 }
 
+/* The 3D stage overlay paints its own rounded-panel frame so the underlying slot pane stays borderless */
+.metrology-sashay [data-sashay-pane="diagram"] {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
 /* Strip Sashay's default heavy dark borders, drop-shadow, and overlapping close button */
 .metrology-sashay [data-sashay-edge] {
   border: 0;

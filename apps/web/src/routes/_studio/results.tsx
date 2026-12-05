@@ -1074,7 +1074,7 @@ function ResultsPage() {
         onLayoutChange={handleLayoutChange}
       >
         <MetrologyPane id="diagram" title="Diagrammes" focus={2 / 3} minWidth={260}>
-          <section className="relative mr-1 h-full min-w-0 overflow-hidden rounded-panel bg-panel">
+          <section className="relative h-full min-w-0 overflow-hidden bg-transparent">
             <div ref={slotRef} className="h-full w-full" data-testid="results-stage-slot" />
             <StageContent
               k="results"

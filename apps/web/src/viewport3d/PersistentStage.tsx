@@ -681,7 +681,7 @@ export function PersistentStage(): ReactElement {
               // EC3 rail pane z-2) — a covering rail must paint above the
               // canvas and stay interactive, while the canvas still shows
               // above the diagram pane background.
-              className="fixed z-[1] flex flex-col overflow-hidden rounded-panel"
+              className="fixed z-[1] flex flex-col overflow-hidden rounded-panel border border-hairline"
               style={{ visibility: "hidden" }}
             />
           }

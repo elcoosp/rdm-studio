@@ -108,6 +108,14 @@ msgstr "{0} travées · {1} sous-cas générés (damier EN 1990)"
 msgid "{0} violation(s) G9 — export bloqué :"
 msgstr "{0} violation(s) G9 — export bloqué :"
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "{amount} €/an"
+msgstr "{amount} €/an"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "{amount} €/mois"
+msgstr "{amount} €/mois"
+
 #: src/export/pdfTakumiReport.tsx
 #: src/routes/_studio/report.tsx
 msgid "{brandName} — Édition Open Source"
@@ -142,32 +150,56 @@ msgid "{key} — {count} membres"
 msgstr "{key} — {count} membres"
 
 #: src/entitlements/EntitlementDrawer.tsx
-msgid "{TEAM_SEATS_INCLUDED} sièges + €{TEAM_SEAT_PRICE_EUR}/siège"
-msgstr "{TEAM_SEATS_INCLUDED} sièges + €{TEAM_SEAT_PRICE_EUR}/siège"
+#~ msgid "{TEAM_SEATS_INCLUDED} sièges + €{TEAM_SEAT_PRICE_EUR}/siège"
+#~ msgstr "{TEAM_SEATS_INCLUDED} sièges + €{TEAM_SEAT_PRICE_EUR}/siège"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "{TEAM_SEATS_INCLUDED} sièges inclus (+{TEAM_SEAT_PRICE_EUR} €/siège) + bibliothèques cabinet verrouillées"
+msgstr "{TEAM_SEATS_INCLUDED} sièges inclus (+{TEAM_SEAT_PRICE_EUR} €/siège) + bibliothèques cabinet verrouillées"
 
 #: src/entitlements/copy.tsx
-msgid "{value} bolted joints in the active model"
-msgstr "{value} bolted joints in the active model"
+msgid "{value} assemblage(s) dans le modèle actif"
+msgstr "{value} assemblage(s) dans le modèle actif"
 
 #: src/entitlements/copy.tsx
-msgid "{value} footings in the active model"
-msgstr "{value} footings in the active model"
+msgid "{value} barre(s) dans le modèle actif"
+msgstr "{value} barre(s) dans le modèle actif"
 
 #: src/entitlements/copy.tsx
-msgid "{value} members in the active model"
-msgstr "{value} members in the active model"
+#~ msgid "{value} bolted joints in the active model"
+#~ msgstr "{value} bolted joints in the active model"
 
 #: src/entitlements/copy.tsx
-msgid "{value} modes extracted"
-msgstr "{value} modes extracted"
+#~ msgid "{value} footings in the active model"
+#~ msgstr "{value} footings in the active model"
 
 #: src/entitlements/copy.tsx
-msgid "{value} sections candidate for optimization"
-msgstr "{value} sections candidate for optimization"
+#~ msgid "{value} members in the active model"
+#~ msgstr "{value} members in the active model"
 
 #: src/entitlements/copy.tsx
-msgid "{value}-page A4 calculation note ready"
-msgstr "{value}-page A4 calculation note ready"
+msgid "{value} mode(s) propre(s) extrait(s)"
+msgstr "{value} mode(s) propre(s) extrait(s)"
+
+#: src/entitlements/copy.tsx
+#~ msgid "{value} modes extracted"
+#~ msgstr "{value} modes extracted"
+
+#: src/entitlements/copy.tsx
+msgid "{value} section(s) candidate(s) à l'optimisation"
+msgstr "{value} section(s) candidate(s) à l'optimisation"
+
+#: src/entitlements/copy.tsx
+#~ msgid "{value} sections candidate for optimization"
+#~ msgstr "{value} sections candidate for optimization"
+
+#: src/entitlements/copy.tsx
+msgid "{value} semelle(s) dans le modèle actif"
+msgstr "{value} semelle(s) dans le modèle actif"
+
+#: src/entitlements/copy.tsx
+#~ msgid "{value}-page A4 calculation note ready"
+#~ msgstr "{value}-page A4 calculation note ready"
 
 #: src/routes/_studio/results.tsx
 msgid "← Configurer les liaisons"
@@ -242,16 +274,20 @@ msgid "<0>Sandbox réseau :</0> exécutez le binaire de bureau dans un namespace
 msgstr "<0>Sandbox réseau :</0> exécutez le binaire de bureau dans un namespace sans réseau : <1>unshare -n ./rdm-studio</1> puis <2>strace -f -e trace=connect -o /tmp/rdm.strace</2> — le journal attendu ne contient <3>aucun</3> appel <4>connect()</4>. C'est exactement le job CI <5>desktop-zero-egress</5> exécuté à chaque release."
 
 #: src/entitlements/EntitlementDrawer.tsx
-msgid "€{amount}/mo"
-msgstr "€{amount}/mo"
+#~ msgid "€{amount}/mo"
+#~ msgstr "€{amount}/mo"
 
 #: src/entitlements/EntitlementDrawer.tsx
-msgid "€{amount}/yr"
-msgstr "€{amount}/yr"
+#~ msgid "€{amount}/yr"
+#~ msgstr "€{amount}/yr"
 
 #: src/entitlements/EntitlementDrawer.tsx
-msgid "€0"
-msgstr "€0"
+#~ msgid "€0"
+#~ msgstr "€0"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "0 €"
+msgstr "0 €"
 
 #: src/routes/_marketing/index.tsx
 msgid "0 octet cloud"
@@ -501,6 +537,10 @@ msgstr "100 % local-first"
 msgid "100 % local-first · aucune donnée envoyée sans votre action"
 msgstr "100 % local-first · aucune donnée envoyée sans votre action"
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "100 % local-first · vérification Ed25519 hors-ligne"
+msgstr "100 % local-first · vérification Ed25519 hors-ligne"
+
 #: src/components/EncryptProjectModal.tsx
 msgid "12 caractères minimum."
 msgstr "12 caractères minimum."
@@ -658,8 +698,8 @@ msgstr "actions navales & levage"
 
 #: src/entitlements/copy.tsx
 #: src/entitlements/EntitlementDrawer.tsx
-msgid "Active model ready"
-msgstr "Active model ready"
+#~ msgid "Active model ready"
+#~ msgstr "Active model ready"
 
 #: src/i18n/directorCatalog.ts
 msgid "Activer l'outil de dalle et voile 3D"
@@ -766,16 +806,27 @@ msgstr "Analyse en cours…"
 msgid "Analyse modale f1..f6 & caméra métrologique 3D"
 msgstr "Analyse modale f1..f6 & caméra métrologique 3D"
 
+#: src/entitlements/copy.tsx
+msgid "Analyse modale prête"
+msgstr "Analyse modale prête"
+
+#: src/entitlements/copy.tsx
+msgid "Analyse non-linéaire géométrique P-Δ et courbe de capacité Pushover"
+msgstr "Analyse non-linéaire géométrique P-Δ et courbe de capacité Pushover"
+
 #: src/releases/userChangelog.ts
 msgid "Analyse Pushover non-linéaire"
 msgstr "Analyse Pushover non-linéaire"
+
+#: src/routes/_studio/results.tsx
+msgid "Analyses"
+msgstr "Analyses"
 
 #: src/components/CommandPalette.tsx
 msgid "Analyses & Normes"
 msgstr "Analyses & Normes"
 
 #: src/components/AdvancedPanels.tsx
-#: src/routes/_studio/results.tsx
 msgid "Analyses avancées"
 msgstr "Analyses avancées"
 
@@ -1055,6 +1106,10 @@ msgstr "AUCUN CALCUL — LANCER LE SOLVEUR"
 msgid "aucun champ actif"
 msgstr "aucun champ actif"
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Aucun cloud · vos modèles restent sur votre poste"
+msgstr "Aucun cloud · vos modèles restent sur votre poste"
+
 #: src/components/ReviewPanel.tsx
 msgid "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire est signé (Ed25519) et lié à l'empreinte du modèle."
 msgstr "Aucun commentaire — sélectionnez un nœud ou une barre, puis publiez : le commentaire est signé (Ed25519) et lié à l'empreinte du modèle."
@@ -1093,8 +1148,16 @@ msgstr "Aucun nœud à analyser"
 
 #. placeholder {0}: snapshot.events.length
 #: src/components/FeedbackModal.tsx
-msgid "aucun nom de projet ni cote client · {0} événements capturés"
-msgstr "aucun nom de projet ni cote client · {0} événements capturés"
+#~ msgid "aucun nom de projet ni cote client · {0} événements capturés"
+#~ msgstr "aucun nom de projet ni cote client · {0} événements capturés"
+
+#: src/components/FeedbackModal.tsx
+msgid "aucun nom de projet ni cote client · {rdmrecFrameCount} événements capturés"
+msgstr "aucun nom de projet ni cote client · {rdmrecFrameCount} événements capturés"
+
+#: src/components/ClimaticLoadsModal.tsx
+msgid "Aucun poteau vertical ni versant de toiture détecté sur ce modèle (poutre plane à z = 0) — ouvrez un portique ou un hall en 3D pour projeter les charges EN 1991."
+msgstr "Aucun poteau vertical ni versant de toiture détecté sur ce modèle (poutre plane à z = 0) — ouvrez un portique ou un hall en 3D pour projeter les charges EN 1991."
 
 #: src/components/FootingStudioModal.tsx
 #: src/components/FoundationTablePanel.tsx
@@ -1203,8 +1266,8 @@ msgid "Audit terminé"
 msgstr "Audit terminé"
 
 #: src/entitlements/copy.tsx
-msgid "Audit-ready A4 vector PDF + Word .docx with a SHA-256 verification stamp and no watermark"
-msgstr "Audit-ready A4 vector PDF + Word .docx with a SHA-256 verification stamp and no watermark"
+#~ msgid "Audit-ready A4 vector PDF + Word .docx with a SHA-256 verification stamp and no watermark"
+#~ msgstr "Audit-ready A4 vector PDF + Word .docx with a SHA-256 verification stamp and no watermark"
 
 #: src/components/note/NoteExportPanel.tsx
 msgid "Audit…"
@@ -1358,6 +1421,10 @@ msgstr "Bibliothèque RDM 7 (12 appuis groupés)"
 msgid "Bibliothèques d'entreprise"
 msgstr "Bibliothèques d'entreprise"
 
+#: src/entitlements/copy.tsx
+msgid "Bibliothèques d'entreprise verrouillées (matériaux, profilés et ancrages approuvés)"
+msgstr "Bibliothèques d'entreprise verrouillées (matériaux, profilés et ancrages approuvés)"
+
 #: src/components/CadImportDialog.tsx
 #: src/releases/userChangelog.ts
 msgid "BIM bidirectionnel"
@@ -1491,6 +1558,10 @@ msgstr "Calculer 3D & Eurocode 3"
 msgid "Calculez le facteur critique global α_cr et appliquez les longueurs efficaces ky/kz aux poteaux en un clic."
 msgstr "Calculez le facteur critique global α_cr et appliquez les longueurs efficaces ky/kz aux poteaux en un clic."
 
+#: src/entitlements/copy.tsx
+msgid "Calculez vos fondations et le ferraillage directement depuis la descente de charges du solveur."
+msgstr "Calculez vos fondations et le ferraillage directement depuis la descente de charges du solveur."
+
 #: src/components/ReviewPanel.tsx
 msgid "caméra"
 msgstr "caméra"
@@ -1504,12 +1575,16 @@ msgid "Capacité"
 msgstr "Capacité"
 
 #: src/entitlements/copy.tsx
-msgid "Capture second-order effects the linear solver misses"
-msgstr "Capture second-order effects the linear solver misses"
+#~ msgid "Capture second-order effects the linear solver misses"
+#~ msgstr "Capture second-order effects the linear solver misses"
 
 #: src/routes/_studio/report.tsx
 msgid "Capture temps réel de la vue 3D (étape 1–4)"
 msgstr "Capture temps réel de la vue 3D (étape 1–4)"
+
+#: src/entitlements/copy.tsx
+msgid "Capturez l'amplification des efforts du second ordre que le calcul linéaire ignore."
+msgstr "Capturez l'amplification des efforts du second ordre que le calcul linéaire ignore."
 
 #: src/releases/userChangelog.ts
 msgid "Capturez les effets du second ordre et optimisez vos profilés."
@@ -1559,6 +1634,10 @@ msgstr "Cas élémentaires et facteurs ψ (Annexe A1). Un cas ajouté ici alimen
 #: src/components/OnboardingTour.tsx
 msgid "Cas G / Q / W / S / Acc, générateurs EN 1991 (imposée, neige, vent, ΔT) et résultante globale en direct."
 msgstr "Cas G / Q / W / S / Acc, générateurs EN 1991 (imposée, neige, vent, ΔT) et résultante globale en direct."
+
+#: src/entitlements/copy.tsx
+msgid "Catalogue prêt"
+msgstr "Catalogue prêt"
 
 #: src/routes/_studio/loads.tsx
 msgid "Catégorie"
@@ -2100,6 +2179,10 @@ msgstr "Conditions aux limites RDM 7"
 msgid "Conditions Générales d'Utilisation & de Vente"
 msgstr "Conditions Générales d'Utilisation & de Vente"
 
+#: src/entitlements/copy.tsx
+msgid "Conduisez vos études sismiques et transitoires dans le même atelier, sans suite séparée."
+msgstr "Conduisez vos études sismiques et transitoires dans le même atelier, sans suite séparée."
+
 #: src/routes/_marketing/privacy.tsx
 msgid "Confidentialité"
 msgstr "Confidentialité"
@@ -2401,8 +2484,8 @@ msgid "Curseur temporel"
 msgstr "Curseur temporel"
 
 #: src/entitlements/EntitlementDrawer.tsx
-msgid "Custom"
-msgstr "Custom"
+#~ msgid "Custom"
+#~ msgstr "Custom"
 
 #: src/routes/_studio/loads.tsx
 msgid "Dalle / Paroi"
@@ -2527,6 +2610,10 @@ msgstr "Déplacer la coupe le long de l'arbalétrier de 18 m"
 msgid "Dépliez la bibliothèque et appliquez un appui normé au nœud sélectionné."
 msgstr "Dépliez la bibliothèque et appliquez un appui normé au nœud sélectionné."
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Déploiement sur site & intégration API dédiée"
+msgstr "Déploiement sur site & intégration API dédiée"
+
 #: src/releases/userChangelog.ts
 msgid "Déposez le .ifc dans l'import CAD de l'étape 1 : le modèle revient prêt à calculer."
 msgstr "Déposez le .ifc dans l'import CAD de l'étape 1 : le modèle revient prêt à calculer."
@@ -2586,8 +2673,8 @@ msgid "Dessin interactif de dalles et voiles en 3D, lissage Von Mises et chapitr
 msgstr "Dessin interactif de dalles et voiles en 3D, lissage Von Mises et chapitre dédié dans la note de calcul."
 
 #: src/entitlements/copy.tsx
-msgid "Detail and verify every joint without a standalone connection tool"
-msgstr "Detail and verify every joint without a standalone connection tool"
+#~ msgid "Detail and verify every joint without a standalone connection tool"
+#~ msgstr "Detail and verify every joint without a standalone connection tool"
 
 #: src/routes/_studio/results.tsx
 msgid "Détails"
@@ -2604,6 +2691,10 @@ msgstr "Déterminisme vérifié"
 #: src/entitlements/EntitlementDrawer.tsx
 msgid "Déverrouiller ce livrable"
 msgstr "Déverrouiller ce livrable"
+
+#: src/components/LicenseModal.tsx
+msgid "Déverrouiller le branding Pro"
+msgstr "Déverrouiller le branding Pro"
 
 #: src/routes/_studio/results.tsx
 msgid "Diagnostic"
@@ -2657,6 +2748,10 @@ msgstr "diff"
 msgid "Dilatation thermique ΔT & tirants tendus"
 msgstr "Dilatation thermique ΔT & tirants tendus"
 
+#: src/entitlements/copy.tsx
+msgid "Dimensionnement des semelles (portance, glissement, tassement et poinçonnement EN 1997-1 / EC2)"
+msgstr "Dimensionnement des semelles (portance, glissement, tassement et poinçonnement EN 1997-1 / EC2)"
+
 #: src/components/FootingStudioModal.tsx
 msgid "Dimensionnement en cours…"
 msgstr "Dimensionnement en cours…"
@@ -2669,6 +2764,10 @@ msgstr "Dimensionnement géotechnique et béton armé avec plans SVG et chapitre
 #: src/components/FoundationTablePanel.tsx
 msgid "Dimensionner toutes les semelles ({0})"
 msgstr "Dimensionner toutes les semelles ({0})"
+
+#: src/entitlements/copy.tsx
+msgid "Dimensionnez et justifiez chaque assemblage directement dans le modèle 3D, sans logiciel externe."
+msgstr "Dimensionnez et justifiez chaque assemblage directement dans le modèle 3D, sans logiciel externe."
 
 #: src/components/OptimizerModal.tsx
 msgid "Diminue My ~ (L/2)² — le levier le plus fort sur la flexion"
@@ -2954,8 +3053,8 @@ msgid "EN 1991-2 LM1"
 msgstr "EN 1991-2 LM1"
 
 #: src/entitlements/copy.tsx
-msgid "EN 1993-1-8 bolted joints, end-plates, base-plates and gussets/splices"
-msgstr "EN 1993-1-8 bolted joints, end-plates, base-plates and gussets/splices"
+#~ msgid "EN 1993-1-8 bolted joints, end-plates, base-plates and gussets/splices"
+#~ msgstr "EN 1993-1-8 bolted joints, end-plates, base-plates and gussets/splices"
 
 #: src/components/note/NoteChapters.tsx
 msgid "en tête"
@@ -3202,6 +3301,10 @@ msgstr "Export IFC4 structurel"
 msgid "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
 msgstr "Export PDF A4 multi-pages à polices embarquées et sceau SHA-256."
 
+#: src/entitlements/copy.tsx
+msgid "Export structurel IFC4 + SAF prêt pour la coordination BIM"
+msgstr "Export structurel IFC4 + SAF prêt pour la coordination BIM"
+
 #: src/i18n/directorCatalog.ts
 msgid "Export Word natif (.docx avec tableaux structurés)"
 msgstr "Export Word natif (.docx avec tableaux structurés)"
@@ -3370,8 +3473,8 @@ msgid "Filtrer profilé, ID…"
 msgstr "Filtrer profilé, ID…"
 
 #: src/entitlements/copy.tsx
-msgid "Firm logo, title block and engineer stamp pre-filled on every calculation note"
-msgstr "Firm logo, title block and engineer stamp pre-filled on every calculation note"
+#~ msgid "Firm logo, title block and engineer stamp pre-filled on every calculation note"
+#~ msgstr "Firm logo, title block and engineer stamp pre-filled on every calculation note"
 
 #: src/components/AdvancedPanels.tsx
 msgid "Flambement global λcr"
@@ -3427,8 +3530,8 @@ msgid "Fondations et descente de charges"
 msgstr "Fondations et descente de charges"
 
 #: src/entitlements/copy.tsx
-msgid "Footings with bearing, sliding and settlement per EN 1997-1 / EC2"
-msgstr "Footings with bearing, sliding and settlement per EN 1997-1 / EC2"
+#~ msgid "Footings with bearing, sliding and settlement per EN 1997-1 / EC2"
+#~ msgstr "Footings with bearing, sliding and settlement per EN 1997-1 / EC2"
 
 #: src/releases/userChangelog.ts
 msgid "Format .rdm"
@@ -3510,6 +3613,10 @@ msgstr "Gabarit"
 msgid "Gabarits (1 clic)"
 msgstr "Gabarits (1 clic)"
 
+#: src/entitlements/copy.tsx
+msgid "Gagnez ~3 h par note de calcul — générez des livrables prêts pour bureau de contrôle en 1 clic."
+msgstr "Gagnez ~3 h par note de calcul — générez des livrables prêts pour bureau de contrôle en 1 clic."
+
 #: src/i18n/directorCatalog.ts
 msgid "Gain de masse immédiat et η recalculé"
 msgstr "Gain de masse immédiat et η recalculé"
@@ -3531,6 +3638,10 @@ msgstr "Galet (kN)"
 #: src/routes/_marketing/privacy.tsx
 msgid "Garanties zéro fuite"
 msgstr "Garanties zéro fuite"
+
+#: src/entitlements/copy.tsx
+msgid "Garantissez que chaque ingénieur utilise les catalogues et hypothèses validés par le cabinet."
+msgstr "Garantissez que chaque ingénieur utilise les catalogues et hypothèses validés par le cabinet."
 
 #: src/export/pdfBetChapters.ts
 msgid "Généralités et hypothèses"
@@ -3639,8 +3750,8 @@ msgid "Générez une note PDF prête pour bureau de contrôle."
 msgstr "Générez une note PDF prête pour bureau de contrôle."
 
 #: src/entitlements/copy.tsx
-msgid "Geometric nonlinear P-Δ and pushover analysis"
-msgstr "Geometric nonlinear P-Δ and pushover analysis"
+#~ msgid "Geometric nonlinear P-Δ and pushover analysis"
+#~ msgstr "Geometric nonlinear P-Δ and pushover analysis"
 
 #: src/routes/_studio.tsx
 msgid "Géométrie"
@@ -3773,8 +3884,8 @@ msgid "Hall industriel complet…"
 msgstr "Hall industriel complet…"
 
 #: src/entitlements/copy.tsx
-msgid "Hand structural results to the BIM coordinator without a rebuild"
-msgstr "Hand structural results to the BIM coordinator without a rebuild"
+#~ msgid "Hand structural results to the BIM coordinator without a rebuild"
+#~ msgstr "Hand structural results to the BIM coordinator without a rebuild"
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Hauteur b (mm)"
@@ -3818,8 +3929,8 @@ msgid "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et a
 msgstr "IFC4 (.ifc) et SAF (.saf.json) restaurés avec profilés, matériaux et appuis."
 
 #: src/entitlements/copy.tsx
-msgid "IFC4 + SAF structural export for BIM coordination"
-msgstr "IFC4 + SAF structural export for BIM coordination"
+#~ msgid "IFC4 + SAF structural export for BIM coordination"
+#~ msgstr "IFC4 + SAF structural export for BIM coordination"
 
 #: src/releases/userChangelog.ts
 msgid "Import CAD STEP / IGES"
@@ -4049,8 +4160,12 @@ msgid "JSON illisible."
 msgstr "JSON illisible."
 
 #: src/entitlements/copy.tsx
-msgid "Keep every engineer on the firm's approved materials and anchors"
-msgstr "Keep every engineer on the firm's approved materials and anchors"
+msgid "Justifiez la tenue au feu de vos profilés métalliques sans outil dédié supplémentaire."
+msgstr "Justifiez la tenue au feu de vos profilés métalliques sans outil dédié supplémentaire."
+
+#: src/entitlements/copy.tsx
+#~ msgid "Keep every engineer on the firm's approved materials and anchors"
+#~ msgstr "Keep every engineer on the firm's approved materials and anchors"
 
 #: src/export/pdfBetChapters.ts
 msgid "kN, m, mm, MPa — repère global Z ascendant (g = 9,81 m/s²)"
@@ -4095,6 +4210,10 @@ msgstr "La timeline .rdmrec de la session précédente est récupérable localem
 #: src/releases/userChangelog.ts
 msgid "La trace EN 1993-1-8 détaille chaque composante (bride en T, cisaillement, soudures) avec sa formule et son ratio."
 msgstr "La trace EN 1993-1-8 détaille chaque composante (bride en T, cisaillement, soudures) avec sa formule et son ratio."
+
+#: src/entitlements/copy.tsx
+msgid "Laissez l'optimiseur proposer les profilés les plus légers conformes à l'Eurocode 3."
+msgstr "Laissez l'optimiseur proposer les profilés les plus légers conformes à l'Eurocode 3."
 
 #: src/components/note/NoteExportPanel.tsx
 msgid "Lancer l'audit G9"
@@ -4334,8 +4453,8 @@ msgid "Les tassements créent des efforts internes pris en compte dans toutes le
 msgstr "Les tassements créent des efforts internes pris en compte dans toutes les combinaisons."
 
 #: src/entitlements/copy.tsx
-msgid "Let the optimizer propose lighter, code-compliant sections"
-msgstr "Let the optimizer propose lighter, code-compliant sections"
+#~ msgid "Let the optimizer propose lighter, code-compliant sections"
+#~ msgstr "Let the optimizer propose lighter, code-compliant sections"
 
 #: src/routes/_studio.tsx
 msgid "Liaisons"
@@ -4419,6 +4538,10 @@ msgstr "Lire My, Vz et N exacts à la section critique"
 msgid "Livre de validation 49/49 & diagnostics"
 msgstr "Livre de validation 49/49 & diagnostics"
 
+#: src/entitlements/copy.tsx
+msgid "Livrez des dossiers clients à l'identité exacte de votre bureau d'études, sans retouche manuelle."
+msgstr "Livrez des dossiers clients à l'identité exacte de votre bureau d'études, sans retouche manuelle."
+
 #: src/components/MovingLoadPanel.tsx
 msgid "LM1"
 msgstr "LM1"
@@ -4428,8 +4551,8 @@ msgid "Local-first, RGPD par conception"
 msgstr "Local-first, RGPD par conception"
 
 #: src/entitlements/copy.tsx
-msgid "Locked company material, section and anchor packs with engineer sign-off"
-msgstr "Locked company material, section and anchor packs with engineer sign-off"
+#~ msgid "Locked company material, section and anchor packs with engineer sign-off"
+#~ msgstr "Locked company material, section and anchor packs with engineer sign-off"
 
 #: src/components/ReviewPanel.tsx
 msgid "Log vérifié"
@@ -4446,6 +4569,10 @@ msgstr "Logo BET, synthèse page 1 & réactions ELS"
 #: src/components/LicenseModal.tsx
 msgid "Logo du bureau d’études"
 msgstr "Logo du bureau d’études"
+
+#: src/entitlements/copy.tsx
+msgid "Logo du cabinet, cartouche personnalisé et visa ingénieur sur chaque note de calcul"
+msgstr "Logo du cabinet, cartouche personnalisé et visa ingénieur sur chaque note de calcul"
 
 #: src/components/LicenseModal.tsx
 msgid "Logo trop volumineux (max 512 Ko)"
@@ -4687,8 +4814,8 @@ msgid "Modal f₁..f₆"
 msgstr "Modal f₁..f₆"
 
 #: src/entitlements/copy.tsx
-msgid "Modal response spectrum (CQC/SRSS) and Newmark time-history per EN 1998"
-msgstr "Modal response spectrum (CQC/SRSS) and Newmark time-history per EN 1998"
+#~ msgid "Modal response spectrum (CQC/SRSS) and Newmark time-history per EN 1998"
+#~ msgstr "Modal response spectrum (CQC/SRSS) and Newmark time-history per EN 1998"
 
 #: src/releases/userChangelog.ts
 msgid "Modales flottantes portalisées, contrôles segmentés adaptatifs, cube d'orientation 3D recalibré et tokens sémantiques."
@@ -4730,6 +4857,15 @@ msgstr "Modèle « {0} » chargé dans l'atelier"
 #: src/routes/_studio/report.tsx
 msgid "Modèle & sections"
 msgstr "Modèle & sections"
+
+#: src/entitlements/copy.tsx
+msgid "Modèle 3D actif prêt"
+msgstr "Modèle 3D actif prêt"
+
+#: src/entitlements/copy.tsx
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Modèle actif prêt"
+msgstr "Modèle actif prêt"
 
 #: src/components/ProjectGalleryModal.tsx
 msgid "Modèle chargé"
@@ -4828,8 +4964,8 @@ msgid "Moteur WASM en cache & déversement EC3 courbe d"
 msgstr "Moteur WASM en cache & déversement EC3 courbe d"
 
 #: src/entitlements/copy.tsx
-msgid "Multi-criteria automated section optimization"
-msgstr "Multi-criteria automated section optimization"
+#~ msgid "Multi-criteria automated section optimization"
+#~ msgstr "Multi-criteria automated section optimization"
 
 #: src/routes/_marketing/index.tsx
 msgid "multi-matériaux"
@@ -5014,6 +5150,10 @@ msgstr "Normes et référentiel"
 msgid "Note .docx"
 msgstr "Note .docx"
 
+#: src/entitlements/copy.tsx
+msgid "Note A4 de {value} pages prête"
+msgstr "Note A4 de {value} pages prête"
+
 #: src/routes/_studio/report.tsx
 msgid "Note de calcul"
 msgstr "Note de calcul"
@@ -5021,6 +5161,10 @@ msgstr "Note de calcul"
 #: src/components/OnboardingTour.tsx
 msgid "Note de calcul A4 & Exports"
 msgstr "Note de calcul A4 & Exports"
+
+#: src/entitlements/copy.tsx
+msgid "Note de calcul A4 prête"
+msgstr "Note de calcul A4 prête"
 
 #: src/releases/userChangelog.ts
 msgid "Note de calcul A4 vectorielle (polices embarquées), export .docx Word et maquette 3D HTML autonome."
@@ -5045,6 +5189,10 @@ msgstr "Note de calcul PDF / A4"
 #: src/routes/_marketing/index.tsx
 msgid "Note de calcul vectorielle & BIM"
 msgstr "Note de calcul vectorielle & BIM"
+
+#: src/entitlements/copy.tsx
+msgid "Note de calcul vectorielle PDF/A4 + Word .docx avec sceau SHA-256 et sans filigrane"
+msgstr "Note de calcul vectorielle PDF/A4 + Word .docx avec sceau SHA-256 et sans filigrane"
 
 #: src/releases/userChangelog.ts
 msgid "Note de calcul vectorielle Takumi"
@@ -5073,6 +5221,10 @@ msgstr "Note vérifiée"
 #: src/components/WhatsNewModal.tsx
 msgid "Notes GitHub ↗"
 msgstr "Notes GitHub ↗"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Notes signables PDF/A, BIM IFC4/SAF, EC3-1-8, P-Δ, Sismique & Fondations"
+msgstr "Notes signables PDF/A, BIM IFC4/SAF, EC3-1-8, P-Δ, Sismique & Fondations"
 
 #: src/releases/userChangelog.ts
 msgid "Notes vectorielles"
@@ -5139,6 +5291,10 @@ msgstr "Open Source"
 #: src/components/LicenseBadge.tsx
 #~ msgid "Open Source — 100 % gratuit"
 #~ msgstr "Open Source — 100 % gratuit"
+
+#: src/entitlements/copy.tsx
+msgid "Optimisation automatique multi-critères des profilés (frontière de Pareto masse / taux)"
+msgstr "Optimisation automatique multi-critères des profilés (frontière de Pareto masse / taux)"
 
 #: src/releases/userChangelog.ts
 msgid "Optimisation groupée"
@@ -5884,8 +6040,8 @@ msgid "Protégez vos projets par phrase secrète avec effacement automatique de 
 msgstr "Protégez vos projets par phrase secrète avec effacement automatique de la clé en mémoire."
 
 #: src/entitlements/copy.tsx
-msgid "Prove fire resistance without a dedicated fire tool"
-msgstr "Prove fire resistance without a dedicated fire tool"
+#~ msgid "Prove fire resistance without a dedicated fire tool"
+#~ msgstr "Prove fire resistance without a dedicated fire tool"
 
 #: src/releases/userChangelog.ts
 msgid "Provenance oracle systématique"
@@ -5940,8 +6096,8 @@ msgid "R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode d
 msgstr "R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode dans l'UI) sont désormais des portes CI bloquantes."
 
 #: src/entitlements/copy.tsx
-msgid "R30–R120 fire design per EN 1993-1-2"
-msgstr "R30–R120 fire design per EN 1993-1-2"
+#~ msgid "R30–R120 fire design per EN 1993-1-2"
+#~ msgstr "R30–R120 fire design per EN 1993-1-2"
 
 #: src/components/CadToolbar.tsx
 msgid "Raccourcis"
@@ -6030,6 +6186,10 @@ msgstr "Rechercher une étape, un outil, une analyse…"
 #: src/components/WhatsNewModal.tsx
 msgid "Rechercher…"
 msgstr "Rechercher…"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Recommandé"
+msgstr "Recommandé"
 
 #: src/components/FeedbackModal.tsx
 #~ msgid "reçu d'un collègue pour rejouer la session et charger son modèle."
@@ -6274,16 +6434,20 @@ msgid "Retirer {0}"
 msgstr "Retirer {0}"
 
 #: src/routes/_studio.tsx
-msgid "Retour BET"
-msgstr "Retour BET"
+msgid "Retour"
+msgstr "Retour"
 
 #: src/routes/_studio.tsx
-msgid "Retour BET · écart RDM7 · Studio Replay"
-msgstr "Retour BET · écart RDM7 · Studio Replay"
+#~ msgid "Retour BET"
+#~ msgstr "Retour BET"
+
+#: src/routes/_studio.tsx
+#~ msgid "Retour BET · écart RDM7 · Studio Replay"
+#~ msgstr "Retour BET · écart RDM7 · Studio Replay"
 
 #: src/components/FeedbackModal.tsx
-msgid "Retour BET, écart RDM7 & Studio Replay"
-msgstr "Retour BET, écart RDM7 & Studio Replay"
+#~ msgid "Retour BET, écart RDM7 & Studio Replay"
+#~ msgstr "Retour BET, écart RDM7 & Studio Replay"
 
 #: src/components/FeedbackModal.tsx
 msgid "Retour envoyé"
@@ -6292,6 +6456,10 @@ msgstr "Retour envoyé"
 #: src/components/FeedbackModal.tsx
 msgid "Retour envoyé — merci ! (télémétrie anonymisée + .rdmrec)"
 msgstr "Retour envoyé — merci ! (télémétrie anonymisée + .rdmrec)"
+
+#: src/components/FeedbackModal.tsx
+msgid "Retour, écart RDM7 & Studio Replay"
+msgstr "Retour, écart RDM7 & Studio Replay"
 
 #: src/releases/userChangelog.ts
 msgid "Retrouvez chaque outil CAD depuis la palette de commandes ⌘K."
@@ -6327,8 +6495,8 @@ msgid "Roulis θx (°)"
 msgstr "Roulis θx (°)"
 
 #: src/entitlements/copy.tsx
-msgid "Run seismic design inside the same model, no separate dynamics suite"
-msgstr "Run seismic design inside the same model, no separate dynamics suite"
+#~ msgid "Run seismic design inside the same model, no separate dynamics suite"
+#~ msgstr "Run seismic design inside the same model, no separate dynamics suite"
 
 #: src/routes/_marketing/index.tsx
 msgid "Rust + WASM · < 20 ms"
@@ -6351,8 +6519,8 @@ msgid "sans engagement — marque blanche sur résultats & exports"
 msgstr "sans engagement — marque blanche sur résultats & exports"
 
 #: src/entitlements/copy.tsx
-msgid "Save about 3 hours per calculation note — generate audit-ready deliverables in one click"
-msgstr "Save about 3 hours per calculation note — generate audit-ready deliverables in one click"
+#~ msgid "Save about 3 hours per calculation note — generate audit-ready deliverables in one click"
+#~ msgstr "Save about 3 hours per calculation note — generate audit-ready deliverables in one click"
 
 #: src/components/ScenarioCompareModal.tsx
 msgid "Scénario {slot}"
@@ -6547,8 +6715,8 @@ msgid "seuil 3 %"
 msgstr "seuil 3 %"
 
 #: src/entitlements/copy.tsx
-msgid "Ship client-ready notes with your firm's identity, no manual cartouche"
-msgstr "Ship client-ready notes with your firm's identity, no manual cartouche"
+#~ msgid "Ship client-ready notes with your firm's identity, no manual cartouche"
+#~ msgstr "Ship client-ready notes with your firm's identity, no manual cartouche"
 
 #: src/routes/_marketing/legal.tsx
 msgid "Signalement d'un contenu illicite : un courrier électronique de contact est publié à l'ouverture de la boutique ; les demandes reçoivent une réponse dans un délai raisonnable conformément à la LCEN."
@@ -6563,12 +6731,16 @@ msgid "Signaler un bug / une idée (Replay rrweb)"
 msgstr "Signaler un bug / une idée (Replay rrweb)"
 
 #: src/routes/_studio.tsx
-msgid "Signaler un bug ou une idée · Replay"
-msgstr "Signaler un bug ou une idée · Replay"
+#~ msgid "Signaler un bug ou une idée · Replay"
+#~ msgstr "Signaler un bug ou une idée · Replay"
 
 #: src/components/FeedbackModal.tsx
 #~ msgid "Signaler un bug, proposer une idée & Replay"
 #~ msgstr "Signaler un bug, proposer une idée & Replay"
+
+#: src/routes/_studio.tsx
+msgid "Signaler un bug, un écart RDM7 ou une idée"
+msgstr "Signaler un bug, un écart RDM7 ou une idée"
 
 #: src/routes/_studio/results.tsx
 msgid "Signaler un écart"
@@ -6615,12 +6787,16 @@ msgid "Sismique EN 1998-1"
 msgstr "Sismique EN 1998-1"
 
 #: src/entitlements/copy.tsx
-msgid "Size footings and check stability in the same workflow"
-msgstr "Size footings and check stability in the same workflow"
+#~ msgid "Size footings and check stability in the same workflow"
+#~ msgstr "Size footings and check stability in the same workflow"
 
 #: src/components/ClimaticLoadsModal.tsx
 msgid "sk explicite (kN/m²)"
 msgstr "sk explicite (kN/m²)"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "soit 65,80 €/mois"
+msgstr "soit 65,80 €/mois"
 
 #: src/components/AdvancedPanels.tsx
 msgid "Sol"
@@ -6641,6 +6817,10 @@ msgstr "Solveur 3D Timoshenko — WASM"
 #: src/releases/userChangelog.ts
 msgid "Solveur 3D Timoshenko Rust/WASM & Eurocode 3"
 msgstr "Solveur 3D Timoshenko Rust/WASM & Eurocode 3"
+
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Solveur 3D Timoshenko, Eurocodes EN 1990–1999 & 15 modèles"
+msgstr "Solveur 3D Timoshenko, Eurocodes EN 1990–1999 & 15 modèles"
 
 #: src/routes/_marketing/index.tsx
 msgid "solveur Cholesky WASM"
@@ -6681,6 +6861,10 @@ msgstr "Solveur Timoshenko 3D + P-Δ + flambement"
 #: src/routes/_studio/loads.tsx
 msgid "Sous-cas"
 msgstr "Sous-cas"
+
+#: src/entitlements/copy.tsx
+msgid "Spectre de réponse modal (CQC/SRSS) et intégration temporelle Newmark-β (EN 1998)"
+msgstr "Spectre de réponse modal (CQC/SRSS) et intégration temporelle Newmark-β (EN 1998)"
 
 #: src/components/AdvancedPanels.tsx
 msgid "Spectre élastique"
@@ -6854,6 +7038,10 @@ msgstr "Supprimés"
 msgid "Sur cette page"
 msgstr "Sur cette page"
 
+#: src/entitlements/EntitlementDrawer.tsx
+msgid "Sur devis"
+msgstr "Sur devis"
+
 #: src/components/DynamicsLensModal.tsx
 msgid "surcouche 3D temps réel"
 msgstr "surcouche 3D temps réel"
@@ -6980,8 +7168,12 @@ msgid "Télécharger .rdmshare"
 msgstr "Télécharger .rdmshare"
 
 #: src/components/FeedbackModal.tsx
-msgid "Télécharger en local (.rdmrec)"
-msgstr "Télécharger en local (.rdmrec)"
+msgid "Télécharger (.rdmrec)"
+msgstr "Télécharger (.rdmrec)"
+
+#: src/components/FeedbackModal.tsx
+#~ msgid "Télécharger en local (.rdmrec)"
+#~ msgstr "Télécharger en local (.rdmrec)"
 
 #: src/i18n/directorCatalog.ts
 msgid "Télécharger la note de calcul"
@@ -7141,6 +7333,10 @@ msgstr "Tracez vos dalles et voiles directement sur la scène 3D avec couplage p
 #: src/releases/userChangelog.ts
 msgid "Trains d'essieux roulants (pont-roulant, LM1), enveloppes min/max et lignes d'influence uz sur poutres continues."
 msgstr "Trains d'essieux roulants (pont-roulant, LM1), enveloppes min/max et lignes d'influence uz sur poutres continues."
+
+#: src/entitlements/copy.tsx
+msgid "Transmettez vos barres, profilés et efforts au coordinateur BIM sans ressaisie."
+msgstr "Transmettez vos barres, profilés et efforts au coordinateur BIM sans ressaisie."
 
 #: src/components/CompleteHallModal.tsx
 msgid "Travée Ly (m)"
@@ -7333,6 +7529,10 @@ msgstr "Vente. Les commandes d'abonnement mensuel Branding Bureau d'Études sont
 msgid "Verdict"
 msgstr "Verdict"
 
+#: src/routes/_studio/results.tsx
+msgid "Vérif. EC3"
+msgstr "Vérif. EC3"
+
 #: src/components/LicenseModal.tsx
 #: src/routes/_studio/report.tsx
 msgid "Vérificateur"
@@ -7352,6 +7552,10 @@ msgstr "Vérification"
 msgid "Vérification complète des assemblages boulonnés : plaque bout de poutre, bridle en T, soudures à gorge et rigidité initiale."
 msgstr "Vérification complète des assemblages boulonnés : plaque bout de poutre, bridle en T, soudures à gorge et rigidité initiale."
 
+#: src/entitlements/copy.tsx
+msgid "Vérification complète EN 1993-1-8 : platines d'about, attaches, pieds de poteaux et goussets"
+msgstr "Vérification complète EN 1993-1-8 : platines d'about, attaches, pieds de poteaux et goussets"
+
 #: src/routes/_marketing/legal.tsx
 msgid "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
 msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifient le solveur à chaque version, et chaque note de calcul porte l'empreinte SHA-256 du modèle calculé. L'éditeur ne saurait être tenu responsable d'une utilisation hors du périmètre normatif, de données d'entrée erronées ou de l'omission des vérifications incombant au concepteur."
@@ -7359,6 +7563,10 @@ msgstr "Vérification croisée. Les 49 benchmarks analytiques embarqués vérifi
 #: src/i18n/directorCatalog.ts
 msgid "Vérification de portance et poinçonnement"
 msgstr "Vérification de portance et poinçonnement"
+
+#: src/entitlements/copy.tsx
+msgid "Vérification de résistance au feu R30–R120 selon l'EN 1993-1-2"
+msgstr "Vérification de résistance au feu R30–R120 selon l'EN 1993-1-2"
 
 #: src/export/pdfBetChapters.ts
 msgid "Vérification des assemblages boulonnés (classe 8.8 / 10.9) et soudés (cordons d'angle a >= 4 mm) selon l'EN 1993-1-8 : cisaillement des boulons (§3.6.1), pression diamétrale, résistance des platines d'about (§6.2.6) et rigidité rotationnelle."
@@ -7369,8 +7577,8 @@ msgid "Vérification du déterminisme…"
 msgstr "Vérification du déterminisme…"
 
 #: src/routes/_studio/results.tsx
-msgid "Vérification EC3"
-msgstr "Vérification EC3"
+#~ msgid "Vérification EC3"
+#~ msgstr "Vérification EC3"
 
 #: src/routes/_studio/report.tsx
 msgid "Vérification ELU"

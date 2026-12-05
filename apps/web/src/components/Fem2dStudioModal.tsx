@@ -685,57 +685,57 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
               </div>
             </div>
           </div>
-          {/* Tabular telemetry readout. */}
-          <div className="border-t border-hairline px-4 py-2" data-testid="fem2d-telemetry">
+          {/* Metrology 4-KPI readout strip. */}
+          <div className="border-t border-hairline bg-panel px-4 py-2.5" data-testid="fem2d-telemetry">
             {result !== null ? (
-              <table className="w-full text-[12px]">
-                <tbody>
-                  <tr className="border-b border-hairline">
-                    <td className="py-0.5 pr-3 text-ink-secondary">
-                      <Trans>Déplacement crête u_max</Trans>
-                    </td>
-                    <td className="py-0.5 font-data font-medium">
-                      {theory === "plate_bending"
-                        ? fmtLen(result.telemetry.u_max)
-                        : fmtLen(result.telemetry.u_max)}
-                    </td>
-                    <td className="py-0.5 pr-3 text-ink-secondary">
-                      {theory === "plate_bending" ? (
-                        <Trans>Moment crête m_max</Trans>
-                      ) : (
-                        <Trans>Von Mises crête σvM,max</Trans>
-                      )}
-                    </td>
-                    <td className="py-0.5 font-data font-medium">
-                      {theory === "plate_bending"
-                        ? `${formatNumber(result.telemetry.m_max, 2)} N·m/m`
-                        : `${formatNumber(result.telemetry.sigma_vm_max / 1e6, 2)} MPa`}
-                    </td>
-                    <td className="py-0.5 pr-3 text-ink-secondary">
-                      {/* serde_wasm_bindgen maps Option::None to undefined
-                            — the guard must accept both null and undefined. */}
-                      {result.telemetry.kt != null ? (
-                        <Trans>Concentration Kt (Kirsch)</Trans>
-                      ) : (
-                        <Trans>Théorie</Trans>
-                      )}
-                    </td>
-                    <td className="py-0.5 font-data font-medium">
-                      {result.telemetry.kt != null
-                        ? formatNumber(result.telemetry.kt, 3)
-                        : result.theory === "plane_strain"
-                          ? t`Déformation plane`
-                          : t`Contrainte plane`}
-                    </td>
-                    <td className="py-0.5 pr-3 text-ink-secondary">
-                      <Trans>Éléments</Trans>
-                    </td>
-                    <td className="py-0.5 font-data font-medium">
-                      {result.telemetry.n_elements} ({result.element.toUpperCase()})
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-hairline">
+                <div className="flex flex-col gap-0.5 sm:pr-3">
+                  <span className="truncate text-[11px] text-ink-secondary">
+                    <Trans>Déplacement crête u_max</Trans>
+                  </span>
+                  <span className="font-data whitespace-nowrap text-[13px] font-semibold text-ink-primary [font-variant-numeric:tabular-nums]">
+                    {fmtLen(result.telemetry.u_max)}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-0.5 sm:px-3">
+                  <span className="truncate text-[11px] text-ink-secondary">
+                    {theory === "plate_bending" ? (
+                      <Trans>Moment crête m_max</Trans>
+                    ) : (
+                      <Trans>Von Mises crête σvM,max</Trans>
+                    )}
+                  </span>
+                  <span className="font-data whitespace-nowrap text-[13px] font-semibold text-ink-primary [font-variant-numeric:tabular-nums]">
+                    {theory === "plate_bending"
+                      ? `${formatNumber(result.telemetry.m_max, 2)} N·m/m`
+                      : `${formatNumber(result.telemetry.sigma_vm_max / 1e6, 2)} MPa`}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-0.5 sm:px-3">
+                  <span className="truncate text-[11px] text-ink-secondary">
+                    {result.telemetry.kt != null ? (
+                      <Trans>Concentration Kt (Kirsch)</Trans>
+                    ) : (
+                      <Trans>Théorie</Trans>
+                    )}
+                  </span>
+                  <span className="font-data whitespace-nowrap text-[13px] font-semibold text-ink-primary [font-variant-numeric:tabular-nums]">
+                    {result.telemetry.kt != null
+                      ? formatNumber(result.telemetry.kt, 3)
+                      : result.theory === "plane_strain"
+                        ? t`Déformation plane`
+                        : t`Contrainte plane`}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-0.5 sm:pl-3">
+                  <span className="truncate text-[11px] text-ink-secondary">
+                    <Trans>Éléments</Trans>
+                  </span>
+                  <span className="font-data whitespace-nowrap text-[13px] font-semibold text-ink-primary [font-variant-numeric:tabular-nums]">
+                    {result.telemetry.n_elements} ({result.element.toUpperCase()})
+                  </span>
+                </div>
+              </div>
             ) : null}
           </div>
         </div>

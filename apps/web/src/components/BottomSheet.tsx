@@ -53,45 +53,57 @@ export function BottomSheet({
   }
   return (
     <>
-      {/* Handle / trigger: one plain click opens the sheet. */}
-      <div
+      {/* Handle / trigger: clean iOS/Swiss bottom-sheet bar above the h-14 tab bar. */}
+      <button
+        type="button"
         data-testid={testId ? `${testId}-handle` : undefined}
         onClick={() => setOpen(true)}
-        className="flex min-h-11 w-full touch-none items-center justify-between rounded-t-panel border border-b-0 border-hairline bg-panel px-4 text-[13px] font-medium text-ink-secondary"
+        className="relative z-20 flex w-full shrink-0 touch-none flex-col items-center rounded-t-2xl border-t border-hairline bg-panel px-4 pt-1.5 pb-2.5 text-left shadow-[0_-6px_18px_rgba(15,23,42,0.07)] transition-colors active:bg-panel-subtle"
       >
-        <span>{title}</span>
-        <ChevronUp size={16} strokeWidth={1.5} aria-hidden className="text-ink-muted" />
-      </div>
+        <span
+          className="mb-1.5 h-1 w-9 rounded-full bg-ink-muted/30"
+          aria-hidden
+        />
+        <span className="flex w-full items-center justify-between gap-2 text-[13px] font-semibold text-ink-primary">
+          <span className="truncate">{title}</span>
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-panel-subtle text-ink-secondary">
+            <ChevronUp size={15} strokeWidth={1.75} aria-hidden />
+          </span>
+        </span>
+      </button>
       {open && (
         <>
-          {/* Overlay: pointer-events-none so the 3D viewport and tab bar stay live. */}
-          <div className="fixed inset-0 z-40 bg-ink-primary/10 pointer-events-none" />
-          {/* Sheet panel: bottom-14 keeps the bottom edge at y=788px (navRect.top),
-              zero overlap with the h-14 mobile tab bar at bottom-0. */}
+          {/* Tappable dimmed backdrop above the bottom tab bar */}
+          <div
+            aria-hidden
+            onClick={() => setOpen(false)}
+            className="fixed inset-x-0 top-0 bottom-14 z-40 bg-ink-primary/25 backdrop-blur-[1px]"
+          />
+          {/* Sheet panel: bottom-14 keeps the bottom edge flush above the h-14 mobile tab bar */}
           <div
             data-testid={testId}
-            className="fixed inset-x-0 bottom-14 z-50 h-[calc(100dvh-3.5rem)] touch-none overflow-hidden rounded-t-panel border border-b-0 border-hairline bg-panel shadow-[0_-8px_30px_rgba(17,24,39,0.12)]"
+            className="fixed inset-x-0 bottom-14 z-50 h-[82dvh] max-h-[calc(100dvh-3.5rem)] touch-none overflow-hidden rounded-t-2xl border-t border-hairline bg-panel shadow-[0_-12px_36px_rgba(15,23,42,0.18)]"
           >
             <div className="flex h-full flex-col">
               <div
-                className="mx-auto mt-1 h-1 w-10 shrink-0 rounded-full bg-hairline"
+                className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-ink-muted/30"
                 data-testid="sheet-drag-handle"
                 style={{ touchAction: "none" }}
               />
-              <div className="flex shrink-0 items-center justify-between gap-2 px-4 pb-1 pt-1">
-                <h2 className="text-[15px] font-semibold">{title}</h2>
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-4 py-2.5">
+                <h2 className="text-[15px] font-semibold text-ink-primary">{title}</h2>
                 <button
+                  type="button"
                   aria-label="Fermer le panneau"
                   data-testid="sheet-close"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-hairline text-ink-secondary hover:border-accent hover:text-accent"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-subtle text-ink-secondary transition-colors hover:bg-accent-tint hover:text-accent"
                   onClick={() => setOpen(false)}
                 >
-                  <X size={16} strokeWidth={1.5} aria-hidden />
+                  <X size={16} strokeWidth={1.75} aria-hidden />
                 </button>
               </div>
-              {/* Content scrolls inside the visible slice; pb-6 keeps the last
-                  widget above the tab bar zone. */}
-              <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-4 pb-24">
+              {/* Content scrolls inside the visible slice */}
+              <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-4 pt-3 pb-10">
                 {children}
               </div>
             </div>

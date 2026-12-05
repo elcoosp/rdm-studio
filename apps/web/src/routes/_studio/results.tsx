@@ -1064,7 +1064,7 @@ function ResultsPage() {
           link, keyboard `←`/`→` edges with aria-valuenow, compact edge-tabs
           below 40rem). Desktop default: diagram 2/3 · rail 1/3; phones start
           rail-closed (tab strip) per the v1.1 mobile contract. */}
-      <div className="relative z-0 isolate min-h-[340px] min-w-0 flex-1 overflow-hidden lg:min-h-0">
+      <div className="relative min-h-[340px] min-w-0 flex-1 overflow-hidden lg:min-h-0">
       <MetrologySashay
         ref={sashRef}
         className="h-full min-h-[340px] w-full lg:min-h-0"

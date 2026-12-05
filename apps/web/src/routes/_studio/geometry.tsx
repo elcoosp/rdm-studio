@@ -1,3 +1,4 @@
+import { M21StudioPanels } from "@/components/M21StudioPanels";
 import { Kbd } from "@rdm-studio/ui/primitives";
 import { formatNumber } from "@rdm-studio/ui";
 import { createFileRoute } from "@tanstack/react-router";
@@ -789,6 +790,7 @@ function GeometryPage() {
           slot — it can no longer overlap the app header, the in-stage
           layer toolbar or the Iso|XY|XZ|YZ camera presets. */}
       <CadToolbar />
+      <M21StudioPanels />
       <div
         ref={slotRef}
         className="relative min-h-0 flex-1 overflow-hidden bg-canvas"

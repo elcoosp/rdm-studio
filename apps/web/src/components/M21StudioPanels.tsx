@@ -78,16 +78,16 @@ export function M21StudioPanels(): ReactElement {
     Boolean((globalThis as { __rdmProjectJson?: string }).__rdmProjectJson);
 
   return (
-    <div
+    <section
       data-testid="m21-studio-panels"
       aria-label={t`Barre de commande CAO`}
-      className="relative flex items-center gap-1"
+      className="relative z-20 flex h-8 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel/95 px-2.5 backdrop-blur"
     >
       {doctorOpen && doctor !== null && (
         <div
           role="region"
           aria-label={t`Docteur du modèle`}
-          className="absolute top-full right-0 z-50 mt-2 w-[340px] max-w-[90vw] rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+          className="absolute top-full left-2.5 z-50 mt-1.5 w-full max-w-lg rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
         >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
@@ -141,7 +141,7 @@ export function M21StudioPanels(): ReactElement {
         <div
           role="region"
           aria-label={t`Nomenclature`}
-          className="absolute top-full right-0 z-50 mt-2 w-[320px] max-w-[90vw] rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+          className="absolute top-full left-2.5 z-50 mt-1.5 w-full max-w-md rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
         >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
@@ -201,7 +201,7 @@ export function M21StudioPanels(): ReactElement {
       )}
 
       <TooltipProvider>
-        <div className="inline-flex items-center gap-1">
+        <div className="flex w-full min-w-0 items-center justify-between gap-2">
           <div data-testid="m21-command-line" className="flex items-center gap-1">
             <button
               type="button"
@@ -253,7 +253,8 @@ export function M21StudioPanels(): ReactElement {
             )}
           </div>
 
-          <div data-testid="m21-doctor" className="flex items-center">
+          <div className="flex shrink-0 items-center gap-1">
+            <div data-testid="m21-doctor" className="flex items-center">
             <button
               type="button"
               data-testid="m21-doctor-run"
@@ -289,9 +290,10 @@ export function M21StudioPanels(): ReactElement {
               </span>
             </button>
           </div>
+          </div>
         </div>
       </TooltipProvider>
-    </div>
+    </section>
   );
 }
 

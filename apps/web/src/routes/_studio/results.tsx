@@ -1064,10 +1064,10 @@ function ResultsPage() {
           link, keyboard `←`/`→` edges with aria-valuenow, compact edge-tabs
           below 40rem). Desktop default: diagram 2/3 · rail 1/3; phones start
           rail-closed (tab strip) per the v1.1 mobile contract. */}
-      <div className="relative min-h-[340px] min-w-0 flex-1 overflow-hidden lg:min-h-0">
+      <div className="relative z-0 isolate min-h-[340px] min-w-0 flex-1 overflow-hidden lg:min-h-0">
       <MetrologySashay
         ref={sashRef}
-        className="h-full min-h-[340px] w-full"
+        className="h-full min-h-[340px] w-full lg:min-h-0"
         layout={search.layout}
         defaultLayout={[2 / 3]}
         compactLayout={[1]}
@@ -1797,7 +1797,7 @@ function DockedInspector({
     ] as unknown as uPlot.AlignedData;
     const opts: uPlot.Options = {
       width: plotRef.current.clientWidth,
-      height: Math.max(135, plotRef.current.clientHeight || 145),
+      height: Math.max(96, (plotRef.current.clientHeight || 140) - 26),
       // v2.1.1: the x axis carries station ratios (0..1 L), NOT Unix
       // timestamps — `time: false` removes the `:00.000` / `1/1/70`
       // overlap, and the explicit formatters print `0,05 L`-style ticks.
@@ -1881,7 +1881,7 @@ function DockedInspector({
       if (plot !== null && el.clientWidth > 0) {
         plot.setSize({
           width: el.clientWidth,
-          height: Math.max(135, el.clientHeight || 145),
+          height: Math.max(96, (el.clientHeight || 140) - 26),
         });
         syncCursor();
       }
@@ -1965,7 +1965,7 @@ function DockedInspector({
   );
 
   return (
-    <div className="relative flex shrink-0 flex-col">
+    <div className="relative z-20 isolate flex shrink-0 flex-col">
       {/* Vertical Swiss Metrology resize handle (ns-resize + snap detents) */}
       <div
         role="separator"
@@ -1987,7 +1987,7 @@ function DockedInspector({
             commitDockHeight(dockHeight - 40);
           }
         }}
-        className="group relative z-20 -my-1.5 flex h-4 cursor-ns-resize touch-none select-none items-center justify-center focus:outline-none"
+        className="group relative z-30 flex h-3.5 cursor-ns-resize touch-none select-none items-center justify-center focus:outline-none"
       >
         <span
           aria-hidden
@@ -2108,7 +2108,7 @@ function DockedInspector({
                 </span>
               ) : null}
             </div>
-            <div className="relative mt-1 min-h-0 flex-1" data-testid="forces-plot">
+            <div className="relative mt-1 min-h-0 flex-1 overflow-hidden" data-testid="forces-plot">
               {/* v1.4.0: click/drag to scrub the station across the diagrams. */}
               <div
                 ref={plotRef}
@@ -2314,7 +2314,7 @@ function SectionCutCard({
   };
 
   return (
-    <div className="flex min-h-0 flex-col justify-between overflow-y-auto rounded-panel border border-hairline bg-panel">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-panel border border-hairline bg-panel">
       {/* Header */}
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-2.5 py-1.5">
         <div className="flex min-w-0 items-center gap-1.5">

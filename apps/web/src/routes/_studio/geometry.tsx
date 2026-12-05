@@ -593,14 +593,13 @@ function GeometryPage() {
             contextual drawer pre-populated with the model metric. */}
         <FeatureGate feature="shared_firm_libraries" mode="interactive-preview" className="mt-2">
           <div
-            className="flex items-center justify-between gap-2 rounded-sm border border-hairline bg-panel-subtle px-2.5 py-1.5 text-[12px]"
+            className="flex flex-col gap-0.5 px-2.5 py-2 text-[12px]"
             data-testid="firm-library-picker"
           >
-            <span className="flex items-center gap-1.5 text-ink-primary">
-              <ProBadge feature="shared_firm_libraries" />
+            <span className="font-medium text-ink-primary">
               <Trans>Bibliothèques d'entreprise</Trans>
             </span>
-            <span className="text-ink-muted">
+            <span className="text-[11px] leading-snug text-ink-muted">
               <Trans>Packs matériaux / profilés / ancrages verrouillés</Trans>
             </span>
           </div>

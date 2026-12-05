@@ -41,17 +41,20 @@ export function FeatureGate({
   }
   if (mode === "interactive-preview") {
     return (
-      <div data-testid={TEST_IDS.featureGate} className={cn("relative", className)}>
-        <div className="flex items-center justify-between gap-2 border-b border-hairline bg-panel-subtle px-3 py-1.5">
+      <div
+        data-testid={TEST_IDS.featureGate}
+        className={cn("overflow-hidden rounded-md border border-hairline bg-panel-subtle/60", className)}
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-hairline bg-panel-subtle px-2.5 py-1.5">
           <ProBadge feature={feature} />
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="xs"
             onClick={() => ent.openUpgrade(metricValue)}
             data-testid={TEST_IDS.featureGateUnlock}
           >
-            {t`Unlock the deliverable`}
+            {t`Déverrouiller`}
           </Button>
         </div>
         {children}

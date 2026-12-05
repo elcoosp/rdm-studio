@@ -11,6 +11,7 @@ import { IconTrash } from "@rdm-studio/ui/icons";
 import { formatNumber } from "@rdm-studio/ui";
 import { NumberFlowValue } from "@rdm-studio/ui/interior";
 import { BottomSheet } from "@/components/BottomSheet";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { DesktopSplit } from "@/components/ui/resizable";
 import {
   NodalPointLoad,
@@ -240,6 +241,7 @@ function LoadsPage() {
   const [surfaceLoadPressure, setSurfaceLoadPressure] = useState(10000);
   // v1.6.0: the persistent stage slot pane.
   const slotRef = useStageSlot("loads");
+  const isMobile = useMediaQuery("(max-width: 767px)");
 
   const field = loads.find((l) => l.kind === "AccelerationField");
   // v1.4.0: 6 locked DOFs make the system equilibrated (iso- or hyperstatic).
@@ -403,8 +405,275 @@ function LoadsPage() {
     });
   };
 
+  const loadsTable = (
+      <div className="shrink-0 overflow-hidden rounded border border-hairline bg-panel">
+        {(() => {
+          const beamLenMap = new Map<number, number>();
+          const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+          for (const b of beams) {
+            const a = nodeMap.get(b.n1);
+            const c = nodeMap.get(b.n2);
+            if (a && c) beamLenMap.set(b.id, Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z));
+          }
+          const q = loadSearch.trim().toLowerCase();
+          const indexed = loads
+            .map((l, index) => ({ l, index }))
+            .filter(({ l }) => {
+              if (loadCaseFilter !== "ALL" && l.case !== loadCaseFilter) return false;
+              if (q === "") return true;
+              const target =
+                l.kind === "Nodal"
+                  ? "n" + l.node_id
+                  : l.kind === "PointOnSpan" || l.kind === "Trapezoid" || l.kind === "Uniform"
+                    ? "b" + l.beam_id
+                    : "3d";
+              return (
+                l.case.toLowerCase().includes(q) ||
+                l.kind.toLowerCase().includes(q) ||
+                target.includes(q) ||
+                directionLabel(l).toLowerCase().includes(q)
+              );
+            });
+          let sumFx = 0;
+          let sumFy = 0;
+          let sumFz = 0;
+          for (const { l } of indexed) {
+            if (l.kind === "Nodal" || l.kind === "PointOnSpan") {
+              sumFx += l.forces?.fx ?? 0;
+              sumFy += l.forces?.fy ?? 0;
+              sumFz += l.forces?.fz ?? 0;
+            } else if (l.kind === "Trapezoid" || l.kind === "Uniform") {
+              const len = beamLenMap.get(l.beam_id) ?? 0;
+              const fTot = ((l.q_start ?? 0) + (l.q_end ?? 0)) * 0.5 * len;
+              const dir = directionLabel(l);
+              if (dir.includes("X")) sumFx += fTot;
+              else if (dir.includes("Y")) sumFy += fTot;
+              else sumFz += fTot;
+            }
+          }
+          const copyLoadsTsv = (): void => {
+            const rowsTsv = [
+              ["Cas", "Type", "Cible", "Direction", "Intensité"].join("\t"),
+              ...indexed.map(({ l }) => {
+                const target =
+                  l.kind === "Nodal"
+                    ? "N" + l.node_id
+                    : l.kind === "PointOnSpan"
+                      ? "B" + l.beam_id + " @ " + formatNumber(l.position_ratio * 100, 0) + "%"
+                      : l.kind === "Trapezoid" || l.kind === "Uniform"
+                        ? "B" + l.beam_id
+                        : "3D";
+                const val =
+                  l.kind === "Trapezoid" || l.kind === "Uniform"
+                    ? formatNumber(l.q_start ?? 0, 2) +
+                      " -> " +
+                      formatNumber(l.q_end ?? 0, 2) +
+                      " N/m"
+                    : l.kind === "AccelerationField"
+                      ? "(" + l.ax_g + ";" + l.ay_g + ";" + l.az_g + ") g"
+                      : l.kind === "Thermal"
+                        ? formatNumber(l.dt, 1) + " K"
+                        : formatNumber((l.forces?.fz ?? 0) / 1000, 2) + " kN";
+                return [l.case, l.kind, target, directionLabel(l), val].join("\t");
+              }),
+            ];
+            void navigator.clipboard?.writeText(rowsTsv.join("\n"));
+            toast.success(indexed.length + " charge(s) copiées (TSV Excel)");
+          };
+          return (
+            <>
+              <div className="flex flex-wrap items-center gap-1.5 border-b border-hairline bg-canvas/55 px-2 py-1">
+                {(
+                  [
+                    { id: "ALL", label: t`Tous` },
+                    { id: "Permanent", label: "G" },
+                    { id: "Variable", label: "Q" },
+                    { id: "Wind", label: _(msg`V`) },
+                    { id: "Snow", label: _(msg`N`) },
+                    { id: "Acceleration", label: "Acc" },
+                  ] as const
+                ).map((pill) => (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setLoadCaseFilter(pill.id)}
+                    className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${loadCaseFilter === pill.id ? "bg-accent-tint text-accent" : "text-ink-secondary hover:text-ink-primary"}`}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+                <input
+                  type="text"
+                  value={loadSearch}
+                  onChange={(e) => setLoadSearch(e.target.value)}
+                  placeholder={t`Filtrer B1, N2…`}
+                  aria-label={t`Filtrer les charges`}
+                  className="ml-1 w-28 rounded border border-hairline bg-panel px-1.5 py-0.5 text-[11px] text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                />
+                <span className="font-data ml-auto text-[11px] text-ink-muted">
+                  {indexed.length + " / " + loads.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={copyLoadsTsv}
+                  className="rounded border border-hairline bg-panel px-1.5 py-0.5 text-[11px] text-ink-secondary hover:border-accent hover:text-accent"
+                >{t`TSV`}</button>
+              </div>
+              <div
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (indexed.length === 0) return;
+                  const pos =
+                    selectedLoadIdx === null
+                      ? -1
+                      : indexed.findIndex((item) => item.index === selectedLoadIdx);
+                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    const step = e.key === "ArrowDown" ? 1 : -1;
+                    const nextPos =
+                      pos === -1
+                        ? step > 0
+                          ? 0
+                          : indexed.length - 1
+                        : Math.max(0, Math.min(indexed.length - 1, pos + step));
+                    const chosen = indexed[nextPos];
+                    if (chosen !== undefined) {
+                      setSelectedLoadIdx(chosen.index);
+                      if (chosen.l.kind === "Nodal") selectNode(chosen.l.node_id);
+                      else if ("beam_id" in chosen.l) selectBeam(chosen.l.beam_id);
+                    }
+                  } else if ((e.key === "Delete" || e.key === "Backspace") && pos !== -1) {
+                    const chosen = indexed[pos];
+                    if (chosen !== undefined) {
+                      e.preventDefault();
+                      removeLoad(chosen.index);
+                      setSelectedLoadIdx(null);
+                    }
+                  }
+                }}
+                className="max-h-40 overflow-auto focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
+              >
+                <table className="w-full border-separate border-spacing-0 text-[13px]">
+                  <ListingTableHead>
+                    <tr>
+                      <ListingTh className="pl-2">
+                        <Trans>Cas</Trans>
+                      </ListingTh>
+                      <ListingTh>
+                        <Trans>Type</Trans>
+                      </ListingTh>
+                      <ListingTh>
+                        <Trans>Cible</Trans>
+                      </ListingTh>
+                      <ListingTh>
+                        <Trans>Direction</Trans>
+                      </ListingTh>
+                      <ListingTh>Intensité</ListingTh>
+                      <ListingTh />
+                    </tr>
+                  </ListingTableHead>
+                  <tbody className="font-data">
+                    {indexed.map(({ l, index }) => (
+                      <tr
+                        key={index}
+                        onClick={() => {
+                          setSelectedLoadIdx(index);
+                          if (l.kind === "Nodal") selectNode(l.node_id);
+                          else if ("beam_id" in l) selectBeam(l.beam_id);
+                        }}
+                        className={`cursor-pointer border-t border-hairline transition-colors ${selectedLoadIdx === index ? "bg-accent-tint" : "hover:bg-canvas"}`}
+                      >
+                        <td className="py-1 pl-2">{l.case}</td>
+                        <td>{l.kind}</td>
+                        <td>
+                          {l.kind === "Nodal"
+                            ? "N" + l.node_id
+                            : l.kind === "PointOnSpan"
+                              ? "B" +
+                                l.beam_id +
+                                " @ " +
+                                formatNumber(l.position_ratio * 100, 0) +
+                                "%"
+                              : l.kind === "Trapezoid" || l.kind === "Uniform"
+                                ? "B" + l.beam_id
+                                : "3D"}
+                        </td>
+                        <td className="font-data text-[11px] text-ink-secondary">
+                          {directionLabel(l)}
+                        </td>
+                        <td>
+                          {l.kind === "Trapezoid" || l.kind === "Uniform"
+                            ? formatNumber(l.q_start ?? 0, 2) +
+                              " → " +
+                              formatNumber(l.q_end ?? 0, 2) +
+                              " N/m"
+                            : l.kind === "AccelerationField"
+                              ? "(" + l.ax_g + " ; " + l.ay_g + " ; " + l.az_g + ") ×g"
+                              : l.kind === "Thermal"
+                                ? "ΔT = " + formatNumber(l.dt, 1) + " K"
+                                : formatNumber((l.forces?.fz ?? 0) / 1000, 2) + " kN"}
+                        </td>
+                        <td className="text-right">
+                          <button
+                            type="button"
+                            aria-label={t`Supprimer la charge`}
+                            className="mr-2 text-ink-muted hover:text-fea-max"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeLoad(index);
+                            }}
+                          >
+                            <IconTrash size={13} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  {indexed.length > 0 ? (
+                    <ListingTfoot>
+                      <tr>
+                        <td colSpan={6} className="border-t border-hairline bg-panel px-2 py-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span>{t`Résultante filtrée :`}</span>
+                            <span>
+                              {"ΣFx = " +
+                                formatNumber(sumFx / 1000, 2) +
+                                " kN · ΣFy = " +
+                                formatNumber(sumFy / 1000, 2) +
+                                " kN · ΣFz = " +
+                                formatNumber(sumFz / 1000, 2) +
+                                " kN"}
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                    </ListingTfoot>
+                  ) : null}
+                </table>
+                {loads.length === 0 ? (
+                  <p className="px-2 py-2 text-[13px] text-ink-muted">
+                    <Trans>
+                      Aucune charge définie — choisissez un scénario d'accélération ou ajoutez une
+                      charge.
+                    </Trans>
+                  </p>
+                ) : null}
+              </div>
+            </>
+          );
+        })()}
+      </div>
+  );
+
   const inspector = (
-    <BottomSheet testId="inspector-sheet" title={<Trans>Charges et combinaisons EN 1990</Trans>}>
+    <BottomSheet
+      testId="inspector-sheet"
+      title={<Trans>Charges et combinaisons EN 1990</Trans>}
+      secondaryTab={{
+        label: <Trans>Tables</Trans>,
+        content: <div className="h-full overflow-y-auto p-3">{loadsTable}</div>,
+      }}
+    >
       {/* v2.3.0: Inspector sections grouped into hairline sub-cards with 16px engineering icons. */}
 
       {/* Load Count & Clear sub-card */}
@@ -1088,263 +1357,7 @@ function LoadsPage() {
       <StageContent k="loads" options={{ wireframe: false }}>
         {null}
       </StageContent>
-      <div className="shrink-0 overflow-hidden rounded border border-hairline bg-panel">
-        {(() => {
-          const beamLenMap = new Map<number, number>();
-          const nodeMap = new Map(nodes.map((n) => [n.id, n]));
-          for (const b of beams) {
-            const a = nodeMap.get(b.n1);
-            const c = nodeMap.get(b.n2);
-            if (a && c) beamLenMap.set(b.id, Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z));
-          }
-          const q = loadSearch.trim().toLowerCase();
-          const indexed = loads
-            .map((l, index) => ({ l, index }))
-            .filter(({ l }) => {
-              if (loadCaseFilter !== "ALL" && l.case !== loadCaseFilter) return false;
-              if (q === "") return true;
-              const target =
-                l.kind === "Nodal"
-                  ? "n" + l.node_id
-                  : l.kind === "PointOnSpan" || l.kind === "Trapezoid" || l.kind === "Uniform"
-                    ? "b" + l.beam_id
-                    : "3d";
-              return (
-                l.case.toLowerCase().includes(q) ||
-                l.kind.toLowerCase().includes(q) ||
-                target.includes(q) ||
-                directionLabel(l).toLowerCase().includes(q)
-              );
-            });
-          let sumFx = 0;
-          let sumFy = 0;
-          let sumFz = 0;
-          for (const { l } of indexed) {
-            if (l.kind === "Nodal" || l.kind === "PointOnSpan") {
-              sumFx += l.forces?.fx ?? 0;
-              sumFy += l.forces?.fy ?? 0;
-              sumFz += l.forces?.fz ?? 0;
-            } else if (l.kind === "Trapezoid" || l.kind === "Uniform") {
-              const len = beamLenMap.get(l.beam_id) ?? 0;
-              const fTot = ((l.q_start ?? 0) + (l.q_end ?? 0)) * 0.5 * len;
-              const dir = directionLabel(l);
-              if (dir.includes("X")) sumFx += fTot;
-              else if (dir.includes("Y")) sumFy += fTot;
-              else sumFz += fTot;
-            }
-          }
-          const copyLoadsTsv = (): void => {
-            const rowsTsv = [
-              ["Cas", "Type", "Cible", "Direction", "Intensité"].join("\t"),
-              ...indexed.map(({ l }) => {
-                const target =
-                  l.kind === "Nodal"
-                    ? "N" + l.node_id
-                    : l.kind === "PointOnSpan"
-                      ? "B" + l.beam_id + " @ " + formatNumber(l.position_ratio * 100, 0) + "%"
-                      : l.kind === "Trapezoid" || l.kind === "Uniform"
-                        ? "B" + l.beam_id
-                        : "3D";
-                const val =
-                  l.kind === "Trapezoid" || l.kind === "Uniform"
-                    ? formatNumber(l.q_start ?? 0, 2) +
-                      " -> " +
-                      formatNumber(l.q_end ?? 0, 2) +
-                      " N/m"
-                    : l.kind === "AccelerationField"
-                      ? "(" + l.ax_g + ";" + l.ay_g + ";" + l.az_g + ") g"
-                      : l.kind === "Thermal"
-                        ? formatNumber(l.dt, 1) + " K"
-                        : formatNumber((l.forces?.fz ?? 0) / 1000, 2) + " kN";
-                return [l.case, l.kind, target, directionLabel(l), val].join("\t");
-              }),
-            ];
-            void navigator.clipboard?.writeText(rowsTsv.join("\n"));
-            toast.success(indexed.length + " charge(s) copiées (TSV Excel)");
-          };
-          return (
-            <>
-              <div className="flex flex-wrap items-center gap-1.5 border-b border-hairline bg-canvas/55 px-2 py-1">
-                {(
-                  [
-                    { id: "ALL", label: t`Tous` },
-                    { id: "Permanent", label: "G" },
-                    { id: "Variable", label: "Q" },
-                    { id: "Wind", label: _(msg`V`) },
-                    { id: "Snow", label: _(msg`N`) },
-                    { id: "Acceleration", label: "Acc" },
-                  ] as const
-                ).map((pill) => (
-                  <button
-                    key={pill.id}
-                    type="button"
-                    onClick={() => setLoadCaseFilter(pill.id)}
-                    className={`rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${loadCaseFilter === pill.id ? "bg-accent-tint text-accent" : "text-ink-secondary hover:text-ink-primary"}`}
-                  >
-                    {pill.label}
-                  </button>
-                ))}
-                <input
-                  type="text"
-                  value={loadSearch}
-                  onChange={(e) => setLoadSearch(e.target.value)}
-                  placeholder={t`Filtrer B1, N2…`}
-                  aria-label={t`Filtrer les charges`}
-                  className="ml-1 w-28 rounded border border-hairline bg-panel px-1.5 py-0.5 text-[11px] text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
-                />
-                <span className="font-data ml-auto text-[11px] text-ink-muted">
-                  {indexed.length + " / " + loads.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={copyLoadsTsv}
-                  className="rounded border border-hairline bg-panel px-1.5 py-0.5 text-[11px] text-ink-secondary hover:border-accent hover:text-accent"
-                >{t`TSV`}</button>
-              </div>
-              <div
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (indexed.length === 0) return;
-                  const pos =
-                    selectedLoadIdx === null
-                      ? -1
-                      : indexed.findIndex((item) => item.index === selectedLoadIdx);
-                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                    e.preventDefault();
-                    const step = e.key === "ArrowDown" ? 1 : -1;
-                    const nextPos =
-                      pos === -1
-                        ? step > 0
-                          ? 0
-                          : indexed.length - 1
-                        : Math.max(0, Math.min(indexed.length - 1, pos + step));
-                    const chosen = indexed[nextPos];
-                    if (chosen !== undefined) {
-                      setSelectedLoadIdx(chosen.index);
-                      if (chosen.l.kind === "Nodal") selectNode(chosen.l.node_id);
-                      else if ("beam_id" in chosen.l) selectBeam(chosen.l.beam_id);
-                    }
-                  } else if ((e.key === "Delete" || e.key === "Backspace") && pos !== -1) {
-                    const chosen = indexed[pos];
-                    if (chosen !== undefined) {
-                      e.preventDefault();
-                      removeLoad(chosen.index);
-                      setSelectedLoadIdx(null);
-                    }
-                  }
-                }}
-                className="max-h-40 overflow-auto focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
-              >
-                <table className="w-full border-separate border-spacing-0 text-[13px]">
-                  <ListingTableHead>
-                    <tr>
-                      <ListingTh className="pl-2">
-                        <Trans>Cas</Trans>
-                      </ListingTh>
-                      <ListingTh>
-                        <Trans>Type</Trans>
-                      </ListingTh>
-                      <ListingTh>
-                        <Trans>Cible</Trans>
-                      </ListingTh>
-                      <ListingTh>
-                        <Trans>Direction</Trans>
-                      </ListingTh>
-                      <ListingTh>Intensité</ListingTh>
-                      <ListingTh />
-                    </tr>
-                  </ListingTableHead>
-                  <tbody className="font-data">
-                    {indexed.map(({ l, index }) => (
-                      <tr
-                        key={index}
-                        onClick={() => {
-                          setSelectedLoadIdx(index);
-                          if (l.kind === "Nodal") selectNode(l.node_id);
-                          else if ("beam_id" in l) selectBeam(l.beam_id);
-                        }}
-                        className={`cursor-pointer border-t border-hairline transition-colors ${selectedLoadIdx === index ? "bg-accent-tint" : "hover:bg-canvas"}`}
-                      >
-                        <td className="py-1 pl-2">{l.case}</td>
-                        <td>{l.kind}</td>
-                        <td>
-                          {l.kind === "Nodal"
-                            ? "N" + l.node_id
-                            : l.kind === "PointOnSpan"
-                              ? "B" +
-                                l.beam_id +
-                                " @ " +
-                                formatNumber(l.position_ratio * 100, 0) +
-                                "%"
-                              : l.kind === "Trapezoid" || l.kind === "Uniform"
-                                ? "B" + l.beam_id
-                                : "3D"}
-                        </td>
-                        <td className="font-data text-[11px] text-ink-secondary">
-                          {directionLabel(l)}
-                        </td>
-                        <td>
-                          {l.kind === "Trapezoid" || l.kind === "Uniform"
-                            ? formatNumber(l.q_start ?? 0, 2) +
-                              " → " +
-                              formatNumber(l.q_end ?? 0, 2) +
-                              " N/m"
-                            : l.kind === "AccelerationField"
-                              ? "(" + l.ax_g + " ; " + l.ay_g + " ; " + l.az_g + ") ×g"
-                              : l.kind === "Thermal"
-                                ? "ΔT = " + formatNumber(l.dt, 1) + " K"
-                                : formatNumber((l.forces?.fz ?? 0) / 1000, 2) + " kN"}
-                        </td>
-                        <td className="text-right">
-                          <button
-                            type="button"
-                            aria-label={t`Supprimer la charge`}
-                            className="mr-2 text-ink-muted hover:text-fea-max"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              removeLoad(index);
-                            }}
-                          >
-                            <IconTrash size={13} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  {indexed.length > 0 ? (
-                    <ListingTfoot>
-                      <tr>
-                        <td colSpan={6} className="border-t border-hairline bg-panel px-2 py-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span>{t`Résultante filtrée :`}</span>
-                            <span>
-                              {"ΣFx = " +
-                                formatNumber(sumFx / 1000, 2) +
-                                " kN · ΣFy = " +
-                                formatNumber(sumFy / 1000, 2) +
-                                " kN · ΣFz = " +
-                                formatNumber(sumFz / 1000, 2) +
-                                " kN"}
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    </ListingTfoot>
-                  ) : null}
-                </table>
-                {loads.length === 0 ? (
-                  <p className="px-2 py-2 text-[13px] text-ink-muted">
-                    <Trans>
-                      Aucune charge définie — choisissez un scénario d'accélération ou ajoutez une
-                      charge.
-                    </Trans>
-                  </p>
-                ) : null}
-              </div>
-            </>
-          );
-        })()}
-      </div>
+      {!isMobile ? loadsTable : null}
     </section>
   );
 

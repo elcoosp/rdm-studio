@@ -66,7 +66,12 @@ export function startSessionRecorder(): void {
   });
 
   void import("rrweb")
-    .then(({ record }) => {
+    .then((mod) => {
+      const record =
+        typeof mod.record === "function"
+          ? mod.record
+          : (mod as unknown as { default?: { record?: typeof mod.record } }).default?.record;
+      if (typeof record !== "function") return;
       record({
         checkoutEveryNth: 200,
         maskAllInputs: false,

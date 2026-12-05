@@ -91,6 +91,10 @@ export function FeedbackModal({ open, onClose }: Props) {
     () => (open ? getSessionSnapshot() : { events: [], logs: [], durationSec: 0 }),
     [open],
   );
+  const rdmrecFrameCount = useMemo(
+    () => (open ? (exportSessionJson()?.frames.length ?? 0) : 0),
+    [open],
+  );
 
   useEffect(() => {
     const host = playerHostRef.current;
@@ -515,7 +519,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                   </div>
                   <div className="font-data mt-0.5 text-[10.5px] leading-snug text-ink-muted">
                     <Trans>
-                      aucun nom de projet ni cote client · {snapshot.events.length} événements
+                      aucun nom de projet ni cote client · {rdmrecFrameCount} événements
                       capturés
                     </Trans>
                   </div>

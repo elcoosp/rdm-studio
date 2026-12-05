@@ -520,13 +520,25 @@ export function PersistentStage(): ReactElement {
           }
         } else {
           const r = slot.getBoundingClientRect();
-          const key = `${formatFixed(r.left, 1)}|${formatFixed(r.top, 1)}|${formatFixed(r.width, 1)}|${formatFixed(r.height, 1)}`;
+          let effectiveRight = r.right;
+          const sashFrame = slot.closest("[data-sashay-frame]");
+          if (sashFrame !== null) {
+            const sepEdge = sashFrame.querySelector<HTMLElement>('[data-sashay-edge][role="separator"]');
+            if (sepEdge !== null) {
+              const edgeLeft = sepEdge.getBoundingClientRect().left;
+              if (edgeLeft > r.left + 80) {
+                effectiveRight = Math.min(effectiveRight, edgeLeft);
+              }
+            }
+          }
+          const effectiveWidth = Math.max(80, effectiveRight - r.left);
+          const key = `${formatFixed(r.left, 1)}|${formatFixed(r.top, 1)}|${formatFixed(effectiveWidth, 1)}|${formatFixed(r.height, 1)}`;
           if (lastKey !== key) {
             el.style.visibility = "visible";
             el.style.pointerEvents = "auto";
             el.style.left = `${r.left + 1}px`;
             el.style.top = `${r.top + 1}px`;
-            el.style.width = `${r.width - 2}px`;
+            el.style.width = `${effectiveWidth - 2}px`;
             el.style.height = `${r.height - 2}px`;
             lastKey = key;
             // v2.0.2: refresh the cached snapshot once the pane settles.

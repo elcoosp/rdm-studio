@@ -90,6 +90,7 @@ function ProjectedBadges({ items }: { items: BadgeItem[] }) {
 
   useFrame(() => {
     if (items.length === 0) return;
+    camera.updateMatrixWorld();
     const halfW = size.width * 0.5;
     const halfH = size.height * 0.5;
     for (const item of items) {
@@ -102,8 +103,8 @@ function ProjectedBadges({ items }: { items: BadgeItem[] }) {
         continue;
       }
       span.style.display = "inline-block";
-      const x = Math.round(vec.x * halfW + halfW);
-      const y = Math.round(-vec.y * halfH + halfH);
+      const x = (vec.x * halfW + halfW).toFixed(2);
+      const y = (-vec.y * halfH + halfH).toFixed(2);
       span.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
     }
   });

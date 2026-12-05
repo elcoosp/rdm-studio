@@ -219,7 +219,7 @@ function ProjectTitle({ name }: { name: string }) {
       <button
         type="button"
         title="Renommer le projet"
-        className="hidden min-w-0 max-w-[160px] truncate rounded px-1 py-0.5 text-left text-[12px] font-medium text-ink-primary hover:bg-panel-subtle lg:block xl:max-w-[220px]"
+        className="block min-w-0 max-w-[110px] truncate rounded px-1 py-0.5 text-left text-[12px] font-medium text-ink-primary hover:bg-panel-subtle sm:max-w-[145px] lg:max-w-[175px] xl:max-w-[220px]"
         data-testid="project-title"
         onClick={() => {
           setDraft(name);
@@ -504,13 +504,13 @@ function StudioLayout() {
               type="button"
               aria-label="Galerie de projets"
               title="Galerie de projets"
-              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-panel-subtle hover:text-accent lg:flex"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-ink-muted hover:bg-panel-subtle hover:text-accent"
               onClick={() => setGalleryOpen(true)}
             >
               <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
             </button>
           </Tooltip>
-          <span className="hidden font-data text-ink-muted lg:inline">/</span>
+          <span className="hidden font-data text-ink-muted sm:inline">/</span>
           <ProjectTitle name={project.name} />
           <span className="font-data hidden shrink-0 text-[11px] text-ink-muted 2xl:inline">
             {nodeCount} nœuds · {beamCount} poutres
@@ -543,8 +543,8 @@ function StudioLayout() {
                 }`}
               >
                 {step.icon !== undefined ? (
-                  <span className="shrink-0">
-                    <step.icon size={18} />
+                  <span className="hidden shrink-0 lg:inline-flex">
+                    <step.icon size={16} />
                   </span>
                 ) : null}
                 <span className="whitespace-nowrap">

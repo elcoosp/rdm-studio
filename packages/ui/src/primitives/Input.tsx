@@ -5,7 +5,7 @@ import { cn } from "../lib/cn";
 /** Input sizes (M19 design sync): dense tables → inspector → forms. */
 const inputSizes = {
   xs: "h-6 px-1.5 text-body-sm",
-  sm: "h-7 px-2 text-body-sm",
+  sm: "h-8 px-2 text-body-sm",
   md: "h-8 px-2 text-body-sm",
 };
 

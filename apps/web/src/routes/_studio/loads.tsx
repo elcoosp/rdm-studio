@@ -502,13 +502,13 @@ function LoadsPage() {
                     {pill.label}
                   </button>
                 ))}
-                <input
+                <Input
                   type="text"
                   value={loadSearch}
                   onChange={(e) => setLoadSearch(e.target.value)}
                   placeholder={t`Filtrer B1, N2…`}
                   aria-label={t`Filtrer les charges`}
-                  className="ml-1 w-28 rounded border border-hairline bg-panel px-1.5 py-0.5 text-[11px] text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                  className="ml-1 w-32"
                 />
                 <span className="font-data ml-auto text-[11px] text-ink-muted">
                   {indexed.length + " / " + loads.length}

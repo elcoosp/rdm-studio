@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Badge, Button, Label, Switch } from "@rdm-studio/ui/primitives";
+import {Badge, Button, Label, Switch, Input } from "@rdm-studio/ui/primitives";
 import {
   NumberFieldRoot,
   NumberFieldInput,
@@ -336,8 +336,9 @@ export function CharpenteWorkbenchPanel(): ReactElement {
               </NumberFieldRoot>
             </label>
             <div className="flex items-center gap-2 text-[11.5px] text-ink-secondary">
-              <input
-                className="h-7 flex-1 rounded border border-hairline bg-panel px-1.5 text-[11.5px]"
+              <Input
+                mono={false}
+                className="flex-1"
                 value={connType}
                 onChange={(e) => setConnType(e.target.value)}
                 placeholder={t`Type d'assemblage`}

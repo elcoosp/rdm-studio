@@ -225,13 +225,13 @@ export function M21StudioPanels(): ReactElement {
             >
               <Terminal size={13} aria-hidden />
             </button>
-            <input
+            <Input
               ref={inputRef}
               id="m21-command-input"
               data-testid="m21-command-input"
               aria-label={t`Ligne de commande`}
               placeholder="@3,0,0 · 6<45"
-              className="font-data h-6 w-14 bg-transparent px-1 text-[11px] text-ink-primary placeholder:text-ink-muted focus:outline-none sm:w-20 xl:w-28"
+              className="w-20 border-0 bg-transparent px-1 shadow-none focus-visible:outline-none sm:w-24 xl:w-32"
               value={commandInput}
               onChange={(e) => setCommandInput(e.target.value)}
               onKeyDown={(e) => {

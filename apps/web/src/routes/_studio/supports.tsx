@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
-import { Button } from "@rdm-studio/ui/primitives";
+import {Button, Input } from "@rdm-studio/ui/primitives";
 import { formatNumber } from "@rdm-studio/ui";
 import { BottomSheet } from "@/components/BottomSheet";
 import { DesktopSplit } from "@/components/ui/resizable";
@@ -563,13 +563,13 @@ function SupportsPage() {
                 >
                   <Trans>Appuis actifs</Trans>
                 </button>
-                <input
+                <Input
                   type="text"
                   value={supportSearch}
                   onChange={(e) => setSupportSearch(e.target.value)}
                   placeholder="N1, N2…"
                   aria-label="Filtrer les nœuds"
-                  className="ml-auto w-20 rounded border border-hairline bg-panel px-1.5 py-0.5 text-[11px] text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                  className="ml-auto w-24"
                 />
                 <button
                   type="button"

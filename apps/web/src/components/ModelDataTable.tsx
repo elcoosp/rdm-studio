@@ -4,7 +4,7 @@ import { useLingui } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, ClipboardCopy, ClipboardPaste, Search, X } from "lucide-react";
 import { STEEL_GRADE_235JR, STEEL_GRADE_355J2 } from "@/lib/catalogDefaults";
-import { Badge } from "@rdm-studio/ui/primitives";
+import {Badge, Input } from "@rdm-studio/ui/primitives";
 import { formatNumber } from "@rdm-studio/ui";
 import { DataTable, type DataTableColumnDef } from "@rdm-studio/ui/primitives";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
@@ -227,24 +227,24 @@ export function ModelDataTable({
           >
             Poutres ({beamCount})
           </button>
-          <div className="ml-2 flex items-center gap-1 rounded border border-hairline bg-panel px-1.5 py-0.5">
-            <Search size={11} className="text-ink-muted" aria-hidden />
-            <input
+          <div className="relative ml-2 flex items-center">
+            <Search size={12} className="pointer-events-none absolute left-2 text-ink-muted" aria-hidden />
+            <Input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={tab === "nodes" ? t`Filtrer nœuds…` : t`Filtrer profilé, ID…`}
               aria-label={t`Filtrer le tableau`}
-              className="w-28 bg-transparent text-[11px] text-ink-primary placeholder:text-ink-muted focus:outline-none sm:w-36"
+              className="w-32 pr-6 pl-6 sm:w-40"
             />
             {query !== "" ? (
               <button
                 type="button"
                 aria-label={t`Effacer le filtre`}
                 onClick={() => setQuery("")}
-                className="text-ink-muted hover:text-ink-primary"
+                className="absolute right-1.5 text-ink-muted hover:text-ink-primary"
               >
-                <X size={11} />
+                <X size={12} />
               </button>
             ) : null}
           </div>

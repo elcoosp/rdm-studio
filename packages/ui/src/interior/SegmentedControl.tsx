@@ -137,12 +137,12 @@ export function SegmentedControl({
       data-testid={testId}
       className={cn(
         "relative select-none rounded-md border border-hairline bg-panel-subtle/70 p-0.5",
-        fullWidth ? "block w-full min-w-0" : "inline-block min-w-max shrink-0",
+        fullWidth ? "flex w-full min-w-0 items-stretch" : "inline-flex min-w-max shrink-0 items-stretch",
         className,
       )}
     >
       <div
-        className="relative grid"
+        className="relative grid flex-1"
         style={{ gridTemplateColumns: template, touchAction: "manipulation" }}
       >
         {options.map((option, i) => (

@@ -1226,8 +1226,8 @@ msgid "Aucune session enregistrée à joindre"
 msgstr "Nenhuma sessão gravada para anexar"
 
 #: src/components/FeedbackModal.tsx
-msgid "Aucune session enregistrée à rejouer"
-msgstr ""
+#~ msgid "Aucune session enregistrée à rejouer"
+#~ msgstr ""
 
 #: src/routes/_studio/results.tsx
 msgid "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la trace KaTeX."
@@ -4030,8 +4030,8 @@ msgstr "Não é possível ler este arquivo"
 #~ msgstr ""
 
 #: src/components/FeedbackModal.tsx
-msgid "Impossible de préparer la relecture"
-msgstr ""
+#~ msgid "Impossible de préparer la relecture"
+#~ msgstr ""
 
 #: src/routes/_studio/report.tsx
 msgid "Imprimer"
@@ -4241,8 +4241,8 @@ msgid "La couverture des notes de calcul pré-remplira ces champs."
 msgstr "La couverture des notes de calcul pré-remplira ces champs."
 
 #: src/components/FeedbackModal.tsx
-msgid "La fenêtre se réduit en barre flottante en bas de l'écran pour voir les barres et la caméra évoluer en direct."
-msgstr ""
+#~ msgid "La fenêtre se réduit en barre flottante en bas de l'écran pour voir les barres et la caméra évoluer en direct."
+#~ msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "La frontière Pareto affiche la masse par mètre contre le taux de travail pour arbitrer le choix final."
@@ -4426,6 +4426,10 @@ msgstr "Le solveur WASM recalcule avec les propriétés exactes de la section co
 
 #: src/releases/userChangelog.ts
 msgid "Le walker AST rdm-lint-physics applique désormais le périmètre R2 d'AGENTS.md (crates/*/src), détecte les panics en lib WASM-reachable (R5) et les constantes Eurocode dupliquées dans l'UI (R9). Budget 3034 → 2414."
+msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Lecteur rrweb local : mouvements du curseur, clics et navigation enregistrés dans cet onglet."
 msgstr ""
 
 #: src/components/DynamicsLensModal.tsx
@@ -5653,6 +5657,10 @@ msgstr "Partager les statistiques d'usage anonymes (sans cookie)"
 msgid "Pas"
 msgstr "Pas"
 
+#: src/components/FeedbackModal.tsx
+msgid "Pas assez d'événements souris/clics enregistrés (interagissez quelques secondes puis réessayez)"
+msgstr ""
+
 #: src/components/ConnectionStudioModal.tsx
 msgid "Pas p₁ (rangées)"
 msgstr "Pas p₁ (rangées)"
@@ -6338,12 +6346,21 @@ msgid "Réimport sans perte"
 msgstr "Réimport sans perte"
 
 #: src/components/FeedbackModal.tsx
-msgid "Rejouer cette session directement dans la scène 3D"
+#~ msgid "Rejouer cette session directement dans la scène 3D"
+#~ msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Rejouer la vidéo de ma session (souris, clics & écrans)"
+msgstr ""
+
+#. placeholder {0}: snapshot.events.length
+#: src/components/FeedbackModal.tsx
+msgid "Rejouer ma session ({0} événements)"
 msgstr ""
 
 #: src/components/FeedbackModal.tsx
-msgid "Rejouer ma session ({rdmrecFrameCount} frames)"
-msgstr ""
+#~ msgid "Rejouer ma session ({rdmrecFrameCount} frames)"
+#~ msgstr ""
 
 #: src/routes/_studio/geometry.tsx
 msgid "Relâchements N1 / N2"
@@ -6790,6 +6807,12 @@ msgstr ""
 #: src/components/FeedbackModal.tsx
 msgid "Session chargée ({0} événements)"
 msgstr "Sessão carregada ({0} eventos)"
+
+#. placeholder {0}: snap.durationSec
+#. placeholder {1}: snap.events.length
+#: src/components/FeedbackModal.tsx
+msgid "Session courante ({0}s · {1} événements)"
+msgstr ""
 
 #: src/routes/_studio.tsx
 #~ msgid "Session interrompue détectée"

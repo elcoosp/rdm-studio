@@ -1226,8 +1226,8 @@ msgid "Aucune session enregistrée à joindre"
 msgstr "No recorded session to attach"
 
 #: src/components/FeedbackModal.tsx
-msgid "Aucune session enregistrée à rejouer"
-msgstr "No recorded session available to replay"
+#~ msgid "Aucune session enregistrée à rejouer"
+#~ msgstr "No recorded session available to replay"
 
 #: src/routes/_studio/results.tsx
 msgid "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la trace KaTeX."
@@ -4018,8 +4018,8 @@ msgstr "Cannot read this file"
 #~ msgstr "Unable to read this JSON file"
 
 #: src/components/FeedbackModal.tsx
-msgid "Impossible de préparer la relecture"
-msgstr "Unable to prepare replay"
+#~ msgid "Impossible de préparer la relecture"
+#~ msgstr "Unable to prepare replay"
 
 #: src/routes/_studio/report.tsx
 msgid "Imprimer"
@@ -4229,8 +4229,8 @@ msgid "La couverture des notes de calcul pré-remplira ces champs."
 msgstr "The calculation-note cover will pre-fill these fields."
 
 #: src/components/FeedbackModal.tsx
-msgid "La fenêtre se réduit en barre flottante en bas de l'écran pour voir les barres et la caméra évoluer en direct."
-msgstr "The dialog docks into a compact floating bar at the bottom so you can watch members and camera poses update live."
+#~ msgid "La fenêtre se réduit en barre flottante en bas de l'écran pour voir les barres et la caméra évoluer en direct."
+#~ msgstr "The dialog docks into a compact floating bar at the bottom so you can watch members and camera poses update live."
 
 #: src/releases/userChangelog.ts
 msgid "La frontière Pareto affiche la masse par mètre contre le taux de travail pour arbitrer le choix final."
@@ -4415,6 +4415,10 @@ msgstr "The WASM solver re-runs with the exact composite section properties."
 #: src/releases/userChangelog.ts
 msgid "Le walker AST rdm-lint-physics applique désormais le périmètre R2 d'AGENTS.md (crates/*/src), détecte les panics en lib WASM-reachable (R5) et les constantes Eurocode dupliquées dans l'UI (R9). Budget 3034 → 2414."
 msgstr "The rdm-lint-physics AST walker now enforces AGENTS.md R2 scope (crates/*/src), detects panics in WASM-reachable libraries (R5), and catches duplicated Eurocode constants in the UI (R9). Budget 3034 → 2414."
+
+#: src/components/FeedbackModal.tsx
+msgid "Lecteur rrweb local : mouvements du curseur, clics et navigation enregistrés dans cet onglet."
+msgstr "Local rrweb player: mouse movements, clicks, and navigation recorded in this tab."
 
 #: src/components/DynamicsLensModal.tsx
 #: src/components/ReplayStudio.tsx
@@ -5637,6 +5641,10 @@ msgstr "Share anonymous usage statistics (no cookie)"
 msgid "Pas"
 msgstr "Pas"
 
+#: src/components/FeedbackModal.tsx
+msgid "Pas assez d'événements souris/clics enregistrés (interagissez quelques secondes puis réessayez)"
+msgstr "Not enough mouse/click events recorded yet (interact for a few seconds and try again)"
+
 #: src/components/ConnectionStudioModal.tsx
 msgid "Pas p₁ (rangées)"
 msgstr "Pitch p₁ (rows)"
@@ -6318,12 +6326,21 @@ msgid "Réimport sans perte"
 msgstr "Lossless re-import"
 
 #: src/components/FeedbackModal.tsx
-msgid "Rejouer cette session directement dans la scène 3D"
-msgstr "Replay this session directly in the 3D viewport"
+#~ msgid "Rejouer cette session directement dans la scène 3D"
+#~ msgstr "Replay this session directly in the 3D viewport"
 
 #: src/components/FeedbackModal.tsx
-msgid "Rejouer ma session ({rdmrecFrameCount} frames)"
-msgstr "Replay my session ({rdmrecFrameCount} frames)"
+msgid "Rejouer la vidéo de ma session (souris, clics & écrans)"
+msgstr "Replay session video (mouse, clicks & screens)"
+
+#. placeholder {0}: snapshot.events.length
+#: src/components/FeedbackModal.tsx
+msgid "Rejouer ma session ({0} événements)"
+msgstr "Replay my session ({0} events)"
+
+#: src/components/FeedbackModal.tsx
+#~ msgid "Rejouer ma session ({rdmrecFrameCount} frames)"
+#~ msgstr "Replay my session ({rdmrecFrameCount} frames)"
 
 #: src/routes/_studio/geometry.tsx
 msgid "Relâchements N1 / N2"
@@ -6766,6 +6783,12 @@ msgstr "Server unavailable — the .rdmrec recording was downloaded locally"
 #: src/components/FeedbackModal.tsx
 msgid "Session chargée ({0} événements)"
 msgstr "Session loaded ({0} events)"
+
+#. placeholder {0}: snap.durationSec
+#. placeholder {1}: snap.events.length
+#: src/components/FeedbackModal.tsx
+msgid "Session courante ({0}s · {1} événements)"
+msgstr "Current session ({0}s · {1} events)"
 
 #: src/routes/_studio.tsx
 #~ msgid "Session interrompue détectée"

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import {
@@ -87,9 +86,6 @@ export function FeedbackModal({ open, onClose }: Props) {
     bytes: Uint8Array;
   } | null>(null);
   const [replayDocked, setReplayDocked] = useState(false);
-  const [routeBeforeReplay, setRouteBeforeReplay] = useState<string | null>(null);
-  const navigate = useNavigate();
-  const location = useLocation();
   const playerHostRef = useRef<HTMLDivElement | null>(null);
 
   const snapshot = useMemo(
@@ -283,7 +279,7 @@ export function FeedbackModal({ open, onClose }: Props) {
         const session = await decodeRdmrec(bytes);
         setLoadedBundle(null);
         setReplaySession({ session, bytes });
-        enterLiveViewportForReplay();
+        setReplayDocked(true);
         toast.success(t`Container .rdmrec décodé (${session.frames.length} frames) — scène 3D active`);
         return;
       }
@@ -308,33 +304,30 @@ export function FeedbackModal({ open, onClose }: Props) {
     onClose();
   };
 
-  const enterLiveViewportForReplay = () => {
-    if (location.pathname !== "/geometry") {
-      setRouteBeforeReplay(location.pathname);
-      void navigate({ to: "/geometry" });
-    }
-    setReplayDocked(true);
-  };
-
-  const handleReplayCurrentSession = async () => {
-    let sessionJson = exportSessionJson();
-    if (sessionJson === null) {
-      recordModelKeyframe("snapshot", useProjectStore.getState().project, "");
-      sessionJson = exportSessionJson();
-    }
-    if (sessionJson === null) {
-      toast.error(t`Aucune session enregistrée à rejouer`);
+  const handleReplayCurrentSession = () => {
+    const snap = getSessionSnapshot();
+    if (snap.events.length < 2) {
+      toast.error(t`Pas assez d'événements souris/clics enregistrés (interagissez quelques secondes puis réessayez)`);
       return;
     }
-    try {
-      const localSession = structuredClone(sessionJson);
-      const bytes = await encodeRdmrec(JSON.stringify(localSession), false, false);
-      setLoadedBundle(null);
-      setReplaySession({ session: localSession, bytes });
-      enterLiveViewportForReplay();
-    } catch {
-      toast.error(t`Impossible de préparer la relecture`);
-    }
+    setReplaySession(null);
+    setReplayDocked(false);
+    setLoadedBundle({
+      format: "rdm-studio-feedback-v1",
+      kind: "bug",
+      title: t`Session courante (${snap.durationSec}s · ${snap.events.length} événements)`,
+      description: "",
+      createdAt: new Date().toISOString(),
+      appVersion: APP_VERSION,
+      route: typeof window !== "undefined" ? window.location.pathname : "/",
+      viewport: {
+        width: typeof window !== "undefined" ? window.innerWidth : 1440,
+        height: typeof window !== "undefined" ? window.innerHeight : 900,
+      },
+      userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "unknown",
+      consoleLogs: snap.logs,
+      rrwebEvents: snap.events,
+    });
   };
 
   if (open && replaySession !== null && replayDocked) {
@@ -358,10 +351,6 @@ export function FeedbackModal({ open, onClose }: Props) {
             onExitRestore={(snapshotBefore) => {
               if (snapshotBefore !== null) {
                 useProjectStore.getState().loadProject(snapshotBefore);
-              }
-              if (routeBeforeReplay !== null) {
-                void navigate({ to: routeBeforeReplay as never });
-                setRouteBeforeReplay(null);
               }
               setReplayDocked(false);
               setReplaySession(null);
@@ -654,21 +643,21 @@ export function FeedbackModal({ open, onClose }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-accent/30 bg-accent-tint/30 px-3 py-2.5 text-[12px]">
             <div>
               <div className="font-semibold text-ink-primary">
-                <Trans>Rejouer cette session directement dans la scène 3D</Trans>
+                <Trans>Rejouer la vidéo de ma session (souris, clics & écrans)</Trans>
               </div>
               <div className="text-[11px] text-ink-secondary">
-                <Trans>La fenêtre se réduit en barre flottante en bas de l'écran pour voir les barres et la caméra évoluer en direct.</Trans>
+                <Trans>Lecteur rrweb local : mouvements du curseur, clics et navigation enregistrés dans cet onglet.</Trans>
               </div>
             </div>
             <Button
               type="button"
               variant="primary"
               size="sm"
-              onClick={() => void handleReplayCurrentSession()}
+              onClick={handleReplayCurrentSession}
               className="gap-1.5 whitespace-nowrap"
             >
               <Play size={13} aria-hidden />
-              <Trans>Rejouer ma session ({rdmrecFrameCount} frames)</Trans>
+              <Trans>Rejouer ma session ({snapshot.events.length} événements)</Trans>
             </Button>
           </div>
           <FileDropzone

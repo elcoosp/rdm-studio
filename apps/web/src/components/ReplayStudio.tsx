@@ -1,30 +1,23 @@
-// apps/web/src/components/ReplayStudio.tsx — M24 Studio Replay tab
-// (docs/plans/rdmrec.md, subsystem 6).
-//
-// Loads a decoded `.rdmrec` session, runs the engine-side determinism
-// verifier (badge: « Déterminisme vérifié · N patches rejoués » or the
-// exact divergence frame), and drives an interactive timeline: transport
-// controls (play/pause/step/speed), color-coded event markers, and frame
-// stepping that restores the recorded ModelKeyframe / ModelPatch into the
-// live `useProjectStore` + camera poses into the persistent 3D stage.
 import { useEffect, useMemo, useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   AlertTriangle,
   Camera,
+  Check,
   CheckCircle2,
   ChevronsLeft,
   ChevronsRight,
+  Maximize2,
   Pause,
   Play,
+  RotateCcw,
 } from "lucide-react";
-import { Badge, Button } from "@rdm-studio/ui/primitives";
+import { Badge, Button, Slider } from "@rdm-studio/ui/primitives";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
-import { Slider } from "@rdm-studio/ui/primitives";
 import { verifyDeterminism } from "@/wasmBridge/recorderClient";
 import { dispatchReplayCamera } from "@/viewport3d/ViewportCanvas";
 import { applyPatchToStore } from "@/state/replayPatch";
-import { useProjectStore } from "@/state/projectStore";
+import { useProjectStore, type ProjectData } from "@/state/projectStore";
 import type {
   RecordedEvent,
   RecordedFrame,
@@ -32,7 +25,7 @@ import type {
   ReplayAuditReport,
 } from "@/lib/flightRecorder";
 
-const PLAY_INTERVAL_BASE_MS = 400;
+const PLAY_INTERVAL_BASE_MS = 450;
 const SPEEDS = [1, 2, 5] as const;
 
 const MARKER_COLORS: Record<string, string> = {
@@ -53,39 +46,52 @@ function markerColor(kind: string): string {
 function eventLabel(event: RecordedEvent): string {
   switch (event.kind) {
     case "model_keyframe":
-      return `keyframe · ${event.reason}`;
+      return `Keyframe · ${event.reason}`;
     case "model_patch": {
       const patchKind = event.patch.kind;
-      return `patch · ${typeof patchKind === "string" ? patchKind : "?"} · ${event.dirty}`;
+      return `Modification · ${typeof patchKind === "string" ? patchKind : "?"} · ${event.dirty}`;
     }
     case "camera_pose":
-      return `camera · ${event.view}`;
+      return `Caméra · ${event.view}`;
     case "pick_probe":
-      return event.hit ? `pick · beam ${event.beam_id}` : "pick · miss";
+      return event.hit ? `Sélection · barre #${event.beam_id}` : "Sélection · vide";
     case "solve_telemetry":
-      return `solve · ${event.lane}${event.fault_kind === null ? "" : ` · ${event.fault_kind}`}`;
+      return `Calcul · ${event.lane}${event.fault_kind === null ? "" : ` · ${event.fault_kind}`}`;
     case "product_event":
-      return `event · ${event.product_kind}`;
+      return `Action · ${event.product_kind}`;
     case "sanitized_log":
-      return `log · ${event.level}`;
+      return `Log · ${event.level}`;
   }
 }
 
 interface Props {
   session: RecordingSessionJson;
   sessionBytes: Uint8Array;
+  floating?: boolean;
+  onExpandModal?: () => void;
+  onKeepState?: () => void;
+  onExitRestore?: (snapshotBeforeReplay: ProjectData | null) => void;
 }
 
-export function ReplayStudio({ session, sessionBytes }: Props) {
+export function ReplayStudio({
+  session,
+  sessionBytes,
+  floating = false,
+  onExpandModal,
+  onKeepState,
+  onExitRestore,
+}: Props) {
   const { t } = useLingui();
-  const [cursor, setCursor] = useState(-1);
+  const frames: RecordedFrame[] = session.frames;
+  const [cursor, setCursor] = useState(() => (frames.length > 0 ? 0 : -1));
   const [playing, setPlaying] = useState(false);
   const [speedIndex, setSpeedIndex] = useState(0);
   const [report, setReport] = useState<ReplayAuditReport | null>(null);
   const [verifyError, setVerifyError] = useState<string | null>(null);
-  const frames: RecordedFrame[] = session.frames;
+  const [snapshotBeforeReplay] = useState<ProjectData | null>(() =>
+    structuredClone(useProjectStore.getState().project),
+  );
 
-  // Determinism verification (engine-side, once per loaded session).
   useEffect(() => {
     let cancelled = false;
     setReport(null);
@@ -102,7 +108,6 @@ export function ReplayStudio({ session, sessionBytes }: Props) {
     };
   }, [sessionBytes]);
 
-  // Playback ticker (speed ×1 ×2 ×5).
   useEffect(() => {
     if (!playing) return;
     const speed = SPEEDS[speedIndex];
@@ -119,9 +124,29 @@ export function ReplayStudio({ session, sessionBytes }: Props) {
     return () => clearInterval(timer);
   }, [playing, speedIndex, frames.length]);
 
-  // Frame application: the nearest keyframe at or before the cursor is
-  // loaded into the store, then every patch after it is applied forward —
-  // deterministic reconstruction without stored inverses.
+  useEffect(() => {
+    if (!floating) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        setPlaying((p) => !p);
+        setCursor((c) => (c >= frames.length - 1 ? 0 : c));
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setPlaying(false);
+        setCursor((c) => Math.max(0, c - 1));
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setPlaying(false);
+        setCursor((c) => Math.min(frames.length - 1, c + 1));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [floating, frames.length]);
+
   useEffect(() => {
     if (cursor < 0 || frames.length === 0) return;
     const index = Math.min(cursor, frames.length - 1);
@@ -135,8 +160,7 @@ export function ReplayStudio({ session, sessionBytes }: Props) {
     }
     const baseFrame = base >= 0 ? frames[base] : undefined;
     if (baseFrame !== undefined && baseFrame.event.kind === "model_keyframe") {
-      const event = baseFrame.event;
-      useProjectStore.getState().loadProject(event.project);
+      useProjectStore.getState().loadProject(baseFrame.event.project);
       for (let i = base + 1; i <= index; i += 1) {
         const frameEvent = frames[i];
         if (frameEvent !== undefined && frameEvent.event.kind === "model_patch") {
@@ -144,7 +168,6 @@ export function ReplayStudio({ session, sessionBytes }: Props) {
         }
       }
     }
-    // Camera: the last recorded pose at or before the cursor.
     for (let i = index; i >= 0; i -= 1) {
       const frameEvent = frames[i];
       if (frameEvent !== undefined && frameEvent.event.kind === "camera_pose") {
@@ -168,7 +191,7 @@ export function ReplayStudio({ session, sessionBytes }: Props) {
 
   const stepBack = () => {
     setPlaying(false);
-    setCursor((current) => Math.max(-1, current - 1));
+    setCursor((current) => Math.max(0, current - 1));
   };
   const stepForward = () => {
     setPlaying(false);
@@ -177,182 +200,218 @@ export function ReplayStudio({ session, sessionBytes }: Props) {
   const togglePlay = () => {
     if (frames.length === 0) return;
     setPlaying((current) => !current);
-    setCursor((current) => (current >= frames.length - 1 ? -1 : current));
+    setCursor((current) => (current >= frames.length - 1 ? 0 : current));
   };
 
   const currentFrame = cursor >= 0 ? frames[cursor] : undefined;
   const currentEvent = currentFrame !== undefined ? currentFrame.event : null;
 
   return (
-    <div className="space-y-3" data-testid="replay-studio">
-      {/* Determinism badge. */}
-      <div className="flex flex-wrap items-center gap-2 rounded-md border border-hairline bg-panel-subtle px-3 py-2 text-[12px]">
+    <div
+      className={
+        floating
+          ? "w-full max-w-4xl space-y-2 rounded-lg border border-hairline bg-panel/95 p-3 shadow-xl backdrop-blur-md"
+          : "space-y-3"
+      }
+      data-testid="replay-studio"
+    >
+      <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
+        <span className="rounded-sm bg-accent/10 px-1.5 py-0.5 font-data text-[10.5px] font-semibold uppercase tracking-wider text-accent">
+          <Trans>Studio Replay</Trans>
+        </span>
         {report !== null ? (
           report.deterministic ? (
             <span
-              className="flex items-center gap-1.5 font-medium text-pass-text"
+              className="flex items-center gap-1 font-medium text-pass-text"
               data-testid="replay-determinism-badge"
             >
-              <CheckCircle2 size={14} aria-hidden />
+              <CheckCircle2 size={13} aria-hidden />
               <Trans>Déterminisme vérifié</Trans>
-              <span className="font-data text-[11px] text-ink-muted">
-                · {report.patches_replayed} patches rejoués · {report.total_frames} frames
+              <span className="font-data text-[10.5px] text-ink-muted">
+                · {report.patches_replayed} patches · {report.total_frames} frames
               </span>
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 font-medium text-fea-max">
-              <AlertTriangle size={14} aria-hidden />
+            <span className="flex items-center gap-1 font-medium text-fea-max">
+              <AlertTriangle size={13} aria-hidden />
               <Trans>Divergence détectée</Trans>
-              <span className="font-data text-[11px] text-ink-muted">
+              <span className="font-data text-[10.5px] text-ink-muted">
                 · frame {report.first_divergence_frame}
               </span>
             </span>
           )
         ) : verifyError !== null ? (
-          <span className="flex items-center gap-1.5 font-medium text-fea-max">
-            <AlertTriangle size={14} aria-hidden />
+          <span className="flex items-center gap-1 font-medium text-fea-max">
+            <AlertTriangle size={13} aria-hidden />
             <Trans>Vérification indisponible</Trans>
           </span>
         ) : (
-          <span className="font-data text-[11px] text-ink-muted">
+          <span className="font-data text-[10.5px] text-ink-muted">
             <Trans>Vérification du déterminisme…</Trans>
           </span>
         )}
-        <span className="ml-auto flex flex-wrap gap-1.5">
+
+        <span className="hidden flex-wrap gap-1.5 md:flex">
           {[...summary.entries()].map(([kind, count]) => (
             <span
               key={kind}
-              className="flex items-center gap-1 font-data text-[10.5px] text-ink-secondary"
+              className="flex items-center gap-1 font-data text-[10px] text-ink-secondary"
             >
-              <span className={`h-2 w-2 rounded-full ${markerColor(kind)}`} />
+              <span className={ `h-1.5 w-1.5 rounded-full ${markerColor(kind)}` } />
               {kind.replace("model_", "").replace("_", " ")} · {count}
             </span>
           ))}
         </span>
-      </div>
 
-      {/* Color-coded event markers + scrubber. */}
-      <div className="rounded-md border border-hairline bg-canvas p-2.5">
-        <div className="mb-1.5 flex h-3 items-center gap-px overflow-hidden rounded-sm">
-          {frames.map((frame, index) => (
-            <button
-              key={index}
-              type="button"
-              title={`${index} · ${eventLabel(frame.event)}`}
-              aria-label={`${index} · ${eventLabel(frame.event)}`}
-              className={`h-3 min-w-[2px] flex-1 ${markerColor(frame.event.kind)} ${index <= cursor ? "opacity-100" : "opacity-30"}`}
-              onClick={() => {
-                setPlaying(false);
-                setCursor(index);
-              }}
-            />
-          ))}
-          {frames.length === 0 ? (
-            <span className="font-data text-[11px] text-ink-muted">
-              <Trans>Timeline vide (aucune frame enregistrée)</Trans>
-            </span>
-          ) : null}
-        </div>
-        <Slider
-          value={[Math.max(0, cursor)]}
-          min={0}
-          max={Math.max(0, frames.length - 1)}
-          step={1}
-          onValueChange={(value) => {
-            setPlaying(false);
-            const next = Array.isArray(value) ? value[0] : value;
-            if (typeof next === "number") setCursor(next);
-          }}
-          aria-label={t`Position de relecture`}
-          disabled={frames.length === 0}
-        />
-      </div>
+        {floating ? (
+          <div className="ml-auto flex items-center gap-1.5">
+            {onKeepState ? (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={onKeepState}
+                className="h-7 gap-1 px-2 text-[11px]"
+              >
+                <Check size={12} aria-hidden />
+                <Trans>Garder cet état</Trans>
 
-      {/* Transport controls. */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          data-testid={TEST_IDS.replayStepBack}
-          aria-label={t`Reculer d'une frame`}
-          disabled={frames.length === 0}
-          onClick={stepBack}
-          className="gap-1"
-        >
-          <ChevronsLeft size={13} aria-hidden />
-          <Trans>Recul</Trans>
-        </Button>
-        <Button
-          type="button"
-          variant={playing ? "secondary" : "primary"}
-          size="sm"
-          data-testid={TEST_IDS.replayTogglePlay}
-          aria-label={playing ? t`Pause` : t`Lecture`}
-          disabled={frames.length === 0}
-          onClick={togglePlay}
-          className="gap-1"
-        >
-          {playing ? <Pause size={13} aria-hidden /> : <Play size={13} aria-hidden />}
-          {playing ? <Trans>Pause</Trans> : <Trans>Lecture</Trans>}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          data-testid={TEST_IDS.replayStepForward}
-          aria-label={t`Avancer d'une frame`}
-          disabled={frames.length === 0}
-          onClick={stepForward}
-          className="gap-1"
-        >
-          <ChevronsRight size={13} aria-hidden />
-          <Trans>Avance</Trans>
-        </Button>
-        <span className="mx-1 h-5 w-px bg-hairline" aria-hidden />
-        <span className="font-data text-[11px] text-ink-secondary">Vitesse</span>
-        {SPEEDS.map((speed, index) => (
-          <button
-            key={speed}
-            type="button"
-            className={`font-data rounded-sm border px-1.5 py-0.5 text-[11px] ${
-              speedIndex === index
-                ? "border-accent bg-accent-tint/50 text-accent"
-                : "border-hairline bg-panel text-ink-secondary hover:text-ink-primary"
-            }`}
-            onClick={() => setSpeedIndex(index)}
-          >
-            ×{speed}
-          </button>
-        ))}
-        <span className="font-data ml-auto text-[11px] text-ink-muted">
-          frame {cursor >= 0 ? cursor : "—"} / {Math.max(0, frames.length - 1)}
-        </span>
-      </div>
-
-      {/* Current frame inspector. */}
-      <div className="flex items-center gap-2 rounded-md border border-hairline bg-canvas px-3 py-2 font-data text-[11px]">
-        <Camera size={13} className="text-ink-muted" aria-hidden />
-        {currentEvent !== null ? (
-          <span className="text-ink-primary">{eventLabel(currentEvent)}</span>
-        ) : (
-          <span className="text-ink-muted">
-            <Trans>Frame −1 : état initial du manifeste</Trans>
-          </span>
-        )}
-        {currentFrame !== undefined ? (
-          <Badge variant="neutral" className="ml-auto font-data text-[10px]">
-            dt {currentFrame.dt_ms} ms
-          </Badge>
-        ) : null}
-      </div>
-
-      <p className="text-[11px] leading-4 text-ink-muted">
-        <Trans>
-          Le recul/avance restaure le keyframe et les patches dans l&apos;atelier 3D — la caméra
-          suit la pose enregistrée. Inspector : dernière frame appliquée.
-        </Trans>
-      </p>
-    </div>
-  );
+</Button>
+) : null}
+{onExitRestore ? (
+<Button
+type="button"
+variant="outline"
+size="sm"
+onClick={() => onExitRestore(snapshotBeforeReplay)}
+className="h-7 gap-1 px-2 text-[11px]"
+>
+<RotateCcw size={12} aria-hidden />
+<Trans>Quitter</Trans>
+</Button>
+) : null}
+{onExpandModal ? (
+<button
+type="button"
+onClick={onExpandModal}
+title={t`Ouvrir un autre fichier .rdmrec`}
+className="rounded-sm border border-hairline bg-canvas p-1 text-ink-secondary hover:text-ink-primary"
+>
+<Maximize2 size={12} aria-hidden />
+</button>
+) : null}
+</div>
+) : null}
+</div>
+<div className="rounded-md border border-hairline bg-canvas px-2.5 py-2">
+<div className="mb-1 flex h-2.5 items-center gap-px overflow-hidden rounded-sm">
+{frames.map((frame, index) => (
+<button
+key={index}
+type="button"
+title={ `${index} · ${eventLabel(frame.event)}` }
+aria-label={ `${index} · ${eventLabel(frame.event)}` }
+className={ `h-2.5 min-w-[2px] flex-1 ${markerColor(frame.event.kind)} ${index <= cursor ? "opacity-100" : "opacity-30"}` }
+onClick={() => {
+setPlaying(false);
+setCursor(index);
+}}
+/>
+))}
+{frames.length === 0 ? (
+<span className="font-data text-[11px] text-ink-muted">
+<Trans>Timeline vide (aucune frame enregistrée)</Trans>
+</span>
+) : null}
+</div>
+<Slider
+value={[Math.max(0, cursor)]}
+min={0}
+max={Math.max(0, frames.length - 1)}
+step={1}
+onValueChange={(value) => {
+setPlaying(false);
+const next = Array.isArray(value) ? value[0] : value;
+if (typeof next === "number") setCursor(next);
+}}
+aria-label={t`Position de relecture`}
+disabled={frames.length === 0}
+/>
+</div>
+<div className="flex flex-wrap items-center gap-1.5">
+<Button
+type="button"
+variant="outline"
+size="sm"
+data-testid={TEST_IDS.replayStepBack}
+aria-label={t`Reculer d'une frame`}
+disabled={frames.length === 0}
+onClick={stepBack}
+className="h-7 gap-1 px-2 text-[11.5px]"
+>
+<ChevronsLeft size={13} aria-hidden />
+<Trans>Recul</Trans>
+</Button>
+<Button
+type="button"
+variant={playing ? "secondary" : "primary"}
+size="sm"
+data-testid={TEST_IDS.replayTogglePlay}
+aria-label={playing ? t`Pause` : t`Lecture`}
+disabled={frames.length === 0}
+onClick={togglePlay}
+className="h-7 gap-1 px-2.5 text-[11.5px]"
+>
+{playing ? <Pause size={13} aria-hidden /> : <Play size={13} aria-hidden />}
+{playing ? <Trans>Pause</Trans> : <Trans>Lecture</Trans>}
+</Button>
+<Button
+type="button"
+variant="outline"
+size="sm"
+data-testid={TEST_IDS.replayStepForward}
+aria-label={t`Avancer d'une frame`}
+disabled={frames.length === 0}
+onClick={stepForward}
+className="h-7 gap-1 px-2 text-[11.5px]"
+>
+<ChevronsRight size={13} aria-hidden />
+<Trans>Avance</Trans>
+</Button>
+<span className="mx-0.5 h-4 w-px bg-hairline" aria-hidden />
+{SPEEDS.map((speed, index) => (
+<button
+key={speed}
+type="button"
+className={ `font-data rounded-sm border px-1.5 py-0.5 text-[10.5px] ${
+speedIndex === index
+? "border-accent bg-accent-tint/50 text-accent"
+: "border-hairline bg-panel text-ink-secondary hover:text-ink-primary"
+}` }
+onClick={() => setSpeedIndex(index)}
+>
+×{speed}
+</button>
+))}
+<div className="ml-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-sm border border-hairline bg-canvas px-2 py-1 font-data text-[10.5px]">
+<Camera size={12} className="shrink-0 text-ink-muted" aria-hidden />
+{currentEvent !== null ? (
+<span className="truncate text-ink-primary">{eventLabel(currentEvent)}</span>
+) : (
+<span className="truncate text-ink-muted">
+<Trans>État initial du modèle</Trans>
+</span>
+)}
+{currentFrame !== undefined ? (
+<Badge variant="neutral" className="ml-auto shrink-0 font-data text-[9.5px]">
+dt {currentFrame.dt_ms} ms
+</Badge>
+) : null}
+</div>
+<span className="font-data text-[11px] text-ink-muted">
+{cursor >= 0 ? cursor + 1 : 0} / {frames.length}
+</span>
+</div>
+</div>
+);
 }

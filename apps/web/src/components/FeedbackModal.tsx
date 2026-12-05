@@ -85,6 +85,7 @@ export function FeedbackModal({ open, onClose }: Props) {
     session: RecordingSessionJson;
     bytes: Uint8Array;
   } | null>(null);
+  const [replayDocked, setReplayDocked] = useState(false);
   const playerHostRef = useRef<HTMLDivElement | null>(null);
 
   const snapshot = useMemo(
@@ -278,7 +279,8 @@ export function FeedbackModal({ open, onClose }: Props) {
         const session = await decodeRdmrec(bytes);
         setLoadedBundle(null);
         setReplaySession({ session, bytes });
-        toast.success(t`Container .rdmrec décodé (${session.frames.length} frames)`);
+        setReplayDocked(true);
+        toast.success(t`Container .rdmrec décodé (${session.frames.length} frames) — scène 3D active`);
         return;
       }
       const text = new TextDecoder().decode(bytes);
@@ -301,6 +303,59 @@ export function FeedbackModal({ open, onClose }: Props) {
     toast.success(t`Modèle « ${loadedBundle.project.name} » chargé dans l'atelier`);
     onClose();
   };
+
+  const handleReplayCurrentSession = async () => {
+    let sessionJson = exportSessionJson();
+    if (sessionJson === null) {
+      recordModelKeyframe("snapshot", useProjectStore.getState().project, "");
+      sessionJson = exportSessionJson();
+    }
+    if (sessionJson === null) {
+      toast.error(t`Aucune session enregistrée à rejouer`);
+      return;
+    }
+    try {
+      const bytes = await encodeRdmrec(JSON.stringify(sessionJson), false, false);
+      const decoded = await decodeRdmrec(bytes);
+      setLoadedBundle(null);
+      setReplaySession({ session: decoded, bytes });
+      setReplayDocked(true);
+    } catch {
+      toast.error(t`Impossible de préparer la relecture`);
+    }
+  };
+
+  if (open && replaySession !== null && replayDocked) {
+    return (
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3"
+        data-testid="replay-floating-dock"
+      >
+        <div className="pointer-events-auto w-full max-w-4xl">
+          <ReplayStudio
+            floating
+            session={replaySession.session}
+            sessionBytes={replaySession.bytes}
+            onExpandModal={() => setReplayDocked(false)}
+            onKeepState={() => {
+              setReplayDocked(false);
+              setReplaySession(null);
+              toast.success(t`État du replay conservé dans l'atelier`);
+              onClose();
+            }}
+            onExitRestore={(snapshotBefore) => {
+              if (snapshotBefore !== null) {
+                useProjectStore.getState().loadProject(snapshotBefore);
+              }
+              setReplayDocked(false);
+              setReplaySession(null);
+              onClose();
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <StudioModal
@@ -580,6 +635,26 @@ export function FeedbackModal({ open, onClose }: Props) {
         </div>
       ) : (
         <div className="space-y-3 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-accent/30 bg-accent-tint/30 px-3 py-2.5 text-[12px]">
+            <div>
+              <div className="font-semibold text-ink-primary">
+                <Trans>Rejouer cette session directement dans la scène 3D</Trans>
+              </div>
+              <div className="text-[11px] text-ink-secondary">
+                <Trans>La fenêtre se réduit en barre flottante en bas de l'écran pour voir les barres et la caméra évoluer en direct.</Trans>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => void handleReplayCurrentSession()}
+              className="gap-1.5 whitespace-nowrap"
+            >
+              <Play size={13} aria-hidden />
+              <Trans>Rejouer ma session ({rdmrecFrameCount} frames)</Trans>
+            </Button>
+          </div>
           <FileDropzone
             variant="full"
             accept=".rdmrec,.json,.rdm-bug.json"
@@ -598,7 +673,21 @@ export function FeedbackModal({ open, onClose }: Props) {
             hint=".rdmrec · .json · .rdm-bug.json"
           />
           {replaySession !== null ? (
-            <ReplayStudio session={replaySession.session} sessionBytes={replaySession.bytes} />
+            <div className="space-y-2">
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setReplayDocked(true)}
+                  className="gap-1.5"
+                >
+                  <Play size={13} aria-hidden />
+                  <Trans>Afficher sur la scène 3D</Trans>
+                </Button>
+              </div>
+              <ReplayStudio session={replaySession.session} sessionBytes={replaySession.bytes} />
+            </div>
           ) : null}
           {loadedBundle ? (
             <div className="space-y-3">

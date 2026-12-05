@@ -741,6 +741,10 @@ msgstr ""
 msgid "affecter la sélection"
 msgstr "affecter la sélection"
 
+#: src/components/FeedbackModal.tsx
+msgid "Afficher sur la scène 3D"
+msgstr ""
+
 #: src/routes/_marketing/privacy.tsx
 msgid "Affirmation couverte"
 msgstr "Afirmación cubierta\""
@@ -1220,6 +1224,10 @@ msgstr "Aucune sélection (batch)"
 #: src/components/FeedbackModal.tsx
 msgid "Aucune session enregistrée à joindre"
 msgstr "Ninguna sesión grabada para adjuntar"
+
+#: src/components/FeedbackModal.tsx
+msgid "Aucune session enregistrée à rejouer"
+msgstr ""
 
 #: src/routes/_studio/results.tsx
 msgid "Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la trace KaTeX."
@@ -2238,8 +2246,13 @@ msgstr "Consulte el resumen de la página 1 y la tabla de reacciones en apoyos s
 
 #. placeholder {0}: session.frames.length
 #: src/components/FeedbackModal.tsx
-msgid "Container .rdmrec décodé ({0} frames)"
-msgstr "Contenedor .rdmrec decodificado ({0} fotogramas)"
+#~ msgid "Container .rdmrec décodé ({0} frames)"
+#~ msgstr "Contenedor .rdmrec decodificado ({0} fotogramas)"
+
+#. placeholder {0}: session.frames.length
+#: src/components/FeedbackModal.tsx
+msgid "Container .rdmrec décodé ({0} frames) — scène 3D active"
+msgstr ""
 
 #: src/releases/userChangelog.ts
 msgid "Conteneur .rdmshare & piste d'audit"
@@ -3225,6 +3238,14 @@ msgstr "Étape 5"
 msgid "État dans l'URL"
 msgstr "État dans l'URL"
 
+#: src/components/FeedbackModal.tsx
+msgid "État du replay conservé dans l'atelier"
+msgstr ""
+
+#: src/components/ReplayStudio.tsx
+msgid "État initial du modèle"
+msgstr ""
+
 #: src/export/pdfBetChapters.ts
 msgid "État limite"
 msgstr ""
@@ -3306,8 +3327,8 @@ msgid "Export bloqué — audit G9"
 msgstr ""
 
 #: src/routes/_studio.tsx
-msgid "Export de récupération impossible"
-msgstr "No se pudo exportar la recuperación"
+#~ msgid "Export de récupération impossible"
+#~ msgstr "No se pudo exportar la recuperación"
 
 #: src/releases/userChangelog.ts
 msgid "Export DOCX/PDF/A & vérification d'intégrité"
@@ -3358,8 +3379,8 @@ msgid "Exporter IFC4"
 msgstr "Exporter IFC4"
 
 #: src/routes/_studio.tsx
-msgid "Exporter le .rdmrec"
-msgstr "Exportar el .rdmrec"
+#~ msgid "Exporter le .rdmrec"
+#~ msgstr "Exportar el .rdmrec"
 
 #: src/components/ValidationModal.tsx
 msgid "Exporter TSV"
@@ -3594,8 +3615,8 @@ msgid "Fort"
 msgstr ""
 
 #: src/components/ReplayStudio.tsx
-msgid "Frame −1 : état initial du manifeste"
-msgstr "Fotograma −1: estado inicial del manifiesto"
+#~ msgid "Frame −1 : état initial du manifeste"
+#~ msgstr "Fotograma −1: estado inicial del manifiesto"
 
 #: src/export/pdfBetChapters.ts
 msgid "Fréquences propres (EN 1998-1 §3.2.4)"
@@ -3665,6 +3686,10 @@ msgstr "Garantías de cero fugas\""
 
 #: src/entitlements/copy.tsx
 msgid "Garantissez que chaque ingénieur utilise les catalogues et hypothèses validés par le cabinet."
+msgstr ""
+
+#: src/components/ReplayStudio.tsx
+msgid "Garder cet état"
 msgstr ""
 
 #: src/export/pdfBetChapters.ts
@@ -4004,6 +4029,10 @@ msgstr "No se puede leer este archivo"
 #~ msgid "Impossible de lire ce fichier JSON"
 #~ msgstr ""
 
+#: src/components/FeedbackModal.tsx
+msgid "Impossible de préparer la relecture"
+msgstr ""
+
 #: src/routes/_studio/report.tsx
 msgid "Imprimer"
 msgstr "Imprimer"
@@ -4211,6 +4240,10 @@ msgstr ""
 msgid "La couverture des notes de calcul pré-remplira ces champs."
 msgstr "La couverture des notes de calcul pré-remplira ces champs."
 
+#: src/components/FeedbackModal.tsx
+msgid "La fenêtre se réduit en barre flottante en bas de l'écran pour voir les barres et la caméra évoluer en direct."
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "La frontière Pareto affiche la masse par mètre contre le taux de travail pour arbitrer le choix final."
 msgstr "La frontière Pareto affiche la masse par mètre contre le taux de travail pour arbitrer le choix final."
@@ -4228,8 +4261,8 @@ msgid "La politique de sécurité du contenu de la web app n'autorise aucune des
 msgstr "La Content-Security-Policy de la web app no autoriza ningún destino <0>connect-src</0> remoto; la de la aplicación de escritorio (Tauri) es una allowlist estricta sin origen externo. Todas las fuentes e iconos van dentro del bundle (ninguna CDN), y el service worker solo almacena en caché recursos locales del origen propio.\""
 
 #: src/routes/_studio.tsx
-msgid "La timeline .rdmrec de la session précédente est récupérable localement (aucune donnée transmise)."
-msgstr "La línea de tiempo .rdmrec de la sesión anterior se puede recuperar localmente (no se transmite ningún dato)."
+#~ msgid "La timeline .rdmrec de la session précédente est récupérable localement (aucune donnée transmise)."
+#~ msgstr "La línea de tiempo .rdmrec de la sesión anterior se puede recuperar localmente (no se transmite ningún dato)."
 
 #: src/releases/userChangelog.ts
 msgid "La trace EN 1993-1-8 détaille chaque composante (bride en T, cisaillement, soudures) avec sa formule et son ratio."
@@ -4376,8 +4409,8 @@ msgid "Le projet sera chiffré avec Argon2id + XChaCha20-Poly1305 dans un conten
 msgstr ""
 
 #: src/components/ReplayStudio.tsx
-msgid "Le recul/avance restaure le keyframe et les patches dans l'atelier 3D — la caméra suit la pose enregistrée. Inspector : dernière frame appliquée."
-msgstr "Atrás/adelante restaura el keyframe y los parches en el estudio 3D — la cámara sigue la pose grabada. Inspector: último fotograma aplicado."
+#~ msgid "Le recul/avance restaure le keyframe et les patches dans l'atelier 3D — la caméra suit la pose enregistrée. Inspector : dernière frame appliquée."
+#~ msgstr "Atrás/adelante restaura el keyframe y los parches en el estudio 3D — la cámara sigue la pose grabada. Inspector: último fotograma aplicado."
 
 #: src/releases/userChangelog.ts
 msgid "Le repère Z-up et les unités strictes (m, N, Pa) unifient saisie, calcul et rapport sans conversions."
@@ -5490,6 +5523,10 @@ msgstr ""
 msgid "Ouvrir un .rdmshare…"
 msgstr "Open a .rdmshare…"
 
+#: src/components/ReplayStudio.tsx
+msgid "Ouvrir un autre fichier .rdmrec"
+msgstr ""
+
 #: src/components/ShareSnapshotModal.tsx
 msgid "Ouvrir un lien…"
 msgstr "Open a link…"
@@ -6131,6 +6168,10 @@ msgstr "Questions d'ingénieurs"
 msgid "Questions juridiques : voir <0>Mentions légales (LCEN)</0> et la politique RGPD associée."
 msgstr "Cuestiones jurídicas: vea el <0>Aviso legal (LCEN)</0> y la política RGPD asociada.\""
 
+#: src/components/ReplayStudio.tsx
+msgid "Quitter"
+msgstr ""
+
 #: src/releases/userChangelog.ts
 msgid "R2 (littéraux magiques), R5 (panics en lib) et R9 (constantes Eurocode dans l'UI) sont désormais des portes CI bloquantes."
 msgstr ""
@@ -6248,8 +6289,8 @@ msgid "Reculer d'une frame"
 msgstr "Retroceder um quadro"
 
 #: src/routes/_studio.tsx
-msgid "Récupération exportée (100 % local)"
-msgstr "Recuperación exportada (100 % local)"
+#~ msgid "Récupération exportée (100 % local)"
+#~ msgstr "Recuperación exportada (100 % local)"
 
 #: src/components/note/BetNoteStudio.tsx
 msgid "Rédacteur"
@@ -6295,6 +6336,14 @@ msgstr "Réglages normatifs & 41 benchmarks"
 #: src/releases/userChangelog.ts
 msgid "Réimport sans perte"
 msgstr "Réimport sans perte"
+
+#: src/components/FeedbackModal.tsx
+msgid "Rejouer cette session directement dans la scène 3D"
+msgstr ""
+
+#: src/components/FeedbackModal.tsx
+msgid "Rejouer ma session ({rdmrecFrameCount} frames)"
+msgstr ""
 
 #: src/routes/_studio/geometry.tsx
 msgid "Relâchements N1 / N2"
@@ -6743,8 +6792,8 @@ msgid "Session chargée ({0} événements)"
 msgstr "Sesión cargada ({0} eventos)"
 
 #: src/routes/_studio.tsx
-msgid "Session interrompue détectée"
-msgstr "Sesión interrumpida detectada"
+#~ msgid "Session interrompue détectée"
+#~ msgstr "Sesión interrumpida detectada"
 
 #: src/components/FeedbackModal.tsx
 msgid "Session Replay rrweb"
@@ -6958,6 +7007,7 @@ msgid "Studio Éléments Finis 2D"
 msgstr "Studio Éléments Finis 2D"
 
 #: src/components/FeedbackModal.tsx
+#: src/components/ReplayStudio.tsx
 msgid "Studio Replay"
 msgstr ""
 

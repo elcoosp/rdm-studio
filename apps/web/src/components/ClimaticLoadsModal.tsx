@@ -425,14 +425,24 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
               </tr>
             </thead>
             <tbody>
-              {(report?.loads_preview ?? []).map((p, i) => (
-                <tr key={i} className="border-t border-hairline">
-                  <td className="py-0.5 pr-2">{p.case}</td>
-                  <td className="py-0.5 pr-2">P{p.beam_id}</td>
-                  <td className="py-0.5 pr-2">{p.label}</td>
-                  <td className="py-0.5 pr-2 text-right">{fmt(Math.abs(p.w) / 1000)}</td>
+              {(report?.loads_preview ?? []).length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-3 font-sans text-[11.5px] text-ink-muted">
+                    <Trans>
+                      Aucun poteau vertical ni versant de toiture détecté sur ce modèle (poutre plane à z = 0) — ouvrez un portique ou un hall en 3D pour projeter les charges EN 1991.
+                    </Trans>
+                  </td>
                 </tr>
-              ))}
+              ) : (
+                (report?.loads_preview ?? []).map((p, i) => (
+                  <tr key={i} className="border-t border-hairline">
+                    <td className="py-0.5 pr-2">{p.case}</td>
+                    <td className="py-0.5 pr-2">P{p.beam_id}</td>
+                    <td className="py-0.5 pr-2">{p.label}</td>
+                    <td className="py-0.5 pr-2 text-right">{fmt(Math.abs(p.w) / 1000)}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

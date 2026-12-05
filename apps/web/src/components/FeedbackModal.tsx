@@ -304,7 +304,7 @@ export function FeedbackModal({ open, onClose }: Props) {
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      title={t`Retour BET, écart RDM7 & Studio Replay`}
+      title={t`Retour, écart RDM7 & Studio Replay`}
       subtitle={t`100 % local-first · aucune donnée envoyée sans votre action`}
       size="lg"
       testId="feedback-modal"

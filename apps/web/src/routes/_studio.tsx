@@ -626,43 +626,24 @@ function StudioLayout() {
             <BadgeCheck size={14} strokeWidth={1.5} className="text-pass-text" aria-hidden />
             <span className="hidden 2xl:inline font-data">49 / 49</span>
           </button>
-          {/* M24: high-visibility BET trigger — status badge when a solver
-              fault or console error occurred this session. */}
-          <Tooltip label={<Trans>Retour BET · écart RDM7 · Studio Replay</Trans>} side="bottom">
+          <Tooltip label={<Trans>Signaler un bug, un écart RDM7 ou une idée</Trans>} side="bottom">
             <button
               type="button"
               data-testid={TEST_IDS.feedbackBetTrigger}
-              aria-label="Retour BET"
-              className={`flex h-7 shrink-0 items-center gap-1 rounded-sm border px-2 text-[12px] font-medium transition-colors ${
-                betFaultSeen
-                  ? "border-fea-max bg-fea-max/10 text-fea-max hover:bg-fea-max/20"
-                  : "border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-accent"
-              }`}
+              aria-label={t`Retour`}
+              className="flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-hairline bg-panel px-2 text-[12px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary"
               onClick={() => setFeedbackOpen(true)}
             >
-              <MessageSquarePlus size={14} strokeWidth={1.6} aria-hidden />
+              <MessageSquarePlus size={14} strokeWidth={1.5} aria-hidden />
               <span className="hidden lg:inline">
-                <Trans>Retour BET</Trans>
+                <Trans>Retour</Trans>
               </span>
               {betFaultSeen ? (
                 <span
-                  className="font-data rounded-full bg-fea-max px-1 text-[10px] font-semibold text-white"
+                  className="size-1.5 rounded-full bg-amber-500"
                   aria-hidden
-                >
-                  !
-                </span>
+                />
               ) : null}
-            </button>
-          </Tooltip>
-          <Tooltip label={<Trans>Signaler un bug ou une idée · Replay</Trans>} side="bottom">
-            <button
-              type="button"
-              data-testid="feedback-open"
-              aria-label="Signaler un bug ou une idée"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-hairline bg-panel text-ink-secondary hover:bg-panel-subtle hover:text-accent"
-              onClick={() => setFeedbackOpen(true)}
-            >
-              <MessageSquarePlus size={14} strokeWidth={1.6} aria-hidden />
             </button>
           </Tooltip>
           <Tooltip label={<Trans>Visite guidée illustrée</Trans>} side="bottom">

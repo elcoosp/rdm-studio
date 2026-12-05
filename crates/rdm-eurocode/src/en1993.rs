@@ -489,7 +489,11 @@ pub fn buckling_curve_rolled(
                     ))
                 }
             } else if tf <= R2_0_1 {
-                Ok(BucklingCurve::C)
+                Ok(if major_axis {
+                    BucklingCurve::B
+                } else {
+                    BucklingCurve::C
+                })
             } else {
                 Ok(BucklingCurve::D)
             }
@@ -1099,6 +1103,21 @@ pub fn reduce_to_bending_shear(v_ed: f64, v_pl_rd: f64, m_pl_rd: f64) -> f64 {
 
 #[cfg(test)]
 mod tests {
+    /// PASS4-MATH-03: Table 6.2 — rolled I, h/b <= 1.2, tf <= 100 mm:
+    /// y-y curve b, z-z curve c. HEA 100: h/b = 0.96, tf = 8 mm.
+    #[test]
+    fn rolled_i_hb_le_1_2_uses_curve_b_about_yy() {
+        let hea100 = profile_catalog().properties("HEA 100").unwrap();
+        assert_eq!(
+            buckling_curve_rolled(&hea100, true).unwrap(),
+            BucklingCurve::B
+        );
+        assert_eq!(
+            buckling_curve_rolled(&hea100, false).unwrap(),
+            BucklingCurve::C
+        );
+    }
+
     use super::*;
     use crate::profile_catalog;
     use approx::assert_abs_diff_eq;

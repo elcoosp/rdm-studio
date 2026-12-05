@@ -11,7 +11,7 @@ import {
 } from "@rdm-studio/ui/primitives";
 import { SteelJointIcon, ExecutionClassIcon, CorrosivityClassIcon } from "@rdm-studio/ui/icons";
 import type { ReactElement } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useProjectStore } from "@/state/projectStore";
 import { feaClient } from "@/wasmBridge/workerClient";
 
@@ -87,18 +87,25 @@ export function CharpenteWorkbenchPanel(): ReactElement {
     setConnections(cp?.connection_costs ?? []);
   }, [project.structure.fabrication, project.structure.cost_pack]);
 
+  const projectRef = useRef(project);
+  projectRef.current = project;
+
   const resolveProjectJson = useCallback((): string => {
     const override = (globalThis as { __rdmProjectJson?: string }).__rdmProjectJson;
-    return override && override.length > 0 ? override : JSON.stringify(project);
-  }, [project]);
+    return override && override.length > 0 ? override : JSON.stringify(projectRef.current);
+  }, []);
 
+  const groupsKey = (project.structure.groups ?? []).map((g) => `${g.id}:${g.name}`).join("|");
   const groups = useMemo(
-    () => (project.structure.groups ?? []).map((g) => ({ id: g.id, name: g.name })),
-    [project.structure.groups],
+    () => (projectRef.current.structure.groups ?? []).map((g) => ({ id: g.id, name: g.name })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [groupsKey],
   );
 
+  const topologyKey = `${project.structure.nodes.length}:${project.structure.beams.length}`;
+
   const refreshTree = useCallback(async (): Promise<void> => {
-    if (project.structure.nodes.length === 0) {
+    if (projectRef.current.structure.nodes.length === 0) {
       setTree(null);
       return;
     }
@@ -112,7 +119,8 @@ export function CharpenteWorkbenchPanel(): ReactElement {
     } finally {
       setBusy(false);
     }
-  }, [project.structure.nodes.length, resolveProjectJson, groups, t]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topologyKey, resolveProjectJson, groups, t]);
 
   useEffect(() => {
     void refreshTree();
@@ -227,7 +235,7 @@ export function CharpenteWorkbenchPanel(): ReactElement {
         )
       )}
 
-      {!busy && totalMembers > 0 && (
+      {totalMembers > 0 && (
         <ul className="mb-2 space-y-1">
           {FAMILY_KEYS.filter((k) => !hidden.has(k)).map((key) => {
             const ids = byFamily.get(key) ?? [];

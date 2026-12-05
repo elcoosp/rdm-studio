@@ -631,7 +631,7 @@ function StudioLayout() {
           verified at 1440×900, 860×900 and 390×844. */}
       <header
         data-tauri-drag-region={isTauriDesktop ? "" : undefined}
-        className={`flex h-12 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel/95 backdrop-blur-xs pr-2 sm:gap-3 sm:pr-3 ${isTauriDesktop ? "pl-[78px] sm:pl-[82px]" : "pl-3 sm:pl-4"}`}
+        className={`relative z-40 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel/95 backdrop-blur-xs pr-2 sm:gap-3 sm:pr-3 ${isTauriDesktop ? "pl-[78px] sm:pl-[82px]" : "pl-3 sm:pl-4"}`}
       >
         {/* Left zone: brand + inline project pill + live model telemetry. */}
         <div className="flex min-w-0 shrink items-center gap-1.5">

@@ -678,11 +678,20 @@ export function draftToProject(draft: StructureDraft): ProjectData {
   // checks that the keys exist (values are resolved by the WASM bridge).
   const sections: Record<string, unknown> = {};
   for (const d of designations) {
-    sections[d] = { shape: "IPE", a: 0.001, iy: 1e-6, iz: 1e-6 };
+    const u = d.toUpperCase();
+    const shape = u.startsWith("L")
+      ? "Angle"
+      : u.startsWith("UP") || u.startsWith("UPE")
+        ? "Channel"
+        : u.startsWith("CHS") || u.startsWith("RO")
+          ? "CircularHollow"
+          : u.startsWith("RHS") || u.startsWith("SHS")
+            ? "RectangularHollow"
+            : "DoubleSymmetricI";
+    sections[d] = { shape, a: 0.001, iy: 1e-6, iz: 1e-6 };
   }
-  // Minimal material entry for S235JR
   const materials: Record<string, unknown> = {
-    [STEEL_GRADE_235JR]: { shape: "IPE", a: 0.001, modulus: 210e3 },
+    [STEEL_GRADE_235JR]: { e: 210e9, fy: 235e6, rho: 7850 },
   };
   return {
     version: 2,

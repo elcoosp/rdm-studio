@@ -451,6 +451,9 @@ function normalizeProfileVariant(obj: Record<string, unknown>): Record<string, u
   if (typeof out.kind === "string" && PROFILE_VARIANT_MAP[out.kind]) {
     out.kind = PROFILE_VARIANT_MAP[out.kind];
   }
+  if (typeof out.shape === "string" && PROFILE_VARIANT_MAP[out.shape]) {
+    out.shape = PROFILE_VARIANT_MAP[out.shape];
+  }
   if (typeof out.profile === "string" && PROFILE_VARIANT_MAP[out.profile]) {
     out.profile = PROFILE_VARIANT_MAP[out.profile];
   }
@@ -488,14 +491,31 @@ function serializeProjectForWasm(project: unknown): string {
       structure?: { custom_sections?: unknown[]; [k: string]: unknown };
       [k: string]: unknown;
     };
-    if (p.structure && Array.isArray(p.structure.custom_sections)) {
-      return JSON.stringify({
-        ...p,
-        structure: {
-          ...p.structure,
-          custom_sections: p.structure.custom_sections.map(flattenCompositeDef),
-        },
-      });
+    if (p.structure && typeof p.structure === "object") {
+      const nextStructure: Record<string, unknown> = { ...p.structure };
+      let changed = false;
+      if (Array.isArray(p.structure.custom_sections)) {
+        nextStructure.custom_sections = p.structure.custom_sections.map(flattenCompositeDef);
+        changed = true;
+      }
+      if (
+        typeof p.structure.sections === "object" &&
+        p.structure.sections !== null &&
+        !Array.isArray(p.structure.sections)
+      ) {
+        const mappedSections: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(p.structure.sections as Record<string, unknown>)) {
+          mappedSections[k] =
+            typeof v === "object" && v !== null
+              ? normalizeProfileVariant(v as Record<string, unknown>)
+              : v;
+        }
+        nextStructure.sections = mappedSections;
+        changed = true;
+      }
+      if (changed) {
+        return JSON.stringify({ ...p, structure: nextStructure });
+      }
     }
   }
   return JSON.stringify(project);

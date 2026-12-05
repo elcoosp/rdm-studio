@@ -218,6 +218,7 @@ export function ConnectionStudioModal({ open, onClose }: { open: boolean; onClos
       onOpenChange={(next) => (next ? undefined : onClose())}
       title={t`Studio Assemblages EC3-1-8`}
       size="xl"
+      bodyClassName="flex flex-col overflow-hidden p-0"
       headerExtra={
         beam !== null ? (
           <span className="font-data ml-2 text-[12px] text-ink-secondary">

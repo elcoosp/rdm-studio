@@ -708,6 +708,7 @@ export function DynamicsLensModal({ open, onClose }: { open: boolean; onClose: (
       onOpenChange={(next) => (next ? undefined : onClose())}
       title={t`Lentille temporelle — analyse transitoire (Newmark)`}
       size="xl"
+      bodyClassName="flex flex-col overflow-hidden p-0"
     >
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-2 lg:overflow-hidden">
         {/* LEFT — record picker + solve + playback controls. */}

@@ -376,9 +376,10 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
       title={t`Plaques & Élasticité 2D`}
       subtitle={t`Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM`}
       size="xl"
+      bodyClassName="overflow-hidden p-0"
       testId="fem2d-studio"
     >
-      <div className="flex h-[600px] max-h-[78vh]">
+      <div className="flex h-[600px] max-h-[calc(90dvh-68px)] flex-col md:flex-row">
         {/* Left column: presets, theory, geometry, material, edges, loads. */}
         <aside className="flex w-full flex-col gap-3 overflow-x-hidden border-b border-hairline bg-canvas/60 px-4 py-3 md:w-[316px] md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
           <div className="flex flex-col gap-1">

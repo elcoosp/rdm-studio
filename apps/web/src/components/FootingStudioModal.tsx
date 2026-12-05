@@ -273,6 +273,7 @@ export function FootingStudioModal({ open, onClose }: { open: boolean; onClose: 
       onOpenChange={(next) => (next ? undefined : onClose())}
       title={t`Studio Semelles — EN 1997-1 / EC2`}
       size="xl"
+      bodyClassName="flex flex-col overflow-hidden p-0"
       headerExtra={
         selected !== null ? (
           <span className="font-data ml-2 text-[12px] text-ink-secondary">

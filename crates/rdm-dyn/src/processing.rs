@@ -134,7 +134,9 @@ fn fit_baseline(times: &[f64], values: &[f64], order: usize) -> Option<Vec<f64>>
         if normal[pivot * n_coef + col].abs() < 1e-12 {
             return None;
         }
-        normal.swap(col * n_coef, pivot * n_coef);
+        for k in 0..n_coef {
+            normal.swap(col * n_coef + k, pivot * n_coef + k);
+        }
         rhs.swap(col, pivot);
         for row in (col + 1)..n_coef {
             let factor = normal[row * n_coef + col] / normal[col * n_coef + col];
@@ -297,4 +299,20 @@ pub fn process_record(
         sa,
         sd,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// PASS4-MATH-02: partial pivoting must swap whole rows. Exact linear
+    /// fit y = 2 + 3t on asymmetric nodes t = [1, 2, 3] forces pivot != col.
+    #[test]
+    fn fit_baseline_swaps_full_rows_on_partial_pivot() {
+        let times = [1.0_f64, 2.0, 3.0];
+        let values = [5.0_f64, 8.0, 11.0];
+        let coeffs = fit_baseline(&times, &values, 1).expect("well-posed fit");
+        assert!((coeffs[0] - 2.0).abs() < 1e-9, "a0 = {}", coeffs[0]);
+        assert!((coeffs[1] - 3.0).abs() < 1e-9, "a1 = {}", coeffs[1]);
+    }
 }

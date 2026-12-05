@@ -1442,6 +1442,10 @@ msgstr "BIM bidirectionnel"
 msgid "Blocs de texte libre (hors traçabilité, marqués dans la note)"
 msgstr ""
 
+#: src/components/FeedbackModal.tsx
+msgid "Bloqueur de contenu détecté (Ghostery / uBlock) : autorisez le site local pour enregistrer la vidéo rrweb."
+msgstr ""
+
 #: src/routes/_studio/supports.tsx
 msgid "Bloquez d'abord un DDL : le déplacement imposé s'applique aux DDL verrouillés."
 msgstr "Bloquez d'abord un DDL : le déplacement imposé s'applique aux DDL verrouillés."

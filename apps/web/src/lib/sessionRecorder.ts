@@ -1,4 +1,3 @@
-import { record as rrwebRecord } from "rrweb";
 import { recordSanitizedLog } from "./flightRecorder";
 
 export type SessionEvent = { type: number; data: unknown; timestamp: number; delay?: number };
@@ -9,7 +8,7 @@ export interface DiagnosticLogEntry {
   message: string;
 }
 
-const MAX_EVENTS = 1200;
+const MAX_EVENTS = 1500;
 const MAX_LOGS = 120;
 const SESSION_STORAGE_KEY = "rdm:rrweb:session:v1";
 
@@ -36,11 +35,11 @@ function schedulePersist(list: SessionEvent[]): void {
     } catch {
       /* ignore quota exceeded */
     }
-  }, 600);
+  }, 800);
 }
 
-let consoleHooked = false;
-let stopRecordingFn: (() => void) | null = null;
+let started = false;
+let blockedByClient = false;
 let events: SessionEvent[] = loadPersistedEvents();
 let previousCheckout: SessionEvent[] = events;
 let currentCheckout: SessionEvent[] = [];
@@ -66,9 +65,15 @@ function pushLog(level: DiagnosticLogEntry["level"], parts: unknown[]): void {
   }
 }
 
-function hookConsoleOnce(): void {
-  if (consoleHooked || typeof window === "undefined") return;
-  consoleHooked = true;
+export function isSessionRecorderBlocked(): boolean {
+  return blockedByClient;
+}
+
+export function startSessionRecorder(forceRestart = false): void {
+  if (typeof window === "undefined") return;
+  if (started && !forceRestart) return;
+  started = true;
+
   const origError = console.error.bind(console);
   const origWarn = console.warn.bind(console);
   console.error = (...args: unknown[]) => {
@@ -79,6 +84,7 @@ function hookConsoleOnce(): void {
     pushLog("warn", args);
     origWarn(...args);
   };
+
   window.addEventListener("error", (ev) => {
     pushLog("unhandled", [
       ev.message,
@@ -89,43 +95,35 @@ function hookConsoleOnce(): void {
   window.addEventListener("unhandledrejection", (ev) => {
     pushLog("unhandled", ["UnhandledPromiseRejection:", ev.reason]);
   });
-}
 
-export function startSessionRecorder(forceRestart = false): void {
-  if (typeof window === "undefined" || typeof document === "undefined") return;
-  hookConsoleOnce();
-  if (stopRecordingFn !== null && !forceRestart) return;
-  if (stopRecordingFn !== null) {
-    try {
-      stopRecordingFn();
-    } catch {
-      /* ignore */
-    }
-    stopRecordingFn = null;
-  }
-
-  try {
-    const stop = rrwebRecord({
-      checkoutEveryNth: 200,
-      maskAllInputs: false,
-      recordCanvas: false,
-      blockSelector: "canvas",
-      emit(event, isCheckout) {
-        const ev = event as unknown as SessionEvent;
-        if (isCheckout) {
-          previousCheckout = currentCheckout;
-          currentCheckout = [];
-        }
-        currentCheckout.push(ev);
-        const merged = [...previousCheckout, ...currentCheckout];
-        events = merged.length > MAX_EVENTS ? merged.slice(merged.length - MAX_EVENTS) : merged;
-        schedulePersist(events);
-      },
+  void import("rrweb")
+    .then((mod) => {
+      blockedByClient = false;
+      const record =
+        typeof mod.record === "function"
+          ? mod.record
+          : (mod as unknown as { default?: { record?: typeof mod.record } }).default?.record;
+      if (typeof record !== "function") return;
+      record({
+        checkoutEveryNth: 200,
+        maskAllInputs: false,
+        recordCanvas: false,
+        blockSelector: "canvas",
+        emit(event: SessionEvent, isCheckout?: boolean) {
+          if (isCheckout) {
+            previousCheckout = currentCheckout;
+            currentCheckout = [];
+          }
+          currentCheckout.push(event);
+          const merged = [...previousCheckout, ...currentCheckout];
+          events = merged.length > MAX_EVENTS ? merged.slice(merged.length - MAX_EVENTS) : merged;
+          schedulePersist(events);
+        },
+      });
+    })
+    .catch(() => {
+      blockedByClient = true;
     });
-    stopRecordingFn = typeof stop === "function" ? stop : () => {};
-  } catch (err) {
-    pushLog("warn", ["rrweb recorder init failed:", err]);
-  }
 }
 
 export function getSessionSnapshot(): {

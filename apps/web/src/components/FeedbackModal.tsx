@@ -20,7 +20,7 @@ import { TEST_IDS } from "@rdm-studio/ui/testIds";
 import { toast } from "sonner";
 import type { SessionEvent } from "@/lib/sessionRecorder";
 import { APP_VERSION } from "@/releases/userChangelog";
-import { getSessionSnapshot, startSessionRecorder, type DiagnosticLogEntry } from "@/lib/sessionRecorder";
+import { getSessionSnapshot, isSessionRecorderBlocked, startSessionRecorder, type DiagnosticLogEntry } from "@/lib/sessionRecorder";
 import {
   exportSessionJson,
   recordModelKeyframe,
@@ -107,6 +107,41 @@ export function FeedbackModal({ open, onClose }: Props) {
     () => (open ? (exportSessionJson()?.frames.length ?? 0) : 0),
     [open],
   );
+
+  useEffect(() => {
+    const host = playerHostRef.current;
+    if (!host) return;
+    host.innerHTML = "";
+    if (!loadedBundle?.rrwebEvents || loadedBundle.rrwebEvents.length < 2) return;
+
+    let cancelled = false;
+    let instance: { $destroy?: () => void } | null = null;
+    void Promise.all([import("rrweb-player"), import("rrweb-player/dist/style.css")])
+      .then(([mod]) => {
+        if (cancelled || !playerHostRef.current) return;
+        const PlayerCtor = mod.default;
+        instance = new PlayerCtor({
+          target: playerHostRef.current,
+          props: {
+            events: loadedBundle.rrwebEvents as never,
+            width: 680,
+            height: 380,
+            autoPlay: true,
+            showController: true,
+          },
+        }) as unknown as { $destroy?: () => void };
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+      try {
+        instance?.$destroy?.();
+      } catch {
+        /* ignore cleanup */
+      }
+      host.innerHTML = "";
+    };
+  }, [loadedBundle]);
 
   useEffect(() => {
     const host = playerHostRef.current;
@@ -317,6 +352,10 @@ export function FeedbackModal({ open, onClose }: Props) {
 
   const handleReplayCurrentSession = () => {
     const snap = getSessionSnapshot();
+    if (isSessionRecorderBlocked()) {
+      toast.error(t`Bloqueur de contenu détecté (Ghostery / uBlock) : autorisez le site local pour enregistrer la vidéo rrweb.`);
+      return;
+    }
     if (snap.events.length < 2) {
       toast.error(t`Pas assez d'événements souris/clics enregistrés (interagissez quelques secondes puis réessayez)`);
       return;
@@ -730,6 +769,7 @@ export function FeedbackModal({ open, onClose }: Props) {
               {loadedBundle.rrwebEvents && loadedBundle.rrwebEvents.length >= 2 ? (
                 <div
                   ref={playerHostRef}
+                  data-testid="rrweb-player-host"
                   className="flex justify-center overflow-hidden rounded-md border border-hairline bg-canvas p-2"
                 />
               ) : (

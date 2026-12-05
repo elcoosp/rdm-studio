@@ -1438,6 +1438,10 @@ msgstr "Bidirectional BIM"
 msgid "Blocs de texte libre (hors traçabilité, marqués dans la note)"
 msgstr "Free-text blocks (outside traceability, marked in the note)"
 
+#: src/components/FeedbackModal.tsx
+msgid "Bloqueur de contenu détecté (Ghostery / uBlock) : autorisez le site local pour enregistrer la vidéo rrweb."
+msgstr "Content blocker detected (Ghostery / uBlock): allowlist the local site to record rrweb video."
+
 #: src/routes/_studio/supports.tsx
 msgid "Bloquez d'abord un DDL : le déplacement imposé s'applique aux DDL verrouillés."
 msgstr "Lock a DOF first: the imposed displacement applies to the locked DOFs."

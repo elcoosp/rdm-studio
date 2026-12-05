@@ -93,38 +93,57 @@ export function MemberGroupsPanel() {
         </div>
       </div>
       {(groups ?? []).length > 0 ? (
-        <ul className="mt-1.5 space-y-1">
-          {(groups ?? []).map((g) => (
-            <li
-              key={g.id}
-              className="flex items-center justify-between rounded border border-hairline bg-panel px-2 py-1"
-              data-testid={`member-group-${g.id}`}
-            >
-              <span className="text-[12px] text-ink-primary">{g.name}</span>
-              <span className="flex items-center gap-2">
+        <ul className="mt-2 space-y-1">
+          {(groups ?? []).map((g) => {
+            const memberPreview =
+              g.beam_ids.length === 0
+                ? t`vide`
+                : g.beam_ids.map((id) => "P" + id).join(", ");
+            return (
+              <li
+                key={g.id}
+                className="flex items-center justify-between gap-2 rounded border border-hairline bg-panel px-2 py-1.5"
+                data-testid={`member-group-${g.id}`}
+              >
                 <button
                   type="button"
-                  className="font-data text-[10px] text-ink-muted hover:text-accent"
+                  title={t`Sélectionner les barres de ce groupe en 3D`}
+                  className="flex min-w-0 flex-1 items-center gap-1.5 text-left transition-colors hover:text-accent"
                   onClick={() => {
-                    // Batch-apply the group membership to the current selection.
-                    upsertMemberGroup(g.name, [...batchIds], g.id);
-                    toast.success(t`Groupe « ${g.name} » mis à jour`);
+                    useProjectStore.getState().setBeamSelection([...g.beam_ids]);
                   }}
                 >
-                  <Trans>affecter la sélection</Trans>
+                  <span className="truncate text-[12px] font-medium text-ink-primary">
+                    {g.name}
+                  </span>
+                  <span className="font-data shrink-0 rounded bg-panel-subtle px-1.5 py-0.5 text-[10px] text-ink-secondary">
+                    {g.beam_ids.length} · {memberPreview}
+                  </span>
                 </button>
-                <span className="font-data text-[10px] text-ink-muted">{g.beam_ids.length}</span>
-                <button
-                  type="button"
-                  aria-label={t`Supprimer le groupe`}
-                  className="text-[12px] text-ink-muted hover:text-[#DC2626]"
-                  onClick={() => removeMemberGroup(g.id)}
-                >
-                  ×
-                </button>
-              </span>
-            </li>
-          ))}
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={batchIds.length === 0}
+                    title={t`Remplacer les membres par la sélection courante`}
+                    className="font-data rounded border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[10.5px] text-ink-secondary transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-40"
+                    onClick={() => {
+                      upsertMemberGroup(g.name, [...batchIds], g.id);
+                    }}
+                  >
+                    <Trans>Affecter</Trans> ({batchIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t`Supprimer le groupe`}
+                    className="flex h-5 w-5 items-center justify-center rounded text-[13px] text-ink-muted hover:bg-fail-bg hover:text-fail-text"
+                    onClick={() => removeMemberGroup(g.id)}
+                  >
+                    ×
+                  </button>
+                </span>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="mt-1 text-[11px] text-ink-muted">

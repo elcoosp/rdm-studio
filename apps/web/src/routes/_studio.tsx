@@ -226,7 +226,7 @@ function AnimatedStepIcon({
         height={size}
         viewBox="0 0 24 24"
         fill="none"
-        stroke="currentColor"
+        stroke="var(--color-ink-secondary)"
         strokeWidth={1.15}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -275,7 +275,7 @@ function AnimatedStepIcon({
         height={size}
         viewBox="0 0 24 24"
         fill="none"
-        stroke="currentColor"
+        stroke="var(--color-ink-secondary)"
         strokeWidth={1.15}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -345,7 +345,7 @@ function AnimatedStepIcon({
         height={size}
         viewBox="0 0 24 24"
         fill="none"
-        stroke="currentColor"
+        stroke="var(--color-ink-secondary)"
         strokeWidth={1.15}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -383,7 +383,7 @@ function AnimatedStepIcon({
         height={size}
         viewBox="0 0 24 24"
         fill="none"
-        stroke="currentColor"
+        stroke="var(--color-ink-secondary)"
         strokeWidth={1.15}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -415,7 +415,7 @@ function AnimatedStepIcon({
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
+      stroke="var(--color-ink-secondary)"
       strokeWidth={1.15}
       strokeLinecap="round"
       strokeLinejoin="round"

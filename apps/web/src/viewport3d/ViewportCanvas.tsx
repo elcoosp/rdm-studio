@@ -517,6 +517,7 @@ export function ViewportCanvas({
         ) : null}
         <Canvas
           dpr={[1, 2]}
+          resize={{ debounce: 16 }}
           camera={{ position: PRESET_POSITIONS.iso, fov: 45 }}
           // v1.6.0: preserveDrawingBuffer keeps the depth/color buffer alive
           // so `captureViewportPng()` can embed a live 3D snapshot into the

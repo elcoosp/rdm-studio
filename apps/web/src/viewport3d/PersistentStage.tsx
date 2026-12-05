@@ -791,7 +791,7 @@ export function PersistentStage(): ReactElement {
             className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex h-6.5 items-center justify-between gap-2 border-t border-hairline bg-panel/90 px-3 font-data text-[10.5px] text-ink-secondary backdrop-blur"
             data-testid="stage-status-bar"
           >
-            <span className="text-ink-muted">
+            <span className="shrink-0 whitespace-nowrap text-ink-muted">
               {t`Repère Z-up`} · {t`Grille`} {Math.round(snapStep * 1000)} mm
             </span>
             <span

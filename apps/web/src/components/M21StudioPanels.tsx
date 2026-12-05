@@ -81,22 +81,42 @@ export function M21StudioPanels(): ReactElement {
     };
   }, [doctorOpen, nomenclatureOpen]);
 
+  useEffect(() => {
+    const hasModel =
+      project.structure.nodes.length > 0 ||
+      Boolean((globalThis as { __rdmProjectJson?: string }).__rdmProjectJson);
+    if (!hasModel) {
+      setDoctor(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void feaClient
+        .modelDoctorFindings(resolveProjectJson())
+        .then((findings) => {
+          if (!cancelled) {
+            setDoctor(findings as DoctorFinding[]);
+          }
+        })
+        .catch(() => {});
+    }, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [project.structure]);
+
   const runDoctor = async (): Promise<void> => {
     if (doctorOpen) {
       setDoctorOpen(false);
       return;
     }
-    setBusy(true);
-    try {
-      const findings = (await feaClient.modelDoctorFindings(
-        resolveProjectJson(),
-      )) as DoctorFinding[];
-      setDoctor(findings);
-      setDoctorOpen(true);
-      setNomenclatureOpen(false);
-    } finally {
-      setBusy(false);
-    }
+    const findings = (await feaClient.modelDoctorFindings(
+      resolveProjectJson(),
+    )) as DoctorFinding[];
+    setDoctor(findings);
+    setDoctorOpen(true);
+    setNomenclatureOpen(false);
   };
 
   const runNomenclature = async (): Promise<void> => {
@@ -104,17 +124,12 @@ export function M21StudioPanels(): ReactElement {
       setNomenclatureOpen(false);
       return;
     }
-    setBusy(true);
-    try {
-      const payload = (await feaClient.nomenclatureRows(
-        resolveProjectJson(),
-      )) as NomenclaturePayload;
-      setNomenclature(payload);
-      setNomenclatureOpen(true);
-      setDoctorOpen(false);
-    } finally {
-      setBusy(false);
-    }
+    const payload = (await feaClient.nomenclatureRows(
+      resolveProjectJson(),
+    )) as NomenclaturePayload;
+    setNomenclature(payload);
+    setNomenclatureOpen(true);
+    setDoctorOpen(false);
   };
 
   const runCommand = async (): Promise<void> => {
@@ -157,12 +172,22 @@ export function M21StudioPanels(): ReactElement {
       aria-label={t`Barre de commande CAO`}
       className="relative z-20 flex h-8 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel/95 px-2.5 backdrop-blur"
     >
+      <style>{`
+        @keyframes rdmPopoverEnter {
+          from { opacity: 0; transform: translateY(-6px) scale(0.975); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .rdm-popover-enter {
+          animation: rdmPopoverEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          will-change: transform, opacity;
+        }
+      `}</style>
       
         {doctorOpen && doctor !== null && (
           <div
             role="region"
             aria-label={t`Docteur du modèle`}
-            className="animate-in fade-in-0 zoom-in-95 slide-in-from-top-1.5 duration-150 ease-out absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,30rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+            className="rdm-popover-enter absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,30rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
           >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
@@ -216,7 +241,7 @@ export function M21StudioPanels(): ReactElement {
           <div
             role="region"
             aria-label={t`Nomenclature`}
-            className="animate-in fade-in-0 zoom-in-95 slide-in-from-top-1.5 duration-150 ease-out absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,28rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+            className="rdm-popover-enter absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,28rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
           >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
@@ -360,9 +385,10 @@ export function M21StudioPanels(): ReactElement {
             <button
               type="button"
               data-testid="m21-doctor-run"
-              disabled={busy || !hasProject}
+              disabled={!hasProject}
+              aria-expanded={doctorOpen}
               onClick={() => void runDoctor()}
-              className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45 sm:px-2"
+              className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-2 ${doctorOpen ? "bg-accent-tint text-accent" : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"}`}
             >
               <Stethoscope size={13} className="text-ink-muted" aria-hidden />
               <span className="hidden sm:inline">
@@ -382,9 +408,10 @@ export function M21StudioPanels(): ReactElement {
             <button
               type="button"
               data-testid="m21-nomenclature-run"
-              disabled={busy || !hasProject}
+              disabled={!hasProject}
+              aria-expanded={nomenclatureOpen}
               onClick={() => void runNomenclature()}
-              className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium text-ink-secondary transition-colors hover:bg-panel-subtle hover:text-ink-primary disabled:cursor-not-allowed disabled:opacity-45 sm:px-2"
+              className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-2 ${nomenclatureOpen ? "bg-accent-tint text-accent" : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"}`}
             >
               <ListChecks size={13} className="text-ink-muted" aria-hidden />
               <span>

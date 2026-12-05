@@ -1796,7 +1796,7 @@ function DockedInspector({
     ] as unknown as uPlot.AlignedData;
     const opts: uPlot.Options = {
       width: plotRef.current.clientWidth,
-      height: 145,
+      height: Math.max(135, plotRef.current.clientHeight || 145),
       // v2.1.1: the x axis carries station ratios (0..1 L), NOT Unix
       // timestamps — `time: false` removes the `:00.000` / `1/1/70`
       // overlap, and the explicit formatters print `0,05 L`-style ticks.
@@ -1877,8 +1877,11 @@ function DockedInspector({
     }
     const observer = new ResizeObserver(() => {
       const plot = uplotRef.current;
-      if (plot !== null) {
-        plot.setSize({ width: el.clientWidth, height: 145 });
+      if (plot !== null && el.clientWidth > 0) {
+        plot.setSize({
+          width: el.clientWidth,
+          height: Math.max(135, el.clientHeight || 145),
+        });
         syncCursor();
       }
     });
@@ -1886,11 +1889,97 @@ function DockedInspector({
     return () => observer.disconnect();
   }, [syncCursor]);
 
+  const [dockHeight, setDockHeight] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem("rdm-dock-height"));
+      return Number.isFinite(saved) && saved >= 200 && saved <= 560 ? saved : 240;
+    } catch {
+      return 240;
+    }
+  });
+  const [dockDragging, setDockDragging] = useState(false);
+
+  const commitDockHeight = useCallback((raw: number) => {
+    const snaps = [220, 320, 440];
+    const clamped = Math.min(540, Math.max(200, Math.round(raw)));
+    const nearest = snaps.find((s) => Math.abs(s - clamped) <= 18) ?? clamped;
+    setDockHeight(nearest);
+    try {
+      window.localStorage.setItem("rdm-dock-height", String(nearest));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
+  const startDockDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      const startY = e.clientY;
+      const startH = dockHeight;
+      setDockDragging(true);
+      const onMove = (ev: PointerEvent) => {
+        const next = Math.min(540, Math.max(200, Math.round(startH + (startY - ev.clientY))));
+        setDockHeight(next);
+      };
+      const onUp = (ev: PointerEvent) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        setDockDragging(false);
+        commitDockHeight(startH + (startY - ev.clientY));
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    },
+    [dockHeight, commitDockHeight],
+  );
+
   return (
-    <section
-      className="grid h-auto shrink-0 grid-cols-1 gap-3 overflow-hidden rounded-panel border border-hairline bg-panel p-2.5 md:h-[220px] md:grid-cols-[260px_1fr] lg:grid-cols-[280px_1fr]"
-      data-testid="docked-inspector"
-    >
+    <div className="relative flex shrink-0 flex-col">
+      {/* Vertical Swiss Metrology resize handle (ns-resize + snap detents) */}
+      <div
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label={t`Redimensionner le panneau d'efforts internes`}
+        aria-valuenow={dockHeight}
+        aria-valuemin={200}
+        aria-valuemax={540}
+        tabIndex={0}
+        data-testid="dock-resize-handle"
+        onPointerDown={startDockDrag}
+        onDoubleClick={() => commitDockHeight(dockHeight < 300 ? 340 : 220)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowUp") {
+            e.preventDefault();
+            commitDockHeight(dockHeight + 40);
+          } else if (e.key === "ArrowDown") {
+            e.preventDefault();
+            commitDockHeight(dockHeight - 40);
+          }
+        }}
+        className="group relative -my-1 flex h-3 cursor-ns-resize select-none items-center justify-center focus:outline-none"
+      >
+        <span
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-2 top-1/2 h-px -translate-y-1/2 transition-colors ${
+            dockDragging
+              ? "bg-accent/40"
+              : "bg-transparent group-hover:bg-accent/35 group-focus-visible:bg-accent/35"
+          }`}
+        />
+        <span
+          aria-hidden
+          className={`pointer-events-none relative rounded-full transition-all ${
+            dockDragging
+              ? "h-1 w-12 bg-accent"
+              : "h-[3px] w-8 bg-hairline-strong group-hover:h-1 group-hover:w-12 group-hover:bg-accent group-focus-visible:h-1 group-focus-visible:w-12 group-focus-visible:bg-accent"
+          }`}
+        />
+      </div>
+      <section
+        style={{ height: `${dockHeight}px` }}
+        className="grid shrink-0 grid-cols-1 gap-3 overflow-hidden rounded-panel border border-hairline bg-panel p-2.5 md:grid-cols-[260px_1fr] lg:grid-cols-[280px_1fr]"
+        data-testid="docked-inspector"
+      >
       <SectionCutCard
         beamId={beamId}
         station={station}
@@ -1992,7 +2081,7 @@ function DockedInspector({
               {/* v1.4.0: click/drag to scrub the station across the diagrams. */}
               <div
                 ref={plotRef}
-                className="cursor-crosshair"
+                className="h-full w-full cursor-crosshair"
                 data-testid="forces-plot-surface"
                 onPointerDown={(e) => {
                   e.currentTarget.setPointerCapture(e.pointerId);
@@ -2014,7 +2103,8 @@ function DockedInspector({
           </>
         )}
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
 

@@ -482,40 +482,167 @@ function flattenCompositeDef(raw: unknown): unknown {
   };
 }
 
+const hydratedSectionCache = new Map<string, Record<string, unknown>>();
+let hydratedMaterialCache: Map<string, Record<string, unknown>> | null = null;
+
+function inferSectionShape(designation: string): string {
+  const u = designation.toUpperCase();
+  if (u.startsWith("L")) return "Angle";
+  if (u.startsWith("UP") || u.startsWith("UPE")) return "Channel";
+  if (u.startsWith("CHS") || u.startsWith("RO")) return "CircularHollow";
+  if (u.startsWith("RHS") || u.startsWith("SHS")) return "RectangularHollow";
+  return "DoubleSymmetricI";
+}
+
+function hydrateSectionEntry(designation: string, raw: unknown): Record<string, unknown> {
+  const obj =
+    typeof raw === "object" && raw !== null
+      ? normalizeProfileVariant(raw as Record<string, unknown>)
+      : {};
+  const hasComplete =
+    typeof obj.shape === "string" &&
+    typeof obj.a === "number" &&
+    typeof obj.iy === "number" &&
+    typeof obj.iz === "number" &&
+    typeof obj.it === "number" &&
+    typeof obj.wel_y === "number" &&
+    typeof obj.wel_z === "number";
+  if (hasComplete) {
+    return obj;
+  }
+  let cached = hydratedSectionCache.get(designation);
+  if (!cached) {
+    try {
+      const cat = catalog_section_properties(designation) as Record<string, unknown>;
+      if (cat && cat.kind !== "Fault" && typeof cat.it === "number") {
+        const { designation: _d, ...rest } = cat;
+        cached = normalizeProfileVariant(rest);
+      }
+    } catch {
+      // Fallback below if designation is custom/non-catalog.
+    }
+    if (!cached) {
+      const a = typeof obj.a === "number" ? obj.a : 0.00285;
+      const iy = typeof obj.iy === "number" ? obj.iy : 1.943e-5;
+      const iz = typeof obj.iz === "number" ? obj.iz : 1.42e-6;
+      cached = {
+        shape: typeof obj.shape === "string" ? obj.shape : inferSectionShape(designation),
+        a,
+        iy,
+        iz,
+        it: typeof obj.it === "number" ? obj.it : 6.98e-8,
+        iw: obj.iw ?? null,
+        wel_y: typeof obj.wel_y === "number" ? obj.wel_y : iy / 0.1,
+        wel_z: typeof obj.wel_z === "number" ? obj.wel_z : iz / 0.05,
+      };
+    }
+    hydratedSectionCache.set(designation, cached);
+  }
+  return { ...cached, ...obj, shape: cached.shape ?? obj.shape };
+}
+
+function hydrateMaterialEntry(designation: string, raw: unknown): Record<string, unknown> {
+  const obj = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const hasComplete =
+    typeof obj.e === "number" &&
+    typeof obj.g === "number" &&
+    typeof obj.nu === "number" &&
+    typeof obj.rho === "number" &&
+    typeof obj.fy === "number" &&
+    typeof obj.fu === "number";
+  if (hasComplete) {
+    return obj;
+  }
+  if (hydratedMaterialCache === null) {
+    hydratedMaterialCache = new Map();
+    try {
+      const list = catalog_materials() as Array<Record<string, unknown>>;
+      if (Array.isArray(list)) {
+        for (const m of list) {
+          if (typeof m.designation === "string") {
+            const { designation: _d, ...rest } = m;
+            hydratedMaterialCache.set(m.designation, rest);
+          }
+        }
+      }
+    } catch {
+      // Ignore if called before WASM catalog init.
+    }
+  }
+  const cat = hydratedMaterialCache.get(designation);
+  if (cat) {
+    return { ...cat, ...obj, g: cat.g, nu: cat.nu, rho: cat.rho, fy: cat.fy, fu: cat.fu };
+  }
+  return {
+    e: 210e9,
+    g: 81e9,
+    nu: 0.3,
+    rho: 7850,
+    fy: 235e6,
+    fu: 360e6,
+    ...obj,
+  };
+}
+
 function serializeProjectForWasm(project: unknown): string {
   if (typeof project === "string") {
     return serializeProjectForWasm(JSON.parse(project));
   }
   if (typeof project === "object" && project !== null) {
     const p = project as {
-      structure?: { custom_sections?: unknown[]; [k: string]: unknown };
+      structure?: {
+        beams?: Array<{ section_id?: string; material_id?: string }>;
+        sections?: Record<string, unknown>;
+        materials?: Record<string, unknown>;
+        custom_sections?: unknown[];
+        [k: string]: unknown;
+      };
       [k: string]: unknown;
     };
     if (p.structure && typeof p.structure === "object") {
       const nextStructure: Record<string, unknown> = { ...p.structure };
-      let changed = false;
       if (Array.isArray(p.structure.custom_sections)) {
         nextStructure.custom_sections = p.structure.custom_sections.map(flattenCompositeDef);
-        changed = true;
       }
-      if (
+      const rawSections =
         typeof p.structure.sections === "object" &&
         p.structure.sections !== null &&
         !Array.isArray(p.structure.sections)
-      ) {
-        const mappedSections: Record<string, unknown> = {};
-        for (const [k, v] of Object.entries(p.structure.sections as Record<string, unknown>)) {
-          mappedSections[k] =
-            typeof v === "object" && v !== null
-              ? normalizeProfileVariant(v as Record<string, unknown>)
-              : v;
+          ? (p.structure.sections as Record<string, unknown>)
+          : {};
+      const mappedSections: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(rawSections)) {
+        mappedSections[k] = hydrateSectionEntry(k, v);
+      }
+      if (Array.isArray(p.structure.beams)) {
+        for (const b of p.structure.beams) {
+          if (typeof b.section_id === "string" && !(b.section_id in mappedSections)) {
+            mappedSections[b.section_id] = hydrateSectionEntry(b.section_id, null);
+          }
         }
-        nextStructure.sections = mappedSections;
-        changed = true;
       }
-      if (changed) {
-        return JSON.stringify({ ...p, structure: nextStructure });
+      nextStructure.sections = mappedSections;
+
+      const rawMaterials =
+        typeof p.structure.materials === "object" &&
+        p.structure.materials !== null &&
+        !Array.isArray(p.structure.materials)
+          ? (p.structure.materials as Record<string, unknown>)
+          : {};
+      const mappedMaterials: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(rawMaterials)) {
+        mappedMaterials[k] = hydrateMaterialEntry(k, v);
       }
+      if (Array.isArray(p.structure.beams)) {
+        for (const b of p.structure.beams) {
+          if (typeof b.material_id === "string" && !(b.material_id in mappedMaterials)) {
+            mappedMaterials[b.material_id] = hydrateMaterialEntry(b.material_id, null);
+          }
+        }
+      }
+      nextStructure.materials = mappedMaterials;
+
+      return JSON.stringify({ ...p, structure: nextStructure });
     }
   }
   return JSON.stringify(project);

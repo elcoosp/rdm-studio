@@ -688,10 +688,26 @@ export function draftToProject(draft: StructureDraft): ProjectData {
           : u.startsWith("RHS") || u.startsWith("SHS")
             ? "RectangularHollow"
             : "DoubleSymmetricI";
-    sections[d] = { shape, a: 0.001, iy: 1e-6, iz: 1e-6 };
+    sections[d] = {
+      shape,
+      a: 0.00285,
+      iy: 1.943e-5,
+      iz: 1.42e-6,
+      it: 6.98e-8,
+      iw: null,
+      wel_y: 1.943e-4,
+      wel_z: 2.85e-5,
+    };
   }
   const materials: Record<string, unknown> = {
-    [STEEL_GRADE_235JR]: { e: 210e9, fy: 235e6, rho: 7850 },
+    [STEEL_GRADE_235JR]: {
+      e: 210e9,
+      g: 81e9,
+      nu: 0.3,
+      rho: 7850,
+      fy: 235e6,
+      fu: 360e6,
+    },
   };
   return {
     version: 2,

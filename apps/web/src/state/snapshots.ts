@@ -74,6 +74,7 @@ async function withValue<T>(
 
 /** Persists a named snapshot (SI-serialized project JSON). */
 export async function saveSnapshot(name: string, project: unknown): Promise<void> {
+  if (name.trim() === "" || name.trim() === "<redacted>") return;
   const record: SnapshotRecord = {
     name,
     createdAt: Date.now(),
@@ -100,8 +101,13 @@ export async function listSnapshots(): Promise<{ name: string; createdAt: number
   const raw = (await withValue<SnapshotRecord[]>("readonly", (store) =>
     store.getAll(),
   )) as SnapshotRecord[];
+  for (const r of raw) {
+    if (r.name.trim() === "<redacted>") {
+      void deleteSnapshot(r.name);
+    }
+  }
   return raw
-    .filter((r) => r.name !== "__last_session")
+    .filter((r) => r.name !== "__last_session" && r.name.trim() !== "<redacted>")
     .map((r) => ({ name: r.name, createdAt: r.createdAt }))
     .sort((a, b) => b.createdAt - a.createdAt);
 }

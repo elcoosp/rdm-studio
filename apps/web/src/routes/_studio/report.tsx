@@ -48,7 +48,7 @@ import {
 } from "@/export/sessionChecks";
 import { StatusBadge } from "@rdm-studio/ui/interior";
 import { BrandMark } from "@rdm-studio/ui/primitives";
-import { saveSnapshot } from "@/state/snapshots";
+import { saveCrashRecovery, saveSnapshot } from "@/state/snapshots";
 import { exportResultsCsv } from "@/export/csvExport";
 import { exportStandaloneHtml3d } from "@/export/standaloneHtml3d";
 import { captureViewportPng } from "@/state/stageStore";
@@ -225,7 +225,11 @@ function ReportPage() {
       // (crash-recovery slot) and grab the live 3D stage PNG while the
       // canvas is still mounted, so a later /report visit renders a real
       // snapshot instead of a blank box.
-      void saveSnapshot(project.name, project);
+      void saveCrashRecovery(project);
+      const trimmedName = project.name.trim();
+      if (trimmedName !== "" && trimmedName !== "<redacted>") {
+        void saveSnapshot(trimmedName, project);
+      }
       void captureViewportPng();
     };
   }, [project]);

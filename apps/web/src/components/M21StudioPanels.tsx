@@ -78,16 +78,16 @@ export function M21StudioPanels(): ReactElement {
     Boolean((globalThis as { __rdmProjectJson?: string }).__rdmProjectJson);
 
   return (
-    <section
+    <div
       data-testid="m21-studio-panels"
       aria-label={t`Barre de commande CAO`}
-      className="pointer-events-none absolute inset-x-3 bottom-8 z-20 flex flex-col items-center gap-2"
+      className="relative flex items-center gap-1"
     >
       {doctorOpen && doctor !== null && (
         <div
           role="region"
           aria-label={t`Docteur du modèle`}
-          className="pointer-events-auto w-full max-w-lg rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+          className="absolute top-full right-0 z-50 mt-2 w-[340px] max-w-[90vw] rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
         >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
@@ -141,7 +141,7 @@ export function M21StudioPanels(): ReactElement {
         <div
           role="region"
           aria-label={t`Nomenclature`}
-          className="pointer-events-auto w-full max-w-md rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+          className="absolute top-full right-0 z-50 mt-2 w-[320px] max-w-[90vw] rounded-lg border border-hairline bg-panel/95 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
         >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
@@ -201,7 +201,7 @@ export function M21StudioPanels(): ReactElement {
       )}
 
       <TooltipProvider>
-        <div className="pointer-events-auto inline-flex h-8 max-w-full items-center gap-1 rounded-lg border border-hairline bg-panel/95 px-1.5 shadow-[0_6px_20px_rgba(15,23,42,0.12)] backdrop-blur-md sm:h-9 sm:gap-1.5 sm:px-2">
+        <div className="inline-flex items-center gap-1">
           <div data-testid="m21-command-line" className="flex items-center gap-1">
             <button
               type="button"
@@ -217,7 +217,7 @@ export function M21StudioPanels(): ReactElement {
               data-testid="m21-command-input"
               aria-label={t`Ligne de commande`}
               placeholder="@3,0,0 · 6<45"
-              className="font-data h-6 w-16 bg-transparent px-1 text-[11.5px] text-ink-primary placeholder:text-ink-muted focus:outline-none sm:w-28 sm:text-[12px] lg:w-36"
+              className="font-data h-6 w-20 bg-transparent px-1 text-[11px] text-ink-primary placeholder:text-ink-muted focus:outline-none xl:w-28"
               value={commandInput}
               onChange={(e) => setCommandInput(e.target.value)}
               onKeyDown={(e) => {
@@ -291,7 +291,7 @@ export function M21StudioPanels(): ReactElement {
           </div>
         </div>
       </TooltipProvider>
-    </section>
+    </div>
   );
 }
 

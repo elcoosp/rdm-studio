@@ -45,7 +45,6 @@ import { FamilyPills, familyOfDesignation, type FamilyName } from "@/components/
 import { familyColorOf } from "@/viewport3d/BeamMeshes";
 import { CadToolbar } from "@/components/CadToolbar";
 import { FeatureGate, ProBadge } from "@/entitlements";
-import { M21StudioPanels } from "@/components/M21StudioPanels";
 import { StageContent, useStageSlot } from "@/state/stageStore";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { quickStartProject } from "@/state/projectStore";
@@ -795,7 +794,6 @@ function GeometryPage() {
         className="relative min-h-0 flex-1 overflow-hidden bg-canvas"
         data-testid="geometry-stage-slot"
       >
-        <M21StudioPanels />
         {/* M15 Part 2: Surface load tool button — appears when surfaces exist. */}
         {(project.structure.surfaces ?? []).length > 0 && (
           <button

@@ -712,11 +712,11 @@ function LoadsPage() {
       <LoadCaseManager />
 
       {/* EN 1990 Case Tabs sub-card */}
-      <div className="border-b border-hairline py-3.5 first:pt-0 last:border-b-0 last:pb-0">
+      <div className="border-b border-hairline py-3 first:pt-0 last:border-b-0 last:pb-0">
         {/* G | Q | W | Acc tabs with the shared layoutId glider (§8.6). */}
         <TooltipProvider delay={150}>
           <div
-            className="flex items-center gap-1 border-b border-hairline pb-2"
+            className="flex items-center gap-1"
             data-testid="case-tabs"
           >
             {CASES.map((c) => (
@@ -726,7 +726,7 @@ function LoadsPage() {
                     <button
                       type="button"
                       aria-label={`${_(c.label)} — ${_(c.title)}`}
-                      className="relative flex min-h-8 items-center rounded px-2.5 text-[13px] data-[active=true]:text-accent"
+                      className="relative flex min-h-8 items-center rounded px-2.5 text-[13px] font-medium text-ink-secondary transition-colors hover:text-ink-primary data-[active=true]:font-semibold data-[active=true]:text-accent"
                       data-active={caseId === c.id}
                       onClick={() => setCaseId(c.id)}
                     >
@@ -734,7 +734,7 @@ function LoadsPage() {
                       {caseId === c.id ? (
                         <motion.span
                           layoutId="case-tab-underline"
-                          className="absolute inset-x-1 -bottom-px h-[2px] bg-accent"
+                          className="absolute inset-x-1 -bottom-3 h-[2px] bg-accent"
                           transition={{ type: "spring", stiffness: 520, damping: 40 }}
                         />
                       ) : null}
@@ -1451,11 +1451,10 @@ function EnvLoadGenerators({
 
   return (
     <div
-      className="mb-3 rounded-lg border border-hairline p-3 text-xs"
+      className="text-xs"
       aria-label="Générateurs EN 1991"
     >
-      <p className="mb-2 font-semibold">Générateurs EN 1991 & thermique</p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         {/* v2.1.2: member target = searchable Combobox (was a raw select).
             v2.3.0: beamId now controlled from parent inspector. */}
         <ComboboxRoot

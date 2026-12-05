@@ -433,7 +433,21 @@ function GeometryPage() {
   };
 
   const inspector = (
-    <BottomSheet testId="inspector-sheet" title={<Trans>Inspecteur de section</Trans>}>
+    <BottomSheet
+      testId="inspector-sheet"
+      title={<Trans>Inspecteur de section</Trans>}
+      secondaryTab={{
+        label: <Trans>Tables</Trans>,
+        content: (
+          <ModelDataTable
+            embedded
+            onHoverNode={setHoverNodeId}
+            onHoverBeam={setHoverBeamId}
+            sections={sections.map((s) => s.designation)}
+          />
+        ),
+      }}
+    >
       {/* v2.3.0: Inspector sections grouped into hairline sub-cards with 16px engineering icons. */}
 
       {/* v2.3.0: 1-click quick-start switcher — always on top of the

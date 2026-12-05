@@ -22,14 +22,20 @@ export function BottomSheet({
   title,
   children,
   testId,
+  secondaryTab,
 }: {
   title: ReactNode;
   children: ReactNode;
   testId?: string;
+  secondaryTab?: {
+    label: ReactNode;
+    content: ReactNode;
+  };
 }) {
   const isMobile = useMediaQuery("(max-width: 767px)");
   // v2.0.1: closed by default on phones — the handle click opens it.
   const [open, setOpen] = useState(false);
+  const [activeSheetTab, setActiveSheetTab] = useState<"primary" | "secondary">("primary");
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +71,14 @@ export function BottomSheet({
           aria-hidden
         />
         <span className="flex w-full items-center justify-between gap-2 text-[13px] font-semibold text-ink-primary">
-          <span className="truncate">{title}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate">{title}</span>
+            {secondaryTab ? (
+              <span className="shrink-0 rounded bg-panel-subtle px-1.5 py-0.5 text-[10.5px] font-medium text-ink-secondary">
+                {secondaryTab.label}
+              </span>
+            ) : null}
+          </span>
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-panel-subtle text-ink-secondary">
             <ChevronUp size={15} strokeWidth={1.75} aria-hidden />
           </span>
@@ -90,10 +103,37 @@ export function BottomSheet({
                 data-testid="sheet-drag-handle"
                 style={{ touchAction: "none" }}
               />
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-4 py-2.5">
-                <h2 className="text-[15px] font-semibold text-ink-primary">{title}</h2>
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-4 py-2">
+                {secondaryTab ? (
+                  <div className="inline-flex rounded-lg border border-hairline bg-canvas p-0.5 text-[12px] font-medium">
+                    <button
+                      type="button"
+                      onClick={() => setActiveSheetTab("primary")}
+                      className={`rounded-md px-2.5 py-1 transition-colors ${
+                        activeSheetTab === "primary"
+                          ? "bg-panel text-ink-primary shadow-2xs"
+                          : "text-ink-secondary hover:text-ink-primary"
+                      }`}
+                    >
+                      {title}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="sheet-tab-tables"
+                      onClick={() => setActiveSheetTab("secondary")}
+                      className={`rounded-md px-2.5 py-1 transition-colors ${
+                        activeSheetTab === "secondary"
+                          ? "bg-panel text-ink-primary shadow-2xs"
+                          : "text-ink-secondary hover:text-ink-primary"
+                      }`}
+                    >
+                      {secondaryTab.label}
+                    </button>
+                  </div>
+                ) : (
+                  <h2 className="text-[15px] font-semibold text-ink-primary">{title}</h2>
+                )}
                 <button
-                  type="button"
                   aria-label="Fermer le panneau"
                   data-testid="sheet-close"
                   className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-subtle text-ink-secondary transition-colors hover:bg-accent-tint hover:text-accent"
@@ -102,10 +142,15 @@ export function BottomSheet({
                   <X size={16} strokeWidth={1.75} aria-hidden />
                 </button>
               </div>
-              {/* Content scrolls inside the visible slice */}
-              <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-4 pt-3 pb-10">
-                {children}
-              </div>
+              {secondaryTab && activeSheetTab === "secondary" ? (
+                <div className="min-h-0 flex-1 overflow-hidden">
+                  {secondaryTab.content}
+                </div>
+              ) : (
+                <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-4 pt-3 pb-10">
+                  {children}
+                </div>
+              )}
             </div>
           </div>
         </>

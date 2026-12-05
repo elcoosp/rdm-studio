@@ -74,18 +74,21 @@ export function ModelDataTable({
   onHoverNode,
   onHoverBeam,
   sections = [],
+  embedded = false,
 }: {
   onHoverNode?: (id: number | null) => void;
   onHoverBeam?: (id: number | null) => void;
   /** EN 10365 / 10210 / 10056 designations for the Section Combobox. */
   sections?: string[];
+  /** Render full-height without collapse toggle when hosted inside mobile BottomSheet. */
+  embedded?: boolean;
 }) {
   const { t } = useLingui();
   // URL-backed dock tab (`?tab=`) and visibility (`?dock=`).
   const search = useStudioSearchShim();
   const updateSearch = useUpdateSearch();
   const tab = search.tab === "beams" ? "beams" : "nodes";
-  const open = (search.dock ?? 1) === 1;
+  const open = embedded ? true : (search.dock ?? 1) === 1;
   const setTab = (next: "nodes" | "beams"): void => {
     updateSearch((prev) => ({ ...prev, tab: next }));
   };
@@ -203,7 +206,7 @@ export function ModelDataTable({
           (`data-dock` → tabs + table pane) stay addressable under the
           v2.5.0 `model-data-table` contract. */}
       <div className="overflow-hidden" data-testid="data-dock">
-        <div className="flex h-8 items-center gap-1 bg-canvas/55 px-2.5">
+        <div className={embedded ? "flex min-h-9 flex-wrap items-center gap-1.5 bg-canvas/55 px-2 py-1.5" : "flex h-8 items-center gap-1 bg-canvas/55 px-2.5"}>
           <button
             type="button"
             data-testid="dock-tab-nodes"
@@ -261,23 +264,25 @@ export function ModelDataTable({
             <ClipboardPaste size={12} strokeWidth={1.5} aria-hidden />
             {t`Coller x y z`}
           </span>
-          <button
-            type="button"
-            aria-label={open ? "Replier le tableau de données" : "Déplier le tableau de données"}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:text-ink-primary"
-            data-testid="data-dock-toggle"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? (
-              <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
-            ) : (
-              <ChevronUp size={14} strokeWidth={1.5} aria-hidden />
-            )}
-          </button>
+          {!embedded ? (
+            <button
+              type="button"
+              aria-label={open ? "Replier le tableau de données" : "Déplier le tableau de données"}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:text-ink-primary"
+              data-testid="data-dock-toggle"
+              onClick={() => setOpen(!open)}
+            >
+              {open ? (
+                <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
+              ) : (
+                <ChevronUp size={14} strokeWidth={1.5} aria-hidden />
+              )}
+            </button>
+          ) : null}
         </div>
         {open ? (
           <div
-            className="flex h-44 flex-col overflow-hidden border-t border-hairline"
+            className={embedded ? "flex h-[calc(82dvh-7.5rem)] flex-col overflow-hidden border-t border-hairline" : "flex h-44 flex-col overflow-hidden border-t border-hairline"}
             tabIndex={0}
             data-testid="nodes-paste-target"
           >

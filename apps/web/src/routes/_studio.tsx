@@ -47,16 +47,11 @@ import { BetaFeedbackBar } from "@/components/BetaFeedbackBar";
 import { startSessionRecorder } from "@/lib/sessionRecorder";
 import {
   clearCrashGuard,
-  exportTailSessionJson,
   hasSessionFault,
-  readCrashRecovery,
   startFlightRecorder,
 } from "@/lib/flightRecorder";
 import { startBetaTelemetryRelay } from "@/lib/betaTelemetryRelay";
-import { encodeRdmrec } from "@/wasmBridge/recorderClient";
-import { downloadBytes } from "@/lib/download";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
-import { toast } from "sonner";
 import { SegmentedControl, Tooltip } from "@rdm-studio/ui/interior";
 import { BrandMark, Button } from "@rdm-studio/ui/primitives";
 import { openProjectOrCadFile } from "@/hooks/useFileOpening";
@@ -389,37 +384,7 @@ function StudioLayout() {
     startSessionRecorder();
     startFlightRecorder();
     startBetaTelemetryRelay();
-    // M24 crash guard: a dirty guard record means the previous session
-    // ended without a clean pagehide — surface the one-click .rdmrec
-    // recovery toast (non-blocking, dismissed after clear).
-    void (async () => {
-      const recovery = await readCrashRecovery();
-      if (recovery === null) return;
-      await clearCrashGuard();
-      const sessionJson = exportTailSessionJson(recovery.framesTail, null, "");
-      if (sessionJson === null) return;
-      toast(t`Session interrompue détectée`, {
-        description: t`La timeline .rdmrec de la session précédente est récupérable localement (aucune donnée transmise).`,
-        duration: 12000,
-        action: {
-          label: t`Exporter le .rdmrec`,
-          onClick: () => {
-            encodeRdmrec(JSON.stringify(sessionJson), true, true)
-              .then((bytes) => {
-                downloadBytes(
-                  `rdm-crash-recovery-${recovery.sessionId.slice(0, 8)}.rdmrec`,
-                  bytes,
-                  "application/vnd.rdmstudio.rec",
-                );
-                toast.success(t`Récupération exportée (100 % local)`);
-              })
-              .catch(() => {
-                toast.error(t`Export de récupération impossible`);
-              });
-          },
-        },
-      });
-    })();
+    void clearCrashGuard();
   }, []);
   // M24: the « Retour BET » badge lights up once a solver fault or console
   // error landed in the flight-recorder timeline (2 s poll, no re-render

@@ -81,7 +81,7 @@ export function M21StudioPanels(): ReactElement {
     <section
       data-testid="m21-studio-panels"
       aria-label={t`Barre de commande CAO`}
-      className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col items-center gap-2"
+      className="pointer-events-none absolute inset-x-3 bottom-8 z-20 flex flex-col items-center gap-2"
     >
       {doctorOpen && doctor !== null && (
         <div

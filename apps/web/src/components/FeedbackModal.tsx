@@ -308,6 +308,61 @@ export function FeedbackModal({ open, onClose }: Props) {
       subtitle={t`100 % local-first · aucune donnée envoyée sans votre action`}
       size="lg"
       testId="feedback-modal"
+      footerLeft={
+        tab === "report" ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="feedback-github"
+              onClick={handleOpenGitHubIssue}
+              className="gap-1.5 whitespace-nowrap"
+            >
+              <ExternalLink size={13} aria-hidden />
+              <Trans>Ticket GitHub pré-rempli</Trans>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="feedback-download"
+              onClick={handleDownloadBundle}
+              className="gap-1.5 whitespace-nowrap"
+            >
+              <Download size={13} aria-hidden />
+              <Trans>.rdm-bug.json</Trans>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="feedback-download-rdmrec"
+              onClick={() => void handleDownloadRdmrec()}
+              className="gap-1.5 whitespace-nowrap"
+            >
+              <Download size={13} aria-hidden />
+              <Trans>Télécharger (.rdmrec)</Trans>
+            </Button>
+          </div>
+        ) : null
+      }
+      footerRight={
+        tab === "report" ? (
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            data-testid={TEST_IDS.feedbackSubmitDirect}
+            disabled={sending || submitted}
+            onClick={() => void handleSubmitDirect()}
+            className="gap-1.5 whitespace-nowrap"
+          >
+            {submitted ? <Check size={13} aria-hidden /> : <Send size={13} aria-hidden />}
+            {submitted ? <Trans>Retour envoyé</Trans> : <Trans>Envoyer le retour</Trans>}
+          </Button>
+        ) : null
+      }
       headerExtra={
         <div className="flex items-center gap-1 rounded-md border border-hairline bg-canvas p-0.5">
           <button
@@ -339,7 +394,7 @@ export function FeedbackModal({ open, onClose }: Props) {
       }
     >
       {tab === "report" ? (
-        <div className="space-y-4 p-5">
+        <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <button
               type="button"
@@ -518,55 +573,6 @@ export function FeedbackModal({ open, onClose }: Props) {
             </div>
           </div>
 
-          <div className="-mx-5 -mb-5 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-panel-subtle px-5 py-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                data-testid="feedback-github"
-                onClick={handleOpenGitHubIssue}
-                className="gap-1.5 whitespace-nowrap"
-              >
-                <ExternalLink size={13} aria-hidden />
-                <Trans>Ticket GitHub pré-rempli</Trans>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                data-testid="feedback-download"
-                onClick={handleDownloadBundle}
-                className="gap-1.5 whitespace-nowrap"
-              >
-                <Download size={13} aria-hidden />
-                <Trans>.rdm-bug.json</Trans>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                data-testid="feedback-download-rdmrec"
-                onClick={() => void handleDownloadRdmrec()}
-                className="gap-1.5 whitespace-nowrap"
-              >
-                <Download size={13} aria-hidden />
-                <Trans>Télécharger (.rdmrec)</Trans>
-              </Button>
-            </div>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              data-testid={TEST_IDS.feedbackSubmitDirect}
-              disabled={sending || submitted}
-              onClick={() => void handleSubmitDirect()}
-              className="gap-1.5 whitespace-nowrap"
-            >
-              {submitted ? <Check size={13} aria-hidden /> : <Send size={13} aria-hidden />}
-              {submitted ? <Trans>Retour envoyé</Trans> : <Trans>Envoyer le retour</Trans>}
-            </Button>
-          </div>
         </div>
       ) : (
         <div className="space-y-3 p-5">

@@ -19,6 +19,7 @@
   box-shadow: none;
   margin-left: calc(-1 * var(--sashay-edge-width, 10px));
   width: calc(100% + var(--sashay-edge-width, 10px));
+  padding-block: 0 !important;
 }
 
 /* Remove any non-separator outer edge (e.g., dead outer-left handle before the first pane) */

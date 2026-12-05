@@ -364,15 +364,15 @@ function ResultsPage() {
   const sashRef = useRef<SashayHandle>(null);
   const railBodyRef = useRef<HTMLDivElement>(null);
   const snapRail = useCallback((wide: boolean) => {
+    setRailExpanded(wide);
     void sashRef.current?.fit([wide ? 1 / 2 : 2 / 3]);
   }, []);
   const handleLayoutChange = useCallback(
     (code: string) => {
       setRailLayoutTick((n) => n + 1);
-      // SashayHandle exposes no element ref: measure via the documented
-      // [data-sashay-pane] structure (rail body → pane → frame).
-      const pane = railBodyRef.current?.parentElement;
-      const frameW = pane?.parentElement?.getBoundingClientRect().width ?? 0;
+      const pane = railBodyRef.current?.closest<HTMLElement>("[data-sashay-pane]");
+      const frame = railBodyRef.current?.closest<HTMLElement>("[data-sashay-frame]");
+      const frameW = frame?.getBoundingClientRect().width ?? 0;
       const railW = pane?.getBoundingClientRect().width ?? 0;
       if (frameW > 0 && railW > 0) setRailExpanded(railW / frameW >= 0.4);
       updateSearch((prev) => ({ ...prev, layout: code }));
@@ -1987,7 +1987,7 @@ function DockedInspector({
             commitDockHeight(dockHeight - 40);
           }
         }}
-        className="group relative z-30 flex h-3.5 cursor-ns-resize touch-none select-none items-center justify-center focus:outline-none"
+        className="group relative z-30 flex h-3 cursor-ns-resize touch-none select-none items-center justify-center focus:outline-none"
       >
         <span
           aria-hidden

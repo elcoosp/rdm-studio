@@ -21,6 +21,7 @@
   width: calc(100% + var(--sashay-edge-width, 10px));
 }
 
+.metrology-sashay > div,
 .metrology-sashay [data-sashay-frame],
 .metrology-sashay[data-sashay-frame] {
   padding-top: 0 !important;

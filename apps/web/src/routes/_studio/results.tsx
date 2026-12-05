@@ -1991,7 +1991,7 @@ function DockedInspector({
             commitDockHeight(dockHeight - 40);
           }
         }}
-        className="group relative z-30 flex h-3 cursor-ns-resize touch-none select-none items-center justify-center focus:outline-none"
+        className="group relative z-30 -my-1.5 flex h-3 cursor-ns-resize touch-none select-none items-center justify-center focus:outline-none"
       >
         <span
           aria-hidden

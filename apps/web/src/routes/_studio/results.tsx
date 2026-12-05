@@ -363,10 +363,14 @@ function ResultsPage() {
   // the uPlot remount key stay honest while the user drags or arrow-keys.
   const sashRef = useRef<SashayHandle>(null);
   const railBodyRef = useRef<HTMLDivElement>(null);
-  const snapRail = useCallback((wide: boolean) => {
-    setRailExpanded(wide);
-    void sashRef.current?.fit([wide ? 1 / 2 : 2 / 3]);
-  }, []);
+  const snapRail = useCallback(
+    (wide: boolean) => {
+      setRailExpanded(wide);
+      updateSearch((prev) => ({ ...prev, layout: wide ? "6" : "8" }));
+      void sashRef.current?.fit([wide ? 1 / 2 : 2 / 3]);
+    },
+    [updateSearch],
+  );
   const handleLayoutChange = useCallback(
     (code: string) => {
       setRailLayoutTick((n) => n + 1);

@@ -532,7 +532,7 @@ export function PersistentStage(): ReactElement {
             if (boundEl !== null) {
               const boundLeft = boundEl.getBoundingClientRect().left;
               if (boundLeft > r.left + 80) {
-                effectiveRight = Math.min(effectiveRight, boundLeft);
+                effectiveRight = Math.min(effectiveRight, boundLeft - 4);
               }
             }
           }
@@ -548,10 +548,13 @@ export function PersistentStage(): ReactElement {
             if (lastKey !== key) {
               el.style.visibility = "visible";
               el.style.pointerEvents = "auto";
-              el.style.left = `${r.left + 1}px`;
-              el.style.top = `${r.top + 1}px`;
-              el.style.width = `${effectiveWidth - 2}px`;
-              el.style.height = `${r.height - 2}px`;
+              const hostEl = slot.parentElement ?? slot;
+              const radius = getComputedStyle(hostEl).borderRadius;
+              el.style.left = `${r.left}px`;
+              el.style.top = `${r.top}px`;
+              el.style.width = `${effectiveWidth}px`;
+              el.style.height = `${r.height}px`;
+              el.style.borderRadius = radius || "8px";
               lastKey = key;
               // v2.0.2: refresh the cached snapshot once the pane settles.
               window.setTimeout(() => {
@@ -678,7 +681,7 @@ export function PersistentStage(): ReactElement {
               // EC3 rail pane z-2) — a covering rail must paint above the
               // canvas and stay interactive, while the canvas still shows
               // above the diagram pane background.
-              className="fixed z-[1] flex flex-col overflow-hidden"
+              className="fixed z-[1] flex flex-col overflow-hidden rounded-panel border border-hairline"
               style={{ visibility: "hidden" }}
             />
           }

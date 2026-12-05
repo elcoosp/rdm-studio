@@ -205,47 +205,251 @@ function OfflinePill() {
  * (`setName`), `Escape` cancels, blur commits the draft unchanged.
  */
 function AnimatedStepIcon({
-  Icon,
   path,
   active,
   engaged,
-  size = 16,
+  size = 20,
 }: {
-  Icon: React.ComponentType<{ size?: number; className?: string }>;
+  Icon?: React.ComponentType<{ size?: number; className?: string }>;
   path: string;
   active: boolean;
   engaged: boolean;
   size?: number;
 }) {
-  const animate =
-    path === "/geometry"
-      ? engaged
-        ? { scale: [1, 1.16, 1.06], rotate: [0, -4, 0] }
-        : { scale: 1, rotate: 0 }
-      : path === "/supports"
-        ? engaged
-          ? { y: [0, -2, 0], scale: 1.08 }
-          : { y: 0, scale: 1 }
-        : path === "/loads"
-          ? engaged
-            ? { y: [0, 2.2, 0], scale: 1.08 }
-            : { y: 0, scale: 1 }
-          : path === "/results"
-            ? engaged
-              ? { scale: [1, 1.18, 1.06], rotate: [0, 5, 0] }
-              : { scale: 1, rotate: 0 }
-            : engaged
-              ? { scale: [1, 1.14, 1.05], y: [0, -1, 0] }
-              : { scale: 1, y: 0 };
+  const accent = active || engaged ? "var(--color-accent)" : "currentColor";
+
+  if (path === "/geometry") {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.15}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="shrink-0 overflow-visible"
+      >
+        <motion.polygon
+          points="4,10 13,5 20,8 20,15 11,20 4,17"
+          animate={engaged ? { scale: [1, 1.04, 1] } : { scale: 1 }}
+          style={{ transformOrigin: "12px 12.5px" }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+        />
+        <motion.polyline
+          points="4,10 11,13 20,8"
+          stroke={accent}
+          animate={engaged ? { pathLength: [0.25, 1] } : { pathLength: 1 }}
+          transition={{ duration: 0.42, ease: "easeOut" }}
+        />
+        <motion.line
+          x1="11"
+          y1="13"
+          x2="11"
+          y2="20"
+          stroke={accent}
+          animate={engaged ? { pathLength: [0, 1] } : { pathLength: 1 }}
+          transition={{ duration: 0.35, delay: 0.08, ease: "easeOut" }}
+        />
+        <motion.circle
+          cx="11"
+          cy="13"
+          r="1.35"
+          fill={accent}
+          stroke="none"
+          initial={false}
+          animate={{ scale: engaged ? 1 : 0, opacity: engaged ? 1 : 0 }}
+          transition={{ type: "spring", stiffness: 520, damping: 26 }}
+        />
+      </svg>
+    );
+  }
+
+  if (path === "/supports") {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.15}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="shrink-0 overflow-visible"
+      >
+        <line x1="7" y1="5" x2="7" y2="19" />
+        <motion.line
+          x1="7"
+          y1="12"
+          x2="19"
+          y2="12"
+          stroke={accent}
+          animate={engaged ? { pathLength: [0.35, 1] } : { pathLength: 1 }}
+          transition={{ duration: 0.38, ease: "easeOut" }}
+        />
+        <motion.line
+          x1={4}
+          y1={7}
+          x2={7}
+          y2={5}
+          animate={engaged ? { x: [0, -1.2, 0], opacity: [0.55, 1] } : { x: 0, opacity: 1 }}
+          transition={{ duration: 0.32, delay: 0, ease: "easeOut" }}
+        />
+        <motion.line
+          x1={4}
+          y1={11}
+          x2={7}
+          y2={9}
+          animate={engaged ? { x: [0, -1.2, 0], opacity: [0.55, 1] } : { x: 0, opacity: 1 }}
+          transition={{ duration: 0.32, delay: 0.045, ease: "easeOut" }}
+        />
+        <motion.line
+          x1={4}
+          y1={15}
+          x2={7}
+          y2={13}
+          animate={engaged ? { x: [0, -1.2, 0], opacity: [0.55, 1] } : { x: 0, opacity: 1 }}
+          transition={{ duration: 0.32, delay: 0.09, ease: "easeOut" }}
+        />
+        <motion.line
+          x1={4}
+          y1={19}
+          x2={7}
+          y2={17}
+          animate={engaged ? { x: [0, -1.2, 0], opacity: [0.55, 1] } : { x: 0, opacity: 1 }}
+          transition={{ duration: 0.32, delay: 0.135, ease: "easeOut" }}
+        />
+        <motion.circle
+          cx="7"
+          cy="12"
+          r="1.4"
+          fill={accent}
+          stroke="none"
+          initial={false}
+          animate={{ scale: engaged ? 1 : 0, opacity: engaged ? 1 : 0 }}
+          transition={{ type: "spring", stiffness: 520, damping: 26 }}
+        />
+      </svg>
+    );
+  }
+
+  if (path === "/loads") {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.15}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="shrink-0 overflow-visible"
+      >
+        <motion.g
+          stroke={accent}
+          animate={engaged ? { y: [0, 1.8, 0] } : { y: 0 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <line x1="12" y1="4" x2="12" y2="14.5" />
+          <polyline points="9,11.5 12,14.5 15,11.5" />
+        </motion.g>
+        <motion.circle
+          cx="12"
+          cy="18.25"
+          r="2.25"
+          animate={
+            engaged
+              ? { scale: [1, 1.24, 1], stroke: ["currentColor", "var(--color-accent)", "currentColor"] }
+              : { scale: 1 }
+          }
+          style={{ transformOrigin: "12px 18.25px" }}
+          transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
+        />
+      </svg>
+    );
+  }
+
+  if (path === "/results") {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.15}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="shrink-0 overflow-visible"
+      >
+        <rect x="4" y="9" width="16" height="6" rx="0.75" />
+        <motion.line
+          x1="12"
+          y1="4.5"
+          x2="12"
+          y2="19.5"
+          stroke="var(--color-accent)"
+          strokeDasharray="2.5 2.5"
+          animate={
+            engaged
+              ? { pathLength: [0.2, 1], strokeDashoffset: [5, 0] }
+              : { pathLength: 1, strokeDashoffset: 0 }
+          }
+          transition={{ duration: 0.45, ease: "easeOut" }}
+        />
+      </svg>
+    );
+  }
 
   return (
-    <motion.span
-      className="inline-flex shrink-0 items-center justify-center"
-      animate={animate}
-      transition={{ duration: 0.38, ease: "easeOut" }}
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.15}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0 overflow-visible"
     >
-      <Icon size={size} className={active ? "text-accent" : undefined} />
-    </motion.span>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <motion.line
+        x1="8"
+        y1="10"
+        x2="16"
+        y2="10"
+        stroke="var(--color-accent)"
+        animate={engaged ? { pathLength: [0, 1] } : { pathLength: 1 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+      />
+      <motion.line
+        x1="8"
+        y1="14"
+        x2="14"
+        y2="14"
+        stroke="var(--color-accent)"
+        animate={engaged ? { pathLength: [0, 1] } : { pathLength: 1 }}
+        transition={{ duration: 0.3, delay: 0.07, ease: "easeOut" }}
+      />
+      <motion.line
+        x1="8"
+        y1="18"
+        x2="12"
+        y2="18"
+        stroke="var(--color-accent)"
+        animate={engaged ? { pathLength: [0, 1] } : { pathLength: 1 }}
+        transition={{ duration: 0.3, delay: 0.14, ease: "easeOut" }}
+      />
+    </svg>
   );
 }
 

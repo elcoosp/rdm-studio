@@ -220,6 +220,7 @@ export function OrientationTriad3D({
         }}
         onOrbitDelta={(dAzimuth, dPolar) => {
           void controlsRef.current?.rotate?.(dAzimuth, dPolar, false);
+          runtimeRef.current?.camera.updateMatrixWorld();
         }}
         testId="spectral-view-cube"
       />

@@ -440,7 +440,7 @@ function NodesSheet({
   return (
     <div ref={paneRef} data-testid="nodes-sheet" className="flex min-h-0 flex-1 flex-col">
       <DataTable<NodeData>
-        className="min-h-0 flex-1 px-2"
+        className="min-h-0 flex-1"
         columns={columns}
         data={nodes}
         onRowClick={(n) => selectNode(n.id)}
@@ -667,7 +667,7 @@ function BeamsSheet({
   return (
     <div ref={paneRef} data-testid="beams-sheet" className="flex min-h-0 flex-1 flex-col">
       <DataTable
-        className="min-h-0 flex-1 px-2"
+        className="min-h-0 flex-1"
         columns={columns}
         data={beams}
         onRowClick={(b, event) => {

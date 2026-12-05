@@ -14,7 +14,7 @@ import {
 } from "@tanstack/react-table";
 
 import { cn } from "../lib/cn";
-import { ListingTableHead, ListingTfoot, ListingTh } from "./table";
+import { ListingTableHead, ListingTh } from "./table";
 
 export const dataTableFeatures = tableFeatures({
   rowSortingFeature,
@@ -128,16 +128,14 @@ export function DataTable<T extends RowData>({
   };
 
   return (
-    <div
-      ref={hostRef}
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      className={cn(
-        "overflow-auto focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/40",
-        className,
-      )}
-    >
-      <table className="w-full border-separate border-spacing-0 text-[13px]">
+    <div className={cn("flex min-h-0 flex-col", className)}>
+      <div
+        ref={hostRef}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        className="min-h-0 flex-1 overflow-auto px-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
+      >
+        <table className="w-full border-separate border-spacing-0 text-[13px]">
         <ListingTableHead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
@@ -203,19 +201,13 @@ export function DataTable<T extends RowData>({
             </tr>
           ))}
         </tbody>
-        {footer !== undefined ? (
-          <ListingTfoot>
-            <tr>
-              <td
-                colSpan={Math.max(1, table.getAllLeafColumns().length)}
-                className="border-t border-hairline bg-panel py-1 pr-2"
-              >
-                {footer}
-              </td>
-            </tr>
-          </ListingTfoot>
-        ) : null}
-      </table>
+        </table>
+      </div>
+      {footer !== undefined ? (
+        <div className="shrink-0 border-t border-hairline bg-panel-subtle/50 px-2.5 py-1.5 font-data text-[11px] text-ink-secondary">
+          {footer}
+        </div>
+      ) : null}
     </div>
   );
 }

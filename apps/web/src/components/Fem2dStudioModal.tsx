@@ -380,7 +380,7 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
     >
       <div className="flex h-[600px] max-h-[78vh]">
         {/* Left column: presets, theory, geometry, material, edges, loads. */}
-        <aside className="flex w-full flex-col gap-3 border-b border-hairline bg-canvas/60 px-4 py-3 md:w-[300px] md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
+        <aside className="flex w-full flex-col gap-3 overflow-x-hidden border-b border-hairline bg-canvas/60 px-4 py-3 md:w-[316px] md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
           <div className="flex flex-col gap-1">
             <span className="font-data text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
               {t`Préconfigurations`}
@@ -408,9 +408,15 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
             </SelectRoot>
           </div>
           <SegmentedControl
+            size="sm"
+            className="w-full"
             value={theory}
             onValueChange={(v) => setTheory(v as Theory)}
-            options={THEORY_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            options={[
+              { value: "plane_stress", label: t`Contrainte σ` },
+              { value: "plane_strain", label: t`Déformation ε` },
+              { value: "plate_bending", label: t`Plaque DKT` },
+            ]}
             data-testid="fem2d-theory"
           />
           <div className="grid grid-cols-2 gap-2">

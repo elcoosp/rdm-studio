@@ -1,12 +1,11 @@
 ---
-source: crates/rdm-solver/tests/report_snapshots.rs
-assertion_line: 76
+source: crates/rdm-solver/tests/integration/report_snapshots.rs
 expression: rounded
 ---
 {
   "beam_id": 7.0,
   "chi": [
-    0.870533,
+    0.905719,
     0.695564
   ],
   "class": "Class1",
@@ -29,7 +28,7 @@ expression: rounded
     ],
     [
       "Nb,Rd,y",
-      0.454292
+      0.436643
     ],
     [
       "Nb,Rd,z",

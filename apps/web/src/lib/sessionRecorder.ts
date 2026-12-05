@@ -8,40 +8,14 @@ export interface DiagnosticLogEntry {
   message: string;
 }
 
-const MAX_EVENTS = 1500;
+const MAX_EVENTS = 3000;
 const MAX_LOGS = 120;
-const SESSION_STORAGE_KEY = "rdm:rrweb:session:v1";
-
-function loadPersistedEvents(): SessionEvent[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? (parsed as SessionEvent[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-let persistTimer: ReturnType<typeof setTimeout> | null = null;
-function schedulePersist(list: SessionEvent[]): void {
-  if (typeof window === "undefined" || persistTimer !== null) return;
-  persistTimer = setTimeout(() => {
-    persistTimer = null;
-    try {
-      const slice = list.length > 600 ? list.slice(list.length - 600) : list;
-      window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(slice));
-    } catch {
-      /* ignore quota exceeded */
-    }
-  }, 800);
-}
 
 let started = false;
+let paused = false;
 let blockedByClient = false;
-let events: SessionEvent[] = loadPersistedEvents();
-let previousCheckout: SessionEvent[] = events;
+let events: SessionEvent[] = [];
+let previousCheckout: SessionEvent[] = [];
 let currentCheckout: SessionEvent[] = [];
 const logs: DiagnosticLogEntry[] = [];
 
@@ -69,9 +43,12 @@ export function isSessionRecorderBlocked(): boolean {
   return blockedByClient;
 }
 
-export function startSessionRecorder(forceRestart = false): void {
-  if (typeof window === "undefined") return;
-  if (started && !forceRestart) return;
+export function setSessionRecorderPaused(nextPaused: boolean): void {
+  paused = nextPaused;
+}
+
+export function startSessionRecorder(): void {
+  if (started || typeof window === "undefined") return;
   started = true;
 
   const origError = console.error.bind(console);
@@ -105,11 +82,12 @@ export function startSessionRecorder(forceRestart = false): void {
           : (mod as unknown as { default?: { record?: typeof mod.record } }).default?.record;
       if (typeof record !== "function") return;
       record({
-        checkoutEveryNth: 200,
+        checkoutEveryNth: 1500,
         maskAllInputs: false,
         recordCanvas: false,
         blockSelector: "canvas",
         emit(event: SessionEvent, isCheckout?: boolean) {
+          if (paused) return;
           if (isCheckout) {
             previousCheckout = currentCheckout;
             currentCheckout = [];
@@ -117,7 +95,6 @@ export function startSessionRecorder(forceRestart = false): void {
           currentCheckout.push(event);
           const merged = [...previousCheckout, ...currentCheckout];
           events = merged.length > MAX_EVENTS ? merged.slice(merged.length - MAX_EVENTS) : merged;
-          schedulePersist(events);
         },
       });
     })
@@ -147,9 +124,4 @@ export function clearSessionBuffer(): void {
   previousCheckout = [];
   currentCheckout = [];
   logs.length = 0;
-  try {
-    window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-  } catch {
-    /* ignore */
-  }
 }

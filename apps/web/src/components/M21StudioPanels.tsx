@@ -57,7 +57,35 @@ export function M21StudioPanels(): ReactElement {
     };
   }, [project.structure]);
 
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!doctorOpen && !nomenclatureOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDoctorOpen(false);
+        setNomenclatureOpen(false);
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (sectionRef.current && !sectionRef.current.contains(event.target as Node)) {
+        setDoctorOpen(false);
+        setNomenclatureOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [doctorOpen, nomenclatureOpen]);
+
   const runDoctor = async (): Promise<void> => {
+    if (doctorOpen) {
+      setDoctorOpen(false);
+      return;
+    }
     setBusy(true);
     try {
       const findings = (await feaClient.modelDoctorFindings(
@@ -72,6 +100,10 @@ export function M21StudioPanels(): ReactElement {
   };
 
   const runNomenclature = async (): Promise<void> => {
+    if (nomenclatureOpen) {
+      setNomenclatureOpen(false);
+      return;
+    }
     setBusy(true);
     try {
       const payload = (await feaClient.nomenclatureRows(
@@ -120,16 +152,18 @@ export function M21StudioPanels(): ReactElement {
 
   return (
     <section
+      ref={sectionRef}
       data-testid="m21-studio-panels"
       aria-label={t`Barre de commande CAO`}
       className="relative z-20 flex h-8 shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel/95 px-2.5 backdrop-blur"
     >
-      {doctorOpen && doctor !== null && (
-        <div
-          role="region"
-          aria-label={t`Docteur du modèle`}
-          className="absolute top-full left-2.5 z-50 mt-1.5 w-full max-w-lg rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
-        >
+      
+        {doctorOpen && doctor !== null && (
+          <div
+            role="region"
+            aria-label={t`Docteur du modèle`}
+            className="animate-in fade-in-0 zoom-in-95 slide-in-from-top-1.5 duration-150 ease-out absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,30rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+          >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
               <Stethoscope size={14} className="text-accent" aria-hidden />
@@ -176,14 +210,14 @@ export function M21StudioPanels(): ReactElement {
               <Trans>Aucun défaut topologique détecté.</Trans>
             </p>
           )}
-        </div>
-      )}
-      {nomenclatureOpen && nomenclature !== null && (
-        <div
-          role="region"
-          aria-label={t`Nomenclature`}
-          className="absolute top-full left-2.5 z-50 mt-1.5 w-full max-w-md rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
-        >
+          </div>
+        )}
+        {nomenclatureOpen && nomenclature !== null && (
+          <div
+            role="region"
+            aria-label={t`Nomenclature`}
+            className="animate-in fade-in-0 zoom-in-95 slide-in-from-top-1.5 duration-150 ease-out absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,28rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+          >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
               <ListChecks size={14} className="text-accent" aria-hidden />
@@ -238,8 +272,8 @@ export function M21StudioPanels(): ReactElement {
               </tbody>
             </table>
           </div>
-        </div>
-      )}
+          </div>
+        )}
 
       <TooltipProvider>
         <div className="flex w-full min-w-0 items-center justify-between gap-2">

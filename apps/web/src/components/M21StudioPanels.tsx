@@ -30,33 +30,6 @@ export function M21StudioPanels(): ReactElement {
     return override && override.length > 0 ? override : JSON.stringify(project);
   };
 
-  useEffect(() => {
-    const hasModel =
-      project.structure.nodes.length > 0 ||
-      Boolean((globalThis as { __rdmProjectJson?: string }).__rdmProjectJson);
-    if (!hasModel) {
-      setDoctor(null);
-      return;
-    }
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      void feaClient
-        .modelDoctorFindings(resolveProjectJson())
-        .then((findings) => {
-          if (!cancelled) {
-            setDoctor(findings as DoctorFinding[]);
-          }
-        })
-        .catch(() => {
-          /* worker not ready yet */
-        });
-    }, 150);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [project.structure]);
-
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -124,10 +97,27 @@ export function M21StudioPanels(): ReactElement {
       setNomenclatureOpen(false);
       return;
     }
-    const payload = (await feaClient.nomenclatureRows(
-      resolveProjectJson(),
-    )) as NomenclaturePayload;
-    setNomenclature(payload);
+    try {
+      const payload = (await feaClient.nomenclatureRows(
+        resolveProjectJson(),
+      )) as NomenclaturePayload;
+      setNomenclature(payload);
+    } catch {
+      const counts = new Map<string, number>();
+      for (const b of project.structure.beams) {
+        const key = b.section_id || "—";
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      setNomenclature({
+        total_mass_kg: 0,
+        solver_source_mass_kg: 0,
+        rows: Array.from(counts.entries()).map(([section_id, count]) => ({
+          section_id,
+          count,
+          mass_kg: 0,
+        })),
+      });
+    }
     setNomenclatureOpen(true);
     setDoctorOpen(false);
   };

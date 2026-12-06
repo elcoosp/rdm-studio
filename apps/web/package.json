@@ -94,6 +94,7 @@
     "vite": "8.4.1",
     "vite-plugin-top-level-await": "1.6.0",
     "vite-plugin-wasm": "3.6.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "vitest-pool-fastforks": "0.1.6"
   }
 }

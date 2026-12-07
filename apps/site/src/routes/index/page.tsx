@@ -24,6 +24,7 @@ import {
 import { MotionReveal } from "../../components/MotionReveal";
 import { BRAND } from "@rdm-studio/ui/brand";
 
+import { ShineButton } from "../../components/prestigeui/shine-button";
 import { CopyButton, StatusBadge, Tooltip, TooltipGroup } from "@rdm-studio/ui/interior";
 
 /**
@@ -343,14 +344,15 @@ export default function LandingPage(): React.ReactElement {
                 />
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a
-                  href={studioHref("/geometry")}
+                <ShineButton
                   data-testid="hero-cta"
-                  className="flex items-center gap-1.5 rounded-sm bg-accent px-4 py-2 text-[14px] font-semibold text-white hover:bg-accent-strong"
-                  onClick={() => void trackSiteEvent("seo_page_cta_clicked", { template: "hero" })}
+                  onClick={() => {
+                    void trackSiteEvent("seo_page_cta_clicked", { template: "hero" });
+                    window.location.assign(studioHref("/geometry"));
+                  }}
                 >
                   <Trans id="site.landing.hero.cta" message="Ouvrir l'atelier 3D →" />
-                </a>
+                </ShineButton>
                 <a
                   href={`#${sectionHash("models")}`}
                   className="rounded-sm border border-hairline px-4 py-2 text-[14px] font-semibold text-ink-secondary hover:border-accent hover:text-accent"

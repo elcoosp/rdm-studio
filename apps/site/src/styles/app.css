@@ -92,6 +92,24 @@ input:focus-visible,
   outline-offset: 1px;
 }
 
+/* PrestigeUI ShineButton — sweeping shine highlight on hover. */
+@keyframes shine-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-16deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-16deg);
+  }
+}
+
+.animate-shine-sweep {
+  animation: var(--animate-shine-sweep);
+}
+
+:root {
+  --animate-shine-sweep: shine-sweep 1.4s ease-in-out;
+}
+
 /* v2.0.2: sleek 6px custom scrollbars (Swiss Metrology hairline style). */
 * {
   scrollbar-width: thin;

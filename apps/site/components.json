@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "alias": {
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "styles": "@/app.css",
+  "tsx": true,
+  "baseColor": "slate",
+  "cssVariables": true,
+  "registries": {
+    "@prestige": "https://prestigeui.com/r/{name}.json"
+  }
+}

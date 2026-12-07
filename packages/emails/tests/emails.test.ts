@@ -9,8 +9,8 @@ import {
   render,
   validate,
 } from "../src";
-import { activateSiteLocale, i18n } from "../../apps/site/src/i18n/i18n";
-import type { SiteLocale } from "../../apps/site/src/lib/i18nRoutes";
+import { activateSiteLocale, i18n } from "../../../apps/site/src/i18n/i18n";
+import type { SiteLocale } from "../../../apps/site/src/lib/i18nRoutes";
 
 /**
  * Hyper Elements migration contract tests (Session 50): every template

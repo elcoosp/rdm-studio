@@ -8,7 +8,7 @@ export default {
 
 export const BeamDiagram = {
   render: () => (
-    <EngineeringDiagramFrame title="Moment fléchissant" subtitle="ELU 101 · G+Q" minHeight={180}>
+    <EngineeringDiagramFrame viewBox="0 0 100 40" caption="Moment fléchissant · ELU 101 · G+Q">
       <svg viewBox="0 0 100 40" className="w-full">
         <polyline
           points="0,10 50,35 100,10"

@@ -12,7 +12,7 @@ export const Variants = {
       <Badge variant="pass">Pass</Badge>
       <Badge variant="fail">Fail</Badge>
       <Badge variant="warn">Warn</Badge>
-      <Badge variant="outline" size="sm">
+      <Badge variant="accent" size="sm">
         outline sm
       </Badge>
     </div>

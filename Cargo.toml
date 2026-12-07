@@ -44,7 +44,7 @@ faer = { version = "0.24.4", default-features = false, features = [
 ] }
 nalgebra = "0.35.0"
 glam = "0.34.3"
-approx = "0.6.0-rc2"
+approx = "0.7.0"
 
 # --- Serialization & errors ---
 serde = { version = "1.0.229", features = ["derive"] }
@@ -53,7 +53,7 @@ serde = { version = "1.0.229", features = ["derive"] }
 # a 1-ULP parse drift between `encode` and `decode` would flip canonical
 # model hashes and break deterministic replay (proptest
 # `binary_round_trip_property` pins this).
-serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 thiserror = "2.0.21"
 sha2 = "0.11.3"
 

@@ -79,7 +79,7 @@ export function SegmentedControl({
   const found = options.findIndex((o) => o.value === current)
   const index = found < 0 ? 0 : found
 
-  const buttons = useRef<HTMLButtonElement | null[]>([])
+  const buttons = useRef<Array<HTMLButtonElement | null>>([])
   const emit = useRef(onValueChange)
   emit.current = onValueChange
 

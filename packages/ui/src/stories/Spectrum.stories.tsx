@@ -1,13 +1,12 @@
 import {
-  spectrumColor,
+  spectrumColorObj,
   spectrumGradient,
   spectrumTier,
   spectrumTierLabel,
 } from "../viewport/spectrum";
 
 function hex(ratio: number): string {
-  const [, , hexValue] = spectrumColor(ratio);
-  return hexValue;
+  return spectrumColorObj(ratio).hex;
 }
 
 export default { title: "Tokens/FEA spectrum", parameters: { layout: "padded" } };
@@ -28,7 +27,7 @@ export const ThermalSpectrum = {
             <span className="w-10 text-ink-secondary">{ratio.toFixed(2)}</span>
             <span className="h-3 flex-1 rounded-sm" style={{ backgroundColor: hex(ratio) }} />
             <span className="text-ink-muted">
-              tier {spectrumTier(ratio)} — {spectrumTierLabel(ratio)}
+              tier {spectrumTier(ratio)} — {spectrumTierLabel(spectrumTier(ratio))}
             </span>
           </div>
         ))}

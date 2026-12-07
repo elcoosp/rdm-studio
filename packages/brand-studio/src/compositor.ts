@@ -336,7 +336,7 @@ function buildReleaseBannerTree(
                           gap: 10,
                         },
                         children: [
-                          text(BRAND.name, {
+                          text(BRAND.name ?? "RDM Studio", {
                             fontFamily: "Inter",
                             fontWeight: 700,
                             fontSize: 54,
@@ -582,6 +582,6 @@ export async function renderReleaseBanner(opts: RenderBannerOptions): Promise<Bu
   if (format === "svg") {
     return renderSvg(tree, { width, height, fonts });
   }
-  const bytes = await render(tree, { width, height, format, fonts });
+  const bytes = format === "webp" ? await render(tree, { width, height, format: "webp", fonts }) : await render(tree, { width, height, format: "png", fonts });
   return Buffer.from(bytes);
 }

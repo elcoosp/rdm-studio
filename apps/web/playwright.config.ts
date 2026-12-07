@@ -1,7 +1,5 @@
-import os from "node:os";
 import { defineConfig } from "@playwright/test";
 
-const localWorkers = Math.max(4, os.cpus().length);
 const isMac = process.platform === "darwin";
 
 export default defineConfig({

@@ -8,7 +8,7 @@ export const Tones = {
       <StatusBadge tone="pass">Vérifié</StatusBadge>
       <StatusBadge tone="fail">Non vérifié</StatusBadge>
       <StatusBadge tone="warn">Limite</StatusBadge>
-      <StatusBadge mono>EN 1993-1-1</StatusBadge>
+      <StatusBadge tone="accent" mono>EN 1993-1-1</StatusBadge>
     </div>
   ),
 };

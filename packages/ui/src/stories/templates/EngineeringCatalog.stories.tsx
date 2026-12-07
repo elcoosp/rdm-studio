@@ -45,7 +45,7 @@ export const SlugResolution = {
         </li>
       ))}
       <li className="text-ink-muted">
-        getModel("portal-frame") : {getModel("portal-frame")?.name ?? "?"}
+        getModel("portal-frame") : {getModel("portal-frame")?.title ?? "?"}
       </li>
       <li className="text-ink-muted">Tags : {getAllTags().join(", ")}</li>
       <li className="text-ink-muted">Nuance acier de référence : {STEEL_GRADE_355}</li>

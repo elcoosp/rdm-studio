@@ -49,8 +49,8 @@ export const Helpers = {
       <li>display : {brandDisplayName()}</li>
       <li>accent : {brandAccentHex()}</li>
       <li>from : {formatFromHeader()}</li>
-      <li>utm : {buildUtmUrl(BRAND_URLS.app, { source: "github", campaign: "storybook" })}</li>
-      <li className="max-w-full truncate">footer : {brandLegalFooter()}</li>
+      <li>utm : {buildUtmUrl(BRAND_URLS.app, { utmSource: "github", utmMedium: "docs", utmCampaign: "storybook" })}</li>
+      <li className="max-w-full truncate">footer : {brandLegalFooter(null, "© RDM Studio")}</li>
     </ul>
   ),
 };

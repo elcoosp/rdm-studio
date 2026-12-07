@@ -1,4 +1,3 @@
-
 import { Kbd } from "../../primitives/Kbd";
 
 export default { title: "Primitives/Kbd", component: Kbd, tags: ["autodocs"] };

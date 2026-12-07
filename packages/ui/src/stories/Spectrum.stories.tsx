@@ -1,5 +1,9 @@
-
-import { spectrumColor, spectrumGradient, spectrumTier, spectrumTierLabel } from "../viewport/spectrum";
+import {
+  spectrumColor,
+  spectrumGradient,
+  spectrumTier,
+  spectrumTierLabel,
+} from "../viewport/spectrum";
 
 function hex(ratio: number): string {
   const [, , hexValue] = spectrumColor(ratio);

@@ -1,5 +1,14 @@
-
-import { SVG_ACCENT, SVG_ACCENT_SOFT, SVG_DANGER, SVG_GRID, SVG_INK, SVG_INK_MUTED, SVG_OK, SVG_SURFACE, SVG_WARN } from "../../viewport/palette";
+import {
+  SVG_ACCENT,
+  SVG_ACCENT_SOFT,
+  SVG_DANGER,
+  SVG_GRID,
+  SVG_INK,
+  SVG_INK_MUTED,
+  SVG_OK,
+  SVG_SURFACE,
+  SVG_WARN,
+} from "../../viewport/palette";
 import { HeroFallbackSvg, HeroViewport3D } from "../../viewport/HeroViewport3D";
 import { SpectralLogoCube } from "../../viewport/SpectralLogoCube";
 
@@ -22,8 +31,13 @@ export const SvgPalette = {
     <div className="flex w-[320px] flex-col gap-2 bg-panel p-5 rounded-lg border border-hairline">
       {PALETTE.map(([name, value]) => (
         <div key={name} className="flex items-center gap-2">
-          <span className="size-5 rounded-sm border border-hairline" style={{ backgroundColor: value }} />
-          <code className="text-[11px] text-ink-secondary">{name} {value}</code>
+          <span
+            className="size-5 rounded-sm border border-hairline"
+            style={{ backgroundColor: value }}
+          />
+          <code className="text-[11px] text-ink-secondary">
+            {name} {value}
+          </code>
         </div>
       ))}
     </div>

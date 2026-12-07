@@ -264,7 +264,7 @@ export function ReplayStudio({
               key={kind}
               className="flex items-center gap-1 font-data text-[10px] text-ink-secondary"
             >
-              <span className={ `h-1.5 w-1.5 rounded-full ${markerColor(kind)}` } />
+              <span className={`h-1.5 w-1.5 rounded-full ${markerColor(kind)}`} />
               {kind.replace("model_", "").replace("_", " ")} · {count}
             </span>
           ))}
@@ -282,143 +282,142 @@ export function ReplayStudio({
               >
                 <Check size={12} aria-hidden />
                 <Trans>Garder cet état</Trans>
-
-</Button>
-) : null}
-{onExitRestore ? (
-<Button
-type="button"
-variant="outline"
-size="sm"
-onClick={() => onExitRestore(snapshotBeforeReplay)}
-className="h-7 gap-1 px-2 text-[11px]"
->
-<RotateCcw size={12} aria-hidden />
-<Trans>Quitter</Trans>
-</Button>
-) : null}
-{onExpandModal ? (
-<button
-type="button"
-onClick={onExpandModal}
-title={t`Ouvrir un autre fichier .rdmrec`}
-className="rounded-sm border border-hairline bg-canvas p-1 text-ink-secondary hover:text-ink-primary"
->
-<Maximize2 size={12} aria-hidden />
-</button>
-) : null}
-</div>
-) : null}
-</div>
-<div className="rounded-md border border-hairline bg-canvas px-2.5 py-2">
-<div className="mb-1 flex h-2.5 items-center gap-px overflow-hidden rounded-sm">
-{frames.map((frame, index) => (
-<button
-key={index}
-type="button"
-title={ `${index} · ${eventLabel(frame.event)}` }
-aria-label={ `${index} · ${eventLabel(frame.event)}` }
-className={ `h-2.5 min-w-[2px] flex-1 ${markerColor(frame.event.kind)} ${index <= cursor ? "opacity-100" : "opacity-30"}` }
-onClick={() => {
-setPlaying(false);
-setCursor(index);
-}}
-/>
-))}
-{frames.length === 0 ? (
-<span className="font-data text-[11px] text-ink-muted">
-<Trans>Timeline vide (aucune frame enregistrée)</Trans>
-</span>
-) : null}
-</div>
-<Slider
-value={[Math.max(0, cursor)]}
-min={0}
-max={Math.max(0, frames.length - 1)}
-step={1}
-onValueChange={(value) => {
-setPlaying(false);
-const next = Array.isArray(value) ? value[0] : value;
-if (typeof next === "number") setCursor(next);
-}}
-aria-label={t`Position de relecture`}
-disabled={frames.length === 0}
-/>
-</div>
-<div className="flex flex-wrap items-center gap-1.5">
-<Button
-type="button"
-variant="outline"
-size="sm"
-data-testid={TEST_IDS.replayStepBack}
-aria-label={t`Reculer d'une frame`}
-disabled={frames.length === 0}
-onClick={stepBack}
-className="h-7 gap-1 px-2 text-[11.5px]"
->
-<ChevronsLeft size={13} aria-hidden />
-<Trans>Recul</Trans>
-</Button>
-<Button
-type="button"
-variant={playing ? "secondary" : "primary"}
-size="sm"
-data-testid={TEST_IDS.replayTogglePlay}
-aria-label={playing ? t`Pause` : t`Lecture`}
-disabled={frames.length === 0}
-onClick={togglePlay}
-className="h-7 gap-1 px-2.5 text-[11.5px]"
->
-{playing ? <Pause size={13} aria-hidden /> : <Play size={13} aria-hidden />}
-{playing ? <Trans>Pause</Trans> : <Trans>Lecture</Trans>}
-</Button>
-<Button
-type="button"
-variant="outline"
-size="sm"
-data-testid={TEST_IDS.replayStepForward}
-aria-label={t`Avancer d'une frame`}
-disabled={frames.length === 0}
-onClick={stepForward}
-className="h-7 gap-1 px-2 text-[11.5px]"
->
-<ChevronsRight size={13} aria-hidden />
-<Trans>Avance</Trans>
-</Button>
-<span className="mx-0.5 h-4 w-px bg-hairline" aria-hidden />
-{SPEEDS.map((speed, index) => (
-<button
-key={speed}
-type="button"
-className={ `font-data rounded-sm border px-1.5 py-0.5 text-[10.5px] ${
-speedIndex === index
-? "border-accent bg-accent-tint/50 text-accent"
-: "border-hairline bg-panel text-ink-secondary hover:text-ink-primary"
-}` }
-onClick={() => setSpeedIndex(index)}
->
-×{speed}
-</button>
-))}
-<div className="ml-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-sm border border-hairline bg-canvas px-2 py-1 font-data text-[10.5px]">
-<Camera size={12} className="shrink-0 text-ink-muted" aria-hidden />
-{currentEvent !== null ? (
-<span className="truncate text-ink-primary">{eventLabel(currentEvent)}</span>
-) : (
-<span className="truncate text-ink-muted">
-<Trans>État initial du modèle</Trans>
-</span>
-)}
-{currentFrame !== undefined ? (
-<Badge variant="neutral" className="ml-auto shrink-0 font-data text-[9.5px]">
-dt {currentFrame.dt_ms} ms
-</Badge>
-) : null}
-</div>
-<span className="font-data text-[11px] text-ink-muted">
-{cursor >= 0 ? cursor + 1 : 0} / {frames.length}
-</span>
-</div>
-</div>
-);
+              </Button>
+            ) : null}
+            {onExitRestore ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onExitRestore(snapshotBeforeReplay)}
+                className="h-7 gap-1 px-2 text-[11px]"
+              >
+                <RotateCcw size={12} aria-hidden />
+                <Trans>Quitter</Trans>
+              </Button>
+            ) : null}
+            {onExpandModal ? (
+              <button
+                type="button"
+                onClick={onExpandModal}
+                title={t`Ouvrir un autre fichier .rdmrec`}
+                className="rounded-sm border border-hairline bg-canvas p-1 text-ink-secondary hover:text-ink-primary"
+              >
+                <Maximize2 size={12} aria-hidden />
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      <div className="rounded-md border border-hairline bg-canvas px-2.5 py-2">
+        <div className="mb-1 flex h-2.5 items-center gap-px overflow-hidden rounded-sm">
+          {frames.map((frame, index) => (
+            <button
+              key={index}
+              type="button"
+              title={`${index} · ${eventLabel(frame.event)}`}
+              aria-label={`${index} · ${eventLabel(frame.event)}`}
+              className={`h-2.5 min-w-[2px] flex-1 ${markerColor(frame.event.kind)} ${index <= cursor ? "opacity-100" : "opacity-30"}`}
+              onClick={() => {
+                setPlaying(false);
+                setCursor(index);
+              }}
+            />
+          ))}
+          {frames.length === 0 ? (
+            <span className="font-data text-[11px] text-ink-muted">
+              <Trans>Timeline vide (aucune frame enregistrée)</Trans>
+            </span>
+          ) : null}
+        </div>
+        <Slider
+          value={[Math.max(0, cursor)]}
+          min={0}
+          max={Math.max(0, frames.length - 1)}
+          step={1}
+          onValueChange={(value) => {
+            setPlaying(false);
+            const next = Array.isArray(value) ? value[0] : value;
+            if (typeof next === "number") setCursor(next);
+          }}
+          aria-label={t`Position de relecture`}
+          disabled={frames.length === 0}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          data-testid={TEST_IDS.replayStepBack}
+          aria-label={t`Reculer d'une frame`}
+          disabled={frames.length === 0}
+          onClick={stepBack}
+          className="h-7 gap-1 px-2 text-[11.5px]"
+        >
+          <ChevronsLeft size={13} aria-hidden />
+          <Trans>Recul</Trans>
+        </Button>
+        <Button
+          type="button"
+          variant={playing ? "secondary" : "primary"}
+          size="sm"
+          data-testid={TEST_IDS.replayTogglePlay}
+          aria-label={playing ? t`Pause` : t`Lecture`}
+          disabled={frames.length === 0}
+          onClick={togglePlay}
+          className="h-7 gap-1 px-2.5 text-[11.5px]"
+        >
+          {playing ? <Pause size={13} aria-hidden /> : <Play size={13} aria-hidden />}
+          {playing ? <Trans>Pause</Trans> : <Trans>Lecture</Trans>}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          data-testid={TEST_IDS.replayStepForward}
+          aria-label={t`Avancer d'une frame`}
+          disabled={frames.length === 0}
+          onClick={stepForward}
+          className="h-7 gap-1 px-2 text-[11.5px]"
+        >
+          <ChevronsRight size={13} aria-hidden />
+          <Trans>Avance</Trans>
+        </Button>
+        <span className="mx-0.5 h-4 w-px bg-hairline" aria-hidden />
+        {SPEEDS.map((speed, index) => (
+          <button
+            key={speed}
+            type="button"
+            className={`font-data rounded-sm border px-1.5 py-0.5 text-[10.5px] ${
+              speedIndex === index
+                ? "border-accent bg-accent-tint/50 text-accent"
+                : "border-hairline bg-panel text-ink-secondary hover:text-ink-primary"
+            }`}
+            onClick={() => setSpeedIndex(index)}
+          >
+            ×{speed}
+          </button>
+        ))}
+        <div className="ml-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-sm border border-hairline bg-canvas px-2 py-1 font-data text-[10.5px]">
+          <Camera size={12} className="shrink-0 text-ink-muted" aria-hidden />
+          {currentEvent !== null ? (
+            <span className="truncate text-ink-primary">{eventLabel(currentEvent)}</span>
+          ) : (
+            <span className="truncate text-ink-muted">
+              <Trans>État initial du modèle</Trans>
+            </span>
+          )}
+          {currentFrame !== undefined ? (
+            <Badge variant="neutral" className="ml-auto shrink-0 font-data text-[9.5px]">
+              dt {currentFrame.dt_ms} ms
+            </Badge>
+          ) : null}
+        </div>
+        <span className="font-data text-[11px] text-ink-muted">
+          {cursor >= 0 ? cursor + 1 : 0} / {frames.length}
+        </span>
+      </div>
+    </div>
+  );
 }

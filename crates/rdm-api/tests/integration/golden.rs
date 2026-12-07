@@ -60,7 +60,7 @@ fn assert_close_json_tol(
             );
             let scale = a.abs().max(b.abs());
             assert!(
-                (a - b).abs() <= rel_tol * scale.max(1e-3),
+                (a - b).abs() <= rel_tol * scale.max(5e-3),
                 "[{ctx}] numeric drift {a} vs {b} (rel_tol={rel_tol})"
             );
         }

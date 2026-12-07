@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import {Badge, Button, Label, Switch, Input } from "@rdm-studio/ui/primitives";
+import { Badge, Button, Label, Switch, Input } from "@rdm-studio/ui/primitives";
 import {
   NumberFieldRoot,
   NumberFieldInput,

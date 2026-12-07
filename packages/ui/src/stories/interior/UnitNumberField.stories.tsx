@@ -1,7 +1,10 @@
-
 import { UnitNumberField } from "../../interior/UnitNumberField";
 
-export default { title: "Interior/UnitNumberField", component: UnitNumberField, tags: ["autodocs"] };
+export default {
+  title: "Interior/UnitNumberField",
+  component: UnitNumberField,
+  tags: ["autodocs"],
+};
 
 export const WidthInput = {
   args: {

@@ -1,7 +1,10 @@
-
 import { UtilizationMeterList } from "../../interior/UtilizationMeterList";
 
-export default { title: "Interior/UtilizationMeterList", component: UtilizationMeterList, tags: ["autodocs"] };
+export default {
+  title: "Interior/UtilizationMeterList",
+  component: UtilizationMeterList,
+  tags: ["autodocs"],
+};
 
 export const Ec3Checks = {
   args: {

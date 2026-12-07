@@ -62,5 +62,6 @@ export function formatRatio(ratio: number): string {
  *  values (NaN / ±Infinity / null / undefined), matching the prior
  *  finite-guard contract. */
 export function formatFixed(value: number, digits = 2): string {
-  return formatNumber(value, digits, "en-US");
+  const normalized = Object.is(value, -0) || value === 0 ? 0 : value;
+  return formatNumber(normalized, digits, "en-US");
 }

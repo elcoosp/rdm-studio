@@ -83,6 +83,24 @@ export function DrawGhost(): React.ReactElement | null {
       {guide !== null ? (
         <Line points={guide} color={GUIDE} lineWidth={1} dashed dashSize={0.4} gapSize={0.3} />
       ) : null}
+      {/* Target point marker + vertical Z drop-line so 3D depth is always unambiguous */}
+      <mesh position={[cursor.x, cursor.y, cursor.z]}>
+        <sphereGeometry args={[0.09, 16, 12]} />
+        <meshBasicMaterial color="#06B6D4" />
+      </mesh>
+      {Math.abs(cursor.z) > 0.02 ? (
+        <Line
+          points={[
+            [cursor.x, cursor.y, 0],
+            [cursor.x, cursor.y, cursor.z],
+          ]}
+          color="#94A3B8"
+          lineWidth={1}
+          dashed
+          dashSize={0.15}
+          gapSize={0.1}
+        />
+      ) : null}
       {/* Floating monospace metrology HUD pill (JetBrains Mono, fr-FR). */}
       <Html position={[mid.x, mid.y, mid.z]} center zIndexRange={[20, 0]}>
         <div

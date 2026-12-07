@@ -85,5 +85,6 @@
       "destination": "/__data.json"
     }
   ],
-  "installCommand": "pnpm install --filter site... --frozen-lockfile"
+  "installCommand": "pnpm install --filter site... --frozen-lockfile",
+  "buildCommand": "curl -fsSL https://github.com -o /tmp/oxide && chmod +x /tmp/oxide && OXIDE_BIN=/tmp/oxide pnpm run build"
 }

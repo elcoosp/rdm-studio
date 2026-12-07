@@ -10,6 +10,6 @@ apps/web/dist
 apps/web/dev-dist
 apps/web/playwright-report
 apps/web/test-results
-docs
+/docs
 mockups
 *.zip

@@ -98,7 +98,10 @@
   height: 28px;
   border-radius: 9999px;
   background: var(--color-hairline-strong);
-  transition: width 140ms ease, height 140ms ease, background-color 140ms ease;
+  transition:
+    width 140ms ease,
+    height 140ms ease,
+    background-color 140ms ease;
 }
 
 .metrology-sashay [data-sashay-edge]:hover [data-sashay-dots],

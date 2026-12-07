@@ -103,7 +103,10 @@ export function SurfaceDrawGhost(): React.ReactElement | null {
       ))}
       {/* Live cursor marker */}
       {cursor !== null && (
-        <mesh position={[cursor[0], cursor[1], cursor[2] + 0.01]} userData={{ testId: "surface-cursor" }}>
+        <mesh
+          position={[cursor[0], cursor[1], cursor[2] + 0.01]}
+          userData={{ testId: "surface-cursor" }}
+        >
           <circleGeometry args={[0.1, 8]} />
           <meshBasicMaterial color={ACCENT} transparent opacity={0.7} />
         </mesh>

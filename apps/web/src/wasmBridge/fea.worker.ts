@@ -878,7 +878,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
           result = export_bim(serializeProjectForWasm(args[0]), args[1] as string);
           break;
         case "multi_material_check_json":
-          result = multi_material_check_json(serializeProjectForWasm(args[0]), JSON.stringify(args[1]));
+          result = multi_material_check_json(
+            serializeProjectForWasm(args[0]),
+            JSON.stringify(args[1]),
+          );
           break;
         case "migrate_project_json":
           result = migrate_project_json(args[0] as string);

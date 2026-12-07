@@ -222,7 +222,7 @@ function ResultsPage() {
   // useState mirror anywhere.
   const search = Route.useSearch();
   const updateSearch = useUpdateSearch();
-  const { beamId: selectedBeamId } = useSelectedIds();
+  const { beamId: selectedBeamId, selectBeam } = useSelectedIds();
   const { cutting, setCutting } = useViewportParams();
   // M15 Part 2: surface result + Coques lens.
   const [surfaceResult, setSurfaceResult] = useState<{
@@ -2035,7 +2035,7 @@ function DockedInspector({
         fibers={fibers}
         inspected={inspected}
         sectionDims={sectionDims}
-        _onBeamChange={onBeamChange}
+        onBeamChange={onBeamChange}
         onStationChange={onStationChange}
         beams={beams}
         fyMpa={fyMpaLabel}
@@ -2207,7 +2207,7 @@ function SectionCutCard({
   fibers,
   inspected,
   sectionDims,
-  _onBeamChange,
+  onBeamChange,
   onStationChange,
   beams,
   fyMpa = 235,
@@ -2230,7 +2230,7 @@ function SectionCutCard({
     section_id?: string | null;
   } | null;
   sectionDims: Map<string, SectionDims>;
-  _onBeamChange: (id: number) => void;
+  onBeamChange: (id: number) => void;
   onStationChange: (ratio: number) => void;
   beams: { id: number; section_id: string }[];
   fyMpa?: number;
@@ -2337,13 +2337,47 @@ function SectionCutCard({
     <div className="flex min-h-0 flex-col overflow-hidden rounded-panel border border-hairline bg-panel">
       {/* Header */}
       <div className={`flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-2.5 ${compact ? "py-1" : "py-1.5"}`}>
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1">
           <SectionCut size={14} strokeWidth={1.5} className="shrink-0 text-accent" />
+          {beams.length > 0 && beamId !== null  ? (
+            <div className="inline-flex shrink-0 items-center rounded-sm border border-hairline bg-panel-subtle/60">
+              <button
+                type="button"
+                aria-label="Poutre précédente"
+                data-testid="prev-beam-cut"
+                className="px-1 py-0.5 text-[11px] text-ink-secondary hover:bg-panel hover:text-ink-primary"
+                onClick={() => {
+                  const idx = beams.findIndex((b) => b.id === beamId);
+                  const prevIdx = idx <= 0 ? beams.length - 1 : idx - 1;
+                  const target = beams[prevIdx];
+                  if (target) onBeamChange(target.id);
+                }}
+              >
+                ‹
+              </button>
+              <span className="font-data px-1 text-[11px] font-medium text-ink-primary">
+                P{beamId}
+              </span>
+              <button
+                type="button"
+                aria-label="Poutre suivante"
+                data-testid="next-beam-cut"
+                className="px-1 py-0.5 text-[11px] text-ink-secondary hover:bg-panel hover:text-ink-primary"
+                onClick={() => {
+                  const idx = beams.findIndex((b) => b.id === beamId);
+                  const nextIdx = idx < 0 || idx >= beams.length - 1 ? 0 : idx + 1;
+                  const target = beams[nextIdx];
+                  if (target) onBeamChange(target.id);
+                }}
+              >
+                ›
+              </button>
+            </div>
+          ) : null}
           <span className="font-data truncate text-[11px] font-medium text-ink-secondary">
             {compact ? (designation || t`Coupe`) : (
               <>
-                <Trans>Coupe</Trans>
-                {designation ? ` · ${designation}` : ""}
+                {designation ? designation : <Trans>Coupe</Trans>}
               </>
             )}
           </span>

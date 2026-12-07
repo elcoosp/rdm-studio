@@ -1,5 +1,6 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "$schema": "https://vercel.sh",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../packages ../../pnpm-lock.yaml ../../pnpm-workspace.yaml ../../package.json",
   "cleanUrls": true,
   "trailingSlash": false,
   "outputDirectory": "dist",
@@ -84,5 +85,6 @@
       "source": "/_oxide/vitals",
       "destination": "/__data.json"
     }
-  ]
+  ],
+  "installCommand": "pnpm install --filter site... --frozen-lockfile"
 }

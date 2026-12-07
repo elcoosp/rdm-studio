@@ -1,4 +1,3 @@
-
 import { StatusBadge } from "../../interior/StatusBadge";
 
 export default { title: "Interior/StatusBadge", component: StatusBadge, tags: ["autodocs"] };

@@ -106,12 +106,7 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
           aria-label={t`Nom du scénario`}
           className="h-8 min-w-0 flex-1"
         />
-        <Button
-          variant="primary"
-          size="sm"
-          className="h-8 shrink-0"
-          type="submit"
-        >
+        <Button variant="primary" size="sm" className="h-8 shrink-0" type="submit">
           <Trans>Photographier le modèle actuel</Trans>
         </Button>
       </form>
@@ -122,7 +117,10 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
             ["B", right, setRight],
           ] as const
         ).map(([slot, value, setter]) => (
-          <div key={slot} className="flex flex-col rounded-panel border border-hairline bg-canvas/40 p-3">
+          <div
+            key={slot}
+            className="flex flex-col rounded-panel border border-hairline bg-canvas/40 p-3"
+          >
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                 <Trans>Scénario {slot}</Trans>
@@ -191,7 +189,10 @@ export function ScenarioCompareModal({ onClose }: { onClose: () => void }): Reac
         ))}
       </div>
       {deltas !== null ? (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3" aria-live="polite">
+        <div
+          className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3"
+          aria-live="polite"
+        >
           {chip(t`Δ Masse`, deltas.mass, "kg")}
           {chip(t`Δ CO₂`, deltas.carbon, "kg")}
           {chip(t`Δ η`, deltas.utilization, "")}

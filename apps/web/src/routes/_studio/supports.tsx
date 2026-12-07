@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { t } from "@lingui/core/macro";
 import { toast } from "sonner";
-import {Button, Input } from "@rdm-studio/ui/primitives";
+import { Button, Input } from "@rdm-studio/ui/primitives";
 import { formatNumber } from "@rdm-studio/ui";
 import { BottomSheet } from "@/components/BottomSheet";
 import { DesktopSplit } from "@/components/ui/resizable";

@@ -1,4 +1,3 @@
-
 import { CopyButton } from "../../interior/CopyButton";
 
 export default { title: "Interior/CopyButton", component: CopyButton, tags: ["autodocs"] };

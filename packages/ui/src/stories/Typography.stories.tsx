@@ -1,4 +1,3 @@
-
 const SCALE: Array<[string, string, string]> = [
   ["micro", "var(--text-micro)", "10px — kicker/eyebrow"],
   ["caption", "var(--text-caption)", "11px — badges, hints"],
@@ -15,8 +14,11 @@ export const TypeScale = {
     <div className="flex w-[420px] flex-col gap-3 bg-panel p-6 rounded-lg border border-hairline">
       {SCALE.map(([token, size, usage]) => (
         <p key={token} style={{ fontSize: size }} className="text-ink-primary">
-          <span className="font-data text-ink-muted">{token}</span> — Soutenez vos structures · 1 234,56
-          <span className="ml-2 text-ink-muted" style={{ fontSize: "11px" }}>{usage}</span>
+          <span className="font-data text-ink-muted">{token}</span> — Soutenez vos structures · 1
+          234,56
+          <span className="ml-2 text-ink-muted" style={{ fontSize: "11px" }}>
+            {usage}
+          </span>
         </p>
       ))}
       <p className="font-data text-body text-ink-secondary tabular-nums">

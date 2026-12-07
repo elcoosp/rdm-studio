@@ -1,5 +1,10 @@
-
-import { NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from "../../primitives/NumberField";
+import {
+  NumberFieldDecrement,
+  NumberFieldGroup,
+  NumberFieldIncrement,
+  NumberFieldInput,
+  NumberFieldRoot,
+} from "../../primitives/NumberField";
 
 export default { title: "Primitives/NumberField", tags: ["autodocs"] };
 

@@ -1,4 +1,3 @@
-
 import { DataTable } from "../../primitives/data-table";
 
 type Row = { id: number; name: string; ratio: number };

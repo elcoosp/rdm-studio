@@ -57,5 +57,6 @@
       ]
     }
   ],
-  "installCommand": "pnpm install --filter docs... --frozen-lockfile"
+  "installCommand": "pnpm install --filter docs... --frozen-lockfile",
+  "buildCommand": "pnpm --filter @rdm-studio/ui build && pnpm run build"
 }

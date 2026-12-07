@@ -86,5 +86,5 @@
     }
   ],
   "installCommand": "pnpm install --filter site... --frozen-lockfile",
-  "buildCommand": "curl -fsSL https://github.com -o /tmp/oxide && chmod +x /tmp/oxide && OXIDE_BIN=/tmp/oxide pnpm run build"
+  "buildCommand": "pnpm --filter @rdm-studio/ui build && pnpm run build"
 }

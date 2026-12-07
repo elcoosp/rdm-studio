@@ -121,7 +121,7 @@ function StagePickLayer({
   const pickRef = useRef(onPick);
   pickRef.current = onPick;
   useEffect(() => {
-    if (geometry === null || toolMode === "surface") {
+    if (geometry === null || toolMode !== "select") {
       return;
     }
     const dom = gl.domElement;
@@ -212,12 +212,12 @@ function StageContextMenuBridge({
   return null;
 }
 
-/** Grid-plane click-to-place node + 2-node click-to-connect beam tools. */
+/** Screen-space magnetic 2-click CAD beam & node tools bound directly to canvas pointer events. */
 function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: number }[] }) {
   const toolMode = useViewportStore((s) => s.toolMode);
+  const { camera, gl, size } = useThree();
   const { t } = useLingui();
-  // v2.1.0: the magnetic snap grid is the URL `?snap=` param (10|50|100 mm).
-  const { snapStep } = useViewportParams();
+  const { snapStep, view } = useViewportParams();
   const addNode = useProjectStore((s) => s.addNode);
   const addBeam = useProjectStore((s) => s.addBeam);
   const loadProject = useProjectStore((s) => s.loadProject);
@@ -225,21 +225,22 @@ function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: n
   const autoSplit = useViewportStore((s) => s.autoSplitOnDraw);
   const setDrawGhost = useViewportStore((s) => s.setDrawGhost);
   const { selectNode } = useSelectedIds();
+
   const pendingRef = useRef<number | null>(null);
   const [pendingId, setPendingId] = useState<number | null>(null);
+  const [hoveredNodeId, setHoveredNodeId] = useState<number | null>(null);
   const modelRef = useRef({ nodes, beams });
   modelRef.current = { nodes, beams };
 
-  // M9.4: leaving the beam tool (or unmounting) clears the ghost preview.
   useEffect(() => {
     if (toolMode !== "beam") {
       pendingRef.current = null;
       setPendingId(null);
+      setHoveredNodeId(null);
       setDrawGhost(null);
     }
   }, [toolMode, setDrawGhost]);
 
-  // Escape cancels the armed start node.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -252,150 +253,227 @@ function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: n
     return () => window.removeEventListener("keydown", onKey);
   }, [setDrawGhost]);
 
-  if (toolMode === "select") {
+  useEffect(() => {
+    if (toolMode !== "beam" && toolMode !== "node") {
+      return;
+    }
+    const dom = gl.domElement;
+    const proj = new THREE.Vector3();
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const hitPoint = new THREE.Vector3();
+
+    const snap = (v: number): number => Math.round(v / snapStep) * snapStep;
+
+    const findNearestScreenNode = (clientX: number, clientY: number, radiusPx = 28) => {
+      const rect = dom.getBoundingClientRect();
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+      let best: { id: number; x: number; y: number; z: number } | null = null;
+      let bestPx = radiusPx;
+      for (const n of modelRef.current.nodes) {
+        proj.set(n.x, n.y, n.z).project(camera);
+        if (proj.z > 1) continue;
+        const sx = (proj.x * 0.5 + 0.5) * size.width;
+        const sy = (-proj.y * 0.5 + 0.5) * size.height;
+        const d = Math.hypot(sx - mx, sy - my);
+        if (d < bestPx) {
+          bestPx = d;
+          best = n;
+        }
+      }
+      return best;
+    };
+
+    const raycastWorkplane = (clientX: number, clientY: number): { x: number; y: number; z: number } | null => {
+      const rect = dom.getBoundingClientRect();
+      ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+
+      const currentNodes = modelRef.current.nodes;
+      const armed =
+        pendingRef.current !== null
+          ? currentNodes.find((n) => n.id === pendingRef.current) ?? null
+          : null;
+
+      const isPlanarXZ =
+        currentNodes.length >= 2 &&
+        currentNodes.every((n) => Math.abs(n.y - currentNodes[0]!.y) < 1e-3) &&
+        currentNodes.some((n) => Math.abs(n.z - currentNodes[0]!.z) > 1e-3);
+
+      const plane = new THREE.Plane();
+      if (view === "face-xz" || (view === "iso" && isPlanarXZ)) {
+        const y0 = armed ? armed.y : (currentNodes[0]?.y ?? 0);
+        plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, y0, 0));
+      } else if (view === "side-yz") {
+        const x0 = armed ? armed.x : 0;
+        plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(1, 0, 0), new THREE.Vector3(x0, 0, 0));
+      } else {
+        const z0 = armed ? armed.z : 0;
+        plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, z0));
+      }
+
+      if (raycaster.ray.intersectPlane(plane, hitPoint) === null) {
+        return null;
+      }
+      return {
+        x: snap(hitPoint.x),
+        y: snap(hitPoint.y),
+        z: snap(hitPoint.z),
+      };
+    };
+
+    const resolveOrCreateNode = (pt: { x: number; y: number; z: number }): number => {
+      const existing = modelRef.current.nodes.find(
+        (n) => Math.hypot(n.x - pt.x, n.y - pt.y, n.z - pt.z) < 0.015,
+      );
+      if (existing !== undefined) {
+        return existing.id;
+      }
+      return addNode(pt.x, pt.y, pt.z);
+    };
+
+    const completeBeam = (n1: number, n2: number): void => {
+      const newBeamId = addBeam(n1, n2, "IPE 200", STEEL_GRADE_235JR);
+      if (autoSplit) {
+        const result = autoSplitDrawnBeam(useProjectStore.getState().project, newBeamId);
+        if (result.splitBeams > 0) {
+          loadProject(result.project);
+          toast.info(t`Poutre hôte découpée — ${result.splitBeams} tronçon(s) créé(s)`, {
+            duration: 3_500,
+          });
+        }
+      }
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      const nearNode = findNearestScreenNode(event.clientX, event.clientY, 28);
+      setHoveredNodeId(nearNode ? nearNode.id : null);
+
+      if (toolMode !== "beam") return;
+      const armed = pendingRef.current;
+      if (armed === null) return;
+      const start = modelRef.current.nodes.find((n) => n.id === armed);
+      if (start === undefined) return;
+
+      const cursor =
+        nearNode !== null
+          ? { x: nearNode.x, y: nearNode.y, z: nearNode.z }
+          : raycastWorkplane(event.clientX, event.clientY);
+      if (cursor === null) return;
+
+      const tol = 0.01;
+      const dx = Math.abs(cursor.x - start.x);
+      const dy = Math.abs(cursor.y - start.y);
+      const dz = Math.abs(cursor.z - start.z);
+      const axisLock =
+        dy < tol && dz < tol && dx > tol
+          ? "X"
+          : dx < tol && dz < tol && dy > tol
+            ? "Y"
+            : dx < tol && dy < tol && dz > tol
+              ? "Z"
+              : null;
+      setDrawGhost({ startNodeId: armed, cursor, axisLock });
+    };
+
+    let downPos = { x: 0, y: 0 };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      downPos = { x: event.clientX, y: event.clientY };
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      // Ignore camera orbit drags (> 5px movement)
+      if (Math.hypot(event.clientX - downPos.x, event.clientY - downPos.y) > 5) {
+        return;
+      }
+      const nearNode = findNearestScreenNode(event.clientX, event.clientY, 28);
+
+      if (toolMode === "node") {
+        if (nearNode !== null) {
+          selectNode(nearNode.id);
+          return;
+        }
+        const pt = raycastWorkplane(event.clientX, event.clientY);
+        if (pt !== null) {
+          const id = resolveOrCreateNode(pt);
+          selectNode(id);
+        }
+        return;
+      }
+
+      // Beam tool: 1st click arms start node, 2nd click creates beam (and stops unless Shift held)
+      let targetNodeId: number | null = null;
+      let targetPt: { x: number; y: number; z: number } | null = null;
+      if (nearNode !== null) {
+        targetNodeId = nearNode.id;
+        targetPt = { x: nearNode.x, y: nearNode.y, z: nearNode.z };
+      } else {
+        const pt = raycastWorkplane(event.clientX, event.clientY);
+        if (pt !== null) {
+          targetNodeId = resolveOrCreateNode(pt);
+          targetPt = pt;
+        }
+      }
+      if (targetNodeId === null || targetPt === null) return;
+
+      if (pendingRef.current === null) {
+        pendingRef.current = targetNodeId;
+        setPendingId(targetNodeId);
+        setDrawGhost({ startNodeId: targetNodeId, cursor: targetPt, axisLock: null });
+        return;
+      }
+      const n1 = pendingRef.current;
+      if (n1 !== targetNodeId) {
+        completeBeam(n1, targetNodeId);
+        if (event.shiftKey) {
+          pendingRef.current = targetNodeId;
+          setPendingId(targetNodeId);
+          setDrawGhost({ startNodeId: targetNodeId, cursor: targetPt, axisLock: null });
+        } else {
+          pendingRef.current = null;
+          setPendingId(null);
+          setDrawGhost(null);
+        }
+      }
+    };
+
+    dom.addEventListener("pointermove", onPointerMove);
+    dom.addEventListener("pointerdown", onPointerDown);
+    dom.addEventListener("pointerup", onPointerUp);
+    return () => {
+      dom.removeEventListener("pointermove", onPointerMove);
+      dom.removeEventListener("pointerdown", onPointerDown);
+      dom.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [toolMode, camera, gl, size.width, size.height, snapStep, view, addNode, addBeam, loadProject, autoSplit, setDrawGhost, selectNode, t]);
+
+  if (toolMode !== "beam" && toolMode !== "node") {
     return null;
   }
-  const snap = (v: number): number => Math.round(v / snapStep) * snapStep;
-  if (toolMode === "node") {
-    // Invisible pick plane on the metric grid (z = 0): clicking places a
-    // snapped node at the intersection point.
-    return (
-      <mesh
-        rotation={[Math.PI / 2, 0, 0]}
-        position={[0, 0, -0.001]}
-        userData={{ testId: "grid-pick-plane" }}
-        onClick={(event) => {
-          event.stopPropagation();
-          const p = event.point;
-          addNode(snap(p.x), snap(p.y), snap(p.z));
-        }}
-      >
-        <planeGeometry args={[400, 400]} />
-        <meshBasicMaterial visible={false} />
-      </mesh>
-    );
-  }
 
-  /**
-   * M9.4 ghost cursor: snap to the nearest endpoint/midpoint candidate in
-   * a 35 cm radius, otherwise to the magnetic grid — same precedence the
-   * `snapCandidates` registry uses everywhere else.
-   */
-  const snapCursor = (p: {
-    x: number;
-    y: number;
-    z: number;
-  }): {
-    x: number;
-    y: number;
-    z: number;
-  } => {
-    const model = modelRef.current;
-    const candidates = snapCandidates(model, p, 0.35);
-    let best: { x: number; y: number; z: number } | null = null;
-    let bestDist = Number.POSITIVE_INFINITY;
-    for (const candidate of candidates) {
-      const d = Math.hypot(
-        candidate.point.x - p.x,
-        candidate.point.y - p.y,
-        candidate.point.z - p.z,
-      );
-      if (d < bestDist) {
-        bestDist = d;
-        best = candidate.point;
-      }
-    }
-    return best ?? { x: snap(p.x), y: snap(p.y), z: snap(p.z) };
-  };
+  const armedNode =
+    pendingId !== null ? nodes.find((n) => n.id === pendingId) ?? null : null;
+  const hoveredNode =
+    hoveredNodeId !== null ? nodes.find((n) => n.id === hoveredNodeId) ?? null : null;
 
-  const completeBeam = (n1: number, n2: number): void => {
-    const newBeamId = addBeam(n1, n2, "IPE 200", STEEL_GRADE_235JR);
-    setDrawGhost(null);
-    // M9.1 Auto-Split on Draw: a member drawn onto an existing beam's
-    // midpoint/interior cuts the host at the landing point so the model
-    // stays a clean connected topology.
-    if (autoSplit) {
-      const result = autoSplitDrawnBeam(useProjectStore.getState().project, newBeamId);
-      if (result.splitBeams > 0) {
-        loadProject(result.project);
-        toast.info(t`Poutre hôte découpée — ${result.splitBeams} tronçon(s) créé(s)`, {
-          duration: 3_500,
-        });
-      }
-    }
-  };
-
-  // Beam mode: first click arms the start node (ghost preview tracks the
-  // snapped cursor), second click connects — with axis-lock guides when
-  // the cursor stays on the start node's X/Y/Z line.
   return (
     <group>
-      <mesh
-        rotation={[Math.PI / 2, 0, 0]}
-        position={[0, 0, -0.002]}
-        onPointerMove={(event) => {
-          event.stopPropagation();
-          const armed = pendingRef.current;
-          if (armed === null) {
-            return;
-          }
-          const start = modelRef.current.nodes.find((n) => n.id === armed);
-          if (start === undefined) {
-            return;
-          }
-          const cursor = snapCursor(event.point);
-          const tol = 0.01;
-          const dx = Math.abs(cursor.x - start.x);
-          const dy = Math.abs(cursor.y - start.y);
-          const dz = Math.abs(cursor.z - start.z);
-          const axisLock =
-            dy < tol && dz < tol && dx > tol
-              ? "X"
-              : dx < tol && dz < tol && dy > tol
-                ? "Y"
-                : dx < tol && dy < tol && dz > tol
-                  ? "Z"
-                  : null;
-          setDrawGhost({ startNodeId: armed, cursor, axisLock });
-        }}
-      >
-        <planeGeometry args={[400, 400]} />
-        <meshBasicMaterial visible={false} />
-      </mesh>
-      {nodes.map((n) => (
-        <mesh
-          key={n.id}
-          position={[n.x, n.y, n.z]}
-          onClick={(event) => {
-            event.stopPropagation();
-            if (pendingRef.current === null) {
-              pendingRef.current = n.id;
-              setPendingId(n.id);
-              selectNode(n.id);
-              setDrawGhost({
-                startNodeId: n.id,
-                cursor: { x: n.x, y: n.y, z: n.z },
-                axisLock: null,
-              });
-              return;
-            }
-            const n1 = pendingRef.current;
-            pendingRef.current = null;
-            setPendingId(null);
-            if (n1 !== n.id) {
-              completeBeam(n1, n.id);
-            }
-          }}
-        >
-          <sphereGeometry args={[pendingId === n.id ? 0.12 : 0.09, 12, 10]} />
-          <meshBasicMaterial
-            color={pendingId === n.id ? "#06B6D4" : "#1D4ED8"}
-            transparent
-            opacity={0.55}
-            depthWrite={false}
-          />
+      {hoveredNode !== null ? (
+        <mesh position={[hoveredNode.x, hoveredNode.y, hoveredNode.z]}>
+          <sphereGeometry args={[0.22, 16, 12]} />
+          <meshBasicMaterial color="#06B6D4" transparent opacity={0.45} depthWrite={false} />
         </mesh>
-      ))}
+      ) : null}
+      {armedNode !== null ? (
+        <mesh position={[armedNode.x, armedNode.y, armedNode.z]}>
+          <sphereGeometry args={[0.24, 16, 12]} />
+          <meshBasicMaterial color="#1D4ED8" transparent opacity={0.55} depthWrite={false} />
+        </mesh>
+      ) : null}
     </group>
   );
 }
@@ -769,7 +847,7 @@ export function PersistentStage(): ReactElement {
                   nodeIds={nodes.map((n) => n.id)}
                   // M9.4: the metrology table hover highlights the node in 3D.
                   highlightNodeId={options.hoveredNodeId ?? null}
-                  onPickNode={(id) => selectNode(id)}
+                  onPickNode={(id) => { if (useViewportStore.getState().toolMode === "select") selectNode(id); }}
                 />
                 <ModelTools nodes={nodes} />
                 <DrawGhost />

@@ -4,7 +4,7 @@ import { useLingui } from "@lingui/react/macro";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, ClipboardCopy, ClipboardPaste, Search, X } from "lucide-react";
 import { STEEL_GRADE_235JR, STEEL_GRADE_355J2 } from "@/lib/catalogDefaults";
-import {Badge, Input } from "@rdm-studio/ui/primitives";
+import { Badge, Input } from "@rdm-studio/ui/primitives";
 import { formatNumber } from "@rdm-studio/ui";
 import { DataTable, type DataTableColumnDef } from "@rdm-studio/ui/primitives";
 import { NumberFieldRoot, NumberFieldInput } from "@rdm-studio/ui/primitives";
@@ -206,12 +206,20 @@ export function ModelDataTable({
           (`data-dock` → tabs + table pane) stay addressable under the
           v2.5.0 `model-data-table` contract. */}
       <div className="overflow-hidden" data-testid="data-dock">
-        <div className={embedded ? "flex min-h-9 flex-wrap items-center gap-1.5 bg-canvas/55 px-2.5 py-1.5" : "flex h-9 items-center gap-1.5 bg-canvas/55 px-2.5"}>
+        <div
+          className={
+            embedded
+              ? "flex min-h-9 flex-wrap items-center gap-1.5 bg-canvas/55 px-2.5 py-1.5"
+              : "flex h-9 items-center gap-1.5 bg-canvas/55 px-2.5"
+          }
+        >
           <button
             type="button"
             data-testid="dock-tab-nodes"
             className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-xs px-2.5 text-[12px] font-medium transition-colors ${
-              tab === "nodes" ? "bg-accent-tint text-accent font-semibold" : "text-ink-secondary hover:text-ink-primary"
+              tab === "nodes"
+                ? "bg-accent-tint text-accent font-semibold"
+                : "text-ink-secondary hover:text-ink-primary"
             }`}
             onClick={() => setTab("nodes")}
           >
@@ -221,7 +229,9 @@ export function ModelDataTable({
             type="button"
             data-testid="dock-tab-beams"
             className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-xs px-2.5 text-[12px] font-medium transition-colors ${
-              tab === "beams" ? "bg-accent-tint text-accent font-semibold" : "text-ink-secondary hover:text-ink-primary"
+              tab === "beams"
+                ? "bg-accent-tint text-accent font-semibold"
+                : "text-ink-secondary hover:text-ink-primary"
             }`}
             onClick={() => setTab("beams")}
           >
@@ -237,7 +247,9 @@ export function ModelDataTable({
               placeholder={tab === "nodes" ? t`Filtrer nœuds…` : t`Filtrer profilé…`}
               aria-label={t`Filtrer le tableau`}
               leadingAdornment={<Search size={12} className="text-ink-muted" aria-hidden />}
-              className={query !== "" ? "h-7 rounded-xs pr-6 text-[11px]" : "h-7 rounded-xs text-[11px]"}
+              className={
+                query !== "" ? "h-7 rounded-xs pr-6 text-[11px]" : "h-7 rounded-xs text-[11px]"
+              }
             />
             {query !== "" ? (
               <button
@@ -270,23 +282,29 @@ export function ModelDataTable({
             {!embedded ? (
               <button
                 type="button"
-                aria-label={open ? "Replier le tableau de données" : "Déplier le tableau de données"}
+                aria-label={
+                  open ? "Replier le tableau de données" : "Déplier le tableau de données"
+                }
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xs text-ink-muted transition-colors hover:bg-panel hover:text-ink-primary"
                 data-testid="data-dock-toggle"
                 onClick={() => setOpen(!open)}
               >
-              {open ? (
-                <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
-              ) : (
-                <ChevronUp size={14} strokeWidth={1.5} aria-hidden />
-              )}
+                {open ? (
+                  <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
+                ) : (
+                  <ChevronUp size={14} strokeWidth={1.5} aria-hidden />
+                )}
               </button>
             ) : null}
           </div>
         </div>
         {open ? (
           <div
-            className={embedded ? "flex h-[calc(82dvh-7.5rem)] flex-col overflow-hidden border-t border-hairline" : "flex h-44 flex-col overflow-hidden border-t border-hairline"}
+            className={
+              embedded
+                ? "flex h-[calc(82dvh-7.5rem)] flex-col overflow-hidden border-t border-hairline"
+                : "flex h-44 flex-col overflow-hidden border-t border-hairline"
+            }
             tabIndex={0}
             data-testid="nodes-paste-target"
           >

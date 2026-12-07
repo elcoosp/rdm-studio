@@ -119,7 +119,7 @@ function Hero3DContent(): React.ReactElement {
         <SegmentedControl
           size="sm"
           options={options}
-          label={siteI18n._({ id: "site.hero.model.label", message: "Modèle" })}
+          label={i18n._({ id: "site.hero.model.label", message: "Modèle" })}
           value={model}
           onValueChange={(next) => {
             const m = next as HeroModel;

@@ -286,6 +286,17 @@ export function SpectralLogoCube({
         typeof window !== "undefined" &&
         window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
+      const probe = document.createElement("canvas");
+      const probeGl = probe.getContext("webgl2") ?? probe.getContext("webgl");
+      if (
+        !probeGl ||
+        typeof probeGl.getParameter(probeGl.VERSION) !== "string" ||
+        typeof probeGl.getParameter(probeGl.SHADING_LANGUAGE_VERSION) !== "string"
+      ) {
+        return;
+      }
+      probeGl.getExtension("WEBGL_lose_context")?.loseContext();
+
       let renderer: THREE.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });

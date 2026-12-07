@@ -79,6 +79,10 @@
     {
       "source": "/__data",
       "destination": "/__data.json"
+    },
+    {
+      "source": "/_oxide/vitals",
+      "destination": "/api/vitals"
     }
   ],
   "installCommand": "pnpm install --filter site... --frozen-lockfile",

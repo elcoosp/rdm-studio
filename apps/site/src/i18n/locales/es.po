@@ -1528,6 +1528,11 @@ msgid "site.landing.bento.naval.tag.modal"
 msgstr "Modal f₁..f₆"
 
 #. js-lingui-explicit-id
+#: src/islands/hero-3d.tsx
+msgid "site.hero.model.label"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/lib/guideContent.ts
 msgid "site.calc.portal.howto.s1"
 msgstr "Modelo del pórtico de 18 m y solicitaciones ELU del pilar HEA 200."

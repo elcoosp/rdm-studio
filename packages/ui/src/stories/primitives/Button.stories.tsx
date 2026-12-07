@@ -1,4 +1,3 @@
-
 import { Button } from "../../primitives/Button";
 
 export default { title: "Primitives/Button", component: Button, tags: ["autodocs"] };
@@ -33,7 +32,9 @@ export const Active = { args: { active: true, children: "P-Δ activé" } };
 export const AsChildLink = {
   render: () => (
     <Button asChild>
-      <a href="https://rdm-studio.dev" target="_blank" rel="noreferrer">Ouvrir la doc</a>
+      <a href="https://rdm-studio.dev" target="_blank" rel="noreferrer">
+        Ouvrir la doc
+      </a>
     </Button>
   ),
 };

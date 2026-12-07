@@ -1,4 +1,3 @@
-
 import { BrandMark } from "../../primitives/BrandMark";
 
 export default { title: "Primitives/BrandMark", component: BrandMark, tags: ["autodocs"] };

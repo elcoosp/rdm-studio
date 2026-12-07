@@ -1,4 +1,3 @@
-
 import { Switch } from "../../primitives/Switch";
 
 export default { title: "Primitives/Switch", component: Switch, tags: ["autodocs"] };

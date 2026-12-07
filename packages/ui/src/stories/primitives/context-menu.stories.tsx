@@ -1,5 +1,11 @@
-
-import { ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuRoot, ContextMenuSeparator, ContextMenuTrigger } from "../../primitives/context-menu";
+import {
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuRoot,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "../../primitives/context-menu";
 
 export default { title: "Primitives/ContextMenu", tags: ["autodocs"] };
 

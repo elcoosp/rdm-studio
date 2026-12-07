@@ -1,5 +1,10 @@
-
-import { SelectContent, SelectItem, SelectRoot, SelectTrigger, SelectValue } from "../../primitives/Select";
+import {
+  SelectContent,
+  SelectItem,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+} from "../../primitives/Select";
 
 export default { title: "Primitives/Select", tags: ["autodocs"] };
 

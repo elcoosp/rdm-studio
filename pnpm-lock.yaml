@@ -303,8 +303,8 @@ importers:
         specifier: 6.12.0
         version: 6.12.0
       '@oxide-fw/cli':
-        specifier: ^0.18.1
-        version: 0.18.1
+        specifier: ^0.18.3
+        version: 0.18.3
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -2841,8 +2841,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@oxide-fw/cli@0.18.1':
-    resolution: {integrity: sha512-Lzq4Kd4Vd2kiFXYRKqgVmRHWbg1k0I1wkkN6hcn9uIOFjbi+YNpU8h4eY9R+rlroJGlzke0kumMNCATe6Zq/IQ==}
+  '@oxide-fw/cli@0.18.3':
+    resolution: {integrity: sha512-+uxl9xJIcRo7OccBAVBCFango92RPwUcfNS5GeLJVMjxYziOMkyHP00a04SZSoAOFruTHVEeuUDDbxJrc772Rg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -10505,7 +10505,7 @@ snapshots:
   '@oxfmt/binding-win32-x64-msvc@0.81.0':
     optional: true
 
-  '@oxide-fw/cli@0.18.1': {}
+  '@oxide-fw/cli@0.18.3': {}
 
   '@oxide-fw/core@0.18.1': {}
 

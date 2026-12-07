@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { cn } from "../lib/cn";
+import { useCallback, useEffect, useRef, useState } from "react"
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react"
+import { cn } from "../lib/cn"
 
 /**
  * SegmentedControl (interior.dev, "The selection travels. Nothing jumps."):
@@ -11,32 +17,37 @@ import { cn } from "../lib/cn";
  * card, cobalt active text, hairline borders — zero dark classes.
  */
 
-const CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
+const CELL = {
+  type: "spring",
+  stiffness: 520,
+  damping: 34,
+  mass: 0.45,
+} as const
 
 const SEG =
-  "flex items-center justify-center px-3 py-1.5 text-center text-[13px] font-medium leading-none tracking-[-0.01em] whitespace-nowrap";
+  "flex items-center justify-center px-3 py-1.5 text-center text-[13px] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
 
 export type SegmentedOption = {
-  value: string;
-  label: React.ReactNode;
-  disabled?: boolean;
+  value: string
+  label: React.ReactNode
+  disabled?: boolean
   /** Optional per-option contract test id (E2E data-testid). */
-  testId?: string;
-};
+  testId?: string
+}
 
 export type SegmentedControlProps = {
-  options: SegmentedOption[];
-  label?: string;
-  testId?: string;
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
-  className?: string;
+  options: SegmentedOption[]
+  label?: string
+  testId?: string
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  className?: string
   /** `sm` fits the 28px studio header rows (h-7). */
-  size?: "sm" | "md";
+  size?: "sm" | "md"
   /** Stretch to 100% of parent width with equal-width truncated columns. */
-  fullWidth?: boolean;
-};
+  fullWidth?: boolean
+}
 
 export function SegmentedControl({
   options,
@@ -49,86 +60,88 @@ export function SegmentedControl({
   fullWidth = false,
   testId,
 }: SegmentedControlProps): React.ReactElement {
-  const count = Math.max(1, options.length);
+  const count = Math.max(1, options.length)
   const template = fullWidth
     ? `repeat(${count}, minmax(0, 1fr))`
-    : `repeat(${count}, minmax(max-content, 1fr))`;
+    : `repeat(${count}, minmax(max-content, 1fr))`
   const segClass =
     size === "sm"
       ? "flex min-w-0 items-center justify-center truncate px-1.5 py-1 text-center text-[11px] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
-      : SEG;
+      : SEG
 
-  const [internal, setInternal] = useState(() => defaultValue ?? options[0]?.value ?? "");
-  const [hovered, setHovered] = useState(-1);
+  const [internal, setInternal] = useState(
+    () => defaultValue ?? options[0]?.value ?? "",
+  )
+  const [hovered, setHovered] = useState(-1)
 
-  const controlled = value !== undefined;
-  const current = controlled ? value : internal;
-  const found = options.findIndex((o) => o.value === current);
-  const index = found < 0 ? 0 : found;
+  const controlled = value !== undefined
+  const current = controlled ? value : internal
+  const found = options.findIndex((o) => o.value === current)
+  const index = found < 0 ? 0 : found
 
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const emit = useRef(onValueChange);
-  emit.current = onValueChange;
+  const buttons = useRef<HTMLButtonElement | null[]>([])
+  const emit = useRef(onValueChange)
+  emit.current = onValueChange
 
-  const reduced = useReducedMotion();
-  const pos = useMotionValue(index);
-  const thumbX = useTransform(pos, (v) => `${v * 100}%`);
-  const maskX = useTransform(pos, (v) => `${v * -100}%`);
+  const reduced = useReducedMotion()
+  const pos = useMotionValue(index)
+  const thumbX = useTransform(pos, (v) => `${v * 100}%`)
+  const maskX = useTransform(pos, (v) => `${v * -100}%`)
 
   useEffect(() => {
     if (reduced) {
-      pos.set(index);
-      return;
+      pos.set(index)
+      return
     }
-    const controls = animate(pos, index, CELL);
-    return () => controls.stop();
-  }, [index, reduced, pos]);
+    const controls = animate(pos, index, CELL)
+    return () => controls.stop()
+  }, [index, reduced, pos])
 
   const select = useCallback(
     (next: string) => {
-      if (!controlled) setInternal(next);
-      if (next !== current) emit.current?.(next);
+      if (!controlled) setInternal(next)
+      if (next !== current) emit.current?.(next)
     },
     [controlled, current],
-  );
+  )
 
   const seek = useCallback(
     (from: number, dir: number) => {
-      let i = from;
+      let i = from
       for (let k = 0; k < count; k++) {
-        i = (i + dir + count) % count;
-        if (!options[i]?.disabled) return i;
+        i = (i + dir + count) % count
+        if (!options[i]?.disabled) return i
       }
-      return from;
+      return from
     },
     [count, options],
-  );
+  )
 
   const go = useCallback(
     (i: number) => {
-      const option = options[i];
-      if (!option || option.disabled) return;
-      buttons.current[i]?.focus();
-      select(option.value);
+      const option = options[i]
+      if (!option || option.disabled) return
+      buttons.current[i]?.focus()
+      select(option.value)
     },
     [options, select],
-  );
+  )
 
   const onKeyDown = (e: React.KeyboardEvent, i: number) => {
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      go(seek(i, 1));
+      e.preventDefault()
+      go(seek(i, 1))
     } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      go(seek(i, -1));
+      e.preventDefault()
+      go(seek(i, -1))
     } else if (e.key === "Home") {
-      e.preventDefault();
-      go(seek(count - 1, 1));
+      e.preventDefault()
+      go(seek(count - 1, 1))
     } else if (e.key === "End") {
-      e.preventDefault();
-      go(seek(0, -1));
+      e.preventDefault()
+      go(seek(0, -1))
     }
-  };
+  }
 
   return (
     <div
@@ -171,13 +184,23 @@ export function SegmentedControl({
           style={{ width: `${100 / count}%`, x: thumbX }}
           initial={false}
         >
-          <motion.div className="absolute inset-0" style={{ x: maskX }} initial={false}>
+          <motion.div
+            className="absolute inset-0"
+            style={{ x: maskX }}
+            initial={false}
+          >
             <div
               className="absolute inset-y-0 left-0 grid"
-              style={{ width: `${count * 100}%`, gridTemplateColumns: template }}
+              style={{
+                width: `${count * 100}%`,
+                gridTemplateColumns: template,
+              }}
             >
               {options.map((option) => (
-                <span key={option.value} className={`${segClass} font-semibold text-accent`}>
+                <span
+                  key={option.value}
+                  className={`${segClass} font-semibold text-accent`}
+                >
                   {option.label}
                 </span>
               ))}
@@ -193,7 +216,7 @@ export function SegmentedControl({
             <button
               key={option.value}
               ref={(node) => {
-                buttons.current[i] = node;
+                buttons.current[i] = node
               }}
               type="button"
               role="radio"
@@ -212,5 +235,5 @@ export function SegmentedControl({
         </div>
       </div>
     </div>
-  );
+  )
 }

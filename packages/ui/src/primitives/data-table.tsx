@@ -136,71 +136,71 @@ export function DataTable<T extends RowData>({
         className="min-h-0 flex-1 overflow-auto px-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/40"
       >
         <table className="w-full border-separate border-spacing-0 text-[13px]">
-        <ListingTableHead>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                const canSort = header.column.getCanSort();
-                const sorted = header.column.getIsSorted();
-                return (
-                  <ListingTh key={header.id}>
-                    {canSort ? (
-                      <button
-                        type="button"
-                        onClick={header.column.getToggleSortingHandler()}
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded px-0.5 py-0.5 text-left transition-colors hover:text-ink-primary",
-                          sorted !== false && "font-semibold text-accent",
-                        )}
-                      >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        <span className="text-[9px] opacity-75" aria-hidden>
-                          {sorted === "asc" ? "▲" : sorted === "desc" ? "▼" : "⇅"}
-                        </span>
-                      </button>
-                    ) : (
-                      flexRender(header.column.columnDef.header, header.getContext())
-                    )}
-                  </ListingTh>
-                );
-              })}
-            </tr>
-          ))}
-        </ListingTableHead>
-        <tbody className="font-data">
-          {rows.map((row) => (
-            <tr
-              key={row.id}
-              data-testid={`data-row-${row.id}`}
-              className={cn(
-                "border-t border-hairline transition-colors",
-                row.getIsSelected() ? "bg-accent-tint" : "hover:bg-canvas",
-                rowClassName?.(row.original),
-              )}
-              onClick={(event) => {
-                onRowClick?.(row.original, event);
-                if (!enableRowSelection) {
-                  return;
-                }
-                if (event.shiftKey) {
-                  const next = { ...rowSelection };
-                  next[row.id] = true;
-                  onRowSelectionChange?.(next);
-                } else {
-                  onRowSelectionChange?.(row.getIsSelected() ? {} : { [row.id]: true });
-                }
-              }}
-              onMouseEnter={() => onRowHover?.(row.original)}
-              onMouseLeave={() => onRowHover?.(null)}
-            >
-              {row.getAllCells().map((cell) => (
-                <td key={cell.id} className="py-1 pr-2">
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
+          <ListingTableHead>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  const canSort = header.column.getCanSort();
+                  const sorted = header.column.getIsSorted();
+                  return (
+                    <ListingTh key={header.id}>
+                      {canSort ? (
+                        <button
+                          type="button"
+                          onClick={header.column.getToggleSortingHandler()}
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded px-0.5 py-0.5 text-left transition-colors hover:text-ink-primary",
+                            sorted !== false && "font-semibold text-accent",
+                          )}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          <span className="text-[9px] opacity-75" aria-hidden>
+                            {sorted === "asc" ? "▲" : sorted === "desc" ? "▼" : "⇅"}
+                          </span>
+                        </button>
+                      ) : (
+                        flexRender(header.column.columnDef.header, header.getContext())
+                      )}
+                    </ListingTh>
+                  );
+                })}
+              </tr>
+            ))}
+          </ListingTableHead>
+          <tbody className="font-data">
+            {rows.map((row) => (
+              <tr
+                key={row.id}
+                data-testid={`data-row-${row.id}`}
+                className={cn(
+                  "border-t border-hairline transition-colors",
+                  row.getIsSelected() ? "bg-accent-tint" : "hover:bg-canvas",
+                  rowClassName?.(row.original),
+                )}
+                onClick={(event) => {
+                  onRowClick?.(row.original, event);
+                  if (!enableRowSelection) {
+                    return;
+                  }
+                  if (event.shiftKey) {
+                    const next = { ...rowSelection };
+                    next[row.id] = true;
+                    onRowSelectionChange?.(next);
+                  } else {
+                    onRowSelectionChange?.(row.getIsSelected() ? {} : { [row.id]: true });
+                  }
+                }}
+                onMouseEnter={() => onRowHover?.(row.original)}
+                onMouseLeave={() => onRowHover?.(null)}
+              >
+                {row.getAllCells().map((cell) => (
+                  <td key={cell.id} className="py-1 pr-2">
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
       {footer !== undefined ? (

@@ -1,4 +1,3 @@
-
 import { Checkbox } from "../../primitives/Checkbox";
 
 export default { title: "Primitives/Checkbox", component: Checkbox, tags: ["autodocs"] };

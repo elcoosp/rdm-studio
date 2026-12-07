@@ -429,7 +429,9 @@ export function ClimaticLoadsModal({ onClose }: { onClose: () => void }): React.
                 <tr>
                   <td colSpan={4} className="py-3 font-sans text-[11.5px] text-ink-muted">
                     <Trans>
-                      Aucun poteau vertical ni versant de toiture détecté sur ce modèle (poutre plane à z = 0) — ouvrez un portique ou un hall en 3D pour projeter les charges EN 1991.
+                      Aucun poteau vertical ni versant de toiture détecté sur ce modèle (poutre
+                      plane à z = 0) — ouvrez un portique ou un hall en 3D pour projeter les charges
+                      EN 1991.
                     </Trans>
                   </td>
                 </tr>

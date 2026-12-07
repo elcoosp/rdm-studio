@@ -1,4 +1,3 @@
-
 import { MetrologyTable } from "../../interior/MetrologyTable";
 
 export default { title: "Interior/MetrologyTable", component: MetrologyTable, tags: ["autodocs"] };

@@ -86,7 +86,10 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
           ))}
         </div>
 
-        <span className="mx-0.5 hidden h-3.5 w-px shrink-0 bg-hairline sm:inline-block" aria-hidden />
+        <span
+          className="mx-0.5 hidden h-3.5 w-px shrink-0 bg-hairline sm:inline-block"
+          aria-hidden
+        />
 
         <div className="flex items-center gap-0.5 lg:gap-1">
           <Tooltip label={t`Rendu volumique 3D`} side="bottom">
@@ -135,7 +138,9 @@ export function LayerToolbar({ lastSelectionMs }: { lastSelectionMs?: number }) 
                   {label}
                 </button>
               ))}
-              <span className="font-data hidden pl-0.5 text-[10px] text-ink-muted lg:inline">mm</span>
+              <span className="font-data hidden pl-0.5 text-[10px] text-ink-muted lg:inline">
+                mm
+              </span>
             </div>
           </Tooltip>
 

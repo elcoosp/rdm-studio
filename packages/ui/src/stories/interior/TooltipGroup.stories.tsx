@@ -1,4 +1,3 @@
-
 import { Tooltip, TooltipGroup } from "../../interior/TooltipGroup";
 import { Button } from "../../primitives/Button";
 
@@ -11,7 +10,9 @@ export const SupportPresets = {
     <TooltipGroup className="flex gap-2">
       {PRESETS.map((preset) => (
         <Tooltip key={preset} label={`Appliquer « ${preset} » au nœud sélectionné`}>
-          <Button variant="outline" size="sm">{preset}</Button>
+          <Button variant="outline" size="sm">
+            {preset}
+          </Button>
         </Tooltip>
       ))}
     </TooltipGroup>

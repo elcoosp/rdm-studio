@@ -476,8 +476,11 @@ function useWebGLAvailable(): boolean {
       const probe = document.createElement("canvas");
       const gl2 = probe.getContext("webgl2", { antialias: true });
       if (gl2 === null) return false;
+      const version = gl2.getParameter(gl2.VERSION);
+      const glsl = gl2.getParameter(gl2.SHADING_LANGUAGE_VERSION);
+      const valid = typeof version === "string" && typeof glsl === "string";
       gl2.getExtension("WEBGL_lose_context")?.loseContext();
-      return true;
+      return valid;
     } catch {
       return false;
     }

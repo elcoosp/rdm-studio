@@ -1,4 +1,3 @@
-
 import { HoldToConfirm } from "../../interior/HoldToConfirm";
 
 export default { title: "Interior/HoldToConfirm", component: HoldToConfirm, tags: ["autodocs"] };

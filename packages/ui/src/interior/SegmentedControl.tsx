@@ -137,7 +137,9 @@ export function SegmentedControl({
       data-testid={testId}
       className={cn(
         "relative select-none rounded-md border border-hairline bg-panel-subtle/70 p-0.5",
-        fullWidth ? "flex w-full min-w-0 items-stretch" : "inline-flex min-w-max shrink-0 items-stretch",
+        fullWidth
+          ? "flex w-full min-w-0 items-stretch"
+          : "inline-flex min-w-max shrink-0 items-stretch",
         className,
       )}
     >

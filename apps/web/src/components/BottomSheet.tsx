@@ -66,10 +66,7 @@ export function BottomSheet({
         onClick={() => setOpen(true)}
         className="relative z-20 flex w-full shrink-0 touch-none flex-col items-center rounded-t-2xl border-t border-hairline bg-panel px-4 pt-1.5 pb-2.5 text-left shadow-[0_-6px_18px_rgba(15,23,42,0.07)] transition-colors active:bg-panel-subtle"
       >
-        <span
-          className="mb-1.5 h-1 w-9 rounded-full bg-ink-muted/30"
-          aria-hidden
-        />
+        <span className="mb-1.5 h-1 w-9 rounded-full bg-ink-muted/30" aria-hidden />
         <span className="flex w-full items-center justify-between gap-2 text-[13px] font-semibold text-ink-primary">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate">{title}</span>
@@ -143,9 +140,7 @@ export function BottomSheet({
                 </button>
               </div>
               {secondaryTab && activeSheetTab === "secondary" ? (
-                <div className="min-h-0 flex-1 overflow-hidden">
-                  {secondaryTab.content}
-                </div>
+                <div className="min-h-0 flex-1 overflow-hidden">{secondaryTab.content}</div>
               ) : (
                 <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-4 pt-3 pb-10">
                   {children}

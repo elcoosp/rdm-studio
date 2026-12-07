@@ -100,7 +100,10 @@ export function MemberGroupsPanel() {
                 ? t`vide`
                 : g.beam_ids.length <= 3
                   ? g.beam_ids.map((id) => "P" + id).join(", ")
-                  : `${g.beam_ids.slice(0, 3).map((id) => "P" + id).join(", ")}, +${g.beam_ids.length - 3}`;
+                  : `${g.beam_ids
+                      .slice(0, 3)
+                      .map((id) => "P" + id)
+                      .join(", ")}, +${g.beam_ids.length - 3}`;
             return (
               <li
                 key={g.id}

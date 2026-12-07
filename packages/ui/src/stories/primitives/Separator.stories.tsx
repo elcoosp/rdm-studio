@@ -1,4 +1,3 @@
-
 import { Separator } from "../../primitives/Separator";
 
 export default { title: "Primitives/Separator", component: Separator, tags: ["autodocs"] };

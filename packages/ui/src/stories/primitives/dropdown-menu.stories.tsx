@@ -1,5 +1,12 @@
-
-import { DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRoot, DropdownMenuSeparator, DropdownMenuTrigger } from "../../primitives/dropdown-menu";
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRoot,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../../primitives/dropdown-menu";
 import { Button } from "../../primitives/Button";
 
 export default { title: "Primitives/DropdownMenu", tags: ["autodocs"] };

@@ -66,7 +66,12 @@ let lastRecordingAt = 0;
  * the runtime check — both stay at strictly 0 bytes cloud.
  */
 export function isBetaTelemetryEnabled(): boolean {
-  if (import.meta.env.VITE_BETA_TELEMETRY !== "1" && (typeof window === "undefined" || (window as { __RDM_BETA_TELEMETRY__?: boolean }).__RDM_BETA_TELEMETRY__ !== true)) return false;
+  if (
+    import.meta.env.VITE_BETA_TELEMETRY !== "1" &&
+    (typeof window === "undefined" ||
+      (window as { __RDM_BETA_TELEMETRY__?: boolean }).__RDM_BETA_TELEMETRY__ !== true)
+  )
+    return false;
   if (isTelemetryOptedOut()) return false;
   return !isTauriRuntime();
 }

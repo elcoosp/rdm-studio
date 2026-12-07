@@ -55,7 +55,9 @@ test("offline reload serves the precached app shell", async ({ page, context, br
   await page.evaluate(() => navigator.serviceWorker.ready);
 
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, { timeout: 15_000 });
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, {
+    timeout: 15_000,
+  });
   await context.setOffline(true);
   await page
     .reload({ waitUntil: "domcontentloaded" })

@@ -11,13 +11,7 @@ import { TEST_IDS } from "@rdm-studio/ui/testIds";
  */
 
 /** Named steps rendered in the desktop header (md+). */
-const NAMED_STEPS = [
-  "Géométrie",
-  "Liaisons",
-  "Charges",
-  "Résultats",
-  "Rapport",
-] as const;
+const NAMED_STEPS = ["Géométrie", "Liaisons", "Charges", "Résultats", "Rapport"] as const;
 
 async function openPalette(page: Page): Promise<void> {
   await page.locator("#rdm-cmdk").click();

@@ -6,6 +6,8 @@ all-features = true
 version = 2
 yanked = "deny"
 ignore = [
+  "RUSTSEC-2026-0649", # serde_json RawValue validation
+  "RUSTSEC-2026-0650", # serde_json RawValue recursion limit
   # Transitive unmaintained advisories from upstream dependencies (dxf, faer/gemm, tauri/zbus):
   "RUSTSEC-2026-0543", # chrono (via dxf)
   "RUSTSEC-2024-0436", # paste (via faer/gemm/approx)

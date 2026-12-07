@@ -229,8 +229,10 @@ test.describe("Beta critical path 5 — beta telemetry, replay & 503/offline res
     const errors = attachErrorSink(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     // Mock the same-origin beta relay as a successful 200.
-    await page.addInitScript(() => { (window as unknown as { __RDM_BETA_TELEMETRY__?: boolean }).__RDM_BETA_TELEMETRY__ = true; });
-  await page.route("**/api/beta-telemetry", (route) =>
+    await page.addInitScript(() => {
+      (window as unknown as { __RDM_BETA_TELEMETRY__?: boolean }).__RDM_BETA_TELEMETRY__ = true;
+    });
+    await page.route("**/api/beta-telemetry", (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }),
     );
     await page.goto("/geometry?template=continuous-beam");
@@ -246,7 +248,9 @@ test.describe("Beta critical path 5 — beta telemetry, replay & 503/offline res
     const submit = page.getByTestId(TEST_IDS.feedbackSubmitDirect);
     await expect(submit).toBeVisible();
     await submit.click();
-    await expect(page.getByText(/envoyé — merci|Retour envoyé/i).first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/envoyé — merci|Retour envoyé/i).first()).toBeVisible({
+      timeout: 30_000,
+    });
     await errors.assertClean("feedback 200 mocked relay");
   });
 
@@ -257,8 +261,10 @@ test.describe("Beta critical path 5 — beta telemetry, replay & 503/offline res
     await page.setViewportSize({ width: 1440, height: 900 });
     // Mock the relay as a degraded 503 → submitBetaFeedback returns false →
     // the modal falls back to the local .rdmrec download.
-    await page.addInitScript(() => { (window as unknown as { __RDM_BETA_TELEMETRY__?: boolean }).__RDM_BETA_TELEMETRY__ = true; });
-  await page.route("**/api/beta-telemetry", (route) =>
+    await page.addInitScript(() => {
+      (window as unknown as { __RDM_BETA_TELEMETRY__?: boolean }).__RDM_BETA_TELEMETRY__ = true;
+    });
+    await page.route("**/api/beta-telemetry", (route) =>
       route.fulfill({ status: 503, contentType: "application/json", body: '{"ok":false}' }),
     );
     await page.goto("/geometry?template=continuous-beam");
@@ -291,7 +297,11 @@ test.describe("Beta critical path 5 — beta telemetry, replay & 503/offline res
       })
       .toBe(true)
       .catch(() => undefined);
-    errors.console.splice(0, errors.console.length, ...errors.console.filter((m) => !/503/.test(m)));
+    errors.console.splice(
+      0,
+      errors.console.length,
+      ...errors.console.filter((m) => !/503/.test(m)),
+    );
     await errors.assertClean("feedback 503 degraded fallback");
   });
 

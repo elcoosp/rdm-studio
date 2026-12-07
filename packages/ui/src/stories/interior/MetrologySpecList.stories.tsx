@@ -1,4 +1,3 @@
-
 import { MetrologySpecList, MetrologyStatGrid } from "../../interior/MetrologySpecList";
 
 export default { title: "Interior/MetrologySpecList", tags: ["autodocs"] };

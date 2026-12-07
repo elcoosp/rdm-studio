@@ -1,5 +1,11 @@
-
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../primitives/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../primitives/table";
 
 export default { title: "Primitives/Table", tags: ["autodocs"] };
 

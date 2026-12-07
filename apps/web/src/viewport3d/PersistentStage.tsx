@@ -285,7 +285,10 @@ function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: n
       return best;
     };
 
-    const raycastWorkplane = (clientX: number, clientY: number): { x: number; y: number; z: number } | null => {
+    const raycastWorkplane = (
+      clientX: number,
+      clientY: number,
+    ): { x: number; y: number; z: number } | null => {
       const rect = dom.getBoundingClientRect();
       ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -294,7 +297,7 @@ function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: n
       const currentNodes = modelRef.current.nodes;
       const armed =
         pendingRef.current !== null
-          ? currentNodes.find((n) => n.id === pendingRef.current) ?? null
+          ? (currentNodes.find((n) => n.id === pendingRef.current) ?? null)
           : null;
 
       const isPlanarXZ =
@@ -305,13 +308,22 @@ function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: n
       const plane = new THREE.Plane();
       if (view === "face-xz" || (view === "iso" && isPlanarXZ)) {
         const y0 = armed ? armed.y : (currentNodes[0]?.y ?? 0);
-        plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, y0, 0));
+        plane.setFromNormalAndCoplanarPoint(
+          new THREE.Vector3(0, 1, 0),
+          new THREE.Vector3(0, y0, 0),
+        );
       } else if (view === "side-yz") {
         const x0 = armed ? armed.x : 0;
-        plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(1, 0, 0), new THREE.Vector3(x0, 0, 0));
+        plane.setFromNormalAndCoplanarPoint(
+          new THREE.Vector3(1, 0, 0),
+          new THREE.Vector3(x0, 0, 0),
+        );
       } else {
         const z0 = armed ? armed.z : 0;
-        plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, z0));
+        plane.setFromNormalAndCoplanarPoint(
+          new THREE.Vector3(0, 0, 1),
+          new THREE.Vector3(0, 0, z0),
+        );
       }
 
       if (raycaster.ray.intersectPlane(plane, hitPoint) === null) {
@@ -449,16 +461,30 @@ function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: n
       dom.removeEventListener("pointerdown", onPointerDown);
       dom.removeEventListener("pointerup", onPointerUp);
     };
-  }, [toolMode, camera, gl, size.width, size.height, snapStep, view, addNode, addBeam, loadProject, autoSplit, setDrawGhost, selectNode, t]);
+  }, [
+    toolMode,
+    camera,
+    gl,
+    size.width,
+    size.height,
+    snapStep,
+    view,
+    addNode,
+    addBeam,
+    loadProject,
+    autoSplit,
+    setDrawGhost,
+    selectNode,
+    t,
+  ]);
 
   if (toolMode !== "beam" && toolMode !== "node") {
     return null;
   }
 
-  const armedNode =
-    pendingId !== null ? nodes.find((n) => n.id === pendingId) ?? null : null;
+  const armedNode = pendingId !== null ? (nodes.find((n) => n.id === pendingId) ?? null) : null;
   const hoveredNode =
-    hoveredNodeId !== null ? nodes.find((n) => n.id === hoveredNodeId) ?? null : null;
+    hoveredNodeId !== null ? (nodes.find((n) => n.id === hoveredNodeId) ?? null) : null;
 
   return (
     <group>
@@ -605,7 +631,9 @@ export function PersistentStage(): ReactElement {
             const dragMark = isDragging
               ? sashFrame.querySelector<HTMLElement>("[data-sashay-mark][data-primary]")
               : null;
-            const sepEdge = sashFrame.querySelector<HTMLElement>('[data-sashay-edge][role="separator"]');
+            const sepEdge = sashFrame.querySelector<HTMLElement>(
+              '[data-sashay-edge][role="separator"]',
+            );
             const boundEl = dragMark ?? sepEdge;
             if (boundEl !== null) {
               const boundLeft = boundEl.getBoundingClientRect().left;
@@ -847,7 +875,9 @@ export function PersistentStage(): ReactElement {
                   nodeIds={nodes.map((n) => n.id)}
                   // M9.4: the metrology table hover highlights the node in 3D.
                   highlightNodeId={options.hoveredNodeId ?? null}
-                  onPickNode={(id) => { if (useViewportStore.getState().toolMode === "select") selectNode(id); }}
+                  onPickNode={(id) => {
+                    if (useViewportStore.getState().toolMode === "select") selectNode(id);
+                  }}
                 />
                 <ModelTools nodes={nodes} />
                 <DrawGhost />

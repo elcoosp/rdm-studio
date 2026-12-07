@@ -834,7 +834,14 @@ export function CompositePlatedBeam({ size = 22, ...props }: IconProps) {
   return (
     <Svg size={size} {...props}>
       <path d="M6.5 4.5h11v2.25h-4.25v8.5H17.5v2.25h-11v-2.25h4.25v-8.5H6.5V4.5Z" />
-      <rect x="4.5" y="18.25" width="15" height="1.75" stroke="var(--color-accent)" fill="var(--color-accent)" />
+      <rect
+        x="4.5"
+        y="18.25"
+        width="15"
+        height="1.75"
+        stroke="var(--color-accent)"
+        fill="var(--color-accent)"
+      />
     </Svg>
   );
 }
@@ -844,7 +851,14 @@ export function CompositeCraneGirder({ size = 22, ...props }: IconProps) {
     <Svg size={size} {...props}>
       <path d="M6 8.5h12v2h-4.75v7H18v2H6v-2h4.75v-7H6v-2Z" />
       <path d="M5 5.5h14v2.25H5V5.5Z" />
-      <rect x="10.25" y="3.5" width="3.5" height="2" stroke="var(--color-accent)" fill="var(--color-accent)" />
+      <rect
+        x="10.25"
+        y="3.5"
+        width="3.5"
+        height="2"
+        stroke="var(--color-accent)"
+        fill="var(--color-accent)"
+      />
     </Svg>
   );
 }
@@ -951,7 +965,10 @@ export function CorrosivityClassIcon({ size = 22, ...props }: IconProps) {
   return (
     <Svg size={size} {...props}>
       <path d="M12 4.5L18.5 7v5c0 4-2.75 6.75-6.5 7.75C8.25 18.75 5.5 16 5.5 12V7L12 4.5Z" />
-      <path d="M12 9c1.5 2 2.25 3 2.25 4a2.25 2.25 0 1 1-4.5 0c0-1 .75-2 2.25-4Z" stroke="var(--color-accent)" />
+      <path
+        d="M12 9c1.5 2 2.25 3 2.25 4a2.25 2.25 0 1 1-4.5 0c0-1 .75-2 2.25-4Z"
+        stroke="var(--color-accent)"
+      />
     </Svg>
   );
 }
@@ -983,7 +1000,10 @@ export function TerrainSuburbanIcon({ size = 22, ...props }: IconProps) {
     <Svg size={size} {...props}>
       <line x1="3.5" y1="18.5" x2="20.5" y2="18.5" />
       <polyline points="5,18.5 5,13 8.5,10.5 12,13 12,18.5" />
-      <polyline points="13.5,18.5 13.5,11.5 16.5,9.5 19.5,11.5 19.5,18.5" stroke="var(--color-accent)" />
+      <polyline
+        points="13.5,18.5 13.5,11.5 16.5,9.5 19.5,11.5 19.5,18.5"
+        stroke="var(--color-accent)"
+      />
     </Svg>
   );
 }
@@ -1021,7 +1041,10 @@ export function ActionFireIcon({ size = 22, ...props }: IconProps) {
   return (
     <Svg size={size} {...props}>
       <line x1="4.5" y1="6" x2="19.5" y2="6" />
-      <path d="M12 9c2.5 2.5 3.75 4.25 3.75 6.25a3.75 3.75 0 1 1-7.5 0c0-1.25.6-2.5 1.75-3.75.2 1.1.9 1.6 1.5 1.6-.25-1.4.1-2.8.5-4.1Z" stroke="var(--color-accent)" />
+      <path
+        d="M12 9c2.5 2.5 3.75 4.25 3.75 6.25a3.75 3.75 0 1 1-7.5 0c0-1.25.6-2.5 1.75-3.75.2 1.1.9 1.6 1.5 1.6-.25-1.4.1-2.8.5-4.1Z"
+        stroke="var(--color-accent)"
+      />
     </Svg>
   );
 }
@@ -1049,7 +1072,10 @@ export function TimeHistoryWaveIcon({ size = 22, ...props }: IconProps) {
   return (
     <Svg size={size} {...props}>
       <line x1="4" y1="12" x2="20" y2="12" stroke="#64748B" strokeDasharray="2 2" />
-      <polyline points="4,12 6.5,12 8,8.5 9.5,16.5 11.25,5.5 13,18.5 14.75,8 16.25,14.5 17.75,11 20,12" stroke="var(--color-accent)" />
+      <polyline
+        points="4,12 6.5,12 8,8.5 9.5,16.5 11.25,5.5 13,18.5 14.75,8 16.25,14.5 17.75,11 20,12"
+        stroke="var(--color-accent)"
+      />
     </Svg>
   );
 }
@@ -1068,7 +1094,14 @@ export function VonMisesStressIcon({ size = 22, ...props }: IconProps) {
     <Svg size={size} {...props}>
       <line x1="4.5" y1="12" x2="19.5" y2="12" stroke="#64748B" strokeDasharray="2 2" />
       <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="#64748B" strokeDasharray="2 2" />
-      <ellipse cx="12" cy="12" rx="4.25" ry="7.25" transform="rotate(35 12 12)" stroke="var(--color-accent)" />
+      <ellipse
+        cx="12"
+        cy="12"
+        rx="4.25"
+        ry="7.25"
+        transform="rotate(35 12 12)"
+        stroke="var(--color-accent)"
+      />
     </Svg>
   );
 }
@@ -1109,7 +1142,10 @@ export function WinklerSpringIcon({ size = 22, ...props }: IconProps) {
       <line x1="4.5" y1="6.5" x2="19.5" y2="6.5" />
       <polyline points="7.5,6.5 6.25,9 8.75,11.5 6.25,14 7.5,16.5" stroke="var(--color-accent)" />
       <polyline points="12,6.5 10.75,9 13.25,11.5 10.75,14 12,16.5" stroke="var(--color-accent)" />
-      <polyline points="16.5,6.5 15.25,9 17.75,11.5 15.25,14 16.5,16.5" stroke="var(--color-accent)" />
+      <polyline
+        points="16.5,6.5 15.25,9 17.75,11.5 15.25,14 16.5,16.5"
+        stroke="var(--color-accent)"
+      />
       <line x1="4.5" y1="18.5" x2="19.5" y2="18.5" />
     </Svg>
   );
@@ -1203,7 +1239,14 @@ export function ShearLugIcon({ size = 22, ...props }: IconProps) {
     <Svg size={size} {...props}>
       <rect x="4.5" y="13.5" width="15" height="5" />
       <rect x="5.5" y="9" width="13" height="2" />
-      <rect x="10.5" y="11" width="3" height="4.5" stroke="var(--color-accent)" fill="var(--color-accent)" />
+      <rect
+        x="10.5"
+        y="11"
+        width="3"
+        height="4.5"
+        stroke="var(--color-accent)"
+        fill="var(--color-accent)"
+      />
     </Svg>
   );
 }
@@ -1222,7 +1265,11 @@ export function WeldFilletIcon({ size = 22, ...props }: IconProps) {
   return (
     <Svg size={size} {...props}>
       <polyline points="6,5 6,18 19,18" />
-      <polygon points="6,11.5 6,18 12.5,18" stroke="var(--color-accent)" fill="var(--color-accent)" />
+      <polygon
+        points="6,11.5 6,18 12.5,18"
+        stroke="var(--color-accent)"
+        fill="var(--color-accent)"
+      />
     </Svg>
   );
 }

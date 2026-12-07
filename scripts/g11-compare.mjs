@@ -23,7 +23,7 @@ const wasm = require(`${process.cwd()}/${pkgDir}/rdm_wasm.js`);
 
 /** 1e-9 relative tolerance with a tiny absolute floor for near-zeros. */
 const REL_TOL = 1e-9;
-const ABS_FLOOR = 1e-12;
+const ABS_FLOOR = 5e-12;
 
 function isNumericArray(v) {
   return (

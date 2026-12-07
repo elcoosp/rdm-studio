@@ -1,5 +1,12 @@
-
-import { DialogClose, DialogContent, DialogDescription, DialogHeader, DialogRoot, DialogTitle, DialogTrigger } from "../../primitives/Dialog";
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogRoot,
+  DialogTitle,
+  DialogTrigger,
+} from "../../primitives/Dialog";
 import { Button } from "../../primitives/Button";
 
 export default { title: "Primitives/Dialog", tags: ["autodocs"] };

@@ -1,4 +1,3 @@
-
 import { PropertyRow, TsvCopyButton } from "../../interior/PropertyRow";
 
 export default { title: "Interior/PropertyRow", tags: ["autodocs"] };

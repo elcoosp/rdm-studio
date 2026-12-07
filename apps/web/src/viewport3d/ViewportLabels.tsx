@@ -158,10 +158,7 @@ function ProjectedBadges({
       if (item.kind === "beam" && item.p1 !== undefined && item.p2 !== undefined) {
         vecA.set(item.p1[0], item.p1[1], item.p1[2]).project(camera);
         vecB.set(item.p2[0], item.p2[1], item.p2[2]).project(camera);
-        const screenLen = Math.hypot(
-          (vecB.x - vecA.x) * halfW,
-          (vecB.y - vecA.y) * halfH,
-        );
+        const screenLen = Math.hypot((vecB.x - vecA.x) * halfW, (vecB.y - vecA.y) * halfH);
         if (!item.selected && screenLen < 22) {
           span.style.display = "none";
           continue;
@@ -202,7 +199,12 @@ export function ViewportLabels({
   pathname: string;
 }) {
   const { layers } = useViewportParams();
-  const { beamId: selectedBeamId, nodeId: selectedNodeId, selectBeam, selectNode } = useSelectedIds();
+  const {
+    beamId: selectedBeamId,
+    nodeId: selectedNodeId,
+    selectBeam,
+    selectNode,
+  } = useSelectedIds();
   const labelsOn = layers.labels;
   const reactionsOn = layers.reactions;
   const report = useLastReport();
@@ -279,124 +281,124 @@ export function ViewportLabels({
       for (const beam of combo.beams) {
         const current = map.get(beam.beam_id) ?? 0;
 
-map.set(beam.beam_id, Math.max(current, Math.abs(beam.midspan_deflection) * 1000));
-}
-}
-return map;
-}, [report, envKind]);
-const items = useMemo<BadgeItem[]>(() => {
-if (nodes.length === 0) return [];
-const out: BadgeItem[] = [];
-const nodeMap = new Map(nodes.map((n) => [n.id, n]));
-if (labelsOn) {
-for (const b of beams) {
-const n1 = nodeMap.get(b.n1);
-const n2 = nodeMap.get(b.n2);
-if (n1 === undefined || n2 === undefined) continue;
-const isSelected = b.id === selectedBeamId;
-out.push({
-key: `p${b.id}`,
-position: [(n1.x + n2.x) / 2, (n1.y + n2.y) / 2, (n1.z + n2.z) / 2],
-p1: [n1.x, n1.y, n1.z],
-p2: [n2.x, n2.y, n2.z],
-kind: "beam",
-text: beamTagById.get(b.id) ?? `P${b.id}`,
-compactText: `P${b.id}`,
-priority: isSelected ? 100 : 60,
-selected: isSelected,
-beamId: b.id,
-testId: `label-beam-${b.id}`,
-});
-}
-for (const n of nodes) {
-const isSelected = n.id === selectedNodeId;
-out.push({
-key: `n${n.id}`,
-position: [n.x, n.y, n.z],
-kind: "node",
-text: `N${n.id}`,
-priority: isSelected ? 95 : 30,
-selected: isSelected,
-nodeId: n.id,
-testId: `label-node-${n.id}`,
-});
-}
-}
-if (reactionsOn && pathname !== "/report") {
-for (const [nodeId, rz] of reactionsByNode.entries()) {
-const node = nodeMap.get(nodeId);
-if (node === undefined) continue;
-out.push({
-key: `r${nodeId}`,
-position: [node.x, node.y, node.z - 0.18],
-kind: "reaction",
-text: `Rz = ${signedFr(rz)} kN`,
-priority: 80,
-testId: `reaction-${nodeId}`,
-});
-}
-}
-if (pathname === "/results" && envKind !== null && envelopes !== null) {
-for (const b of beams) {
-const envelope = envelopes.find((e) => e.beam_id === b.id);
-const uMax = uMaxByBeam.get(b.id);
-if (envelope === undefined || uMax === undefined) continue;
-const n1 = nodeMap.get(b.n1);
-const n2 = nodeMap.get(b.n2);
-if (n1 === undefined || n2 === undefined) continue;
-const mMax =
-Math.max(Math.abs(envelope.my.at(0) ?? 0), Math.abs(envelope.my.at(1) ?? 0)) / 1000;
-out.push({
-key: `env${b.id}`,
-position: [(n1.x + n2.x) / 2, (n1.y + n2.y) / 2, (n1.z + n2.z) / 2 + 0.34],
-kind: "envelope",
-text: `M_max = ${fr(mMax)} kN·m · u_max = ${fr(uMax)} mm`,
-priority: b.id === selectedBeamId ? 98 : 75,
-selected: b.id === selectedBeamId,
-testId: `envelope-callout-${b.id}`,
-});
-}
-}
-if (reactionsOn && pathname === "/results") {
-for (const b of beams) {
-const defl = deflectionByBeam.get(b.id);
-if (defl === undefined) continue;
-const n1 = nodeMap.get(b.n1);
-const n2 = nodeMap.get(b.n2);
-if (n1 === undefined || n2 === undefined) continue;
-out.push({
-key: `d${b.id}`,
-position: [(n1.x + n2.x) / 2, (n1.y + n2.y) / 2, (n1.z + n2.z) / 2 - 0.34],
-kind: "deflection",
-text: `δ = ${fr(defl)} mm`,
-priority: b.id === selectedBeamId ? 96 : 70,
-selected: b.id === selectedBeamId,
-testId: `deflection-${b.id}`,
-});
-}
-}
-out.sort((a, b) => b.priority - a.priority);
-return out;
-}, [
-nodes,
-beams,
-labelsOn,
-selectedBeamId,
-selectedNodeId,
-beamTagById,
-reactionsOn,
-pathname,
-reactionsByNode,
-envKind,
-envelopes,
-uMaxByBeam,
-deflectionByBeam,
-]);
-return (
-<ProjectedBadges
-items={items}
-onSelectBeam={(id) => selectBeam(id)}
-onSelectNode={(id) => selectNode(id)}
-/>
-);
+        map.set(beam.beam_id, Math.max(current, Math.abs(beam.midspan_deflection) * 1000));
+      }
+    }
+    return map;
+  }, [report, envKind]);
+  const items = useMemo<BadgeItem[]>(() => {
+    if (nodes.length === 0) return [];
+    const out: BadgeItem[] = [];
+    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+    if (labelsOn) {
+      for (const b of beams) {
+        const n1 = nodeMap.get(b.n1);
+        const n2 = nodeMap.get(b.n2);
+        if (n1 === undefined || n2 === undefined) continue;
+        const isSelected = b.id === selectedBeamId;
+        out.push({
+          key: `p${b.id}`,
+          position: [(n1.x + n2.x) / 2, (n1.y + n2.y) / 2, (n1.z + n2.z) / 2],
+          p1: [n1.x, n1.y, n1.z],
+          p2: [n2.x, n2.y, n2.z],
+          kind: "beam",
+          text: beamTagById.get(b.id) ?? `P${b.id}`,
+          compactText: `P${b.id}`,
+          priority: isSelected ? 100 : 60,
+          selected: isSelected,
+          beamId: b.id,
+          testId: `label-beam-${b.id}`,
+        });
+      }
+      for (const n of nodes) {
+        const isSelected = n.id === selectedNodeId;
+        out.push({
+          key: `n${n.id}`,
+          position: [n.x, n.y, n.z],
+          kind: "node",
+          text: `N${n.id}`,
+          priority: isSelected ? 95 : 30,
+          selected: isSelected,
+          nodeId: n.id,
+          testId: `label-node-${n.id}`,
+        });
+      }
+    }
+    if (reactionsOn && pathname !== "/report") {
+      for (const [nodeId, rz] of reactionsByNode.entries()) {
+        const node = nodeMap.get(nodeId);
+        if (node === undefined) continue;
+        out.push({
+          key: `r${nodeId}`,
+          position: [node.x, node.y, node.z - 0.18],
+          kind: "reaction",
+          text: `Rz = ${signedFr(rz)} kN`,
+          priority: 80,
+          testId: `reaction-${nodeId}`,
+        });
+      }
+    }
+    if (pathname === "/results" && envKind !== null && envelopes !== null) {
+      for (const b of beams) {
+        const envelope = envelopes.find((e) => e.beam_id === b.id);
+        const uMax = uMaxByBeam.get(b.id);
+        if (envelope === undefined || uMax === undefined) continue;
+        const n1 = nodeMap.get(b.n1);
+        const n2 = nodeMap.get(b.n2);
+        if (n1 === undefined || n2 === undefined) continue;
+        const mMax =
+          Math.max(Math.abs(envelope.my.at(0) ?? 0), Math.abs(envelope.my.at(1) ?? 0)) / 1000;
+        out.push({
+          key: `env${b.id}`,
+          position: [(n1.x + n2.x) / 2, (n1.y + n2.y) / 2, (n1.z + n2.z) / 2 + 0.34],
+          kind: "envelope",
+          text: `M_max = ${fr(mMax)} kN·m · u_max = ${fr(uMax)} mm`,
+          priority: b.id === selectedBeamId ? 98 : 75,
+          selected: b.id === selectedBeamId,
+          testId: `envelope-callout-${b.id}`,
+        });
+      }
+    }
+    if (reactionsOn && pathname === "/results") {
+      for (const b of beams) {
+        const defl = deflectionByBeam.get(b.id);
+        if (defl === undefined) continue;
+        const n1 = nodeMap.get(b.n1);
+        const n2 = nodeMap.get(b.n2);
+        if (n1 === undefined || n2 === undefined) continue;
+        out.push({
+          key: `d${b.id}`,
+          position: [(n1.x + n2.x) / 2, (n1.y + n2.y) / 2, (n1.z + n2.z) / 2 - 0.34],
+          kind: "deflection",
+          text: `δ = ${fr(defl)} mm`,
+          priority: b.id === selectedBeamId ? 96 : 70,
+          selected: b.id === selectedBeamId,
+          testId: `deflection-${b.id}`,
+        });
+      }
+    }
+    out.sort((a, b) => b.priority - a.priority);
+    return out;
+  }, [
+    nodes,
+    beams,
+    labelsOn,
+    selectedBeamId,
+    selectedNodeId,
+    beamTagById,
+    reactionsOn,
+    pathname,
+    reactionsByNode,
+    envKind,
+    envelopes,
+    uMaxByBeam,
+    deflectionByBeam,
+  ]);
+  return (
+    <ProjectedBadges
+      items={items}
+      onSelectBeam={(id) => selectBeam(id)}
+      onSelectNode={(id) => selectNode(id)}
+    />
+  );
 }

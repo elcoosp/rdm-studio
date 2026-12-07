@@ -1,4 +1,3 @@
-
 import { Textarea } from "../../primitives/Textarea";
 
 export default { title: "Primitives/Textarea", component: Textarea, tags: ["autodocs"] };

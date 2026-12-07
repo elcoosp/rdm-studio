@@ -86,5 +86,5 @@
     }
   ],
   "installCommand": "pnpm install --filter site... --frozen-lockfile",
-  "buildCommand": "pnpm --filter @rdm-studio/ui build && pnpm run build && cp -rn dist/client dist/fonts dist/illustrations dist/__data.json dist/favicon.ico dist/robots.txt dist/sitemap.xml dist/llms.txt dist/llms-full.txt dist/logo-brand.png dist/logo-rdm-studio.png dist/deploy/ 2>/dev/null || true"
+  "buildCommand": "pnpm --filter @rdm-studio/ui build && pnpm run build"
 }

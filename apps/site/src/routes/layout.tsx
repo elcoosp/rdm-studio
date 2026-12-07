@@ -11,7 +11,7 @@ import { trackSiteEvent } from "../lib/productTelemetry";
 import { BRAND } from "@rdm-studio/ui/brand";
 
 import { localeFromPath, normalizeRoutePath, type SiteLocale } from "../lib/i18nRoutes";
-import "../styles/app.css";
+import "../styles/compiled.css";
 
 /**
  * Root layout (v2.3.0) — the v2.1.2 `_marketing` pathless layout ported

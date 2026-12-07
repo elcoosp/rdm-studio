@@ -6,18 +6,19 @@
   "type": "module",
   "scripts": {
     "dev": "PUBLIC_SITE_VERSION=$npm_package_version oxide dev",
-    "build": "pnpm run sync:assets && PUBLIC_SITE_VERSION=$npm_package_version oxide build && cp -rn dist/client dist/fonts dist/illustrations dist/__data.json dist/favicon.ico dist/robots.txt dist/sitemap.xml dist/llms.txt dist/llms-full.txt dist/logo-brand.png dist/logo-rdm-studio.png dist/deploy/ 2>/dev/null || true",
+    "build": "pnpm run sync:assets && pnpm run build:css && PUBLIC_SITE_VERSION=$npm_package_version oxide build && cp -rn dist/client dist/fonts dist/illustrations dist/__data.json dist/favicon.ico dist/robots.txt dist/sitemap.xml dist/llms.txt dist/llms-full.txt dist/logo-brand.png dist/logo-rdm-studio.png dist/deploy/ 2>/dev/null || true",
     "start": "oxide start",
     "routes": "oxide routes",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "i18n:extract": "lingui extract",
     "i18n:compile": "lingui compile --typescript",
     "sync:assets": "node ../../packages/brand-studio/scripts/sync-assets.cjs",
-    "predev": "pnpm run sync:assets && pnpm run i18n:compile",
-    "prebuild": "pnpm run sync:assets && pnpm run i18n:compile",
+    "predev": "pnpm run sync:assets && pnpm run i18n:compile && pnpm run build:css",
+    "prebuild": "pnpm run sync:assets && pnpm run i18n:compile && pnpm run build:css",
     "test:unit": "vitest run",
     "email:dev": "pnpm --filter @rdm-studio/emails dev",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:css": "node scripts/build-css.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

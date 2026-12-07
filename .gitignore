@@ -63,3 +63,4 @@ apps/docs/src/assets/logo.png
 
 # Tauri v2 generated capability schemas
 apps/desktop/src-tauri/gen/
+apps/site/src/styles/compiled.css

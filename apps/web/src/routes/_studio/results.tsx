@@ -1080,413 +1080,419 @@ function ResultsPage() {
           below 40rem). Desktop default: diagram 2/3 · rail 1/3; phones start
           rail-closed (tab strip) per the v1.1 mobile contract. */}
       <div className="relative min-h-[340px] min-w-0 flex-1 overflow-hidden lg:min-h-0">
-      <MetrologySashay
-        ref={sashRef}
-        className="h-full min-h-[340px] w-full lg:min-h-0"
-        layout={search.layout}
-        defaultLayout={[2 / 3]}
-        compactLayout={[1]}
-        onLayoutChange={handleLayoutChange}
-      >
-        <MetrologyPane id="diagram" title="Diagrammes" focus={2 / 3} minWidth={260}>
-          <section className="relative h-full min-w-0 overflow-hidden bg-transparent">
-            <div ref={slotRef} className="h-full w-full" data-testid="results-stage-slot" />
-            <StageContent
-              k="results"
-              options={{
-                colorRatios: scaledDeformed?.colorRatios,
-                displacements: scaledDeformed?.displacements,
-                deformScale: scaledDeformed?.deformScale,
-                wireframe: false,
-                selectedBeamId,
-              }}
-            >
-              {null}
-            </StageContent>
-          </section>
-        </MetrologyPane>
-        {/* v2.1.1 → WS-B: the EC3 diagnostic rail is a Sashay pane now — 2
+        <MetrologySashay
+          ref={sashRef}
+          className="h-full min-h-[340px] w-full lg:min-h-0"
+          layout={search.layout}
+          defaultLayout={[2 / 3]}
+          compactLayout={[1]}
+          onLayoutChange={handleLayoutChange}
+        >
+          <MetrologyPane id="diagram" title="Diagrammes" focus={2 / 3} minWidth={260}>
+            <section className="relative h-full min-w-0 overflow-hidden bg-transparent">
+              <div ref={slotRef} className="h-full w-full" data-testid="results-stage-slot" />
+              <StageContent
+                k="results"
+                options={{
+                  colorRatios: scaledDeformed?.colorRatios,
+                  displacements: scaledDeformed?.displacements,
+                  deformScale: scaledDeformed?.deformScale,
+                  wireframe: false,
+                  selectedBeamId,
+                }}
+              >
+                {null}
+              </StageContent>
+            </section>
+          </MetrologyPane>
+          {/* v2.1.1 → WS-B: the EC3 diagnostic rail is a Sashay pane now — 2
             clean tabs (EC3 verification | advanced analyses λcr, sismique,
             multimatière) that snap to ⅓/½ of the frame instead of the rigid
             340px/620px boolean. The width still survives the `?layout=`
             deep link and the compact tab strip on 390×844 phones. */}
-        {report !== null && inspected !== null ? (
-          <MetrologyPane
-            id="ec3"
-            title="Diagnostic EC3"
-            focus={1 / 3}
-            opensTo={[1 / 2, 2 / 3, 3 / 4]}
-            minWidth={280}
-            maxWidth="55%"
-            data-testid="ec3-rail"
-            className="flex h-full min-w-0 flex-col overflow-hidden bg-panel"
-          >
-            <div
-              ref={railBodyRef}
-              className="flex min-w-0 shrink-0 items-center gap-1.5 overflow-hidden border-b border-hairline p-1.5"
+          {report !== null && inspected !== null ? (
+            <MetrologyPane
+              id="ec3"
+              title="Diagnostic EC3"
+              focus={1 / 3}
+              opensTo={[1 / 2, 2 / 3, 3 / 4]}
+              minWidth={280}
+              maxWidth="55%"
+              data-testid="ec3-rail"
+              className="flex h-full min-w-0 flex-col overflow-hidden bg-panel"
             >
-              <SegmentedControl
-                size="sm"
-                className="min-w-0 flex-1 overflow-hidden"
-                label={t`Diagnostic`}
-                value={railTab}
-                onValueChange={(next) => {
-                  const tab = next as "ec3" | "advanced";
-                  setRailTab(tab);
-                  snapRail(tab === "advanced");
-                }}
-                options={[
-                  { value: "ec3", label: t`Vérif. EC3`, testId: "rail-tab-ec3" },
-                  { value: "advanced", label: t`Analyses`, testId: "rail-tab-advanced" },
-                ]}
-              />
-              <Tooltip
-                label={
-                  railExpanded
-                    ? "Réduire le panneau (⅓ du cadre)"
-                    : "Agrandir le panneau (½ du cadre)"
-                }
-                side="bottom"
+              <div
+                ref={railBodyRef}
+                className="flex min-w-0 shrink-0 items-center gap-1.5 overflow-hidden border-b border-hairline p-1.5"
               >
-                <button
-                  type="button"
-                  onClick={() => snapRail(!railExpanded)}
-                  aria-label={railExpanded ? "Réduire le panneau" : "Agrandir le panneau"}
-                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-hairline bg-canvas/60 text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                <SegmentedControl
+                  size="sm"
+                  className="min-w-0 flex-1 overflow-hidden"
+                  label={t`Diagnostic`}
+                  value={railTab}
+                  onValueChange={(next) => {
+                    const tab = next as "ec3" | "advanced";
+                    setRailTab(tab);
+                    snapRail(tab === "advanced");
+                  }}
+                  options={[
+                    { value: "ec3", label: t`Vérif. EC3`, testId: "rail-tab-ec3" },
+                    { value: "advanced", label: t`Analyses`, testId: "rail-tab-advanced" },
+                  ]}
+                />
+                <Tooltip
+                  label={
+                    railExpanded
+                      ? "Réduire le panneau (⅓ du cadre)"
+                      : "Agrandir le panneau (½ du cadre)"
+                  }
+                  side="bottom"
                 >
-                  {railExpanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-                </button>
-              </Tooltip>
-            </div>
-            <div className="grid grid-cols-3 gap-1.5 border-b border-hairline bg-canvas/55 px-2.5 py-2">
-              <Tooltip label={t`Lentille temporelle — Newmark-β & EN 1998-1 (Alt+D)`} side="bottom">
-                <button
-                  type="button"
-                  data-testid="dynamics-lens-open"
-                  onClick={() => gatedDynamics.run()}
-                  className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                  <button
+                    type="button"
+                    onClick={() => snapRail(!railExpanded)}
+                    aria-label={railExpanded ? "Réduire le panneau" : "Agrandir le panneau"}
+                    className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-hairline bg-canvas/60 text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                  >
+                    {railExpanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                  </button>
+                </Tooltip>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 border-b border-hairline bg-canvas/55 px-2.5 py-2">
+                <Tooltip
+                  label={t`Lentille temporelle — Newmark-β & EN 1998-1 (Alt+D)`}
+                  side="bottom"
                 >
-                  <Activity size={12} strokeWidth={1.6} aria-hidden />
-                  <span className="truncate">
-                    <Trans>Temporel</Trans>
-                  </span>
-                  <ProBadge feature="dynamics_seismic_ec8" />
-                </button>
-              </Tooltip>
-              <Tooltip label={t`Studio semelles — EN 1997-1 / EC2 (Alt+F)`} side="bottom">
-                <button
-                  type="button"
-                  data-testid="footing-studio-open"
-                  onClick={() => gatedFooting.run()}
-                  className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
-                >
-                  <Layers size={12} strokeWidth={1.6} aria-hidden />
-                  <span className="truncate">
-                    <Trans>Semelles</Trans>
-                  </span>
-                  <ProBadge feature="geotech_foundations_ec7" />
-                </button>
-              </Tooltip>
-              <Tooltip label={t`Tableau fondations — Descente de charges (Alt+B)`} side="bottom">
-                <button
-                  type="button"
-                  data-testid="foundation-table-open"
-                  onClick={() => window.dispatchEvent(new Event("rdm-open-foundation-table"))}
-                  className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
-                >
-                  <Table2 size={12} strokeWidth={1.6} aria-hidden />
-                  <span className="truncate">
-                    <Trans>Fondations</Trans>
-                  </span>
-                </button>
-              </Tooltip>
-            </div>
-            <div className="min-h-0 flex-1 space-y-2.5 overflow-x-hidden overflow-y-auto p-2.5">
-              {railTab === "ec3" ? (
-                <>
-                  <div className="rounded-md border border-hairline bg-canvas/60 p-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="font-data rounded-sm bg-accent-tint px-1.5 py-0.5 text-[11px] font-semibold text-accent">
-                          P{inspected.beam_id}
-                        </span>
-                        <span className="truncate text-[12px] font-semibold text-ink-primary">
-                          {inspected.governing_check}
-                        </span>
-                      </div>
-                      <StatusBadge tone={inspected.utilization <= 1 ? "pass" : "fail"} mono>
-                        {formatNumber(inspected.utilization * 100, 1).replace(".", ",")} %
-                      </StatusBadge>
-                    </div>
-                    <div className="font-data mt-2 grid grid-cols-4 gap-1 text-center">
-                      <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
-                        <div className="text-[9.5px] text-ink-muted">Classe</div>
-                        <div className="text-[11px] font-semibold text-ink-primary">
-                          {inspected.class_index ?? "—"}
+                  <button
+                    type="button"
+                    data-testid="dynamics-lens-open"
+                    onClick={() => gatedDynamics.run()}
+                    className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                  >
+                    <Activity size={12} strokeWidth={1.6} aria-hidden />
+                    <span className="truncate">
+                      <Trans>Temporel</Trans>
+                    </span>
+                    <ProBadge feature="dynamics_seismic_ec8" />
+                  </button>
+                </Tooltip>
+                <Tooltip label={t`Studio semelles — EN 1997-1 / EC2 (Alt+F)`} side="bottom">
+                  <button
+                    type="button"
+                    data-testid="footing-studio-open"
+                    onClick={() => gatedFooting.run()}
+                    className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                  >
+                    <Layers size={12} strokeWidth={1.6} aria-hidden />
+                    <span className="truncate">
+                      <Trans>Semelles</Trans>
+                    </span>
+                    <ProBadge feature="geotech_foundations_ec7" />
+                  </button>
+                </Tooltip>
+                <Tooltip label={t`Tableau fondations — Descente de charges (Alt+B)`} side="bottom">
+                  <button
+                    type="button"
+                    data-testid="foundation-table-open"
+                    onClick={() => window.dispatchEvent(new Event("rdm-open-foundation-table"))}
+                    className="flex h-7 items-center justify-center gap-1 rounded-sm border border-hairline bg-panel px-1.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-panel-subtle hover:text-accent"
+                  >
+                    <Table2 size={12} strokeWidth={1.6} aria-hidden />
+                    <span className="truncate">
+                      <Trans>Fondations</Trans>
+                    </span>
+                  </button>
+                </Tooltip>
+              </div>
+              <div className="min-h-0 flex-1 space-y-2.5 overflow-x-hidden overflow-y-auto p-2.5">
+                {railTab === "ec3" ? (
+                  <>
+                    <div className="rounded-md border border-hairline bg-canvas/60 p-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span className="font-data rounded-sm bg-accent-tint px-1.5 py-0.5 text-[11px] font-semibold text-accent">
+                            P{inspected.beam_id}
+                          </span>
+                          <span className="truncate text-[12px] font-semibold text-ink-primary">
+                            {inspected.governing_check}
+                          </span>
                         </div>
+                        <StatusBadge tone={inspected.utilization <= 1 ? "pass" : "fail"} mono>
+                          {formatNumber(inspected.utilization * 100, 1).replace(".", ",")} %
+                        </StatusBadge>
                       </div>
-                      <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
-                        <div className="text-[9.5px] text-ink-muted">χy</div>
-                        <div className="text-[11px] font-semibold text-ink-primary">
-                          {formatNumber(inspected.chi_y ?? 1, 2).replace(".", ",")}
-                        </div>
-                      </div>
-                      <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
-                        <div className="text-[9.5px] text-ink-muted">χz</div>
-                        <div className="text-[11px] font-semibold text-ink-primary">
-                          {formatNumber(inspected.chi_z ?? 1, 2).replace(".", ",")}
-                        </div>
-                      </div>
-                      <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
-                        <div className="text-[9.5px] text-ink-muted">χLT</div>
-                        <div className="text-[11px] font-semibold text-ink-primary">
-                          {inspected.chi_lt == null
-                            ? "1,00"
-                            : formatNumber(inspected.chi_lt, 2).replace(".", ",")}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="rounded-md border border-hairline bg-canvas/45 p-2">
-                    <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                      <Trans>Résistances EN 1993-1-1</Trans>
-                    </div>
-                    <div className="font-data grid grid-cols-3 gap-1.5">
-                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
-                        <div className="text-[9.5px] text-ink-muted">Npl,Rd</div>
-                        <div className="text-[11px] font-medium text-ink-primary">
-                          {formatNumber(inspected.n_pl_rd / 1000, 1).replace(".", ",")} kN
-                        </div>
-                      </div>
-                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
-                        <div className="text-[9.5px] text-ink-muted">Vpl,Rd</div>
-                        <div className="text-[11px] font-medium text-ink-primary">
-                          {formatNumber(inspected.v_pl_rd / 1000, 1).replace(".", ",")} kN
-                        </div>
-                      </div>
-                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
-                        <div className="text-[9.5px] text-ink-muted">Mb,Rd</div>
-                        <div className="text-[11px] font-medium text-ink-primary">
-                          {formatNumber(inspected.m_rd / 1000, 1).replace(".", ",")} kN·m
-                        </div>
-                      </div>
-                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
-                        <div className="text-[9.5px] text-ink-muted">Mcr</div>
-                        <div className="text-[11px] font-medium text-ink-primary">
-                          {inspected.m_cr == null
-                            ? "—"
-                            : formatNumber(inspected.m_cr / 1000, 1).replace(".", ",") + " kN·m"}
-                        </div>
-                      </div>
-                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
-                        <div className="text-[9.5px] text-ink-muted">λLT</div>
-                        <div className="text-[11px] font-medium text-ink-primary">
-                          {inspected.lambda_lt == null
-                            ? "—"
-                            : formatNumber(inspected.lambda_lt, 2).replace(".", ",")}
-                        </div>
-                      </div>
-                      <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
-                        <div className="text-[9.5px] text-ink-muted">L</div>
-                        <div className="text-[11px] font-medium text-ink-primary">
-                          {formatNumber(inspected.length, 2).replace(".", ",")} m
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="rounded-md border border-hairline bg-panel p-2">
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                        <Trans>Critères de vérification</Trans>
-                      </span>
-                      <span className="font-data text-[10px] text-ink-muted">η = Ed / Rd</span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {(inspected.checks ?? []).map(([name, ratio], checkIndex) => {
-                        const isOver = ratio > 1;
-                        return (
-                          <div
-                            key={name}
-                            className={
-                              "flex items-center gap-2 rounded-sm px-1.5 py-1 " +
-                              (isOver ? "bg-fail-bg/45 ring-1 ring-fail-border" : "bg-canvas/40")
-                            }
-                          >
-                            <span
-                              className={
-                                "font-data w-24 shrink-0 truncate text-[11px] " +
-                                (isOver ? "font-semibold text-fail-text" : "text-ink-secondary")
-                              }
-                            >
-                              {name}
-                            </span>
-                            <UtilizationProgress
-                              value={ratio}
-                              aria-label={name}
-                              className="flex-1"
-                            />
-                            {/* M20.10 — the "Why?" trigger: click / Enter on
-                                any ratio opens the full traceability chain. */}
-                            <button
-                              type="button"
-                              data-testid={`why-check-${checkIndex}`}
-                              title={t`Pourquoi ? — chaîne de traçabilité complète`}
-                              onClick={() =>
-                                openWhyDrawer({
-                                  beamIndex: project.structure.beams.findIndex(
-                                    (b) => b.id === inspected.beam_id,
-                                  ),
-                                  beamId: inspected.beam_id,
-                                  checkName: name,
-                                  ratio,
-                                })
-                              }
-                              className={
-                                "font-data flex w-16 shrink-0 items-center justify-end gap-1 rounded-sm text-right text-[11px] [font-variant-numeric:tabular-nums] hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent " +
-                                (isOver ? "font-semibold text-fail-text" : "text-ink-primary")
-                              }
-                            >
-                              {formatNumber(ratio * 100, 1).replace(".", ",")} %
-                              <FileSearch size={11} strokeWidth={1.5} aria-hidden />
-                            </button>
+                      <div className="font-data mt-2 grid grid-cols-4 gap-1 text-center">
+                        <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
+                          <div className="text-[9.5px] text-ink-muted">Classe</div>
+                          <div className="text-[11px] font-semibold text-ink-primary">
+                            {inspected.class_index ?? "—"}
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                  {inspected.utilization > 1 ? (
-                    <div className="rounded-md border border-fail-border bg-fail-bg/30 p-2.5">
-                      <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-fail-text">
-                        <AlertTriangle size={13} aria-hidden />
-                        <Trans>Actions correctives recommandées</Trans>
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <button
-                          type="button"
-                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 text-[12px] font-semibold text-white shadow-xs transition-colors hover:bg-accent-strong"
-                          data-testid="rail-upgrade"
-                          onClick={upgradeOverloaded}
-                        >
-                          <Wrench size={13} aria-hidden />
-                          <Trans>Renforcer le profil (1 clic)</Trans>
-                        </button>
-                        <button
-                          type="button"
-                          className="inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2.5 text-[11.5px] font-medium text-accent transition-colors hover:border-accent hover:bg-accent-tint"
-                          data-testid="mitigate-lateral"
-                          onClick={() => {
-                            const target = inspected.beam_id;
-                            updateBeam(target, { k_buckling_z: 0.5 });
-                            toast.info("Maintien latéral mi-travée (kz = 0,5)", {
-                              description: "Recalcul automatique en cours…",
-                            });
-                          }}
-                        >
-                          <LateralBucklingIcon size={14} />
-                          <Trans>Maintien latéral mi-travée (kz = 0,5)</Trans>
-                        </button>
+                        </div>
+                        <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
+                          <div className="text-[9.5px] text-ink-muted">χy</div>
+                          <div className="text-[11px] font-semibold text-ink-primary">
+                            {formatNumber(inspected.chi_y ?? 1, 2).replace(".", ",")}
+                          </div>
+                        </div>
+                        <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
+                          <div className="text-[9.5px] text-ink-muted">χz</div>
+                          <div className="text-[11px] font-semibold text-ink-primary">
+                            {formatNumber(inspected.chi_z ?? 1, 2).replace(".", ",")}
+                          </div>
+                        </div>
+                        <div className="rounded-sm border border-hairline bg-panel px-1 py-1">
+                          <div className="text-[9.5px] text-ink-muted">χLT</div>
+                          <div className="text-[11px] font-semibold text-ink-primary">
+                            {inspected.chi_lt == null
+                              ? "1,00"
+                              : formatNumber(inspected.chi_lt, 2).replace(".", ",")}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  ) : (
-                    <div className="rounded-md border border-pass-border bg-pass-bg/35 px-2.5 py-2 text-[11px] font-medium text-pass-text">
-                      <Trans>Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00).</Trans>
+                    <div className="rounded-md border border-hairline bg-canvas/45 p-2">
+                      <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
+                        <Trans>Résistances EN 1993-1-1</Trans>
+                      </div>
+                      <div className="font-data grid grid-cols-3 gap-1.5">
+                        <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
+                          <div className="text-[9.5px] text-ink-muted">Npl,Rd</div>
+                          <div className="text-[11px] font-medium text-ink-primary">
+                            {formatNumber(inspected.n_pl_rd / 1000, 1).replace(".", ",")} kN
+                          </div>
+                        </div>
+                        <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
+                          <div className="text-[9.5px] text-ink-muted">Vpl,Rd</div>
+                          <div className="text-[11px] font-medium text-ink-primary">
+                            {formatNumber(inspected.v_pl_rd / 1000, 1).replace(".", ",")} kN
+                          </div>
+                        </div>
+                        <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
+                          <div className="text-[9.5px] text-ink-muted">Mb,Rd</div>
+                          <div className="text-[11px] font-medium text-ink-primary">
+                            {formatNumber(inspected.m_rd / 1000, 1).replace(".", ",")} kN·m
+                          </div>
+                        </div>
+                        <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
+                          <div className="text-[9.5px] text-ink-muted">Mcr</div>
+                          <div className="text-[11px] font-medium text-ink-primary">
+                            {inspected.m_cr == null
+                              ? "—"
+                              : formatNumber(inspected.m_cr / 1000, 1).replace(".", ",") + " kN·m"}
+                          </div>
+                        </div>
+                        <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
+                          <div className="text-[9.5px] text-ink-muted">λLT</div>
+                          <div className="text-[11px] font-medium text-ink-primary">
+                            {inspected.lambda_lt == null
+                              ? "—"
+                              : formatNumber(inspected.lambda_lt, 2).replace(".", ",")}
+                          </div>
+                        </div>
+                        <div className="rounded-sm border border-hairline/80 bg-panel px-2 py-1">
+                          <div className="text-[9.5px] text-ink-muted">L</div>
+                          <div className="text-[11px] font-medium text-ink-primary">
+                            {formatNumber(inspected.length, 2).replace(".", ",")} m
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  )}
-                  <div className="border-t border-hairline pt-2.5">
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <Tooltip label="Optimiser automatiquement les profilés surchargés" side="top">
-                        <button
-                          type="button"
-                          onClick={() => gatedOptimizer.run()}
-                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2 text-[11.5px] font-semibold text-white transition-colors hover:bg-accent/90"
-                        >
-                          <SlidersHorizontal size={13} strokeWidth={1.6} aria-hidden />
-                          <span className="truncate">Optimiseur EC3</span>
-                          <ProBadge feature="section_optimizer" />
-                        </button>
-                      </Tooltip>
-                      <Tooltip label="Comparer des scénarios de calcul côte à côte" side="top">
-                        <button
-                          type="button"
-                          onClick={() => setScenarioOpen(true)}
-                          className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
-                        >
-                          <ArrowLeftRight size={13} strokeWidth={1.6} aria-hidden />
-                          <span className="truncate">Scénarios</span>
-                        </button>
-                      </Tooltip>
+                    <div className="rounded-md border border-hairline bg-panel p-2">
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <span className="text-[10.5px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
+                          <Trans>Critères de vérification</Trans>
+                        </span>
+                        <span className="font-data text-[10px] text-ink-muted">η = Ed / Rd</span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {(inspected.checks ?? []).map(([name, ratio], checkIndex) => {
+                          const isOver = ratio > 1;
+                          return (
+                            <div
+                              key={name}
+                              className={
+                                "flex items-center gap-2 rounded-sm px-1.5 py-1 " +
+                                (isOver ? "bg-fail-bg/45 ring-1 ring-fail-border" : "bg-canvas/40")
+                              }
+                            >
+                              <span
+                                className={
+                                  "font-data w-24 shrink-0 truncate text-[11px] " +
+                                  (isOver ? "font-semibold text-fail-text" : "text-ink-secondary")
+                                }
+                              >
+                                {name}
+                              </span>
+                              <UtilizationProgress
+                                value={ratio}
+                                aria-label={name}
+                                className="flex-1"
+                              />
+                              {/* M20.10 — the "Why?" trigger: click / Enter on
+                                any ratio opens the full traceability chain. */}
+                              <button
+                                type="button"
+                                data-testid={`why-check-${checkIndex}`}
+                                title={t`Pourquoi ? — chaîne de traçabilité complète`}
+                                onClick={() =>
+                                  openWhyDrawer({
+                                    beamIndex: project.structure.beams.findIndex(
+                                      (b) => b.id === inspected.beam_id,
+                                    ),
+                                    beamId: inspected.beam_id,
+                                    checkName: name,
+                                    ratio,
+                                  })
+                                }
+                                className={
+                                  "font-data flex w-16 shrink-0 items-center justify-end gap-1 rounded-sm text-right text-[11px] [font-variant-numeric:tabular-nums] hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent " +
+                                  (isOver ? "font-semibold text-fail-text" : "text-ink-primary")
+                                }
+                              >
+                                {formatNumber(ratio * 100, 1).replace(".", ",")} %
+                                <FileSearch size={11} strokeWidth={1.5} aria-hidden />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <Tooltip
-                      label="Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
-                      side="top"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => gatedConnection.run()}
-                        className="mt-1.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2.5 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
-                        data-testid="open-connection-studio"
+                    {inspected.utilization > 1 ? (
+                      <div className="rounded-md border border-fail-border bg-fail-bg/30 p-2.5">
+                        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-fail-text">
+                          <AlertTriangle size={13} aria-hidden />
+                          <Trans>Actions correctives recommandées</Trans>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <button
+                            type="button"
+                            className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 text-[12px] font-semibold text-white shadow-xs transition-colors hover:bg-accent-strong"
+                            data-testid="rail-upgrade"
+                            onClick={upgradeOverloaded}
+                          >
+                            <Wrench size={13} aria-hidden />
+                            <Trans>Renforcer le profil (1 clic)</Trans>
+                          </button>
+                          <button
+                            type="button"
+                            className="inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2.5 text-[11.5px] font-medium text-accent transition-colors hover:border-accent hover:bg-accent-tint"
+                            data-testid="mitigate-lateral"
+                            onClick={() => {
+                              const target = inspected.beam_id;
+                              updateBeam(target, { k_buckling_z: 0.5 });
+                              toast.info("Maintien latéral mi-travée (kz = 0,5)", {
+                                description: "Recalcul automatique en cours…",
+                              });
+                            }}
+                          >
+                            <LateralBucklingIcon size={14} />
+                            <Trans>Maintien latéral mi-travée (kz = 0,5)</Trans>
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-md border border-pass-border bg-pass-bg/35 px-2.5 py-2 text-[11px] font-medium text-pass-text">
+                        <Trans>Toutes les vérifications EC3 sont satisfaites (η ≤ 1,00).</Trans>
+                      </div>
+                    )}
+                    <div className="border-t border-hairline pt-2.5">
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <Tooltip
+                          label="Optimiser automatiquement les profilés surchargés"
+                          side="top"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => gatedOptimizer.run()}
+                            className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2 text-[11.5px] font-semibold text-white transition-colors hover:bg-accent/90"
+                          >
+                            <SlidersHorizontal size={13} strokeWidth={1.6} aria-hidden />
+                            <span className="truncate">Optimiseur EC3</span>
+                            <ProBadge feature="section_optimizer" />
+                          </button>
+                        </Tooltip>
+                        <Tooltip label="Comparer des scénarios de calcul côte à côte" side="top">
+                          <button
+                            type="button"
+                            onClick={() => setScenarioOpen(true)}
+                            className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
+                          >
+                            <ArrowLeftRight size={13} strokeWidth={1.6} aria-hidden />
+                            <span className="truncate">Scénarios</span>
+                          </button>
+                        </Tooltip>
+                      </div>
+                      <Tooltip
+                        label="Vérifier les assemblages boulonnés / soudés (EN 1993-1-8)"
+                        side="top"
                       >
-                        <Wrench size={13} strokeWidth={1.6} aria-hidden />
-                        <span>Studio Assemblages EC3-1-8</span>
-                        <ProBadge feature="connections_ec3" />
-                      </button>
-                    </Tooltip>
-                  </div>
-                </>
-              ) : (
-                <div key={(railExpanded ? "adv-wide-" : "adv-compact-") + railLayoutTick}>
-                  <AdvancedPanels />
-                  {/* M14.2/M14.3: auto-buckling EC3 + pushover plastique. */}
-                  <div className="mt-2.5 flex flex-col gap-2.5">
-                    <AutoBucklingCard />
-                    <PushoverPanel />
-                  </div>
-                  {/* M12.2: moving loads & influence lines stay reachable
+                        <button
+                          type="button"
+                          onClick={() => gatedConnection.run()}
+                          className="mt-1.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-hairline bg-panel px-2.5 text-[11.5px] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
+                          data-testid="open-connection-studio"
+                        >
+                          <Wrench size={13} strokeWidth={1.6} aria-hidden />
+                          <span>Studio Assemblages EC3-1-8</span>
+                          <ProBadge feature="connections_ec3" />
+                        </button>
+                      </Tooltip>
+                    </div>
+                  </>
+                ) : (
+                  <div key={(railExpanded ? "adv-wide-" : "adv-compact-") + railLayoutTick}>
+                    <AdvancedPanels />
+                    {/* M14.2/M14.3: auto-buckling EC3 + pushover plastique. */}
+                    <div className="mt-2.5 flex flex-col gap-2.5">
+                      <AutoBucklingCard />
+                      <PushoverPanel />
+                    </div>
+                    {/* M12.2: moving loads & influence lines stay reachable
                       in the advanced tab of the diagnostic rail. */}
-                  <div className="mt-2.5">
-                    <MovingLoadPanel />
+                    <div className="mt-2.5">
+                      <MovingLoadPanel />
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </MetrologyPane>
-        ) : (
-          <MetrologyPane
-            id="ec3"
-            title="Diagnostic EC3"
-            focus={1 / 3}
-            opensTo={[1 / 2, 2 / 3, 3 / 4]}
-            minWidth={280}
-            maxWidth="55%"
-            data-testid="ec3-rail-empty"
-            className="flex h-full min-w-0 flex-col justify-between overflow-hidden bg-panel p-3.5"
-          >
-            <div>
-              <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-primary">
-                <EurocodeCheckIcon size={15} />
-                <Trans>Diagnostic Eurocode 3</Trans>
-              </h3>
-              <p className="mt-1.5 text-[12px] leading-5 text-ink-muted">
-                <Trans>
-                  Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur
-                  Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la trace
-                  KaTeX.
-                </Trans>
-              </p>
-            </div>
-            <div className="border-t border-hairline pt-3">
-              <button
-                type="button"
-                className="w-full rounded-sm border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
-                onClick={() => void navigate({ to: "/supports" })}
-              >
-                <Trans>← Configurer les liaisons</Trans>
-              </button>
-            </div>
-          </MetrologyPane>
-        )}
-      </MetrologySashay>
-                  {/* v2.1.1: thermal legend at bottom-LEFT (clear of the XYZ
+                )}
+              </div>
+            </MetrologyPane>
+          ) : (
+            <MetrologyPane
+              id="ec3"
+              title="Diagnostic EC3"
+              focus={1 / 3}
+              opensTo={[1 / 2, 2 / 3, 3 / 4]}
+              minWidth={280}
+              maxWidth="55%"
+              data-testid="ec3-rail-empty"
+              className="flex h-full min-w-0 flex-col justify-between overflow-hidden bg-panel p-3.5"
+            >
+              <div>
+                <h3 className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-primary">
+                  <EurocodeCheckIcon size={15} />
+                  <Trans>Diagnostic Eurocode 3</Trans>
+                </h3>
+                <p className="mt-1.5 text-[12px] leading-5 text-ink-muted">
+                  <Trans>
+                    Aucune solution active — vérifiez vos appuis à l'étape Liaisons puis cliquez sur
+                    Calculer pour afficher les taux de travail EN 1993-1-1, le flambement et la
+                    trace KaTeX.
+                  </Trans>
+                </p>
+              </div>
+              <div className="border-t border-hairline pt-3">
+                <button
+                  type="button"
+                  className="w-full rounded-sm border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-medium text-ink-secondary hover:border-accent hover:text-accent"
+                  onClick={() => void navigate({ to: "/supports" })}
+                >
+                  <Trans>← Configurer les liaisons</Trans>
+                </button>
+              </div>
+            </MetrologyPane>
+          )}
+        </MetrologySashay>
+        {/* v2.1.1: thermal legend at bottom-LEFT (clear of the XYZ
               gizmo at bottom-right), labels synced to the active scale. */}
         {report !== null ? (
           <div
@@ -1541,45 +1547,45 @@ function ResultsPage() {
       {/* Phone drawer: nodal displacements + SI/UI conversion note. */}
       {isMobile ? (
         <div className="-mx-3 w-[calc(100%+1.5rem)] shrink-0">
-        <BottomSheet testId="inspector-sheet" title={<Trans>Déplacements nodaux</Trans>}>
-          {report === null ? (
-            <p className="text-[13px] text-ink-muted">
-              <Trans>Lancer un calcul pour afficher les résultats.</Trans>
+          <BottomSheet testId="inspector-sheet" title={<Trans>Déplacements nodaux</Trans>}>
+            {report === null ? (
+              <p className="text-[13px] text-ink-muted">
+                <Trans>Lancer un calcul pour afficher les résultats.</Trans>
+              </p>
+            ) : (
+              <table className="w-full text-[13px]">
+                <tbody className="font-data">
+                  {(report.cases.find((c) => c.code === "G")?.displacements ?? [])
+                    .filter((_, i) => i % 6 === 2)
+                    .slice(0, 12)
+                    .map((d, i) => (
+                      <tr key={i} className="border-t border-hairline">
+                        <td className="py-1">N{i + 1}</td>
+                        <td>{formatMm(d)}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            )}
+            <p className="mt-3 text-[11px] text-ink-muted">
+              <Trans>
+                Un facteur de cas sert d'ordre de grandeur : conversions SI vers affichage
+                exclusives à l'UI.
+              </Trans>
             </p>
-          ) : (
-            <table className="w-full text-[13px]">
-              <tbody className="font-data">
-                {(report.cases.find((c) => c.code === "G")?.displacements ?? [])
-                  .filter((_, i) => i % 6 === 2)
-                  .slice(0, 12)
-                  .map((d, i) => (
-                    <tr key={i} className="border-t border-hairline">
-                      <td className="py-1">N{i + 1}</td>
-                      <td>{formatMm(d)}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          )}
-          <p className="mt-3 text-[11px] text-ink-muted">
-            <Trans>
-              Un facteur de cas sert d'ordre de grandeur : conversions SI vers affichage exclusives
-              à l'UI.
-            </Trans>
-          </p>
-          <p className="font-data mt-1 text-[11px] text-ink-muted">
-            {report !== null ? `${report.n_nodes} nœuds / ${report.n_beams} poutres` : ""}
-          </p>
-          {/* v2.0.1: advanced analyses stay reachable on phones. */}
-          {report !== null ? (
-            <>
-              <AdvancedPanels />
-              <div className="mt-2.5">
-                <MovingLoadPanel />
-              </div>
-            </>
-          ) : null}
-        </BottomSheet>
+            <p className="font-data mt-1 text-[11px] text-ink-muted">
+              {report !== null ? `${report.n_nodes} nœuds / ${report.n_beams} poutres` : ""}
+            </p>
+            {/* v2.0.1: advanced analyses stay reachable on phones. */}
+            {report !== null ? (
+              <>
+                <AdvancedPanels />
+                <div className="mt-2.5">
+                  <MovingLoadPanel />
+                </div>
+              </>
+            ) : null}
+          </BottomSheet>
         </div>
       ) : null}
       {optimizerOpen ? <OptimizerModal onClose={() => setOptimizerOpen(false)} /> : null}
@@ -1967,7 +1973,10 @@ function DockedInspector({
         setDockDragging(false);
       };
       const onMove = (ev: PointerEvent) => {
-        const next = Math.min(maxDockHeight(), Math.max(200, Math.round(startH + (startY - ev.clientY))));
+        const next = Math.min(
+          maxDockHeight(),
+          Math.max(200, Math.round(startH + (startY - ev.clientY))),
+        );
         setDockHeight(next);
       };
       const onUp = (ev: PointerEvent) => {
@@ -2028,130 +2037,134 @@ function DockedInspector({
         className="grid shrink-0 grid-cols-1 gap-3 overflow-hidden md:grid-cols-[330px_1fr] lg:grid-cols-[360px_1fr]"
         data-testid="docked-inspector"
       >
-      <SectionCutCard
-        beamId={beamId}
-        station={station}
-        stress={stress}
-        fibers={fibers}
-        inspected={inspected}
-        sectionDims={sectionDims}
-        onBeamChange={onBeamChange}
-        onStationChange={onStationChange}
-        beams={beams}
-        fyMpa={fyMpaLabel}
-        scaleMode={scaleMode}
-        onScaleModeChange={onScaleModeChange}
-        slsLabel={slsLabel}
-        maxSlsDeflMm={maxSlsDeflMm}
-        compact={dockHeight < 280}
-      />
-      <div className="flex min-h-0 flex-col rounded-panel border border-hairline bg-panel p-2.5">
-        {/* Dock header: title + 1-line color-key pill strip + the view
+        <SectionCutCard
+          beamId={beamId}
+          station={station}
+          stress={stress}
+          fibers={fibers}
+          inspected={inspected}
+          sectionDims={sectionDims}
+          onBeamChange={onBeamChange}
+          onStationChange={onStationChange}
+          beams={beams}
+          fyMpa={fyMpaLabel}
+          scaleMode={scaleMode}
+          onScaleModeChange={onScaleModeChange}
+          slsLabel={slsLabel}
+          maxSlsDeflMm={maxSlsDeflMm}
+          compact={dockHeight < 280}
+        />
+        <div className="flex min-h-0 flex-col rounded-panel border border-hairline bg-panel p-2.5">
+          {/* Dock header: title + 1-line color-key pill strip + the view
             switcher (5 courbes | Enveloppes 3D). */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <h3 className="text-xs font-medium text-ink-secondary">
-            <Trans>Efforts internes (6 courbes)</Trans>
-          </h3>
-          <div
-            className="font-data flex flex-wrap items-center gap-1 text-[10px]"
-            data-testid="force-color-key"
-          >
-            {(
-              [
-                ["My", "#1d4ed8", false],
-                ["Mz", "#06b6d4", false],
-                ["Vz", "#dc2626", false],
-                ["N", "#10b981", false],
-                ["T", "#f59e0b", false],
-                ["σvM", "#7c3aed", false],
-              ] as const
-            ).map(([label, stroke]) => (
-              <span key={label} className="flex items-center gap-0.5 text-ink-secondary">
-                <span
-                  aria-hidden
-                  className="inline-block h-[2px] w-3 rounded"
-                  style={{ backgroundColor: stroke }}
-                />
-                {label}
-              </span>
-            ))}
-            {mRd !== null ? (
-              <span className="flex items-center gap-0.5 text-ink-secondary">
-                <span
-                  aria-hidden
-                  className="inline-block h-[2px] w-3 rounded"
-                  style={{
-                    backgroundImage:
-                      "repeating-linear-gradient(90deg, #dc2626 0 3px, transparent 3px 6px)",
-                  }}
-                />
-                ±M_Rd
-              </span>
-            ) : null}
-          </div>
-          <div className="shrink-0" data-testid="forces-view-switcher">
-            {/* v2.1.2: dock view switcher as a SegmentedControl. */}
-            <SegmentedControl
-              size="sm"
-              label={t`Vue des efforts`}
-              value={view3d ? "3d" : "curves"}
-              onValueChange={(next) => onView3dChange(next === "3d")}
-              options={[
-                { value: "curves", label: "6 courbes", testId: "forces-curves" },
-                { value: "3d", label: "Enveloppes 3D", testId: "force-diagrams-toggle" },
-              ]}
-            />
-          </div>
-        </div>
-        {view3d ? (
-          /* Enveloppes 3D: the ForceDiagrams3DPanel lives INSIDE the dock
-              (overflowing bottom bar removed in v2.1.1). */
-          <div className="mt-1 min-h-0 flex-1 overflow-hidden" data-testid="force-diagrams-dock">
-            <ForceDiagrams3DPanel />
-          </div>
-        ) : (
-          <>
-            {/* Live cursor readouts at the scrubbed station. */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <h3 className="text-xs font-medium text-ink-secondary">
+              <Trans>Efforts internes (6 courbes)</Trans>
+            </h3>
             <div
-              className="font-data mt-0.5 flex shrink-0 gap-2 text-[10px] text-ink-secondary"
-              data-testid="cursor-readouts"
+              className="font-data flex flex-wrap items-center gap-1 text-[10px]"
+              data-testid="force-color-key"
             >
-              {cursorForces !== null ? (
-                <span>
-                  My = {formatNumber(cursorForces.my, 1)} · Mz = {formatNumber(cursorForces.mz, 1)}{" "}
-                  kN·m · Vz = {formatNumber(cursorForces.vz, 1)} kN · N ={" "}
-                  {formatNumber(cursorForces.n, 1)} kN · T = {formatNumber(cursorForces.t, 1)} kN·m
-                  · σvM = {formatNumber(cursorForces.svm, 1)} MPa (
-                  {formatNumber(cursorForces.svmRatio * 100, 0)} % fy)
+              {(
+                [
+                  ["My", "#1d4ed8", false],
+                  ["Mz", "#06b6d4", false],
+                  ["Vz", "#dc2626", false],
+                  ["N", "#10b981", false],
+                  ["T", "#f59e0b", false],
+                  ["σvM", "#7c3aed", false],
+                ] as const
+              ).map(([label, stroke]) => (
+                <span key={label} className="flex items-center gap-0.5 text-ink-secondary">
+                  <span
+                    aria-hidden
+                    className="inline-block h-[2px] w-3 rounded"
+                    style={{ backgroundColor: stroke }}
+                  />
+                  {label}
+                </span>
+              ))}
+              {mRd !== null ? (
+                <span className="flex items-center gap-0.5 text-ink-secondary">
+                  <span
+                    aria-hidden
+                    className="inline-block h-[2px] w-3 rounded"
+                    style={{
+                      backgroundImage:
+                        "repeating-linear-gradient(90deg, #dc2626 0 3px, transparent 3px 6px)",
+                    }}
+                  />
+                  ±M_Rd
                 </span>
               ) : null}
             </div>
-            <div className="relative mt-1 min-h-0 flex-1 overflow-hidden" data-testid="forces-plot">
-              {/* v1.4.0: click/drag to scrub the station across the diagrams. */}
-              <div
-                ref={plotRef}
-                className="h-full w-full cursor-crosshair"
-                data-testid="forces-plot-surface"
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  scrubTo(e);
-                }}
-                onPointerMove={(e) => {
-                  if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-                    scrubTo(e);
-                  }
-                }}
-              />
-              {/* Vertical cursor anchored to the uPlot plot area (§8.5). */}
-              <div
-                className="pointer-events-none absolute top-0 h-full w-px bg-accent"
-                style={{ left: `${cursorLeftPx}px` }}
-                data-testid="uplot-cursor"
+            <div className="shrink-0" data-testid="forces-view-switcher">
+              {/* v2.1.2: dock view switcher as a SegmentedControl. */}
+              <SegmentedControl
+                size="sm"
+                label={t`Vue des efforts`}
+                value={view3d ? "3d" : "curves"}
+                onValueChange={(next) => onView3dChange(next === "3d")}
+                options={[
+                  { value: "curves", label: "6 courbes", testId: "forces-curves" },
+                  { value: "3d", label: "Enveloppes 3D", testId: "force-diagrams-toggle" },
+                ]}
               />
             </div>
-          </>
-        )}
-      </div>
+          </div>
+          {view3d ? (
+            /* Enveloppes 3D: the ForceDiagrams3DPanel lives INSIDE the dock
+              (overflowing bottom bar removed in v2.1.1). */
+            <div className="mt-1 min-h-0 flex-1 overflow-hidden" data-testid="force-diagrams-dock">
+              <ForceDiagrams3DPanel />
+            </div>
+          ) : (
+            <>
+              {/* Live cursor readouts at the scrubbed station. */}
+              <div
+                className="font-data mt-0.5 flex shrink-0 gap-2 text-[10px] text-ink-secondary"
+                data-testid="cursor-readouts"
+              >
+                {cursorForces !== null ? (
+                  <span>
+                    My = {formatNumber(cursorForces.my, 1)} · Mz ={" "}
+                    {formatNumber(cursorForces.mz, 1)} kN·m · Vz ={" "}
+                    {formatNumber(cursorForces.vz, 1)} kN · N = {formatNumber(cursorForces.n, 1)} kN
+                    · T = {formatNumber(cursorForces.t, 1)} kN·m · σvM ={" "}
+                    {formatNumber(cursorForces.svm, 1)} MPa (
+                    {formatNumber(cursorForces.svmRatio * 100, 0)} % fy)
+                  </span>
+                ) : null}
+              </div>
+              <div
+                className="relative mt-1 min-h-0 flex-1 overflow-hidden"
+                data-testid="forces-plot"
+              >
+                {/* v1.4.0: click/drag to scrub the station across the diagrams. */}
+                <div
+                  ref={plotRef}
+                  className="h-full w-full cursor-crosshair"
+                  data-testid="forces-plot-surface"
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    scrubTo(e);
+                  }}
+                  onPointerMove={(e) => {
+                    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                      scrubTo(e);
+                    }
+                  }}
+                />
+                {/* Vertical cursor anchored to the uPlot plot area (§8.5). */}
+                <div
+                  className="pointer-events-none absolute top-0 h-full w-px bg-accent"
+                  style={{ left: `${cursorLeftPx}px` }}
+                  data-testid="uplot-cursor"
+                />
+              </div>
+            </>
+          )}
+        </div>
       </section>
     </div>
   );
@@ -2336,10 +2349,12 @@ function SectionCutCard({
   return (
     <div className="flex min-h-0 flex-col overflow-hidden rounded-panel border border-hairline bg-panel">
       {/* Header */}
-      <div className={`flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-2.5 ${compact ? "py-1" : "py-1.5"}`}>
+      <div
+        className={`flex shrink-0 items-center justify-between gap-2 border-b border-hairline px-2.5 ${compact ? "py-1" : "py-1.5"}`}
+      >
         <div className="flex min-w-0 items-center gap-1">
           <SectionCut size={14} strokeWidth={1.5} className="shrink-0 text-accent" />
-          {beams.length > 0 && beamId !== null  ? (
+          {beams.length > 0 && beamId !== null ? (
             <div className="inline-flex shrink-0 items-center rounded-sm border border-hairline bg-panel-subtle/60">
               <button
                 type="button"
@@ -2375,10 +2390,10 @@ function SectionCutCard({
             </div>
           ) : null}
           <span className="font-data truncate text-[11px] font-medium text-ink-secondary">
-            {compact ? (designation || t`Coupe`) : (
-              <>
-                {designation ? designation : <Trans>Coupe</Trans>}
-              </>
+            {compact ? (
+              designation || t`Coupe`
+            ) : (
+              <>{designation ? designation : <Trans>Coupe</Trans>}</>
             )}
           </span>
         </div>
@@ -2396,7 +2411,9 @@ function SectionCutCard({
       </div>
 
       {/* 2-Column Body */}
-      <div className={`grid min-h-0 flex-1 ${compact ? "grid-cols-[92px_1fr]" : "grid-cols-[124px_1fr]"} gap-0`}>
+      <div
+        className={`grid min-h-0 flex-1 ${compact ? "grid-cols-[92px_1fr]" : "grid-cols-[124px_1fr]"} gap-0`}
+      >
         {/* Left: True profile outline with thermal gradient */}
         <div className="relative flex min-w-0 items-center justify-center border-r border-hairline/60 bg-panel-subtle/35 p-1">
           {stress !== null && dims !== null ? (
@@ -2466,10 +2483,14 @@ function SectionCutCard({
         </div>
 
         {/* Right: 3 fiber stress readouts (single-line pills when compact, 2-line cards when expanded) */}
-        <div className={`flex min-w-0 flex-col justify-center ${compact ? "gap-1 px-2 py-1" : "gap-1.5 p-2"}`}>
+        <div
+          className={`flex min-w-0 flex-col justify-center ${compact ? "gap-1 px-2 py-1" : "gap-1.5 p-2"}`}
+        >
           {fibers !== null ? (
             <>
-              <div className={`flex items-center justify-between gap-1.5 rounded-sm border border-fail-border bg-fail-bg px-2 ${compact ? "py-0.5" : "py-1"}`}>
+              <div
+                className={`flex items-center justify-between gap-1.5 rounded-sm border border-fail-border bg-fail-bg px-2 ${compact ? "py-0.5" : "py-1"}`}
+              >
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className="h-2 w-2 shrink-0 rounded bg-fail-text" aria-hidden />
                   <span className="truncate text-[10px] text-ink-muted">
@@ -2480,7 +2501,9 @@ function SectionCutCard({
                   +{formatNumber(fibers.top, 1)} MPa
                 </span>
               </div>
-              <div className={`flex items-center justify-between gap-1.5 rounded-sm border border-pass-border bg-pass-bg px-2 ${compact ? "py-0.5" : "py-1"}`}>
+              <div
+                className={`flex items-center justify-between gap-1.5 rounded-sm border border-pass-border bg-pass-bg px-2 ${compact ? "py-0.5" : "py-1"}`}
+              >
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className="h-2 w-2 shrink-0 rounded bg-pass-text" aria-hidden />
                   <span className="truncate text-[10px] text-ink-muted">
@@ -2491,7 +2514,9 @@ function SectionCutCard({
                   {formatNumber(fibers.na, 1)} MPa
                 </span>
               </div>
-              <div className={`flex items-center justify-between gap-1.5 rounded-sm border border-accent-ring bg-accent-tint px-2 ${compact ? "py-0.5" : "py-1"}`}>
+              <div
+                className={`flex items-center justify-between gap-1.5 rounded-sm border border-accent-ring bg-accent-tint px-2 ${compact ? "py-0.5" : "py-1"}`}
+              >
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className="h-2 w-2 shrink-0 rounded bg-accent" aria-hidden />
                   <span className="truncate text-[10px] text-ink-muted">
@@ -2532,7 +2557,9 @@ function SectionCutCard({
       )}
 
       {/* Station slider + SLS displacement */}
-      <div className={`shrink-0 border-t border-hairline bg-panel-subtle/35 px-2.5 ${compact ? "py-1" : "py-1.5"}`}>
+      <div
+        className={`shrink-0 border-t border-hairline bg-panel-subtle/35 px-2.5 ${compact ? "py-1" : "py-1.5"}`}
+      >
         <div className="mb-1 flex items-center gap-2 text-[10px] text-ink-muted">
           <span className="shrink-0">x ∈ [0, L]</span>
           <SliderDetents
@@ -2551,11 +2578,15 @@ function SectionCutCard({
         <div className="flex items-baseline justify-between gap-2">
           {compact && inspected !== null ? (
             <span className="font-data truncate text-[10px] text-ink-secondary">
-              Cl.{inspected.class_index ?? "—"} · χy {formatNumber(inspected.chi_y ?? 1, 2).replace(".", ",")} · χz {formatNumber(inspected.chi_z ?? 1, 2).replace(".", ",")}
+              Cl.{inspected.class_index ?? "—"} · χy{" "}
+              {formatNumber(inspected.chi_y ?? 1, 2).replace(".", ",")} · χz{" "}
+              {formatNumber(inspected.chi_z ?? 1, 2).replace(".", ",")}
             </span>
           ) : (
             <h3 className="truncate text-[10px] font-medium text-ink-secondary">
-              {slsLabel !== undefined ? `${slsLabel} · ${t`Déplacements ELS`}` : t`Déplacements ELS`}
+              {slsLabel !== undefined
+                ? `${slsLabel} · ${t`Déplacements ELS`}`
+                : t`Déplacements ELS`}
             </h3>
           )}
           <p className="font-data shrink-0 text-[11px] font-medium text-ink-primary">

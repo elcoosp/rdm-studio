@@ -153,9 +153,7 @@ export function M21StudioPanels(): ReactElement {
       setDoctorOpen(false);
       return;
     }
-    const findings = (await feaClient.modelDoctorFindings(
-      resolveProjectJson(),
-    )) as DoctorFinding[];
+    const findings = (await feaClient.modelDoctorFindings(resolveProjectJson())) as DoctorFinding[];
     setDoctor(findings);
     setDoctorOpen(true);
     setNomenclatureOpen(false);
@@ -241,13 +239,13 @@ export function M21StudioPanels(): ReactElement {
           will-change: transform, opacity;
         }
       `}</style>
-      
-        {doctorOpen && doctor !== null && (
-          <div
-            role="region"
-            aria-label={t`Docteur du modèle`}
-            className="rdm-popover-enter absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,30rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
-          >
+
+      {doctorOpen && doctor !== null && (
+        <div
+          role="region"
+          aria-label={t`Docteur du modèle`}
+          className="rdm-popover-enter absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,30rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+        >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
               <Stethoscope size={14} className="text-accent" aria-hidden />
@@ -284,7 +282,9 @@ export function M21StudioPanels(): ReactElement {
                     className="flex items-start justify-between gap-2 rounded border border-fail-border bg-fail-bg px-2 py-1"
                   >
                     <span>{localized.label}</span>
-                    <span className="font-data shrink-0 text-[10px] opacity-80">{localized.badge}</span>
+                    <span className="font-data shrink-0 text-[10px] opacity-80">
+                      {localized.badge}
+                    </span>
                   </li>
                 );
               })}
@@ -297,14 +297,14 @@ export function M21StudioPanels(): ReactElement {
               <Trans>Aucun défaut topologique détecté.</Trans>
             </p>
           )}
-          </div>
-        )}
-        {nomenclatureOpen && nomenclature !== null && (
-          <div
-            role="region"
-            aria-label={t`Nomenclature`}
-            className="rdm-popover-enter absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,28rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
-          >
+        </div>
+      )}
+      {nomenclatureOpen && nomenclature !== null && (
+        <div
+          role="region"
+          aria-label={t`Nomenclature`}
+          className="rdm-popover-enter absolute top-full right-2.5 z-50 mt-1.5 w-[min(92vw,28rem)] origin-top-right rounded-lg border border-hairline bg-panel/98 p-3 shadow-[0_14px_34px_rgba(15,23,42,0.16)] backdrop-blur-md"
+        >
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-hairline pb-1.5">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-primary">
               <ListChecks size={14} className="text-accent" aria-hidden />
@@ -359,8 +359,8 @@ export function M21StudioPanels(): ReactElement {
               </tbody>
             </table>
           </div>
-          </div>
-        )}
+        </div>
+      )}
 
       <TooltipProvider>
         <div className="flex w-full min-w-0 items-center justify-between gap-2">
@@ -444,44 +444,44 @@ export function M21StudioPanels(): ReactElement {
             <span className="mx-0.5 h-3.5 w-px bg-hairline" aria-hidden />
 
             <div data-testid="m21-doctor" className="flex items-center">
-            <button
-              type="button"
-              data-testid="m21-doctor-run"
-              disabled={!hasProject}
-              aria-expanded={doctorOpen}
-              onClick={() => void runDoctor()}
-              className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-2 ${doctorOpen ? "bg-accent-tint text-accent" : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"}`}
-            >
-              <Stethoscope size={13} className="text-ink-muted" aria-hidden />
-              <span className="hidden sm:inline">
-                <Trans>Docteur</Trans>
-              </span>
-              {doctor !== null && (
-                <span
-                  className={`font-data ml-0.5 rounded-full px-1.5 text-[10px] font-semibold ${doctorCount === 0 ? "bg-pass-bg text-pass-text" : "bg-fail-bg text-fail-text"}`}
-                >
-                  {doctorCount}
+              <button
+                type="button"
+                data-testid="m21-doctor-run"
+                disabled={!hasProject}
+                aria-expanded={doctorOpen}
+                onClick={() => void runDoctor()}
+                className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-2 ${doctorOpen ? "bg-accent-tint text-accent" : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"}`}
+              >
+                <Stethoscope size={13} className="text-ink-muted" aria-hidden />
+                <span className="hidden sm:inline">
+                  <Trans>Docteur</Trans>
                 </span>
-              )}
-            </button>
-          </div>
+                {doctor !== null && (
+                  <span
+                    className={`font-data ml-0.5 rounded-full px-1.5 text-[10px] font-semibold ${doctorCount === 0 ? "bg-pass-bg text-pass-text" : "bg-fail-bg text-fail-text"}`}
+                  >
+                    {doctorCount}
+                  </span>
+                )}
+              </button>
+            </div>
 
-          <div data-testid="m21-nomenclature" className="flex items-center">
-            <button
-              type="button"
-              data-testid="m21-nomenclature-run"
-              aria-label={t`Nomenclature`}
-              disabled={!hasProject}
-              aria-expanded={nomenclatureOpen}
-              onClick={() => void runNomenclature()}
-              className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-2 ${nomenclatureOpen ? "bg-accent-tint text-accent" : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"}`}
-            >
-              <ListChecks size={13} className="text-ink-muted" aria-hidden />
-              <span className="hidden sm:inline">
-                <Trans>Nomenclature</Trans>
-              </span>
-            </button>
-          </div>
+            <div data-testid="m21-nomenclature" className="flex items-center">
+              <button
+                type="button"
+                data-testid="m21-nomenclature-run"
+                aria-label={t`Nomenclature`}
+                disabled={!hasProject}
+                aria-expanded={nomenclatureOpen}
+                onClick={() => void runNomenclature()}
+                className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-2 ${nomenclatureOpen ? "bg-accent-tint text-accent" : "text-ink-secondary hover:bg-panel-subtle hover:text-ink-primary"}`}
+              >
+                <ListChecks size={13} className="text-ink-muted" aria-hidden />
+                <span className="hidden sm:inline">
+                  <Trans>Nomenclature</Trans>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </TooltipProvider>

@@ -1,4 +1,3 @@
-
 import { Card, CardBody, CardTitle } from "../../primitives/Card";
 
 export default { title: "Primitives/Card", component: Card, tags: ["autodocs"] };

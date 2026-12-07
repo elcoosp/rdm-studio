@@ -1,4 +1,3 @@
-
 const RADII: Array<[string, string]> = [
   ["badge (2px)", "var(--radius-badge)"],
   ["control (4px)", "var(--radius-control)"],
@@ -32,10 +31,7 @@ export const SpacingScale = {
       {SPACES.map((step) => (
         <div key={step} className="flex items-center gap-3">
           <code className="w-10 text-[11px] text-ink-muted">space-{step}</code>
-          <div
-            className="h-3 bg-accent/70"
-            style={{ width: `var(--space-${step})` }}
-          />
+          <div className="h-3 bg-accent/70" style={{ width: `var(--space-${step})` }} />
         </div>
       ))}
     </div>

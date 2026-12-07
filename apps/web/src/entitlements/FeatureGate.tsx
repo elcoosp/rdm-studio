@@ -43,7 +43,10 @@ export function FeatureGate({
     return (
       <div
         data-testid={TEST_IDS.featureGate}
-        className={cn("overflow-hidden rounded-md border border-hairline bg-panel-subtle/60", className)}
+        className={cn(
+          "overflow-hidden rounded-md border border-hairline bg-panel-subtle/60",
+          className,
+        )}
       >
         <div className="flex items-center justify-between gap-2 border-b border-hairline bg-panel-subtle px-2.5 py-1.5">
           <ProBadge feature={feature} />

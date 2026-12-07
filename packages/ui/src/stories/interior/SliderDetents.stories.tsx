@@ -1,4 +1,3 @@
-
 import { SliderDetents } from "../../interior/SliderDetents";
 
 export default { title: "Interior/SliderDetents", component: SliderDetents, tags: ["autodocs"] };

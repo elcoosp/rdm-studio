@@ -1,4 +1,3 @@
-
 import { Tab, TabIndicator, TabPanel, TabsList, TabsRoot } from "../../primitives/Tabs";
 
 export default { title: "Primitives/Tabs", tags: ["autodocs"] };

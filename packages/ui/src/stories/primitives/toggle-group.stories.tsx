@@ -1,4 +1,3 @@
-
 import { ToggleGroupItem, ToggleGroupRoot } from "../../primitives/toggle-group";
 
 export default { title: "Primitives/ToggleGroup", tags: ["autodocs"] };

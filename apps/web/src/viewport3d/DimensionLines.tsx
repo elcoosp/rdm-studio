@@ -27,7 +27,13 @@ interface DimEntry {
   length: number;
 }
 
-function DimensionLineGeometry({ a, b }: { a: [number, number, number]; b: [number, number, number] }) {
+function DimensionLineGeometry({
+  a,
+  b,
+}: {
+  a: [number, number, number];
+  b: [number, number, number];
+}) {
   return (
     <group>
       <Line points={[a, b]} color={ACCENT} lineWidth={1.25} dashed={false} />

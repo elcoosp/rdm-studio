@@ -181,11 +181,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@oxide-fw/core': link:../oxide/packages/core
-  '@oxide-fw/react': link:../oxide/packages/react
-  '@oxide-fw/tailwind': link:../oxide/packages/tailwind
-
 patchedDependencies:
   three@0.187.0: 8ed42b9b7dade2b21ceb1d6e7088765caa75b11799213ab26c98dee44af6685b
   vaul@1.1.2: 91698bccd76b9b84132860ff4169041fd199d3998039f402911f615e66fe4e6a
@@ -247,14 +242,14 @@ importers:
         specifier: ^0.6.2
         version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@oxide-fw/core':
-        specifier: link:../../../oxide/packages/core
-        version: link:../../../oxide/packages/core
+        specifier: ^0.18.1
+        version: 0.18.1
       '@oxide-fw/react':
-        specifier: link:../../../oxide/packages/react
-        version: link:../../../oxide/packages/react
+        specifier: ^0.18.1
+        version: 0.18.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@oxide-fw/tailwind':
-        specifier: link:../../../oxide/packages/tailwind
-        version: link:../../../oxide/packages/tailwind
+        specifier: ^0.18.1
+        version: 0.18.1
       '@rdm-studio/emails':
         specifier: workspace:*
         version: link:../../packages/emails
@@ -307,6 +302,9 @@ importers:
       '@lingui/format-po':
         specifier: 6.12.0
         version: 6.12.0
+      '@oxide-fw/cli':
+        specifier: ^0.18.1
+        version: 0.18.1
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -2842,6 +2840,31 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
+
+  '@oxide-fw/cli@0.18.1':
+    resolution: {integrity: sha512-Lzq4Kd4Vd2kiFXYRKqgVmRHWbg1k0I1wkkN6hcn9uIOFjbi+YNpU8h4eY9R+rlroJGlzke0kumMNCATe6Zq/IQ==}
+    engines: {node: '>=22'}
+    hasBin: true
+
+  '@oxide-fw/core@0.18.1':
+    resolution: {integrity: sha512-SCH4icef88/VOrFH6rvRQqP6wkqUnMmyrhYejiwS+gQiB8F9CtwJDnwV3ZncFgrWjkiSN4Bdd7MdTIWZT2xjKQ==}
+    engines: {node: '>=24'}
+
+  '@oxide-fw/react@0.18.1':
+    resolution: {integrity: sha512-Y9mY3o8hDtMI4ifX6E/TRLmUiOZV10W25DA8UJ/t3M7mCFx91s0lTRSO3RUH3RF1Qoz66LhUTilOQgOVFzAxqA==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      react: ^19.0.0
+      react-dom: ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+
+  '@oxide-fw/tailwind@0.18.1':
+    resolution: {integrity: sha512-mgOcA+IKvm0OwIPXXPgBt13VXLhoRGeA1xmjOF9+wOx97UdKCu6FLc4S2Jqw5PvFcZGvEN9S6c0Gg1B/LI5kcQ==}
+    engines: {node: '>=24'}
 
   '@oxlint/binding-android-arm-eabi@1.96.0':
     resolution: {integrity: sha512-SCINGNIfxMCeONnTjTQdm27XYY3zWv5olN/RIJmoTbMgphJ8JkZMeivswWqPdjwYpTAuskGNpHbevtECumuIxg==}
@@ -10481,6 +10504,22 @@ snapshots:
 
   '@oxfmt/binding-win32-x64-msvc@0.81.0':
     optional: true
+
+  '@oxide-fw/cli@0.18.1': {}
+
+  '@oxide-fw/core@0.18.1': {}
+
+  '@oxide-fw/react@0.18.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@oxide-fw/core': 0.18.1
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
+  '@oxide-fw/tailwind@0.18.1':
+    dependencies:
+      '@tailwindcss/oxide': 4.3.5
+      tailwindcss: 4.3.5
 
   '@oxlint/binding-android-arm-eabi@1.96.0':
     optional: true

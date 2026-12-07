@@ -1,5 +1,10 @@
-
-import { InspectorSection, KpiStrip, PresetChipGroup, StudioModal, SurfacePanel } from "../../interior/studio";
+import {
+  InspectorSection,
+  KpiStrip,
+  PresetChipGroup,
+  StudioModal,
+  SurfacePanel,
+} from "../../interior/studio";
 
 export default { title: "Interior/Studio chrome", tags: ["autodocs"] };
 
@@ -21,7 +26,9 @@ export const Modal = {
 export const SurfacePanelSubtle = {
   render: () => (
     <SurfacePanel tone="subtle" padding="sm" radius="sm">
-      <p className="text-[11px] text-ink-secondary">Métier de départ (ordre et chapitres issus du moteur)</p>
+      <p className="text-[11px] text-ink-secondary">
+        Métier de départ (ordre et chapitres issus du moteur)
+      </p>
     </SurfacePanel>
   ),
 };

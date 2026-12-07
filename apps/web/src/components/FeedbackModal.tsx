@@ -20,7 +20,12 @@ import { TEST_IDS } from "@rdm-studio/ui/testIds";
 import { toast } from "sonner";
 import type { SessionEvent } from "@/lib/sessionRecorder";
 import { APP_VERSION } from "@/releases/userChangelog";
-import { getSessionSnapshot, isSessionRecorderBlocked, setSessionRecorderPaused, type DiagnosticLogEntry } from "@/lib/sessionRecorder";
+import {
+  getSessionSnapshot,
+  isSessionRecorderBlocked,
+  setSessionRecorderPaused,
+  type DiagnosticLogEntry,
+} from "@/lib/sessionRecorder";
 import {
   exportSessionJson,
   recordModelKeyframe,
@@ -317,7 +322,9 @@ export function FeedbackModal({ open, onClose }: Props) {
         setLoadedBundle(null);
         setReplaySession({ session, bytes });
         setReplayDocked(true);
-        toast.success(t`Container .rdmrec décodé (${session.frames.length} frames) — scène 3D active`);
+        toast.success(
+          t`Container .rdmrec décodé (${session.frames.length} frames) — scène 3D active`,
+        );
         return;
       }
       const text = new TextDecoder().decode(bytes);
@@ -344,11 +351,15 @@ export function FeedbackModal({ open, onClose }: Props) {
   const handleReplayCurrentSession = () => {
     const snap = getSessionSnapshot();
     if (isSessionRecorderBlocked()) {
-      toast.error(t`Bloqueur de contenu détecté (Ghostery / uBlock) : autorisez le site local pour enregistrer la vidéo rrweb.`);
+      toast.error(
+        t`Bloqueur de contenu détecté (Ghostery / uBlock) : autorisez le site local pour enregistrer la vidéo rrweb.`,
+      );
       return;
     }
     if (snap.events.length < 2) {
-      toast.error(t`Pas assez d'événements souris/clics enregistrés (interagissez quelques secondes puis réessayez)`);
+      toast.error(
+        t`Pas assez d'événements souris/clics enregistrés (interagissez quelques secondes puis réessayez)`,
+      );
       return;
     }
     setReplaySession(null);
@@ -620,8 +631,7 @@ export function FeedbackModal({ open, onClose }: Props) {
                   </div>
                   <div className="font-data mt-0.5 text-[10.5px] leading-snug text-ink-muted">
                     <Trans>
-                      aucun nom de projet ni cote client · {rdmrecFrameCount} événements
-                      capturés
+                      aucun nom de projet ni cote client · {rdmrecFrameCount} événements capturés
                     </Trans>
                   </div>
                 </div>
@@ -677,7 +687,6 @@ export function FeedbackModal({ open, onClose }: Props) {
               </label>
             </div>
           </div>
-
         </div>
       ) : (
         <div className="space-y-3 p-5">
@@ -687,7 +696,10 @@ export function FeedbackModal({ open, onClose }: Props) {
                 <Trans>Rejouer la vidéo de ma session (souris, clics & écrans)</Trans>
               </div>
               <div className="text-[11px] text-ink-secondary">
-                <Trans>Lecteur rrweb local : mouvements du curseur, clics et navigation enregistrés dans cet onglet.</Trans>
+                <Trans>
+                  Lecteur rrweb local : mouvements du curseur, clics et navigation enregistrés dans
+                  cet onglet.
+                </Trans>
               </div>
             </div>
             <Button

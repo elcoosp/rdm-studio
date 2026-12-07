@@ -46,11 +46,7 @@ import { ShareSnapshotModal } from "@/components/ShareSnapshotModal";
 import { FeedbackModal } from "@/components/FeedbackModal";
 import { BetaFeedbackBar } from "@/components/BetaFeedbackBar";
 import { startSessionRecorder } from "@/lib/sessionRecorder";
-import {
-  clearCrashGuard,
-  hasSessionFault,
-  startFlightRecorder,
-} from "@/lib/flightRecorder";
+import { clearCrashGuard, hasSessionFault, startFlightRecorder } from "@/lib/flightRecorder";
 import { startBetaTelemetryRelay } from "@/lib/betaTelemetryRelay";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
 import { SegmentedControl, Tooltip } from "@rdm-studio/ui/interior";
@@ -366,7 +362,14 @@ function AnimatedStepIcon({
           r="2.25"
           animate={
             engaged
-              ? { scale: [1, 1.24, 1], stroke: ["var(--color-ink-secondary)", "var(--color-accent)", "var(--color-ink-secondary)"] }
+              ? {
+                  scale: [1, 1.24, 1],
+                  stroke: [
+                    "var(--color-ink-secondary)",
+                    "var(--color-accent)",
+                    "var(--color-ink-secondary)",
+                  ],
+                }
               : { scale: 1 }
           }
           style={{ transformOrigin: "12px 18.25px" }}
@@ -505,9 +508,7 @@ function HeaderActionsDropdown({
           className={`transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden
         />
-        {betFaultSeen ? (
-          <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
-        ) : null}
+        {betFaultSeen ? <span className="size-1.5 rounded-full bg-amber-500" aria-hidden /> : null}
       </button>
       {open ? (
         <div
@@ -660,7 +661,13 @@ function WorkflowStepLinks({
   translateFull,
   variant,
 }: {
-  steps: readonly { path: string; stepOrder: number; label: string; mobileLabel: string; icon?: ComponentType<{ size?: number; className?: string }> }[];
+  steps: readonly {
+    path: string;
+    stepOrder: number;
+    label: string;
+    mobileLabel: string;
+    icon?: ComponentType<{ size?: number; className?: string }>;
+  }[];
   pathname: string;
   engagedStep: string | null;
   onEngageStep: (path: string | null) => void;
@@ -684,11 +691,7 @@ function WorkflowStepLinks({
             title={isHeader ? fullLabel : undefined}
             aria-label={`Étape ${step.stepOrder} : ${shortLabel}`}
             onMouseEnter={isHeader ? () => onEngageStep(step.path) : undefined}
-            onMouseLeave={
-              isHeader
-                ? () => onEngageStep(engaged ? null : engagedStep)
-                : undefined
-            }
+            onMouseLeave={isHeader ? () => onEngageStep(engaged ? null : engagedStep) : undefined}
             onPointerDown={!isHeader ? () => onEngageStep(step.path) : undefined}
             onPointerUp={!isHeader ? () => onEngageStep(null) : undefined}
             onPointerCancel={!isHeader ? () => onEngageStep(null) : undefined}
@@ -700,9 +703,7 @@ function WorkflowStepLinks({
                       : "font-medium text-ink-secondary hover:text-ink-primary"
                   }`
                 : `group relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] transition-colors ${
-                    active
-                      ? "font-semibold text-accent"
-                      : "text-ink-secondary active:text-accent"
+                    active ? "font-semibold text-accent" : "text-ink-secondary active:text-accent"
                   }`
             }
           >
@@ -1063,7 +1064,10 @@ function StudioLayout() {
               <BadgeCheck size={14} strokeWidth={1.6} className="text-pass-text" aria-hidden />
               <span className="hidden 2xl:inline font-data">49 / 49</span>
             </button>
-            <Tooltip label={<Trans>Signaler un bug, un écart RDM7 ou une idée</Trans>} side="bottom">
+            <Tooltip
+              label={<Trans>Signaler un bug, un écart RDM7 ou une idée</Trans>}
+              side="bottom"
+            >
               <button
                 type="button"
                 data-testid={TEST_IDS.feedbackBetTrigger}
@@ -1076,10 +1080,7 @@ function StudioLayout() {
                   <Trans>Retour</Trans>
                 </span>
                 {betFaultSeen ? (
-                  <span
-                    className="size-1.5 rounded-full bg-amber-500"
-                    aria-hidden
-                  />
+                  <span className="size-1.5 rounded-full bg-amber-500" aria-hidden />
                 ) : null}
               </button>
             </Tooltip>

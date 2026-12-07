@@ -1,7 +1,10 @@
-
 import { SegmentedControl } from "../../interior/SegmentedControl";
 
-export default { title: "Interior/SegmentedControl", component: SegmentedControl, tags: ["autodocs"] };
+export default {
+  title: "Interior/SegmentedControl",
+  component: SegmentedControl,
+  tags: ["autodocs"],
+};
 
 export const SlsLimit = {
   args: {

@@ -1,4 +1,3 @@
-
 import { FileDropzone } from "../../interior/FileDropzone";
 
 export default { title: "Interior/FileDropzone", component: FileDropzone, tags: ["autodocs"] };

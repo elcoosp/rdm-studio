@@ -25,12 +25,11 @@ import {
   DropdownMenuTrigger,
 } from "@rdm-studio/ui/primitives";
 import { Kbd } from "@rdm-studio/ui/primitives";
-import { Input } from "@rdm-studio/ui/primitives";
 import { StudioModal } from "@rdm-studio/ui/interior";
 import { useProjectStore } from "@/state/projectStore";
 import { useSelectedIds } from "@/hooks/useStudioQuery";
 import { useViewportStore } from "@/state/viewportStore";
-import { CAD_COMMANDS, parseUnitValue, snapCandidates, snapPolar } from "@/modeling/cadTools";
+import { CAD_COMMANDS, parseUnitValue, snapPolar } from "@/modeling/cadTools";
 import { compactModel } from "@/modeling/modelCleanup";
 import type { CadModel } from "@/modeling/cadTools";
 import { trackProductEvent } from "@/lib/productTelemetry";

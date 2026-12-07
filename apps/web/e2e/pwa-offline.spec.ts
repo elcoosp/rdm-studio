@@ -54,13 +54,13 @@ test("offline reload serves the precached app shell", async ({ page, context, br
   await page.goto("/loads");
   await page.evaluate(() => navigator.serviceWorker.ready);
 
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, { timeout: 15_000 });
   await context.setOffline(true);
   await page
     .reload({ waitUntil: "domcontentloaded" })
     .catch(() => page.reload({ waitUntil: "domcontentloaded" }).catch(() => undefined));
-  await expect(page.getByRole("heading", { name: "Charges" })).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(page.getByText("Charges et combinaisons EN 1990")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Ponctuelle (a/L)")).toBeVisible();
   await context.setOffline(false);
 });

@@ -37,7 +37,7 @@ function attachEgressGuard(page: Page) {
 
 /** The header node/beam counter ("N nœuds · M poutres"). */
 function modelCounter(page: Page) {
-  return page.locator("header span", { hasText: /nœuds · \d+ poutres/ }).first();
+  return page.getByTestId("dock-tab-nodes");
 }
 
 test("BET feedback download + Studio Replay restores the recorded model", async ({ page }) => {

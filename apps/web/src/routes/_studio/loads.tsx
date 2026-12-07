@@ -202,11 +202,11 @@ function LoadsPage() {
   // the exact form state on any device.
   const search = Route.useSearch();
   const updateSearch = useUpdateSearch();
-  const caseId = (search.case ?? "Permanent") as LoadCaseId;
+  const caseId: LoadCaseId = search.case || "Permanent";
   const setCaseId = (next: LoadCaseId) => {
     updateSearch((prev) => ({ ...prev, case: next }));
   };
-  const tab = (search.loadTab ?? "nodal") as LoadTab;
+  const tab = (search.loadTab || "nodal") as LoadTab;
   const setTab = (next: LoadTab) => {
     updateSearch((prev) => ({ ...prev, loadTab: next }));
   };
@@ -1437,7 +1437,7 @@ function EnvLoadGenerators({
     void feaClient
       .engineCall("generate_env_loads_json", kind, beamId, numeric, 3.0)
       .then((payload: unknown) => {
-        const loads = typeof payload === "string" ? (JSON.parse(payload) as LoadDataRow[]) : [];
+        const loads: LoadDataRow[] = typeof payload === "string" ? JSON.parse(payload) : [];
         loadProject({
           ...project,
           structure: { ...project.structure, loads: [...project.structure.loads, ...loads] },
@@ -1619,8 +1619,7 @@ function LoadCaseManager(): React.ReactElement {
   const [newCode, setNewCode] = useState("Q2");
   const [newCategory, setNewCategory] = useState("Variable");
 
-  const rows: LoadCaseRow[] =
-    loadCases && loadCases.length > 0 ? (loadCases as LoadCaseRow[]) : CANONICAL_CASES;
+  const rows: LoadCaseRow[] = loadCases && loadCases.length > 0 ? loadCases : CANONICAL_CASES;
 
   const commit = (next: LoadCaseRow[]) => {
     setLoadCases(next);

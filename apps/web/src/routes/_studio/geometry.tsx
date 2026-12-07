@@ -45,7 +45,7 @@ import { useProjectStore, type BeamData, type NodeData } from "@/state/projectSt
 import { FamilyPills, familyOfDesignation, type FamilyName } from "@/components/FamilyPills";
 import { familyColorOf } from "@/viewport3d/BeamMeshes";
 import { CadToolbar } from "@/components/CadToolbar";
-import { FeatureGate, ProBadge } from "@/entitlements";
+import { FeatureGate } from "@/entitlements";
 import { StageContent, useStageSlot } from "@/state/stageStore";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { quickStartProject } from "@/state/projectStore";
@@ -203,7 +203,7 @@ function GeometryPage() {
   const ipeSections = sections;
   // v2.0.1: FamilyPills filter the profile list directly (by designation
   // family) inside the left inspector, above the profile Combobox.
-  const family = (search.family ?? "all") as FamilyName;
+  const family: FamilyName = search.family || "all";
   const updateSearch = useUpdateSearch();
   const setFamily = (next: FamilyName) => {
     updateSearch((prev) => ({ ...prev, family: next === "all" ? undefined : next }));
@@ -295,7 +295,7 @@ function GeometryPage() {
   const validateSurface = () => {
     const points = surfaceDrawGhost?.points ?? [];
     if (points.length < 3) return;
-    const polygon = points.map(([x, y]) => [x, y, 0] as [number, number, number]);
+    const polygon: [number, number, number][] = points.map(([x, y]) => [x, y, 0]);
     addSurface({
       polygon,
       holes: [],
@@ -387,7 +387,7 @@ function GeometryPage() {
         json = await feaClient.importCad(bytes, file.name, name);
       }
       name = name === "" ? "Import" : name;
-      const imported = JSON.parse(json) as Parameters<typeof loadProject>[0];
+      const imported: Parameters<typeof loadProject>[0] = JSON.parse(json);
       loadProject(imported);
       // Optional convenience restraint: fix the leftmost node.
       if (encastreLeft && imported.structure.nodes.length > 0) {
@@ -1361,7 +1361,7 @@ function BeamPatchPanel({ beam }: { beam: BeamData }) {
           value={beam.behavior ?? "Standard"}
           onValueChange={(next) => {
             updateBeam(beam.id, {
-              behavior: next as BeamData["behavior"],
+              behavior: next as "Standard" | "TensionOnly" | "CompressionOnly",
             });
             void trackProductEvent("beam_behavior_set", { behavior: next });
           }}

@@ -7,6 +7,7 @@ import { feaClient, useLastReport, type BeamEnvelopeDto } from "@/wasmBridge/wor
 import { useProjectStore } from "@/state/projectStore";
 import type { BeamData, NodeData } from "@/state/projectStore";
 import { formatFr } from "@rdm-studio/ui";
+import { formatFixed } from "@/lib/units";
 
 const fr = (value: number, digits = 1): string => formatFr(value, digits).replace("-", "\u2212");
 
@@ -182,7 +183,7 @@ function ProjectedBadges({
       grid[cellIdx] = 1;
 
       span.style.display = "inline-block";
-      span.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      span.style.transform = `translate3d(${formatFixed(px, 1)}px, ${formatFixed(py, 1)}px, 0) translate(-50%, -50%)`;
     }
   });
 
@@ -246,14 +247,15 @@ export function ViewportLabels({
     if (pathname !== "/results" || reactionsOn === false) {
       return map;
     }
-    const sls = report?.combinations.find((c) => c.kind === "SLS");
-    for (const beam of sls?.beams ?? []) {
+    const sls = report ? report.combinations.find((c) => c.kind === "SLS") : undefined;
+    for (const beam of sls ? sls.beams : []) {
       map.set(beam.beam_id, beam.midspan_deflection * 1000);
     }
     return map;
   }, [report, pathname, reactionsOn]);
 
-  const comboView = (useSearch({ strict: false }) as { combo?: string }).combo ?? "SLS:0";
+  const searchObj: Record<string, unknown> = useSearch({ strict: false, structuralSharing: false });
+  const comboView = typeof searchObj.combo === "string" ? searchObj.combo : "SLS:0";
   const envKind = comboView.startsWith("ENV:") ? comboView.slice(4) : null;
   const [envelopes, setEnvelopes] = useState<BeamEnvelopeDto[] | null>(null);
   useEffect(() => {
@@ -265,7 +267,7 @@ export function ViewportLabels({
     void feaClient
       .engineCall("compute_envelopes_json", useProjectStore.getState().project)
       .then((result) => {
-        if (!cancelled) setEnvelopes(result as BeamEnvelopeDto[]);
+        if (!cancelled && Array.isArray(result)) setEnvelopes(result);
       })
       .catch(() => undefined);
     return () => {
@@ -276,10 +278,10 @@ export function ViewportLabels({
   const uMaxByBeam = useMemo(() => {
     const map = new Map<number, number>();
     if (envKind === null) return map;
-    for (const combo of report?.combinations ?? []) {
+    for (const combo of report ? report.combinations : []) {
       if (combo.kind !== envKind) continue;
       for (const beam of combo.beams) {
-        const current = map.get(beam.beam_id) ?? 0;
+        const current = map.get(beam.beam_id) || 0;
 
         map.set(beam.beam_id, Math.max(current, Math.abs(beam.midspan_deflection) * 1000));
       }
@@ -302,7 +304,7 @@ export function ViewportLabels({
           p1: [n1.x, n1.y, n1.z],
           p2: [n2.x, n2.y, n2.z],
           kind: "beam",
-          text: beamTagById.get(b.id) ?? `P${b.id}`,
+          text: beamTagById.get(b.id) || `P${b.id}`,
           compactText: `P${b.id}`,
           priority: isSelected ? 100 : 60,
           selected: isSelected,
@@ -346,8 +348,7 @@ export function ViewportLabels({
         const n1 = nodeMap.get(b.n1);
         const n2 = nodeMap.get(b.n2);
         if (n1 === undefined || n2 === undefined) continue;
-        const mMax =
-          Math.max(Math.abs(envelope.my.at(0) ?? 0), Math.abs(envelope.my.at(1) ?? 0)) / 1000;
+        const mMax = Math.max(Math.abs(envelope.my[0] || 0), Math.abs(envelope.my[1] || 0)) / 1000;
         out.push({
           key: `env${b.id}`,
           position: [(n1.x + n2.x) / 2, (n1.y + n2.y) / 2, (n1.z + n2.z) / 2 + 0.34],

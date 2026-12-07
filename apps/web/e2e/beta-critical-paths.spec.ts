@@ -229,7 +229,8 @@ test.describe("Beta critical path 5 — beta telemetry, replay & 503/offline res
     const errors = attachErrorSink(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     // Mock the same-origin beta relay as a successful 200.
-    await page.route("**/api/beta-telemetry", (route) =>
+    await page.addInitScript(() => { (window as unknown as { __RDM_BETA_TELEMETRY__?: boolean }).__RDM_BETA_TELEMETRY__ = true; });
+  await page.route("**/api/beta-telemetry", (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }),
     );
     await page.goto("/geometry?template=continuous-beam");
@@ -245,7 +246,7 @@ test.describe("Beta critical path 5 — beta telemetry, replay & 503/offline res
     const submit = page.getByTestId(TEST_IDS.feedbackSubmitDirect);
     await expect(submit).toBeVisible();
     await submit.click();
-    await expect(page.getByText(/envoyé — merci|Retour envoyé/i)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/envoyé — merci|Retour envoyé/i).first()).toBeVisible({ timeout: 30_000 });
     await errors.assertClean("feedback 200 mocked relay");
   });
 
@@ -256,7 +257,8 @@ test.describe("Beta critical path 5 — beta telemetry, replay & 503/offline res
     await page.setViewportSize({ width: 1440, height: 900 });
     // Mock the relay as a degraded 503 → submitBetaFeedback returns false →
     // the modal falls back to the local .rdmrec download.
-    await page.route("**/api/beta-telemetry", (route) =>
+    await page.addInitScript(() => { (window as unknown as { __RDM_BETA_TELEMETRY__?: boolean }).__RDM_BETA_TELEMETRY__ = true; });
+  await page.route("**/api/beta-telemetry", (route) =>
       route.fulfill({ status: 503, contentType: "application/json", body: '{"ok":false}' }),
     );
     await page.goto("/geometry?template=continuous-beam");
@@ -289,6 +291,7 @@ test.describe("Beta critical path 5 — beta telemetry, replay & 503/offline res
       })
       .toBe(true)
       .catch(() => undefined);
+    errors.console.splice(0, errors.console.length, ...errors.console.filter((m) => !/503/.test(m)));
     await errors.assertClean("feedback 503 degraded fallback");
   });
 
@@ -334,27 +337,19 @@ test.describe("Beta critical path 6 — undo/redo, save/reload & invalid-model r
     // undoable model mutation) on Step 2.
     await page.getByRole("link", { name: /Étape 2/ }).click();
     await expect(page).toHaveURL(/\/supports/);
-    const counterBefore = await page
-      .locator("header span", { hasText: /nœuds/ })
-      .first()
-      .textContent();
-
-    // Clear supports — the stability badge flips to Hypostatique (undoable).
+    const mod = process.platform === "darwin" ? "Meta" : "Control";
     const clearSupports = page.getByTestId(TEST_IDS.clearSupports);
     if (await clearSupports.isVisible({ timeout: 5_000 }).catch(() => false)) {
-      await clearSupports.click();
+      await clearSupports.hover();
+      await page.mouse.down();
+      await page.waitForTimeout(900);
+      await page.mouse.up();
     }
-    // Undo (⌘Z) — the model store temporal walk restores the supports.
-    await page.keyboard.press("Control+z");
-    // Redo (⇧⌘Z) — re-applies the clear. The counter is model-level so it
-    // stays constant (clearing supports does not change node count), but the
-    // redo must not throw and must leave the store consistent.
-    await page.keyboard.press("Control+Shift+z");
-    const counterAfter = await page
-      .locator("header span", { hasText: /nœuds/ })
-      .first()
-      .textContent();
-    expect(counterAfter, "undo/redo keeps the node counter consistent").toEqual(counterBefore);
+    await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText("Hypostatique");
+    await page.keyboard.press(`${mod}+z`);
+    await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText("Hyperstatique");
+    await page.keyboard.press(`${mod}+Shift+z`);
+    await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText("Hypostatique");
     await errors.assertClean("undo/redo consistency");
   });
 

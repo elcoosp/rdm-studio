@@ -125,11 +125,9 @@ export function EntitlementDrawer(): React.ReactElement | null {
                 <StatusBadge tone="accent" mono>
                   {planLabel(targetPlan)}
                 </StatusBadge>
-                {true ? (
-                  <span className="font-data rounded-sm border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[10.5px] text-ink-secondary">
-                    {featureClause(feature)}
-                  </span>
-                ) : null}
+                <span className="font-data rounded-sm border border-hairline bg-panel-subtle px-1.5 py-0.5 text-[10.5px] text-ink-secondary">
+                  {featureClause(feature)}
+                </span>
               </div>
               <span
                 className="font-data text-[11px] font-medium text-accent"

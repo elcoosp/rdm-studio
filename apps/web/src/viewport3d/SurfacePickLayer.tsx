@@ -20,9 +20,7 @@ export function SurfacePickLayer({
   const WORLD_SCALE = 8;
 
   const pickHandler = (clientX: number, clientY: number): void => {
-    const viewport = document.querySelector(
-      '[data-testid="viewport-canvas"]',
-    ) as HTMLElement | null;
+    const viewport = document.querySelector('[data-testid="viewport-canvas"]');
     if (!viewport) {
       // Fallback: use document body dimensions
       const rect = document.body.getBoundingClientRect();
@@ -62,9 +60,7 @@ export function SurfacePickLayer({
   useEffect(() => {
     if (toolMode !== "surface") return;
     const handler = (event: MouseEvent) => {
-      const viewport = document.querySelector(
-        '[data-testid="viewport-canvas"]',
-      ) as HTMLElement | null;
+      const viewport = document.querySelector('[data-testid="viewport-canvas"]');
       if (!viewport) return;
       const rect = viewport.getBoundingClientRect();
       const nx = (event.clientX - rect.left) / rect.width;

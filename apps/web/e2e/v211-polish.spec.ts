@@ -12,11 +12,11 @@ import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /** Named steps rendered in the desktop header (md+). */
 const NAMED_STEPS = [
-  "1. Géométrie",
-  "2. Liaisons",
-  "3. Charges",
-  "4. Résultats",
-  "5. Rapport",
+  "Géométrie",
+  "Liaisons",
+  "Charges",
+  "Résultats",
+  "Rapport",
 ] as const;
 
 async function openPalette(page: Page): Promise<void> {
@@ -206,7 +206,7 @@ test("switching FR → EN translates header Settings, Step 4 advanced tab and St
 
   await page.goto("/results");
   await expect(page.getByTestId(TEST_IDS.ec3Rail)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("radio", { name: "Advanced analyses" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Analyses" })).toBeVisible();
 
   await page.goto("/report");
   await page.waitForURL(/\/report/);

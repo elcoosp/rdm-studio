@@ -83,9 +83,9 @@ test("M13.3 2D FEM studio: Kirsch perforated plate fringe + Kt telemetry", async
   await expect(telemetry).toContainText("Kt", { timeout: 20_000 });
   await expect(telemetry).toContainText("CST");
   // Wireframe toggle flips triangle strokes.
-  await expect(viewport.locator("polygon").first()).toHaveAttribute("stroke", /rgba/);
+  await expect(viewport.locator("svg > g").first()).toHaveAttribute("stroke", /rgba/);
   await page.getByTestId(TEST_IDS.fem2dWireframe).click();
-  await expect(viewport.locator("polygon").first()).toHaveAttribute("stroke", "none");
+  await expect(viewport.locator("svg > g").first()).toHaveAttribute("stroke", "none");
   // Legend colorbar renders the 5 thermal tiers.
   await expect(page.getByTestId(TEST_IDS.fem2dLegendTiers).locator("span")).toHaveCount(5);
 });
@@ -98,14 +98,14 @@ test("M13.3 2D FEM studio: simply-supported slab bending preset (w, m_x)", async
   await page.getByTestId(TEST_IDS.fem2dPreset).click();
   await page.getByRole("option", { name: /Dalle rectangulaire appuyée/ }).click();
   // The theory switches to plate bending and the w fringe becomes available.
-  await expect(studio).toContainText("Flexion de plaque");
+  await expect(studio).toContainText("Plaque DKT");
   const viewport = page.getByTestId(TEST_IDS.fem2dViewport);
   const triangles = viewport.locator("polygon");
   await expect(triangles.first()).toBeAttached({ timeout: 30_000 });
   // Field selector exposes the plate fields; pick m_x and re-render.
   await page.getByTestId(TEST_IDS.fem2dField).click();
   await page.getByRole("option", { name: "Moment m_x", exact: true }).click();
-  await expect(viewport.locator("polygon").first()).toBeAttached({ timeout: 20_000 });
+  await expect(viewport.locator("svg > g").first()).toBeAttached({ timeout: 20_000 });
   // Telemetry: peak moment in N·m/m + DKT tag.
   const telemetry = page.getByTestId(TEST_IDS.fem2dTelemetry);
   await expect(telemetry).toContainText("m_max", { timeout: 20_000 });

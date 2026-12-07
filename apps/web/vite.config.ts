@@ -67,6 +67,7 @@ export default defineConfig({
       },
       workbox: {
         clientsClaim: true,
+        navigateFallback: "/index.html",
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024, // Obligatoire pour occt-import-js & takumi .wasm
         globPatterns: ["**/*.{js,css,html,wasm,svg,png,woff2,ttf}"],

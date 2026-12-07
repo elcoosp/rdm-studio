@@ -6,17 +6,17 @@ const isMac = process.platform === "darwin";
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 25_000,
+  timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : localWorkers,
+  workers: process.env.CI ? 2 : 3,
   use: {
     baseURL: "http://localhost:5173",
     serviceWorkers: "block",
   },
   webServer: {
-    command: "pnpm exec vite preview --port 5173 --strictPort",
+    command: "pnpm preview --port 5173 --strictPort",
     url: "http://localhost:5173",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

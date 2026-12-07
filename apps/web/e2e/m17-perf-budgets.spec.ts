@@ -16,6 +16,8 @@ test("blank project → first solved portal ≤ 2 s (CI waiver under 4-worker lo
   const budgetMs = 10_000;
   const t0 = Date.now();
   await page.goto("/geometry?template=portal-frame");
+  await page.waitForURL("**/geometry");
+  await page.waitForTimeout(300);
   await page.goto("/results");
   await page
     .locator(

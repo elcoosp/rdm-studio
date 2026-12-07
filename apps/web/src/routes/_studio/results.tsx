@@ -222,7 +222,7 @@ function ResultsPage() {
   // useState mirror anywhere.
   const search = Route.useSearch();
   const updateSearch = useUpdateSearch();
-  const { beamId: selectedBeamId, selectBeam } = useSelectedIds();
+  const { beamId: selectedBeamId } = useSelectedIds();
   const { cutting, setCutting } = useViewportParams();
   // M15 Part 2: surface result + Coques lens.
   const [surfaceResult, setSurfaceResult] = useState<{
@@ -273,7 +273,7 @@ function ResultsPage() {
 
   // M15 Part 2: auto-solve surfaces when surfaces exist.
   useEffect(() => {
-    const surfaces = project.structure.surfaces ?? [];
+    const surfaces = project.structure.surfaces || [];
     if (surfaces.length === 0) {
       setSurfaceResult(null);
       return;
@@ -305,13 +305,13 @@ function ResultsPage() {
     };
   }, [project.structure.surfaces]);
 
-  const combinations = report?.combinations ?? [];
+  const combinations = report ? report.combinations : [];
   const defaultComboKey = useMemo(() => {
     const slsIdx = combinations.findIndex((c) => c.kind === "SLS");
     if (slsIdx >= 0) return `SLS:${slsIdx}`;
     return combinations.length > 0 ? `${combinations[0]!.kind}:0` : "SLS:0";
   }, [combinations]);
-  const viewKey = search.combo ?? defaultComboKey;
+  const viewKey = search.combo || defaultComboKey;
   const setViewKey = (next: string) => {
     updateSearch((prev) => ({ ...prev, combo: next === defaultComboKey ? undefined : next }));
   };
@@ -330,8 +330,8 @@ function ResultsPage() {
     void feaClient
       .engineCall("compute_envelopes_json", project)
       .then((result) => {
-        if (!cancelled) {
-          setEnvelopes(result as BeamEnvelopeDto[]);
+        if (!cancelled && Array.isArray(result)) {
+          setEnvelopes(result);
         }
       })
       .catch(() => undefined);
@@ -340,13 +340,13 @@ function ResultsPage() {
     };
   }, [isEnvelopeView, project, report]);
 
-  const slsDenominator = search.sls ?? 250;
+  const slsDenominator = search.sls || 250;
   const setSlsDenominator = (next: 200 | 250 | 300) => {
     updateSearch((prev) => ({ ...prev, sls: next === 250 ? undefined : next }));
   };
   const [modal, setModal] = useState<ModalReport | null>(null);
   const [sectionDims, setSectionDims] = useState<Map<string, SectionDims>>(new Map());
-  const scaleMode = search.scale ?? "ec3";
+  const scaleMode = search.scale || "ec3";
   const setScaleMode = (next: "ec3" | "svm" | "auto") => {
     updateSearch((prev) => ({ ...prev, scale: next === "ec3" ? undefined : next }));
   };
@@ -366,8 +366,8 @@ function ResultsPage() {
   const syncRailExpandedFromDom = useCallback(() => {
     const pane = railBodyRef.current?.closest<HTMLElement>("[data-sashay-pane]");
     const frame = railBodyRef.current?.closest<HTMLElement>("[data-sashay-frame]");
-    const frameW = frame?.getBoundingClientRect().width ?? 0;
-    const railW = pane?.getBoundingClientRect().width ?? 0;
+    const frameW = frame ? frame.getBoundingClientRect().width : 0;
+    const railW = pane ? pane.getBoundingClientRect().width : 0;
     if (frameW > 0 && railW > 0) {
       setRailExpanded(railW / frameW >= 0.4);
     }
@@ -375,7 +375,7 @@ function ResultsPage() {
   const snapRail = useCallback(
     (wide: boolean) => {
       setRailExpanded(wide);
-      void sashRef.current?.fit([wide ? 1 / 2 : 2 / 3]);
+      if (sashRef.current) void sashRef.current.fit([wide ? 1 / 2 : 2 / 3]);
       window.setTimeout(syncRailExpandedFromDom, 240);
     },
     [syncRailExpandedFromDom],
@@ -396,8 +396,10 @@ function ResultsPage() {
   );
   // The docked inspector drives `?cutBeam=` + `?cut=` (0..1) directly —
   // the persistent stage renders the plane from the URL, no store hop.
-  const cutBeamId = cutting?.beamId ?? project.structure.beams[0]?.id ?? 0;
-  const station = cutting?.ratio ?? 0.5;
+  const firstBeam = project.structure.beams[0];
+  const cutBeamId =
+    cutting && cutting.beamId !== undefined ? cutting.beamId : firstBeam ? firstBeam.id : 0;
+  const station = cutting && cutting.ratio !== undefined ? cutting.ratio : 0.5;
   const setCutBeamId = (id: number) => setCutting({ beamId: id, ratio: station });
   const setStation = (ratio: number) => {
     setCutting({ beamId: cutBeamId, ratio });
@@ -448,7 +450,7 @@ function ResultsPage() {
   const [drift, setDrift] = useState<StoreyDriftResult | null>(null);
   const [driftLimit, setDriftLimit] = useState<300 | 500>(300);
   useEffect(() => {
-    if ((project.structure.levels?.length ?? 0) < 2) {
+    if (!project.structure.levels || project.structure.levels.length < 2) {
       setDrift(null);
       return;
     }
@@ -554,7 +556,7 @@ function ResultsPage() {
   const uls = combinations.find((c) => c.kind === "ULS");
   const sls = combinations.find((c) => c.kind === "SLS");
   const maxUls = uls !== undefined ? uls.beams.reduce((m, b) => Math.max(m, b.utilization), 0) : 0;
-  const overloaded = (uls?.beams ?? []).filter((b) => b.utilization > 1);
+  const overloaded = (uls ? uls.beams : []).filter((b) => b.utilization > 1);
   const maxSlsDeflMm =
     sls !== undefined ? sls.beams.reduce((m, b) => Math.max(m, b.midspan_deflection * 1000), 0) : 0;
   // v1.6.0: longest member drives the SLS allowance (L/200 | L/250 | L/300).
@@ -608,13 +610,13 @@ function ResultsPage() {
   // superpose every elementary case (v1.6.0: no more hardcoded 1.35/1.50).
   const selectedCombo = useMemo(() => {
     const [kindPart, indexPart] = viewKey.split(":");
-    const index = Number(indexPart ?? 0);
+    const index = Number(indexPart || 0);
     const byGlobal = combinations[index];
     if (byGlobal !== undefined && byGlobal.kind === kindPart) {
       return byGlobal;
     }
     const matches = combinations.filter((c) => c.kind === kindPart);
-    return matches[index] ?? sls ?? combinations[0];
+    return matches[index] || sls || combinations[0];
   }, [viewKey, combinations, sls]);
   const isModeView = viewKey.startsWith("MODE");
 
@@ -670,7 +672,7 @@ function ResultsPage() {
       return null;
     }
     if (isModeView && modal !== null) {
-      const mode = modal.modes[eigenIndex] ?? modal.modes[0];
+      const mode = modal.modes[eigenIndex] || modal.modes[0];
       if (mode !== undefined) {
         const ndof = project.structure.nodes.length * 6;
         const displacements = Array.from<number>({ length: ndof }).fill(0);
@@ -743,7 +745,7 @@ function ResultsPage() {
                 {/* Deterministic label (Base UI SelectValue falls back to
                     the raw value when the popup is unopened). */}
                 <span className="min-w-0 truncate font-data">
-                  {comboItems.find((item) => item.value === viewKey)?.label ?? viewKey}
+                  {(comboItems.find((item) => item.value === viewKey) || { label: viewKey }).label}
                 </span>
               </span>
             </SelectTrigger>
@@ -892,7 +894,7 @@ function ResultsPage() {
                 <Trans>Masse totale</Trans>
               </span>
             }
-            value={massKg ?? 0}
+            value={massKg || 0}
             suffix="kg"
             decimals={0}
             testId="kpi-mass"
@@ -933,7 +935,7 @@ function ResultsPage() {
                 <Trans>1er mode propre</Trans>
               </span>
             }
-            value={modal?.modes[0]?.frequency_hz ?? 0}
+            value={modal && modal.modes[0] ? modal.modes[0].frequency_hz : 0}
             suffix="Hz"
             testId="kpi-modal"
           />

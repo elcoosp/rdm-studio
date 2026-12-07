@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { useViewportParams } from "@/hooks/useStudioQuery";
 import type { BeamData, NodeData } from "@/state/projectStore";
 import { formatFr } from "@rdm-studio/ui";
+import { formatFixed } from "@/lib/units";
 
 /**
  * Metric dimension lines (v1.6.0, requirement 3): RDM-style cotation
@@ -126,8 +127,8 @@ function ProjectedDimensionLabels({ lines }: { lines: DimEntry[] }) {
         continue;
       }
       span.style.display = "inline-block";
-      const x = (vec.x * halfW + halfW).toFixed(2);
-      const y = (-vec.y * halfH + halfH).toFixed(2);
+      const x = formatFixed(vec.x * halfW + halfW, 2);
+      const y = formatFixed(-vec.y * halfH + halfH, 2);
       span.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
     }
   });

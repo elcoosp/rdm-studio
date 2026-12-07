@@ -49,7 +49,6 @@ import { SurfaceDrawGhost } from "./SurfaceDrawGhost";
 import { SurfacePickLayer } from "./SurfacePickLayer";
 import { SurfaceMeshes } from "./SurfaceMeshes";
 import { SurfaceContourLegend } from "./SurfaceContourLegend";
-import { snapCandidates } from "@/modeling/cadTools";
 import { autoSplitOnDraw as autoSplitDrawnBeam } from "@/modeling/modelCleanup";
 import type { SectionDims } from "@/wasmBridge/workerClient";
 import { feaClient, type SurfaceResult } from "@/wasmBridge/workerClient";
@@ -307,7 +306,8 @@ function ModelTools({ nodes }: { nodes: { id: number; x: number; y: number; z: n
 
       const plane = new THREE.Plane();
       if (view === "face-xz" || (view === "iso" && isPlanarXZ)) {
-        const y0 = armed ? armed.y : (currentNodes[0]?.y ?? 0);
+        const firstNode = currentNodes[0];
+        const y0 = armed ? armed.y : firstNode ? firstNode.y : 0;
         plane.setFromNormalAndCoplanarPoint(
           new THREE.Vector3(0, 1, 0),
           new THREE.Vector3(0, y0, 0),
@@ -684,9 +684,9 @@ export function PersistentStage(): ReactElement {
   // function identity — unrelated route re-render ticks (pick latency,
   // hover, URL params) no longer rebuild + dispose the BVH geometry.
   const options = optionsGetter?.() ?? {};
-  const colorRatios = options.colorRatios ?? null;
-  const displacements = options.displacements ?? null;
-  const deformScale = options.deformScale ?? null;
+  const colorRatios = options.colorRatios || null;
+  const displacements = options.displacements || null;
+  const deformScale = options.deformScale || null;
   const profiles = useMemo(
     () => (sectionDims.size > 0 ? beamProfileLookup(beams, sectionDims) : undefined),
     [beams, sectionDims],
@@ -737,15 +737,15 @@ export function PersistentStage(): ReactElement {
     };
   }, [sharedGeometry]);
 
-  const selectedBeam = beams.find((b) => b.id === selectedBeamId) ?? null;
-  const selectedNode = nodes.find((n) => n.id === selectedNodeId) ?? null;
+  const selectedBeam = beams.find((b) => b.id === selectedBeamId) || null;
+  const selectedNode = nodes.find((n) => n.id === selectedNodeId) || null;
   const selectedNodeSupport =
     selectedNode !== null
       ? (supports.find((sup) => sup.node_id === selectedNode.id) ?? null)
       : null;
-  const ctxBeamId = ctxPick?.beamId ?? null;
-  const ctxBeam = beams.find((b) => b.id === ctxBeamId) ?? null;
-  const ctxNodeId = ctxPick?.nodeId ?? null;
+  const ctxBeamId = ctxPick ? ctxPick.beamId : null;
+  const ctxBeam = beams.find((b) => b.id === ctxBeamId) || null;
+  const ctxNodeId = ctxPick ? ctxPick.nodeId : null;
 
   return (
     <>
@@ -835,8 +835,10 @@ export function PersistentStage(): ReactElement {
                 deformScale={deformScale ?? undefined}
                 inactiveBeamIds={inactiveBeamIds}
                 wireframe={options.wireframe === true}
-                selectedBeamId={options.selectedBeamId ?? null}
-                hoveredBeamId={options.hoveredBeamId ?? null}
+                selectedBeamId={
+                  options.selectedBeamId !== undefined ? options.selectedBeamId : null
+                }
+                hoveredBeamId={options.hoveredBeamId !== undefined ? options.hoveredBeamId : null}
                 onPick={(id) => selectBeam(id)}
                 deleteMode={deleteBeamMode}
                 onDelete={(id) => {
@@ -874,7 +876,9 @@ export function PersistentStage(): ReactElement {
                   positions={nodePositions(nodes)}
                   nodeIds={nodes.map((n) => n.id)}
                   // M9.4: the metrology table hover highlights the node in 3D.
-                  highlightNodeId={options.hoveredNodeId ?? null}
+                  highlightNodeId={
+                    options.hoveredNodeId !== undefined ? options.hoveredNodeId : null
+                  }
                   onPickNode={(id) => {
                     if (useViewportStore.getState().toolMode === "select") selectNode(id);
                   }}

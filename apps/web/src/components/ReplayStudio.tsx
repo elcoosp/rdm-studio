@@ -134,7 +134,7 @@ export function ReplayStudio({
   useEffect(() => {
     if (!floating) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
+      const tag = (e.target instanceof HTMLElement ? e.target : null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.code === "Space") {
         e.preventDefault();

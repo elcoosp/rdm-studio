@@ -46,7 +46,7 @@ export function SurfaceContourLegend({
   return (
     <div
       data-testid="contour-legend"
-      className="fixed bottom-24 left-3 z-30 flex w-64 flex-col gap-1.5 rounded-panel border border-hairline bg-panel/95 p-2 backdrop-blur shadow-lg"
+      className="fixed bottom-64 left-3 z-40 flex w-64 flex-col gap-1.5 rounded-panel border border-hairline bg-panel/95 p-2 backdrop-blur shadow-lg"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] font-semibold text-ink-secondary uppercase tracking-tighter">

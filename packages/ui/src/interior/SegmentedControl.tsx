@@ -185,7 +185,7 @@ export function SegmentedControl({
           </motion.div>
         </motion.div>
         <div
-          className="absolute inset-0 grid"
+          className="absolute inset-0 z-10 grid"
           style={{ gridTemplateColumns: template }}
           onPointerLeave={() => setHovered(-1)}
         >

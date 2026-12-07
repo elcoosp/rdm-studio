@@ -10,7 +10,7 @@ const SHOTS = "docs/reviews/m17-mobile";
 test("mobile screenshot set of the M14–M16 panels", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("domcontentloaded");
   await page.screenshot({ path: `${SHOTS}/01-studio.png`, fullPage: false });
   const rail = page.locator(`[data-testid="${TEST_IDS.railTabAdvanced}"]`).first();
   if (await rail.count()) {
@@ -41,9 +41,11 @@ test("mobile screenshot set of the M14–M16 panels", async ({ page }) => {
 
 test("no horizontal scroll at 390px on every studio route", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ["/", "/modeling", "/supports", "/loads"]) {
+  for (const route of ["/geometry", "/modeling", "/supports", "/loads"]) {
     await page.goto(route);
-    await page.waitForLoadState("networkidle");
+    if (route === "/") await page.waitForURL("**/geometry");
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(200);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

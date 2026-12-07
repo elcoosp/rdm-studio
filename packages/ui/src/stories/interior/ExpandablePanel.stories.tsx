@@ -1,7 +1,10 @@
-
 import { ExpandablePanel } from "../../interior/ExpandablePanel";
 
-export default { title: "Interior/ExpandablePanel", component: ExpandablePanel, tags: ["autodocs"] };
+export default {
+  title: "Interior/ExpandablePanel",
+  component: ExpandablePanel,
+  tags: ["autodocs"],
+};
 
 export const Moments = {
   args: {

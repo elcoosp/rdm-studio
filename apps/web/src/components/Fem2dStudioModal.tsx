@@ -679,7 +679,10 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
           {/* Metrology 4-KPI readout strip. */}
-          <div className="border-t border-hairline bg-panel px-4 py-2.5" data-testid="fem2d-telemetry">
+          <div
+            className="border-t border-hairline bg-panel px-4 py-2.5"
+            data-testid="fem2d-telemetry"
+          >
             {result !== null ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-hairline">
                 <div className="flex flex-col gap-0.5 sm:pr-3">

@@ -1,5 +1,10 @@
-
-import { formatFr, formatFrNumber, formatNumber, formatNumberWithUnit, formatTsv } from "../../lib/format";
+import {
+  formatFr,
+  formatFrNumber,
+  formatNumber,
+  formatNumberWithUnit,
+  formatTsv,
+} from "../../lib/format";
 
 export default { title: "Lib/Format", tags: ["autodocs"], parameters: { layout: "padded" } };
 
@@ -10,8 +15,13 @@ export const EngineeringValues = {
       <li>formatFrNumber(0.85) : {formatFrNumber(0.85)}</li>
       <li>formatNumber(124860) : {formatNumber(124860)}</li>
       <li>formatNumberWithUnit(48.12, "kN·m") : {formatNumberWithUnit(48.12, "kN·m")}</li>
-      <li className="whitespace-pre-wrap">formatTsv :
-{formatTsv([["Nœud", "N (kN)"], ["N1", "124,8"]])}</li>
+      <li className="whitespace-pre-wrap">
+        formatTsv :
+        {formatTsv([
+          ["Nœud", "N (kN)"],
+          ["N1", "124,8"],
+        ])}
+      </li>
     </ul>
   ),
 };

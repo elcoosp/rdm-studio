@@ -260,8 +260,8 @@ function PivotToCursor({ controlsRef }: { controlsRef: RefObject<CameraControlsI
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const onPointerDown = (event: PointerEvent): void => {
-      // Only retarget on left-click orbit without pan modifiers (never on right-click pan).
-      if (event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey) {
+      // Only retarget in select mode on left-click orbit without pan modifiers.
+      if (useViewportStore.getState().toolMode !== "select" || event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey) {
         return;
       }
       const controls = controlsRef.current;

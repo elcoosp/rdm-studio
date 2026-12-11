@@ -1530,7 +1530,7 @@ msgstr "Modal f₁..f₆"
 #. js-lingui-explicit-id
 #: src/islands/hero-3d.tsx
 msgid "site.hero.model.label"
-msgstr ""
+msgstr "Modelo"
 
 #. js-lingui-explicit-id
 #: src/lib/guideContent.ts

@@ -2355,6 +2355,10 @@ msgstr "Plane stress"
 msgid "Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM"
 msgstr "Plane stress · Plane strain · DKT bending — constrained Delaunay mesh, local WASM solve"
 
+#: src/components/Fem2dStudioModal.tsx
+msgid "Contrainte σ"
+msgstr ""
+
 #: src/i18n/directorCatalog.ts
 msgid "Contraintes de Von Mises et moments de Wood-Armer"
 msgstr "Von Mises stress & Wood-Armer reinforcement moments"
@@ -2633,6 +2637,10 @@ msgstr "Plane strain"
 #: src/export/pdfBetChapters.ts
 msgid "Déformation verticale maximale δ ≤ L/250"
 msgstr "Maximum vertical deflection δ ≤ L/250"
+
+#: src/components/Fem2dStudioModal.tsx
+msgid "Déformation ε"
+msgstr ""
 
 #: src/components/OnboardingTour.tsx
 msgid "Déformée amplifiée, diagnostic de flambement/déversement, coupe 2D σvM, curseur x ∈ [0, L] à crans aimantés et diagrammes synchronisés."
@@ -5915,6 +5923,10 @@ msgstr "Footing plan"
 #: src/releases/userChangelog.ts
 msgid "Plans de ferraillage & export rapport"
 msgstr "Rebar Drawings & Report Export"
+
+#: src/components/Fem2dStudioModal.tsx
+msgid "Plaque DKT"
+msgstr ""
 
 #: src/components/CommandPalette.tsx
 #: src/components/Fem2dStudioModal.tsx

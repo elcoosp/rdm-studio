@@ -2359,6 +2359,10 @@ msgstr "Contrainte plane"
 msgid "Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM"
 msgstr "Contrainte plane · Déformation plane · Flexion DKT — maillage Delaunay contraint, calcul local WASM"
 
+#: src/components/Fem2dStudioModal.tsx
+msgid "Contrainte σ"
+msgstr ""
+
 #: src/i18n/directorCatalog.ts
 msgid "Contraintes de Von Mises et moments de Wood-Armer"
 msgstr ""
@@ -2640,6 +2644,10 @@ msgstr "Déformation plane"
 
 #: src/export/pdfBetChapters.ts
 msgid "Déformation verticale maximale δ ≤ L/250"
+msgstr ""
+
+#: src/components/Fem2dStudioModal.tsx
+msgid "Déformation ε"
 msgstr ""
 
 #: src/components/OnboardingTour.tsx
@@ -5930,6 +5938,10 @@ msgstr "Footing plan"
 
 #: src/releases/userChangelog.ts
 msgid "Plans de ferraillage & export rapport"
+msgstr ""
+
+#: src/components/Fem2dStudioModal.tsx
+msgid "Plaque DKT"
 msgstr ""
 
 #: src/components/CommandPalette.tsx

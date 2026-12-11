@@ -720,7 +720,9 @@ export function Fem2dStudioModal({ onClose }: { onClose: () => void }) {
                       ? formatNumber(result.telemetry.kt, 3)
                       : result.theory === "plane_strain"
                         ? t`Déformation plane`
-                        : t`Contrainte plane`}
+                        : result.theory === "plate_bending"
+                          ? t`Plaque DKT`
+                          : t`Contrainte plane`}
                   </span>
                 </div>
                 <div className="flex flex-col gap-0.5 sm:pl-3">

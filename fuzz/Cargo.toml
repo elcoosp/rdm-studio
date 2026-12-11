@@ -14,6 +14,7 @@ rdm-cad = { path = "../crates/rdm-cad" }
 rdm-dyn = { path = "../crates/rdm-dyn" }
 rdm-solver = { path = "../crates/rdm-solver" }
 rdm-vault = { path = "../crates/rdm-vault" }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 
 [[bin]]
 name = "rdm_project"

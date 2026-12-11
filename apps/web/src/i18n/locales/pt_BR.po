@@ -2361,7 +2361,7 @@ msgstr "Contrainte plane · Déformation plane · Flexion DKT — maillage Delau
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Contrainte σ"
-msgstr ""
+msgstr "Tensão σ"
 
 #: src/i18n/directorCatalog.ts
 msgid "Contraintes de Von Mises et moments de Wood-Armer"
@@ -2648,7 +2648,7 @@ msgstr ""
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Déformation ε"
-msgstr ""
+msgstr "Deformação ε"
 
 #: src/components/OnboardingTour.tsx
 msgid "Déformée amplifiée, diagnostic de flambement/déversement, coupe 2D σvM, curseur x ∈ [0, L] à crans aimantés et diagrammes synchronisés."
@@ -5942,7 +5942,7 @@ msgstr ""
 
 #: src/components/Fem2dStudioModal.tsx
 msgid "Plaque DKT"
-msgstr ""
+msgstr "Placa DKT"
 
 #: src/components/CommandPalette.tsx
 #: src/components/Fem2dStudioModal.tsx

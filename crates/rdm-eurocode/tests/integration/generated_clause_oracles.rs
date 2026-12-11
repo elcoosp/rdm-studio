@@ -350,8 +350,9 @@ fn oracle_en1993_1_1_6_61() {
         "n61={}",
         nodes[0].value
     );
-    // Eq. (6.62): NEd/Nb,Rd,z + kz_y MyEd/Mb,Rd + kzz MzEd/Mc,Rd,z.
-    let n62_cf = 100_000.0 / 400_000.0 + kzy * 20_000.0 / 60_000.0 + kzz * 5_000.0 / 15_000.0;
+    // Eq. (6.62): NEd/Nb,Rd,z + kz_y MyEd/Mb,Rd + kzz MzEd/Mc,Rd,z with Mb,Rd = chi_lt * Mc,Rd,y.
+    let n62_cf =
+        100_000.0 / 400_000.0 + kzy * 20_000.0 / (0.8 * 60_000.0) + kzz * 5_000.0 / 15_000.0;
     assert!(
         (nodes[1].value - n62_cf).abs() < 1e-12,
         "n62={}",

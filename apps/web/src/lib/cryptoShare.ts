@@ -269,9 +269,10 @@ export async function packRdmShare(model: string, passphrase?: string): Promise<
   const protectedByPassphrase = typeof passphrase === "string" && passphrase.length > 0;
   const ivBytes = randomBytes(IV_BYTES);
   const salt: Bytes = protectedByPassphrase ? randomBytes(SALT_BYTES) : new Uint8Array(0);
-  const keyBytes = protectedByPassphrase
-    ? await deriveFileKey(passphrase as string, salt)
-    : randomBytes(KEY_BYTES);
+  const keyBytes =
+    typeof passphrase === "string" && passphrase.length > 0
+      ? await deriveFileKey(passphrase, salt)
+      : randomBytes(KEY_BYTES);
   const compressed = await deflateRaw(textEncoder.encode(model));
   const flags =
     (protectedByPassphrase ? FLAG_PASSPHRASE : 0) | (compressed === null ? 0 : FLAG_COMPRESSED);

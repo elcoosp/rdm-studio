@@ -336,7 +336,7 @@ function buildReleaseBannerTree(
                           gap: 10,
                         },
                         children: [
-                          text(BRAND.name ?? "RDM Studio", {
+                          text(BRAND.name, {
                             fontFamily: "Inter",
                             fontWeight: 700,
                             fontSize: 54,

@@ -66,7 +66,7 @@ import { trackProductEvent } from "@/lib/productTelemetry";
 // M20 — "Why?" trace explorer + BET-grade note de calcul studio.
 import { WhyDrawerHost, openWhyDrawer } from "@/components/trace/WhyDrawer";
 import { BetNoteStudio } from "@/components/note/BetNoteStudio";
-import { BRAND } from "@rdm-studio/ui/brand";
+import { BRAND, BRAND_URLS } from "@rdm-studio/ui/brand";
 import { useEntitlement, ProBadge } from "@/entitlements";
 
 const brandName = BRAND.name;
@@ -179,7 +179,9 @@ function ReportPage() {
   useEffect(() => {
     let cancelled = false;
     const fallbackUrl =
-      typeof window !== "undefined" ? `${window.location.origin}/report` : "https://rdm-studio.app";
+      typeof window !== "undefined"
+        ? `${window.location.origin}/report`
+        : `${BRAND_URLS.app}/report`;
     const payload = shareUrl.length <= 2200 ? shareUrl : fallbackUrl;
     void QRCode.toDataURL(payload, { margin: 1, width: 176 })
       .then((url) => {

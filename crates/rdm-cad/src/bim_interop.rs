@@ -134,6 +134,12 @@ fn parse_step_entity(line: &str) -> Option<(u64, Vec<String>)> {
     let body = &rest[eq + 1..];
     let open = body.find('(')?;
     let end = body.rfind(')')?;
+    // Fuzz-found (nightly cargo-fuzz ifc4_import): a ')' before the first
+    // '(' (e.g. `ENTITY('x');(`) makes `body[open + 1..end]` an inverted
+    // range that panics; treat such lines as unparseable.
+    if end <= open {
+        return None;
+    }
     let mut args = Vec::new();
     let mut depth = 0_usize;
     let mut current = String::new();
@@ -950,6 +956,14 @@ mod tests {
             },
         );
         ProjectFile::new("Interop", s)
+    }
+
+    #[test]
+    fn ifc4_import_survives_close_paren_before_open_paren() {
+        // Nightly cargo-fuzz regression (ifc4_import crash-bd53dedc…):
+        // ')' preceding '(' must not panic with an inverted byte range.
+        let report = import_ifc4_analysis("#1=IFCFOO('x');(\n#2=IFCBAR(\n");
+        assert_eq!(report.structure.nodes.len(), 0);
     }
 
     #[test]

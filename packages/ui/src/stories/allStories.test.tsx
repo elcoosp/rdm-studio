@@ -59,7 +59,11 @@ beforeAll(() => {
   }
 });
 
-const modules = (import.meta as unknown as { glob: (p: string, o: { eager: boolean }) => Record<string, Record<string, unknown>> }).glob("./**/*.stories.tsx", { eager: true });
+const modules = (
+  import.meta as unknown as {
+    glob: (p: string, o: { eager: boolean }) => Record<string, Record<string, unknown>>;
+  }
+).glob("./**/*.stories.tsx", { eager: true });
 
 afterEach(() => {
   cleanup();
@@ -94,7 +98,9 @@ describe("Storybook smoke + a11y (WCAG 2.1 AA)", () => {
           const results = await axe.run(document.body, {
             runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
           } as never);
-          const violations = (results as unknown as { violations: Array<{ id: string; nodes: unknown[] }> }).violations;
+          const violations = (
+            results as unknown as { violations: Array<{ id: string; nodes: unknown[] }> }
+          ).violations;
 
           expect(violations.map((v) => `${v.id} (${v.nodes.length} nodes)`)).toEqual([]);
           const blockingErrors = errors.filter((m) => !m.includes("Error creating WebGL context"));

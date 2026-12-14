@@ -19,6 +19,6 @@
   },
   "packageManager": "pnpm@12.26.0",
   "devDependencies": {
-    "@tanstack/oracles": "^0.0.1"
+    "@tanstack/oracles": "^0.0.7"
   }
 }

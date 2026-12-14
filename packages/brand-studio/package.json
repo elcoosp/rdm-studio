@@ -16,11 +16,11 @@
   },
   "dependencies": {
     "@rdm-studio/ui": "workspace:*",
-    "@takumi-rs/helpers": "^2.22.1",
-    "takumi-js": "^2.22.1"
+    "@takumi-rs/helpers": "^2.23.1",
+    "takumi-js": "^2.23.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }

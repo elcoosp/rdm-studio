@@ -78,10 +78,7 @@ function parseProcessTable(output) {
 }
 
 async function sampleTreeBytes(rootPid) {
-  const rows =
-    process.platform === "linux"
-      ? []
-      : parseProcessTable((await execFileAsync("ps", ["-axo", "pid=,ppid=,rss="])).stdout);
+  const rows = parseProcessTable((await execFileAsync("ps", ["-axo", "pid=,ppid=,rss="])).stdout);
   const children = new Map();
   for (const [pid, ppid] of rows) {
     if (!children.has(ppid)) children.set(ppid, []);

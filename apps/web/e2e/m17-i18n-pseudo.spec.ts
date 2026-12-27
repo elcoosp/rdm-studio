@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 /**
  * M17.17 — i18n completeness + pseudo-locale (+40 % length) overflow test.

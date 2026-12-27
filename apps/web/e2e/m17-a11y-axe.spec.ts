@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 /**
  * M17.15 — axe-core audit: every route and every modal must report zero
@@ -13,7 +13,7 @@ const ROUTES: [string, string][] = [
   ["/results", "results"],
 ];
 
-async function scan(page: import("@playwright/test").Page, label: string) {
+async function scan(page: import("./fixtures").Page, label: string) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

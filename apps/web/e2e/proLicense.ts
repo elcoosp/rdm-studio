@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "./fixtures";
 
 /**
  * Seeds the persisted `rdm-license` Zustand store with the Pro tier before

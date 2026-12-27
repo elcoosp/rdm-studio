@@ -240,7 +240,7 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm --filter web exec playwright install-deps chromium firefox webkit
 
-      - name: E2E Tests (Chromium, WebKit, Firefox)
+      - name: E2E Tests (Chromium via Bloodwright, WebKit, Firefox)
         run: pnpm --filter web test:e2e
 
       - name: Upload Playwright Failure Artifacts
@@ -251,6 +251,44 @@ jobs:
           path: |
             apps/web/playwright-report/
             apps/web/test-results/
+          retention-days: 7
+
+  bloodwright-benchmark:
+    name: 07 · Bloodwright Driver Benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Blood Browser
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/context-dot-dev/blood-browser/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Benchmark Stock Playwright vs Bloodwright vs Blood Browser
+        run: |
+          pnpm --filter web bench:bloodwright -- --runs 5 --json bloodwright-bench.json --markdown bloodwright-bench.md
+          cat bloodwright-bench.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Benchmark Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bloodwright-benchmark
+          path: |
+            bloodwright-bench.json
+            bloodwright-bench.md
           retention-days: 7
 
   g11-golden:

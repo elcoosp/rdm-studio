@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
@@ -6,17 +6,14 @@ import { TEST_IDS } from "@rdm-studio/ui/testIds";
  * touch controls, 100dvh layout validated on iPhone and iPad viewports.
  */
 
-async function dragSheetClosed(page: import("@playwright/test").Page): Promise<void> {
+async function dragSheetClosed(page: import("./fixtures").Page): Promise<void> {
   await page.keyboard.press("Escape");
 }
 
 /** Closes the sheet. Chromium honors the synthetic pointer stream, so the
  * Motion drag gesture is exercised there; Firefox's touch emulation cancels
  * it and leaves the pointer state broken, so the button path is used. */
-async function closeSheet(
-  page: import("@playwright/test").Page,
-  browserName: string,
-): Promise<void> {
+async function closeSheet(page: import("./fixtures").Page, browserName: string): Promise<void> {
   if (browserName === "firefox") {
     await page.getByRole("button", { name: "Fermer" }).click();
   } else {

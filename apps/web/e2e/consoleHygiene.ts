@@ -11,7 +11,7 @@
 // (the 3D stage degrades gracefully to the fallback surface), and Firefox
 // dynamic-import load-failure strings that are infrastructure noise, not app
 // defects. Real React/WASM/uncaught errors still fail the test.
-import { expect, type ConsoleMessage, type Page } from "@playwright/test";
+import { expect, type ConsoleMessage, type Page } from "./fixtures";
 
 const EXCLUDED_PATTERNS = [
   // Firefox may log benign service-worker-controller churn on cold navigations.

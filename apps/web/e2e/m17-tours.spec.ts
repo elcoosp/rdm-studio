@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 /**
  * M17.23 — each driver.js lens tour completes end-to-end (tour may be

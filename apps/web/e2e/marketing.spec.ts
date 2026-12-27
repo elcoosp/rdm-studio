@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
 import { BRAND_URLS } from "@rdm-studio/ui/brand";
 

@@ -11,10 +11,7 @@ allowBuilds:
   esbuild: true
 
 minimumReleaseAgeExclude:
-  - "@oxide-fw/cli@0.18.7"
-  - "@oxide-fw/cli@0.18.6"
-  - "@oxide-fw/cli@0.18.4"
-  - "@oxide-fw/cli@0.18.3"
+  - "@oxide-fw/cli@0.18.1 || 0.18.3 || 0.18.4 || 0.18.6 || 0.18.7"
   - "@types/react@19.3.1"
   - three-mesh-bvh@0.10.0
   - "@types/node@26.6.11"
@@ -22,10 +19,10 @@ minimumReleaseAgeExclude:
   - arktype@3.0.3
   - "@vcarl/sashay@1.3.1"
   - vitest-pool-fastforks@0.1.6
-  - "@oxide-fw/cli@0.18.1"
   - "@oxide-fw/core@0.18.1"
   - "@oxide-fw/react@0.18.1"
   - "@oxide-fw/tailwind@0.18.1"
+  - bloodwright-core@0.1.0-alpha.1
 
 patchedDependencies:
   three@0.187.0: patches/three@0.187.0.patch

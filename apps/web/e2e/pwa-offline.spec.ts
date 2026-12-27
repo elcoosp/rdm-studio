@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /**
  * M5 (ARCHITECTURE.md section 18): PWA installable — service worker

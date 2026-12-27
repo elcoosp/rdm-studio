@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /**
  * M21.38 — time-to-model benchmark: a 24 m duopitch hall with purlins

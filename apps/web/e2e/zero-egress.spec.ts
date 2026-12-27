@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
 
 /**
@@ -10,7 +10,7 @@ import { TEST_IDS } from "@rdm-studio/ui/testIds";
  * Asserts zero requests leave the app origin (allowed: same-origin, data:, blob:),
  * plus a negative check proving a third-party fetch is caught by the harness.
  */
-function attachEgressGuard(page: import("@playwright/test").Page) {
+function attachEgressGuard(page: import("./fixtures").Page) {
   const external: string[] = [];
   let appOrigin = "";
   const checkUrl = (raw: string) => {

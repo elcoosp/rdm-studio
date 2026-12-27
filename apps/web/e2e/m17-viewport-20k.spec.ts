@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 /**
  * M17.12 — viewport at 20 k members: instancing path must hold ≥ 60 fps

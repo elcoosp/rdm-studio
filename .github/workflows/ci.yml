@@ -240,8 +240,17 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm --filter web exec playwright install-deps chromium firefox webkit
 
+      - name: Install e2e Web Browser (Chromium)
+        run: pnpm --filter web exec e2e-web install chromium
+
       - name: E2E Tests (Chromium via Bloodwright, WebKit, Firefox)
         run: pnpm --filter web test:e2e
+
+      - name: E2E Framework Smoke Test (Chromium)
+        run: pnpm --filter web exec e2e run tests/smoke.e2e.ts --target chromium
+        env:
+          DO_NOT_TRACK: "1"
+          E2E_TELEMETRY_DISABLED: "1"
 
       - name: Upload Playwright Failure Artifacts
         if: failure()

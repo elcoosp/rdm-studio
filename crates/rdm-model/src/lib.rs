@@ -25,6 +25,7 @@ pub mod composite;
 pub mod geometry;
 pub mod hinge;
 pub mod index;
+pub mod lifting;
 pub mod loads;
 pub mod project;
 pub mod surface;
@@ -42,6 +43,7 @@ pub use composite::{CompositeElement, CompositeElementKind, CompositeSectionDef,
 pub use geometry::{Beam, MemberBehavior, Node, SectionProperties, SectionShape};
 pub use hinge::{HingeKind, MemberHinge};
 pub use index::StructureIndex;
+pub use lifting::{Hook, LiftPoint, LiftingStudy, Point3, RiggingKind, RiggingLeg};
 pub use loads::{Direction, GlobalForces, Load, LoadCase, LoadKind};
 pub use project::{
     CaseCategory, CombinationMethod, Level, LoadCaseDef, MemberGroup, ModelSettings, NationalAnnex,
@@ -169,6 +171,10 @@ pub struct Structure {
     /// M21.34: members whose section the optimiser must never change.
     #[serde(default)]
     pub locked_members: Vec<u32>,
+    /// M24.01: lifting and handling studies (load mass, CoG, lift points,
+    /// hook and rigging).
+    #[serde(default)]
+    pub lifting_studies: Vec<lifting::LiftingStudy>,
 }
 
 impl Default for Structure {
@@ -198,6 +204,7 @@ impl Default for Structure {
             annotations: Vec::new(),
             saved_selections: Vec::new(),
             locked_members: Vec::new(),
+            lifting_studies: Vec::new(),
         }
     }
 }

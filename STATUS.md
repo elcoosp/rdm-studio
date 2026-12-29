@@ -1,3 +1,13 @@
+# Session 52 (2026-12-29): **M24.01 — persisted `LiftingStudy` entity in `rdm-model`**
+
+- **M24.01** — `crates/rdm-model/src/lifting.rs`: `LiftingStudy`, `Hook`, `LiftPoint`, `RiggingLeg`, `RiggingKind` (SI metres / kg); `Structure.lifting_studies` with `#[serde(default)]`; exported through `rdm_model`. Migration: existing v1/v2/v3 payloads without the field deserialize to an empty list via `ProjectFile::load_json`.
+- Tests added: 2 (`lifting_study_round_trips_through_the_project_file`, `legacy_projects_without_lifting_studies_migrate_to_empty`). Defects caught: 0. Perf: n/a (data model only).
+- Gates: `cargo fmt --all --check` ✓; `cargo nextest run -p rdm-model` **48/48** ✓; `cargo clippy -p rdm-model --all-targets -- -D warnings` ✓; `cargo check --workspace --exclude rdm-desktop --exclude rdm-desktop-core` ✓.
+
+**NEXT:** M24.02 — rigging geometry (1–4 leg slings, spreader / lifting beam, two-leg symmetric sling force `W/(2 sinβ)`).
+
+---
+
 # Session 51 (2026-12-04): **Storybook 11 smoke gate closed (225/225, zero axe violations) + `@vcarl/sashay` fraction-snapping EC3 rail with `?layout=` deep links**
 
 Built on `origin/main` (`20074e8a` — "perf(web): add bundle benchmark artifact entry-valibot.ts"). The tree is left dirty for review (no commits). Two workstreams finished fully green: WS-A closes the Storybook 11 smoke & a11y gate left at 79/152 by Session 50 (the ledger's "Next milestone" list), WS-B adopts `@vcarl/sashay` on the one surface where it is strictly smarter than the rigid drawer/boolean-width pattern — the results-route EC3 diagnostic rail.

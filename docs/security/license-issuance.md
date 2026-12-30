@@ -1,6 +1,6 @@
 # Issuing a partner licence
 
-RDM Studio's only paid-access mechanism is the offline Ed25519-signed
+The application's only paid-access mechanism is the offline Ed25519-signed
 `RDM-LIC2` licence key. There is no paywall bypass or hidden flag: a partner
 key is issued through the same signed pipeline used by Stripe subscriptions
 and is verified offline by the same embedded vendor public key.

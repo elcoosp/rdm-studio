@@ -65,10 +65,13 @@ export interface LicenseState {
   resetToFree: () => void;
 }
 
-/** Default vendor public key (the one embedded in shipped builds; overridable
- * per-activation for tests + the Stripe webhook dev path). */
-const DEFAULT_LICENSE_PUBLIC_KEY_B64 =
-  "MCowBQYDK2VwAyEAkU5eSaBMPMxrl05VM2zNf9IJQ2BGnyVhNoeyp00J/fY=";
+/** Embedded vendor public keys accepted by shipped builds. Rotation-safe:
+ * a new signing key can be issued while previously signed licences keep
+ * verifying against the older key. Overridable per-activation for tests. */
+const DEFAULT_LICENSE_PUBLIC_KEYS_B64 = [
+  "MCowBQYDK2VwAyEAkU5eSaBMPMxrl05VM2zNf9IJQ2BGnyVhNoeyp00J/fY=",
+  "MCowBQYDK2VwAyEAavRfMSfQhzMd/waD7Bv1o+/tSZV71iF8pWO5AM5OAn8=",
+] as const;
 
 function base64ToBytes(b64: string): Uint8Array {
   const normalized = b64.trim().replace(/-/g, "+").replace(/_/g, "/");
@@ -194,16 +197,30 @@ export function verifyLicenseKey(
   }
   const payloadBytes = bytes.slice(magicLen + ED25519_SIG_BYTES);
   const envKey = import.meta.env?.VITE_LICENSE_PUBLIC_KEY_B64;
-  const configuredB64 =
-    overridePublicKeyB64 ?? (typeof envKey === "string" ? envKey : DEFAULT_LICENSE_PUBLIC_KEY_B64);
-  const pubBytes = extractRawEd25519PublicKey(configuredB64);
-  if (!pubBytes) return { ok: false, error: "invalid-public-key" };
-  let valid: boolean;
-  try {
-    valid = ed25519.verify(signature, payloadBytes, pubBytes);
-  } catch {
-    return { ok: false, error: "invalid-signature" };
+  let candidateKeysB64: readonly string[];
+  if (overridePublicKeyB64 !== undefined) {
+    candidateKeysB64 = [overridePublicKeyB64];
+  } else if (typeof envKey === "string") {
+    candidateKeysB64 = [envKey];
+  } else {
+    candidateKeysB64 = DEFAULT_LICENSE_PUBLIC_KEYS_B64;
   }
+  let recognizedKey = false;
+  let valid = false;
+  for (const candidateB64 of candidateKeysB64) {
+    const pubBytes = extractRawEd25519PublicKey(candidateB64);
+    if (!pubBytes) continue;
+    recognizedKey = true;
+    try {
+      if (ed25519.verify(signature, payloadBytes, pubBytes)) {
+        valid = true;
+        break;
+      }
+    } catch {
+      // Try the next trusted vendor key.
+    }
+  }
+  if (!recognizedKey) return { ok: false, error: "invalid-public-key" };
   if (!valid) return { ok: false, error: "invalid-signature" };
   let payloadJson: LicenseKeyPayload;
   try {

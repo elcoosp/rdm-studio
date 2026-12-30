@@ -27,6 +27,12 @@ async function scan(page: import("./fixtures").Page, label: string) {
 }
 
 test.describe("M17.15 axe-core zero serious/critical", () => {
+  // Scan the settled UI: animated state pills start at opacity 0, which axe
+  // reports as a false color-contrast violation when caught mid-transition.
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  });
+
   for (const [route, label] of ROUTES) {
     test(`route ${route}`, async ({ page }) => {
       await page.goto(route);

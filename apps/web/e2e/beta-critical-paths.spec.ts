@@ -349,12 +349,8 @@ test.describe("Beta critical path 6 — undo/redo, save/reload & invalid-model r
     await expect(page).toHaveURL(/\/supports/);
     const mod = process.platform === "darwin" ? "Meta" : "Control";
     const clearSupports = page.getByTestId(TEST_IDS.clearSupports);
-    if (await clearSupports.isVisible({ timeout: 5_000 }).catch(() => false)) {
-      await clearSupports.hover();
-      await page.mouse.down();
-      await page.waitForTimeout(900);
-      await page.mouse.up();
-    }
+    await expect(clearSupports).toBeVisible({ timeout: 15_000 });
+    await clearSupports.click();
     await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText("Hypostatique");
     await page.keyboard.press(`${mod}+z`);
     await expect(page.getByTestId(TEST_IDS.kinematicStatus)).toContainText("Hyperstatique");

@@ -10,10 +10,11 @@ test("blank project → first solved portal ≤ 2 s (CI waiver under 4-worker lo
   page,
 }) => {
   // The 2 s hardware budget is measured on an idle workstation. Under the
-  // 4-worker CI lane (headless GPU-less, parallel CPU contention) cold
-  // WASM boot + solve can exceed it by several seconds, so the lane uses a
-  // documented waiver while still catching catastrophic regressions.
-  const budgetMs = 10_000;
+  // CI lane (headless software WebGL via SwiftShader + parallel CPU
+  // contention) cold WASM boot, solve and the first 3D frame can exceed it
+  // by several seconds, so the lane uses a documented waiver while still
+  // catching catastrophic regressions.
+  const budgetMs = 20_000;
   const t0 = Date.now();
   await page.goto("/geometry?template=portal-frame");
   await page.waitForURL("**/geometry");

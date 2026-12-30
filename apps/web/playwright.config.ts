@@ -29,7 +29,13 @@ export default defineConfig({
         launchOptions: {
           args: isMac
             ? ["--enable-features=WebGL", "--ignore-gpu-blocklist"]
-            : ["--enable-features=WebGL", "--ignore-gpu-blocklist", "--use-gl=swiftshader"],
+            : [
+                "--enable-features=WebGL",
+                "--ignore-gpu-blocklist",
+                "--use-gl=angle",
+                "--use-angle=swiftshader",
+                "--enable-unsafe-swiftshader",
+              ],
         },
       },
     },

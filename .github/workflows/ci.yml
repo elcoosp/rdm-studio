@@ -279,7 +279,7 @@ jobs:
       - name: Benchmark Stock Playwright vs Bloodwright vs Blood Browser
         run: |
           pnpm --filter web bench:bloodwright -- --runs 5 --json bloodwright-bench.json --markdown bloodwright-bench.md
-          cat bloodwright-bench.md >> "$GITHUB_STEP_SUMMARY"
+          cat apps/web/bloodwright-bench.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Benchmark Results
         if: always()
@@ -287,8 +287,8 @@ jobs:
         with:
           name: bloodwright-benchmark
           path: |
-            bloodwright-bench.json
-            bloodwright-bench.md
+            apps/web/bloodwright-bench.json
+            apps/web/bloodwright-bench.md
           retention-days: 7
 
   g11-golden:

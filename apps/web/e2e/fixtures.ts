@@ -46,6 +46,7 @@ export const test = base.extend({
           args: launchOptions.args,
           headless,
           channel: isChromiumChannel(channel) ? channel : undefined,
+          chromiumSandbox: false,
           engine: "chromium",
         });
         await use(browser);

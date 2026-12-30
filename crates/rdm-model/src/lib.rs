@@ -173,7 +173,7 @@ pub struct Structure {
     pub locked_members: Vec<u32>,
     /// M24.01: lifting and handling studies (load mass, CoG, lift points,
     /// hook and rigging).
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lifting_studies: Vec<lifting::LiftingStudy>,
 }
 

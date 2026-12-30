@@ -45,6 +45,7 @@ function parseArgs(argv) {
     else if (arg === "--markdown") options.markdown = argv[++i];
     else if (arg === "--worker") return { worker: argv[++i] };
     else if (arg === "--smoke") options.runs = 1;
+    else if (arg === "--") continue;
     else throw new Error("Unknown option: " + arg);
   }
   if (!Number.isInteger(options.runs) || options.runs < 1) throw new Error("--runs must be >= 1");

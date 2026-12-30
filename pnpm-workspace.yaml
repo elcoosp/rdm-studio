@@ -24,6 +24,9 @@ minimumReleaseAgeExclude:
   - "@oxide-fw/tailwind@0.18.1"
   - bloodwright-core@0.1.0-alpha.1
 
+overrides:
+  domutils: 4.1.0
+
 patchedDependencies:
   three@0.187.0: patches/three@0.187.0.patch
   vaul@1.1.2: patches/vaul@1.1.2.patch

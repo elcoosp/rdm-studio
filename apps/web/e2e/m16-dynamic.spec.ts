@@ -69,24 +69,12 @@ async function setupDynamicsLens(page: Page) {
   // Wait for the synthesis worker round-trip to finish (button re-enables once record is stored).
   await expect(generateBtn).toBeEnabled({ timeout: 30_000 });
 
-  // Record picker: wait for the synthesized record to appear, then pick it.
+  // Record picker: synthesis auto-selects the new record (`synth-…` id), so
+  // the selected value proves the record reached state without toggling the
+  // menu repeatedly under slow CI.
   const recordSelect = page.getByTestId(TEST_IDS.dynamicsRecordSelect);
   await expect(recordSelect).toBeVisible({ timeout: 20_000 });
-  await expect
-    .poll(
-      async () => {
-        const opt = page.getByRole("option", { name: /Synthétique/ }).first();
-        if (await opt.isVisible().catch(() => false)) return true;
-        await recordSelect.click();
-        return opt.isVisible().catch(() => false);
-      },
-      { timeout: 30_000, intervals: [500] },
-    )
-    .toBe(true);
-  await page
-    .getByRole("option", { name: /Synthétique/ })
-    .first()
-    .click();
+  await expect(recordSelect).toContainText(/synth-/, { timeout: 30_000 });
 
   // Wait for the solve button to be enabled (activeRecord + basis ready).
   await expect(page.getByTestId(TEST_IDS.dynamicsSolveStart)).toBeEnabled({ timeout: 10_000 });

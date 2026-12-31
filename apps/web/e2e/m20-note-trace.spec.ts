@@ -1,5 +1,5 @@
 import { TEST_IDS } from "@rdm-studio/ui/testIds";
-import { expect, test } from "./fixtures";
+import { expect, test, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 import { enableProPlan } from "./proLicense";
 
@@ -14,6 +14,16 @@ test.beforeEach(async ({ page }) => {
  */
 
 test.describe.configure({ timeout: 180_000 });
+
+async function openNoteExportTab(page: Page): Promise<void> {
+  const tab = page.getByTestId(TEST_IDS.noteTabExport);
+  await expect(tab).toBeVisible({ timeout: 30_000 });
+  await expect(async () => {
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-checked", "true", { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(page.getByTestId(TEST_IDS.noteG9Run)).toBeVisible({ timeout: 30_000 });
+}
 
 test("the Why drawer resolves the full traceability chain of a check ratio", async ({ page }) => {
   await page.goto("/results");
@@ -48,7 +58,7 @@ test("the Why drawer opens from the report EC3 table", async ({ page }) => {
 test("BET note exports a native .docx with real OOXML bytes", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/report");
-  await page.getByTestId(TEST_IDS.noteTabExport).click();
+  await openNoteExportTab(page);
   // G9 gate first (the export is blocked while violations exist).
   await page.getByTestId(TEST_IDS.noteG9Run).click();
   await expect(page.getByTestId(TEST_IDS.noteG9Result)).toBeVisible({ timeout: 45_000 });
@@ -68,7 +78,7 @@ test("BET note exports a native .docx with real OOXML bytes", async ({ page }) =
 test("BET note exports PDF/A-oriented bytes", async ({ page }) => {
   test.setTimeout(150_000);
   await page.goto("/report");
-  await page.getByTestId(TEST_IDS.noteTabExport).click();
+  await openNoteExportTab(page);
   await page.getByTestId(TEST_IDS.noteG9Run).click();
   await expect(page.getByTestId(TEST_IDS.noteG9Result)).toBeVisible({ timeout: 60_000 });
   const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
@@ -82,7 +92,7 @@ test("BET note exports PDF/A-oriented bytes", async ({ page }) => {
 test("Ed25519 visa signs the rendered bytes and detects a tampered note", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/report");
-  await page.getByTestId(TEST_IDS.noteTabExport).click();
+  await openNoteExportTab(page);
   // Render once so the visa signs real document bytes.
   const downloadPromise = page.waitForEvent("download", { timeout: 90_000 });
   await page.getByTestId(TEST_IDS.noteExportDocx).click();

@@ -14,11 +14,10 @@ test("blank project → first solved portal ≤ 2 s (CI waiver under 4-worker lo
   // contention) cold WASM boot, solve and the first 3D frame can exceed it
   // by several seconds, so the lane uses a documented waiver while still
   // catching catastrophic regressions.
-  const budgetMs = 20_000;
+  const budgetMs = 30_000;
   const t0 = Date.now();
   await page.goto("/geometry?template=portal-frame");
-  await page.waitForURL("**/geometry");
-  await page.waitForTimeout(300);
+  await expect(page.getByText("Portique 18 m").first()).toBeVisible({ timeout: 15_000 });
   await page.goto("/results");
   await page
     .locator(

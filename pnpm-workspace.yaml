@@ -26,6 +26,8 @@ minimumReleaseAgeExclude:
 
 overrides:
   domutils: 4.1.0
+  "js-yaml@3": 3.15.3
+  "js-yaml@4": 4.3.3
 
 patchedDependencies:
   three@0.187.0: patches/three@0.187.0.patch

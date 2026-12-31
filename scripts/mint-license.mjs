@@ -12,9 +12,9 @@
  *     node scripts/mint-license.mjs --partner --firm "Partner name"
  *
  * The private key may be a base64-encoded PKCS#8 DER key or a base64-encoded
- * PKCS#8 PEM. The CLI refuses to mint unless the derived public key is one of
- * the trusted vendor keys shipped in the web app, so a production key can
- * never silently be issued under the wrong vendor identity.
+ * PKCS#8 PEM. The CLI refuses to mint unless the derived public key matches
+ * the key shipped in the web app, so a production key can never silently be
+ * issued under the wrong vendor identity.
  *
  * Wire layout (identical to `rdm-desktop-core::license::sign_licence`):
  *   `RDM-LIC2` magic (8 bytes) + 64-byte Ed25519 signature + JSON payload
@@ -51,22 +51,16 @@ const FEATURE_IDS = [
 
 const PLAN_IDS = ["community", "pro", "team", "enterprise_api"];
 
-function loadVendorPublicKeysB64() {
+function loadVendorPublicKeyB64() {
   const source = readFileSync(
     new URL("../apps/web/src/state/licenseStore.ts", import.meta.url),
     "utf8",
   );
-  const match = source.match(
-    /const DEFAULT_LICENSE_PUBLIC_KEYS_B64\s*=\s*\[([\s\S]*?)\]\s*as const;/,
-  );
+  const match = source.match(/const DEFAULT_LICENSE_PUBLIC_KEY_B64\s*=\s*"([^"]+)"/);
   if (!match) {
-    throw new Error("Unable to read DEFAULT_LICENSE_PUBLIC_KEYS_B64 from licenseStore.ts");
+    throw new Error("Unable to read DEFAULT_LICENSE_PUBLIC_KEY_B64 from licenseStore.ts");
   }
-  const keys = [...match[1].matchAll(/"([^"]+)"/g)].map((entry) => entry[1]);
-  if (keys.length === 0) {
-    throw new Error("DEFAULT_LICENSE_PUBLIC_KEYS_B64 must contain at least one vendor key");
-  }
-  return keys;
+  return match[1];
 }
 
 function loadSigningKeys({ allowEphemeral = false } = {}) {
@@ -92,11 +86,11 @@ function loadSigningKeys({ allowEphemeral = false } = {}) {
 
 function assertVendorKey({ publicKey, ephemeral }) {
   if (ephemeral) return;
-  const accepted = loadVendorPublicKeysB64();
+  const expected = loadVendorPublicKeyB64();
   const actual = publicKey.export({ type: "spki", format: "der" }).toString("base64");
-  if (!accepted.includes(actual)) {
+  if (actual !== expected) {
     throw new Error(
-      "LICENSE_PRIVATE_KEY_B64 does not match any trusted vendor licence public key. Refusing to mint an unverifiable key.",
+      "LICENSE_PRIVATE_KEY_B64 does not match the vendored licence public key. Refusing to mint an unverifiable key.",
     );
   }
 }

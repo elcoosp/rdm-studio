@@ -24,8 +24,8 @@ key continues to grant every feature even if the plan matrix is reorganised.
   It must never be committed, emailed, or placed in a shell profile.
 - A checkout with `node` 22+ available.
 
-The issuer validates that the signing key's public half matches one of the
-trusted vendor keys in `DEFAULT_LICENSE_PUBLIC_KEYS_B64` shipped in
+The issuer validates that the signing key's public half matches the
+`DEFAULT_LICENSE_PUBLIC_KEY_B64` shipped in
 `apps/web/src/state/licenseStore.ts`. If the key does not match, the command
 fails instead of producing a key the app cannot verify.
 
